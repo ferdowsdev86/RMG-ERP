@@ -3160,10 +3160,11 @@ class CutPlanController extends Controller
                     // return $q->keyBy('size_index');
                     return $q->pluck('cut_qty', 'size_index');
                 });
-            $sizeWiseRecode = [];
+            // $sizeWiseRecode = [];
             // dd($makerStatement);
             $markerRecode = collect($makerStatement)
-                ->map(function($q)use($poData, $markerSize, $maxSize, $sizeWiseRecode, $style,$cutPlanMaster,$os_order_ids){
+                ->map(function($q)use($poData, $markerSize, $maxSize, $style,$cutPlanMaster,$os_order_ids){
+                    $sizeWiseRecode = [];
                     $q = (object) $q;
                     $q->cut_marker = $q->cut_no.$q->st_marker_no;
                     $cutShadeList = $q->shades;

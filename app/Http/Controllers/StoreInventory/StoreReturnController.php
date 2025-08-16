@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
-use App\Models\StoreInventory\StInventory;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Models\StoreInventory\StoreInventoryReturn;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Http\Request;
-use App\Models\StoreInventory\StStocks;
+use Illuminate\Support\Facades\DB;
 use Validator;
 
 class StoreReturnController extends Controller
@@ -1084,6 +1085,7 @@ class StoreReturnController extends Controller
             ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id')
             ->whereIn('si.unit_id', $unitPermissions)
             ->where('si.laysheet_remaining_qty', '>', 0)
+            ->where('si.roll_stage', 99)
             ->leftJoin('mbm_production.cut_complete as cut', function($join){
                 $join->on('si.order_id', '=', 'cut.order_id')
                     ->on('si.clr_id', '=', 'cut.clr_id');
@@ -1169,6 +1171,7 @@ class StoreReturnController extends Controller
                 $q->clr_name = null;
                 $q->clr_qty = null;
             }
+            $q->qty = round($q->qty, 2);
             $q->cutting_prod = $cuttingProduction[$q->order_id.'-'.$q->clr_id]??0;
             return $q;
         });
@@ -1189,6 +1192,35 @@ class StoreReturnController extends Controller
                 ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
                 ->leftJoin('mr_material_color as c', 'si.clr_id', 'c.clr_id')
                 ->where('si.laysheet_remaining_qty', '>', 0)
+                ->where('si.unit_id', $request->unit_id)
+                ->where('si.order_id', $request->order_id)
+                ->where('si.clr_id', $request->clr_id)
+                ->get()
+                ->unique('roll_no');
+            // dd($getRoll);
+            $data['values'] = $getRoll;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function endBitCompletedRoll(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('si.id as inv_id', 'si.item_id', 'fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 's.stl_no', 'a.art_name',
+                    DB::raw("CONCAT_WS(' ', c.clr_name, c.clr_addt_name) as clr_name"),
+                )
+                ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'si.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
+                ->leftJoin('mr_material_color as c', 'si.clr_id', 'c.clr_id')
+                ->whereNull('si.laysheet_remaining_qty')
+                ->where('si.roll_stage', 99)
                 ->where('si.unit_id', $request->unit_id)
                 ->where('si.order_id', $request->order_id)
                 ->where('si.clr_id', $request->clr_id)
@@ -1261,7 +1293,6 @@ class StoreReturnController extends Controller
                     'data' => ['remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
                     'keyval' => $roll['inv_id'],
                 ];
-                //'laysheet_remaining_qty' => 0, updated by Md. Niamat Ullah Khan
             }
 
             $reqQty = collect($requestRolls)->sum('qty')??0;   
@@ -1290,6 +1321,7 @@ class StoreReturnController extends Controller
                 $inventory_qty = (float)($currentStock['qty'] + $reqQty);
                 $returnInventory = $reqQty;
             }
+            $issued_qty = max(0, $currentStock['issued_qty'] - $reqQty);
             // issue update
             $issueDetails = [
                 'issue_id' => $issueId,
@@ -1309,7 +1341,7 @@ class StoreReturnController extends Controller
                 'description' => null
             ];
 
-            $currentStock->update(['stock' => $qty, 'leftover_qty' => $leftover_qty, 'qty' => $inventory_qty]);
+            $currentStock->update(['stock' => $qty, 'leftover_qty' => $leftover_qty, 'qty' => $inventory_qty, 'issued_qty' => $issued_qty]);
             DB::table('mbm_store_inventory.st_return_details')->insertOrIgnore(collect($issueDetails)->toArray());
             // update inspection fabric
             $chunkedInv = array_chunk($updateInv, 50);
@@ -1437,6 +1469,67 @@ class StoreReturnController extends Controller
         return response()->json($data);
     }
 
+    public function issueRollSearch(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $unitPermissions = auth()->user()->unit_permissions();
+            $queryRoll = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 
+                    // 'si.remaining_qty as qty', 
+                    'fcr.order_id', 'fcr.aw_clr_id as clr_id', 'fcr.aw_clr_code as clr_code', 'fcr.aw_clr_addt_name as clr_addt_name', 'fcr.aw_clr_name as clr_name', 'fcr.art_id', 'fcr.unit_id', 'fcr.act_width', 
+                    // 'gi.challan_no', 'gi.gate_in_code', 'gi.package', 
+                    DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                    DB::raw('CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE si.issued_qty END as qty'),
+                    // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(fcr.unit_id, '-', fcr.order_id), '-', IFNULL (si.item_id, '')), '-', fcr.aw_clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
+                    DB::raw("CONCAT_WS('-', 
+                        IFNULL(fcr.unit_id, ''), 
+                        IFNULL(fcr.order_id, ''), 
+                        IFNULL(si.item_id, ''), 
+                        IFNULL(fcr.aw_clr_id, ''), 
+                        IFNULL(fcr.art_id, '')
+                    ) as unit_item_clr")
+                )
+                ->leftJoin('mbm_store_inventory.st_inventory as si', 'fcr.roll_no', 'si.roll')
+                // ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
+                ->where('si.roll_stage', 99)
+                ->whereIn('fcr.unit_id', $unitPermissions)
+                ->where('fcr.roll_no', 'LIKE', '%'.$request->code.'%');
+            if(isset($request->unit_id) && $request->unit_id != null){
+                $queryRoll->where('fcr.unit_id', $request->unit_id);
+            }
+            if(isset($request->order_ids) && count($request->order_ids) > 0){
+                $queryRoll->whereIn('si.order_id', $request->order_ids);
+            }
+            $getRoll = $queryRoll->distinct()
+                ->limit(30)
+                ->get()
+                ->toArray();
+            // dd($getRoll);
+            $ordIds = collect($getRoll)->pluck('order_id')->unique();
+            $getOrder = [];
+            if(count($ordIds) > 0){
+                $getOrder = DB::table('mr_order_entry')
+                    ->whereIn('order_id', $ordIds)
+                    ->pluck('order_code', 'order_id');
+            }
+            $getColor = material_color_by_id();
+            $getRoll = collect($getRoll)->map(function($q)use($getOrder, $getColor){
+                $q->order_code = $getOrder[$q->order_id]??null;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
+                $q->clr_addt_name = $getColor[$q->clr_id]->clr_addt_name??null;
+                $q->checked = true;
+                return $q;
+            });
+            $data['values'] = $getRoll;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function rollReturnSearch(Request $request)
     {
         $data['type'] = 'error';
@@ -1451,6 +1544,7 @@ class StoreReturnController extends Controller
                 ->whereIn('fcr.unit_id', $unitPermissions)
                 ->where('si.roll', 'LIKE', '%'.$request->code.'%')
                 ->where('si.laysheet_status', 0)
+                ->where('si.roll_stage', 99)
                 ->distinct()
                 ->limit(30)
                 ->get()
@@ -1499,6 +1593,56 @@ class StoreReturnController extends Controller
             $getRoll = $queryRoll->distinct()
                 ->get()
                 ->toArray();
+            $ordIds = collect($getRoll)->pluck('order_id')->unique();
+            $getOrder = [];
+            if(count($ordIds) > 0){
+                $getOrder = DB::table('mr_order_entry')
+                    ->whereIn('order_id', $ordIds)
+                    ->pluck('order_code', 'order_id');
+            }
+            $getColor = material_color_by_id();
+            $getRoll = collect($getRoll)->map(function($q)use($getOrder, $getColor){
+                $q->order_code = $getOrder[$q->order_id]??null;
+                $q->clr_name = $getColor[$q->clr_id]->clr_name??null;
+                $q->clr_addt_name = $getColor[$q->clr_id]->clr_addt_name??null;
+                $q->checked = false;
+                return $q;
+            });
+            $data['values'] = $getRoll;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ordIssueRolls(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $unitPermissions = auth()->user()->unit_permissions();
+            $queryRoll = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 
+                    // 'gi.challan_no', 'gi.gate_in_code', 'gi.package', 
+                    DB::raw('CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE si.issued_qty END as qty'),
+                    DB::raw("CONCAT_WS('-', fcr.roll_no, fcr.sup_roll_no) as full_roll"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
+                )
+                ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
+                ->where('si.roll_stage', 99)
+                ->whereIn('fcr.unit_id', $unitPermissions);
+            if(isset($request->unit_id) && $request->unit_id != null){
+                $queryRoll->where('fcr.unit_id', $request->unit_id);
+            }
+            if(isset($request->orders) && count($request->orders) > 0){
+                $queryRoll->whereIn('si.order_id', $request->orders);
+            }
+            $getRoll = $queryRoll->distinct()
+                ->get()
+                ->toArray();
+            // dd($getRoll);
             $ordIds = collect($getRoll)->pluck('order_id')->unique();
             $getOrder = [];
             if(count($ordIds) > 0){
@@ -1724,4 +1868,226 @@ class StoreReturnController extends Controller
         }
         return response()->json($data);
     }
+
+    public function rollReAllocation(Request $request)
+    {
+        $data['type'] = 'error';
+
+        DB::beginTransaction();
+        try {
+            $requestRolls = collect($request->rolls)->where('checked', true)->where('qty', '>', 0);
+            if ($requestRolls->isEmpty()) {
+                return response()->json(['type' => 'error', 'message' => 'No roll selected!']);
+            }
+
+            $rowInfo = $request->fields;
+            $issueNo = $this->getIssueNo($rowInfo['unit_id']);
+            $selectedOrdInfo = DB::table('mr_order_entry as o')
+                ->select('o.order_code as order_no', 'o.mr_buyer_b_id as buyer_id', 's.stl_no', 'o.mr_style_stl_id as style_id', 'order_qty')
+                ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->where('o.order_id', $rowInfo['transfer_order_id'])
+                ->first();
+
+            $returnId = $this->createReturn($issueNo, $rowInfo, $selectedOrdInfo);
+            $reqQty = $requestRolls->sum('qty');
+
+            $requisition = $this->createRequisition($issueNo, $rowInfo, $selectedOrdInfo, $reqQty);
+            $issueId = $this->createIssue($issueNo, $rowInfo, $selectedOrdInfo, $reqQty, $requisition->id);
+
+            $this->processRolls($requestRolls, $rowInfo, $selectedOrdInfo, $returnId, $requisition->id, $issueId);
+
+            DB::commit();
+            return response()->json(['type' => 'success', 'message' => 'Successfully reallocated rolls']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+
+    public function createReturn($issueNo, $rowInfo, $ord)
+    {
+        $return = [
+            'issue_no' => 'A' . $issueNo,
+            'requisition_id' => '',
+            'issue_date' => date('Y-m-d'),
+            'unit_id' => $rowInfo['unit_id'],
+            'buyer_id' => $ord->buyer_id,
+            'type' => 1,
+            'category' => 1,
+            'style_no' => $ord->stl_no,
+            'order_no' => $ord->order_no,
+            'employee_id' => auth()->id(),
+            'created_by' => auth()->id(),
+        ];
+
+        $returnId = DB::table('mbm_store_inventory.st_return')->insertGetId($return);
+
+        DB::table('mbm_store_inventory.st_return')->where('id', $returnId)->update([
+            'issue_no' => 'A' . $issueNo . '-' . $returnId
+        ]);
+
+        return $returnId;
+    }
+
+    public function createRequisition($issueNo, $rowInfo, $ord, $qty)
+    {
+        return StoreInventoryRequisition::create([
+            'requisition_no' => 'A' . $issueNo,
+            'style_id' => $ord->style_id,
+            'order_id' => $rowInfo['transfer_order_id'],
+            'unit_id' => $rowInfo['unit_id'], 
+            'buyer_id' => $ord->buyer_id,
+            'remarks' => 'Cutting Side Auto Create',
+            'requisition_date' => date('Y-m-d'),
+            'item_type' => 1,
+            'requisition_type' => 2,
+            'approve_by' => auth()->id(),
+            'created_by' => auth()->id(),
+            'status' => 1,
+            'delivery_status' => 1,
+            'requisition_qty' => $qty,
+            'issue_qty' => $qty
+        ]);
+    }
+
+    public function createIssue($issueNo, $rowInfo, $ord, $qty, $requisitionId)
+    {
+        return DB::table('mbm_store_inventory.st_issue')->insertGetId([
+            "unit_id" => $rowInfo['unit_id'], 
+            "buyer_id" => $ord->buyer_id,
+            "issue_date" => date('Y-m-d'),
+            "employee_id" => auth()->id(),
+            'issue_no' => 'A' . $issueNo,
+            'requisition_id' => $requisitionId,
+            'type' => 1,
+            'category' => 1,
+            'style_no' => $ord->stl_no,
+            'order_no' => $ord->order_no,
+            'issue_qty' => $qty,
+            'created_by' => auth()->id(),
+        ]);
+    }
+
+    public function processRolls($requestRolls, $rowInfo, $ordInfo, $returnId, $requisitionId, $issueId)
+    {
+        $rollGroupIng = $requestRolls->groupBy('unit_item_clr');
+
+        $returnDetails = [];
+        $reqDetails = [];
+        $issueDetails = [];
+        $issueRolls = [];
+        $updateInv = [];
+        $updateFab = [];
+        $returnRolls = [];
+
+        foreach ($requestRolls as $roll) {
+            $returnRolls[] = [
+                'return_id' => $returnId,
+                'roll_no' => $roll['roll_no'],
+                'qty' => $roll['qty']
+            ];
+            $updateInv[] = [
+                'data' => ['order_id' => $rowInfo['transfer_order_id'], 'clr_id' => $rowInfo['clr']['clr_id']],
+                'keyval' => $roll['inv_id'],
+            ];
+            $updateFab[] = [
+                'data' => ['order_id' => $rowInfo['transfer_order_id'], 'aw_clr_id' => $rowInfo['clr']['clr_id'], 'aw_clr_name' => $rowInfo['clr']['clr_name'], 'aw_clr_addt_name' => $rowInfo['clr']['clr_addt_name']],
+                'keyval' => $roll['fab_id'],
+            ];
+        }
+
+        foreach ($rollGroupIng as $groupKey => $groupedRolls) {
+            $groupKeyExp = explode('-', $groupKey);
+            $totalQty = collect($groupedRolls)->sum('qty');
+
+            $src = StStocks::where([
+                ['unit_id', $groupKeyExp[0]],
+                ['item_id', $groupKeyExp[2]],
+                ['order_id', $groupKeyExp[1]],
+                ['clr_id', $groupKeyExp[3]],
+                ['art_id', $groupKeyExp[4]],
+            ])->first();
+
+            if (!$src) {
+                throw new \Exception("Stock not found for key: $groupKey");
+            }
+
+            $src->update(['issued_qty' => max(0, $src->issued_qty - $totalQty)]);
+
+            $dst = StStocks::firstOrNew([
+                'unit_id'  => $rowInfo['unit_id'],
+                'item_id'  => $groupKeyExp[2],
+                'order_id' => $rowInfo['transfer_order_id'],
+                'clr_id'   => $rowInfo['clr']['clr_id'],
+            ]);
+            $dst->issued_qty += $totalQty;
+            $dst->receive_qty += $totalQty;
+            $dst->item_type = 1;
+            $dst->save();
+
+            $inventory_qty = (float)($src['qty'] + $totalQty);
+
+            // Add details (requisition, return, issue)
+            $reqId = DB::table('mbm_store_inventory.st_requisition_details')->insertGetId([
+                "item_id" => $groupKeyExp[2],
+                "uom_id" => 6,
+                "clr_id" => $rowInfo['clr']['clr_id'],
+                'art_id' => $groupKeyExp[4],
+                'requisition_id' => $requisitionId,
+                'qty' => $totalQty,
+                'garment_qty' => $ordInfo->order_qty,
+                'total_require_qty' => $totalQty,
+                'final_require_qty' => $totalQty,
+                'available_qty' => $inventory_qty,
+                'created_by' => auth()->id(),
+                'stock_id' => $dst->id
+            ]);
+
+            $returnDetails[] = [
+                'issue_id' => $returnId,
+                'order_id' => $rowInfo['transfer_order_id'],
+                'item_id' => $groupKeyExp[2],
+                'clr_id' => $rowInfo['clr']['clr_id'],
+                'uom_id' => 6,
+                'inventory_qty' => $totalQty,
+                'total_inventory' => $inventory_qty,
+                'req_qty' => $totalQty,
+                'requisition_details_id' => '',
+                'qty_seg' => json_encode($groupedRolls),
+                'description' => null
+            ];
+
+            $issueDetailId = DB::table('mbm_store_inventory.st_issue_details')->insertGetId([
+                'stock_id' => $dst->id,
+                'issue_id' => $issueId,
+                'order_id' => $rowInfo['transfer_order_id'],
+                'item_id' => $groupKeyExp[2],
+                'clr_id' => $rowInfo['clr']['clr_id'],
+                'uom_id' => 6,
+                'qty' => $totalQty,
+                'req_qty' => $totalQty,
+                'order_qty' => $ordInfo->order_qty,
+                'qty_seg' => json_encode($groupedRolls),
+                'requisition_details_id' => $reqId,
+                'description' => null
+            ]);
+
+            foreach ($groupedRolls as $roll) {
+                $issueRolls[] = [
+                    'issue_id' => $issueId,
+                    'issue_details_id' => $issueDetailId,
+                    'roll_no' => $roll['roll_no'],
+                    'qty' => $roll['qty'],
+                ];
+            }
+        }
+
+        DB::table('mbm_store_inventory.st_return_roll')->insertOrIgnore($returnRolls);
+        DB::table('mbm_store_inventory.st_issue_roll')->insertOrIgnore($issueRolls);
+        DB::table('mbm_store_inventory.st_return_details')->insertOrIgnore($returnDetails);
+
+        $this->commService->bulkUpdate('mbm_store_inventory.st_inventory', 'id', $updateInv);
+        $this->commService->bulkUpdate('mbm_store_inventory.fabric_color_rolls', 'id', $updateFab);
+    }
+
 }

@@ -914,7 +914,7 @@ export default {
                 clr_id: this.fields.clr_id.clr_id
             }
 
-            await axios.get(this.url+'/store_inventory/cutting-end-bits-rolls', {
+            await axios.get(this.url+'/store_inventory/cutting-end-bits-completed-rolls', {
                 params: srcItem
             })
             .then(rsp => {

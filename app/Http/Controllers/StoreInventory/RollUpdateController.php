@@ -534,7 +534,7 @@ class RollUpdateController extends Controller
                 ->select(
                     // 'u.hr_unit_short_name as unit', 
                     'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty',
-                    'i.unit_id','roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))
+                    'i.unit_id','roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover'WHEN roll_stage = 99 THEN 'Issued' END as roll_stage"))
                 // ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'i.unit_id')
                 ->whereIn("roll", $rollNos)
                 ->get()->keyBy('roll');

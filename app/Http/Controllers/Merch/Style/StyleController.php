@@ -1505,6 +1505,7 @@ class StyleController extends Controller
             'thread_library_status'
         )
         ->where('mr_season_se_id', '!=', 1)
+        ->where('wash_recipe_status', 0)
         ->when($request->filled('search'), function ($q) use ($request) {
             $value = trim($request->search);
             if (!empty($value)) {

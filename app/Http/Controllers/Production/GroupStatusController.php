@@ -1904,7 +1904,7 @@ class GroupStatusController extends Controller
                 ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
                 // Join latest ie_style_smv record (by stl_id and unit_id)
-                ->leftJoin(DB::raw('
+                /*->leftJoin(DB::raw('
                     (
                         SELECT 
                             MAX(smv.id) as id, 
@@ -1917,6 +1917,25 @@ class GroupStatusController extends Controller
                         GROUP BY smv.stl_id, smv.unit_id, iso.line_id
                     ) as latest_smv
                 '), function ($join) {
+                    $join->on('latest_smv.stl_id', '=', 's.stl_id');
+                    $join->on('latest_smv.line_id', '=', 'a.hr_line_id');
+                    $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');
+                })*/
+                ->leftJoin(DB::raw('(
+                    SELECT smv.id, smv.stl_id, smv.unit_id, iso.line_id
+                    FROM mbm_ie.ie_style_smv AS smv
+                    JOIN mbm_ie.ie_style_operations AS iso ON iso.ie_style_smv_id = smv.id
+                    JOIN (
+                        SELECT smv.stl_id, smv.unit_id, iso.line_id, MAX(iso.date) as max_date
+                        FROM mbm_ie.ie_style_smv AS smv
+                        JOIN mbm_ie.ie_style_operations AS iso ON iso.ie_style_smv_id = smv.id
+                        GROUP BY smv.stl_id, smv.unit_id, iso.line_id
+                    ) as latest_dates
+                    ON smv.stl_id = latest_dates.stl_id
+                    AND smv.unit_id = latest_dates.unit_id
+                    AND iso.line_id = latest_dates.line_id
+                    AND iso.date = latest_dates.max_date
+                ) as latest_smv'), function ($join) {
                     $join->on('latest_smv.stl_id', '=', 's.stl_id');
                     $join->on('latest_smv.line_id', '=', 'a.hr_line_id');
                     $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');

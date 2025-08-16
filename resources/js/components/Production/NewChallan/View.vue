@@ -135,7 +135,7 @@
                                                 }}
                                             </template>
                                         </template>
-                                        <template v-if="parseInt(resultData.master_data.challan_type) === 6">
+                                        <template v-else-if="parseInt(resultData.master_data.challan_type) === 6">
                                             {{ resultData.master_data.destination_address }}
                                         </template>
                                         <template v-else>

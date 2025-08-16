@@ -908,15 +908,13 @@ export default {
         },
         async searchRoll(){
             this.itemLoading = true;
-            let f_clr_id = this.fields.clr_id?.clr_id;
-            let f_stl_clr_id = this.fields.stl_clr_id?.clr_id;
             let srcItem = {
                 unit_id: this.fields.unit_id,
                 order_id: this.fields.order.order_id,
-                clr_id: f_clr_id ?? f_stl_clr_id
+                clr_id: this.fields.clr_id.clr_id
             }
 
-            await axios.get(this.url+'/store_inventory/cutting-end-bits-rolls', {
+            await axios.get(this.url+'/store_inventory/cutting-end-bits-completed-rolls', {
                 params: srcItem
             })
             .then(rsp => {

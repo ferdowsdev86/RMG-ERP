@@ -270,7 +270,9 @@ class CashIncentiveController extends Controller
 
             $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 1);
             if (DB::table('mbmcomm.cm_cash_incentive_master')->where('code', $code)->exists()) {
-                $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 2);
+                $ci = CashIncentiveMaster::orderByDesc('id')->first();
+                $ci_code = str_replace('ERP','',explode('-',$ci->code)[1]);
+                $code = date('Y') . '-ERP' . ($ci_code + 1);
             }
 
             $buyers = [

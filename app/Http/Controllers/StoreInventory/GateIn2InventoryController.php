@@ -2950,7 +2950,7 @@ class GateIn2InventoryController extends Controller
                     $d->stl_no = isset($styles[$d->stl_id]) ? $styles[$d->stl_id]['stl_no'] : 'n/a';
 
                     // Article
-                    $d->art_name = isset($articles[$d->art_id]) ? $articles[$d->art_id]['art_name'] : 'n/a';
+                    $d->art_name = isset($articles[$d->art_id]) ? $articles[$d->art_id]->art_name : 'n/a';
 
                     // Item
                     $d->item_name = isset($items[$d->mr_cat_item_id]) ? $items[$d->mr_cat_item_id]->item_name : 'n/a';

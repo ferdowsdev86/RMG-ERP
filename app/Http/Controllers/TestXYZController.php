@@ -70,9 +70,34 @@ class TestXYZController extends Controller
         // $this->att = $att;
     }
 
+    private function _syncPtPlan()
+    {
+        echo "Sync operation started";
+        DB::statement("
+            UPDATE cuttingedgedb.pt_sewing_daily_line_targets AS pt
+            LEFT JOIN (
+                SELECT 
+                    p.line_id, 
+                    SUM(t.plan_target) AS total_plan_target
+                FROM cuttingedgedb.line_loading_plan_edge AS p
+                LEFT JOIN cuttingedgedb.line_loading_target_edge AS t 
+                    ON t.line_loading_id = p.id  
+                    AND t.plan_date = '2025-08-14'
+                WHERE p.unit_id = 2
+                AND p.plan_month_year = '2025-08'
+                GROUP BY p.line_id
+            ) AS src
+            ON pt.hr_line_id = src.line_id
+            SET pt.plan_target = COALESCE(src.total_plan_target, 0)
+            WHERE pt.hr_unit_id = 2
+            AND pt.production_date = '2025-08-14'
+        ");
+        echo "<br />Sync Completed!";
+    }
+
     public function rfidUpdate()
     {
-
+        // return $this->_syncPtPlan();
         /*$fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
             ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
             // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')

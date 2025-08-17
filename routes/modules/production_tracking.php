@@ -313,6 +313,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('laysheet-marker-statement/{id}','LaysheetController@marker_statement');
     Route::post('laysheet-marker-statement-update','LaysheetController@marker_statement_update');
     Route::post('laysheet-barcode-scan','LaysheetController@barcodeScan');
+    Route::get('laysheet-rollback/{id}/{type}','LaysheetController@laysheet_rollback');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

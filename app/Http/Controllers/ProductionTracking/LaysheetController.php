@@ -33,51 +33,7 @@ class LaysheetController extends Controller
 
     public function index()
     {
-        //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-        //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-        //     ->whereIn('bcm.st_marker_id',[135084])
-        //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
-        //     ->groupBy('bcs.po_id')
-        //     ->get();
-        //     dd($bundle_cut_size);
-        //  foreach ($bundle_cut_size as $key => $value) {
-        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-24'])->first();
-        //     // dd($production);
-        //     if($production)
-        //     {
-        //         if($production->prod_qty >= $value->cut_qty)
-        //         {
-        //             $production->prod_qty = $production->prod_qty -  $value->cut_qty;
-        //             $production->update();
-        //         }
-        //     }
-        // }
-// dd('ok');
-        //     $bundle_cut_size = collect(DB::table("mbm_production.bundle_cut_size_shade")
-        //             ->where('bcm_id',22448)
-        //             ->selectRaw("po_info")
-        //             ->orderBy('id','asc')
-        //             ->get())->map(function($q){
-        //                 return json_decode($q->po_info,true);
-        //             })->flatMap(function ($item) {
-        //                 return $item;
-        //             })->groupBy('po_id')->values();
-
-        // foreach ($bundle_cut_size[0] as $key => $value) {
-        //     $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => 2, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-24'])->first();
-        //     // dd($production);
-        //     if($production)
-        //     {
-        //         if($production->prod_qty >= $value['qty'])
-        //         {
-        //             $production->prod_qty = $production->prod_qty -  $value['qty'];
-        //             $production->update();
-        //         }
-        //     }
-        // }
-
-        // dd('ok');
-        $data['can_approve']= auth()->user()->can('Laysheet Approve');
+        $data['can_approve']= auth()->user()->can('Laysheet Approve') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Data Entry');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
         $data["unitList"] = DB::table("hr_unit")
@@ -101,6 +57,110 @@ class LaysheetController extends Controller
         return view('production.laysheet.index',compact('data'));
     }
 
+    public function laysheet_rollback(int $id,int $type)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $laysheet = Laysheet::findOrFail($id);
+            $is_approved = $laysheet->status == 2 ? true : false;
+            $laysheet->status = $type == 1 ? 1 : 0;
+            $history = $laysheet->history ?? [];
+            $history[] = (Object)[
+                'status' => $type == 1 ? '1' : '0',
+                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                'message' => $type == 1 ? 'Back to pending stage':'Back to draft stage',
+                'remarks' => '',
+                'notified' => '',
+                'date' => date('d-M-Y h:i:s A')
+            ];
+            $laysheet->history = $history;
+            if($laysheet->save())
+            {
+                if($type != 1)
+                {
+                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $laysheetRolls = LaysheetRoll::where('ls_id','<>',$id)
+                    ->whereIn('roll_no',$rolls)
+                    ->selectRaw('roll_no, SUM(used_qty) as used_qty')
+                    ->groupBy('roll_no')
+                    ->pluck('used_qty', 'roll_no')
+                    ->toArray();
+                    $st_inv_roll = StInventory::whereIn('roll',$rolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $used = $laysheetRolls[$inv->roll] ?? 0;
+                        $remaining = $inv->qty - $used;
+                        $inv->update([
+                            'laysheet_status'        => 0,
+                            'laysheet_remaining_qty' => $remaining > 0 ? (number_format($remaining,2,'.','') == number_format($inv->qty,2,'.','') ? null : $remaining) : 0,
+                        ]);
+                    }
+                    StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
+                }
+                if($is_approved)
+                {
+                    $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+                    ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+                    ->where('bcm.st_marker_id',$laysheet->cpms_id)
+                    ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
+                    ->whereNotNull('bcs.po_id')
+                    ->groupBy('bcs.po_id')
+                    ->get();
+                    if(!$bundle_cut_size->isEmpty())
+                    {
+                        foreach ($bundle_cut_size as $key => $value) {
+                            $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => $laysheet->unit_id, 'mr_operation_type_id' => 1 ,'prod_date' => $laysheet->laysheet_date])->first();
+                            if($production)
+                            {
+                                if($production->prod_qty >= $value->cut_qty)
+                                {
+                                    $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+                                    $production->update();
+                                }
+                            }
+                        }
+                    }else{
+                        $bundleCutMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
+                        if($bundleCutMaster)
+                        {
+                            $bundle_cut_size_shade = DB::table("mbm_production.bundle_cut_size_shade")
+                            ->where('bcm_id',$bundleCutMaster->id)
+                            ->selectRaw("po_info")
+                            ->orderBy('id', 'asc')
+                            ->pluck('po_info') 
+                            ->map(fn($info) => json_decode($info, true)) 
+                            ->flatMap(fn($items) => $items)
+                            ->groupBy('po_id')
+                            ->flatMap(fn($group) => $group)
+                            ->values();  
+                            foreach ($bundle_cut_size_shade as $key => $value) {
+                                $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => $laysheet->unit_id, 'mr_operation_type_id' => 1 ,'prod_date' => $laysheet->laysheet_date])->first();
+                                if($production)
+                                {
+                                    if($production->prod_qty >= $value['qty'])
+                                    {
+                                        $production->prod_qty = $production->prod_qty -  $value['qty'];
+                                        $production->update();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                $data['status'] = 'success';
+                $data['message'] = $type == 1 ? 'Back to pending stage successfully':'Back to draft stage successfully';
+            }else{
+                $data['message'] = 'Failed to back';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
+    }
+
     public function dataTable(Request $request)
     {
         $query = DB::table('mbm_production.laysheet as l')
@@ -121,13 +181,13 @@ class LaysheetController extends Controller
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
         cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks,cpm.gsl_style")
-        ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
+        ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
-        // ->when(!auth()->user()->can('Laysheet Approve'),function($q){
-        //     $q->where('l.created_by',auth()->user()->id);
-        // })
-        ->whereIn('cpm.unit_id', auth()->user()->unit_permissions())
+        ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q){
+            $q->whereIn('cpm.unit_id', auth()->user()->unit_permissions());
+        })
+        
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")
@@ -599,17 +659,28 @@ class LaysheetController extends Controller
                 $laysheet->history = $history;
                 if($laysheet->update())
                 {
-                    $rolls = LaysheetRoll::where('ls_id',$id)->select('roll_no','remaining_qty')->get();
-
                     $counter = 0;
-                    foreach ($rolls as $roll) {
-                        $laysheet_status_update = StInventory::where('roll',$roll->roll_no)->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $roll->remaining_qty]);
-                        $st_issue_status_update = StIssueRoll::where([['roll_no',$roll->roll_no]])->update(['laysheet_status' => 1]);
-                        if($laysheet_status_update)
+                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $laysheetRolls = LaysheetRoll::whereIn('roll_no',$rolls)
+                    ->selectRaw('roll_no, SUM(used_qty) as used_qty')
+                    ->groupBy('roll_no')
+                    ->pluck('used_qty', 'roll_no')
+                    ->toArray();
+                   
+                    $st_inv_roll = StInventory::whereIn('roll',$rolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $used = $laysheetRolls[$inv->roll] ?? 0;
+                        $remaining = $inv->qty - $used;
+                        $result = $inv->update([
+                            'laysheet_status'        => 1,
+                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                        ]);
+                        if($result)
                         {
                             $counter++;
                         }
                     }
+                    StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 1]);
                     if($counter != count($rolls))
                     {
                         DB::rollBack();

@@ -546,7 +546,9 @@ export default {
                 let receive_qty = 0;
                 this.fields.pi_data.forEach(pi => {
                     pi.pi_details.forEach(details => {
-                        if(type === 2)
+                        const details_receive_qty = parseFloat(details.size_details.reduce((total,{receive_qty}) => parseFloat(total) + parseFloat(receive_qty||0),0));
+                        receive_qty += parseFloat(details_receive_qty||0);
+                        if(type === 2 && parseFloat(details_receive_qty) > 0)
                         {
                             if(!details.bin_id)
                             {
@@ -560,8 +562,6 @@ export default {
                                 }
                             })
                         }
-                        receive_qty += parseFloat(details.size_details.reduce((total,{receive_qty}) => parseFloat(total) + parseFloat(receive_qty||0),0));
-                        
                     });
                 });
                 if(this.bin_status === true && bin_count === 0 && type === 1)

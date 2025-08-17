@@ -517,6 +517,7 @@ class InitialInventoryController extends Controller
             $date     = date('Y-m-d H:i:s');
             $gateIn   = GateIn::findOrFail($request->id);
             $gateIn->update([
+                'package'     => $request->package,
                 'pkg_uom_id'     => $request->pkg_uom_id,
                 'packing_status' => $request->packing_status,
                 'updated_by'     => $userId
@@ -556,6 +557,7 @@ class InitialInventoryController extends Controller
                                 'stl_id' => $pi_details['stl_id'], 
                                 'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
                                 'bom_type' => $pi_details['bom_type'], 
+                                'clr_source' => $pi_details['clr_source'], 
                                 'unit_id' => $gateIn->unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
                             ]);
@@ -659,6 +661,7 @@ class InitialInventoryController extends Controller
             $date     = date('Y-m-d H:i:s');
             $gateIn   = GateIn::findOrFail($id);
             $gateIn->update([
+                'package'     => $request->package,
                 'pkg_uom_id'     => $request->pkg_uom_id,
                 'packing_status' => $request->packing_status,
                 'updated_by'     => $userId
@@ -706,6 +709,7 @@ class InitialInventoryController extends Controller
                                 'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
                                 'bom_type' => $pi_details['bom_type'], 
                                 'bin_id' => $pi_details['bin_id'], 
+                                'clr_source' => $pi_details['clr_source'], 
                                 'unit_id' => $gateIn->unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
                             ]);
@@ -1003,24 +1007,6 @@ class InitialInventoryController extends Controller
         }
     }
 
-    protected function generate_acc_code()
-    {
-        $acc_code = substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd');
-        if(DB::table('mbm_store_inventory.st_accessories_inspection')->where('acc_code',$acc_code)->exists())
-        {
-            return $this->generate_acc_code();
-        }else{
-            return $acc_code;
-        }
-    }
-
-    private function acc_code($acc_code)
-    {
-        if (DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('acc_code', $acc_code)->exists()) {
-            $acc_code = $this->acc_code($acc_code + 1);
-        }
-        return $acc_code;
-    }
 
     public function get_pi_info(int $gate_id)
     {
@@ -1059,13 +1045,13 @@ class InitialInventoryController extends Controller
         {
             $tape_colors = DB::table("mr_tape_color")->whereIn('supplier_id',$this->suppliers)->selectRaw('id,tape_color as name')->get();
         }
-       
+        $styles = DB::table('mr_style')->whereIn('stl_id',$this->styles)->pluck('stl_no','stl_id')->toArray();
         $po             = DB::table('mr_purchase_order')->where('mr_order_entry_order_id',$this->orders)->selectRaw('po_id,po_no,clr_id,mr_order_entry_order_id as order_id')->get();
         $poColors       = $po->pluck('clr_id')->toArray();
         $styleColors    = DB::table('mr_style_color')->whereIn('stl_id',$this->styles)->pluck('clr_id')->toArray();
         $color_ids      = array_unique(array_merge($poColors,$styleColors));
         $colors         = DB::table('mr_material_color')->whereIn('clr_id',$color_ids)->selectRaw("clr_id as id,
-        (CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as name")->get();
+        (CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as name")->get()->toArray();
         $order_po       = $po->groupBy('order_id')->toArray();
         $poSizeIds      = DB::table("mr_po_size_qty")->whereIn('po_id',$po->pluck('po_id')->toArray())->pluck('mr_product_size_id')->toArray();
         $styleSizeids   = DB::table('mr_stl_size_group as ssg')
@@ -1081,7 +1067,12 @@ class InitialInventoryController extends Controller
                 'name' => $q->measurement_short_name
             ];
         })->values();
-        return response()->json(compact('gate_in','pi_data','shades','texes','brands','tape_colors','colors','order_po','sizes','countries','uoms','articles','bins'));
+        $all_colors = collect(unique_material_color_by_id())->filter(function ($q) {
+            return !empty($q->clr_name);
+        })->unique('clr_name')->map(function($q){
+            return ['id'=>$q->clr_id,'name'=>$q->clr_combine_name];
+        })->values()->toArray();
+        return response()->json(compact('gate_in','pi_data','shades','texes','brands','tape_colors','colors','order_po','sizes','countries','uoms','articles','bins','styles','all_colors'));
     }
 
     public function store_received_pi_data(int $gate_id)
@@ -1093,7 +1084,7 @@ class InitialInventoryController extends Controller
         ->join('mr_cat_item as i','i.id','gid.mr_cat_item_id')
         ->where('gid.gate_in_id',$gate_id)
         ->selectRaw("gid.id as gi_details_id,pi.id as pi_id,pi.pi_no,pi.total_pi_qty,cpd.id as pi_details_id,gid.order_id,gid.mr_order_bom_costing_booking_id as bom_id,o.order_code,gid.stl_id,
-        gid.mr_cat_item_id,gid.clr_id,gid.art_id,null as size_id,gid.pi_uom_id as uom_id,gid.pi_qty,gid.bom_type,gid.depends_on,i.item_name,
+        gid.mr_cat_item_id,gid.clr_id,gid.art_id,null as size_id,gid.pi_uom_id as uom_id,gid.pi_qty,gid.bom_type,gid.depends_on,i.item_name,gid.clr_source,
         CONCAT_WS('_',gid.order_id,gid.mr_cat_item_id) as order_item,pi.mr_supplier_sup_id as sup_id,gid.receive_qty,gid.garment_qty,gid.consumption,gid.bin_id")
         ->get();
 
@@ -1187,6 +1178,7 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (int) $order_item->uom_id,
                     'receive_qty' => $order_item->receive_qty,
                     'bin_id' => $order_item->bin_id,
+                    'clr_source' => (int) $order_item->clr_source,
                     'size_details' => $sizeDetails,
                     'columns' => array_map(function ($column) use ($visibilityConditions) {
                         return [
@@ -1317,6 +1309,7 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (in_array($order_item->item_name,['Zipper', 'Hidden Zipper','Drawcord','Draw Cord']) ? 7 : (int) $order_item->uom),
                     'receive_qty' => 0,
                     'bin_id' => null,
+                    'clr_source' => 1,//1=PO Color,2=All Color
                     'size_details' => $sizeDetails,
                     'columns' => array_map(function ($column) use ($visibilityConditions) {
                         return [
@@ -1413,6 +1406,7 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (in_array($order_item->item_name,['Zipper', 'Hidden Zipper','Drawcord','Draw Cord']) ? 7 : (int) $order_item->uom_id),
                     'receive_qty' => $order_item->receive_qty,
                     'bin_id' => null,
+                    'clr_source' => 1,//1=PO Color,2=All Color
                     'size_details' => collect($o)->values()->toArray(),
                     'columns' => array_map(function ($column) use ($visibilityConditions) {
                         return [

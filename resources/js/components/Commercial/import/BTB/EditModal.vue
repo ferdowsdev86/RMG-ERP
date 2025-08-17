@@ -577,10 +577,10 @@
                                                   {{ pi.total_pi_qty }}
                                               </td>
                                               <td class="text-right">
-                                                  {{ parseFloat(pi.pi_value) + parseFloat(pi.freight_charge) }}
+                                                  {{ parseFloat(pi.pi_value) + parseFloat(pi.freight_charge||0) }}
                                               </td>
                                               <td class="text-right">
-                                                  {{ parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge) }}
+                                                  {{ parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge||0) }}
                                               </td>
                                               <td class="text-center font-weight-bold">
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
@@ -719,10 +719,10 @@
                                                   {{ pi.total_pi_qty }}
                                               </td>
                                               <td class="text-right">
-                                                  {{ parseFloat(pi.pi_value) + parseFloat(pi.freight_charge) }}
+                                                  {{ parseFloat(pi.pi_value) + parseFloat(pi.freight_charge||0) }}
                                               </td>
                                               <td class="text-right">
-                                                  {{ parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge) }}
+                                                  {{ parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge||0) }}
                                               </td>
                                               <td class="text-center font-weight-bold">
                                                   <span v-if="parseInt(pi.id_status) === 0"></span>
@@ -1036,7 +1036,7 @@
                             if(item.checked)
                             {
                                 this.total_amend_pi_qty += parseFloat(item.total_pi_qty);
-                                this.total_amend_pi_value += parseFloat(item.total_pi_value) + parseFloat(item.freight_charge);
+                                this.total_amend_pi_value += parseFloat(item.total_pi_value) + parseFloat(item.freight_charge||0);
                             }
                     });
                     this.total_amend_pi_value = (this.total_amend_pi_value).toFixed(2);
@@ -1155,7 +1155,7 @@
                             return parseInt(pi.pi_id) == parseInt(item);
                         })[0];
                         this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
-                        this.total_pi_value += parseFloat(pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
+                        this.total_pi_value += parseFloat(pi_data.total_pi_value) + parseFloat(pi_data.freight_charge)||0;
                     });
                     this.total_pi_value = (this.total_pi_value).toFixed(2);
                 }
@@ -1170,7 +1170,7 @@
                         })[0];
                         pi_data.checked = true;
                         this.fields.btb_child[this.fields.btb_child.length - 1].pi_id.push(pi_data);
-                        amount += parseFloat(pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
+                        amount += parseFloat(pi_data.total_pi_value) + parseFloat(pi_data.freight_charge||0);
                     });
                     this.fields.btb_child[this.fields.btb_child.length - 1].amend_value = parseFloat(amount.toString().replace(/-/g, '').trim()).toFixed(2);
                     this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount.toString().replace(/-/g, '').trim()).toFixed(2);

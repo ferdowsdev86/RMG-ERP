@@ -533,74 +533,77 @@ class InitialInventoryController extends Controller
                     foreach ($pi['pi_details'] as $details_key => $pi_details) {
                         $piQty = collect($pi_details['size_details'])->sum('pi_qty');
                         $reciveQty = collect($pi_details['size_details'])->sum('receive_qty');
-                        $gateInDetails = GateInDetails::create([
-                            'gate_in_id' => $gateIn->id, 
-                            'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
-                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                            'clr_id' => $pi_details['clr_id'] == 0 ? null : $pi_details['clr_id'],  
-                            'import_child_pi_qty' => isset($pi_details['import_child_pi_qty']) ?  $pi_details['import_child_pi_qty'] : null, 
-                            'pi_uom_id' => $pi_details['uom_id'] == 0 ? null : $pi_details['uom_id'], 
-                            'pi_qty' => $piQty, 
-                            'receive_qty' => $reciveQty, 
-                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
-                            'order_id' => $pi_details['order_id'],  
-                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
-                            'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
-                            'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
-                            'pi_id' => $pi['pi_id'], 
-                            'depends_on' => $pi_details['depends_on'], 
-                            'garment_qty' => $pi_details['garment_qty'], 
-                            'consumption' => $pi_details['consumption'], 
-                            'stl_id' => $pi_details['stl_id'], 
-                            'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
-                            'bom_type' => $pi_details['bom_type'], 
-                            'unit_id' => $gateIn->unit_id,
-                            'receiver_unit_id' => $gateIn->receiver_unit_id,
-                        ]);
-                        if($gateInDetails)
+                        if($reciveQty > 0)
                         {
-                            foreach ($pi_details['size_details'] as $sd_key => $value) {
-                                if($value['receive_qty'] > 0)
-                                {
-                                    $code = $prefix . str_pad(($sd_key+1), 10 - strlen($prefix), '0', STR_PAD_LEFT);
-                                    $accesoriesDetails[] = [
-                                        'gate_in_id'=> $gateIn->id, 
-                                        'gate_in_details_id' => $gateInDetails->id, 
-                                        'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                                        'type' => 2, 
-                                        'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
-                                        'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
-                                        'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
-                                        'qty' => $value['pi_qty'], 
-                                        'size' => $value['size_name'], 
-                                        'receive_qty' => $value['receive_qty'], 
-                                        'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                        'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
-                                        'order_id' => $pi_details['order_id'],  
-                                        'gi_order_id' => $pi_details['order_id'],  
-                                        'tape_id'=> $value['tape_id'], 
-                                        'shade_id'=> $value['shade_id'],  
-                                        'tex_id'=> $value['tex_id'],  
-                                        'barcode' => $code, 
-                                        'created_at' => $date,
-                                        'cm_pi_size_details_id' => $value['pi_size_details_id'], 
-                                        'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
-                                        'size_length' => $value['size_length'],
-                                        'brand' => $value['brand'] == 0 ? null : $value['brand'], 
-                                        'depends_on' => $pi_details['depends_on'], 
-                                        'garments_qty' => $value['garment_qty'], 
-                                        'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
-                                        'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
-                                        'consumption' => $value['consumption'], 
-                                        'stl_id' => $pi_details['stl_id'], 
-                                        'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
-                                        'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
-                                        'unit_id' => $gateIn->unit_id,
-                                        'receiver_unit_id' => $gateIn->receiver_unit_id,
-                                    ];
+                            $gateInDetails = GateInDetails::create([
+                                'gate_in_id' => $gateIn->id, 
+                                'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
+                                'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                'clr_id' => $pi_details['clr_id'] == 0 ? null : $pi_details['clr_id'],  
+                                'import_child_pi_qty' => isset($pi_details['import_child_pi_qty']) ?  $pi_details['import_child_pi_qty'] : null, 
+                                'pi_uom_id' => $pi_details['uom_id'] == 0 ? null : $pi_details['uom_id'], 
+                                'pi_qty' => $piQty, 
+                                'receive_qty' => $reciveQty, 
+                                'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
+                                'order_id' => $pi_details['order_id'],  
+                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
+                                'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
+                                'pi_id' => $pi['pi_id'], 
+                                'depends_on' => $pi_details['depends_on'], 
+                                'garment_qty' => $pi_details['garment_qty'], 
+                                'consumption' => $pi_details['consumption'], 
+                                'stl_id' => $pi_details['stl_id'], 
+                                'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
+                                'bom_type' => $pi_details['bom_type'], 
+                                'unit_id' => $gateIn->unit_id,
+                                'receiver_unit_id' => $gateIn->receiver_unit_id,
+                            ]);
+                            if($gateInDetails)
+                            {
+                                foreach ($pi_details['size_details'] as $sd_key => $value) {
+                                    if(($value['receive_qty'] ?? 0) > 0)
+                                    {
+                                        $code = $prefix . str_pad(($sd_key+1), 10 - strlen($prefix), '0', STR_PAD_LEFT);
+                                        $accesoriesDetails[] = [
+                                            'gate_in_id'=> $gateIn->id, 
+                                            'gate_in_details_id' => $gateInDetails->id, 
+                                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                            'type' => 2, 
+                                            'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
+                                            'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
+                                            'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
+                                            'qty' => $value['pi_qty'], 
+                                            'size' => $value['size_name'], 
+                                            'receive_qty' => $value['receive_qty'], 
+                                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
+                                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                            'order_id' => $pi_details['order_id'],  
+                                            'gi_order_id' => $pi_details['order_id'],  
+                                            'tape_id'=> $value['tape_id'], 
+                                            'shade_id'=> $value['shade_id'],  
+                                            'tex_id'=> $value['tex_id'],  
+                                            'barcode' => $code, 
+                                            'created_at' => $date,
+                                            'cm_pi_size_details_id' => $value['pi_size_details_id'], 
+                                            'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+                                            'size_length' => $value['size_length'],
+                                            'brand' => $value['brand'] == 0 ? null : $value['brand'], 
+                                            'depends_on' => $pi_details['depends_on'], 
+                                            'garments_qty' => $value['garment_qty'], 
+                                            'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
+                                            'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
+                                            'consumption' => $value['consumption'], 
+                                            'stl_id' => $pi_details['stl_id'], 
+                                            'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
+                                            'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
+                                            'unit_id' => $gateIn->unit_id,
+                                            'receiver_unit_id' => $gateIn->receiver_unit_id,
+                                        ];
+                                    }
                                 }
+                                
                             }
-                            
                         }
                     }
                 }
@@ -672,121 +675,124 @@ class InitialInventoryController extends Controller
                     foreach ($pi['pi_details'] as $details_key => $pi_details) {
                         $piQty = collect($pi_details['size_details'])->sum('pi_qty');
                         $reciveQty = collect($pi_details['size_details'])->sum('receive_qty');
-                        $gateInDetails = GateInDetails::updateOrCreate([
-                            'gate_in_id' => $gateIn->id, 
-                            'pi_id' => $pi['pi_id'],
-                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
-                            'order_id' => $pi_details['order_id'],  
-                            'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
-                        ],[
-                            'gate_in_id' => $gateIn->id, 
-                            'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
-                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                            'clr_id' => $pi_details['clr_id'] == 0 ? null : $pi_details['clr_id'],  
-                            'import_child_pi_qty' => isset($pi_details['import_child_pi_qty']) ?  $pi_details['import_child_pi_qty'] : null, 
-                            'pi_uom_id' => $pi_details['uom_id'] == 0 ? null : $pi_details['uom_id'], 
-                            'pi_qty' => $piQty, 
-                            'receive_qty' => $reciveQty, 
-                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
-                            'order_id' => $pi_details['order_id'],  
-                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
-                            'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
-                            'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
-                            'pi_id' => $pi['pi_id'], 
-                            'depends_on' => $pi_details['depends_on'], 
-                            'garment_qty' => $pi_details['garment_qty'], 
-                            'consumption' => $pi_details['consumption'], 
-                            'stl_id' => $pi_details['stl_id'], 
-                            'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
-                            'bom_type' => $pi_details['bom_type'], 
-                            'bin_id' => $pi_details['bin_id'], 
-                            'unit_id' => $gateIn->unit_id,
-                            'receiver_unit_id' => $gateIn->receiver_unit_id,
-                        ]);
-                        if($gateInDetails)
+                        if($reciveQty > 0)
                         {
-                            foreach ($pi_details['size_details'] as $sd_key => $value) {
-                                if($value['receive_qty'] > 0)
-                                {
-                                    if(isset($value['id']) && !empty($value['id']))
+                            $gateInDetails = GateInDetails::updateOrCreate([
+                                'gate_in_id' => $gateIn->id, 
+                                'pi_id' => $pi['pi_id'],
+                                'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
+                                'order_id' => $pi_details['order_id'],  
+                                'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
+                            ],[
+                                'gate_in_id' => $gateIn->id, 
+                                'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
+                                'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                'clr_id' => $pi_details['clr_id'] == 0 ? null : $pi_details['clr_id'],  
+                                'import_child_pi_qty' => isset($pi_details['import_child_pi_qty']) ?  $pi_details['import_child_pi_qty'] : null, 
+                                'pi_uom_id' => $pi_details['uom_id'] == 0 ? null : $pi_details['uom_id'], 
+                                'pi_qty' => $piQty, 
+                                'receive_qty' => $reciveQty, 
+                                'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
+                                'order_id' => $pi_details['order_id'],  
+                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
+                                'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
+                                'pi_id' => $pi['pi_id'], 
+                                'depends_on' => $pi_details['depends_on'], 
+                                'garment_qty' => $pi_details['garment_qty'], 
+                                'consumption' => $pi_details['consumption'], 
+                                'stl_id' => $pi_details['stl_id'], 
+                                'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
+                                'bom_type' => $pi_details['bom_type'], 
+                                'bin_id' => $pi_details['bin_id'], 
+                                'unit_id' => $gateIn->unit_id,
+                                'receiver_unit_id' => $gateIn->receiver_unit_id,
+                            ]);
+                            if($gateInDetails)
+                            {
+                                foreach ($pi_details['size_details'] as $sd_key => $value) {
+                                    if(($value['receive_qty'] ?? 0) > 0)
                                     {
-                                        StAccessoriesDetail::findOrFail($value['id'])->update([
-                                            'gate_in_details_id' => $gateInDetails->id, 
-                                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                                            'type' => 2, 
-                                            'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
-                                            'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
-                                            'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
-                                            'qty' => $value['pi_qty'], 
-                                            'size' => $value['size_name'], 
-                                            'receive_qty' => $value['receive_qty'], 
-                                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
-                                            'order_id' => $pi_details['order_id'],  
-                                            'gi_order_id' => $pi_details['order_id'],  
-                                            'tape_id'=> $value['tape_id'], 
-                                            'shade_id'=> $value['shade_id'],  
-                                            'tex_id'=> $value['tex_id'],  
-                                            'created_at' => $date,
-                                            'cm_pi_size_details_id' => $value['pi_size_details_id'], 
-                                            'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
-                                            'size_length' => $value['size_length'],
-                                            'brand' => $value['brand'] == 0 ? null : $value['brand'], 
-                                            'depends_on' => $pi_details['depends_on'], 
-                                            'garments_qty' => $value['garment_qty'], 
-                                            'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
-                                            'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
-                                            'consumption' => $value['consumption'], 
-                                            'stl_id' => $pi_details['stl_id'], 
-                                            'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
-                                            'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
-                                            'bin_id' => $pi_details['bin_id'], 
-                                        ]);
-                                    }else{
+                                        if(isset($value['id']) && !empty($value['id']))
+                                        {
+                                            StAccessoriesDetail::findOrFail($value['id'])->update([
+                                                'gate_in_details_id' => $gateInDetails->id, 
+                                                'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                                'type' => 2, 
+                                                'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
+                                                'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
+                                                'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
+                                                'qty' => $value['pi_qty'], 
+                                                'size' => $value['size_name'], 
+                                                'receive_qty' => $value['receive_qty'], 
+                                                'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
+                                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                                'order_id' => $pi_details['order_id'],  
+                                                'gi_order_id' => $pi_details['order_id'],  
+                                                'tape_id'=> $value['tape_id'], 
+                                                'shade_id'=> $value['shade_id'],  
+                                                'tex_id'=> $value['tex_id'],  
+                                                'created_at' => $date,
+                                                'cm_pi_size_details_id' => $value['pi_size_details_id'], 
+                                                'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+                                                'size_length' => $value['size_length'],
+                                                'brand' => $value['brand'] == 0 ? null : $value['brand'], 
+                                                'depends_on' => $pi_details['depends_on'], 
+                                                'garments_qty' => $value['garment_qty'], 
+                                                'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
+                                                'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
+                                                'consumption' => $value['consumption'], 
+                                                'stl_id' => $pi_details['stl_id'], 
+                                                'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
+                                                'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
+                                                'bin_id' => $pi_details['bin_id'], 
+                                            ]);
+                                        }else{
+                                            
+                                            $code = $prefix . str_pad($sd_key+1, 10 - strlen($prefix), '0', STR_PAD_LEFT);
+                                            $accesoriesDetails[] = [
+                                                'gate_in_id'=> $gateIn->id, 
+                                                'gate_in_details_id' => $gateInDetails->id, 
+                                                'cm_pi_details_id' => $pi_details['pi_details_id'], 
+                                                'type' => 2, 
+                                                'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
+                                                'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
+                                                'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
+                                                'qty' => $value['pi_qty'], 
+                                                'size' => $value['size_name'], 
+                                                'receive_qty' => $value['receive_qty'], 
+                                                'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
+                                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                                'order_id' => $pi_details['order_id'],  
+                                                'gi_order_id' => $pi_details['order_id'],  
+                                                'tape_id'=> $value['tape_id'], 
+                                                'shade_id'=> $value['shade_id'],  
+                                                'tex_id'=> $value['tex_id'],  
+                                                'barcode' => $code, 
+                                                'created_at' => $date,
+                                                'cm_pi_size_details_id' => $value['pi_size_details_id'], 
+                                                'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+                                                'size_length' => $value['size_length'],
+                                                'brand' => $value['brand'] == 0 ? null : $value['brand'], 
+                                                'depends_on' => $pi_details['depends_on'], 
+                                                'garments_qty' => $value['garment_qty'], 
+                                                'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
+                                                'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
+                                                'consumption' => $value['consumption'], 
+                                                'stl_id' => $pi_details['stl_id'], 
+                                                'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
+                                                'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
+                                                'unit_id' => $gateIn->unit_id,
+                                                'receiver_unit_id' => $gateIn->receiver_unit_id,
+                                                'bin_id' => $pi_details['bin_id'], 
+                                            ];
+                                        }
                                         
-                                        $code = $prefix . str_pad($sd_key+1, 10 - strlen($prefix), '0', STR_PAD_LEFT);
-                                        $accesoriesDetails[] = [
-                                            'gate_in_id'=> $gateIn->id, 
-                                            'gate_in_details_id' => $gateInDetails->id, 
-                                            'cm_pi_details_id' => $pi_details['pi_details_id'], 
-                                            'type' => 2, 
-                                            'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
-                                            'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
-                                            'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
-                                            'qty' => $value['pi_qty'], 
-                                            'size' => $value['size_name'], 
-                                            'receive_qty' => $value['receive_qty'], 
-                                            'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
-                                            'order_id' => $pi_details['order_id'],  
-                                            'gi_order_id' => $pi_details['order_id'],  
-                                            'tape_id'=> $value['tape_id'], 
-                                            'shade_id'=> $value['shade_id'],  
-                                            'tex_id'=> $value['tex_id'],  
-                                            'barcode' => $code, 
-                                            'created_at' => $date,
-                                            'cm_pi_size_details_id' => $value['pi_size_details_id'], 
-                                            'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
-                                            'size_length' => $value['size_length'],
-                                            'brand' => $value['brand'] == 0 ? null : $value['brand'], 
-                                            'depends_on' => $pi_details['depends_on'], 
-                                            'garments_qty' => $value['garment_qty'], 
-                                            'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
-                                            'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
-                                            'consumption' => $value['consumption'], 
-                                            'stl_id' => $pi_details['stl_id'], 
-                                            'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
-                                            'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
-                                            'unit_id' => $gateIn->unit_id,
-                                            'receiver_unit_id' => $gateIn->receiver_unit_id,
-                                            'bin_id' => $pi_details['bin_id'], 
-                                        ];
                                     }
-                                    
                                 }
+                                
                             }
-                            
                         }
                     }
                 }

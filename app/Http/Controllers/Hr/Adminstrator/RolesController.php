@@ -74,7 +74,7 @@ class RolesController extends Controller
     {  
         $role = Role::findOrFail($id); 
 
-        $permissions = Permission::get();
+        $permissions = Permission::where('guard_name', 'web')->get();
         $permissions = $permissions->groupBy(['module','groups']);
 
 

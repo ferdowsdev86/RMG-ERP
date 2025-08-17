@@ -1734,11 +1734,15 @@ class RequisitionController extends Controller
                 ->where('sid.order_id', $ordClrExp[1])
                 ->where('sid.clr_id', $ordClrExp[2])
                 ->get();
+
             $getIssueRoll = [];
             foreach ($getIssue as $key => $issue) {
                 $seg = json_decode('[' . $issue->qty_seg . ']', true);
                 foreach ($seg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
+                        if(!isset($value['roll']) && isset($value['roll_no'])) {
+                            $value['roll'] = $value['roll_no'];
+                        }
                         $getIssueRoll[$value['roll']] = [
                             'roll' => $value['roll'],
                             'qty' => $value['qty']
@@ -1746,7 +1750,6 @@ class RequisitionController extends Controller
                     }
                 }
             }
-            // dd($getIssueRoll);
 
             $getGateInInfo->clr_qty = DB::table('mr_purchase_order')
                 ->where('mr_order_entry_order_id', $ordClrExp[1])

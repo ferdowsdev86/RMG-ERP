@@ -80,6 +80,23 @@ class LaysheetController extends Controller
         $data['can_approve']= auth()->user()->can('Laysheet Approve');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', [1, 2, 3,16])
+            ->get();
+        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+
+        $data['unit_id'] = '';
+        if (in_array(1, $unitIds)) {
+            $data['unit_id'] = '1';
+        } elseif (in_array(2, $unitIds)) {
+            $data['unit_id'] = '2';
+        } elseif (in_array(3, $unitIds)) {
+            $data['unit_id'] = '3';
+        } elseif (in_array(8, $unitIds)) {
+            $data['unit_id'] = '8';
+        }
         $data['current_date'] = date('Y-m-d');
         return view('production.laysheet.index',compact('data'));
     }

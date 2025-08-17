@@ -4,10 +4,12 @@ namespace App\Models\StoreInventory;
 
 use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 use App\Models\StoreInventory\InspectionMaster;
 
 class GateIn extends Model
 {
+    use LogsActivity;
 	protected $table = 'mbm_store_inventory.gate_in';
 	protected $primaryKey = 'id';
     protected $guarded = [];
@@ -15,6 +17,10 @@ class GateIn extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected static $logAttributes = ['packing_status','bin_status'];
+    protected static $logName = 'store_gate_in';
+    protected static $logOnlyDirty = true;
 
     const STATUS_GATE_IN = 0;
     const STATUS_INVENTORY = 1;

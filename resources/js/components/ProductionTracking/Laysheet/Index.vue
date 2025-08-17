@@ -1,5 +1,13 @@
 <template>
     <div class="row">
+        <div class="col-md-12 p-0">
+            <div class="to_section top-nav-btn top-nav-adjust">
+                <RollDetails />
+                <a v-if="attributes.can_approve" @click="rollReAllocation = true" title="Roll Reallocation another order" class="btn btn-sm btn-warning" style="top: 0; position: absolute; right: 98px; width: 140px; height: 32px; line-height: 23px;">
+                    <i class="fa fa-exchange"></i> Roll Reallocation
+                </a>
+            </div>
+        </div>
         <!-- <div v-show="isScanning" id="scanner" style="width: 500px; margin-top: 10px;"></div> -->
         <div class="col-md-12">
             <div class="panel panel-info">
@@ -163,8 +171,8 @@
                                                     :key="row_index"
                                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                     <td :style="column_index === 7
-    ? `text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;`
-    : `text-align: ${column.textAlign};`" :title="column_index === 7 ? (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') : ''"
+                                                        ? `text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;`
+                                                        : `text-align: ${column.textAlign};`" :title="column_index === 7 ? (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') : ''"
                                                         v-for="(column, column_index) in options.columns"
                                                         :key="column_index" >
                                                         <template v-if="column.type === 'sl'">
@@ -276,12 +284,12 @@
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-danger"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
-                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                    <!-- <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleGenerate(row)"><i
                                                                             class="ace-icon fa fa-file-archive-o bigger-120 text-chery"></i>
                                                                         <span class="text-black">Bundle Generate</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i
@@ -945,15 +953,13 @@
             </div>
         </div>
 
-
-
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
         <PanelReplacementModal v-if="panelModal" :item="view_data" @hideModal="panelModal = false"  />
         <PartReplacementModal v-if="partModal" :item="view_data" @hideModal="partModal = false"  />
         <BundleEntryModal  v-if="statementModal" :item="statementData" @hideModal="statementModal = false" />
         <BundleGenerateModal v-if="bundleGenerateModal" :item="statementData"  @hideModal="bundleGenerateModal = false" />
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
-
+        <RollReAllocation v-if="rollReAllocation" :attributes="attributes" @hideModal="rollReAllocation = false"></RollReAllocation>
 
     </div>
 </template>
@@ -967,10 +973,12 @@ import PartReplacementModal from './PartReplacementModal.vue';
 import BundleGenerateModal from './BundleGenerateModal.vue';
 import BundleEntryModal from './BundleEntryModal.vue';
 import PoSizeBreakdownReconciliation from './PoSizeBreakdownReconciliation.vue';
+import RollDetails from '@/components/Store-Inventory/RollDetails.vue';
+import RollReAllocation from './RollReAllocation.vue';
 export default {
     name:'Laysheet',
     props: ['attributes'],
-    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal,PoSizeBreakdownReconciliation},
+    components: {ViewModal,PanelReplacementModal,PartReplacementModal,BundleEntryModal,BundleGenerateModal,PoSizeBreakdownReconciliation,RollDetails, RollReAllocation},
     data() {
         return {
             base_url:window.location.origin,
@@ -978,6 +986,7 @@ export default {
             btnLoader:false,
             btnDisable:false,
             approvalBtnLoader:false,
+            rollReAllocation:false,
             approvalIndex:null,
             dialog: false,
             viewModal: false,

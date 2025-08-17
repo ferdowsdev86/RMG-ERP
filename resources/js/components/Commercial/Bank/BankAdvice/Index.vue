@@ -126,7 +126,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row" v-else>
+                                    <div class="panel" v-else>
                                         <div class="com-md-12">
                                             <table class="table table-bordered table-sm w-100">
                                                 <thead>
@@ -169,8 +169,8 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div class="com-md-12" style="height:450px;overflow-y: scroll;">
-                                            <table class="table table-bordered table-sm" id="invoice_table w-100" >
+                                        <div class="com-md-12">
+                                            <table class="table table-bordered table-sm  w-100" id="invoice_table" >
                                                 <thead>
                                                     <tr class="text-center sticky-head">
                                                         <th>SL.</th>
@@ -187,38 +187,39 @@
                                                         <th>Discount <br>Settlement <br>Amount ($)</th>
                                                         <th>Int. Rate (%) <br>($)</th>
                                                         <th>Int. Amount <br>($)</th>
-                                                        <th>Dad Amount <br>($)</th>
                                                         <th>Stl Amount <br>($)</th>
+                                                        <th>Dad Amount <br>($)</th>
                                                         <th>Rate <br>(৳)</th>
                                                         <th>RDT</th>
                                                     </tr>
                                                     <tr class="sticky-head2">
-                                                        <td>
+                                                        <td class="py-0 px-2">
                                                             <div class="form-check"  v-if="modalType === 'Add'">
                                                             <input class="form-check-input" type="checkbox" v-model="isCheckAll" @click='checkAll()' id="defaultCheck1">
                                                             <label class="form-check-label" for="defaultCheck1"></label>
                                                             </div>
                                                         </td>
-                                                        <th>Total</th>
-                                                        <th class="text-right">{{ fields.total_invoice_value }}</th>
-                                                        <th class="text-right">{{ fields.total_rim_value }}</th>
-                                                        <th class="text-right">{{ fields.total_fc_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_cd_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_fcy_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_tax_at_source }}</th>
-                                                        <th class="text-right">{{ fields.total_rmg_fund }}</th>
-                                                        <th class="text-right">{{ fields.total_fcc_charge }}</th>
-                                                        <th class="text-right">{{ fields.total_discount_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_discount_settlement_amount }}</th>
+                                                        <th class="py-0 px-2">Total</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_invoice_value }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_rim_value }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_fc_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_cd_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_fcy_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_tax_at_source }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_rmg_fund }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_fcc_charge }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_discount_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_discount_settlement_amount }}</th>
                                                         <th></th>
-                                                        <th class="text-right">{{ fields.total_interest_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_dad_amount }}</th>
-                                                        <th class="text-right">{{ fields.total_stl_amount }}</th>
-                                                        <th>
-                                                            <input type="text" id="dollar_rate" class="text-right input-box" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
+                                                        <th class="text-right py-0 px-2">{{ fields.total_interest_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_stl_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_dad_amount }}</th>
+                                                        
+                                                        <th class="py-2 px-2">
+                                                            <input type="text" id="dollar_rate" class="form-control text-right" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
                                                         </th>
-                                                        <th>
-                                                            <input type="date" id="date" class="input-box" v-model="fields.date" @change="setRDT" autocomplete="off" />
+                                                        <th class="py-2 px-2">
+                                                            <input type="date" id="date" class="form-control" v-model="fields.date" @change="setRDT" autocomplete="off" />
                                                         </th>
                                                     </tr>
                                                 </thead>
@@ -232,48 +233,49 @@
                                                         </td>
                                                         <td class="text-center" style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
                                                         <td class="text-right">{{ invoice.invoice_value }}</td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="text-right input-box" :id="`rim_value_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="text-right form-control" :id="`rim_value_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.fc_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`fc_amount_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.fc_amount" @input="calculateDadValue(invoice)" class="text-right form-control" :id="`fc_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.cd_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`cd_amount_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.cd_amount" @input="calculateDadValue(invoice)" class="text-right form-control" :id="`cd_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.fcy_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`fcy_amount_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.fcy_amount" @input="calculateDadValue(invoice)" class="text-right form-control" :id="`fcy_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.tax_at_source" @input="calculateTotalValue()" class="text-right input-box" :id="`tax_at_source_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.tax_at_source" @input="calculateTotalValue()" class="text-right form-control" :id="`tax_at_source_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.rmg_fund" @input="calculateTotalValue()" class="text-right input-box" :id="`rmg_fund_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.rmg_fund" @input="calculateTotalValue()" class="text-right form-control" :id="`rmg_fund_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.fcc_charge" @input="calculateTotalValue()" class="text-right input-box" :id="`fcc_charge_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.fcc_charge" @input="calculateTotalValue()" class="text-right form-control" :id="`fcc_charge_${i}`">
                                                         </td>
 
-                                                        <td class="text-right">
+                                                        <td class="text-right py-0 px-2">
                                                             {{ invoice.discount_amount }}
                                                         </td>
-                                                        <td class="text-right table-info">
-                                                            <input type="text" v-model="invoice.discount_settlement_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`discount_settlement_amount_${i}`">
+                                                        <td class="text-right table-info py-0 px-2">
+                                                            <input type="text" v-model="invoice.discount_settlement_amount" @input="calculateDadValue(invoice)" class="text-right form-control bg-white" :id="`discount_settlement_amount_${i}`">
                                                         </td>
                                                         <td class="text-right">
-                                                            <input type="text" v-model="invoice.interest_rate" @input="calculateTotalValue()" class="text-right input-box" :id="`interest_rate_${i}`">
+                                                            <input type="text" v-model="invoice.interest_rate" @input="calculateTotalValue()" class="text-right form-control" :id="`interest_rate_${i}`">
                                                         </td>
-                                                        <td class="p-0" style="background: #fff8b6;">
-                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`interest_amount_${i}`">
+                                                        <td class="py-0 px-2" style="background: #fff8b6;">
+                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateDadValue(invoice)" class="text-right form-control bg-white" :id="`interest_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0" style="background:#c7eed8;">
-                                                            <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="text-right input-box" :id="`dad_amount_${i}`">
+                                                       
+                                                        <td class="py-0 px-2"  style="background: #f7c6c5;">
+                                                            <input type="text" v-model="invoice.stl_amount" @input="calculateDadValue(invoice)" class="text-right form-control bg-white" :id="`stl_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0"  style="background: #f7c6c5;">
-                                                            <input type="text" v-model="invoice.stl_amount" @input="calculateTotalValue()" class="text-right input-box" :id="`stl_amount_${i}`">
+                                                         <td class="py-0 px-2" style="background:#c7eed8;">
+                                                            <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="text-right form-control bg-white" :id="`dad_amount_${i}`">
                                                         </td>
-                                                        <td class="p-0">
-                                                            <input type="text" v-model="invoice.rate" class="text-right input-box" :id="`rate_${i}`">
+                                                        <td class="py-0 px-2">
+                                                            <input type="text" v-model="invoice.rate" class="text-right form-control" :id="`rate_${i}`">
                                                         </td>
                                                         <td class="text-center" style="white-space: nowrap;">{{ invoice.rdt }}</td>
                                                         
@@ -583,7 +585,7 @@ export default {
         },
         dadAmount(item)
         {
-            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0))).toFixed(2);
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0))).toFixed(2);
         },
         fcPercentage()
         {
@@ -644,7 +646,7 @@ export default {
         },
         calculateDadValue(item)
         {
-            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0))).toFixed(2);
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0))).toFixed(2);
             this.calculateTotalValue();
         },
 
@@ -1106,4 +1108,15 @@ export default {
     margin: 3px;
     width: 90%;
 }
+.form-control{
+    height: 25px !important;
+    border-radius: 5px !important;
+    line-height: 35px;
+    font-size: 11px;
+    color: #000;
+    padding: 2px;
+    font-weight: 500;
+}
+.table th,.table td{font-size: 11px !important;}
+.table td{font-weight: 500;}
 </style>

@@ -793,7 +793,7 @@
                                                 {{ pi.total_pi_qty }}
                                             </td>
                                             <td class="text-right">
-                                                {{ pi.pi_lc_portion && pi.pi_lc_portion > 0 ? pi.pi_lc_portion : parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge) }}
+                                                {{ pi.pi_lc_portion && pi.pi_lc_portion > 0 ? pi.pi_lc_portion : parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge||0) }}
                                             </td>
                                             <td class="text-center">
                                                 <template v-if="parseInt(pi.block_status) === 1">
@@ -1850,8 +1850,8 @@ export default {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
                     this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
-                    this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
-                    this.freight_charge += parseFloat(pi_data.freight_charge);
+                    this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge||0);
+                    this.freight_charge += parseFloat(pi_data.freight_charge||0);
                 });
             }
             this.total_pi_value = (this.total_pi_value).toFixed(2);
@@ -1866,7 +1866,7 @@ export default {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
                     this.fields.btb_child[0].pi_id.push(pi_data);
-                    amount += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
+                    amount += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge||0);
                 });
                 this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
                 this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);

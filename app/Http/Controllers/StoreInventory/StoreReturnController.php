@@ -1883,7 +1883,7 @@ class StoreReturnController extends Controller
             $rowInfo = $request->fields;
             $issueNo = $this->getIssueNo($rowInfo['unit_id']);
             $selectedOrdInfo = DB::table('mr_order_entry as o')
-                ->select('o.order_code as order_no', 'o.mr_buyer_b_id as buyer_id', 's.stl_no', 'o.mr_style_stl_id as style_id', 'order_qty')
+                ->select('o.order_id', 'o.order_code as order_no', 'o.mr_buyer_b_id as buyer_id', 's.stl_no', 'o.mr_style_stl_id as style_id', 'order_qty')
                 ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
                 ->where('o.order_id', $rowInfo['transfer_order_id'])
                 ->first();
@@ -1963,6 +1963,7 @@ class StoreReturnController extends Controller
             'category' => 1,
             'style_no' => $ord->stl_no,
             'order_no' => $ord->order_no,
+            'ref_order_id' => $ord->order_id,
             'issue_qty' => $qty,
             'created_by' => auth()->id(),
         ]);

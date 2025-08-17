@@ -318,7 +318,8 @@ class GroupStatusController extends Controller
                     plan_date,
                     SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) as total_ot_hour,
                     SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) as total_man_power,
-                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot,
+                    SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) 
+                    / NULLIF(SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END), 0) AS avg_ot,
                     CONCAT(llhpe.unit_id, "|", plan_date) AS unit_plan
                 ')
                 ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
@@ -326,7 +327,7 @@ class GroupStatusController extends Controller
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
                 ->groupBy('llhpe.unit_id', 'plan_date')
                 ->get();
-
+            // dd($getOtPlan);
             $achieveLookup = [];
             $achieveSectionOt = [];
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
@@ -411,7 +412,6 @@ class GroupStatusController extends Controller
 
             foreach ($params['unit'] as $unitId) {
                 $unitGroup = collect($getOtPlan)->filter(fn($row) => $row->unit_id == $unitId);
-
                 $avgPlanOtList = $unitGroup->pluck('avg_ot')->filter();
 
                 // If no plan data and unit_id = 8, use default value
@@ -435,11 +435,15 @@ class GroupStatusController extends Controller
                         $achieveOtTotal += $att->ot_hour ?? 0;
                     }
                 }
+                // plan
+                $totalPlanManPower = collect($unitGroup)->sum('total_man_power');
+                $totalOtHour = collect($unitGroup)->sum('total_ot_hour');
 
                 $getOtMtdUnitWise[$unitId] = (object)[
-                    'avg_plan_avg_ot'      => $avgPlanOtList->count()
-                        ? round($avgPlanOtList->avg(), 2)
-                        : 0,
+                    'avg_plan_avg_ot'      => ($totalPlanManPower > 0 && $totalOtHour > 0)?round($totalOtHour/$totalPlanManPower, 2):0,
+                    // 'avg_plan_avg_ot'      => $avgPlanOtList->count()
+                    //     ? round($avgPlanOtList->avg(), 2)
+                    //     : 0,
                     // 'avg_achieve_avg_ot'   => $achieveOtList->count()
                     //     ? round($achieveOtList->avg(), 2)
                     //     : 0,
@@ -448,7 +452,7 @@ class GroupStatusController extends Controller
                     'total_achieve_ot_hour' => $achieveOtTotal,
                 ];
             }
-            // dd($getOtMtdUnitWise[2]);
+
             /*$getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
                 ->map(function($unitGroup, $unitId) use ($achieveLookup) {

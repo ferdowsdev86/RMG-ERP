@@ -71,9 +71,10 @@ class TestXYZController extends Controller
         // $this->att = $att;
     }
 
-    private function _syncPtPlan()
+    private function _syncPtPlan($planDate, $planMonthYear, $unitId, $productionDate)
     {
         echo "Sync operation started";
+
         DB::statement("
             UPDATE cuttingedgedb.pt_sewing_daily_line_targets AS pt
             LEFT JOIN (
@@ -83,16 +84,22 @@ class TestXYZController extends Controller
                 FROM cuttingedgedb.line_loading_plan_edge AS p
                 LEFT JOIN cuttingedgedb.line_loading_target_edge AS t 
                     ON t.line_loading_id = p.id  
-                    AND t.plan_date = '2025-08-14'
-                WHERE p.unit_id = 2
-                AND p.plan_month_year = '2025-08'
+                    AND t.plan_date = :plan_date
+                WHERE p.unit_id = :unit_id
+                AND p.plan_month_year = :plan_month_year
                 GROUP BY p.line_id
             ) AS src
             ON pt.hr_line_id = src.line_id
             SET pt.plan_target = COALESCE(src.total_plan_target, 0)
-            WHERE pt.hr_unit_id = 2
-            AND pt.production_date = '2025-08-14'
-        ");
+            WHERE pt.hr_unit_id = :unit_id
+            AND pt.production_date = :production_date
+        ", [
+            'plan_date'        => $planDate,
+            'plan_month_year'  => $planMonthYear,
+            'unit_id'          => $unitId,
+            'production_date'  => $productionDate,
+        ]);
+
         echo "<br />Sync Completed!";
     }
 

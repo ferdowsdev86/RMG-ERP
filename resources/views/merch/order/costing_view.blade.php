@@ -401,7 +401,9 @@
             width: auto;
             object-fit: cover;
         }
-
+        .table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+            border-color: #dad7bc;
+        }
         .infoHeader {
 
             padding: 4px;
@@ -691,6 +693,7 @@
                                             <table id="bomCostingTable" class="custom-font-table table table-bordered m-0" >
                                             <thead class="sticky-top" style="background: aliceblue;">
                                                 <tr>
+                                                    <th width="5%" class="text-center">SL</th>
                                                     <th width="6%" class="text-center">Item</th>
                                                     <th width="20%" class="text-center">Item&nbsp;Description</th>
                                                     <th width="9%" class="text-center">Supplier</th>
@@ -710,7 +713,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @php $postCM = 0; @endphp
+                                                @php $postCM = 0; $i=0; @endphp
                                                 @if (!empty($other_cost))
                                                     @if ($other_cost->agent_fob != 0)
                                                         @if (count($poCatMcatFabs) > 0)
@@ -725,7 +728,8 @@
                                                                     $netFab = $netFab + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
+                                                                    <td class="text-center">{{ ++$i }}</td>
                                                                     <td>
                                                                         {{ $poCatMcat['item_name'] }}
                                                                     </td>
@@ -789,7 +793,7 @@
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
-                                                                <th colspan="7" class="text-center"> Total Fabric Price
+                                                                <th colspan="8" class="text-center"> Total Fabric Price
                                                                 </th>
                                                                 <th>{{ round($netFab,4) }}</th>
                                                                 <th>{{ round(collect($poCatMcatFabs)->sum('precost_req_qty')??0,4) }}</th>
@@ -813,7 +817,8 @@
                                                                     $netSwings = $netSwings + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
+                                                                    <td class="text-center">{{ ++$i }}</td>
                                                                     <td>
                                                                         {{ $poCatMcat['item_name'] }}</td>
 
@@ -875,7 +880,7 @@
                                                             @endforeach
                                                             
                                                             <tr>
-                                                                <th colspan="7" class="text-center"> Total Sewing Accessories Price
+                                                                <th colspan="8" class="text-center"> Total Sewing Accessories Price
                                                                 </th>
                                                                 <th>{{ round($netSwings,4) }}</th>
                                                                 <th>{{ round(collect($poCatMcatSwings)->sum('precost_req_qty')??0,4) }}</th>
@@ -899,7 +904,8 @@
                                                                     $netFinishing = $netFinishing + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
+                                                                    <td class="text-center">{{ ++$i }}</td>
                                                                     <td>{{ $poCatMcat['item_name'] }}</td>
 
                                                                     <td style="font-size: 8px!important;">
@@ -956,7 +962,7 @@
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
-                                                                <th colspan="7" class="text-center">
+                                                                <th colspan="8" class="text-center">
                                                                     Total Finishing Price
                                                                 </th>
                                                                 <th>{{ round($netFinishing,4) }}</th>
@@ -972,7 +978,7 @@
                                                         @if (count($special_operations) > 0)
                                                             @foreach ($special_operations as $special_operation)
                                                                 <tr>
-                                                                    <td colspan="5" class='text-center'>
+                                                                    <td colspan="6" class='text-center'>
                                                                         {{ $special_operation->opr_name }}</td>
 
 
@@ -996,7 +1002,7 @@
                                                             @endforeach
                                                         @endif
                                                         <tr>
-                                                            <td colspan="5" class="text-center">Testing Cost
+                                                            <td colspan="6" class="text-center">Testing Cost
                                                             </td>
 
                                                             <td>Piece</td>
@@ -1015,7 +1021,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="5" class="text-center">CM
+                                                            <td colspan="6" class="text-center">CM
                                                             </td>
 
                                                             <td>Piece</td>
@@ -1037,7 +1043,7 @@
                                                             <td class="text-center fwb">{{ round($other_cost->cm,4) + round($postCM,4) }}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="5" class="text-center">
+                                                            <td colspan="6" class="text-center">
                                                                 Commercial Cost
                                                             </td>
 
@@ -1053,7 +1059,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="7" class="text-center">Net FOB
+                                                            <th colspan="8" class="text-center">Net FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
@@ -1065,7 +1071,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="5" class="text-center">
+                                                            <td colspan="6" class="text-center">
                                                                 Buyer Commission
                                                             </td>
 
@@ -1087,7 +1093,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="7" class="text-center">Buyer FOB
+                                                            <th colspan="8" class="text-center">Buyer FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
@@ -1099,7 +1105,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="5" class="text-center">
+                                                            <td colspan="6" class="text-center">
                                                                 Agent Commission
                                                             </td>
                                                             <td></td>
@@ -1119,7 +1125,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="7" class="text-center">Agent FOB
+                                                            <th colspan="8" class="text-center">Agent FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
@@ -1131,7 +1137,7 @@
                                                             <td></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="7" class="text-center">Total FOB
+                                                            <th colspan="8" class="text-center">Total FOB
                                                             </th>
                                                             <th>
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
@@ -1144,7 +1150,7 @@
                                                         </tr>
                                                     @else
                                                         <tr>
-                                                            <td colspan="13">
+                                                            <td colspan="14">
                                                                 <h4 class="text-center">No
                                                                     Costing found for this
                                                                     style</h4>
@@ -1153,7 +1159,7 @@
                                                     @endif
                                                 @else
                                                     <tr>
-                                                        <td colspan="13">
+                                                        <td colspan="14">
                                                             <h4 class="text-center">No
                                                                 BOM & Costing found for this
                                                                 PO</h4>

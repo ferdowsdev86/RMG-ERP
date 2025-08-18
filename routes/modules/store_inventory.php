@@ -23,6 +23,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
+    Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
 
     //GSL Challan
     Route::resource('gsl-challan', 'GSLChallanController');
@@ -136,15 +137,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::patch('set-dispo-no/{fc}', 'FabricInitialInventoryController@setDispoNo');
     Route::get('fabric-grn/{id}', 'FabricInitialInventoryController@fabric_grn');
 
-    Route::group(['prefix' => 'initial_inventory'], function () {
-        Route::resource('/', InitialInventoryController::class);
+    Route::group(['prefix' => 'initial_inventory','name' => 'initial.inventory'], function () {
+        
         Route::get('/initial-inventory-accessories-attributes', 'InitialInventoryController@accessAttributes');
         Route::get('/export-csv', 'InitialInventoryController@exportCsv');
         Route::get('/export-excel', 'InitialInventoryController@exportExcel');
         Route::get('/pdf', 'InitialInventoryController@pdf');
         Route::get('/print', 'InitialInventoryController@printInitialInventory');
         Route::get('/list', 'InitialInventoryController@list'); // Accessories route
-        Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_pi_info/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');
@@ -159,11 +160,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('/update_barcode_status', 'InitialInventoryController@update_barcode_status');
         Route::get('/package_roll_list/{gi_id}', 'InitialInventoryController@package_roll_list');
         Route::get('/manual_package_data/{gi_id}', 'InitialInventoryController@manual_package_data');
-        Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
         Route::get('/store_grn_data/{id}', 'InitialInventoryController@store_grn_data');
         Route::get('/color-list', 'InitialInventoryController@color_list');
+        Route::get('/return-to-draft-stage/{id}', 'InitialInventoryController@returnToDraftStage');
         Route::get('/head-cut/export/excel/{gi_id}/{clr_id}', 'InitialInventoryController@export_head_cut');
+        Route::resource('/', InitialInventoryController::class)->parameters(['' => 'initial_inventory'])->names('');
     });
     Route::group(['prefix' => 'proforma_invoice'], function () {
         Route::get('/', 'PiForwardingController@showList');
@@ -553,13 +555,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('cutting-end-bits', 'StoreReturnController@endBitIndex');
     Route::get('cutting-end-bits-list-data', 'StoreReturnController@endBitList');
     Route::get('cutting-end-bits-rolls', 'StoreReturnController@endBitRoll');
+    Route::get('cutting-end-bits-completed-rolls', 'StoreReturnController@endBitCompletedRoll');
     Route::post('cutting-end-bits-return', 'StoreReturnController@endBitRollReturn');
     Route::post('cutting-end-bits-return-store', 'StoreReturnController@endBitRollReturnStore');
     Route::get('search-store-roll-autocomplete', 'StoreReturnController@rollSearch');
     Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch');
     //order
     Route::get('orders-roll-info', 'StoreReturnController@ordRolls');
-    Route::post('roll-relocation', 'StoreReturnController@rollRe');    
+    Route::post('roll-relocation', 'StoreReturnController@rollRe');
+    // cutting order change 
+    Route::get('orders-issue-roll-info', 'StoreReturnController@ordIssueRolls');
+    Route::get('search-store-issue-roll-autocomplete', 'StoreReturnController@issueRollSearch');
+    Route::post('issue-roll-reallocation', 'StoreReturnController@rollReAllocation');
 });
 
 // direct issue

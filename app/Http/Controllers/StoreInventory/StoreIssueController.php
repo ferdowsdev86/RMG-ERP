@@ -601,7 +601,7 @@ class StoreIssueController extends Controller
                             }
                             DB::table('mbm_store_inventory.st_inventory')
                             ->where('id', $inv->id)
-                            ->update(['remaining_qty' => $remainQty]);
+                            ->update(['remaining_qty' => $remainQty, 'roll_stage'=>99]);
                             if($reQty == 0){
                                 break;
                             }
@@ -611,7 +611,7 @@ class StoreIssueController extends Controller
                     $qty_inv_seg = $value['qty_inv_seg'];
                     foreach ($value['qty_inv_seg'] as $key => $inv) {
                         $stInv = StInventory::findOrFail($inv['id']);
-                        $stInv->update(['remaining_qty' => 0]); // remaining 0
+                        $stInv->update(['remaining_qty' => 0, 'roll_stage'=>99]); // remaining 0
                     }
                 }
 
@@ -2322,7 +2322,7 @@ class StoreIssueController extends Controller
                                     }
                                     DB::table('mbm_store_inventory.st_inventory')
                                     ->where('id', $inv->id)
-                                    ->update(['remaining_qty' => $remainQty]);
+                                    ->update(['remaining_qty' => $remainQty, 'roll_stage'=>99]);
                                     if($reQty == 0){
                                         break;
                                     }
@@ -2332,7 +2332,7 @@ class StoreIssueController extends Controller
                             $qty_inv_seg = $value['qty_inv_seg'];
                             foreach ($value['qty_inv_seg'] as $key => $inv) {
                                 $stInv = StInventory::findOrFail($inv['id']);
-                                $stInv->update(['remaining_qty' => 0]); // remaining 0
+                                $stInv->update(['remaining_qty' => 0, 'roll_stage'=>99]); // remaining 0
                             }
                         }
                         // dd($qty_inv_seg);
@@ -2668,7 +2668,7 @@ class StoreIssueController extends Controller
 
                     if(count($rollInfos) > 0){
                         $invIds = collect($rollInfo)->pluck('id')->toArray();
-                        DB::table('mbm_store_inventory.st_inventory')->whereIn('id', $invIds)->update(['remaining_qty'=>0]);
+                        DB::table('mbm_store_inventory.st_inventory')->whereIn('id', $invIds)->update(['remaining_qty'=>0, 'roll_stage'=>99]);
                         $seg = json_encode($rollInfos);
                     }else{
                         $seg = null;
@@ -3143,6 +3143,7 @@ class StoreIssueController extends Controller
                 $invRoll = StInventory::findOrFail($roll['id']);
                 $invRoll->remaining_qty = $roll['remaining_qty'];
                 $invRoll->issued_qty = $invRoll->issued_qty + $roll['issuing_qty'];
+                $invRoll->roll_stage = 99;
                 $invRoll->save();
 
                 // dd($invRoll);

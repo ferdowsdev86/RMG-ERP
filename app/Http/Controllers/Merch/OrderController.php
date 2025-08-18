@@ -2406,7 +2406,7 @@ class OrderController extends Controller
             $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone
             $getConePiDetails = [];
             if(count($getConePi) > 0){
-                $getDetails = DB::table('cm_pi_size_details as psd')
+                /*$getDetails = DB::table('cm_pi_size_details as psd')
                     ->select('psd.cm_pi_details_id', 'tc.length', 'psd.pi_price', 'pd.mr_order_bom_costing_booking_id as bom_id', 'psd.pi_unit_consumption as consumption', 'psd.pi_qty', DB::raw('psd.pi_price / tc.length as unit_price'), DB::raw('(psd.pi_price / tc.length) * psd.pi_unit_consumption as t_price'))
                     ->leftJoin('cm_pi_details as pd', 'psd.cm_pi_details_id', 'pd.id')
                     ->leftJoin('mr_tex_count as tc', 'psd.tex_id', 'tc.id')
@@ -2420,15 +2420,51 @@ class OrderController extends Controller
                             'unit_price' => collect($q)->sum('unit_price')??0,
                             'total_price' => collect($q)->sum('t_price')??0,
                         ];
+                    });*/
+                $pi_details = DB::table('cm_pi_size_details as cps')
+                    ->join('mr_tex_count as t','cps.tex_id','t.id')
+                    ->leftJoin('cm_pi_details as pd', 'cps.cm_pi_details_id', 'pd.id')
+                    ->whereIn('cps.cm_pi_details_id', $getConePi)
+                    ->where('cps.pi_unit_consumption','>',0)
+                    ->selectRaw("cps.pi_unit_consumption,cps.pi_price,t.length,cps.cm_pi_details_id,cps.pi_qty,cps.pi_value,cps.clr_id,pd.mr_order_bom_costing_booking_id as bom_id")
+                    ->orderBy('cps.id','asc')
+                    ->get();
+                // dd($pi_details);
+                $count_color = $pi_details->pluck('clr_id')->unique()->filter()->count();
+                if($count_color > 0)
+                {
+                    $first_clr_id = $pi_details->first()->clr_id;
+                    $pi_details = $pi_details->filter(fn($item) => $item->clr_id == $first_clr_id || empty($item->clr_id))->map(function($q){
+                        $q->per_unit_price = $q->pi_price/$q->length;
+                        $q->per_garment_price = ($q->pi_unit_consumption * $q->pi_price)/$q->length;
+                        $q->per_consumption = $q->pi_unit_consumption/$q->length;
+                        return $q;
                     });
-
+                }else{
+                    $pi_details = $pi_details->map(function($q){
+                        $q->per_unit_price = $q->pi_price/$q->length;
+                        $q->per_garment_price = ($q->pi_unit_consumption * $q->pi_price)/$q->length;
+                        $q->per_consumption = $q->pi_unit_consumption/$q->length;
+                        return $q;
+                    });
+                }
+                // dd($pi_details);
+                $getConePiDetails = $pi_details->groupBy('bom_id')->map(function($q){
+                        return [
+                            'consumption' => $q->sum('per_consumption'),
+                            'unit_price' => number_format($q->sum('per_unit_price'),3,'.',''),
+                            'qty' => $q->sum('pi_qty'),
+                            'total_price' => number_format($q->sum('per_garment_price'),3,'.',''),
+                        ];
+                    });
+                // dd($getConePiDetails);
             }
             $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
             if(count($piRefId) > 0){
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
             }
             $getPI = collect($getPiData)->groupBy('bom_id', true);
-
+            // dd($getPI);
             // sales contract and file
             $getSCF = DB::table('cm_sales_contract as sc')
                 ->select('sc.lc_contract_no', 'cm.file_no')
@@ -2440,6 +2476,52 @@ class OrderController extends Controller
                 $order->file_no = $getSCF->file_no??'';
             }
 
+            $actYdsExpr = DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as act_yds');
+
+            // Fabric inventory with BOM costing ID
+            $fabricInventory = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select([
+                    'f.gi_order_id as order_id',
+                    'f.item_id',
+                    'gid.created_at',
+                    'gid.mr_order_bom_costing_booking_id as obcb_id',
+                    $actYdsExpr,
+                ])
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gi_child_id', '=', 'gid.id')
+                ->where('f.gi_order_id', $id)
+                ->groupBy('gid.mr_order_bom_costing_booking_id', 'f.gi_order_id', 'f.item_id', 'gid.created_at')
+                ->get()
+                ->keyBy('obcb_id');
+
+            // Fabric inventory grouped by order_id + item_id (could be merged if needed)
+            $fabricOrder = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select([
+                    'f.gi_order_id as order_id',
+                    'f.item_id',
+                    $actYdsExpr,
+                ])
+                ->where('f.gi_order_id', $id)
+                ->groupBy('f.gi_order_id', 'f.item_id')
+                ->get()
+                ->keyBy(function ($item) {
+                    return "{$item->order_id}-{$item->item_id}";
+                });
+
+            // Trims inventory grouped by BOM costing ID
+            $trimsInventory = DB::table('mbm_store_inventory.st_accessories_details as f')
+                ->select([
+                    'f.order_id',
+                    'gid.mr_cat_item_id as item_id',
+                    'gid.created_at',
+                    'gid.mr_order_bom_costing_booking_id as obcb_id',
+                    DB::raw('SUM(CASE WHEN f.qty > 0 THEN f.qty ELSE f.receive_qty END) as act_yds'),
+                ])
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', '=', 'gid.id')
+                ->where('f.order_id', $id)
+                ->groupBy('gid.mr_order_bom_costing_booking_id', 'f.order_id', 'gid.mr_cat_item_id', 'gid.created_at')
+                ->get()
+                ->keyBy('obcb_id');
+            // dd($fabricInventory, $fabricOrder, $trimsInventory);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2447,7 +2529,7 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
@@ -2510,10 +2592,28 @@ class OrderController extends Controller
                         }
                     }
                     $q['pi_info'] = $getPI[$q['id']]??[];
+                    $q['pi_bg_color'] = 'default';
+                    $q['receive_qty'] = 0;
+                    if(count($q['pi_info']) == 0) {
+                        $q['pi_bg_color'] = 'danger';
+                    }else{
+                        $q['pi_bg_color'] = 'warning';
+                    }
+
+                    if(isset($trimsInventory[$q['id']])) {
+                        $q['receive_qty'] = $trimsInventory[$q['id']]->act_yds??0;
+                    }elseif(isset($fabricInventory[$q['id']])) {
+                        $q['receive_qty'] = $fabricInventory[$q['id']]->act_yds??0;
+                    }elseif(isset($fabricOrder[$q['order_id'].'-'.$q['mr_cat_item_id']])) {
+                        $q['receive_qty'] = $fabricOrder[$q['order_id'].'-'.$q['mr_cat_item_id']]->act_yds??0;
+                    }
+                    if($q['receive_qty'] > 0) {
+                        $q['pi_bg_color'] = 'success';
+                    }
                     return $q;
                 });
             }
-
+            // dd($poBomNCosting);
             $orderBomCost = collect($poBomNCosting)->groupBy("mcat_name", true);
 
             $poCatMcatFabs = $poBomNCosting->where("mr_material_category_mcat_id", 1);
@@ -2584,7 +2684,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             $data["type"] = "error";
             $data["message"] = $e->getMessage();
-            // dd($data);
+            dd($data);
             return "error";
         }
     }
@@ -3575,7 +3675,7 @@ class OrderController extends Controller
             $gmtQty = $bomId
                 ? DB::table('mr_booking')
                     ->where('mr_order_bom_costing_booking_id', $bomId)
-                    ->sum('gmt_qty') ?? 0
+                    ->sum('qty') ?? 0
                 : 0;
 
             // other order lib

@@ -1330,6 +1330,7 @@ class NewChallanController extends Controller
             }
 
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->update([
+                'mr_buyer_b_id' => $request->buyer,
                 'ship_mode_id' => $request->ship_mode,
                 'challan_date' => $request->challan_date ? $request->challan_date : date('Y-m-d'),
                 'to_unit_id' => $request->to_unit ?? null,

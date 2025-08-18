@@ -2400,6 +2400,9 @@ if(!function_exists('po_by_id')){
     }
 }
 
+/**
+ * @return array
+ */
 if(!function_exists('style_by_id')){
     function style_by_id()
     {

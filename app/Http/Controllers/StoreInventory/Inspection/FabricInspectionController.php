@@ -510,6 +510,12 @@ class FabricInspectionController extends Controller
                 case 'challan_no':
                     $paginated->where('g.challan_no', 'like', "%{$value}%");
                     break;
+                case 'stl_no':
+                    $paginated->where('s.stl_no', 'like', "%{$value}%");
+                    break;
+                case 'order_code':
+                    $paginated->where('o.order_code', 'like', "%{$value}%");
+                    break;
                 case 'shade_shrinkage_date':
                     $paginated->whereDate('fws.created_at', trim($value));
                     break;

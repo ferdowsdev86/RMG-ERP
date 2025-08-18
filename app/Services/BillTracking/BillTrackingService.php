@@ -2848,9 +2848,6 @@ class BillTrackingService
             $credit_account_id = 183;
         } else {
             $credit_account_id = $billType->coa_id;
-            if($billReceive->bill_receive_type == 23){
-                $credit_account_id = $default_coa['pro_lc_cha_acc_id'];
-            }
         }
 
         return [

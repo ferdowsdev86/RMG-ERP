@@ -6,11 +6,15 @@ use App\User;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\Merch\MrPurchaseOrder;
 use App\Exceptions\UserDisplayableException;
 
 class PoClose
 {
     protected $baseNamespace = 'App\\Packages\\PoClosing\\';
+
+    const PO_CUTTING_CLOSE = 1;
+    const PO_CUTTING_OPEN = 0;
 
     /**
      * Summary of getPoClosingRecord
@@ -75,6 +79,11 @@ class PoClose
                 if ($wantsReturn) return $record;
             }
         }
+
+        // Additional function for cutting operation
+        if ($operation == 'cutting') {
+            MrPurchaseOrder::where('po_id',$poId)->update(['cutting_close_status' => PoClose::PO_CUTTING_CLOSE]);
+        }
     }
 
     /**
@@ -99,6 +108,11 @@ class PoClose
             $record->save();
 
             if ($wantsReturn) return $record;
+        }
+
+        // Additional function for cutting operation
+        if ($operation == 'cutting') {
+            MrPurchaseOrder::where('po_id',$poId)->update(['cutting_close_status' => PoClose::PO_CUTTING_OPEN]);
         }
     }
 

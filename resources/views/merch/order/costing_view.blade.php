@@ -401,7 +401,9 @@
             width: auto;
             object-fit: cover;
         }
-
+        .table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+            border-color: #dad7bc;
+        }
         .infoHeader {
 
             padding: 4px;
@@ -726,7 +728,7 @@
                                                                     $netFab = $netFab + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
                                                                     <td class="text-center">{{ ++$i }}</td>
                                                                     <td>
                                                                         {{ $poCatMcat['item_name'] }}
@@ -815,7 +817,7 @@
                                                                     $netSwings = $netSwings + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
                                                                     <td class="text-center">{{ ++$i }}</td>
                                                                     <td>
                                                                         {{ $poCatMcat['item_name'] }}</td>
@@ -902,7 +904,7 @@
                                                                     $netFinishing = $netFinishing + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
-                                                                <tr>
+                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
                                                                     <td class="text-center">{{ ++$i }}</td>
                                                                     <td>{{ $poCatMcat['item_name'] }}</td>
 

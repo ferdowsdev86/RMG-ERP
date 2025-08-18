@@ -305,7 +305,7 @@
                                                                         </td>
                                                                         <td class="text-center">
                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`uom_id_${i+'_'+j+'_'+k}`" v-model.number="sd.uom_id" :options="uoms"
-                                                                                            label="name" :reduce="(item) => Number(item.id)" >
+                                                                                            label="name" :reduce="(item) => item.id.toString()" >
                                                                                             </v-select>
                                                                         </td>
                                                                         <td class="text-center">

@@ -483,7 +483,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->selectRaw("pid.id, a.art_name,pid.pi_id,pid.order_id,o.order_code,o.order_qty,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
                                     CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id) as order_color,
-                                    CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
+                                    CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,pid.mr_order_bom_costing_booking_id as bom_id,
                                     pid.garments_qty as garment_qty,pid.consumption,
                                     CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
                                     as clr_combine_name,
@@ -509,7 +509,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->selectRaw("pid.id, a.art_name,pid.order_id,o.order_code,o.order_qty,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
                                         CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id) as order_color,
-                                        CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
+                                        CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,pid.mr_order_bom_costing_booking_id as bom_id,
                                         cs.garment_qty,cs.pi_unit_consumption as consumption,
                                         CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
                                         as clr_combine_name,
@@ -558,6 +558,7 @@ class FabricInitialInventoryController extends Controller
                     $order->stl_no = $piOrder->stl_no;
                     $order->order_id = $piOrder->order_id;
                     $order->order_code = $piOrder->order_code;
+                    $order->bom_id = $piOrder->bom_id;
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->pi_qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]->qty : 0;
@@ -597,6 +598,7 @@ class FabricInitialInventoryController extends Controller
                     $order->stl_no = $piOrder->stl_no;
                     $order->order_id = $piOrder->order_id;
                     $order->order_code = $piOrder->order_code;
+                    $order->bom_id = $piOrder->bom_id;
                     $order->pi_qty = $piOrder->pi_qty;
                     $order->import_qty = $piOrder->qty;
                     $order->received_qty = isset($order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]->qty : 0;
@@ -766,7 +768,7 @@ class FabricInitialInventoryController extends Controller
                                     ->where('ic.import_id',  $gateIn->import_master_id)
                                     ->where('icp.mr_cat_item_mcat_id', 1)
                                     ->selectRaw("icp.order_id,o.order_code,o.order_delivery_date,ic.cm_pi_master_id as pi_id,icp.clr_id,icp.qty as import_qty,icp.pi_qty,icp.consumption as pi_consumption,
-                                    CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,
+                                    CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,pid.mr_order_bom_costing_booking_id as bom_id,
                                     pid.uom,
                                     CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
                                     CASE WHEN pid.uom = 3 THEN ROUND(icp.qty * 1.09361, 2) WHEN pid.uom = 6 THEN icp.qty WHEN pid.uom = 11 THEN ROUND(((icp.qty * 1000)/pid.gsm) * (1/(COALESCE(pid.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
@@ -786,7 +788,7 @@ class FabricInitialInventoryController extends Controller
                                     ->where('dgi.gate_in_id', $request->gi_id)
                                     ->where('pd.mr_cat_item_mcat_id', 1)
                                     ->selectRaw("pd.id,pd.order_id,o.order_code,dgi.pi_id,pd.clr_id,o.order_delivery_date,pd.pi_qty as import_qty,pd.pi_qty,pd.consumption as pi_consumption,
-                                        CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color,
+                                        CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color,pd.mr_order_bom_costing_booking_id as bom_id,
                                         CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 11 THEN 'Kg' END as uom_name,
                                         CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
                                         pd.size,
@@ -807,7 +809,7 @@ class FabricInitialInventoryController extends Controller
                                         ->where('dgi.gate_in_id', $request->gi_id)
                                         ->where('pd.mr_cat_item_mcat_id', 1)
                                         ->selectRaw("pd.id,dgi.pi_id,pd.order_id,o.order_code,o.order_delivery_date,cs.clr_id,cs.pi_qty as import_qty,cs.pi_qty,cs.pi_unit_consumption as pi_consumption,CONCAT_WS('_',dgi.pi_id,pd.order_id,cs.clr_id) as order_color,
-                                        CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 11 THEN 'Kg' END as uom_name,
+                                        CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 11 THEN 'Kg' END as uom_name,pd.mr_order_bom_costing_booking_id as bom_id,
                                         CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
                                         pd.size,
                                         pd.gsm,
@@ -884,6 +886,7 @@ class FabricInitialInventoryController extends Controller
                                 // $piId =
                                 $ord_clr->pi_id = $oc->pi_id;
                                 $ord_clr->order_id = $oc->order_id;
+                                $ord_clr->bom_id = $oc->bom_id;
                                 $ord_clr->clr_id = $oc->clr_id;
                                 $ord_clr->order_color = $oc->order_color;
                                 $ord_clr->delivery_date = $oc->order_delivery_date;
@@ -900,6 +903,7 @@ class FabricInitialInventoryController extends Controller
                                         $add_ord_clr = (object)[];
                                         $add_ord_clr->pi_id = $oc->pi_id;
                                         $add_ord_clr->order_id = $ord->order_id;
+                                        $add_ord_clr->bom_id = $ord->bom_id;
                                         $add_ord_clr->clr_id = $ord->clr_id;
                                         $add_ord_clr->order_color = $oc->order_color;
                                         $add_ord_clr->delivery_date = $oc->order_delivery_date;
@@ -973,7 +977,7 @@ class FabricInitialInventoryController extends Controller
                             foreach (collect($n)->toArray() as $rollInfo) {
 
                                 if (!in_array($rollInfo['sup_roll_no'] . '_' . $rollInfo['inv_yds'], $supplier_rolls[$color->id])) {
-                                    $item_name = $gi_pi_id = $gi_order_id = $gi_clr_id = null;
+                                    $item_name = $gi_pi_id = $gi_order_id = $gi_clr_id = $bom_id = null;
                                     if ($request->type == 1) {
                                         // dd($lastIndex >= $currentIndex, (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']);
                                         // dump($currentIndex);
@@ -989,6 +993,7 @@ class FabricInitialInventoryController extends Controller
                                                     $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                     $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
                                                     $item_name = $orderData[$currentIndex]['item_id']??null;
+                                                    $bom_id = $orderData[$currentIndex]['bom_id']??null;
                                                 }
                                             }
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
@@ -996,6 +1001,7 @@ class FabricInitialInventoryController extends Controller
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
                                                 $item_name = $orderData[$lastIndex]['item_id']??null;
+                                                $bom_id = $orderData[$lastIndex]['bom_id']??null;
                                             }
                                         } else {
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
@@ -1003,6 +1009,7 @@ class FabricInitialInventoryController extends Controller
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
                                                 $item_name = $orderData[$lastIndex]['item_id']??null;
+                                                $bom_id = $orderData[$lastIndex]['bom_id']??null;
                                             }
                                         }
                                         if($item_name == null) {
@@ -1043,6 +1050,7 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_pi_id' => $gi_pi_id,
                                                 'gi_order_id' => $gi_order_id,
                                                 'gi_clr_id' => $gi_clr_id,
+                                                'bom_id' => $bom_id,
                                                 'item_id' => $item_name??$fallBackItemId
                                             ];
 
@@ -1080,6 +1088,7 @@ class FabricInitialInventoryController extends Controller
                                             'gi_pi_id' => $gi_pi_id,
                                             'gi_order_id' => $gi_order_id,
                                             'gi_clr_id' => $gi_clr_id,
+                                            'bom_id' => $bom_id,
                                             'item_id' => $item_name??$fallBackItemId
                                         ];
 

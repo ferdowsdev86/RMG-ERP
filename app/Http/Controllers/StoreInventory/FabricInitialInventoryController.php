@@ -316,7 +316,7 @@ class FabricInitialInventoryController extends Controller
                     'pi.pi_no',
                     's.stl_no',
                     'icp.garment_qty',
-                    'icp.consumption',
+                    'icp.consumption','pid.mr_order_bom_costing_booking_id as bom_id',
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
                     DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
@@ -350,7 +350,7 @@ class FabricInitialInventoryController extends Controller
                     // 'pd.uom',
                     'pd.pi_qty',
                     'pi.pi_no',
-                    's.stl_no',
+                    's.stl_no','pd.mr_order_bom_costing_booking_id as bom_id',
                     DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id,pd.clr_id) as order_color"),
                     DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi"),
                     DB::raw("CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 12 THEN 'Kg' END as uom_name"),
@@ -540,7 +540,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-
+           
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {
                 return $q->first();
             })->values();
@@ -579,9 +579,10 @@ class FabricInitialInventoryController extends Controller
                 return $clr;
             })->values();
         } else {
+         
             $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
             // dd($orders);
-            // dd($pi_wise_order_color);
+            
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {
                 return $q->first();
             })->values();

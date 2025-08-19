@@ -33,11 +33,11 @@
                         foreach ($details as $detail) {
                             $dayNum = (int) date('j', strtotime($detail['date'])); 
                             if ($dayNum >= 1 && $dayNum <= $totalDays) {
-                                $dayWiseTargets[$dayNum] = $detail['hour_target'];
+                                $dayWiseTargets[$dayNum] = ['target'=>$detail['hour_target'], 'efficiency'=>$detail['efficiency']];
                             }
                         }
                     }
-
+                    
                     $groupedData[$data->line] = [
                         'unit' => $unitNames[$data->unit_id] ?? $data->unit_id,
                         'man_power' => $data->man_power,
@@ -53,7 +53,10 @@
                 <th nowrap class="text-center table-title">Man Power</th>
                 <th nowrap class="text-center table-title">OPR</th>
                 @foreach($monthDays as $day)
-                    <th nowrap>{{ $day }}</th>
+                    <th>
+                        <p class="nowrap">{{ $day }}</p>
+                        <span>Hour/Eff</span>
+                    </th>
                 @endforeach
             </tr>
         </thead>
@@ -66,8 +69,8 @@
                     <td nowrap class="text-center">{{ $line }}</td>
                     <td nowrap class="text-center">{{ $data['man_power'] }}</td>
                     <td nowrap class="text-center">{{ $data['opr_id'] }}</td>
-                    @foreach($data['targets'] as $target)
-                        <td nowrap class="text-center">{{ $target ?? '-' }}</td>
+                    @foreach($data['targets'] as $row)
+                        <td nowrap class="text-center">{{ $row['target'] ?? '-' }}/{{ $row['efficiency'] ?? '-' }}</td>
                     @endforeach
                 </tr>
             @endforeach

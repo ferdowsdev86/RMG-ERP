@@ -47,6 +47,7 @@ class DefaultSettingsController extends Controller
         'cwip_plan_and_machinery_acc_id' => 'CWIP-Plant and Machinery Account',
         'tpp_acc_id' => 'Trade Payable Project',
         'supplier_advance_account_project' => 'Supplier Advance Account Project',
+        'bce_acc_id' => 'Bank Charge Export Account Project',
     ];
     public function index()
     {

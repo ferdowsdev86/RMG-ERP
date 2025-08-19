@@ -91,6 +91,18 @@
                                 <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                 <div class="row justify-content-center">
                                     <div class="col">
+                                        <!-- radio Button for hour & efficiency-->
+                                        <div class="d-flex justify-content-center mb-3">
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option1" value="hour" checked required>
+                                                <label class="form-check-label" for="option1">Hour</label>
+                                            </div>
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option2" value="efficiency" required>
+                                                <label class="form-check-label" for="option2">Efficiency</label>
+                                            </div>
+                                        </div>
+                                        
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit Name', 'id'=>'unit', 'class'=> 'form-control', 'required'=>'required']) }}  
                                             <label for="unit"> Unit Name </label>
@@ -137,6 +149,16 @@
                                 <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                 <div class="row justify-content-center">
                                     <div class="col">
+                                        <div class="d-flex justify-content-center mb-3">
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option1" value="hour" checked required>
+                                                <label class="form-check-label" for="option1">Hour</label>
+                                            </div>
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option2" value="efficiency" required>
+                                                <label class="form-check-label" for="option2">Efficiency</label>
+                                            </div>
+                                        </div>
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit Name', 'id'=>'unit', 'class'=> 'form-control', 'required'=>'required']) }}  
                                             <label for="unit"> Unit Name </label>

@@ -2314,7 +2314,9 @@ class OrderController extends Controller
     public function costingView($id, $view_type)
     {
         try {
-            $order = OrderEntry::orderInfoWithStyle($id);
+            $order = OrderEntry::with([
+                'style'
+            ])->find($id);
             $order->style->prd_type_name = product_type_by_id()[(int) $order->style->prd_type_id]
                 ->prd_type_name ?? null;
             $order->wash_name = DB::table("mr_stl_wash_type as a")
@@ -2398,7 +2400,7 @@ class OrderController extends Controller
 
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
-                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
+                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
@@ -2459,6 +2461,12 @@ class OrderController extends Controller
                     });
                 // dd($getConePiDetails);
             }
+            $getPiGmt = $getPiData->groupBy('bom_id')->map(function($q){
+                return [
+                    'garment_qty' => $q->sum('garments_qty')??0,
+                ];
+            });
+
             $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
             if(count($piRefId) > 0){
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
@@ -2529,7 +2537,7 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory, $getPiGmt) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
@@ -2563,6 +2571,7 @@ class OrderController extends Controller
                     $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
                     $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
                     $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
+                    $q['garments_qty'] = isset($getPiGmt[$q['id']])?($getPiGmt[$q['id']]['garment_qty']??0):0;
                     $q['pi_unit_price'] = 0;
                     $q['pi_total_price'] = 0;
                     if(isset($getPI[$q['id']])){

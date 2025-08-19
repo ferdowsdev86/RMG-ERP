@@ -1273,6 +1273,7 @@ class BankAdviceController extends Controller
             $discount_loan_coa_id = $bank_accounts ? $bank_accounts->discount_acc_id : null;//Discount Loan
             $discount_int_coa_id = $bank_accounts ? $bank_accounts->discount_int_acc_id : null;//Discount Loan
             $stl_coa_id = $bank_accounts ? $bank_accounts->stl_acc_id : null;//Discount Loan
+            $bce_coa_id = $default_coa['bce_acc_id'];//Discount Loan
             $discount_item = [];
             $discount_total_debit = $discount_total_credit = 0;
             $discount_gain = $discount_loss = 0;
@@ -1297,120 +1298,13 @@ class BankAdviceController extends Controller
                     'value' => $value['rate']
                 ]
             ];
+            
+            
             $discount_settlement_amount = $value['discount_settlement_amount'];
-            if((float)($value['discount_settlement_amount'] ?? 0) > 0)
-            {
-                $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
-                if($invoice_discount)
-                {
-                    $invoice_discount_amount = $invoice_discount->amount;
-                    $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
-                    $discount_amount = number_format($discount_settlement_amount * $discount_exchange_rate,2,'.','');
-                    array_push($discount_item, [
-                        'cost_centre_id' => $costCenterId,
-                        'chart_of_account_id' => $discount_loan_coa_id,
-                        'debit' => $discount_amount,
-                        'credit' => 0,
-                        'narration' => 'Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['discount_amount'].'*'.$discount_exchange_rate,
-                        'type' => 'mbmcomm.cm_bank_advice_child',
-                        'source' => $dId,
-                    ]);
-                    $discount_total_debit += $discount_amount;
-                    $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$discount_settlement_amount];
-                    $dollar_rate_diff = $discount_exchange_rate - $value['rate'];
-                   
-                    if($dollar_rate_diff > 0)
-                    {
-                        $discount_gain = number_format($dollar_rate_diff * $discount_settlement_amount,2,'.','');
-                        $discount_total_credit += $discount_gain;
-                    }else{
-                        $discount_loss = number_format(abs($dollar_rate_diff) * $discount_settlement_amount,2,'.','');
-                        $discount_total_debit += $discount_loss;
-                    }
-                }
-            }
-        
             $interest_amount = number_format(($value['interest_amount']??0) * $value['rate'],2,'.','');
-            if((float)($value['interest_amount'] ?? 0) > 0)
-            {
-                if($discount_int_coa_id)
-                {
-                    array_push($discount_item, [
-                        'cost_centre_id' => $costCenterId,
-                        'chart_of_account_id' => $discount_int_coa_id,
-                        'debit' => $interest_amount,
-                        'credit' => 0,
-                        'narration' => 'Interest on Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['interest_amount'].'*'.$value['rate'],
-                        'type' => 'mbmcomm.cm_bank_advice_child',
-                        'source' => $dId,
-                    ]);
-                    $discount_total_debit += $interest_amount;
-                    $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['interest_amount']];
-                }else{
-                    $data['type'] = 'error';
-                    $data['message'] = 'Interest Account Missing';
-                    return $data;
-                }
-            }
             $discount_settlement_amount = number_format($discount_settlement_amount * $value['rate'],2,'.','');
-            if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
-            {
-                if(isset($bank_coa[3]) && !empty($bank_coa[3]))
-                {
-                    $bank_amount = $discount_settlement_amount + $interest_amount;
-                    array_push($discount_item, [
-                        'cost_centre_id' => $costCenterId,
-                        'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
-                        'debit' => 0,
-                        'credit' => $bank_amount,
-                        'narration' => ($discount_settlement_amount > 0 ? 'Discount loan settlement' : 'Discount loan interest paid ' ).'under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
-                        'type' => 'mbmcomm.cm_bank_advice_child',
-                        'source' => $dId,
-                    ]);
-                    $discount_total_credit += $bank_amount;
-                }else{
-                    $data['type'] = 'error';
-                    $data['message'] = 'Bank Account Missing';
-                    return $data;
-                }
-            }
-             if($default_coa['currency_gain_loss_account'] && ($discount_gain > 0 || $discount_loss > 0))
-            {
-                array_push($discount_item, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
-                    'debit' => $discount_loss > 0 ? $discount_loss : 0,
-                    'credit' => $discount_gain > 0 ? $discount_gain : 0,
-                    'narration' => 'Exchange '. ($discount_gain > 0 ? 'gain' : 'loss').' for invoice value: $'.$value['invoice_value'].', Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $dId
-                ]);
-            }
-            $discount_json_data = (object)[
-                'source_point' => 'Discount Loan Settlement',
-                'show_json_data' => 1,
-                'details' => $discountJournalInfo['item_details'],
-                'subject_id' => $dId,
-                'subject_type' => 'mbmcomm.cm_bank_advice_child',
-                'unit_id'=>$unit_id
-            ];
-            // dd($discount_total_debit,$discount_total_credit,$discount_item);
-            if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
-                $data['type'] = 'error';
-                $data['message'] = 'Discount journal debit and credit balance mismatch';
-                return $data;
-            }
-          
-            if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
-            {
-                $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '','Discount Loan Settlement', $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
-                if($discount_journal['success'] == false)
-                {
-                    $data['type'] = 'error';
-                    $data['message'] = 'Discount journal creation failed';
-                    return $data;
-                }
-            }
+
+            
         
             // account journal
             $journalInfo = [];
@@ -1424,6 +1318,7 @@ class BankAdviceController extends Controller
             $dad_value =  number_format($value['dad_amount'] * $value['rate'],2,'.','') ?? 0;
             $fcc_value =  number_format($value['fcc_charge'] * $value['rate'],2,'.','') ?? 0;
             $stl_value =  number_format($value['stl_amount'] * $value['rate'],2,'.','') ?? 0;
+            $bank_charge_value =  number_format($value['bank_charge_amount'] * $value['rate'],2,'.','') ?? 0;
 
             $cd_value = number_format(($value['cd_amount'] * $value['rate']),2,'.','') ?? 0;//CD
             // $discount_value = number_format(($value['discount_amount'] * $value['rate']),2,'.','') ?? 0;
@@ -1473,18 +1368,18 @@ class BankAdviceController extends Controller
 
             $total_amount = 0;
 
-            $bank_discount_amount = $discount_settlement_amount+$interest_amount;
-           
-            if($bank_discount_amount > 0)
+            $bank_amount = $discount_settlement_amount+$interest_amount+$bank_charge_value;
+      
+            if($bank_amount > 0)
             {
                 if(isset($bank_coa[3]) && !empty($bank_coa[3]))
                 {
                     array_push($item_data, [
                         'cost_centre_id' => $costCenterId,
                         'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
-                        'debit' => $bank_discount_amount,
+                        'debit' => $bank_amount,
                         'credit' => 0,
-                        'narration' => 'Bank debit under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
+                        'narration' => 'Bank debit under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)+($value['bank_charge_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
                         'type' => 'mbmcomm.cm_bank_advice_child',
                         'source' => $dId,
                     ]);
@@ -1702,7 +1597,118 @@ class BankAdviceController extends Controller
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             if($result['success'] == true)
             {
-                if($rmg_value > 0 || $tax_value > 0){
+                if((float)($value['discount_settlement_amount'] ?? 0) > 0)
+                {
+                    $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
+                    if($invoice_discount)
+                    {
+                        $invoice_discount_amount = $invoice_discount->amount;
+                        $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
+                        $discount_amount = number_format($value['discount_settlement_amount'] * $discount_exchange_rate,2,'.','');
+                        array_push($discount_item, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $discount_loan_coa_id,
+                            'debit' => $discount_amount,
+                            'credit' => 0,
+                            'narration' => 'Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['discount_amount'].'*'.$discount_exchange_rate,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $dId,
+                        ]);
+                        $discount_total_debit += $discount_amount;
+                        $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['discount_settlement_amount']];
+                        $dollar_rate_diff = $discount_exchange_rate - $value['rate'];
+                    
+                        if($dollar_rate_diff > 0)
+                        {
+                            $discount_gain = number_format($dollar_rate_diff * $value['discount_settlement_amount'],2,'.','');
+                            $discount_total_credit += $discount_gain;
+                        }else{
+                            $discount_loss = number_format(abs($dollar_rate_diff) * $value['discount_settlement_amount'],2,'.','');
+                            $discount_total_debit += $discount_loss;
+                        }
+                    }
+                }
+                if((float)($value['interest_amount'] ?? 0) > 0)
+                {
+                    if($discount_int_coa_id)
+                    {
+                        array_push($discount_item, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $discount_int_coa_id,
+                            'debit' => $interest_amount,
+                            'credit' => 0,
+                            'narration' => 'Interest on Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['interest_amount'].'*'.$value['rate'],
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $dId,
+                        ]);
+                        $discount_total_debit += $interest_amount;
+                        $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['interest_amount']];
+                    }else{
+                        $data['type'] = 'error';
+                        $data['message'] = 'Interest Account Missing';
+                        return $data;
+                    }
+                }
+                
+                if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
+                {
+                    if(isset($bank_coa[3]) && !empty($bank_coa[3]))
+                    {
+                        $bank_amount = $discount_settlement_amount + $interest_amount;
+                        array_push($discount_item, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
+                            'debit' => 0,
+                            'credit' => $bank_amount,
+                            'narration' => ($discount_settlement_amount > 0 ? 'Discount loan settlement' : 'Discount loan interest paid ' ).'under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $dId,
+                        ]);
+                        $discount_total_credit += $bank_amount;
+                    }else{
+                        $data['type'] = 'error';
+                        $data['message'] = 'Bank Account Missing';
+                        return $data;
+                    }
+                }
+                if($default_coa['currency_gain_loss_account'] && ($discount_gain > 0 || $discount_loss > 0))
+                {
+                    array_push($discount_item, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
+                        'debit' => $discount_loss > 0 ? $discount_loss : 0,
+                        'credit' => $discount_gain > 0 ? $discount_gain : 0,
+                        'narration' => 'Exchange '. ($discount_gain > 0 ? 'gain' : 'loss').' for invoice value: $'.$value['invoice_value'].', Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $dId
+                    ]);
+                }
+                $discount_json_data = (object)[
+                    'source_point' => 'Discount Loan Settlement',
+                    'show_json_data' => 1,
+                    'details' => $discountJournalInfo['item_details'],
+                    'subject_id' => $dId,
+                    'subject_type' => 'mbmcomm.cm_bank_advice_child',
+                    'unit_id'=>$unit_id
+                ];
+                // dd($discount_total_debit,$discount_total_credit,$discount_item);
+                if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
+                    $data['type'] = 'error';
+                    $data['message'] = 'Discount journal debit and credit balance mismatch';
+                    return $data;
+                }
+            
+                if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
+                {
+                    $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '','Discount Loan Settlement', $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
+                    if($discount_journal['success'] == false)
+                    {
+                        $data['type'] = 'error';
+                        $data['message'] = 'Discount journal creation failed';
+                        return $data;
+                    }
+                }
+                if($rmg_value > 0 || $tax_value > 0 || $bank_charge_value){
                     $item_data = [];
                     $total_amount = 0;
                     $journalInfo['item_details'] = [
@@ -1729,6 +1735,20 @@ class BankAdviceController extends Controller
                             'value' => $value['rate']
                         ]
                     ];
+                    if($bank_charge_value > 0 && $bce_coa_id)
+                    {
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $bce_coa_id,
+                            'debit' => $bank_charge_value,
+                            'credit' => 0,
+                            'narration' => 'Bank charge export value $'.$value['bank_charge_amount'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $journalInfo['details_id'],
+                        ]);
+                        $total_amount += $bank_charge_value;
+                        $journalInfo['item_details'][] = ['key'=> 'BANK CHARGE EXPORT','value'=>'USD '.$value['bank_charge_amount']];
+                    }
                     if($rmg_value > 0 && $journalInfo['central_fund'])
                     {
                         array_push($item_data, [
@@ -1782,7 +1802,7 @@ class BankAdviceController extends Controller
                     ];
                     $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
                     $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-
+                    // dd($debitSum,$creditSum,$item_data);
                     if ($debitSum != $creditSum) {
                         $data['type'] = 'error';
                         $data['message'] = 'RMG & Tax Journal debit and credit balance mismatch';

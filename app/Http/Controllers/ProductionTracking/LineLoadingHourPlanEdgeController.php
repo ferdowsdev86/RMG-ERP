@@ -320,12 +320,13 @@ class LineLoadingHourPlanEdgeController extends Controller
 
     public function downloadPlanTemplate(Request $request)
     {
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
-            'file' => 'required|mimes:xlsx,xls',
             'unit' => 'required',
             'month' => 'required|date_format:Y-m',
             'type' => 'required',
         ]);
+        
         if ($validator->fails()) {
             return ['type' => 'error', 'message' => $validator->errors()->first()];
         }

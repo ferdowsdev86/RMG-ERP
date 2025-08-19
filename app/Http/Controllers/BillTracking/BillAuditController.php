@@ -746,8 +746,9 @@ class BillAuditController extends Controller
                             if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE )
                             {
                                 // dd(2);
-                                if (in_array($billReceive->bill_receive_type,[22])) {
-                                    if($billReceive->subject->type == 'Internal') {
+                                // dd($billReceive->subject->type);
+                                if (in_array($billReceive->bill_receive_type,[22, 23])) {
+                                    if($billReceive->subject->type == 'Internal' || $billReceive->bill_receive_type == 23) {
                                         $journal = $this->billTrackingService->cnf_import_expense_journal($billReceive);
                                         if($journal['status'] == false)
                                         {

@@ -50,7 +50,8 @@ class LineLoadingHourPlanEdgeController extends Controller
                 JSON_ARRAYAGG(
                     JSON_OBJECT(
                         'date', llht.plan_date,
-                        'hour_target', llht.target_hour
+                        'hour_target', llht.target_hour,
+                        'efficiency', llht.plan_efficiency
                     )
                 ) AS details
             FROM line_loading_hour_plan_edge AS llhp
@@ -63,9 +64,6 @@ class LineLoadingHourPlanEdgeController extends Controller
                 llhp.plan_month_year, llhp.created_at, llhp.updated_at, 
                 llhp.man_power, llhp.opr_id
         ", [$request->unit, $request->month]);
-
-
-        // dd($planData);
             
         if ($request->ajax()) {
             return view('production.line-loading.partials.hour-plan-edge-data', compact('planData'))->render();
@@ -76,31 +74,32 @@ class LineLoadingHourPlanEdgeController extends Controller
 
     public function uploadNew(Request $request)
     {
-        $result['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'file' => 'required|mimes:xlsx,xls',
             'unit' => 'required',
+            'type' => 'required',
         ]);
 
         if ($validator->fails()) {
-            $result['message'] = $validator->errors()->first();
-            return $result;
+            return ['type' => 'error', 'message' => $validator->errors()->first()];
         }
 
         DB::beginTransaction();
-
+        // dd($request->all());
         try {
-            $fileDates = [];
             $importSheets = Excel::toArray(new ProductionPlanImporter, $request->file('file'));
             $sheet = $importSheets[0];
 
-            // Parse header to extract dates
+            $startCol = $request->type === 'hour' ? 4 : 3;
+            $fileDates = [];
+
+            // Parse header row for dates
             foreach ($sheet[0] as $colIndex => $colValue) {
-                if ($colIndex < 4) continue;
+                if ($colIndex < $startCol) continue;
 
                 if (is_numeric($colValue)) {
                     $UNIX_DATE = ($colValue - 25569) * 86400;
-                    $date = gmdate("Y-m-d", $UNIX_DATE);
+                    $date      = gmdate("Y-m-d", $UNIX_DATE);
                 } elseif (strtotime($colValue) !== false) {
                     $date = date("Y-m-d", strtotime($colValue));
                 } else {
@@ -109,105 +108,113 @@ class LineLoadingHourPlanEdgeController extends Controller
 
                 $fileDates[$colIndex] = $date;
             }
-            
-            $today = date('Y-m-d', strtotime('-1 day')); // Today's date minus 1 day
-            if(date('D', strtotime('-1 day')) == 'Fri') {
-                $today = date('Y-m-d', strtotime('-2 day')); // Today's date minus 2 day
+
+            // Today cutoff (yesterday, except Friday → go back 2 days)
+            $today = date('Y-m-d', strtotime('-1 day'));
+            if (date('D', strtotime('-1 day')) == 'Fri') {
+                $today = date('Y-m-d', strtotime('-2 day'));
             }
 
-            $currMonYr = date('Y-m');
-            $monYr = array_values($fileDates)[0];
-            if($monYr) {
-                $monYrEx = explode('-', $monYr);
-                if(count($monYrEx) > 1){
-                    $currMonYr = date('Y-m', strtotime($monYr));
-                }
-            }
+            $monYr     = array_values($fileDates)[0] ?? null;
+            $currMonYr = $monYr ? date('Y-m', strtotime($monYr)) : date('Y-m');
 
-            $checkExistsPlan = DB::table('line_loading_hour_plan_edge')
+            // If first time inserting for this month → start from 1st of month
+            $queryExistsPlan = DB::table('line_loading_hour_plan_edge')
                 ->where('unit_id', $request->unit)
-                ->where('plan_month_year', $currMonYr)
-                ->exists();
-
-            if (!$checkExistsPlan) {
-                $today = date('Y-m-d', strtotime($monYr.'-01'));
+                ->where('plan_month_year', $currMonYr);
+            if($request->type == 'hour') {
+                $queryExistsPlan->where('hour_status', 1);
+            } else {
+                $queryExistsPlan->where('eff_status', 1);
             }
-            // dd($today);
-            // Process data rows
+            $checkExistsPlan = $queryExistsPlan->exists();
+            // dd($checkExistsPlan);
+            if (!$checkExistsPlan && $monYr) {
+                $today = date('Y-m-d', strtotime($monYr . '-01'));
+            }
+            // dd($today, $sheet);
+            // Process rows
             foreach (array_slice($sheet, 1) as $row) {
                 if (empty($row[0])) continue;
 
                 $lineName = trim($row[0]);
                 $lineId   = $row[1] ?? null;
                 $oprId    = $row[2] ?? null;
-                $manpower = $row[3] ?? 0;
+                $manpower = $request->type === 'hour' ? ($row[3] ?? null) : null;
 
                 $details = [];
                 foreach ($row as $colIndex => $value) {
-                    if ($colIndex < 4) continue;
+                    if ($colIndex < $startCol) continue;
+
                     $date = $fileDates[$colIndex] ?? null;
                     if (!$date || $value === null || $value === '') continue;
 
-                    $details[] = [
-                        'plan_date'   => $date,
-                        'target_hour' => $value,
-                    ];
+                    $details[] = $request->type === 'hour'
+                        ? ['plan_date' => $date, 'target_hour' => $value]
+                        : ['plan_date' => $date, 'plan_efficiency' => $value];
                 }
 
                 if (empty($details)) continue;
 
                 $firstDate = $details[0]['plan_date'];
                 $planMonthYear = Carbon::parse($firstDate)->format('Y-m');
-
-                // Check for existing plan
-                $plan = LineLoadingHourPlanEdge::where([
-                    'unit_id' => $request->unit,
-                    'line_id' => $lineId,
-                    'line'    => $lineName,
-                    'plan_month_year' => $planMonthYear,
-                ])->first();
-
-                // If not exists, create plan
-                if (!$plan) {
-                    $plan = LineLoadingHourPlanEdge::create([
-                        'unit_id' => $request->unit,
-                        'line_id' => $lineId,
-                        'line'    => $lineName,
+                // Create or update master plan
+                $plan = LineLoadingHourPlanEdge::firstOrCreate(
+                    [
+                        'unit_id'         => $request->unit,
+                        'line_id'         => $lineId,
+                        'line'            => $lineName,
                         'plan_month_year' => $planMonthYear,
-                        'man_power' => $manpower,
-                        'opr_id' => $oprId,
-                    ]);
+                    ]
+                );
+
+                // Update logic
+                $updateData = ['opr_id' => $oprId];
+
+                // Only update man_power if file is type 'hour' and manpower is provided
+                if ($request->type === 'hour') {
+                    $updateData['man_power'] = $manpower;
+                    $updateData['hour_status'] = 1;
+                } else {
+                    $updateData['eff_status'] = 1;
                 }
 
-                // Create or update target hour entries
+                // Perform the update
+                $plan->update($updateData);
+
+                // Process details (child rows)
                 foreach ($details as $detail) {
-                    // Skip if date is before today
-                    if ($detail['plan_date'] < $today) {
-                        continue;
+                    if ($detail['plan_date'] < $today) continue;
+
+                    $where = [
+                        'line_loading_hour_plan_id' => $plan->id,
+                        'plan_date'=> $detail['plan_date'],
+                    ];
+
+                    if ($request->type == 'hour') {
+                        $targetHour  = $detail['target_hour'];
+                        $otHour      = $targetHour > 8 ? ($targetHour - 8) * $manpower : 0;
+                        $workingHour = $manpower * $targetHour;
+
+                        $update = [
+                            'target_hour'  => $targetHour,
+                            'ot_hour'      => $otHour,
+                            'working_hour' => $workingHour,
+                        ];
+                    } else {
+                        $update = [
+                            'plan_efficiency' => $detail['plan_efficiency'],
+                        ];
                     }
 
-                    $targetHour = $detail['target_hour'];
-                    $otHour = $targetHour > 8 ? ($targetHour - 8) * $manpower : 0;
-                    $workingHour = $manpower * $targetHour;
-
-                    LineLoadingHourTargetEdge::updateOrCreate(
-                        [
-                            'line_loading_hour_plan_id' => $plan->id,
-                            'plan_date' => $detail['plan_date'],
-                        ],
-                        [
-                            'target_hour' => $targetHour,
-                            'ot_hour' => $otHour,
-                            'working_hour' => $workingHour,
-                        ]
-                    );
+                    LineLoadingHourTargetEdge::updateOrCreate($where, $update);
                 }
             }
 
             DB::commit();
             return response()->json([
-                'type' => 'success',
-                'message' => 'Data imported and updated successfully'
+                'type'    => 'success',
+                'message' => 'Data imported and updated successfully',
             ]);
 
         } catch (\Exception $e) {
@@ -216,17 +223,75 @@ class LineLoadingHourPlanEdgeController extends Controller
         }
     }
 
-    private function generateData(Request $request, $unit, $month)
+
+    private function generateData(Request $request, $unit, $month, $type)
     {
-        $header = ['line' => 'line', 'line_id' => 'line_id', 'opr_id' => 'opr_id', 'man_power'=>'man_power'];
+        // $header = ['line' => 'line', 'line_id' => 'line_id', 'opr_id' => 'opr_id', 'man_power'=>'man_power'];
 
-        $startDate = date("Y-m-01", strtotime($month)); // first day of month
-        $daysInMonth = date("t", strtotime($month));    // total days in month
+        // $startDate = date("Y-m-01", strtotime($month)); // first day of month
+        // $daysInMonth = date("t", strtotime($month));    // total days in month
 
+        // $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07'");
+
+        // // dd($planDataTable);
+
+        // for ($i = 0; $i < $daysInMonth; $i++) {
+        //     $dayColumn = date("j-M", strtotime("+$i days", strtotime($startDate)));
+        //     $header[$dayColumn] = $dayColumn;
+        // }
+
+        // // Sample rows
+        // $lines = [];
+
+        // foreach ($planDataTable as $rowData) {
+        //     $row = [
+        //         'line'      => $rowData->line,
+        //         'line_id'   => $rowData->line_id,
+        //         'opr_id'    => $rowData->opr_id
+        //     ];
+
+        //     $lines[] = $row;
+        // }
+
+        // // dd($lines);
+
+        // return [
+        //     $header,
+        //     ...$lines,
+        // ];
+
+        
+        $header = [
+            'line'      => 'line',
+            'line_id'   => 'line_id',
+            'opr_id'    => 'opr_id',
+            'man_power' => 'man_power'
+        ];
+
+        if ($request->type === "efficiency") {
+            $header = [
+                'line'      => 'line',
+                'line_id'   => 'line_id',
+                'opr_id'    => 'opr_id',
+            ];
+        }
+        
+        $startDate   = date("Y-m-01", strtotime($month)); // first day of month
+        $daysInMonth = date("t", strtotime($month));     // total days in month
+
+        // Build query based on type
         $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07'");
-
+        
         // dd($planDataTable);
 
+        // dd($request->type);
+
+        if ($request->type === "efficiency") {
+            // dd("hi");
+            $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07' AND `opr_id` = 2");
+        }
+
+        // Add days to header
         for ($i = 0; $i < $daysInMonth; $i++) {
             $dayColumn = date("j-M", strtotime("+$i days", strtotime($startDate)));
             $header[$dayColumn] = $dayColumn;
@@ -237,11 +302,10 @@ class LineLoadingHourPlanEdgeController extends Controller
 
         foreach ($planDataTable as $rowData) {
             $row = [
-                'line'      => $rowData->line,
-                'line_id'   => $rowData->line_id,
-                'opr_id'    => $rowData->opr_id
+                'line'    => $rowData->line,
+                'line_id' => $rowData->line_id,
+                'opr_id'  => $rowData->opr_id
             ];
-
             $lines[] = $row;
         }
 
@@ -251,18 +315,24 @@ class LineLoadingHourPlanEdgeController extends Controller
             $header,
             ...$lines,
         ];
+
     }
 
     public function downloadPlanTemplate(Request $request)
     {
         // dd($request->all());
-        $request->validate([
-            'unit'  => 'required',
+        $validator = Validator::make($request->all(), [
+            'unit' => 'required',
             'month' => 'required|date_format:Y-m',
+            'type' => 'required',
         ]);
-
+        
+        if ($validator->fails()) {
+            return ['type' => 'error', 'message' => $validator->errors()->first()];
+        }
         $unit  = $request->unit;
         $month = $request->month;
+        $type = $request->type;
 
         switch ($unit) {
             case 1:
@@ -276,9 +346,9 @@ class LineLoadingHourPlanEdgeController extends Controller
                 break;
         }
 
-        $fileName = "{$unitName}_Line_Loading_Hour_Plan_Edge_" . date('F_Y', strtotime($month)) . ".xlsx";
+        $fileName = "{$unitName}_Line_Loading_{$type}_Plan_Edge_" . date('F_Y', strtotime($month)) . ".xlsx";
         // dd($fileName);
-        $data = $this->generateData($request, $unit, $month);
+        $data = $this->generateData($request, $unit, $month, $type);
 
         // dd($data);
 

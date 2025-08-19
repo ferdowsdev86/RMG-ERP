@@ -3,7 +3,9 @@
 @section('main-content')
 @push('css')
     <style>
-        
+        .table thead th {
+            vertical-align: middle;
+        }
     </style>
 @endpush
 @php
@@ -17,7 +19,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Production Tracking</a>
                 </li>
-                <li class="active">Line Loading Hour Plan</li>
+                <li class="active">Line Loading Hour/Efficiency Plan</li>
                 <li class="top-nav-btn">
                     <a class="btn btn-sm btn-info text-white line-plan-download mr-5"><i class="las la-download"></i>Download File Format</a>
                     <a class="btn btn-sm btn-success text-white line-file-upload"><i class="las la-file-excel"></i> Upload File</a>
@@ -88,9 +90,21 @@
                         <div class="panel-body">
                             <form class="form-horizontal needs-validation form" id="downloadProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
                                 {{ $csrf_token }}
-                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message-download"></p></div>
                                 <div class="row justify-content-center">
                                     <div class="col">
+                                        <!-- radio Button for hour & efficiency-->
+                                        <div class="d-flex justify-content-center mb-3">
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option1" value="hour" required>
+                                                <label class="form-check-label" for="option1">Hour</label>
+                                            </div>
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option2" value="efficiency" required>
+                                                <label class="form-check-label" for="option2">Efficiency</label>
+                                            </div>
+                                        </div>
+                                        
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit Name', 'id'=>'unit', 'class'=> 'form-control', 'required'=>'required']) }}  
                                             <label for="unit"> Unit Name </label>
@@ -134,9 +148,19 @@
                         <div class="panel-body">
                             <form class="form-horizontal needs-validation form" id="fileProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
                                 {{ $csrf_token }}
-                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message-upload"></p></div>
                                 <div class="row justify-content-center">
                                     <div class="col">
+                                        <div class="d-flex justify-content-center mb-3">
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option3" value="hour" required>
+                                                <label class="form-check-label" for="option3">Hour</label>
+                                            </div>
+                                            <div class="form-check mr-3">
+                                                <input class="form-check-input" type="radio" name="type" id="option4" value="efficiency" required>
+                                                <label class="form-check-label" for="option4">Efficiency</label>
+                                            </div>
+                                        </div>
                                         <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit Name', 'id'=>'unit', 'class'=> 'form-control', 'required'=>'required']) }}  
                                             <label for="unit"> Unit Name </label>
@@ -220,7 +244,7 @@
         })
         .catch(error => {
             $(".app-loader").hide();
-            $("#alert-message").html(error.message);
+            $("#alert-message-download").html(error.message);
             $("#alert-section").show();
         });
     });
@@ -246,7 +270,7 @@
                     $('#file-details').modal('hide');
                     document.getElementById('fileProcess').reset();
                 }else{
-                    $("#alert-message").html(response.message);
+                    $("#alert-message-upload").html(response.message);
                     $("#alert-section").show();
                 }
             },

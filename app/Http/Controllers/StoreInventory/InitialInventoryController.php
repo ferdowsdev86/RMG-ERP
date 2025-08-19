@@ -1046,7 +1046,8 @@ class InitialInventoryController extends Controller
             $tape_colors = DB::table("mr_tape_color")->whereIn('supplier_id',$this->suppliers)->selectRaw('id,tape_color as name')->get();
         }
         $styles = DB::table('mr_style')->whereIn('stl_id',$this->styles)->pluck('stl_no','stl_id')->toArray();
-        $po             = DB::table('mr_purchase_order')->where('mr_order_entry_order_id',$this->orders)->selectRaw('po_id,po_no,clr_id,mr_order_entry_order_id as order_id')->get();
+
+        $po             = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id',$this->orders)->selectRaw('po_id,po_no,clr_id,mr_order_entry_order_id as order_id')->get();
         $poColors       = $po->pluck('clr_id')->toArray();
         $styleColors    = DB::table('mr_style_color')->whereIn('stl_id',$this->styles)->pluck('clr_id')->toArray();
         $color_ids      = array_unique(array_merge($poColors,$styleColors));

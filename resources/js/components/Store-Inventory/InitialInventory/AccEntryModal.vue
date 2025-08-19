@@ -132,6 +132,7 @@
                                                                     <tr class="text-center bg-primary text-white">
                                                                         <th>Action</th>
                                                                         <th>SL</th>
+                                                                        <th>PO</th>
                                                                         <th>Color</th>
                                                                         <th>Shade</th>
                                                                         <th>Brand</th>
@@ -144,6 +145,11 @@
                                                                 <tbody>
                                                                     <tr>
                                                                         <th colspan="2" class="text-right"><b>Total</b></th>
+                                                                        <td>
+                                                                            <v-select @input="setValueToSizeDetails(details,'po_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_${i+'_'+j+'_'+l}`" v-model="details.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select @input="setValueToSizeDetails(details,'clr_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j}`" v-model="details.clr_id" :options="parseInt(details.clr_source) === 1 ? colors : all_colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -175,6 +181,11 @@
                                                                     <tr v-for="(sd,k) in details.size_details" :key="`${i+'_'+j+'_'+k}`">
                                                                         <td class="text-center"><button :disabled="parseInt(gate_in_packing_status)===2" type="button" v-if="k!==0" class="btn btn-sm btn-outline-danger" @click="details.size_details.splice(k,1)"><i class="fa fa-minus-square"></i></button></td>
                                                                         <td class="text-center">{{ k+1 }}</td>
+                                                                        <td>
+                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_id_${i+'_'+j+'_'+k}`" v-model="sd.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j+'_'+k}`" v-model="sd.clr_id" :options="colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -211,7 +222,7 @@
                                                                         <td class="text-center">
                                                                             <button type="button" class="btn btn-sm btn-outline-success" @click="addNewSizeDetails(details)"><i class="fa fa-plus-square"></i></button>
                                                                         </td>
-                                                                        <td colspan="8"></td>
+                                                                        <td colspan="9"></td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>

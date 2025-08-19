@@ -259,6 +259,16 @@ class DashboardController extends Controller
         ->pluck('hr_floor_name', 'hr_floor_id')
         ->toArray();
 
+        // unit wise budget manpower
+        $getBudgetMp = DB::table('hr_budget_details as bd')
+            ->select('l.hr_line_floor_id', DB::raw('SUM(bd.man_power) as budget_manpower'))
+            ->join('hr_budget_master as bm', 'bm.id', '=', 'bd.budget_id')
+            ->join('hr_line as l', 'bd.line_id', '=', 'l.hr_line_id')
+            ->where('bm.unit_id', $unit_id)
+            ->groupBy('l.hr_line_floor_id')
+            ->pluck('budget_manpower', 'l.hr_line_floor_id');
+        // dd($getBudgetMp);
+
         $plan_data = DB::table('line_loading_hour_target_edge as t')
         ->select(
             'hf.hr_floor_id',
@@ -327,7 +337,7 @@ class DashboardController extends Controller
             $rate = 77.9;
             // $temp_floor_data['plan_hrs'] = $floor_plan_data[$floor_id]['total_month_plan_hrs'] ?? 0;
 
-            $temp_floor_data['budget_manpower'] = $floor_plan_data[$floor_id]['total_month_manpower'] ?? 0;
+            $temp_floor_data['budget_manpower'] = $getBudgetMp[$floor_id]?? 0;
 
             // $temp_floor_data['plan_cost'] = round($temp_floor_data['plan_hrs'] * $rate);
             $temp_floor_data_plan_ot = 0;
@@ -381,8 +391,8 @@ class DashboardController extends Controller
         $total_given_date_actual_hrs    = collect($floor_data)->sum('given_date_actual_hrs');
         $total_plan_hrs                 = collect($floor_data)->sum('plan_hrs');
         $total_actual_ot                = collect($floor_data)->sum('actual_ot');
-        $avg_plan_hrs                   = number_format($total_plan_hrs/($total_budget_manpower*14),2,'.','');
-        $avg_achieve_hrs                = number_format($total_actual_ot/($total_budget_manpower*14),2,'.','');
+        $avg_plan_hrs                   = ($total_plan_hrs > 0 && $total_budget_manpower > 0)?(number_format($total_plan_hrs/($total_budget_manpower*14),2,'.','')):0;
+        $avg_achieve_hrs                = ($total_plan_hrs > 0 && $total_budget_manpower > 0)?(number_format($total_actual_ot/($total_budget_manpower*14),2,'.','')):0;
         $data['total'] = [
             'given_date_man_power' => collect($floor_data)->sum('given_date_man_power'),
             'given_date_day_plan' => $date_wise_data[$request->date]['plan_avg_ot_hrs'] ?? 0,

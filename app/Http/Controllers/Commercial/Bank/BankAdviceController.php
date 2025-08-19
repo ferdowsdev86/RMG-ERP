@@ -1225,6 +1225,7 @@ class BankAdviceController extends Controller
                 $invoice->interest_amount = 0;
                 $invoice->discount_settlement_amount = 0;
                 $invoice->stl_amount = 0;
+                $invoice->bank_charge_amount = 0;
                 $invoice->rate = '';
                 $invoice->rdt = date('Y-m-d');
                 $invoice->checked = false;
@@ -1400,12 +1401,15 @@ class BankAdviceController extends Controller
                 return $data;
             }
           
-            $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '','Discount Loan Settlement', $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
-            if($discount_journal['success'] == false)
+            if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
             {
-                $data['type'] = 'error';
-                $data['message'] = 'Discount journal creation failed';
-                return $data;
+                $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '','Discount Loan Settlement', $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
+                if($discount_journal['success'] == false)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = 'Discount journal creation failed';
+                    return $data;
+                }
             }
         
             // account journal

@@ -1430,9 +1430,14 @@ export default {
                 sup_roll_no:'',
                 order_code:'',
                 stl_id:'',
+                unit_id:this.inputField.user_unit_id,
                 os_unit_id:'',
-                unit_id:this.inputField.user_unit_id
+                clr_name:'',
+                stl_no:'',
+                po_no:'',
+                after_clr_group_name:''
             };
+
             this.roll_list = [];
         },
         onOrderSearch(search, loading) {
@@ -1742,6 +1747,8 @@ export default {
             this.dialog = false;
         },
         async save(type) {
+    
+            
             if(type === 1)
             {
                 if(this.btnDisable)  return;
@@ -1751,6 +1758,12 @@ export default {
 
             if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16)
             {
+                const hasSearch = this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_code || this.search_params.stl_no || this.search_params.clr_name || this.search_params.after_clr_group_name
+                if(hasSearch)
+                {
+                    $.notify("Please clear search fields first!",'error');
+                    return;
+                }
                 this.inputField.rolls = this.checkedRolls;
             }
 

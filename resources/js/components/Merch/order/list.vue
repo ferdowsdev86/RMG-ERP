@@ -578,6 +578,146 @@
                         </div>
                     </div>
                 </div>
+                <!-- order summary -->
+                <div class="modal fade apps-modal" id="orderDetailsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content" style="height:auto;width: 480px;left: 15%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <h4 class="font-weight-bold text-center">Order details summary</h4>
+                                <hr>
+                                <div v-if="order_summary.loader" class="ot_section">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                    </div>
+                                </div>
+                                <div v-else>
+                                    <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                        <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                            <thead>
+                                                <tr class="text-center sticky-top active">
+                                                    <th class="bg-custom">Name</th>
+                                                    <th class="bg-custom">Com.(%)</th>
+                                                    <th class="bg-custom">UOM</th>
+                                                    <th class="bg-custom">Unit Price</th>
+                                                    <th class="bg-custom">Total Price</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody v-if="order_summary.summary != null">
+                                                <tr>
+                                                    <td colspan="4"><b>Fabric Cost</b></td>
+                                                    <td><b>{{ order_summary.summary.fabric_bom }}</b></td>
+                                                </tr>
+                                                
+                                                <tr>
+                                                    <td colspan="4"><b>Trims Cost</b></td>
+                                                    <td><b>{{ order_summary.summary.trims_bom }}</b></td>
+                                                </tr>
+                                                <!-- special operation -->
+                                                <tr v-for="(spo,k) in order_summary.value.operation" :key="k" v-if="spo.opr_name != ''">
+                                                    <td colspan="2"><b>{{ spo.opr_name }}</b></td>
+                                                    <td colspan="2">
+                                                        {{ spo.uom }}
+                                                    </td>
+                                                    <td>
+                                                        {{ spo.unit_price }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Testing Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.testing_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>CM Cost</b></td>
+                                                    
+                                                    <td>
+                                                        {{ order_summary.summary.cm }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Commercial Cost</b></td>
+                                                    
+                                                    <td>
+                                                        {{ order_summary.summary.commercial_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Inspection Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.inspection_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Freight Cost</b></td>
+                                                    
+                                                    <td>
+                                                        {{ order_summary.summary.freight_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Courier Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.courier_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Certificate Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.certificate_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>Common HO Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.common_ho_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><b>TC Cost</b></td>
+                                                    <td>
+                                                        {{ order_summary.summary.tc_cost }}
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><h4 class="fwb">Net FOB</h4></td>
+                                                    <td><h4 class="fwb">{{ order_summary.to_summary.net_fob }}</h4></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Buyer FOB</b></td>
+                                                    <td>
+                                                        {{ order_summary.commission.buyer_comission_percent }}
+                                                    </td>
+                                                    <td>%</td>
+                                                    <td>
+                                                        <b>{{ order_summary.to_summary.buyer_per_price }}</b>
+                                                    </td>
+                                                    <td><b>{{ order_summary.to_summary.buyer_fob }}</b></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Agent FOB</b></td>
+                                                    <td>
+                                                        {{ order_summary.commission.agent_comission_percent }}
+                                                    </td>
+                                                    <td>%</td>
+                                                    <td><b>{{ order_summary.to_summary.agent_per_price }}</b></td>
+                                                    <td><b>{{ order_summary.to_summary.agent_fob }}</b></td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="2" class="tsticky-bottom"><h4 class="fwb">Total FOB</h4></td>
+                                                    <td colspan="2" class="tsticky-bottom"></td>
+                                                    <td class="tsticky-bottom"><h4 class="fwb">{{ order_summary.to_summary.total_fob }}</h4></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </template>
     </div>
@@ -637,6 +777,13 @@ export default {
                 style_list: [],
                 order: {},
                 style: {}
+            },
+            order_summary:{
+                loader: false,
+                value: null,
+                summary: null,
+                to_summary: null,
+                commission: null,
             },
             order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},{key:"Replenishment",value:'10'},{key:"Development",value:'11'}],
             updateBtn: true,
@@ -893,6 +1040,12 @@ export default {
                             icon: "fa-cart-plus",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
                             disabled: row => !this.attributes.place_to_po
+                        },
+                        {
+                            label: "Order Summary",
+                            icon: "fa-info-circle",
+                            action: this.orderSummaryView,
+                            disabled: row => !this.attributes.order_quick_view
                         },
                         {
                             label: "Order BOM View",
@@ -1248,6 +1401,31 @@ export default {
             this.showModal("Order View");
             const url = `/merch/orders/${row.order_id}?view_type=Order%20View`;
             this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
+        },
+        async orderSummaryView(row) {
+            $("#orderDetailsModal").modal('show');
+            this.order_summary.loader = true;
+            let data = {
+                order_qty: row.order_qty,
+                order_id: row.order_id
+            };
+            await axios.get(this.base_url+'/merch/order-costing-by-single-order', {
+                params: data
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.order_summary.value = response.data.value;
+                    this.order_summary.summary = response.data.summary;
+                    this.order_summary.to_summary = response.data.to_summary;
+                    this.order_summary.commission = response.data.commission;
+                    this.order_summary.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.order_summary.loader = false;
+            })
         },
         async updateOrder(){
             let flag = 0;
@@ -1668,7 +1846,8 @@ export default {
                 $.notify('Order Qty can not be less than liability qty');
                 ord.order_qty = ord.liability_qty;
             }
-        }
+        },
+        
     }
 };
 </script>

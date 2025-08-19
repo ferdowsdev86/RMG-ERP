@@ -268,6 +268,20 @@
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
+                                                                    <a v-if="([1,2]).includes(parseInt(row.status)) && attributes.can_approve === true"
+                                                                        type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="laysheetRollback(row,2)"><i
+                                                                            class="ace-icon fa fa-arrow-left bigger-120 text-primary"></i>
+                                                                        <span class="text-black">Back to Draft</span>
+                                                                    </a>
+                                                                    <a v-if="parseInt(row.status) === 2 && attributes.can_approve === true"
+                                                                        type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="laysheetRollback(row,1)"><i
+                                                                            class="ace-icon fa fa-check-circle bigger-120 text-success"></i>
+                                                                        <span class="text-black">Back to Approval</span>
+                                                                    </a>
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -284,12 +298,12 @@
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-danger"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
-                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                    <!-- <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleGenerate(row)"><i
                                                                             class="ace-icon fa fa-file-archive-o bigger-120 text-chery"></i>
                                                                         <span class="text-black">Bundle Generate</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i
@@ -2025,7 +2039,22 @@ export default {
                     });
             }
         },
-
+        laysheetRollback(row,type)
+        {
+            if(confirm(`Are you sure to back laysheet LS-${row.id} ${type === 2 ? 'draft' : 'approval'} stage`))
+            {
+                this.options.loader = true;
+                axios.get(`/production/laysheet-rollback/${row.id}/${type}`)
+                    .then((res) => {
+                        this.options.loader = false;
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.getListData();
+                        }
+                    });
+            }
+        },
         viewItem(row)
         {
             this.view_data = row;

@@ -228,7 +228,7 @@ class BillApprovalController extends Controller
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','vehicle_no','invoice')->findOrFail($approval->subject_id);
-                //dd($billReceive->bill->approval_process_id);                
+                // dd($billReceive->bill->approval_process_id);
                 if($billReceive->bill->approval_process_id == 11)
                 {
                     $getProcess = BillReceive::getCFBillProcess();
@@ -242,7 +242,6 @@ class BillApprovalController extends Controller
                         $bill_status = $request->status == 5 ? 5 : 2;
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
-
                 }elseif($billReceive->bill->approval_process_id == 15){
                     $getProcess = MrSampleCourier::getCourierDocumentProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
@@ -271,7 +270,6 @@ class BillApprovalController extends Controller
 
                     $request['status'] = $tt_payment_status ? $tt_payment_status : $billReceive->status;
                 }else{
-
                     if($billReceive->tt_rtgs == 1)
                     {
                         $getProcess = BillReceive::getBillProcess();
@@ -517,10 +515,10 @@ class BillApprovalController extends Controller
                                     'notified_id' => $approval['notified_id']
                                 ]);
                                 
-                                if($billReceive->bill_receive_type == 22){
+                                if(in_array($billReceive->bill_receive_type, [22, 23])){
+                                    // dd($billReceive->bill->bill_type);
                                     //make provision journal for each charge heads
-                                    $cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Provision')
-                                    ->where('source_point', 'C&F IMPORT BILL BILL');
+                                    $cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Provision');
                                     if(!$cq->exists()){
                                         $journal = $this->billTrackingService->provision_journal($billReceive);
                                         if($journal['status'] == false){
@@ -529,7 +527,7 @@ class BillApprovalController extends Controller
                                             DB::rollback();
                                             return response()->json($data);
                                         }
-                                    }                                    
+                                    }
                                 }
 
                                 if(in_array($billReceive->status,[5,7]) && $billReceive->bill->approval_process_id == 12)
@@ -887,6 +885,20 @@ class BillApprovalController extends Controller
                 if(in_array($billReceive->status,[1,5,7,17,19,21,22])) {
                     $data['type'] = 'success';
                     $data['message'] = "Approved";
+
+                    //make provision journal for each charge heads for C&F Import Bill, C&F Export Bill (Internal)
+                    if(in_array($billReceive->bill_receive_type, [22, 23])){                        
+                        $cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Provision');
+                        if(!$cq->exists()){
+                            $journal = $this->billTrackingService->provision_journal($billReceive);
+                            if($journal['status'] == false){
+                                $data['type'] = 'error';
+                                $data['message'] = $journal['message'];
+                                DB::rollback();
+                                return response()->json($data);
+                            }
+                        }
+                    }
                 } else {
                     $data['message'] = "Rejected";
                 }

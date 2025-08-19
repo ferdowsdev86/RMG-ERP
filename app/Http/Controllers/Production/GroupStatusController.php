@@ -32,8 +32,13 @@ class GroupStatusController extends Controller
 
     public function index(Request $request)
     {
+        // dd($request->all());
         $data['request'] = $request->all();
-        $unitList = [1,2,3,8];
+        if(isset($request->unit) && $request->unit != null) {
+            $unitList = explode(',', $request->unit);
+        }else {
+            $unitList = [1,2,3,8];
+        }
         $query = DB::table('hr_unit')
             ->select(
                 'hr_unit_id as id', 
@@ -318,7 +323,8 @@ class GroupStatusController extends Controller
                     plan_date,
                     SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) as total_ot_hour,
                     SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) as total_man_power,
-                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot,
+                    SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) 
+                    / NULLIF(SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END), 0) AS avg_ot,
                     CONCAT(llhpe.unit_id, "|", plan_date) AS unit_plan
                 ')
                 ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
@@ -326,7 +332,7 @@ class GroupStatusController extends Controller
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
                 ->groupBy('llhpe.unit_id', 'plan_date')
                 ->get();
-
+            // dd($getOtPlan);
             $achieveLookup = [];
             $achieveSectionOt = [];
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
@@ -411,7 +417,6 @@ class GroupStatusController extends Controller
 
             foreach ($params['unit'] as $unitId) {
                 $unitGroup = collect($getOtPlan)->filter(fn($row) => $row->unit_id == $unitId);
-
                 $avgPlanOtList = $unitGroup->pluck('avg_ot')->filter();
 
                 // If no plan data and unit_id = 8, use default value
@@ -435,11 +440,15 @@ class GroupStatusController extends Controller
                         $achieveOtTotal += $att->ot_hour ?? 0;
                     }
                 }
+                // plan
+                $totalPlanManPower = collect($unitGroup)->sum('total_man_power');
+                $totalOtHour = collect($unitGroup)->sum('total_ot_hour');
 
                 $getOtMtdUnitWise[$unitId] = (object)[
-                    'avg_plan_avg_ot'      => $avgPlanOtList->count()
-                        ? round($avgPlanOtList->avg(), 2)
-                        : 0,
+                    'avg_plan_avg_ot'      => ($totalPlanManPower > 0 && $totalOtHour > 0)?round($totalOtHour/$totalPlanManPower, 2):0,
+                    // 'avg_plan_avg_ot'      => $avgPlanOtList->count()
+                    //     ? round($avgPlanOtList->avg(), 2)
+                    //     : 0,
                     // 'avg_achieve_avg_ot'   => $achieveOtList->count()
                     //     ? round($achieveOtList->avg(), 2)
                     //     : 0,
@@ -448,7 +457,7 @@ class GroupStatusController extends Controller
                     'total_achieve_ot_hour' => $achieveOtTotal,
                 ];
             }
-            // dd($getOtMtdUnitWise[2]);
+
             /*$getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
                 ->map(function($unitGroup, $unitId) use ($achieveLookup) {
@@ -1904,7 +1913,7 @@ class GroupStatusController extends Controller
                 ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
                 // Join latest ie_style_smv record (by stl_id and unit_id)
-                ->leftJoin(DB::raw('
+                /*->leftJoin(DB::raw('
                     (
                         SELECT 
                             MAX(smv.id) as id, 
@@ -1917,6 +1926,25 @@ class GroupStatusController extends Controller
                         GROUP BY smv.stl_id, smv.unit_id, iso.line_id
                     ) as latest_smv
                 '), function ($join) {
+                    $join->on('latest_smv.stl_id', '=', 's.stl_id');
+                    $join->on('latest_smv.line_id', '=', 'a.hr_line_id');
+                    $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');
+                })*/
+                ->leftJoin(DB::raw('(
+                    SELECT smv.id, smv.stl_id, smv.unit_id, iso.line_id
+                    FROM mbm_ie.ie_style_smv AS smv
+                    JOIN mbm_ie.ie_style_operations AS iso ON iso.ie_style_smv_id = smv.id
+                    JOIN (
+                        SELECT smv.stl_id, smv.unit_id, iso.line_id, MAX(iso.date) as max_date
+                        FROM mbm_ie.ie_style_smv AS smv
+                        JOIN mbm_ie.ie_style_operations AS iso ON iso.ie_style_smv_id = smv.id
+                        GROUP BY smv.stl_id, smv.unit_id, iso.line_id
+                    ) as latest_dates
+                    ON smv.stl_id = latest_dates.stl_id
+                    AND smv.unit_id = latest_dates.unit_id
+                    AND iso.line_id = latest_dates.line_id
+                    AND iso.date = latest_dates.max_date
+                ) as latest_smv'), function ($join) {
                     $join->on('latest_smv.stl_id', '=', 's.stl_id');
                     $join->on('latest_smv.line_id', '=', 'a.hr_line_id');
                     $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');

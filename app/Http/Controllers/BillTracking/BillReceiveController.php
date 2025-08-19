@@ -533,15 +533,24 @@ class BillReceiveController extends Controller
         $data['status'] = 'error';
         $input = json_decode($request->fields);
         // dd($input);
-
+        $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
+        $cost_center = CostCentre::where(['hr_unit_id'=>$input->unit_id,'hr_department_id'=>$departmentId])->first();
+        if(isset($input->cost_center_id) && (int) $input->cost_center_id > 0){
+            $input->cost_center = (int) $input->cost_center_id;
+        } else if($cost_center){
+            $input->cost_center = (int) $cost_center->id;
+        }
+        
         $vehicle_model_type = '';
+        $validation = [];
+        $validation["unit_id"] = 
+        $validation["cost_center"] = 
+        $validation["bill_receive_type"] = 
+        $validation["amount"] = 
+        $validation["bill_of_date"] = 
+        $validation["invoice_no"]  = 'required';
         if($input->bill_receive_type == 1)
-        {
-            $validation = [];
-            $validation[ "bill_receive_type"] = 'required';
-            $validation["amount"] = 'required';
-            $validation["bill_of_date"] = 'required';
-            $validation["invoice_no" ]  = 'required';
+        {            
             if($input->transport_bill_type)
             {
                 $ledger_type = TrBillType::where('id',$input->transport_bill_type)->value('ledger_type');
@@ -568,46 +577,23 @@ class BillReceiveController extends Controller
 
                 //dd($input);
             }
-        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {
-            $validation = [];
-            $validation[ "bill_receive_type"] = 'required';
-            $validation["amount"] = 'required';
-            $validation["bill_of_date"] = 'required';
-            $validation["invoice_no" ]  = 'required';
+        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {            
             if($input->service_support_bill_type) {
                 if(empty($input->supplier_id) && empty($input->supplier_name)) {
                     $data["message"][] = 'This supplier is required';
                 }
             }
         } else if($input->bill_receive_type == 13) {
-            $validation = [
-                "bill_receive_type" => 'required',
-                "amount" => 'required',
-                "bill_of_date" => 'required',
-                "invoice_no"   => 'required',
-                "insurance_company_id"   => 'required',
-            ];
+            $validation["insurance_company_id"] = 'required';
         }else{
             if($input->supplier_name)
             {
-                $validation = [
-                    "bill_receive_type" => 'required',
-                    "amount" => 'required',
-                    "bill_of_date" => 'required',
-                    "invoice_no"   => 'required',
-                    "supplier_name"   => 'required',
-                ];
+                $validation["supplier_name"] = 'required';
             }else{
-                $validation = [
-                    "bill_receive_type" => 'required',
-                    "amount" => 'required',
-                    "bill_of_date" => 'required',
-                    "invoice_no"   => 'required',
-                    "supplier_id"   => 'required',
-                ];
+                $validation["supplier_id"] = 'required';
             }
-
         }
+        
         $validator = Validator::make(collect($input)->all(), $validation);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -681,8 +667,6 @@ class BillReceiveController extends Controller
 
         DB::beginTransaction();
         try {
-
-            $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
             $supplierType = '';
             if($vehicle_model_type)
             {
@@ -695,7 +679,33 @@ class BillReceiveController extends Controller
                     $supplierType = 'App\Models\Commercial\Setup\CnfAgent';
                 }
             }
-            $cost_center = CostCentre::where(['hr_unit_id'=>$input->unit_id,'hr_department_id'=>$departmentId])->first();
+            $sType = self::SUPPLIER_TYPE[$billType->supplier_type] ?? null;
+            $sup_type = $sType ? basename(str_replace('\\', '/', $sType)) : '';
+            $supplierTypes = [
+                'Supplier' => 1,
+                'TrSupplier' => 2,
+                'ShippingCompany' => 3,
+                'ExportForwarder' => 4,
+                'InsuranceCompanyName' => 5,
+                'Suppliers' => 6,
+                'CnfAgent' => 7,
+                'MrBuyer' => 9,
+                'SubContractSupplier' => 10,
+                'FCLCustomer' => 11,
+                'Utilities' => 12,
+                'OfficeFactoryRentSupplier' => 13,
+                'LicenseRenewalSupplier' => 15
+            ];
+
+            $suptype = null;
+            if($input->supplier_id){
+                $suptype = $supplierTypes[$sup_type] ?? null;
+
+                if($sup_type == 'CnfAgent' && $input->supplier_id && in_array($input->supplier_id, [2, 7, 8])){
+                    $suptype = null;
+                }
+            }
+            
             $billReceive = [
                 'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $input->invoice_no,
@@ -710,7 +720,7 @@ class BillReceiveController extends Controller
                 'import_supplier' => $input->import_supplier,
                 'remarks' => $input->remarks,
                 'currency' => $input->currency,
-                'cost_center' => isset($input->cost_center_id) ? $input->cost_center_id : ($cost_center ? $cost_center->id : null),
+                'cost_center' => $input->cost_center,
                 'sub_cost_center_id' => isset($input->sub_cost_center_id) ? $input->sub_cost_center_id : NULL,
                 'unit_id' => $input->unit_id,
                 'supplier_id' => $input->supplier_id,
@@ -721,6 +731,7 @@ class BillReceiveController extends Controller
                 'iou_id' => $input->iou_id,
                 'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
                 'supplier_type' => $supplierType,
+                'suptype' => $suptype,
                 'bill_of_date' => $input->bill_of_date ? $input->bill_of_date : date('Y-m-d'),
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id == 348 ? 620 : ($input->is_draft == 2 ? auth()->user()->id : null),

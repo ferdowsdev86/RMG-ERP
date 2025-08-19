@@ -21,6 +21,7 @@ use App\Models\Merch\Style;
 use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\StoreInventory\StInventory;
 use App\Notifications\Merch\NotifyWithEmail;
+use App\Notifications\NotifyWithEmailReport;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendacneSynRepository;
@@ -39,8 +40,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Spatie\Permission\Models\Permission;
 use Response;
+use Spatie\Permission\Models\Permission;
 
 class TestXYZController extends Controller
 {
@@ -70,9 +71,49 @@ class TestXYZController extends Controller
         // $this->att = $att;
     }
 
+    private function _syncPtPlan($planDate, $planMonthYear, $unitId, $productionDate)
+    {
+        echo "Sync operation started";
+
+        DB::statement("
+            UPDATE cuttingedgedb.pt_sewing_daily_line_targets AS pt
+            LEFT JOIN (
+                SELECT 
+                    p.line_id, 
+                    SUM(t.plan_target) AS total_plan_target
+                FROM cuttingedgedb.line_loading_plan_edge AS p
+                LEFT JOIN cuttingedgedb.line_loading_target_edge AS t 
+                    ON t.line_loading_id = p.id  
+                    AND t.plan_date = :plan_date
+                WHERE p.unit_id = :unit_id
+                AND p.plan_month_year = :plan_month_year
+                GROUP BY p.line_id
+            ) AS src
+            ON pt.hr_line_id = src.line_id
+            SET pt.plan_target = COALESCE(src.total_plan_target, 0)
+            WHERE pt.hr_unit_id = :unit_id
+            AND pt.production_date = :production_date
+        ", [
+            'plan_date'        => $planDate,
+            'plan_month_year'  => $planMonthYear,
+            'unit_id'          => $unitId,
+            'production_date'  => $productionDate,
+        ]);
+
+        echo "<br />Sync Completed!";
+    }
+
     public function rfidUpdate()
     {
-
+        // return $this->laySheetRemainSynInv();
+        // return $this->ptSewingUpdate();
+        // return $this->reportMail();
+        return "";
+    }
+    public function permissionCheck($value='')
+    {
+        $permissionName = 'E OT Payment';
+        // return $this->_syncPtPlan();
         /*$fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
             ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
             // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
@@ -110,6 +151,7 @@ class TestXYZController extends Controller
         return (new FastExcel(($d)))->download('roll-detailss.xlsx');*/
 
         /*$permissionName = 'Salary Disburse';
+>>>>>>> origin/test
 
         // Get the permission
         $permission = Permission::where('name', $permissionName)->first();
@@ -134,224 +176,52 @@ class TestXYZController extends Controller
             'direct_users' => $directUsers->pluck('name'),     // or any field
             'role_based_users' => $roleBasedUsers->pluck('name'),
             'all_users' => $allUsers->pluck('name'),
-        ]);*/
+        ]);
+    }
+    public function salaryJournal($value='')
+    {
+        $aduitHistory = [
+          "stage" => 2,
+          "month" => "06",
+          "year" => "2025",
+          "unit_id" => "2",
+          "audit_id" => 176,
+          "status" => "1",
+          "comment" => null,
+          "year_month" => "2025-06"
+        ];
+        $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
+        dd($d);
+    }
 
-
-
-
-        // use Illuminate\Support\Facades\DB;
-
-        // DB::table('hr_attendance_ceil')
-        //     ->where('in_date', 'like', '2025-05%')
-        //     ->where('o_time', '!=', '')
-        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
-        //     ->where('ot_hour', 9)
-        //     ->where('in_date', '2025-05-31')
-        //     ->where('out_time', 'like', '2025-06-01 02%')
-        //     ->update([
-        //         'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
-        //     ]);
-
-        // $d = DB::table('hr_attendance_ceil')
-        //     ->where('in_date', 'like', '2025-05%')
-        //     ->whereNotNull('o_time')
-        //     ->where('o_time', '!=', '')
-        //     ->whereNotNull('out_time')
-        //     ->where('out_time', '!=', '')
-        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
-        //     ->whereRaw("out_time > o_time")
-        //     // ->update([
-        //     //     'out_time' => DB::raw('o_time')
-        //     // ]);
-        //     ->get();
-        // DB::table('hr_attendance_ceil')
-        // ->where('in_date', 'like', '2025-05%')
-        // ->where('o_time', '!=', '')
-        // ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
-        // ->whereRaw('DATE_ADD(out_time, INTERVAL 1 HOUR) > o_time')
-        // ->update([
-        //     'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
-        // ]);
-            
-        // dd('hi');
-        return $this->buyerAttProcessWithSalary();
-        // auto mail not check
-        $today = date('Y-m-d');
-        // $today = date('Y-m-d', strtotime('-1 day'));
-        $getRoll = DB::table('mbm_store_inventory.fabric_color_rolls as r')
-            ->select('r.checked_by', 'u.name as user', 'u.associate_id', 'b.name as bin', DB::raw('COUNT(*) as total_count'), DB::raw('SUM(r.inv_yds) as total_yds'))
-            ->leftJoin('mbm_store_inventory.st_bin as b', 'b.id', 'r.bin_id')
-            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', 'w.id')
-            ->leftJoin('users as u', 'u.id', 'r.checked_by')
-            ->whereDate('checked_at', $today)
-            ->where('w.unit_id', 2)
-            ->where('checked', 1)
-            ->whereNoTNull('checked_by')
-            ->groupBy(['checked_by', 'bin_id'])
-            ->get();
-        if(count($getRoll) > 0){
-            $getUserIds = collect($getRoll)->pluck('associate_id')->unique();
-            $basicInfo = DB::table('hr_as_basic_info as b')
-                ->whereIn('associate_id', $getUserIds)
-                ->leftJoin('hr_department as d', 'b.as_department_id', 'd.hr_department_id')
-                ->pluck('d.hr_department_name', 'b.associate_id');
-            
-            $userWise = collect($getRoll)->groupBy('user')
-                ->map(function($q, $k){
-                    return [
-                        'name' => $k,
-                        'associate_id' => $q->first()->associate_id,
-                        'total' => $q->sum('total_count'),
-                        'total_yds' => round($q->sum('total_yds'))
-                    ];
-                })->sortByDesc('total');
-
-            $binWise = collect($getRoll)->groupBy('bin')
-                ->map(function($q, $k){
-                    return [
-                        'name' => $k,
-                        'total' => $q->sum('total_count')
-                    ];
-                })->sortByDesc('total');
-            // dd($userWise, $getUserIds);
-            $totalCount = collect($userWise)->sum('total')??0;
-            $totalYds = collect($userWise)->sum('total_yds')??0;
-            dd($binWise, $userWise, $getRoll);
-            $mail["subject"] = "Fabric counting details-". $today;
-            $body = 'This is to inform you that, here are the details of the fabric counting data as on '.$today.' are given here:';
-            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
-            $body .= '<thead><tr>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Department</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Yds</th>';
-            $body .= '</tr></thead><tbody>';
-            $unitAtt = [];
-            foreach ($userWise as $key => $d) {
-                $body .= '<tr>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d['name'].'</td>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.($basicInfo[$d['associate_id']]??null).'</td>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total'].'</td>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total_yds'].'</td>';
-                $body .= '</tr>';
-            }
-            $body .= '<tr>';
-            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">Total</td>';
-            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold"></td>';
-            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalCount).'</td>';
-            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalYds).'</td>';
-            $body .= '</tr>';
-            $body .= '</tbody></table>';
-            $body .= 'Bin Wise Details:';
-            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
-            $body .= '<thead><tr>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Bin Name</th>';
-            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
-            $body .= '</tr></thead><tbody>';
-            foreach ($getRoll as $key => $d) {
-                $body .= '<tr>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d->user.'</td>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->bin.'</td>';
-                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->total_count.'</td>';
-                $body .= '</tr>';
-            }
-            $body .= '</tbody></table>';
-
-            $mail['body'] = $body;
-            $userList = ['shafikul.islam@cuttingedgebd.com', 'ibn.shaleh@mbm.group', 'ferdows.alam@mbm.group', 'Sanjida.Rimi@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com','ali.zinnah@mbm.group'];
-            // $userList = ['shafikul.islam@cuttingedgebd.com', 'ferdows.alam@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com', 'ali.zinnah@mbm.group'];
-            // $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'];
-            // $userList = ['ali.zinnah@mbm.group'];
-            $users = User::whereIn('email',$userList)->get();
-            foreach ($users as $user) {
-                $user->notify(
-                    (new NotifyWithEmail($mail))->delay(
-                        now()->addSeconds(2)
-                    )
-                );
-            }
-        }
+    public function reportMail($value='')
+    {
+        $date = '2025-08-14';
+        // $date = date('Y-m-d', strtotime('-1 day'));
         
-        dd($getRoll);
+        $reportDate = date('d F Y', strtotime($date));
 
+        $mail["subject"] = "Day performance report (Production, Efficiency, Attendance) for ".$reportDate;
 
-        return $this->outTimeSecUpdate();
-        /*$basicInfo = DB::table('hr_as_basic_info')
-            ->select('associate_id', 'as_line_id', 'temp_id')
-            ->get();
-        // dd($basicInfo[0]);
-        $tempNotMatrix = DB::table('mbm_ie.skill_matrix_master')
-            ->select('id', 'employee_id', 'temp_id', 'line_id')
-            ->whereNull('employee_id')
-            ->get();
+        $body = 'Date: '.$reportDate.'<br><br>';
+        $body .= '<strong>Dear Sir,</strong> <br>';
+        $body .= 'The system-generated daily performance report is attached for your reference.<br>';
+        $body .= 'Please access the report via the following ERP link: ';
 
-        $empNotMatrix = DB::table('mbm_ie.skill_matrix_master')
-            ->select('id', 'employee_id', 'temp_id', 'line_id')
-            ->whereNull('temp_id')
-            ->get();
-        $update = [];
-        $associateInfo = collect($basicInfo)->pluck('as_line_id', 'associate_id');
-        $tempInfo = collect($basicInfo)->pluck('as_line_id', 'temp_id');
-        foreach ($empNotMatrix as $key => $value) {
-            $empData = $associateInfo[$value->employee_id]??'';
-            // dd($empData);
-            if($empData != '' && $value->line_id != $empData){
-                $update[] =
-                [
-                    'data' => [
-                        'line_id' =>  $empData
-                    ],
-                    'keyval' => $value->id
-                ];
-            } 
+        $mail['body'] = $body;
+        $mail['btn_link'] = "https://erp.mbm.group/production/overall-group-status?report_date=".$date.'&source=mail';
+        // dd($mail);
+        $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'mehroz.jalil@mbm.group', 'saifur.rahman@mbm.group', 'wasim.rahman@mbm.group'];
+        // $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'];
+        // $userList = ['ali.zinnah@mbm.group'];
+        $users = User::whereIn('email',$userList)->get();
+        foreach ($users as $user) {
+            $user->notify(
+                (new NotifyWithEmailReport($mail))->delay(
+                    now()->addSeconds(2)
+                )
+            );
         }
-
-        foreach ($tempNotMatrix as $key => $value) {
-            $empData = $tempInfo[$value->temp_id]??'';
-            if($empData != '' && $value->line_id != $empData){
-                $update[] =
-                [
-                    'data' => [
-                        'line_id' =>  $empData
-                    ],
-                    'keyval' => $value->id
-                ];
-            } 
-        }
-        // dd($update);
-        $chunked = array_chunk($update, 100);
-        // dd($chunked);
-        foreach ($chunked as $key => $update) {
-            if(count($update) > 0){
-                (new QueryExtra)
-                ->table('mbm_ie.skill_matrix_master')
-                ->whereKey('id')
-                ->bulkup($update);
-            }
-        }
-        dd($basicInfo, $empNotMatrix, $tempNotMatrix);*/
-        // return $this->outTimeSecUpdate();
-        // $aduitHistory = [
-        //   "stage" => 2,
-        //   "month" => "03",
-        //   "year" => "2025",
-        //   "unit_id" => "3",
-        //   "audit_id" => 176,
-        //   "status" => "1",
-        //   "comment" => null,
-        //   "year_month" => "2025-03"
-        // ];
-        // $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
-        // dd($d);
-        // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
-        // $input['to_date'] = $input['from_date'];
-        // $d = $this->storeService->sendMailReceiveReport($input);
-        // dd($d);
-        // return $this->_convertPlanSMV2NewStyle2();
-        // $d = $this->attSyn->hoDataSyn();
-        // dd($d);
-        return "";
     }
 
     public function poPlanData($value='')
@@ -517,6 +387,293 @@ class TestXYZController extends Controller
                     ->get());
         
         dd($po_exfactory_data);
+    }
+
+    public function disposalBack($value='')
+    {
+        $getDisposalDetails = DB::table('mbm_store_inventory.st_disposal_details')
+            ->select('roll_data')
+            ->where('disposal_id', 1)
+            ->get();
+        $allRolls = [];
+
+        foreach ($getDisposalDetails as $detail) {
+            $rolls = json_decode($detail->roll_data, true); // decode to associative array
+            if (is_array($rolls)) {
+                $allRolls = array_merge($allRolls, $rolls);
+            }
+        }
+        $getRollNo = collect($allRolls)->pluck('roll')->unique()->values();
+        $getInvRoll = DB::table('mbm_store_inventory.st_inventory')
+            ->select('id', 'roll', 'remaining_qty')
+            ->whereIn('roll', $getRollNo)
+            ->get()
+            ->keyBy('roll');
+        $updateRoll = [];
+        foreach ($allRolls as $key => $value) {
+            // if($getInvRoll[$value['roll']]->remaining_qty > 0){
+            //     dd($getInvRoll[$value['roll']]);
+            // }
+            $updateRoll[] =
+            [
+                'data' => [
+                    'remaining_qty' =>  $value['qty']
+                ],
+                'keyval' => $getInvRoll[$value['roll']]->id
+            ];
+        }
+
+        if(count($updateRoll) > 0){
+            (new QueryExtra)
+            ->table('mbm_store_inventory.st_inventory')
+            ->whereKey('id')
+            ->bulkup($updateRoll);
+        }
+        // dd(collect($allRolls)->sum('qty'), $updateRoll);
+        dd("HI");
+    }
+
+    public function extraCode($value='')
+    {
+        /*$fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+             ->whereNotNull('b.warehouse_id')
+             ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('mbm_store_inventory.st_inventory as sinv')
+                    ->whereColumn('sinv.roll', 'fcr.roll_no');
+            })
+            ->selectRaw("fcr.roll_no")
+            ->whereIn('fcr.unit_id', [2])
+            ->get()->toArray();
+
+        $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
+            ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
+            ->selectRaw("fcr.roll_no")
+            ->where('sinv.remaining_qty','>',0)
+             ->whereNotNull('b.warehouse_id')
+             ->whereIn('sinv.unit_id', [2])
+            ->get()->toArray();
+        // dd(collect($fabricRolls)->pluck('inv_yds', 'roll_no'), collect($stInventoryRolls)->pluck('inv_yds', 'roll_no'));
+        $rolls = array_merge(($fabricRolls), ($stInventoryRolls));
+        $d = [];
+        foreach ($rolls as $key => $value) {
+            $d[] = array(
+                'Roll' => $value->roll_no,
+            );
+        }
+        // dd($d);
+        return (new FastExcel(($d)))->download('roll-detailss.xlsx');*/
+
+        /**/
+        // use Illuminate\Support\Facades\DB;
+
+        // DB::table('hr_attendance_ceil')
+        //     ->where('in_date', 'like', '2025-05%')
+        //     ->where('o_time', '!=', '')
+        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        //     ->where('ot_hour', 9)
+        //     ->where('in_date', '2025-05-31')
+        //     ->where('out_time', 'like', '2025-06-01 02%')
+        //     ->update([
+        //         'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
+        //     ]);
+
+        // $d = DB::table('hr_attendance_ceil')
+        //     ->where('in_date', 'like', '2025-05%')
+        //     ->whereNotNull('o_time')
+        //     ->where('o_time', '!=', '')
+        //     ->whereNotNull('out_time')
+        //     ->where('out_time', '!=', '')
+        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        //     ->whereRaw("out_time > o_time")
+        //     // ->update([
+        //     //     'out_time' => DB::raw('o_time')
+        //     // ]);
+        //     ->get();
+        // DB::table('hr_attendance_ceil')
+        // ->where('in_date', 'like', '2025-05%')
+        // ->where('o_time', '!=', '')
+        // ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        // ->whereRaw('DATE_ADD(out_time, INTERVAL 1 HOUR) > o_time')
+        // ->update([
+        //     'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
+        // ]);
+            
+        // dd('hi');
+        return $this->otIncreNonOtEmp();
+        return "";
+        // auto mail not check
+        $today = date('Y-m-d');
+        // $today = date('Y-m-d', strtotime('-1 day'));
+        $getRoll = DB::table('mbm_store_inventory.fabric_color_rolls as r')
+            ->select('r.checked_by', 'u.name as user', 'u.associate_id', 'b.name as bin', DB::raw('COUNT(*) as total_count'), DB::raw('SUM(r.inv_yds) as total_yds'))
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'b.id', 'r.bin_id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', 'w.id')
+            ->leftJoin('users as u', 'u.id', 'r.checked_by')
+            ->whereDate('checked_at', $today)
+            ->where('w.unit_id', 2)
+            ->where('checked', 1)
+            ->whereNoTNull('checked_by')
+            ->groupBy(['checked_by', 'bin_id'])
+            ->get();
+        if(count($getRoll) > 0){
+            $getUserIds = collect($getRoll)->pluck('associate_id')->unique();
+            $basicInfo = DB::table('hr_as_basic_info as b')
+                ->whereIn('associate_id', $getUserIds)
+                ->leftJoin('hr_department as d', 'b.as_department_id', 'd.hr_department_id')
+                ->pluck('d.hr_department_name', 'b.associate_id');
+            
+            $userWise = collect($getRoll)->groupBy('user')
+                ->map(function($q, $k){
+                    return [
+                        'name' => $k,
+                        'associate_id' => $q->first()->associate_id,
+                        'total' => $q->sum('total_count'),
+                        'total_yds' => round($q->sum('total_yds'))
+                    ];
+                })->sortByDesc('total');
+
+            $binWise = collect($getRoll)->groupBy('bin')
+                ->map(function($q, $k){
+                    return [
+                        'name' => $k,
+                        'total' => $q->sum('total_count')
+                    ];
+                })->sortByDesc('total');
+            // dd($userWise, $getUserIds);
+            $totalCount = collect($userWise)->sum('total')??0;
+            $totalYds = collect($userWise)->sum('total_yds')??0;
+            dd($binWise, $userWise, $getRoll);
+            $mail["subject"] = "Fabric counting details-". $today;
+            $body = 'This is to inform you that, here are the details of the fabric counting data as on '.$today.' are given here:';
+            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            $body .= '<thead><tr>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Department</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Yds</th>';
+            $body .= '</tr></thead><tbody>';
+            $unitAtt = [];
+            foreach ($userWise as $key => $d) {
+                $body .= '<tr>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d['name'].'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.($basicInfo[$d['associate_id']]??null).'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total'].'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total_yds'].'</td>';
+                $body .= '</tr>';
+            }
+            $body .= '<tr>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">Total</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold"></td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalCount).'</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalYds).'</td>';
+            $body .= '</tr>';
+            $body .= '</tbody></table>';
+            $body .= 'Bin Wise Details:';
+            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            $body .= '<thead><tr>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Bin Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
+            $body .= '</tr></thead><tbody>';
+            foreach ($getRoll as $key => $d) {
+                $body .= '<tr>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d->user.'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->bin.'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->total_count.'</td>';
+                $body .= '</tr>';
+            }
+            $body .= '</tbody></table>';
+
+            $mail['body'] = $body;
+            $userList = ['shafikul.islam@cuttingedgebd.com', 'ibn.shaleh@mbm.group', 'ferdows.alam@mbm.group', 'Sanjida.Rimi@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com','ali.zinnah@mbm.group'];
+            // $userList = ['shafikul.islam@cuttingedgebd.com', 'ferdows.alam@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com', 'ali.zinnah@mbm.group'];
+            // $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'];
+            // $userList = ['ali.zinnah@mbm.group'];
+            $users = User::whereIn('email',$userList)->get();
+            foreach ($users as $user) {
+                $user->notify(
+                    (new NotifyWithEmail($mail))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+        }
+        
+        dd($getRoll);
+
+
+        return $this->outTimeSecUpdate();
+        /*$basicInfo = DB::table('hr_as_basic_info')
+            ->select('associate_id', 'as_line_id', 'temp_id')
+            ->get();
+        // dd($basicInfo[0]);
+        $tempNotMatrix = DB::table('mbm_ie.skill_matrix_master')
+            ->select('id', 'employee_id', 'temp_id', 'line_id')
+            ->whereNull('employee_id')
+            ->get();
+
+        $empNotMatrix = DB::table('mbm_ie.skill_matrix_master')
+            ->select('id', 'employee_id', 'temp_id', 'line_id')
+            ->whereNull('temp_id')
+            ->get();
+        $update = [];
+        $associateInfo = collect($basicInfo)->pluck('as_line_id', 'associate_id');
+        $tempInfo = collect($basicInfo)->pluck('as_line_id', 'temp_id');
+        foreach ($empNotMatrix as $key => $value) {
+            $empData = $associateInfo[$value->employee_id]??'';
+            // dd($empData);
+            if($empData != '' && $value->line_id != $empData){
+                $update[] =
+                [
+                    'data' => [
+                        'line_id' =>  $empData
+                    ],
+                    'keyval' => $value->id
+                ];
+            } 
+        }
+
+        foreach ($tempNotMatrix as $key => $value) {
+            $empData = $tempInfo[$value->temp_id]??'';
+            if($empData != '' && $value->line_id != $empData){
+                $update[] =
+                [
+                    'data' => [
+                        'line_id' =>  $empData
+                    ],
+                    'keyval' => $value->id
+                ];
+            } 
+        }
+        // dd($update);
+        $chunked = array_chunk($update, 100);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('mbm_ie.skill_matrix_master')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($basicInfo, $empNotMatrix, $tempNotMatrix);*/
+        // return $this->outTimeSecUpdate();
+        
+        // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
+        // $input['to_date'] = $input['from_date'];
+        // $d = $this->storeService->sendMailReceiveReport($input);
+        // dd($d);
+        // return $this->_convertPlanSMV2NewStyle2();
+        // $d = $this->attSyn->hoDataSyn();
+        // dd($d);
     }
 
     private function _convertPlanSMV2NewStyle()
@@ -714,47 +871,6 @@ class TestXYZController extends Controller
         // dd($inv);
     }
     
-    /*private function _incomplete2Complete2()
-    {
-        // DB::beginTransaction();
-        $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                            ->select(
-                                "f.id",
-                                "f.inspection_id",
-                                "f.gi_child_id",
-                                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
-                            )
-                            ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
-                            ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
-                            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
-                            ->leftJoin('cuttingedgedb.mr_style as s', 's.stl_id', 'f.stl_id')
-                            ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
-                            ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 'gid.art_id')
-                            ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
-                            ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-                            ->whereIn("f.order_id", [2113, 3425, 3427, 3430, 3431, 4410, 4411, 4418, 5365, 5379, 5387, 5395, 5405, 5408, 5501, 6642, 6829, 6830, 6831, 6832, 6833, 6868, 3222, 3330, 3342, 3600, 3653, 3660, 3661, 3748, 3779, 3784, 3864, 3917, 3921, 3922, 3926, 3932, 3937, 3938, 4220, 4342, 4343, 4369, 3095, 3096, 3364, 3370, 3447, 3448, 3451, 3452, 3460, 3466, 3897, 3898, 3900, 3902, 4023, 4025, 4370, 4855, 4858, 4291, 4598, 4886, 4898, 4907, 4980, 4981, 4983, 5080, 5207, 5208, 5209, 5210, 5211, 5289, 5295, 5296, 5301, 5308, 5311, 5352, 5356, 5777, 5807, 5822, 6059, 6209, 6355, 6676, 6695, 3006, 3159, 3160, 3180, 3227, 3285, 3287, 3288, 3290, 3358, 3366, 3477, 3478, 3482, 3572, 3678, 3685, 3689, 3690, 3879, 3880, 3883, 3991, 3992, 3993, 4014, 4066, 4077, 4290, 4296, 4306, 4307, 4322, 4354, 4356, 4940, 5233, 4839, 4889, 5719, 5782, 5805, 5835, 5836, 5947, 5979, 5985, 5989, 5991, 6046, 6252, 6664, 7111, 6536, 6600, 6608, 7216, 7217, 7241, 8090, 5645, 5654, 6934, 7040, 4769, 5321, 5436, 5453, 5484, 5499, 5503, 5532, 5533, 5539, 5542, 5589, 5601, 5620, 5624, 5692, 5750, 5757, 6294, 6867, 6921, 7186, 5992, 5993, 5994, 5995, 6015, 6018, 6028, 6035, 6036, 3372, 6566, 6567, 6568, 6569, 5642, 7344, 8359, 8807, 8809, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 9015, 9016, 9017, 9018, 9019, 9020, 9021, 9022, 9023, 9025, 9026, 9027, 9028, 9029, 9030, 9031, 9032, 9033, 9034, 9035, 9036, 9038, 9039, 9040, 9043, 9044, 9045, 9560, 9562, 9565, 9566, 9580, 9581, 8728, 8764, 8768, 9104, 9105, 9122, 9139, 9197, 9452, 9453, 9454, 9523, 9638, 7256, 8137, 8138, 8165, 8168, 8227, 8360, 8369, 8794, 8795, 8796, 9146, 9147, 9148, 9149, 9235, 9330, 9553, 9584, 9586, 9587, 9597, 9598, 8115, 8130, 8131, 8179, 8225, 9082, 9152, 9513, 9515, 9198, 6298, 6322, 6677, 6763, 6764, 6767, 6775, 7302, 7310, 7311, 7312, 7313, 7354, 7359, 7369, 7399, 7400, 7401, 7421, 7437, 7773, 7826, 7885, 7887, 7918, 7922, 7925, 8548, 7306, 7307, 7424, 7427, 7776, 7777, 7778, 7801, 7805, 7855, 7903, 7904, 7906, 7908, 7953, 7959, 7961, 7980, 7981, 7989, 7990, 8015, 8021, 8069, 8197, 8269, 8270, 8274, 8278, 8282, 8283, 8312, 8314, 8315, 8324, 8325, 8329, 8330, 8333, 8340, 8341, 8342, 8348, 8451, 8463, 8470, 8488, 8494, 8555, 8558, 8560, 8561, 8565, 8566, 8569, 8570, 8574, 8587, 8607, 8608, 8609, 8622, 8624, 8625, 8626, 8628, 8630, 8641, 8642, 8643, 8649, 8655, 8667, 8682, 8684, 8687, 8688, 8689, 8694, 8700, 8701, 8717, 8718, 8845, 8848, 8849, 8851, 8852, 8857, 8859, 8860, 8867, 8872, 8873, 8874, 8875, 8879, 8887, 8895, 8901, 8906, 8912, 8916, 8918, 8919, 8933, 8935, 8937, 8938, 8942, 8943, 8944, 8945, 8946, 8947, 8949, 8951, 8953, 8954, 8957, 8985, 9263, 9264, 9333, 9335, 9336, 9348, 9349, 9350, 9355, 9368, 9370, 9457, 9458, 9477, 9659, 9660, 9661, 9667, 9669, 9670, 9672, 9673, 9674, 9675, 9676, 9681, 9682, 9683, 9684, 9686, 9687, 9688, 9689, 9690, 9691, 9692, 9694, 9695, 9701, 9702, 9703, 9704, 9705, 9706, 9707, 9708, 9709, 9710, 9711, 9712, 9713, 9714, 9715, 9716, 9718, 9719, 9720, 9723, 9724, 9848, 9849, 9852, 9853, 9865, 9867, 9870, 9874, 9879, 6662, 6901, 7740, 7742, 9215, 9217, 9219, 9220, 7536, 7705, 7711, 8132, 8133, 6931, 7226, 9742, 7139, 7260, 7964, 7188, 7917, 7973, 7974, 7975, 8074, 8078, 8080])
-                            // ->whereIn('a.id', [3312, 3196, 1733, 3125, 3124, 4357, 4132, 4318, 4388, 4389, 4204, 3557, 1775, 3412, 3575, 4498, 3147, 4346, 4341, 4192, 3812, 3371, 3726, 3924, 3146, 4324, 4333, 3813, 3373, 4840, 4304, 4508, 3207, 3208, 1546, 1550, 3651, 2113, 2046, 3182, 2089, 1577, 3183, 4292, 2673, 2430, 2096, 3187, 2108, 2111, 3180, 4138, 2121, 2122, 3189, 2107, 3190, 3181, 4451, 4150, 4145, 4151, 4136, 4450, 3854, 4503, 1591, 4348, 3795, 1587, 2674, 4175, 4006, 3081, 1806, 4297, 1915, 3733, 2268, 3078, 3549, 3492, 3991, 2200, 3836, 3892, 4427, 3773, 3038, 1821, 3218, 3292, 1695, 2713, 4187, 3295, 3794, 3809, 1876, 1878, 2203, 3253, 3669, 3213, 4260, 4376, 4458, 4267, 2145, 3564, 178, 1998, 2905, 106, 2502, 1530, 2498, 1996, 1928, 4434, 3583, 3341, 4124, 3598, 4536, 4546, 1780, 4387, 2961, 2033, 4173, 1793, 3258, 3257, 4393, 4147, 4502, 1747, 2416, 3000, 4255, 3481, 4174, 4029, 4592, 4584, 4591, 4261, 3470, 2615, 4217, 3480, 2168, 2024, 3111, 2345, 3539, 3265, 1921, 3990, 4269, 3946, 3811, 3198, 1781, 3199, 3840, 3536, 3609, 4028, 4321, 3382, 3437, 4524, 4363, 1934, 1920, 4230, 3581, 2842, 3944, 2460, 4019, 1989, 2843, 3239, 3664, 4319, 1785, 1846, 4165, 3572, 2382, 1820, 4218, 2011, 3670, 3511, 4245, 3434, 4247, 3602, 3309, 3607, 3135])
-                            ->where('gi.created_at', '<', '2024-04-17 14:59:59')
-                            ->where('inv.qty', NULL)
-                            ->where("f.order_id", "<>", NULL)
-                            ->where('gi.receiver_unit_id', 2);
-
-                            // dd($data->get()->count());
-        $data = $data->get();
-
-        // dd($data->count());
-
-        $ids = $data->pluck('id')->toArray();
-
-        dump($ids);
-
-        $this->_transferToBinWithoutStock($ids);
-
-        // DB::commit();
-    }*/
 
     private function _incomplete2Complete()
     {
@@ -3459,19 +3575,19 @@ class TestXYZController extends Controller
     {
 
         $tb = 'hr_attendance_ceil';
-        // $inDate = '2025-03-21';
+        $inDate = '2025-06-28';
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour', 'late_start', 'hr_shift_code')
             // ->where('in_date', 'like', '2024-06-%')
-            // ->whereDate('in_date', $inDate)
-            ->whereBetween('in_date', ['2025-04-17', '2025-04-19'])
+            ->whereDate('in_date', $inDate)
+            // ->whereBetween('in_date', ['2025-04-17', '2025-04-19'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('in_time', '<', $inDate.' 08:04:00')
             // ->where('late_status', 1)
             // ->where('remarks', 'BM')
-            ->where('hr_shift_code', 'GG1')
+            // ->where('hr_shift_code', 'GG1')
             // ->whereNotIn('hr_shift_code', ['G', 'D'])
             // ->where('ot_hour', '>', 5)
             // ->where('break_minute', '=', 30)
@@ -3481,7 +3597,7 @@ class TestXYZController extends Controller
         // dd('total',count($data));
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 3))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 2))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -4763,7 +4879,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2025-05-01';
+        $start_date = '2025-07-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4772,7 +4888,482 @@ class TestXYZController extends Controller
         $year = date('Y', strtotime($start_date));
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
-        $data = [];
+        $data = array(
+            0 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-01', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            1 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            2 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            3 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-04', 'att_status' => 'L', 'Shift Name' => 'Shift-B', 'remarks' => 'Casual', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            4 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-05', 'att_status' => 'L', 'Shift Name' => 'Shift-B', 'remarks' => 'Casual', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            5 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            6 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            7 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-08', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            8 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            9 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            10 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            11 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            12 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            13 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            14 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-15', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            15 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            16 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            17 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            18 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            19 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            20 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            21 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-22', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            22 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            23 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            24 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            25 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            26 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            27 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            28 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-29', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            29 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            30 => array('associate_id' => '14B000093A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            31 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            32 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            33 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            34 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            35 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            36 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-06', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            37 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            38 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            39 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            40 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            41 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            42 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            43 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-13', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            44 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            45 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            46 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            47 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            48 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            49 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            50 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-20', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            51 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            52 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            53 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            54 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            55 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            56 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            57 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-27', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            58 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            59 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            60 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            61 => array('associate_id' => '11L000096A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            62 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            63 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            64 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-03', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            65 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            66 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            67 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            68 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            69 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            70 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            71 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-10', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            72 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            73 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            74 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            75 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            76 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            77 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            78 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-17', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            79 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            80 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            81 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            82 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            83 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            84 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            85 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-24', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            86 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            87 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            88 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            89 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            90 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            91 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            92 => array('associate_id' => '18A000197A', 'in_date' => '2025-07-31', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            93 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            94 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            95 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            96 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            97 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            98 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            99 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-07', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            100 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            101 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            102 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            103 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            104 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            105 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            106 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-14', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            107 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            108 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            109 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            110 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            111 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            112 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            113 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-21', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            114 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            115 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            116 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            117 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            118 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            119 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            120 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-28', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            121 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            122 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            123 => array('associate_id' => '13D000201A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            124 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-01', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            125 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            126 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            127 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            128 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            129 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            130 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            131 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-08', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            132 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-09', 'att_status' => 'H', 'Shift Name' => 'Shift-A', 'remarks' => 'Substitute Eid-Ul-Adha 2025-06-07', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            133 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-10', 'att_status' => 'H', 'Shift Name' => 'Shift-A', 'remarks' => 'Substitute Eid-Ul-Adha 2025-06-08', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            134 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-11', 'att_status' => 'H', 'Shift Name' => 'Shift-A', 'remarks' => 'Substitute Eid-Ul-Adha 2025-06-09', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            135 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            136 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            137 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            138 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-15', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            139 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            140 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            141 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            142 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            143 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            144 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            145 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-22', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            146 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            147 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            148 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            149 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            150 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            151 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            152 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-29', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            153 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            154 => array('associate_id' => '24J000902A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            155 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            156 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            157 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            158 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-04', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            159 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            160 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            161 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            162 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            163 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            164 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            165 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-11', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            166 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            167 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            168 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-14', 'att_status' => 'H', 'Shift Name' => 'Shift-C', 'remarks' => 'Substitute Independence Day 2025-03-26', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            169 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-15', 'att_status' => 'H', 'Shift Name' => 'Shift-C', 'remarks' => 'Substitute Eid-Ul-Azha 2025-06-07', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            170 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-16', 'att_status' => 'H', 'Shift Name' => 'Shift-C', 'remarks' => 'Substitute Eid-Ul-Azha 2025-06-08', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            171 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-17', 'att_status' => 'H', 'Shift Name' => 'Shift-C', 'remarks' => 'Substitute Eid-Ul-Azha 2025-06-09', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            172 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-18', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            173 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            174 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            175 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            176 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            177 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            178 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            179 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-25', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            180 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            181 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            182 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            183 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            184 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            185 => array('associate_id' => '19K000469A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            186 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            187 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            188 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-03', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            189 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            190 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            191 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            192 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            193 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            194 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            195 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-10', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            196 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            197 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            198 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            199 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            200 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            201 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            202 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-17', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            203 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            204 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            205 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            206 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            207 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            208 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            209 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-24', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            210 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            211 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            212 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            213 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            214 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            215 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            216 => array('associate_id' => '21F000607A', 'in_date' => '2025-07-31', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            217 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            218 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            219 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            220 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            221 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-05', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            222 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            223 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            224 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            225 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            226 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            227 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            228 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-12', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            229 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            230 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            231 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            232 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            233 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            234 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            235 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-19', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            236 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            237 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            238 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            239 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            240 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            241 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            242 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-26', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            243 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            244 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            245 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            246 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            247 => array('associate_id' => '21F000608A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            248 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            249 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-02', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            250 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            251 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            252 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            253 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            254 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            255 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            256 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-09', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            257 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            258 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            259 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            260 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            261 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            262 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            263 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-16', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            264 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            265 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            266 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            267 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            268 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            269 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            270 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-23', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            271 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            272 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            273 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            274 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            275 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            276 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            277 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-30', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            278 => array('associate_id' => '21F000618A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            279 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            280 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            281 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            282 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            283 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            284 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-06', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            285 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            286 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            287 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            288 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            289 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            290 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            291 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-13', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            292 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            293 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            294 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            295 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            296 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            297 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            298 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-20', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            299 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            300 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            301 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            302 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            303 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            304 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            305 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-27', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            306 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            307 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            308 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            309 => array('associate_id' => '22M000801A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            310 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            311 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            312 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            313 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            314 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            315 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            316 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-28', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            317 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            318 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            319 => array('associate_id' => '25G000949A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            320 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            321 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            322 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            323 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            324 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            325 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-07', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            326 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            327 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            328 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            329 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            330 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            331 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            332 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-14', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            333 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            334 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            335 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            336 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            337 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            338 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            339 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-21', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            340 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            341 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            342 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            343 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            344 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            345 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            346 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-28', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            347 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            348 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            349 => array('associate_id' => '25G000943A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            350 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            351 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-02', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            352 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            353 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            354 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            355 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            356 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            357 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            358 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-09', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            359 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            360 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            361 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            362 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            363 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            364 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            365 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-16', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            366 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            367 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            368 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            369 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            370 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            371 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            372 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-23', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            373 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            374 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            375 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            376 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            377 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            378 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            379 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-30', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            380 => array('associate_id' => '23G000827A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            381 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            382 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            383 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            384 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-04', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            385 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            386 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            387 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            388 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            389 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            390 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            391 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-11', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            392 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            393 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            394 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            395 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            396 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            397 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            398 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-18', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            399 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            400 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            401 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            402 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            403 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            404 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            405 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-25', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            406 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            407 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            408 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            409 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            410 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            411 => array('associate_id' => '23G000829A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            412 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-01', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            413 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            414 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            415 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            416 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-05', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            417 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            418 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            419 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-08', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            420 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-09', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            421 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            422 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            423 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-12', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            424 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            425 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            426 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-15', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            427 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            428 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            429 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            430 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-19', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            431 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            432 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            433 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-22', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            434 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            435 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            436 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            437 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-26', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            438 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            439 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            440 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-29', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            441 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            442 => array('associate_id' => '23B122714N', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            443 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-01', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            444 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-02', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            445 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-03', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            446 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-04', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            447 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-05', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            448 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-06', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            449 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-07', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            450 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-08', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            451 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-09', 'att_status' => 'H', 'Shift Name' => 'Shift-C', 'remarks' => 'Substitute Pohela Boishakh 2025-04-14', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            452 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-10', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            453 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-11', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            454 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-12', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            455 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-13', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            456 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-14', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            457 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-15', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            458 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-16', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            459 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-17', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            460 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-18', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            461 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-19', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            462 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-20', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            463 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-21', 'att_status' => 'P', 'Shift Name' => 'Shift-A', 'remarks' => '', 'Shift Start' => '06:00:00', 'Shift End' => '14:00:00', 'hr_shift_code' => 'U3S', 'night_flag' => '0'),
+            464 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-22', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            465 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-23', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            466 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-24', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            467 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-25', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            468 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-26', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            469 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-27', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            470 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-28', 'att_status' => 'P', 'Shift Name' => 'Shift-B', 'remarks' => '', 'Shift Start' => '14:00:00', 'Shift End' => '22:00:00', 'hr_shift_code' => 'U3S-1', 'night_flag' => '0'),
+            471 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-29', 'att_status' => 'H', 'Shift Name' => 'H', 'remarks' => 'Weekend', 'Shift Start' => '', 'Shift End' => '', 'hr_shift_code' => '', 'night_flag' => ''),
+            472 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-30', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+            473 => array('associate_id' => '24E000866A', 'in_date' => '2025-07-31', 'att_status' => 'P', 'Shift Name' => 'Shift-C', 'remarks' => '', 'Shift Start' => '22:00:00', 'Shift End' => '06:00:00', 'hr_shift_code' => 'U3S-2', 'night_flag' => '1'),
+        );
         
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
@@ -4970,31 +5561,1198 @@ class TestXYZController extends Controller
     public function otIncreNonOtEmp($value = '')
     {
         $getEmployee = DB::table('hr_monthly_salary')
-            ->select('as_id', 'month', 'year', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"))
-            ->whereIn('unit_id', [1, 4, 5])
-            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('2020-12-01')), date('Y-m', strtotime('2021-01-01'))])
+            ->select('as_id', 'month', 'year', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"), 'total_payable')
+            // ->whereIn('unit_id', [1, 4, 5])
+            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('2024-04-01')), date('Y-m', strtotime('2025-05-01'))])
+            ->whereIn('as_id', [
+                '21E112433N',
+                '24B055116J',
+                '08J000053A',
+                '14C075060L',
+                '97G020005C',
+                '24L010163B',
+                '21E111674N',
+                '24A055114J',
+                '20M108333N',
+                '15G999901Q',
+                '22D075221L',
+                '12F999904Q',
+                '21M117480N',
+                '09M500541O',
+                '98B100020N',
+                '12A101941N',
+                '08H000244A',
+                '15A500016O',
+                '12L100848N',
+                '19B101060N',
+                '17C100442N',
+                '97B100042N',
+                '06B500174O',
+                '06B500182O',
+                '09L500780O',
+                '13A075074L',
+                '19K700356P',
+                '22L075256L',
+                '00B065004K',
+                '05A000051A',
+                '24E055124J',
+                '96F010023B',
+                '18B055006J',
+                '09B075058L',
+                '24C125758N',
+                '21B501275O',
+                '00B065011K',
+                '23L125013N',
+                '23L503243O',
+                '11K100437N',
+                '24G127311N',
+                '92D100357N',
+                '16H000358A',
+                '24J020048C',
+                '21A501160O',
+                '13J500563O',
+                '96A100002N',
+                '24A125312N',
+                '21A109213N',
+                '21C501353O',
+                '19M107429N',
+                '20M108780N',
+                '19F105732N',
+                '22A000691A',
+                '24B125501N',
+                '21C110878N',
+                '01A100064N',
+                '21A109216N',
+                '90L100356N',
+                '11M500165O',
+                '08G000288A',
+                '21D501377O',
+                '07B000076A',
+                '09A500580O',
+                '11A500540O',
+                '97G065014K',
+                '19H500492O',
+                '07H000148A',
+                '13J500782O',
+                '13A055024J',
+                '12L000078A',
+                '98G065010K',
+                '22A075202L',
+                '16A101464N',
+                '21B501278O',
+                '18D100022N',
+                '17J500046O',
+                '92G100049N',
+                '09C500778O',
+                '21E111673N',
+                '22J045066I',
+                '24A125391N',
+                '15B000028A',
+                '23E123542N',
+                '19A027002E',
+                '19L106343N',
+                '18L500044O',
+                '04G090006M',
+                '12C075071L',
+                '17G500687O',
+                '21F075165L',
+                '08A105480N',
+                '21B501276O',
+                '21C501293O',
+                '20M501107O',
+                '23L055109J',
+                '20K500930O',
+                '99D000235A',
+                '22C075213L',
+                '00C100365N',
+                '88F100364N',
+                '13B000036A',
+                '08B000016A',
+                '18K055002J',
+                '18D000211A',
+                '19K106045N',
+                '23G010112B',
+                '22M055084J',
+                '18A075043L',
+                '22K502725O',
+                '04F101937N',
+                '05E500153O',
+                '18B000008A',
+                '16G102668N',
+                '13A101600N',
+                '16A102674N',
+                '16G500707O',
+                '23A075262L',
+                '20M501198O',
+                '18B000026A',
+                '18J090005M',
+                '19B100336N',
+                '90L500160O',
+                '22A075203L',
+                '22B075209L',
+                '22K121664N',
+                '19B500149O',
+                '13B102597N',
+                '13A500011O',
+                '21C501291O',
+                '12M100485N',
+                '24E090105M',
+                '11B102610N',
+                '15B020024C',
+                '11B500534O',
+                '19J102686N',
+                '07B000032A',
+                '24J090114M',
+                '16G101433N',
+                '12D101942N',
+                '18B075090L',
+                '20K106819N',
+                '15C055015J',
+                '18C102537N',
+                '18B102555N',
+                '13J075075L',
+                '19D101430N',
+                '22B055071J',
+                '22B000699A',
+                '11C075066L',
+                '24G010148B',
+                '21F075175L',
+                '23E502979O',
+                '02A100016N',
+                '11B090018M',
+                '21D000577A',
+                '15B500506O',
+                '23J075286L',
+                '19B102630N',
+                '24C075315L',
+                '24B125524N',
+                '10M000397A',
+                '22A000694A',
+                '24A125323N',
+                '23L503263O',
+                '16B000027A',
+                '23E502977O',
+                '19B102118N',
+                '21A075127L',
+                '24A045092I',
+                '16K020017C',
+                '12M027043E',
+                '11J000086A',
+                '16A075080L',
+                '22J000752A',
+                '16M101437N',
+                '94H065002K',
+                '24K010160B',
+                '23E502916O',
+                '24E503462O',
+                '96G100004N',
+                '08G102617N',
+                '18J090003M',
+                '12M000208A',
+                '12D101860N',
+                '17A101456N',
+                '10C075100L',
+                '13C102534N',
+                '23B055086J',
+                '19A000239A',
+                '21A109566N',
+                '21A055054J',
+                '12A999911Q',
+                '23E502973O',
+                '98A027034E',
+                '23B010105B',
+                '21M075198L',
+                '21F113704N',
+                '23C055089J',
+                '13C000238A',
+                '17K103049N',
+                '17L500507O',
+                '22C000706A',
+                '24D090104M',
+                '21H115018N',
+                '24B090101M',
+                '18G102515N',
+                '09E000129A',
+                '23K000841A',
+                '23A075261L',
+                '18C102397N',
+                '22E075227L',
+                '22C502328O',
+                '13D102619N',
+                '24F045102I',
+                '20M108694N',
+                '16D101399N',
+                '19G000525A',
+                '18B000376A',
+                '13D103160N',
+                '21A000514A',
+                '99L027005E',
+                '21B045046I',
+                '21A700607P',
+                '05G500162O',
+                '03G100006N',
+                '93J090020M',
+                '22D075223L',
+                '08E090002M',
+                '23D000815A',
+                '21F501569O',
+                '16A101451N',
+                '21H115005N',
+                '18A075045L',
+                '13A027027E',
+                '23D000816A',
+                '14L055011J',
+                '22L075252L',
+                '24L503715O',
+                '22L075257L',
+                '16C065041K',
+                '24A125288N',
+                '11L500078O',
+                '23C502881O',
+                '21H114939N',
+                '90F000233A',
+                '23A122446N',
+                '70A010151B',
+                '21F112858N',
+                '96E100030N',
+                '14K500533O',
+                '13E500566O',
+                '24H010158B',
+                '19A000363A',
+                '09C500546O',
+                '14L075069L',
+                '99D065009K',
+                '11J102606N',
+                '08K055034J',
+                '23C055087J',
+                '00D101922N',
+                '14M500402O',
+                '18C101884N',
+                '19E101965N',
+                '15B102587N',
+                '15A065111K',
+                '22M502788O',
+                '18C500721O',
+                '18D102002N',
+                '16H101431N',
+                '23D045076I',
+                '16C101455N',
+                '15H102669N',
+                '23C502899O',
+                '09C065110K',
+                '10D075011L',
+                '16A101460N',
+                '16A700254P',
+                '15L100039N',
+                '16E500021O',
+                '18C025008D',
+                '97K000142A',
+                '19B102043N',
+                '14E102107N',
+                '22B090062M',
+                '22B010088B',
+                '18C075028L',
+                '13G500517O',
+                '14J102588N',
+                '15C090015M',
+                '11A027004E',
+                '93A027031E',
+                '12G500518O',
+                '16D101407N',
+                '23B090081M',
+                '23J075289L',
+                '12B025010D',
+                '16A500238O',
+                '23L503242O',
+                '17L000121A',
+                '24G127314N',
+                '09G000402A',
+                '22L000781A',
+                '24B045097I',
+                '06D075026L',
+                '21L502109O',
+                '18A020018C',
+                '12L101936N',
+                '21F501746O',
+                '99B000240A',
+                '21K116026N',
+                '13C010002B',
+                '19M075113L',
+                '19J500333O',
+                '16D103155N',
+                '92E075035L',
+                '19K045014I',
+                '16C000094A',
+                '24A010137B',
+                '21C065193K',
+                '14K500523O',
+                '20M000497A',
+                '23G090089M',
+                '16A101452N',
+                '14D090016M',
+                '18B500326O',
+                '20L075118L',
+                '24H040016G',
+                '21F113007N',
+                '23A502831O',
+                '19K500550O',
+                '19K500804O',
+                '23H090090M',
+                '22E090067M',
+                '21H075183L',
+                '15M000273A',
+                '18A020007C',
+                '19A102539N',
+                '24G010150B',
+                '96G101625N',
+                '22C090063M',
+                '24B125619N',
+                '03D090001M',
+                '21C111162N',
+                '19L500964O',
+                '18C075036L',
+                '98D500245O',
+                '21A109218N',
+                '16J102136N',
+                '24C503338O',
+                '19D103149N',
+                '23M125249N',
+                '98B027008E',
+                '19D102189N',
+                '05G090009M',
+                '21K116259N',
+                '05B700024P',
+                '24B125525N',
+                '21F000604A',
+                '97M027028E',
+                '22D118634N',
+                '18A075014L',
+                '17A065036K',
+                '23M075306L',
+                '17C000102A',
+                '13L500579O',
+                '20L700617P',
+                '22F075230L',
+                '09C027010E',
+                '24B125629N',
+                '18A044005H',
+                '19J500485O',
+                '23J124186N',
+                '18A075065L',
+                '20L501025O',
+                '92H101947N',
+                '13H065115K',
+                '22K121823N',
+                '19A040004G',
+                '24B045094I',
+                '24H010155B',
+                '05H500170O',
+                '17B065042K',
+                '10H044006H',
+                '18A075056L',
+                '21C055059J',
+                '23J055103J',
+                '22L075248L',
+                '20L107679N',
+                '23K055106J',
+                '10L000398A',
+                '12J102100N',
+                '24B503313O',
+                '23K124863N',
+                '11C100063N',
+                '09D055021J',
+                '20M055052J',
+                '14H102110N',
+                '14K102139N',
+                '16C700250P',
+                '17A106531N',
+                '01F090011M',
+                '23A122545N',
+                '98G101323N',
+                '22A700850P',
+                '15M065096K',
+                '21K116018N',
+                '21C501361O',
+                '16C101948N',
+                '24C090102M',
+                '99E101863N',
+                '17K102998N',
+                '22K121967N',
+                '20A000426A',
+                '17C101419N',
+                '21H501796O',
+                '19M106378N',
+                '19K107624N',
+                '20M055050J',
+                '19F102887N',
+                '24J503631O',
+                '24E045099I',
+                '20M035008F',
+                '17M101444N',
+                '15K065112K',
+                '15H075068L',
+                '20B027038E',
+                '02M700022P',
+                '16H075084L',
+                '20L501053O',
+                '17D101418N',
+                '24E000871A',
+                '24E503436O',
+                '99E100003N',
+                '21A501159O',
+                '97K027024E',
+                '22C075216L',
+                '21H055065J',
+                '13L103161N',
+                '18A700187P',
+                '04D100346N',
+                '13E102599N',
+                '07K090008M',
+                '13B700012P',
+                '96G027033E',
+                '23E075269L',
+                '19L500963O',
+                '20K107274N',
+                '23L055108J',
+                '20K109552N',
+                '18G000371A',
+                '16E000379A',
+                '12G000381A',
+                '22C075217L',
+                '98J500166O',
+                '17B020011C',
+                '21F501650O',
+                '09M500772O',
+                '23G075278L',
+                '20L110211N',
+                '22L122083N',
+                '19A000443A',
+                '08H075103L',
+                '23E075274L',
+                '24C503349O',
+                '10E027012E',
+                '12L700036P',
+                '24L010164B',
+                '22K121663N',
+                '92F105827N',
+                '11B010006B',
+                '21C010071B',
+                '24D503382O',
+                '12J020012C',
+                '08H090023M',
+                '17D000380A',
+                '17L105830N',
+                '24E503449O',
+                '07B500169O',
+                '97H102624N',
+                '18E075046L',
+                '21A109056N',
+                '11A102613N',
+                '22A700849P',
+                '21D111550N',
+                '19E000134A',
+                '24E010143B',
+                '13C101547N',
+                '09L000388A',
+                '21L116905N',
+                '21B075134L',
+                '21B027046E',
+                '08E010046B',
+                '22C118367N',
+                '24A075309L',
+                '23K075296L',
+                '21F010078B',
+                '11B010017B',
+                '18B101412N',
+                '19A500133O',
+                '11L055008J',
+                '22H075236L',
+                '23K503179O',
+                '10L000030A',
+                '21D501433O',
+                '17D103063N',
+                '24B000849A',
+                '22K122034N',
+                '20K090028M',
+                '22A502205O',
+                '22D075224L',
+                '19G103090N',
+                '11M100014N',
+                '18C090029M',
+                '13J102608N',
+                '20G055045J',
+                '17K102662N',
+                '21D000579A',
+                '18G101413N',
+                '15K101439N',
+                '22H120581N',
+                '23L010130B',
+                '19J500554O',
+                '11M103152N',
+                '15J075019L',
+                '05E065007K',
+                '16D101394N',
+                '17L500296O',
+                '22H075233L',
+                '16H101466N',
+                '21E501568O',
+                '15C045021I',
+                '16C101447N',
+                '17L102671N',
+                '19H090010M',
+                '21B110415N',
+                '18B075033L',
+                '16K075039L',
+                '19L500970O',
+                '11D055029J',
+                '16C101445N',
+                '22H120466N',
+                '11D102607N',
+                '18A020006C',
+                '13G075063L',
+                '23K124879N',
+                '17J000012A',
+                '24L503714O',
+                '23K124864N',
+                '22M010103B',
+                '16C101459N',
+                '23K124802N',
+                '21F045053I',
+                '17M000020A',
+                '16E999903Q',
+                '16K000013A',
+                '16M700008P',
+                '07L090012M',
+                '08H075054L',
+                '18B027025E',
+                '15K101454N',
+                '21F113010N',
+                '17H700050P',
+                '18B010015B',
+                '22C118370N',
+                '15H075023L',
+                '15H000395A',
+                '22D090064M',
+                '22D090065M',
+                '19B027035E',
+                '12E102601N',
+                '20J500971O',
+                '24B125499N',
+                '24B125502N',
+                '19F103209N',
+                '01A100322N',
+                '24E045098I',
+                '17A500243O',
+                '23J065397K',
+                '23L125084N',
+                '19F103093N',
+                '23L125082N',
+                '10F102535N',
+                '22H120459N',
+                '20K065167K',
+                '08F101322N',
+                '23A010104B',
+                '19F103087N',
+                '07L065015K',
+                '20L108097N',
+                '19B000059A',
+                '19M000430A',
+                '16F102122N',
+                '23M045089I',
+                '23E123568N',
+                '22G120002N',
+                '24E025049D',
+                '23J075287L',
+                '17J000023A',
+                '18G000009A',
+                '19E000508A',
+                '22J502658O',
+                '21F501604O',
+                '23K055107J',
+                '19J020010C',
+                '23E090083M',
+                '24D090103M',
+                '06E010008B',
+                '18H027011E',
+                '22E119224N',
+                '21B700606P',
+                '22B027057E',
+                '20K700612P',
+                '21A108930N',
+                '11L075062L',
+                '24E126282N',
+                '04G700021P',
+                '00M027030E',
+                '21E112346N',
+                '18C010003B',
+                '24H010152B',
+                '17H000301A',
+                '19J101877N',
+                '19L500966O',
+                '21E501567O',
+                '22E075225L',
+                '21M055070J',
+                '97K090007M',
+                '23K503195O',
+                '16K065037K',
+                '21H501936O',
+                '21M117389N',
+                '16C101443N',
+                '12M103159N',
+                '11L500006O',
+                '00M027026E',
+                '21L116543N',
+                '16K101440N',
+                '22J075242L',
+                '23K025043D',
+                '02G075032L',
+                '23H000831A',
+                '24D125986N',
+                '15E065106K',
+                '97K027020E',
+                '24D090106M',
+                '19J055027J',
+                '22K121900N',
+                '03M100053N',
+                '20L107689N',
+                '17D065043K',
+                '13E027006E',
+                '21C065192K',
+                '22J075241L',
+                '18D500256O',
+                '08H102615N',
+                '24G010147B',
+                '24K040017G',
+                '18E065135K',
+                '19J000390A',
+                '21H501905O',
+                '18D000200A',
+                '19H025009D',
+                '22G000733A',
+                '18D010018B',
+                '19G102836N',
+                '19M065171K',
+                '22K502714O',
+                '15E102538N',
+                '17H075105L',
+                '19K500489O',
+                '01K100007N',
+                '12E055038J',
+                '22B010089B',
+                '20L108119N',
+                '19E010041B',
+                '13L075061L',
+                '12F500532O',
+                '20K109553N',
+                '22A075205L',
+                '18C090032M',
+                '21C700640P',
+                '13H102596N',
+                '16D101406N',
+                '22L055082J',
+                '21F045052I',
+                '91G100047N',
+                '23E123313N',
+                '21E090038M',
+                '23K503166O',
+                '16E101531N',
+                '17D101427N',
+                '22M502797O',
+                '11M500538O',
+                '19C111256N',
+                '17K500413O',
+                '23F025037D',
+                '12H027014E',
+                '17D065044K',
+                '18C000038A',
+                '22J090075M',
+                '03D500191O',
+                '00H027016E',
+                '08K500564O',
+                '09G000097A',
+                '23K503189O',
+                '23G010113B',
+                '16K100448N',
+                '22L090079M',
+                '14M108069N',
+                '22M122400N',
+                '21H115242N',
+                '15K700053P',
+                '21F112387N',
+                '18G065084K',
+                '16A500239O',
+                '19C500132O',
+                '03M101315N',
+                '14L102584N',
+                '15M104395N',
+                '21E112345N',
+                '14E700023P',
+                '21E112351N',
+                '20J500979O',
+                '16E104630N',
+                '23E123290N',
+                '24E055126J',
+                '23E000821A',
+                '19L075112L',
+                '24D125984N',
+                '14J500410O',
+                '16K500417O',
+                '22J120977N',
+                '21K700793P',
+                '18F500652O',
+                '16C045013I',
+                '09M065006K',
+                '17J500416O',
+                '12M500785O',
+                '22H120076N',
+                '21E112348N',
+                '06D027013E',
+                '21F112476N',
+                '18D065139K',
+                '23L503264O',
+                '15K075057L',
+                '12L103151N',
+                '20L107880N',
+                '13E500529O',
+                '23F090086M',
+                '22H502533O',
+                '98K102533N',
+                '20H065187K',
+                '24G127131N',
+                '16D700148P',
+                '22K045067I',
+                '15L700037P',
+                '17L101421N',
+                '15L101438N',
+                '16H020026C',
+                '22J045065I',
+                '97F020003C',
+                '23J124294N',
+                '15K101410N',
+                '10L010030B',
+                '12L020021C',
+                '06H700027P',
+                '18H075051L',
+                '11J100013N',
+                '02G101316N',
+                '18D010019B',
+                '22B000705A',
+                '23J124426N',
+                '16E101449N',
+                '23J503138O',
+                '14J065113K',
+                '07B500179O',
+                '22J121226N',
+                '23J124432N',
+                '19M000420A',
+                '19M000416A',
+                '21M000686A',
+                '23E000817A',
+                '19D700214P',
+                '21D111604N',
+                '15K101453N',
+                '13L020016C',
+                '17A101881N',
+                '21D010075B',
+                '23L503212O',
+                '18C500263O',
+                '17D700097P',
+                '16E700133P',
+                '16L700152P',
+                '16D101408N',
+                '16C500230O',
+                '22M065361K',
+                '16E500022O',
+                '21K116019N',
+                '21F075173L',
+                '14F000004A',
+                '21H114359N',
+                '13G700013P',
+                '23H123892N',
+                '24L010165B',
+                '09F100477N',
+                '16J500007O',
+                '09J500774O',
+                '19K075059L',
+                '23K025041D',
+                '22D000710A',
+                '21L116763N',
+                '13L700028P',
+                '12F010011B',
+                '24F020047C',
+                '23E075270L',
+                '22H120288N',
+                '18J065145K',
+                '10G100061N',
+                '15M101404N',
+                '18A500200O',
+                '18A500202O',
+                '22C075215L',
+                '18C102117N',
+                '22D025025D',
+                '24C010140B',
+                '21L116587N',
+                '16F700154P',
+                '18D101390N',
+                '21H501928O',
+                '15M700149P',
+                '17K101422N',
+                '21J090042M',
+                '13H102609N',
+                '22C040008G',
+                '23G075280L',
+                '22D118631N',
+                '19K500571O',
+                '18M027019E',
+                '16G101450N',
+                '16G101393N',
+                '17M102658N',
+                '18G101692N',
+                '21D010072B',
+                '23E400001T',
+                '24D010142B',
+                '17G500602O',
+                '15H500339O',
+                '20M065186K',
+                '23L125083N',
+                '22K502734O',
+                '20L700615P',
+                '14H000007A',
+                '13H010047B',
+                '23H010116B',
+                '22M122406N',
+                '19G102691N',
+                '23E045077I',
+                '19F100703N',
+                '13G101944N',
+                '23E010108B',
+                '24E035017F',
+                '19E010020B',
+                '23L503239O',
+                '23M045088I',
+                '20M065182K',
+                '21F112367N',
+                '20K075136L',
+                '15J075024L',
+                '20L108155N',
+                '11G027018E',
+                '21L065270K',
+                '15K999902Q',
+                '97E000136A',
+                '21H114398N',
+                '15L010037B',
+                '24D025045D',
+                '24D025047D',
+                '23M300001S',
+                '19D500292O',
+                '20M110195N',
+                '16H075020L',
+                '20K000457A',
+                '08K102664N',
+                '12F101570N',
+                '15K101465N',
+                '15D102585N',
+                '16M101392N',
+                '13B100453N',
+                '23K075301L',
+                '21F075171L',
+                '22K000774A',
+                '17G500328O',
+                '17J500684O',
+                '23E123257N',
+                '01H100360N',
+                '19B102088N',
+                '19J500549O',
+                '23K503140O',
+                '16G000375A',
+                '15L101462N',
+                '17M010013B',
+                '22D020038C',
+                '13E090013M',
+                '21J065262K',
+                '22J075240L',
+                '23F045078I',
+                '22D027058E',
+                '10F065128K',
+                '21C045050I',
+                '13L065107K',
+                '21E020033C',
+                '24C010141B',
+                '23J075293L',
+                '22G119974N',
+                '22M025030D',
+                '22M025031D',
+                '17M104017N',
+                '19J500122O',
+                '15K101436N',
+                '17H075018L',
+                '22D010094B',
+                '21E010076B',
+                '24E420001U',
+                '23E123311N',
+                '02F101593N',
+                '18B500386O',
+                '18F000451A',
+                '21H700754P',
+                '23K075295L',
+                '20F109548N',
+                '15H025007D',
+                '21M117481N',
+                '96E500154O',
+                '19G500653O',
+                '23L125233N',
+                '20K500938O',
+                '21D010073B',
+                '24E075321L',
+                '17K010035B',
+                '20F025017D',
+                '23D075267L',
+                '22H120124N',
+                '18D500264O',
+                '18K102434N',
+                '16A500232O',
+                '17M027021E',
+                '23J503124O',
+                '16M027032E',
+                '23H010117B',
+                '17M000087A',
+                '15H010044B',
+                '16K010045B',
+                '22E027059E',
+                '19J027015E',
+                '18K010021B',
+                '21E112352N',
+                '22G000737A',
+                '20K500934O',
+                '22J020043C',
+                '22M000797A',
+                '20L035007F',
+                '18M500578O',
+                '23J075294L',
+                '24D000854A',
+                '22M025034D',
+                '14L500562O',
+                '13D020022C',
+                '24E126408N',
+                '16E090022M',
+                '14L075072L',
+                '21H000639A',
+                '16K075012L',
+                '21B501271O',
+                '17G000037A',
+                '23F000822A',
+                '20L010067B',
+                '23H075283L',
+                '22J025027D',
+                '23G040011G',
+                '15H010007B',
+                '21H010084B',
+                '13F035005F',
+                '23E075271L',
+                '23H503034O',
+                '24J055137J',
+                '16E020001C',
+                '24D055120J',
+                '17M500594O',
+                '21H114730N',
+                '21F113669N',
+                '99F000005A',
+                '24J055138J',
+                '24E000872A',
+                '22K075245L',
+                '21D111603N',
+                '22A075201L',
+                '20K107270N',
+                '22A075200L',
+                '21H075180L',
+                '20K044007H',
+                '20L501058O',
+                '23J000834A',
+                '20H010062B',
+                '23G000824A',
+                '22J025028D',
+                '23F020045C',
+                '22L027064E',
+                '21F010080B',
+                '19D020023C',
+                '19J010055B',
+                '23D010106B',
+                '13G500783O',
+                '17M020008C',
+                '18F500625O',
+                '18A500340O',
+                '21B501179O',
+                '23J075290L',
+                '21G020037C',
+                '16J500470O',
+                '14L102604N',
+                '21B501246O',
+                '19H000006A',
+                '21H000654A',
+                '21F010077B',
+                '21F010082B',
+                '22M025033D',
+                '22K502720O',
+                '21B501247O',
+                '22L075249L',
+                '19G000448A',
+                '22L020044C',
+                '22D000709A',
+                '24K025053D',
+                '19K055025J',
+                '15L999900Q',
+                '23G010115B',
+                '23J124102N',
+                '19L107588N',
+                '21C055058J',
+                '24E503442O',
+                '23F025038D',
+                '23F025039D',
+                '24F044009H',
+                '22L010101B',
+                '23K010126B',
+                '24E075318L',
+                '24E075320L',
+                '23J010121B',
+                '18J100844N',
+                '23K010125B',
+                '13E101029N',
+                '23K020046C',
+                '21H700764P',
+                '23J124460N',
+                '14C020015C',
+                '20H501211O',
+                '17G020014C',
+                '19J500124O',
+                '24F010145B',
+                '18J500294O',
+                '21K116327N',
+                '21J090040M',
+                '19F500657O',
+                '22J027062E',
+                '20L108001N',
+                '22H000746A',
+                '20G010065B',
+                '21F113659N',
+                '14L065116K',
+                '21F075174L',
+                '20K027044E',
+                '22J027063E',
+                '23L010133B',
+                '15M035004F',
+                '15L020013C',
+                '23F010110B',
+                '13F055033J',
+                '23K010128B',
+                '22J027060E',
+                '23H123916N',
+                '23K010120B',
+                '23M000846A',
+                '19F500382O',
+                '16E700240P',
+                '21J115707N',
+                '16B500765O',
+                '22H120579N',
+                '15C103153N',
+                '16C700290P',
+                '16G700228P',
+                '21G113735N',
+                '18C104110N',
+                '22M502784O',
+                '23E502907O',
+                '22J121042N',
+                '23C502880O',
+                '20L108117N',
+                '21H114438N',
+                '21H114326N',
+                '23H503028O',
+                '17L500727O',
+                '17K500741O',
+                '22B502263O',
+                '23B122556N',
+                '21C110775N',
+                '21K116180N',
+                '20L107838N',
+                '09E100317N',
+                '22L502736O',
+                '23M000847A',
+                '22D065301K',
+                '21B501267O',
+                '18E700111P',
+                '17B700178P',
+                '21F113559N',
+                '21A501240O',
+                '22G502515O',
+                '21D111413N',
+                '16C104628N',
+                '23H503049O',
+                '22A117742N',
+                '20K107060N',
+                '19D102876N',
+                '16D101395N',
+                '17D700242P',
+                '19L109538N',
+                '16K500070O',
+                '14K101690N',
+                '22A065285K',
+                '22K065342K',
+                '20L108033N',
+                '20L108199N',
+                '23J503070O',
+                '24D065443K',
+                '20M108525N',
+                '21H114253N',
+                '21F501716O',
+                '23J503089O',
+                '19F500313O',
+                '22J120994N',
+                '21D501427O',
+                '20M501077O',
+                '20M108793N',
+                '22L502741O',
+                '23E123280N',
+                '21C110557N',
+                '20H109563N'
+            ])
+            ->orderBy('id')
             ->get()
             ->groupBy('as_id', true);
         $excel = [];
-        // dd($getEmployee);
+        // dd($getEmployee['21E112433N']);
         $data = [];
+        $lastKey = '';
         foreach ($getEmployee as $key => $value) {
+            $dataValue = collect($value)->where('ot_status', 1)->first();
+            if($dataValue != null){
+                foreach (($value) as $k => $v) {
+                    if ($v->ot_status == 0) {
+                        $excel[] = [
+                            'associate' => $key,
+                            'year month' => $value[$lastKey]->month_year,
+                            'total salary' => $value[$lastKey]->total_payable??0
+                        ];
+                        break;
+                    }
+                    $lastKey = $k;
+                }
+            }
+        }
+        /*foreach ($getEmployee as $key => $value) {
             $otStatus = collect($value)->pluck('ot_status', 'month_year')->toArray();
-            // dd(($otStatus));
             if (count(array_unique($otStatus)) > 1) {
-                // dd(array_unique($otStatus));
                 $data[$key] = $value;
                 foreach (array_unique($otStatus) as $k => $v) {
                     if ($v == 0) {
                         $excel[] = [
                             'associate' => $key,
                             'year month' => date('Y-m', strtotime($k)),
+                            'total salary' => collect($value)->where('month_year', date('Y-m', strtotime($k)))->pluck('total_payable')->first()??0
                         ];
                     }
                 }
             }
-        }
-        dd($excel);
+        }*/
+        // dd($excel);
         return (new FastExcel(collect($excel)))->download('ot-to-nonot.xlsx');
     }
 
@@ -5947,8 +7705,220 @@ class TestXYZController extends Controller
 
     public function earnLeaveProcessByYear()
     {
-        return $this->leave->processEarnLeave();
+        return $this->leave->processEarnLeave(2024);
         return $this->leave->earnLeaveCarrie();
+    }
+
+    public function elPaymentReProcess($value='')
+    {
+        $year = 2024;
+        $yearMonth = '2024-12';
+        $unit_id = 1;
+        $process_id = 27;
+        $data = ['12L100557N'];
+        $asIds = $data;
+
+        $getEarn = DB::table('hr_earned_leave')
+            ->select('id', 'associate_id', 'carried', 'earned', 'enjoyed', 'paid')
+            ->where('leave_year', $year)
+            ->whereIn('associate_id', $asIds)
+            ->get()
+            ->keyBy('associate_id');
+        $currentEnjoy = [];
+        if($year < date('Y')){
+            $currentEnjoy = Leave::select(
+                'leave_ass_id',
+                DB::raw("
+                    YEAR(leave_from) AS year,
+                    SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                ")
+            )
+            ->where('leave_status', '1')
+            ->whereYear('leave_from', date('Y'))
+            ->groupBy('year', 'leave_ass_id')
+            ->pluck('earned','leave_ass_id')
+            ->toArray();
+            $currentEnjoy = array_filter($currentEnjoy);
+        }
+        $currentYear = date('Y', strtotime('+1 Year', strtotime($year.'-01-01')));
+        $getCurrentEarn = DB::table('hr_earned_leave')
+            ->where('leave_year', $currentYear)
+            ->whereIn('associate_id', $asIds)
+            ->pluck('id', 'associate_id');
+
+        $elPayment = DB::table('hr_el_payment')
+            ->select('id','associate_id', 'year')
+            ->where('process_id', $process_id)
+            ->where('unit_id', $unit_id)
+            ->where('year', $year)
+            ->whereIn('associate_id', $asIds)
+            ->get()
+            ->keyBy('associate_id');
+
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id', 'as_ot', 'shift_roaster_status', 'as_designation_id', 'as_unit_id', 'as_subsection_id', 'as_location', 'as_status')
+            ->whereIn('associate_id', $asIds)
+            ->get()
+            ->keyBy('associate_id');
+        $getBenefit = DB::table('hr_benefits')
+            ->select('ben_as_id', 'ben_current_salary', 'ben_basic', 'ben_house_rent', 'ben_medical', 'ben_transport', 'ben_food', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'bank_no')
+            ->whereIn('ben_as_id', $asIds)
+            ->get()
+            ->keyBy('ben_as_id');
+        $getEmployee = collect($getEmployee)->map(function($q) use ($getBenefit){
+            $ben = $getBenefit[$q->associate_id]??'';
+            $q->gross = $getBenefit[$q->associate_id]->ben_current_salary??0;
+            $q->basic = $getBenefit[$q->associate_id]->ben_basic??0;
+            $q->house = $getBenefit[$q->associate_id]->ben_house_rent??0;
+            $q->medical = $getBenefit[$q->associate_id]->ben_medical??0;
+            $q->transport = $getBenefit[$q->associate_id]->ben_transport??0;
+            $q->food = $getBenefit[$q->associate_id]->ben_food??0;
+            $q->bank_name = $getBenefit[$q->associate_id]->bank_name??'';
+            $q->cash_amount = $getBenefit[$q->associate_id]->ben_cash_amount??0;
+            $q->bank_amount = $getBenefit[$q->associate_id]->ben_bank_amount??0;
+            $q->bank_no = $getBenefit[$q->associate_id]->bank_no??null;
+            return $q;
+        });
+
+        $insert = [];
+        $update = [];
+        $currentUpdate = [];
+        foreach ($data as $key => $v) {
+            try {
+                $earn = $getEarn[$v]??'';
+                $elP = $elPayment[$v]??'';
+                $emp = $getEmployee[$v]??'';
+
+                if($earn != '' && $emp != ''){
+
+                    $carried = $earn->carried - $earn->paid;
+                    $earnL = $earn->earned;
+                    $curEnjoy = $currentEnjoy[$v]??0;
+                    $enjoy = ($earn->enjoyed + $curEnjoy);
+
+                    $totalDay = ($carried + $earnL) - $enjoy;
+                    if($totalDay < 0){
+                        continue; // 
+                    }
+                    
+                    $stamp = 10;
+                    $bankName = 'cash';
+                    $payStatus = 1;
+                    $bankNo = null;
+                    if($emp->bank_amount > 0){
+                        $stamp = 0;
+                        $payStatus = 2;
+                        $bankName = $emp->bank_name;
+                        $bankNo = $emp->bank_no;
+                    }
+                    
+                    $totalDay = $totalDay/2;
+                    $perDayGross = $emp->gross/30;
+                    $gross = $emp->gross;
+                    $basic = $emp->basic;
+                    $house = $emp->house;
+                    $medical = $emp->medical;
+                    $transport = $emp->transport;
+                    $food = $emp->food;
+                    $designation = $emp->as_designation_id;
+                    $payFlag = 0;
+                    
+
+                    $totalPayable = ($perDayGross * $totalDay) - $stamp;
+                    $totalPayable = ceil($totalPayable);
+
+                    if($payStatus == 2){
+                        $totalCashPayable = 0;
+                        $totalBankPayable = $totalPayable;
+                    }else{
+                        $totalCashPayable = $totalPayable;
+                        $totalBankPayable = 0;
+                    }
+                    $gradeId = collect(designation_by_id())[$designation]['grade_id']??0;
+                    $paymentData = [
+                        'associate_id' => $emp->associate_id,
+                        'year' => $year,
+                        'process_id' => $process_id,
+                        'ot_status' => $emp->as_ot,
+                        'gross' => $gross,
+                        'basic' => $basic,
+                        'house' => $house,
+                        'medical' => $medical,
+                        'transport' => $transport,
+                        'food' => $food,
+                        'previous_earn' => $carried,
+                        'current_earn' => $earnL,
+                        'enjoy' => $enjoy,
+                        'pay_status' => $payStatus,
+                        'pay_type' => $bankName,
+                        'bank_no' => $bankNo,
+                        'emp_status' => $emp->as_status,
+                        'total_day' => $totalDay,
+                        'total_payable' => $totalPayable,
+                        'cash_payable' => $totalCashPayable,
+                        'bank_payable' => $totalBankPayable,
+                        'stamp' => $stamp,
+                        'unit_id' => $emp->as_unit_id,
+                        'designation_id' => $designation,
+                        'grade_id' => $gradeId,
+                        'sub_section_id' => $emp->as_subsection_id,
+                        'location_id' => $emp->as_location,
+                        'payment_flag' => $payFlag
+                    ];
+
+                    if($elP != ''){
+                        // update
+                        $update[] = [
+                            'data' => $paymentData,
+                            'keyval' => $elP->id
+                        ];
+                    }else{
+                        // insert
+                        $insert[] = $paymentData;
+                    }
+                    $currentEarn = $getCurrentEarn[$v]??'';
+                    if($currentEarn != ''){
+                       $currentUpdate[] = [
+                            'data' => ['paid' => $totalDay],
+                            'keyval' => $currentEarn
+                        ]; 
+                    }
+                    
+                }else{
+                    dd($v.' earn leave/emp not found - '.$year);
+                }
+            } catch (\Exception $e) {
+                dd($v.' earn leave - '.$e->getMessage());
+            }
+        }
+        // dd($insert, $update, $currentUpdate);
+        // insert
+        if(count($insert) > 0){
+            $chunkIns = collect($insert)->chunk(10);
+            foreach ($chunkIns as $key => $n) {        
+                DB::table('hr_el_payment')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        // update
+        if(count($update) > 0){
+            $chunkUpd = collect($update)->chunk(10);
+            foreach ($chunkUpd as $key => $n) {      
+                (new QueryExtra)
+                ->table('hr_el_payment')
+                ->whereKey('id')
+                ->bulkup(collect($n)->toArray());
+            }
+            
+        }
+
+        // update current year paid leave
+        if(count($currentUpdate) > 0){
+            (new QueryExtra)
+                ->table('hr_earned_leave')
+                ->whereKey('id')
+                ->bulkup($currentUpdate);
+        }
+        dd("HI");
     }
 
     public function asSomeActuralForBuyerMode()
@@ -7400,7 +9370,7 @@ class TestXYZController extends Controller
 
     public function earnLeaveUpdate($value='')
     {
-        $aunit = 8;
+        $aunit = 3;
         
         if($aunit == 1){
             $uniti = [1,4,5];
@@ -7416,33 +9386,35 @@ class TestXYZController extends Controller
         $tbm =  $tb.' AS m';
 
         $getEarn = DB::table('hr_earned_leave as el')
-            ->select('el.*', 'b.as_id')
+            ->select('el.*', 'b.as_id', 'b.associate_id')
             ->leftJoin('hr_as_basic_info as b', 'el.associate_id', 'b.associate_id')
-            ->where('el.leave_year', 2023)
+            ->where('el.leave_year', 2024)
             ->whereIn('b.as_unit_id', $uniti)
-            ->where('b.as_ot', 1)
-            // ->where('carried', '<', 40)
+            // ->where('b.as_ot', 1)
+            ->where('carried', '<', 40)
             ->whereIn('b.as_status', [1,6])
             ->get()
             ->keyBy('as_id');
         // dd($getEarn);
         $att = DB::table($tb)
             ->select('as_id', DB::raw('count(*) as total_att'))
-            ->where('in_date', 'like', '2023-%')
-            ->whereNotIn('as_id', [14283])
+            ->where('in_date', 'like', '2024-%')
+            // ->whereNotIn('as_id', [14283])
             ->groupBy('as_id')
             ->get();
 
         $update = [];
+        $associate_id = [];
         foreach ($att as $key => $value) {
             $el = $getEarn[$value->as_id]??'';
             if($el != ''){
                 $elBal = $el->earned - number_format($value->total_att/18, 2, '.', '');
                 if($elBal <> 0){
+                    $associate_id[] = $el->associate_id;
                     $p = [
                         'earned' => number_format($value->total_att/18, 2, '.', ''),
-                        'total' => $value->total_att,
-                        'total_day' => $value->total_att/18,
+                        // 'total' => $value->total_att,
+                        // 'total_day' => $value->total_att/18,
                     ];
                     $update[] =
                     [
@@ -7452,7 +9424,7 @@ class TestXYZController extends Controller
                 }
             }
         }
-        dd($update);
+        // dd($update[0]);
         $chunked = array_chunk($update, 100);
         foreach ($chunked as $key => $up) {
             if(count($up) > 0){
@@ -7469,98 +9441,60 @@ class TestXYZController extends Controller
 
     public function earnLeaveCarreyUpdate($value='')
     {
-        $data = [
-            '16L700236P',
-            '21F113559N',
-            '21M117406N',
-            '21H114801N',
-            '21F113528N',
-            '21H115211N',
-            '21F501742O',
-            '21J501982O',
-            '21L116664N',
-            '21L117089N',
-            '21H115214N',
-            '21F113571N',
-            '21J115647N',
-            '21L502088O',
-            '21K116383N',
-            '21K116262N',
-            '21J115777N',
-            '22H120444N',
-            '21A700499P',
-            '21F112689N',
-            '21F113026N',
-            '21H114528N',
-            '21G113825N',
-            '21H114516N',
-            '21J115586N',
-            '21J115661N',
-            '21F112483N',
-            '21H114709N',
-            '21H114706N',
-            '21F112694N',
-            '21F112555N',
-            '21M117307N',
-            '21M117322N',
-            '21M117325N',
-            '19K700523P',
-            '21J115682N',
-            '21J115622N',
-            '21H065244K',
-            '21M065282K',
-            '21M065280K',
-            '21M000683A',
-            '21F000615A',
-            '21H065240K',
-            '16C065046K',
-            '21K000673A',
-            '21M065277K',
-            '21M065281K',
-            '21F000594A',
-            '21F000597A',
-            '21M065283K',
-            '21M065278K',
-            '21M117342N',
-            '21F112665N',
-            '21L116610N',
-            '21K116214N',
-            '21H114571N',
-            '21H114479N',
-            '21H114561N',
-            '21H114793N',
-            '21H114796N',
-            '21H115201N',
-            '21H115204N'
-        ];
+        $data = [];
 
         $getEarnLeave = DB::table('hr_earned_leave')
             ->whereIn('associate_id', $data)
-            ->where('leave_year', '>', 2021)
+            ->where('leave_year', '>', 2023)
             ->get()
             ->groupBy('associate_id', true)
             ->map(function($q){
                 return $q->keyBy('leave_year');
             });
+        // dd($getEarnLeave);
+        $update = [];
         foreach ($getEarnLeave as $key => $earn) {
-            // 2023 update
-            $pre22Bal = ($earn[2022]->carried + $earn[2022]->earned) - ($earn[2022]->enjoyed + $earn[2022]->paid);
-            $pre23Bal = ($pre22Bal + $earn[2023]->earned) - ($earn[2023]->enjoyed + $earn[2023]->paid);
-            if($earn[2023]->carried != $pre22Bal){
-                DB::table('hr_earned_leave')
-                ->where('id', $earn[2023]->id)
-                ->update([
-                    'carried' => $pre22Bal
-                ]);
+            // 2025 update
+            $pre22Bal = ($earn[2024]->carried + $earn[2024]->earned) - ($earn[2024]->enjoyed + $earn[2024]->paid);
+            $pre23Bal = ($pre22Bal + $earn[2025]->earned) - ($earn[2025]->enjoyed + $earn[2025]->paid);
+            if($earn[2025]->carried != $pre22Bal && $pre22Bal <= 40){
+                // dd($pre22Bal, $pre23Bal, $earn[2025]->id);
+
+                // DB::table('hr_earned_leave')
+                // ->where('id', $earn[2025]->id)
+                // ->update([
+                //     'carried' => $pre22Bal
+                // ]);
+                $p = [
+                    'carried' => $pre22Bal,
+                    // 'total' => $value->total_att,
+                    // 'total_day' => $value->total_att/18,
+                ];
+                $update[] =
+                [
+                    'data' => $p,
+                    'keyval' => $earn[2025]->id
+                ];
             }
-            if($earn[2024]->carried != $pre23Bal){
-                DB::table('hr_earned_leave')
-                    ->where('id', $earn[2024]->id)
-                    ->update([
-                        'carried' => $pre23Bal
-                    ]);
+            // if($earn[2024]->carried != $pre23Bal){
+            //     DB::table('hr_earned_leave')
+            //         ->where('id', $earn[2024]->id)
+            //         ->update([
+            //             'carried' => $pre23Bal
+            //         ]);
+            // }
+        }
+        // dd($update[0]);
+        $chunked = array_chunk($update, 100);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('hr_earned_leave')
+                ->whereKey('id')
+                ->bulkup($up);
             }
         }
+        return count($update);
         dd(count($getEarnLeave));
 
     }
@@ -8037,32 +9971,33 @@ class TestXYZController extends Controller
 
     public function ptSewingUpdate($value='')
     {
-        $dates = ['2024-04-08'];
+        $dates = ['2025-08-02', '2025-08-03', '2025-08-04'];
+        $unitId = 3;
         $ptUpdate = [];
         $getLine = line_by_id();
         $d = [];
         foreach ($dates as $key => $date) {
             $getSewing = DB::table('pt_sewing_daily_line_targets')
                 ->select('id', 'hr_line_id', 'plan_target', 'production_date')
-                ->where('hr_unit_id', 2)
+                ->where('hr_unit_id', $unitId)
                 ->where('production_date', $date)
                 ->where('opr_id', 2)
                 ->get();
                
             if(count($getSewing) > 0){
                 $getLineIds = array_column($getSewing->toArray(), 'hr_line_id');
-                $getLinePlan = DB::table('line_loading_plan as p')
+                $getLinePlan = DB::table('line_loading_plan_edge as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
                         'p.line_id')
-                    ->where('p.unit_id', 2)
+                    ->where('p.unit_id', $unitId)
                     ->whereIn('p.line_id', $getLineIds)
                     ->orderBy('p.line', 'asc')
                     ->get();
-                $getLineTarget = DB::table('line_loading_plan as p')
+                $getLineTarget = DB::table('line_loading_plan_edge as p')
                     ->select(DB::raw("SUM(t.plan_target) as plan_target"),
                         'p.line_id')
-                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
-                    ->where('p.unit_id', 2)
+                    ->leftJoin('line_loading_target_edge as t', 'p.id', 't.line_loading_id')
+                    ->where('p.unit_id', $unitId)
                     ->whereIn('p.line_id', $getLineIds)
                     ->where('t.plan_date', $date)
                     ->orderBy('p.line', 'asc')
@@ -8358,8 +10293,8 @@ class TestXYZController extends Controller
         /*if($production_date == null){
             $production_date = date('Y-m-d', strtotime('-1 day'));
         }*/
-        $production_date= '2024-11-22';
-        $unitId= 1;
+        $production_date= '2025-07-16';
+        $unitId= 3;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);
     }
@@ -8374,208 +10309,7 @@ class TestXYZController extends Controller
         }else{
             $binId = 11;
         }
-        $data = array(
-            0 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '2119', 'clr_id' => '4629', 'stock' => '319', 'uom_id' => '6'),
-            1 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '208', 'uom_id' => '6'),
-            2 => array('item_id' => '23', 'order_id' => '10162', 'art_id' => '2119', 'clr_id' => '164', 'stock' => '58', 'uom_id' => '6'),
-            3 => array('item_id' => '23', 'order_id' => '10167', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '300', 'uom_id' => '6'),
-            4 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '3783', 'stock' => '65.5', 'uom_id' => '6'),
-            5 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '4381', 'stock' => '140', 'uom_id' => '6'),
-            6 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '4382', 'stock' => '89', 'uom_id' => '6'),
-            7 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6448', 'clr_id' => '4381', 'stock' => '158', 'uom_id' => '6'),
-            8 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '2049', 'clr_id' => '3783', 'stock' => '340', 'uom_id' => '6'),
-            9 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '2049', 'clr_id' => '4629', 'stock' => '298', 'uom_id' => '6'),
-            10 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6160', 'clr_id' => '3783', 'stock' => '203.5', 'uom_id' => '6'),
-            11 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6160', 'clr_id' => '4629', 'stock' => '204', 'uom_id' => '6'),
-            12 => array('item_id' => '23', 'order_id' => '10173', 'art_id' => '6304', 'clr_id' => '47', 'stock' => '1098', 'uom_id' => '6'),
-            13 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '2119', 'clr_id' => '487', 'stock' => '510.8', 'uom_id' => '6'),
-            14 => array('item_id' => '23', 'order_id' => '10175', 'art_id' => '6439', 'clr_id' => '19265', 'stock' => '10', 'uom_id' => '6'),
-            15 => array('item_id' => '23', 'order_id' => '10175', 'art_id' => '6446', 'clr_id' => '164', 'stock' => '242', 'uom_id' => '6'),
-            16 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '164', 'stock' => '237', 'uom_id' => '6'),
-            17 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '4731', 'stock' => '563.35', 'uom_id' => '6'),
-            18 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '292', 'uom_id' => '6'),
-            19 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '525', 'stock' => '482', 'uom_id' => '6'),
-            20 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '988', 'stock' => '230', 'uom_id' => '6'),
-            21 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '2049', 'clr_id' => '3783', 'stock' => '38.9', 'uom_id' => '6'),
-            22 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6304', 'clr_id' => '4629', 'stock' => '418', 'uom_id' => '6'),
-            23 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6304', 'clr_id' => '988', 'stock' => '424', 'uom_id' => '6'),
-            24 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6446', 'clr_id' => '4629', 'stock' => '317', 'uom_id' => '6'),
-            25 => array('item_id' => '23', 'order_id' => '10208', 'art_id' => '6446', 'clr_id' => '4189', 'stock' => '150', 'uom_id' => '6'),
-            26 => array('item_id' => '23', 'order_id' => '10336', 'art_id' => '2119', 'clr_id' => '487', 'stock' => '132', 'uom_id' => '6'),
-            27 => array('item_id' => '23', 'order_id' => '10932', 'art_id' => '6446', 'clr_id' => '19265', 'stock' => '177', 'uom_id' => '6'),
-            28 => array('item_id' => '23', 'order_id' => '10932', 'art_id' => '6446', 'clr_id' => '4592', 'stock' => '257', 'uom_id' => '6'),
-            29 => array('item_id' => '23', 'order_id' => '10933', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '213', 'uom_id' => '6'),
-            30 => array('item_id' => '23', 'order_id' => '10933', 'art_id' => '6446', 'clr_id' => '4466', 'stock' => '337', 'uom_id' => '6'),
-            31 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '3449', 'clr_id' => '142', 'stock' => '161', 'uom_id' => '6'),
-            32 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '142', 'stock' => '123', 'uom_id' => '6'),
-            33 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '182', 'stock' => '100', 'uom_id' => '6'),
-            34 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '7512', 'stock' => '205', 'uom_id' => '6'),
-            35 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '3449', 'clr_id' => '4189', 'stock' => '185', 'uom_id' => '6'),
-            36 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '3782', 'stock' => '34', 'uom_id' => '6'),
-            37 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '47', 'stock' => '19', 'uom_id' => '6'),
-            38 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '7418', 'stock' => '10', 'uom_id' => '6'),
-            39 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '7419', 'stock' => '37', 'uom_id' => '6'),
-            40 => array('item_id' => '23', 'order_id' => '11551', 'art_id' => '6446', 'clr_id' => '4903', 'stock' => '80', 'uom_id' => '6'),
-            41 => array('item_id' => '23', 'order_id' => '11558', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '324', 'uom_id' => '6'),
-            42 => array('item_id' => '23', 'order_id' => '11568', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '140', 'uom_id' => '6'),
-            43 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6325', 'clr_id' => '4645', 'stock' => '341', 'uom_id' => '6'),
-            44 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6325', 'clr_id' => '487', 'stock' => '324', 'uom_id' => '6'),
-            45 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6446', 'clr_id' => '4645', 'stock' => '253', 'uom_id' => '6'),
-            46 => array('item_id' => '23', 'order_id' => '11598', 'art_id' => '6446', 'clr_id' => '47', 'stock' => '50', 'uom_id' => '6'),
-            47 => array('item_id' => '23', 'order_id' => '11606', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '178', 'uom_id' => '6'),
-            48 => array('item_id' => '23', 'order_id' => '11607', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '167', 'uom_id' => '6'),
-            49 => array('item_id' => '23', 'order_id' => '11636', 'art_id' => '5953', 'clr_id' => '4466', 'stock' => '531', 'uom_id' => '6'),
-            50 => array('item_id' => '23', 'order_id' => '12739', 'art_id' => '6280', 'clr_id' => '525', 'stock' => '318', 'uom_id' => '6'),
-            51 => array('item_id' => '23', 'order_id' => '12777', 'art_id' => '4890', 'clr_id' => '3129', 'stock' => '294', 'uom_id' => '6'),
-            52 => array('item_id' => '23', 'order_id' => '12778', 'art_id' => '4890', 'clr_id' => '2782', 'stock' => '220', 'uom_id' => '6'),
-            53 => array('item_id' => '23', 'order_id' => '12778', 'art_id' => '4890', 'clr_id' => '952', 'stock' => '68', 'uom_id' => '6'),
-            54 => array('item_id' => '23', 'order_id' => '12780', 'art_id' => '4890', 'clr_id' => '5033', 'stock' => '389', 'uom_id' => '6'),
-            55 => array('item_id' => '23', 'order_id' => '12782', 'art_id' => '4890', 'clr_id' => '5044', 'stock' => '75', 'uom_id' => '6'),
-            56 => array('item_id' => '23', 'order_id' => '12782', 'art_id' => '4890', 'clr_id' => '952', 'stock' => '39', 'uom_id' => '6'),
-            57 => array('item_id' => '23', 'order_id' => '12784', 'art_id' => '3138', 'clr_id' => '4466', 'stock' => '94', 'uom_id' => '6'),
-            58 => array('item_id' => '23', 'order_id' => '12784', 'art_id' => '3470', 'clr_id' => '3217', 'stock' => '186', 'uom_id' => '6'),
-            59 => array('item_id' => '23', 'order_id' => '12813', 'art_id' => '6446', 'clr_id' => '7512', 'stock' => '461', 'uom_id' => '6'),
-            60 => array('item_id' => '23', 'order_id' => '12929', 'art_id' => '6325', 'clr_id' => '4629', 'stock' => '100', 'uom_id' => '6'),
-            61 => array('item_id' => '23', 'order_id' => '12929', 'art_id' => '6325', 'clr_id' => '988', 'stock' => '40', 'uom_id' => '6'),
-            62 => array('item_id' => '23', 'order_id' => '13590', 'art_id' => '3138', 'clr_id' => '142', 'stock' => '42.5', 'uom_id' => '6'),
-            63 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '1809', 'stock' => '286', 'uom_id' => '6'),
-            64 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '4629', 'stock' => '1006', 'uom_id' => '6'),
-            65 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '5182', 'stock' => '659', 'uom_id' => '6'),
-            66 => array('item_id' => '23', 'order_id' => '13592', 'art_id' => '6446', 'clr_id' => '4643', 'stock' => '590', 'uom_id' => '6'),
-            67 => array('item_id' => '23', 'order_id' => '13592', 'art_id' => '6446', 'clr_id' => '999', 'stock' => '607', 'uom_id' => '6'),
-            68 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6067', 'clr_id' => '222', 'stock' => '166', 'uom_id' => '6'),
-            69 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6067', 'clr_id' => '3783', 'stock' => '180', 'uom_id' => '6'),
-            70 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6446', 'clr_id' => '4190', 'stock' => '256', 'uom_id' => '6'),
-            71 => array('item_id' => '23', 'order_id' => '13909', 'art_id' => '5386', 'clr_id' => '3175', 'stock' => '174', 'uom_id' => '6'),
-            72 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19216', 'stock' => '183', 'uom_id' => '6'),
-            73 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19217', 'stock' => '66', 'uom_id' => '6'),
-            74 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19218', 'stock' => '135', 'uom_id' => '6'),
-            75 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '3575', 'stock' => '178', 'uom_id' => '6'),
-            76 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '7424', 'stock' => '100', 'uom_id' => '6'),
-            77 => array('item_id' => '23', 'order_id' => '13921', 'art_id' => '6280', 'clr_id' => '1069', 'stock' => '672', 'uom_id' => '6'),
-            78 => array('item_id' => '23', 'order_id' => '13937', 'art_id' => '6280', 'clr_id' => '5267', 'stock' => '481', 'uom_id' => '6'),
-            79 => array('item_id' => '23', 'order_id' => '13937', 'art_id' => '6280', 'clr_id' => '7199', 'stock' => '391', 'uom_id' => '6'),
-            80 => array('item_id' => '23', 'order_id' => '14271', 'art_id' => '542', 'clr_id' => '142', 'stock' => '134', 'uom_id' => '6'),
-            81 => array('item_id' => '23', 'order_id' => '14271', 'art_id' => '542', 'clr_id' => '487', 'stock' => '64', 'uom_id' => '6'),
-            82 => array('item_id' => '23', 'order_id' => '14567', 'art_id' => '5729', 'clr_id' => '4469', 'stock' => '5', 'uom_id' => '6'),
-            83 => array('item_id' => '23', 'order_id' => '14570', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '91', 'uom_id' => '6'),
-            84 => array('item_id' => '23', 'order_id' => '14576', 'art_id' => '5729', 'clr_id' => '19089', 'stock' => '45', 'uom_id' => '6'),
-            85 => array('item_id' => '23', 'order_id' => '14578', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '58', 'uom_id' => '6'),
-            86 => array('item_id' => '23', 'order_id' => '14581', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '175', 'uom_id' => '6'),
-            87 => array('item_id' => '23', 'order_id' => '14583', 'art_id' => '5729', 'clr_id' => '36', 'stock' => '89', 'uom_id' => '6'),
-            88 => array('item_id' => '23', 'order_id' => '14585', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '37', 'uom_id' => '6'),
-            89 => array('item_id' => '23', 'order_id' => '14586', 'art_id' => '5729', 'clr_id' => '3480', 'stock' => '81', 'uom_id' => '6'),
-            90 => array('item_id' => '23', 'order_id' => '14587', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '57', 'uom_id' => '6'),
-            91 => array('item_id' => '23', 'order_id' => '14588', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '86', 'uom_id' => '6'),
-            92 => array('item_id' => '23', 'order_id' => '14590', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '14', 'uom_id' => '6'),
-            93 => array('item_id' => '23', 'order_id' => '14670', 'art_id' => '6280', 'clr_id' => '3783', 'stock' => '918', 'uom_id' => '6'),
-            94 => array('item_id' => '23', 'order_id' => '14754', 'art_id' => '6449', 'clr_id' => '487', 'stock' => '3218', 'uom_id' => '3'),
-            95 => array('item_id' => '23', 'order_id' => '15576', 'art_id' => '6446', 'clr_id' => '3479', 'stock' => '46', 'uom_id' => '6'),
-            96 => array('item_id' => '23', 'order_id' => '15576', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '183', 'uom_id' => '6'),
-            97 => array('item_id' => '23', 'order_id' => '15823', 'art_id' => '5729', 'clr_id' => '3183', 'stock' => '38', 'uom_id' => '6'),
-            98 => array('item_id' => '23', 'order_id' => '15828', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '124', 'uom_id' => '6'),
-            99 => array('item_id' => '23', 'order_id' => '15832', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '56', 'uom_id' => '6'),
-            100 => array('item_id' => '23', 'order_id' => '15837', 'art_id' => '6439', 'clr_id' => '164', 'stock' => '89', 'uom_id' => '6'),
-            101 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '1975', 'stock' => '30', 'uom_id' => '6'),
-            102 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '3480', 'stock' => '27', 'uom_id' => '6'),
-            103 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '94', 'uom_id' => '6'),
-            104 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '1216', 'stock' => '90', 'uom_id' => '6'),
-            105 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19219', 'stock' => '235.5', 'uom_id' => '6'),
-            106 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19220', 'stock' => '228.5', 'uom_id' => '6'),
-            107 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19221', 'stock' => '179.5', 'uom_id' => '6'),
-            108 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '171', 'stock' => '65', 'uom_id' => '6'),
-            109 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '222', 'stock' => '20', 'uom_id' => '6'),
-            110 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '37', 'stock' => '58', 'uom_id' => '6'),
-            111 => array('item_id' => '23', 'order_id' => '16123', 'art_id' => '3854', 'clr_id' => '487', 'stock' => '155', 'uom_id' => '6'),
-            112 => array('item_id' => '23', 'order_id' => '16124', 'art_id' => '3854', 'clr_id' => '487', 'stock' => '126', 'uom_id' => '6'),
-            113 => array('item_id' => '23', 'order_id' => '16886', 'art_id' => '6124', 'clr_id' => '18954', 'stock' => '74', 'uom_id' => '6'),
-            114 => array('item_id' => '23', 'order_id' => '16886', 'art_id' => '6124', 'clr_id' => '19222', 'stock' => '75', 'uom_id' => '6'),
-            115 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '273', 'uom_id' => '6'),
-            116 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '131', 'stock' => '43', 'uom_id' => '6'),
-            117 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '140', 'stock' => '1240', 'uom_id' => '6'),
-            118 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '182', 'stock' => '294', 'uom_id' => '6'),
-            119 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '113', 'uom_id' => '6'),
-            120 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '19222', 'stock' => '32', 'uom_id' => '6'),
-            121 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2688', 'stock' => '39', 'uom_id' => '6'),
-            122 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2782', 'stock' => '40', 'uom_id' => '6'),
-            123 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2901', 'stock' => '35', 'uom_id' => '6'),
-            124 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '115', 'uom_id' => '6'),
-            125 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '36', 'stock' => '143', 'uom_id' => '6'),
-            126 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '4242', 'stock' => '126', 'uom_id' => '6'),
-            127 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '4359', 'stock' => '38', 'uom_id' => '6'),
-            128 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '7469', 'stock' => '112', 'uom_id' => '6'),
-            129 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '6451', 'clr_id' => '4546', 'stock' => '18235', 'uom_id' => '6'),
-            130 => array('item_id' => '23', 'order_id' => '8504', 'art_id' => '3449', 'clr_id' => '182', 'stock' => '350', 'uom_id' => '6'),
-            131 => array('item_id' => '23', 'order_id' => '8506', 'art_id' => '3449', 'clr_id' => '3138', 'stock' => '230', 'uom_id' => '6'),
-            132 => array('item_id' => '23', 'order_id' => '9484', 'art_id' => '6304', 'clr_id' => '3156', 'stock' => '578', 'uom_id' => '6'),
-            133 => array('item_id' => '23', 'order_id' => '9544', 'art_id' => '3470', 'clr_id' => '1866', 'stock' => '1429', 'uom_id' => '6'),
-            134 => array('item_id' => '23', 'order_id' => '9594', 'art_id' => '6325', 'clr_id' => '3156', 'stock' => '54', 'uom_id' => '6'),
-            135 => array('item_id' => '23', 'order_id' => '9594', 'art_id' => '6370', 'clr_id' => '36', 'stock' => '60', 'uom_id' => '6'),
-            136 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '84', 'uom_id' => '6'),
-            137 => array('item_id' => '23', 'order_id' => '10164', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '16', 'uom_id' => '6'),
-            138 => array('item_id' => '23', 'order_id' => '10164', 'art_id' => '6442', 'clr_id' => '4466', 'stock' => '1152', 'uom_id' => '6'),
-            139 => array('item_id' => '23', 'order_id' => '10167', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '489', 'uom_id' => '6'),
-            140 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6442', 'clr_id' => '3783', 'stock' => '82', 'uom_id' => '6'),
-            141 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6442', 'clr_id' => '4382', 'stock' => '149', 'uom_id' => '6'),
-            142 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6442', 'clr_id' => '3783', 'stock' => '370', 'uom_id' => '6'),
-            143 => array('item_id' => '23', 'order_id' => '10173', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '219', 'uom_id' => '6'),
-            144 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '176', 'uom_id' => '6'),
-            145 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '6442', 'clr_id' => '4682', 'stock' => '242', 'uom_id' => '6'),
-            146 => array('item_id' => '23', 'order_id' => '10176', 'art_id' => '5973', 'clr_id' => '131', 'stock' => '566', 'uom_id' => '6'),
-            147 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6442', 'clr_id' => '525', 'stock' => '146', 'uom_id' => '6'),
-            148 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6376', 'clr_id' => '131', 'stock' => '259', 'uom_id' => '6'),
-            149 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6428', 'clr_id' => '37', 'stock' => '106', 'uom_id' => '6'),
-            150 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6429', 'clr_id' => '131', 'stock' => '962', 'uom_id' => '6'),
-            151 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6431', 'clr_id' => '525', 'stock' => '112', 'uom_id' => '6'),
-            152 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6432', 'clr_id' => '37', 'stock' => '112', 'uom_id' => '6'),
-            153 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6433', 'clr_id' => '19204', 'stock' => '798', 'uom_id' => '6'),
-            154 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6434', 'clr_id' => '3162', 'stock' => '827', 'uom_id' => '6'),
-            155 => array('item_id' => '23', 'order_id' => '12836', 'art_id' => '3263', 'clr_id' => '3170', 'stock' => '228', 'uom_id' => '6'),
-            156 => array('item_id' => '23', 'order_id' => '12837', 'art_id' => '6326', 'clr_id' => '988', 'stock' => '434', 'uom_id' => '6'),
-            157 => array('item_id' => '23', 'order_id' => '12838', 'art_id' => '6326', 'clr_id' => '3170', 'stock' => '138', 'uom_id' => '6'),
-            158 => array('item_id' => '23', 'order_id' => '12839', 'art_id' => '3263', 'clr_id' => '525', 'stock' => '452', 'uom_id' => '6'),
-            159 => array('item_id' => '23', 'order_id' => '12840', 'art_id' => '6326', 'clr_id' => '19201', 'stock' => '138', 'uom_id' => '6'),
-            160 => array('item_id' => '23', 'order_id' => '12844', 'art_id' => '6326', 'clr_id' => '4189', 'stock' => '56', 'uom_id' => '6'),
-            161 => array('item_id' => '23', 'order_id' => '12928', 'art_id' => '6442', 'clr_id' => '4383', 'stock' => '126', 'uom_id' => '6'),
-            162 => array('item_id' => '23', 'order_id' => '12928', 'art_id' => '6442', 'clr_id' => '4629', 'stock' => '682', 'uom_id' => '6'),
-            163 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6418', 'clr_id' => '7553', 'stock' => '232', 'uom_id' => '6'),
-            164 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6423', 'clr_id' => '19208', 'stock' => '83', 'uom_id' => '6'),
-            165 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6430', 'clr_id' => '181', 'stock' => '529', 'uom_id' => '6'),
-            166 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '1204', 'stock' => '674', 'uom_id' => '6'),
-            167 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '2945', 'stock' => '530', 'uom_id' => '6'),
-            168 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '3085', 'stock' => '79', 'uom_id' => '6'),
-            169 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '4689', 'stock' => '129', 'uom_id' => '6'),
-            170 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '7501', 'stock' => '342', 'uom_id' => '6'),
-            171 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '988', 'stock' => '258', 'uom_id' => '6'),
-            172 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '3129', 'stock' => '410', 'uom_id' => '6'),
-            173 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '4190', 'stock' => '370', 'uom_id' => '6'),
-            174 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '4624', 'stock' => '484', 'uom_id' => '6'),
-            175 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6419', 'clr_id' => '37', 'stock' => '432', 'uom_id' => '6'),
-            176 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6420', 'clr_id' => '207', 'stock' => '184', 'uom_id' => '6'),
-            177 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6421', 'clr_id' => '3133', 'stock' => '222', 'uom_id' => '6'),
-            178 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6422', 'clr_id' => '3133', 'stock' => '964', 'uom_id' => '6'),
-            179 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6426', 'clr_id' => '207', 'stock' => '232', 'uom_id' => '6'),
-            180 => array('item_id' => '23', 'order_id' => '14591', 'art_id' => '5973', 'clr_id' => '4466', 'stock' => '318', 'uom_id' => '6'),
-            181 => array('item_id' => '23', 'order_id' => '14591', 'art_id' => '6442', 'clr_id' => '4466', 'stock' => '342', 'uom_id' => '6'),
-            182 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6371', 'clr_id' => '131', 'stock' => '558', 'uom_id' => '6'),
-            183 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6425', 'clr_id' => '131', 'stock' => '632', 'uom_id' => '6'),
-            184 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6427', 'clr_id' => '19209', 'stock' => '465', 'uom_id' => '6'),
-            185 => array('item_id' => '23', 'order_id' => '15660', 'art_id' => '6383', 'clr_id' => '19261', 'stock' => '543', 'uom_id' => '6'),
-            186 => array('item_id' => '23', 'order_id' => '15664', 'art_id' => '6383', 'clr_id' => '19069', 'stock' => '48', 'uom_id' => '6'),
-            187 => array('item_id' => '23', 'order_id' => '15664', 'art_id' => '6383', 'clr_id' => '19071', 'stock' => '285', 'uom_id' => '6'),
-            188 => array('item_id' => '23', 'order_id' => '15670', 'art_id' => '6383', 'clr_id' => '19068', 'stock' => '42', 'uom_id' => '6'),
-            189 => array('item_id' => '23', 'order_id' => '15670', 'art_id' => '6383', 'clr_id' => '19210', 'stock' => '214', 'uom_id' => '6'),
-            190 => array('item_id' => '23', 'order_id' => '15767', 'art_id' => '5837', 'clr_id' => '128', 'stock' => '107', 'uom_id' => '6'),
-            191 => array('item_id' => '23', 'order_id' => '15894', 'art_id' => '6095', 'clr_id' => '131', 'stock' => '212', 'uom_id' => '6'),
-            192 => array('item_id' => '23', 'order_id' => '16136', 'art_id' => '5837', 'clr_id' => '4743', 'stock' => '184', 'uom_id' => '6'),
-            193 => array('item_id' => '23', 'order_id' => '16282', 'art_id' => '5973', 'clr_id' => '7498', 'stock' => '79', 'uom_id' => '6'),
-            194 => array('item_id' => '23', 'order_id' => '16285', 'art_id' => '5973', 'clr_id' => '131', 'stock' => '218', 'uom_id' => '6'),
-            195 => array('item_id' => '23', 'order_id' => '16287', 'art_id' => '2111', 'clr_id' => '4629', 'stock' => '239', 'uom_id' => '6'),
-            196 => array('item_id' => '23', 'order_id' => '16287', 'art_id' => '2111', 'clr_id' => '7499', 'stock' => '223', 'uom_id' => '6'),
-            197 => array('item_id' => '23', 'order_id' => '9274', 'art_id' => '6326', 'clr_id' => '131', 'stock' => '372', 'uom_id' => '6'),
-            198 => array('item_id' => '23', 'order_id' => '9274', 'art_id' => '6326', 'clr_id' => '3170', 'stock' => '361', 'uom_id' => '6'),
-            199 => array('item_id' => '23', 'order_id' => '9280', 'art_id' => '6182', 'clr_id' => '7217', 'stock' => '153', 'uom_id' => '6'),
-        );
+        $data = [];
         $ordIds = array_values(array_unique(array_column($data, 'order_id')));
         $getOrder = DB::table('mr_order_entry')
             ->select('order_id', 'order_code', 'order_qty')
@@ -8779,14 +10513,16 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = ['30751'];
+        $data = [];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2025-05';
-        $getData = DB::table($tableName)
-            ->where('in_date', 'like', $monthYear.'%')
-            ->whereIn('as_id', $data)
-            ->whereNotNull('out_time')
+        $monthYear = '2025-07';
+        $getData = DB::table($tableName.' as m')
+            ->select('m.*')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+            ->where('m.in_date', 'like', $monthYear.'%')
+            ->whereIn('b.associate_id', $data)
+            ->whereNotNull('m.out_time')
             ->get();
         // dd($getData);
         $x = [];
@@ -10453,5 +12189,215 @@ class TestXYZController extends Controller
 
         return 'hi';
     }
-} 
 
+    public function poClose($value='')
+    {
+        $data = [43298,39237,40623,42906,43425,43432,42715,43431,44862,43428,44023,43965,43420,43418,43940,44572,43739,43703,43698,43737,44446,44950,42955,43275,43621,43520,43521,43627];
+        $insert = [];
+        foreach ($data as $key => $value) {
+            $insert[] = [
+                'po_id' => $value,
+                'is_sewing_close' => 1,
+                'sewing_close_at' => '2025-06-30 17:58:00.000',
+                'sewing_closed_by' => 41
+            ];
+        }
+        DB::table('po_operation_closes')->insert($insert);
+        dd("hi");
+
+    }
+
+    public function outTimeAndOtUpdate($value='')
+    {
+        $data = [];
+        
+        $tb = 'hr_attendance_mbm';
+        $empIds = array_column($data, 'associate_id');
+        $getEmployee = Employee::whereIn('as_unit_id', [1])->whereIn('associate_id', $empIds)->pluck('as_id', 'associate_id');
+        
+        $d = [];
+        $x = [];
+        $start_date = '2025-07-01';
+        $end_date = '2025-07-10';
+        $empIds = array_values($getEmployee->toArray());
+        // dd($getEmployee, $empIds);
+        $attData = collect($data);
+        // ->whereBetween('in_date', [$start_date, $end_date]);
+        $attAssociateIds = collect($attData)->pluck('associate_id')->values();
+        // dd($attData);
+        $getAttData = DB::table($tb.' as m')
+            ->select(
+                'm.id', 'm.as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'o_time',
+                DB::raw('CONCAT_WS("_", b.associate_id, in_date) as as_id_date')
+                )
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+            ->whereIn('m.as_id', $empIds)
+            ->whereBetween('in_date', [$start_date, $end_date])
+            ->get()
+            ->keyBy('as_id_date');
+        // dd($attAssociateIds, $getAttData);
+        foreach ($attData as $key => $value) {
+            $employee = $getEmployee[$value['associate_id']] ?? '';
+            if ($employee == '') {
+                $d[] = $key;
+            } else {
+                $date = date('Y-m-d', strtotime($value['in_date']));
+                // dd($date);
+                $getAtt = $getAttData[$value['associate_id'].'_'.$date]??null;
+                if($getAtt == null){
+                    dd('hi', $value);
+                }
+                // dd($getAtt);
+                if($getAtt != null){
+                    $out_time = date('Y-m-d H:i:s', strtotime($value['out_time']));
+                    // dd($out_time);
+                    $seconds = rand(0, 409);
+                    $outTimeUpdate = date('Y-m-d H:i:s', strtotime('+ '.$seconds.' seconds', strtotime($out_time)));
+                    if($getAtt->in_time > $outTimeUpdate) {
+                        $outTimeUpdate = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($outTimeUpdate)));
+                        // dd($outTimeUpdate, $getAtt, $value);
+                    }
+                    $p = [
+                        'out_time' => $outTimeUpdate,
+                        'o_time' => $getAtt->out_time,
+                        'ot_hour' => $value['ot_hour'],
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $x[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $getAtt->id
+                    ];
+                }
+            }
+        }
+        // dd($d, $x, collect($x)->pluck('keyval'));
+        $chunked = array_chunk($x, 50);
+            // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+
+        dd("done");
+        dd($data);
+    }
+
+    public function laySheetRemainSynInv($value='')
+    {
+        // $getRollData = DB::table('mbm_production.laysheet_rolls as lr')
+        //     ->select(
+        //         'si.roll',
+        //         'si.qty',
+        //         'si.laysheet_remaining_qty',
+        //         DB::raw('SUM(IFNULL(lr.used_qty, 0)) as t_used_qty')
+        //     )
+        //     ->leftJoin('mbm_store_inventory.st_inventory as si', 'lr.roll_no', '=', 'si.roll')
+        //     ->where('si.roll', 'like', '25%')
+        //     ->whereNull('si.laysheet_remaining_qty')
+        //     ->where('si.laysheet_status', 0)
+        //     ->groupBy('si.roll', 'si.qty', 'si.laysheet_remaining_qty')
+        //     ->havingRaw('(si.qty - IFNULL(si.laysheet_remaining_qty, 0)) != SUM(IFNULL(lr.used_qty, 0))')
+        //     ->get();
+        // $getRoll = collect($getRollData)->pluck('roll')->unique();
+        $getRoll = [2409010420,
+            2409014272,
+            2409014278,
+            2409014806,
+            2409014854,
+            2409022457,
+            2409017752,
+            2408016074,
+            2409014863,
+            2409018827,
+            2409018855,
+            2409018439,
+            2409021977,
+            2410010409,
+            2408012748,
+            2410007222,
+            2410018798,
+            2408004458,
+            2410013838,
+            2411008678,
+            2401007905,
+            2412003944,
+            2412003945,
+            2412003949,
+            2412003952,
+            2412003960,
+            2412003963,
+            2412003972,
+            2412003973,
+            2412003990,
+            2412003993,
+            2412003998,
+            2412004007,
+            2412004008,
+            2412014401,
+            2501002340,
+            2501002348,
+            2501002350,
+            2501002368,
+            2501002378,
+            2501002440,
+            2501002445,
+            2501002449,
+            2501002464,
+            2501002465,
+            2501002470,
+            5501007485,
+            2412014407,
+            2412013506,
+            2501011090,
+            2501011833,
+            2502017150,
+            2503009184,
+            2503018549,
+            2507127828];
+        // dd($getRoll);
+        // dd($getRollData, collect($getRollData)->where('roll', '2507030497'));
+        // get inventory
+        if(count($getRoll) > 0){
+            $getRollLay = DB::table('mbm_production.laysheet_rolls')
+                ->select('roll_no', DB::raw('SUM(used_qty) as used_yds'))
+                ->whereIn('roll_no', $getRoll)
+                ->groupBy('roll_no')
+                ->pluck('used_yds', 'roll_no');
+            $getInv = DB::table('mbm_store_inventory.st_inventory')
+                ->select('id', 'roll', 'qty', 'remaining_qty')
+                ->whereIn('roll', $getRoll)
+                ->get();
+            foreach ($getInv as $key => $value) {
+                $rollQty = $value->qty - $value->remaining_qty;
+                $laySheetRemain = $rollQty - ($getRollLay[$value->roll]??0);
+                if($laySheetRemain < 0) {
+                    $laySheetRemain = 0;
+                }
+                if($rollQty == $laySheetRemain) {
+                    $laySheetRemain = NULL;
+                }
+                $updateInv[] = [
+                    'data' => [
+                        'laysheet_status' => $laySheetRemain === NULL?0:1,
+                        'laysheet_remaining_qty' => $laySheetRemain,
+                    ],
+                    'keyval' => $value->id
+                ];
+            }
+            // dd($updateInv);
+            if(count($updateInv) > 0) {
+                (new QueryExtra)
+                ->table('mbm_store_inventory.st_inventory')
+                ->whereKey('id')
+                ->bulkup($updateInv);
+            }
+        }
+        dd("HI");
+    }
+} 

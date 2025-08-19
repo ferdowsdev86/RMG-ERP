@@ -642,7 +642,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);
                         }
 
-                        if (intval($billReceive->bill_receive_type) == 22) {
+                        if (in_array(intval($billReceive->bill_receive_type), [22, 23])) {
                             // dd($request->cnf_bank_id);
                             $journal = $this->billTrackingService->cnfSettlement($billReceive, [
                                 'amount' => $request->amount,

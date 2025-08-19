@@ -671,7 +671,7 @@ class GateInController extends Controller
                                         ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                                         ->where('ic.import_id', $id)
                                         ->selectRaw("icp.order_id,icp.clr_id,o.order_delivery_date,ic.cm_pi_master_id as pi_id,SUM(icp.pi_qty) as pi_qty,SUM(icp.qty) as import_qty,
-                                        CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,
+                                        CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color,pid.mr_order_bom_costing_booking_id as bom_id,
                                         CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name,
                                         CASE WHEN pid.uom = 3 THEN ROUND(SUM(icp.qty) * 1.09361, 2) WHEN pid.uom = 6 THEN SUM(icp.qty) WHEN pid.uom = 11 THEN ROUND(((SUM(icp.qty) * 1000)/pid.gsm) * (1/(COALESCE(pid.size, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds,
                                         pid.uom,
@@ -722,7 +722,7 @@ class GateInController extends Controller
 
                                             if(!in_array($rollInfo['sup_roll_no'].'_'.$rollInfo['inv_yds'],$supplier_rolls[$color->id]))
                                             {
-                                                $gi_pi_id = $gi_order_id = $gi_clr_id = null;
+                                                $gi_pi_id = $gi_order_id = $gi_clr_id = $bom_id = null;
                                                 if($lastIndex >= $currentIndex && $orderData[$currentIndex]['remaining_qty'] < $rollInfo['inv_yds'])
                                                 {
                                                     $currentIndex++;
@@ -735,12 +735,14 @@ class GateInController extends Controller
                                                         $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
                                                         $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                         $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
+                                                        $bom_id =  $orderData[$currentIndex]['bom_id'];
                                                     }
                                                 }
                                                 if ($gi_order_id === null && isset($orderData[$lastIndex])) {
                                                     $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                     $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                     $gi_clr_id = $orderData[$lastIndex]['clr_id'];
+                                                    $bom_id = $orderData[$lastIndex]['bom_id'];
                                                 }
                                                 $rollMonthYear = date('ym');
                                                 $maxUniqueNumber = (int)(FabricColorRoll::query()
@@ -765,6 +767,7 @@ class GateInController extends Controller
                                                     'gi_pi_id' => $gi_pi_id,
                                                     'gi_order_id' => $gi_order_id,
                                                     'gi_clr_id' => $gi_clr_id,
+                                                    'bom_id' => $bom_id,
                                                 ])->all();
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)

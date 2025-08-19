@@ -1121,7 +1121,7 @@ class SkillMatrixController extends Controller
             $flag = false;
             if ($request->employee_type == true) {
 
-                $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id', $request->employee_id)->whereMonth('last_update_date', date('m'))->exists();
+                $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id', $request->employee_id)->exists();
                 $collection = collect($request->all())->only([
                     'noom',
                     'noop',
@@ -1155,7 +1155,7 @@ class SkillMatrixController extends Controller
                     ]);
             } else {
 
-                $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id', $request->employee_id)->whereMonth('last_update_date', date('m'))->exists();
+                $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id', $request->employee_id)->exists();
                 $pg_id = collect($request->skills)->whereNotNull('pg_id')->count() > 0 ? collect($request->skills)->whereNotNull('pg_id')->first()['pg_id'] : null;
 
                 if (empty($request->designation_id)) {

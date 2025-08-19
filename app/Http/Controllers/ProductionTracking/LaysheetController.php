@@ -79,7 +79,10 @@ class LaysheetController extends Controller
             {
                 if($type != 1)
                 {
-                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')
+                    ->unique()
+                    ->values()
+                    ->toArray();
                     $laysheetRolls = LaysheetRoll::where('ls_id','<>',$id)
                     ->whereIn('roll_no',$rolls)
                     ->selectRaw('roll_no, SUM(used_qty) as used_qty')
@@ -660,7 +663,11 @@ class LaysheetController extends Controller
                 if($laysheet->update())
                 {
                     $counter = 0;
-                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $rolls = LaysheetRoll::where('ls_id',$id)
+                    ->pluck('roll_no')
+                    ->unique()
+                    ->values()
+                    ->toArray();
                     $laysheetRolls = LaysheetRoll::whereIn('roll_no',$rolls)
                     ->selectRaw('roll_no, SUM(used_qty) as used_qty')
                     ->groupBy('roll_no')

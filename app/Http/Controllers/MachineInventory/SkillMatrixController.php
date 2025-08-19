@@ -1117,15 +1117,14 @@ class SkillMatrixController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $flag = false;
             if ($request->employee_type == true) {
-
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id', $request->employee_id)->exists();
                 $collection = collect($request->all())->only([
                     'noom',
                     'noop',
                     'line_no',
+                    'line_id',
                     'last_update_date',
                     'average_efficiency',
                     'total_earn_point',
@@ -1136,7 +1135,8 @@ class SkillMatrixController extends Controller
                     'name',
                     'designation_id',
                     'contract_no',
-                    'process_grade'
+                    'process_grade',
+
                 ])
                     ->merge(['temp_id' => $request->employee_id, 'created_by' => auth()->user()->id])
                     ->all();
@@ -1165,6 +1165,7 @@ class SkillMatrixController extends Controller
                 }
                 $collection = collect($request->all())->only([
                     'employee_id',
+                    'line_id',
                     'noom',
                     'noop',
                     'line_no',

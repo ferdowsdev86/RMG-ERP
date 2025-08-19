@@ -1217,7 +1217,7 @@ import DataTable from '@/components/DataTable.vue';
 import PGSkillMatrix from '../reports/PgSkillMatrix.vue';
 import ViewModal from './ViewModal.vue';
 export default {
-name: "SkillMatrix",
+name: "SkillMatrixList",
 props: ['attributes'],
 components: { ViewModal,Pagination,DataTable,PGSkillMatrix },
 data() {
@@ -2071,12 +2071,10 @@ methods: {
         // }
         // else{
         //     console.log(this.employees,'old');
-
-
-
+        console.log(this.fields.employee_id);
         let employee_data = this.employees.filter((employee) => {
-                        return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
-                    })[0];
+                return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
+            })[0];
         this.fields.designation = employee_data.hr_designation_name;
 
         this.fields.doj = employee_data.as_doj;
@@ -2093,7 +2091,103 @@ methods: {
         this.fields.designation_id = employee_data.as_designation_id;
         this.fields.contract_no = employee_data.as_contact;
         this.fields.old_grade = employee_data.hr_designation_grade;
+        this.loader2 = true;
+        axios.post(`/skill-matrix-employee-data-get`, { search: this.fields.employee_id, type: this.fields.employee_type, searchType: 1 })
+            .then(response => {
+                this.loader2 = false;
+                if(response.data.type == 'success'){
+                    const master_id = response.data.skill.id;
+                    this.errors={};
+                    this.editIndex= null;
+                    this.fields = {
+                        id:'',
+                        as_name:'',
+                        contact:'',
+                        employee_id:'',
+                        hr_unit_short_name:'',
+                        designation:'',
+                        new_emp_designation_id:'',
+                        hr_section_name:'',
+                        hr_subsec_name:'',
+                        doj:'',
+                        total_experience:'',
+                        last_update_date: '',
+                        noom:'',
+                        noop:'',
+                        line_no:'',
+                        line_id:'',
+                        present_salary:'',
+                        new_employee_salary:'',
+                        proposed_increment:0,
+                        proposed_grade_id:'',
+                        proposed_gross_salary:'',
+                        average_efficiency:'',
+                        total_earn_point:'',
+                        employee_type:false,
+                        skills:[]
+                    };
+                    
+                    if(master_id)
+                    {
+                        axios
+                            .get("/skill-matrix/" + master_id+"/edit")
+                            .then((response) => {
+                                if(response.data.type == 'success')
+                                {
+                                    let master = response.data.master;
+                                    let details = response.data.details;
+                                    this.fields.id=master.id;
+                                    this.fields.hr_unit_short_name = master.hr_unit_short_name;
+                                    this.fields.as_name=master.as_name;
+                                    this.fields.contact=master.contact;
+                                    this.fields.employee_id=master.employee_id;
+                                    this.fields.designation=master.hr_designation_name;
+                                    this.fields.new_emp_designation_id = master.new_emp_designation_id;
+                                    this.fields.new_employee_salary = master.new_employee_salary;
+                                    this.fields.doj=master.as_doj;
+                                    this.fields.last_update_date=master.last_update_date;
+                                    this.fields.noom=master.noom;
+                                    this.fields.noop=master.noop;
+                                    this.fields.line_no=master.line_no;
+                                    this.fields.line_id=master.line_id;
+                                    this.fields.associate_id = master.associate_id;
+                                    this.fields.process_grade = master.process_grade;
+
+
+                                    this.fields.average_efficiency = master.average_efficiency;
+                                    this.fields.total_earn_point = master.total_earn_point;
+                                    if(this.fields.employee_id)
+                                    {
+                                        this.fields.total_experience=master.emp_adv_info_work_exp;
+                                        this.fields.present_salary=master.ben_current_salary;
+                                        this.fields.proposed_increment=master.proposed_increment;
+                                        this.fields.proposed_grade_id= master.proposed_grade_id;
+                                        this.fields.proposed_gross_salary=master.proposed_gross_salary;
+                                        this.fields.old_grade = master.hr_designation_grade;
+                                        this.designationWiseGradeOld();
+                                    }else{
+                                        this.fields.employee_type = true;
+                                        this.fields.hr_section_name = master.hr_section_name;
+                                        this.fields.hr_subsec_name = master.hr_subsec_name;
+                                        this.designationWiseGradeNew();
+                                    }
+
+                                    this.fields.skills=details;
+                                    //this.calculateTotalAvgCycle();
+                                    this.modalType = 'Edit';
+                                    this.modalTitle = `Edit ${this.fields.as_name} Skill Matrix`;
+                                }else{
+                                    $.notify(response.data.message,response.data.type);
+                                }
+
+                            });
+                    }
+                    
+                }
+            });
+
         $("#poModal").modal('hide');
+       
     // }
 
     },
@@ -2359,7 +2453,7 @@ methods: {
             $.notify('Please add at least one row into table!','error');
         }
     },
-    edit(item,index)
+    edit(item,index=null)
     {
         this.errors={};
         this.editIndex= index;

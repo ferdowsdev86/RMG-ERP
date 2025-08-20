@@ -1889,6 +1889,7 @@ class SampleCourierController extends Controller{
                     'buyer_address_id'      => $e->buyer_address_id,
                     'shipping_company_id'   => $e->courier_company_id,
                     'courier_date'          => $e->courier_date,
+                    'mr_sample_courier'     => 1,
                     'created_by'            => auth()->user()->id,
                     'created_at'            => now()
                 ];

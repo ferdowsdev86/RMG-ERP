@@ -1711,6 +1711,7 @@ class BankAdviceController extends Controller
                 if($rmg_value > 0 || $tax_value > 0 || $bank_charge_value){
                     $item_data = [];
                     $total_amount = 0;
+                    $total_debit_amount = $total_credit_amount = 0;
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Buyer',
@@ -1746,7 +1747,17 @@ class BankAdviceController extends Controller
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
-                        $total_amount += $bank_charge_value;
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
+                            'debit' => 0,
+                            'credit' => $bank_charge_value,
+                            'narration' => 'Bank credit for bank charge export value $'.$value['bank_charge_amount'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $journalInfo['details_id'],
+                        ]);
+                        $total_debit_amount += $bank_charge_value;
+                        $total_credit_amount += $bank_charge_value;
                         $journalInfo['item_details'][] = ['key'=> 'BANK CHARGE EXPORT','value'=>'USD '.$value['bank_charge_amount']];
                     }
                     if($rmg_value > 0 && $journalInfo['central_fund'])
@@ -1761,6 +1772,7 @@ class BankAdviceController extends Controller
                             'source' => $journalInfo['details_id'],
                         ]);
                         $total_amount += $rmg_value;
+                        $total_debit_amount += $rmg_value;
                         $journalInfo['item_details'][] = ['key'=> 'CENTRAL FUND','value'=>'BDT '. $rmg_value];
                     }
                     if($tax_value > 0 && $journalInfo['ait_on_export'])
@@ -1775,6 +1787,7 @@ class BankAdviceController extends Controller
                             'source' => $journalInfo['details_id'],
                         ]);
                         $total_amount += $tax_value;
+                        $total_debit_amount += $tax_value;
                         $journalInfo['item_details'][] = ['key'=> 'TAX AT SOURCE','value'=>'BDT '. $tax_value];
                     }
                     if(isset($bank_coa[1]))
@@ -1788,7 +1801,7 @@ class BankAdviceController extends Controller
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $journalInfo['details_id'],
                         ]);
-
+                        $total_credit_amount += $total_amount;
                         $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=>'BDT '. $total_amount];
                     }
 
@@ -1800,8 +1813,8 @@ class BankAdviceController extends Controller
                         'subject_type' => 'mbmcomm.cm_bank_advice_master',
                         'unit_id'=>$unit_id
                     ];
-                    $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
-                    $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
+                    $debitSum = number_format($total_debit_amount, 2, '.', '');
+                    $creditSum = number_format($total_credit_amount, 2, '.', '');
                     // dd($debitSum,$creditSum,$item_data);
                     if ($debitSum != $creditSum) {
                         $data['type'] = 'error';

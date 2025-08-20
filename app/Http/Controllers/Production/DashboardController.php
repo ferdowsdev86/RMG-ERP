@@ -4415,12 +4415,21 @@ class DashboardController extends Controller
             ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
             ->where('o.prod_unit', $unit_id)
             ->where('po.po_qty','>',0)
+            ->whereIn('o.order_type',[1,3,5,7,9])
             ->select('po.po_id','po.po_no','o.mr_buyer_b_id as b_id','po.po_qty','o.order_id',
             'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id',
             DB::raw("(CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name"),
             'po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date','po.ref_po_no','po.ref_po_qty',
             'po.inspection_date','po.actual_shipped_date','po.scan_qty','o.order_month','o.order_year','po.audit_status',
-            DB::raw("(CASE WHEN po.audit_status = 2 THEN 'audited' ELSE 'non_audited' END) as audit_type"))
+            DB::raw("(CASE WHEN po.audit_status = 2 THEN 'audited' ELSE 'non_audited' END) as audit_type"),
+            DB::raw("(CASE 
+            WHEN o.order_type = 1 THEN 'Bulk' 
+            WHEN o.order_type = 2 THEN 'Combine' 
+            WHEN o.order_type = 5 THEN 'SMS' 
+            WHEN o.order_type = 7 THEN 'Second Quality' 
+            WHEN o.order_type = 9 THEN 'Excess Qty' END) as order_type
+            ")
+            )
             ->orderBy('po.po_ex_fty','asc')
             ->orderBy('po.clr_id','asc')
             ->get();

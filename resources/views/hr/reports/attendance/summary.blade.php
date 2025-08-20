@@ -203,8 +203,9 @@
 	<div style="width:60%">
 		<table class="table table-bordered" style="border:none;">
 			<thead>
-				<tr>
+				<tr class="table-success">
 					<th>OT/NonOT</th>
+					<th>Shift</th>
 					<th class="center">Total Enrolled</th>
 					<th class="center">Current Enrolled</th>
 					<th class="center">Present</th>
@@ -215,32 +216,62 @@
 					<th class="center">Leave (%)</th>
 				</tr>
 				@foreach($attSummary as $key => $ot)
+					@php $shiftCount = count($shiftWiseAttSumm[$key]) + 1; $index = 0; @endphp
+					@foreach($shiftWiseAttSumm[$key] as $keys => $sot)
 					<tr>
-						
+						@php 
+							$sctot = $sot->t - $sot->u;
+							$sperot = round(($sot->a/($sctot == 0?1:$sctot))*100,2);
+							$slevPer = round($sot->l/($sot->t-$sot->a)*100,2);
+						@endphp
+						@if($index == 0)
+						<td rowspan="{{ $shiftCount }}">
+							@if($key == 1) OT @else NonOT @endif
+						</td>
+						@php $index = 1; @endphp
+						@endif
+						<td>@if($keys == 1) Night @else Day @endif</td>
+						<td class="center">{{$sot->t}}</td>
+						<td class="center">{{$sctot}}</td>
+						<td class="center cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview  present employees">{{$sot->p}}</td>
+						<td class="center cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview  absent  employees">{{$sot->a}}</td>
+						<td class="center cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview  holiday employees">{{$sot->h}}</td>
+						<td class="center cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview  leave  employees">{{$sot->l}}</td>
+
+						<td class="center @if($sperot > 80)bg-danger @elseif($sperot > 50)bg-warning @elseif($sperot > 0)bg-shadow @endif ">
+							{{$sperot}}
+						</td>
+						<td class="center @if($slevPer > 80)bg-danger @elseif($slevPer > 50)bg-warning @elseif($slevPer > 0)bg-shadow @endif ">
+							{{$slevPer}}
+						</td>
+					</tr>
+					@endforeach
+					<tr class="table-info">
 						@php 
 							$ctot = $ot->t - $ot->u;
 							$perot = round(($ot->a/($ctot == 0?1:$ctot))*100,2);
 							$levPer = round($ot->l/($ot->t-$ot->a)*100,2);
 						@endphp
-						<td>
+						<!-- <td>
 							@if($key == 1) OT @else NonOT @endif
-						</td>
+						</td> -->
+						<td><b>Total</b></td>
 						<td class="center">{{$ot->t}}</td>
 						<td class="center">{{$ctot}}</td>
-						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  present employees" onclick="fetchEmployeeByStatus('P',{{$key}})">{{$ot->p}}</td>
-						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  absent  employees" onclick="fetchEmployeeByStatus('A',{{$key}})">{{$ot->a}}</td>
-						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  holiday employees" onclick="fetchEmployeeByStatus('H',{{$key}})">{{$ot->h}}</td>
-						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  leave  employees" onclick="fetchEmployeeByStatus('L',{{$key}})">{{$ot->l}}</td>
+						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  present employees" onclick="fetchEmployeeByStatus('P',{{$key}})">{{$ot->p}}</td>
+						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  absent  employees" onclick="fetchEmployeeByStatus('A',{{$key}})">{{$ot->a}}</td>
+						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  holiday employees" onclick="fetchEmployeeByStatus('H',{{$key}})">{{$ot->h}}</td>
+						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  leave  employees" onclick="fetchEmployeeByStatus('L',{{$key}})">{{$ot->l}}</td>
 
-						<td class="center @if($perot > 80)bg-danger @elseif($perot > 50)bg-warning @elseif($perot > 0)bg-shadow @endif ">
+						<td class="center fwb @if($perot > 80)bg-danger @elseif($perot > 50)bg-warning @elseif($perot > 0)bg-shadow @endif ">
 							{{$perot}}
 						</td>
-						<td class="center @if($levPer > 80)bg-danger @elseif($levPer > 50)bg-warning @elseif($levPer > 0)bg-shadow @endif ">
+						<td class="center fwb @if($levPer > 80)bg-danger @elseif($levPer > 50)bg-warning @elseif($levPer > 0)bg-shadow @endif ">
 							{{$levPer}}
 						</td>
 					</tr>
 				@endforeach
-				<tr>
+				<tr class="table-active">
 					@php
 						$tp = $attSummary->sum('p');
 						$tt = $attSummary->sum('t');
@@ -253,7 +284,7 @@
 						$mmr = round($tp/($presentOp == 0?1:$presentOp),2);
 
 					@endphp
-					<th>Total</th>
+					<th colspan="2">Total</th>
 					<th class="center">{{$tt}}</th>
 					<th class="center">{{$otu}}</th>
 					<th class="center">{{$attSummary->sum('p')}}</th>

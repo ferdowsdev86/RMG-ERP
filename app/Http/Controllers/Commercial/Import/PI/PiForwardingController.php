@@ -465,6 +465,16 @@ class PiForwardingController extends Controller
   {
     DB::beginTransaction();
     try {
+      $getPiDetails = DB::table('cm_pi_details')
+        ->select('mr_order_bom_costing_booking_id')
+        ->where('pi_id', $pi->id)
+        ->pluck('mr_order_bom_costing_booking_id')->unique();
+      if(count($getPiDetails) > 0) {
+        DB::table('mr_order_bom_costing_booking')
+          ->whereIn('id', $getPiDetails)
+          ->update(['booking_status' => 0]);
+      }
+      
       if ($request->has('notes')) {
         $pi->audit_remarks = $request->notes;
       }

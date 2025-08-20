@@ -79,7 +79,10 @@ class LaysheetController extends Controller
             {
                 if($type != 1)
                 {
-                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')
+                    ->unique()
+                    ->values()
+                    ->toArray();
                     $laysheetRolls = LaysheetRoll::where('ls_id','<>',$id)
                     ->whereIn('roll_no',$rolls)
                     ->selectRaw('roll_no, SUM(used_qty) as used_qty')
@@ -660,7 +663,11 @@ class LaysheetController extends Controller
                 if($laysheet->update())
                 {
                     $counter = 0;
-                    $rolls = LaysheetRoll::where('ls_id',$id)->pluck('roll_no')->toArray();
+                    $rolls = LaysheetRoll::where('ls_id',$id)
+                    ->pluck('roll_no')
+                    ->unique()
+                    ->values()
+                    ->toArray();
                     $laysheetRolls = LaysheetRoll::whereIn('roll_no',$rolls)
                     ->selectRaw('roll_no, SUM(used_qty) as used_qty')
                     ->groupBy('roll_no')
@@ -1089,8 +1096,8 @@ class LaysheetController extends Controller
 
 
             $laysheet = Laysheet::with('rolls')->findOrFail($request->id);
-            $previousRolls = collect($laysheet->rolls)->pluck('roll_no')->all();
-            $newRolls = collect($request->rolls)->pluck('roll_no')->all();
+            $previousRolls = collect($laysheet->rolls)->pluck('id')->unique()->toArray();
+            $newRolls = collect($request->rolls)->pluck('id')->unique()->toArray();
             $removedRolls = array_diff($previousRolls,$newRolls);
 
             $laysheet->update(collect($request->all())->except([
@@ -1101,7 +1108,27 @@ class LaysheetController extends Controller
             'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'updated_by'=>auth()->user()->id])->all());
             if($laysheet)
             {
-                $rolls    = [];
+                $prevRolls = collect($laysheet->rolls)->pluck('roll_no')->unique()->toArray();
+                $prevRollsusedQty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
+                    return $q->sum('used_qty');
+                })->toArray();
+                $laysheetPrevRollsTotalUsed = LaysheetRoll::whereIn('roll_no',$prevRolls)
+                ->selectRaw('roll_no, SUM(used_qty) as used_qty')
+                ->groupBy('roll_no')
+                ->pluck('used_qty', 'roll_no')
+                ->toArray();
+             
+                $st_inv_roll = StInventory::whereIn('roll',$prevRolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                foreach ($st_inv_roll as $inv) {
+                    $total_used = $laysheetPrevRollsTotalUsed[$inv->roll] ?? 0;
+                    $curent_used = $prevRollsusedQty[$inv->roll] ?? 0;
+                    $remaining = $inv->qty - ($total_used - $curent_used);
+                    $inv->update([
+                        'laysheet_status'        => 0,
+                        'laysheet_remaining_qty' => $remaining > 0 ? (number_format($remaining,2,'.','') == number_format($inv->qty,2,'.','') ? null : $remaining) : 0,
+                    ]);
+                }
+                StIssueRoll::whereIn('roll_no',$prevRolls)->update(['laysheet_status' => 0]);
                 $datetime = date('Y-m-d H:i:s');
                 foreach ($request->rolls as $value) {
                     if(isset($value['id']) && !empty($value['id']))
@@ -1113,8 +1140,9 @@ class LaysheetController extends Controller
                 }
                 if(count($removedRolls) > 0)
                 {
-                    LaysheetRoll::whereIn('roll_no',$removedRolls)->where('ls_id',$request->id)->delete();
+                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
                 }
+
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Laysheet data updated successfully';

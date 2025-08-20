@@ -87,7 +87,7 @@
                                         </tbody>
                                     </table>
                                     <template v-for="(pi,i) in fields.pi_data">
-                                        <div class="card border">
+                                        <div class="card border" style="z-index:999;overflow: visible !important;">
                                             <div class="card-header bg-white py-1 border d-flex justify-content-between">
                                                 <strong>PI NO. : {{ pi.pi_no }}</strong>
                                                 <button @click="pi.expand = !pi.expand" type="button" class="btn btn-sm" :class="pi.expand ? 'btn-outline-danger' : 'btn-outline-success'"><i class="fa" :class="pi.expand ? 'fa-angle-up' : 'fa-angle-down'"></i></button>
@@ -132,6 +132,7 @@
                                                                     <tr class="text-center bg-primary text-white">
                                                                         <th>Action</th>
                                                                         <th>SL</th>
+                                                                        <th>PO</th>
                                                                         <th>Color</th>
                                                                         <th>Shade</th>
                                                                         <th>Brand</th>
@@ -144,6 +145,11 @@
                                                                 <tbody>
                                                                     <tr>
                                                                         <th colspan="2" class="text-right"><b>Total</b></th>
+                                                                        <td>
+                                                                            <v-select @input="setValueToSizeDetails(details,'po_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_${i+'_'+j+'_'+l}`" v-model="details.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select @input="setValueToSizeDetails(details,'clr_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j}`" v-model="details.clr_id" :options="parseInt(details.clr_source) === 1 ? colors : all_colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -175,6 +181,11 @@
                                                                     <tr v-for="(sd,k) in details.size_details" :key="`${i+'_'+j+'_'+k}`">
                                                                         <td class="text-center"><button :disabled="parseInt(gate_in_packing_status)===2" type="button" v-if="k!==0" class="btn btn-sm btn-outline-danger" @click="details.size_details.splice(k,1)"><i class="fa fa-minus-square"></i></button></td>
                                                                         <td class="text-center">{{ k+1 }}</td>
+                                                                        <td>
+                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_id_${i+'_'+j+'_'+k}`" v-model="sd.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j+'_'+k}`" v-model="sd.clr_id" :options="colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -211,7 +222,7 @@
                                                                         <td class="text-center">
                                                                             <button type="button" class="btn btn-sm btn-outline-success" @click="addNewSizeDetails(details)"><i class="fa fa-plus-square"></i></button>
                                                                         </td>
-                                                                        <td colspan="8"></td>
+                                                                        <td colspan="9"></td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -253,6 +264,7 @@
                                                                     <tr class="text-center bg-primary text-white">
                                                                         <th>Action</th>
                                                                         <th>SL</th>
+                                                                        <th>PO</th>
                                                                         <th>Color</th>
                                                                         <th>Tape Color</th>
                                                                         <th>Size</th>
@@ -265,6 +277,11 @@
                                                                 <tbody>
                                                                     <tr>
                                                                         <th colspan="2" class="text-right"><b>Total</b></th>
+                                                                        <td>
+                                                                            <v-select @input="setValueToSizeDetails(details,'po_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_${i+'_'+j+'_'+l}`" v-model="details.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select @input="setValueToSizeDetails(details,'clr_id')" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j}`" v-model="details.clr_id" :options="parseInt(details.clr_source) === 1 ? colors : all_colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -287,6 +304,11 @@
                                                                     <tr v-for="(sd,k) in details.size_details" :key="`${i+'_'+j+'_'+k}`">
                                                                         <td class="text-center"><button :disabled="parseInt(gate_in_packing_status)===2" v-if="k!==0" type="button" class="btn btn-sm btn-outline-danger" @click="details.size_details.splice(k,1)"><i class="fa fa-minus-square"></i></button></td>
                                                                         <td class="text-center">{{ k+1 }}</td>
+                                                                        <td>
+                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`po_id_${i+'_'+j+'_'+k}`" v-model="sd.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            label="po_no" :reduce="(item) => item.po_id" >
+                                                                                            </v-select>
+                                                                        </td>
                                                                         <td>
                                                                             <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`color_${i+'_'+j+'_'+k}`" v-model="sd.clr_id" :options="colors"
                                                                             label="name" :reduce="(item) => item.id" >
@@ -319,21 +341,21 @@
                                                                         <td class="text-center">
                                                                             <button type="button" class="btn btn-sm btn-outline-success" @click="addNewSizeDetails(details)"><i class="fa fa-plus-square"></i></button>
                                                                         </td>
-                                                                        <td colspan="8"></td>
+                                                                        <td colspan="9"></td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
                                                         </template>
                                                         <template v-else>
                                                             <template v-if="details.size_details.length > 0">
-                                                                <div class="card border" :class="j!==0 ? 'mt-3' : ''" :style="`z-index:${1000-j}`">
+                                                                <div class="card border" :class="j!==0 ? 'mt-3' : ''" :style="{zIndex: activeCard===j ? 1000 : 999}">
                                                                     <div class="card-header bg-light py-2 border-bottom">
                                                                         <div class="row">
                                                                             <div class="col-md-2 pb-2">
                                                                                 <div class="btn-group column-hide-show bg-white" role="group" style="margin-left:15px;">
                                                                                     <button id="per-page-dropdown" type="button"
                                                                                         class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
+                                                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;" @click="activeCard=j">
                                                                                         <i class="lar la-eye-slash"></i> Column
                                                                                     </button>
                                                                                     <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
@@ -356,9 +378,9 @@
                                                                                                     <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
                                                                                                         <input type="checkbox"
                                                                                                             class="custom-control-input bg-primary float-right"
-                                                                                                            :id="'column_' + column.key"
+                                                                                                            :id="`${column.key+'_'+i+'_'+j+'_'+column_index}`"
                                                                                                             v-model="column.visible">
-                                                                                                        <label class="custom-control-label" style="min-width: 0px;" :for="'column_' + column.key"></label>
+                                                                                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+i+'_'+j+'_'+column_index}`"></label>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
@@ -431,7 +453,7 @@
                                                                                             <v-select v-if="column.key === 'clr_id'" :disabled="parseInt(gate_in_packing_status)===2" @input="setValueToSizeDetails(details,column.key)" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+l}`" v-model="details.clr_id" :options="parseInt(details.clr_source) === 1 ? colors : all_colors"
                                                                                             label="name" :reduce="(item) => item.id" >
                                                                                             </v-select>
-                                                                                      
+
                                                                                             <v-select v-if="column.key === 'tape_id'" :disabled="parseInt(gate_in_packing_status)===2" @input="setValueToSizeDetails(details,column.key)" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+l}`" v-model="details.tape_id" :options="tape_colors"
                                                                                             label="name" :reduce="(item) => item.id" >
                                                                                             </v-select>
@@ -480,6 +502,10 @@
                                                                                        
                                                                                             <v-select v-if="column.key === 'clr_id'" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.clr_id" :options="parseInt(details.clr_source) === 1 ? colors : all_colors"
                                                                                             label="name" :reduce="(item) => item.id" >
+                                                                                            </v-select>
+
+                                                                                            <v-select v-if="column.key === 'art_id'" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.art_id" :options="articles"
+                                                                                                label="name" :reduce="(item) => item.id" >
                                                                                             </v-select>
                                                                                       
                                                                                             <v-select v-if="column.key === 'tape_id'" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`tape_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.tape_id" :options="tape_colors"
@@ -587,7 +613,8 @@ export default {
             btn_type:null,
             gate_in_packing_status:null,
             bin_status:false,
-            draftBtnLoader:false
+            draftBtnLoader:false,
+            activeCard:null
         };
     },
     created() {

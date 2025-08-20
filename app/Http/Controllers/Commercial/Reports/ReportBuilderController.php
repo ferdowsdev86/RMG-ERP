@@ -3309,11 +3309,11 @@ class ReportBuilderController extends Controller
         }
 
         $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as dm,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xf,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xbd,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2  AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as sfp,
-        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) AND e.lc_type IN ($invoice_type) AND e.is_hub <> 1) as total_amount
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND e.mr_sample_courier <> 1 AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND e.mr_sample_courier <> 1 AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND e.mr_sample_courier <> 1 AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND e.mr_sample_courier <> 1 AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2  AND e.is_hub <> 1) AND e.lc_type IN ($invoice_type)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND e.mr_sample_courier <> 1 AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) AND e.lc_type IN ($invoice_type) AND e.is_hub <> 1) as total_amount
         FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id) ORDER BY b.b_id ASC");
         $buyers = collect($buyers);
         $data = (object)[];
@@ -3376,6 +3376,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.certificate_origin_date,'%d-%b-%y') as co_date")
             )
             ->where('e.is_hub','<>',1)
+            ->where('e.mr_sample_courier','<>',1)
             ->when($stage == 'dm',function($q){
                 $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
             })
@@ -3490,6 +3491,7 @@ class ReportBuilderController extends Controller
         DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"))
         ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
         ->where('e.is_hub',1)
+        ->where('e.mr_sample_courier',1)
         ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
             $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
         })

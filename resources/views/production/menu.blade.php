@@ -226,7 +226,7 @@ $segment5 = request()->segment(5);
         @if (auth()->user()->canany(['Line Loading Plan']))
             <li class="{{ $segment2 == 'line-loading-hour-plan-edge' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/line-loading-hour-plan-edge') }}" class="iq-waves-effect">
-                    <i class="las la-clipboard-list"></i><span>Line Loading Hour Plan</span>
+                    <i class="las la-clipboard-list"></i><span>Line Hour/Eff Plan</span>
                 </a>
             </li>
         @endif

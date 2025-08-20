@@ -188,6 +188,7 @@
                                                         <th>Int. Rate (%) <br>($)</th>
                                                         <th>Int. Amount <br>($)</th>
                                                         <th>Stl Amount <br>($)</th>
+                                                        <th>Bank Charge <br>($)</th>
                                                         <th>Dad Amount <br>($)</th>
                                                         <th>Rate <br>(৳)</th>
                                                         <th>RDT</th>
@@ -213,13 +214,14 @@
                                                         <th></th>
                                                         <th class="text-right py-0 px-2">{{ fields.total_interest_amount }}</th>
                                                         <th class="text-right py-0 px-2">{{ fields.total_stl_amount }}</th>
+                                                        <th class="text-right py-0 px-2">{{ fields.total_bank_charge_amount }}</th>
                                                         <th class="text-right py-0 px-2">{{ fields.total_dad_amount }}</th>
                                                         
                                                         <th class="py-2 px-2">
-                                                            <input type="text" id="dollar_rate" class="form-control text-right" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
+                                                            <input type="text" id="dollar_rate" style="width: 45px;" class="form-control text-right" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
                                                         </th>
                                                         <th class="py-2 px-2">
-                                                            <input type="date" id="date" class="form-control" v-model="fields.date" @change="setRDT" autocomplete="off" />
+                                                            <input type="date" id="date" class="form-control" style="width: 100px;" v-model="fields.date" @change="setRDT" autocomplete="off" />
                                                         </th>
                                                     </tr>
                                                 </thead>
@@ -271,13 +273,16 @@
                                                         <td class="py-0 px-2"  style="background: #f7c6c5;">
                                                             <input type="text" v-model="invoice.stl_amount" @input="calculateDadValue(invoice)" class="text-right form-control bg-white" :id="`stl_amount_${i}`">
                                                         </td>
+                                                        <td class="py-0 px-2"  style="background: #c8c5f7;">
+                                                            <input type="text" v-model="invoice.bank_charge_amount" @input="calculateDadValue(invoice)" class="text-right form-control bg-white" :id="`bank_charge_amount_${i}`">
+                                                        </td>
                                                          <td class="py-0 px-2" style="background:#c7eed8;">
                                                             <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="text-right form-control bg-white" :id="`dad_amount_${i}`">
                                                         </td>
                                                         <td class="py-0 px-2">
-                                                            <input type="text" v-model="invoice.rate" class="text-right form-control" :id="`rate_${i}`">
+                                                            <input type="text" v-model="invoice.rate" style="width: 45px;" class="text-right form-control" :id="`rate_${i}`">
                                                         </td>
-                                                        <td class="text-center" style="white-space: nowrap;">{{ invoice.rdt }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;width: 100px;">{{ invoice.rdt }}</td>
                                                         
                                                     </tr>
                                                     <tr v-show="!fields.invoice_list.length">
@@ -574,6 +579,7 @@ export default {
                 total_discount_amount: 0,
                 total_discount_settlement_amount: 0,
                 total_stl_amount: 0,
+                total_bank_charge_amount: 0,
 
             };
             this.btnDisable = this.btnLoader = false;
@@ -585,7 +591,7 @@ export default {
         },
         dadAmount(item)
         {
-            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0))).toFixed(2);
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0)+parseFloat(item.bank_charge_amount||0))).toFixed(2);
         },
         fcPercentage()
         {
@@ -646,7 +652,7 @@ export default {
         },
         calculateDadValue(item)
         {
-            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0))).toFixed(2);
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0)+parseFloat(item.stl_amount||0)+parseFloat(item.bank_charge_amount||0))).toFixed(2);
             this.calculateTotalValue();
         },
 
@@ -665,6 +671,7 @@ export default {
                 total_discount_amount: 0,
                 total_discount_settlement_amount: 0,
                 total_stl_amount: 0,
+                total_bank_charge_amount: 0,
             };
 
             const keysMap = {
@@ -681,6 +688,7 @@ export default {
                 total_discount_amount: 'discount_amount',
                 total_discount_settlement_amount: 'discount_settlement_amount',
                 total_stl_amount: 'stl_amount',
+                total_bank_charge_amount: 'bank_charge_amount',
             };
 
             Object.values(this.fields.invoice_list).forEach(item => {

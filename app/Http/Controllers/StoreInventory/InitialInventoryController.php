@@ -50,6 +50,7 @@ class InitialInventoryController extends Controller
         ['key' => 'po_id', 'value' => 'PO No.'],
         ['key' => 'cnt_id', 'value' => 'Country'],
         ['key' => 'clr_id', 'value' => 'Color'],
+        ['key' => 'art_id', 'value' => 'Article'],
         ['key' => 'tape_id', 'value' => 'Tape Color'],
         ['key' => 'size_id', 'value' => 'Size'],
         ['key' => 'size_name', 'value' => 'Waist'],
@@ -579,7 +580,7 @@ class InitialInventoryController extends Controller
                                             'size' => $value['size_name'], 
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                            'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                            'art_id' => $value['art_id'] == 0 ? null : $value['art_id'], 
                                             'order_id' => $pi_details['order_id'],  
                                             'gi_order_id' => $pi_details['order_id'],  
                                             'tape_id'=> $value['tape_id'], 
@@ -731,7 +732,7 @@ class InitialInventoryController extends Controller
                                                 'size' => $value['size_name'], 
                                                 'receive_qty' => $value['receive_qty'], 
                                                 'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                                'art_id' => $value['art_id'] == 0 ? null : $value['art_id'], 
                                                 'order_id' => $pi_details['order_id'],  
                                                 'gi_order_id' => $pi_details['order_id'],  
                                                 'tape_id'=> $value['tape_id'], 
@@ -767,7 +768,7 @@ class InitialInventoryController extends Controller
                                                 'size' => $value['size_name'], 
                                                 'receive_qty' => $value['receive_qty'], 
                                                 'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                                'art_id' => $value['art_id'] == 0 ? null : $value['art_id'], 
                                                 'order_id' => $pi_details['order_id'],  
                                                 'gi_order_id' => $pi_details['order_id'],  
                                                 'tape_id'=> $value['tape_id'], 
@@ -889,6 +890,7 @@ class InitialInventoryController extends Controller
                 'order_id' => $data->order_id,
                 'mr_cat_item_id' => $data->mr_cat_item_id,
                 'clr_id' => $data->clr_id,
+                'art_id' => $data->art_id,
                 'cnt_id' => $data->cnt_id,
                 'tape_id' => $data->tape_id,
                 'shade_id' => $data->shade_id,
@@ -1132,6 +1134,7 @@ class InitialInventoryController extends Controller
                         'tex_id' => null,
                         'brand' => null,
                         'pi_qty' => $order_item->pi_qty,
+                        'art_id' => $order_item->art_id,
                         'receive_qty' => null,
                         'pi_zipper_details_id' => null,
                         'tape_id' => null,
@@ -1149,6 +1152,7 @@ class InitialInventoryController extends Controller
                     'po_id' => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
                     'cnt_id' => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
                     'clr_id' => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                    'art_id' => $sizeDetailsCollection->where('art_id', '>', 0)->count() > 0,
                     'tape_id' => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                     'size_id' => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                     'size_name' => $sizeDetailsCollection->where('size_name', '>', 0)->count() > 0,
@@ -1250,7 +1254,7 @@ class InitialInventoryController extends Controller
                 $sizeDetails = $pi_size_and_zipper_details[$pi_details_id] ?? [];
                 if (empty($sizeDetails)) {
                     $sizeDetails = [[
-                       'pi_size_details_id' => null,
+                        'pi_size_details_id' => null,
                         'pi_id' => $pi_id,
                         'pi_details_id' => $pi_details_id,
                         'po_id' => null,
@@ -1281,6 +1285,7 @@ class InitialInventoryController extends Controller
                     'po_id' => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
                     'cnt_id' => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
                     'clr_id' => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                    'art_id' => $sizeDetailsCollection->where('art_id', '>', 0)->count() > 0,
                     'tape_id' => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                     'size_id' => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                     'size_name' => $sizeDetailsCollection->where('size_name', '>', 0)->count() > 0,
@@ -1349,25 +1354,26 @@ class InitialInventoryController extends Controller
         $this->styles = $pi_data->pluck('mr_style_stl_id')->unique()->filter()->toArray();
         $this->orders = $pi_data->pluck('order_id')->unique()->filter()->toArray();
 
-        $visibilityConditions = [
-            'po_id' => $pi_data->where('po_id', '>', 0)->count() > 0,
-            'cnt_id' => $pi_data->where('cnt_id', '>', 0)->count() > 0,
-            'clr_id' => $pi_data->where('clr_id', '>', 0)->count() > 0,
-            'tape_id' => $pi_data->where('tape_id', '>', 0)->count() > 0,
-            'size_id' => $pi_data->where('size_id', '>', 0)->count() > 0,
-            'size_name' => $pi_data->where('size_name', '>', 0)->count() > 0,
-            'size_length' => $pi_data->where('size_length', '>', 0)->count() > 0,
-            'shade_id' => $pi_data->where('shade_id', '>', 0)->count() > 0,
-            'brand' => $pi_data->where('brand', '>', 0)->count() > 0,
-            'tex_id' => $pi_data->where('tex_id', '>', 0)->count() > 0,
-        ];
+        // $visibilityConditions = [
+        //     'po_id' => $pi_data->where('po_id', '>', 0)->count() > 0,
+        //     'cnt_id' => $pi_data->where('cnt_id', '>', 0)->count() > 0,
+        //     'clr_id' => $pi_data->where('clr_id', '>', 0)->count() > 0,
+        //     'art_id' => $pi_data->where('art_id', '>', 0)->count() > 0,
+        //     'tape_id' => $pi_data->where('tape_id', '>', 0)->count() > 0,
+        //     'size_id' => $pi_data->where('size_id', '>', 0)->count() > 0,
+        //     'size_name' => $pi_data->where('size_name', '>', 0)->count() > 0,
+        //     'size_length' => $pi_data->where('size_length', '>', 0)->count() > 0,
+        //     'shade_id' => $pi_data->where('shade_id', '>', 0)->count() > 0,
+        //     'brand' => $pi_data->where('brand', '>', 0)->count() > 0,
+        //     'tex_id' => $pi_data->where('tex_id', '>', 0)->count() > 0,
+        // ];
 
-        $pi_data = $pi_data->groupBy('pi_id')->map(function($q,$pi_id) use ($visibilityConditions){
+        $pi_data = $pi_data->groupBy('pi_id')->map(function($q,$pi_id){
             $pi_data = $q->first();
             $pi['pi_id'] = $pi_id;
             $pi['pi_no'] = $pi_data->pi_no;
             $pi['expand'] = true;
-            $pi['pi_details'] = $q->groupBy('pi_details_id')->map(function($o,$pi_details_id) use ($pi_id,$visibilityConditions){
+            $pi['pi_details'] = $q->groupBy('pi_details_id')->map(function($o,$pi_details_id) use ($pi_id){
                 $order_item = $o->first();
                 $details_qty = $o->sum('pi_qty');
 
@@ -1376,6 +1382,7 @@ class InitialInventoryController extends Controller
                     'po_id'       => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
                     'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
                     'clr_id'      => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                    'art_id'      => $sizeDetailsCollection->where('art_id', '>', 0)->count() > 0,
                     'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                     'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                     'size_name'   => $sizeDetailsCollection->where('size_name', '>', 0)->count() > 0,

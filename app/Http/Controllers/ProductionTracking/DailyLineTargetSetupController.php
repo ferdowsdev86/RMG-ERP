@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
+use Carbon\Carbon;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
 use App\Models\Hr\Floor;
@@ -444,7 +445,13 @@ class DailyLineTargetSetupController extends Controller
             }
 
             $lines_for_target = collect($request->lines_for_target)->filter(function($line) {
-                return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
+                if (!isset($line["production_without_target"]) || (isset($line["production_without_target"]) && $line["production_without_target"] == false)) {
+                    return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
+                }
+
+                if (isset($line["production_without_target"]) && $line["production_without_target"] == true) {
+                    return !is_null($line['target_hour']);
+                }
             });
 
             if ($lines_for_target->count() == 0) {
@@ -455,7 +462,7 @@ class DailyLineTargetSetupController extends Controller
             // line replace 461=24 - 632, 633, 451 = 11 - 630, 631
             // get line loading plan
             if($request->opr_id == Line::OPR_SEWING) {
-                $getLinePlan = DB::table('line_loading_plan as p')
+                $getLinePlan = DB::table('line_loading_plan_edge as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
                         'p.line_id',
                         // DB::raw("CASE
@@ -467,9 +474,11 @@ class DailyLineTargetSetupController extends Controller
                     )
                     ->where('p.unit_id', $request->unit_id)
                     ->whereIn('p.line_id', $getLineIds)
+                    ->where('p.plan_month_year', Carbon::parse($request->prod_date)->format('Y-m'))
                     ->orderBy('p.line', 'asc')
                     ->get();
-                $getLineTarget = DB::table('line_loading_plan as p')
+
+                $getLineTarget = DB::table('line_loading_plan_edge as p')
                     ->select(DB::raw("SUM(t.plan_target) as plan_target"),
                         'p.line_id',
                         // DB::raw("CASE
@@ -479,7 +488,7 @@ class DailyLineTargetSetupController extends Controller
                         //         WHEN line_id = 631 THEN 451
                         //         ELSE line_id END AS line_id")
                     )
-                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->leftJoin('line_loading_target_edge as t', 'p.id', 't.line_loading_id')
                     ->where('p.unit_id', $request->unit_id)
                     ->whereIn('p.line_id', $getLineIds)
                     ->where('t.plan_date', $request->prod_date)
@@ -530,7 +539,7 @@ class DailyLineTargetSetupController extends Controller
                     'act_worker' => $line['actual_worker'],
                     'line_Style_smv' => $line['line_Style_smv']??0,
                     'production_date' => $request->prod_date,
-                    'target_qty' => $line['floor_quantity'],
+                    'target_qty' => $line['floor_quantity']??0,
                     // 'number_worker' => $manpower,
                     // 'plan_target' => $plan_target,
                     // 'allocated_qty' => $allocated_qty,

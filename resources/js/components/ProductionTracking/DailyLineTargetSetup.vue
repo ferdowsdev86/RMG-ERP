@@ -818,9 +818,11 @@ export default {
                     this.$nextTick(() => {
                         let linesForTarget = response.data;
                         linesForTarget = linesForTarget.map(target => {
-                            target.man_hrs[0].calcTex = `${target.man_hrs[0].hour} x ${target.man_hrs[0].worker} = ${target.man_hrs[0].worker * target.man_hrs[0].hour}`
-                            target.man_hrs[0].calcResHr = target.man_hrs[0].worker * target.man_hrs[0].hour;
-                            target.man_hrs[0].calcResMin = target.man_hrs[0].worker * target.man_hrs[0].hour * 60;
+                            if (target.man_hrs.length > 0) {
+                                target.man_hrs[0].calcTex = `${target.man_hrs[0].hour} x ${target.man_hrs[0].worker} = ${target.man_hrs[0].worker * target.man_hrs[0].hour}`
+                                target.man_hrs[0].calcResHr = target.man_hrs[0].worker * target.man_hrs[0].hour;
+                                target.man_hrs[0].calcResMin = target.man_hrs[0].worker * target.man_hrs[0].hour * 60;
+                            }
                             
                             return target;
                         })

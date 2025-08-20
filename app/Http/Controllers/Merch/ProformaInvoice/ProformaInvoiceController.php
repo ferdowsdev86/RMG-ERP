@@ -864,6 +864,54 @@ class ProformaInvoiceController extends Controller
                     $send = '6';
                 }
             }
+            if($pi_master->status == 2) {
+                $getPiDetails = DB::table('cm_pi_details')
+                    ->where('pi_id', $pi_master->id)
+                    ->pluck('mr_order_bom_costing_booking_id')
+                    ->unique()
+                    ->toArray();
+
+                if (!empty($getPiDetails)) {
+                    // Get BOM with garments_qty
+                    $boms = DB::table('mr_order_bom_costing_booking')
+                        ->whereIn('id', $getPiDetails)
+                        ->pluck('garments_qty', 'id');
+
+                    // Get total garments_qty from cm_pi_details grouped by booking_id
+                    $piGarments = DB::table('cm_pi_details')
+                        ->select('mr_order_bom_costing_booking_id', DB::raw('SUM(garments_qty) as total_garments_qty'))
+                        ->whereIn('mr_order_bom_costing_booking_id', $getPiDetails)
+                        ->groupBy('mr_order_bom_costing_booking_id')
+                        ->pluck('total_garments_qty', 'mr_order_bom_costing_booking_id');
+
+                    $updateData = [];
+
+                    foreach ($boms as $id => $garments_qty) {
+                        $totalQty = $piGarments[$id] ?? 0;
+                        $status = ($garments_qty > $totalQty) ? 2 : 1;
+                        $updateData[] = ['id' => $id, 'booking_status' => $status];
+                    }
+
+                    // Batch update (not native in Laravel Query Builder, use case/when workaround)
+                    if (!empty($updateData)) {
+                        $ids = array_column($updateData, 'id');
+                        $cases = '';
+                        foreach ($updateData as $row) {
+                            $cases .= "WHEN {$row['id']} THEN {$row['booking_status']} ";
+                        }
+
+                        $idsStr = implode(',', $ids);
+                        $query = "UPDATE mr_order_bom_costing_booking 
+                                  SET booking_status = CASE id 
+                                      {$cases}
+                                  END 
+                                  WHERE id IN ({$idsStr})";
+
+                        DB::statement($query);
+                    }
+                }
+            }
+            
             $pi_master->update([
                 "status" => $send,
                 "c_n_b_approval" => 1,
@@ -3036,7 +3084,7 @@ class ProformaInvoiceController extends Controller
             ->select(["a.name"])
             ->where("a.id", $pIMaster->first()->created_by)
             ->get();
-        $userName = $findUser->first()->name;
+        $userName = $findUser->first()->name??null;
 
         $uniquePi = array_unique(
             collect($piDetails)

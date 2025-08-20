@@ -128,6 +128,7 @@
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Style</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order No.</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Month</th>
+                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Type</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Delivery Date</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Qty</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO No.</th>
@@ -152,7 +153,7 @@
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td style="background-color: #c7eed8;" colspan="10"><strong style="font-size:14px;">Running Week {{ report_data.current_week_data.week_no }} ({{ report_data.current_week_data.start+' To '+report_data.current_week_data.end }})</strong></td>
+                                                    <td style="background-color: #c7eed8;" colspan="11"><strong style="font-size:14px;">Running Week {{ report_data.current_week_data.week_no }} ({{ report_data.current_week_data.start+' To '+report_data.current_week_data.end }})</strong></td>
                                                     <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'all') }}</strong></td>
                                                     <td colspan="2" style="background-color: #c7eed8;"></td>
                                                     <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'all') }}</strong></td>
@@ -170,7 +171,7 @@
 
                                                     
                                                     <tr>
-                                                        <td colspan="10" style="background-color: #daffda;">
+                                                        <td colspan="11" style="background-color: #daffda;">
                                                             <strong style="font-size:14px;">
                                                                  <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
@@ -196,6 +197,7 @@
                                                         <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_code }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                        <td style="text-align: center;">{{ po.order_type }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
                                                         <td style="text-align: center;">{{ po.order_qty }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
@@ -220,7 +222,7 @@
                                                 </template>
                                                 <template v-if="(report_data.current_week_data.po_list?.non_audited || []).length > 0">
                                                     <tr>
-                                                        <td colspan="10" style="background-color: bisque;">
+                                                        <td colspan="11" style="background-color: bisque;">
                                                             <strong style="font-size:14px;">
                                                                  <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="non_audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
@@ -246,6 +248,7 @@
                                                         <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_code }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                        <td style="text-align: center;">{{ po.order_type }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
                                                         <td style="text-align: center;">{{ po.order_qty }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
@@ -287,10 +290,10 @@
                                                 </template>
                                                 <!-- Start :: Upcoming Week -->
                                                 <template v-if="report_data.next_week_data.length > 0">
-                                                    <tr><td colspan="25" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
+                                                    <tr><td colspan="26" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
                                                     <template v-for="(week,i) in report_data.next_week_data">
                                                         <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="10">
+                                                            <td style="background-color: #fffacc;" colspan="11">
                                                                 <strong style="font-size:14px;">
                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
@@ -316,6 +319,7 @@
                                                             <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                             <td style="text-align: center;">{{ po.order_code }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;">{{ po.order_type }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
                                                             <td style="text-align: center;">{{ po.order_qty }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
@@ -358,10 +362,10 @@
 
                                                 <!-- Start :: Previous Week -->
                                                 <template v-if="report_data.previous_week_data.length > 0">
-                                                    <tr><td colspan="25" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
+                                                    <tr><td colspan="26" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
                                                     <template v-for="(week,i) in report_data.previous_week_data">
                                                         <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="10">
+                                                            <td style="background-color: #fffacc;" colspan="11">
                                                                 <strong style="font-size:14px;">
                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
@@ -386,6 +390,7 @@
                                                             <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                             <td style="text-align: center;">{{ po.order_code }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;">{{ po.order_type }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
                                                             <td style="text-align: center;">{{ po.order_qty }}</td>
                                                             <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>

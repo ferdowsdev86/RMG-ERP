@@ -85,6 +85,7 @@
                         <th>Floor</th>
                         <!-- <th style="width: 12px;">Style</th> -->
                        <th>Target Hour <small style="color: red">*</small></th>
+                       <!-- <th>Without Prod.</th> -->
                         <!--  <th>Production Target <small style="color: red">*</small></th>
                         <th>Target Number of Worker</th> -->
                         <th>Floor Line Target</th>
@@ -103,8 +104,9 @@
                                 <td>{{ line.hr_line_name }}</td>
                                 <td>{{ line.hr_floor_name }}</td>
 
-                               <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].target_hour">
+                               <td style="width: 200px; position: relative;">
+                                    <input :style="parseInt($parent.fields.lines_for_target[k].target_hour) > 0 && ($parent.fields.lines_for_target[k].floor_quantity == null || $parent.fields.lines_for_target[k].floor_quantity == '' || $parent.fields.lines_for_target[k].floor_quantity == undefined) ? 'width: 70%' : ''" class="form-control" v-model="$parent.fields.lines_for_target[k].target_hour">
+                                    <span style="position: absolute; top: 10px; right: 15px;" v-if="parseInt($parent.fields.lines_for_target[k].target_hour) > 0 && ($parent.fields.lines_for_target[k].floor_quantity == null || $parent.fields.lines_for_target[k].floor_quantity == '' || $parent.fields.lines_for_target[k].floor_quantity == undefined)"><input type="checkbox" v-model="$parent.fields.lines_for_target[k].production_without_target" checked> WOP</span>
                                 </td>
                               <!--   <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].plan_target">
@@ -112,10 +114,13 @@
                                 <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].total_worker">
                                 </td> -->
+                                <!-- <td>
+                                    
+                                </td> -->
                                 <td style="width: 200px" v-if="$parent.fields.opr_id == 1 || $parent.fields.opr_id == 9">
                                      <input class="form-control" style="float: left;"  v-model="$parent.fields.lines_for_target[k].floor_quantity">
                                 </td>
-                                  <td style="width: 200px" v-else>
+                                <td style="width: 200px" v-else>
                                     <input class="form-control" style="float: left; width: 73%;" readonly v-model="$parent.fields.lines_for_target[k].floor_quantity">
                                     <button type="button" style="float: right;" @click="openStyleModal(line, k)" class="btn btn-sm btn-success pull-center" >
                                         <i style="font-size: 20px;" class="las la-plus-square"></i>

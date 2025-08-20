@@ -127,11 +127,29 @@
 		<hr class="mt-1">
 		<div class="form-group has-float-label has-required mb-3">
 			<input id="report_date" type="date" name="report_date" class="form-control" value="{{date('Y-m-d')}}" max="{{date('Y-m-d')}}">
-			
+		</div>
+		<hr class="mt-2">
+		<div id="shift-type-checkbox-area" class="form-group mb-2">
+		  <label for="" class="m-0 fwb">Shift Type<input type='checkbox' id="shift_type" class="shift-type-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
+		  <hr class="mt-2">
+		  <div id="shift-type-checkbox-area" class="row">
+      		<div class="col-sm-6 pr-0 ">
+		        <div class="custom-control custom-checkbox custom-checkbox-color-check" title="Day">
+		          <input type="checkbox" name="shift_type[]" class="custom-control-input bg-primary shift_type" value="Day" id="shift_type-checkbox-0" checked>
+		          <label class="custom-control-label" for="shift_type-checkbox-0"> Day</label>
+		        </div>
+	      	</div>
+	      	<div class="col-sm-6 pr-0 ">
+		        <div class="custom-control custom-checkbox custom-checkbox-color-check" title="Night">
+		          <input type="checkbox" name="shift_type[]" class="custom-control-input bg-primary shift_type" value="Night" id="shift_type-checkbox-1" checked>
+		          <label class="custom-control-label" for="shift_type-checkbox-1"> Night</label>
+		        </div>
+	      	</div>
+		  </div>
 		</div>
 		<hr class="mt-2">
 		<div id="shift-checkbox-area" class="form-group mb-2">
-		  <label for="" class="m-0 fwb">Shift <input type='checkbox' id="shift" class="shift-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
+		  <label for="" class="m-0 fwb">Shift List<input type='checkbox' id="shift" class="shift-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
 		  <hr class="mt-2">
 		  <div id="shift-checkbox-area" class="row">
 		    @php $incr = 0; @endphp

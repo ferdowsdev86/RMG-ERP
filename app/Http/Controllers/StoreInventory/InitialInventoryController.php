@@ -513,7 +513,7 @@ class InitialInventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $userId   = auth()->user()->id;
             $date     = date('Y-m-d H:i:s');
             $gateIn   = GateIn::findOrFail($request->id);
@@ -548,7 +548,7 @@ class InitialInventoryController extends Controller
                                 'receive_qty' => $reciveQty, 
                                 'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
                                 'order_id' => $pi_details['order_id'],  
-                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                'art_id' => isset($pi_details['art_id']) ?  ($pi_details['art_id'] == 0 ? null : $pi_details['art_id']) : null, 
                                 'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
                                 'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
                                 'pi_id' => $pi['pi_id'], 
@@ -581,7 +581,7 @@ class InitialInventoryController extends Controller
                                             'size' => $value['size_name'], 
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                            'art_id' => $value['art_id'] == 0 ? null : $value['art_id'], 
+                                            'art_id' => isset($value['art_id']) ? ($value['art_id'] == 0 ? null : $value['art_id']) : null, 
                                             'order_id' => $pi_details['order_id'],  
                                             'gi_order_id' => $pi_details['order_id'],  
                                             'tape_id'=> $value['tape_id'], 
@@ -644,8 +644,6 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
-            // dd($data);
-            
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -843,6 +841,7 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
+           
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

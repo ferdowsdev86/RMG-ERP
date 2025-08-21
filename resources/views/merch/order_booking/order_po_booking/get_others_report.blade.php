@@ -72,7 +72,6 @@ $totalBooking = 0;
                 <th width="5%">Trade Term</th>
             </tr>
             @foreach ($bookingDetails as $booking )
-
             <tr class="text-center">
                 <td>{{ $i++ }}</td>
                 @if ($buyer_id != 47)
@@ -137,16 +136,16 @@ $totalBooking = 0;
                     {{-- @if ($buyer_id == 68)
                         {{$details->pc_nine}} <br>
                     @endif --}}
-                    @if (isset($booking->crl_id) && !empty($color[$booking->crl_id]->clr_addt_name))
+
+                    @if (isset($booking->crl_id) && $booking->crl_id > 0)
                         @if ($color[$booking->crl_id]->clr_addt_name != '')
                             @if ($buyer_id == 68)
                             {{$color[$booking->crl_id]->clr_addt_name??''}}
                             @endif
                             {{ $color[$booking->crl_id]->clr_name??'' }}
                         @else
-                            {{ $color[$booking->crl_id]->clr_name??'' }}
+                            <p class="nowrap">{{ $color[$booking->crl_id]->clr_name??'' }}</p>
                         @endif
-
                     @else
                         @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
                             @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
@@ -156,11 +155,13 @@ $totalBooking = 0;
 
                                 {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
                             @else
-                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                                <p class="nowrap">{{ $color[$booking->mr_material_color_id]->clr_name??'' }}</p>
                             @endif
                         @endif
                     @endif
-
+                    @if($booking->depends_on == 1 && $booking->remarks != null)
+                        <p class="nowrap">GMT- {{ $booking->remarks }}</p>     
+                    @endif
                 </td>
 
                 <td>

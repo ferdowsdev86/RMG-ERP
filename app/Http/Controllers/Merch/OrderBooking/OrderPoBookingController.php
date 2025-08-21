@@ -661,7 +661,7 @@ class OrderPoBookingController extends Controller
 
         // Initially, $bookingDetails is empty. Only fill it if needed
         $bookingDetails = collect();
-        
+
         if ($search || $filter) {
             $bookingDetailsQuery = DB::table("mr_booking as b")
                 ->select(
@@ -1518,7 +1518,8 @@ class OrderPoBookingController extends Controller
                         "mbd.brand",
                         "mbd.po_id",
                         "mbd.teeth_color",
-                        "mbd.puller_color"
+                        "mbd.puller_color",
+                        "mbd.remarks"
                     );
                 if ($booking_category == "Assort") {
                     $query
@@ -1920,7 +1921,8 @@ class OrderPoBookingController extends Controller
                     "mpo.po_delivery_country as country_id",
                     "mpo.remarks as pc_nine",
                     "mbd.stock_booking_qty",
-                    "mbd.carton_type_id"
+                    "mbd.carton_type_id",
+                    "mbd.remarks"
                 );
         }
 

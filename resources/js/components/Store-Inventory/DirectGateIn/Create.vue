@@ -197,7 +197,7 @@
                                                         }}
                                                     </td>
                                                     <td style="min-width: 120px; max-width: 120px; word-break: break-word;">
-                                                        {{ pi_data.styles.join(', ') }}
+                                                        {{ pi_data?.styles?.join(', ') }}
                                                     </td>
                                                     <td>
                                                         {{ pi_data.booking_no }}

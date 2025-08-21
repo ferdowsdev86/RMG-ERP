@@ -112,7 +112,9 @@
                                 <th class="bg-primary text-white">Bill No</th>
                                 <th class="bg-primary text-white">Bill Date</th>
                                 <th class="bg-primary text-white">Input Date</th>
+                                <!-- <th class="bg-primary text-white">Audit Date</th> -->
                                 <th class="bg-primary text-white">Reference No</th>
+                                <!-- <th class="bg-primary text-white">Requisition No</th> -->
                                 <th class="bg-primary text-white">Supplier</th>
                                 <th class="bg-primary text-white">PO Amount</th>
                                 <th class="bg-primary text-white">Advance <br>Amount</th>
@@ -678,6 +680,8 @@ $(document).ready(function(){
             "url": "{{url('pms/billing-audit/bill-list-datatable')}}",
             "type": "POST",
             "data": function (data) {
+                console.log(data);
+
                 data.unit_id = $("#form-filter #unit_id").val();
                 data.supplier_id = $("#form-filter #supplier_id").val();
                 data.created_by = $("#form-filter #created_by").val();

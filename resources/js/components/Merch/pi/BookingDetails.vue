@@ -333,7 +333,7 @@
                                                     <td>
                                                         <p>
                                                             <a data-toggle="tooltip" data-placement="top" title=""
-                                                               data-original-title="Garments Color" class="number fwb">
+                                                               data-original-title="Item Color" class="number fwb">
                                                                 {{ item.color_name }}
                                                             </a>
                                                         </p>

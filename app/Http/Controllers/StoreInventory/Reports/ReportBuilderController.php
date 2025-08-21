@@ -3047,6 +3047,41 @@ class ReportBuilderController extends Controller
                 ->groupBy('wb_key')
                 ->get()
                 ->keyBy('wb_key');
+                
+            $dateRangeGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
+                ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
+                // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
+                ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
+                ->selectRaw(
+                        "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
+                        SUM(gcr.transfer_qty) as total_qty,
+                        CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key"
+                    )
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('gc.unit_id', $input['unit']);
+                })
+                ->when($date, function ($q) use ($date,$currentDate) {
+                    $q->whereBetween('gc.challan_date', [$date,$currentDate]);
+                })
+                ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                        $q->where('b.warehouse_id', $input['warehouse_id']);
+                    })
+                ->groupBy('wb_key')
+                ->get()
+                ->keyBy('wb_key');
+
+            $dateRangeGSLIssue = $dateRangeGSLIssue
+            ->merge($dateRangeGSLIssueChallan)
+            ->groupBy('wb_key')
+            ->map(function ($items) {
+                return (object) [
+                    'warehouse_id' => $items->first()->warehouse_id,
+                    'buyer_id'     => $items->first()->buyer_id,
+                    'wb_key'       => $items->first()->wb_key,
+                    'total_qty'    => $items->sum('total_qty'),
+                ];
+            });
 
             $dateRangeRollIssue = DB::table('mbm_store_inventory.st_issue_details as sid')
                 ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
@@ -3060,7 +3095,13 @@ class ReportBuilderController extends Controller
                 ->filter()
                 ->flatMap(fn($item) => $item)
                 ->groupBy('roll')
-                ->map(fn($group) => collect($group)->last()['issuing_qty'] ?? collect($group)->last()['remaining_qty'])
+                ->map(function ($group) {
+                    $last = collect($group)->last();
+                    return $last['issuing_qty'] 
+                        ?? $last['remaining_qty'] 
+                        ?? $last['qty'] 
+                        ?? null;
+                })
                 ->toArray();
 
             $dateRangeRollWarehouseBuyer = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")

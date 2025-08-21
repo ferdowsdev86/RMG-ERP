@@ -37,6 +37,7 @@ class PiController extends Controller{
             'pm.btb_status',
             'pm.pi_type',
             'pm.freight_charge',
+            'pm.remarks',
             'bm.booking_no',
             'u.name as created_by',
             'aud.name as audited_by',
@@ -188,6 +189,7 @@ class PiController extends Controller{
                 $pim->wash_pi               = 1;
                 $pim->freight_charge        = $req['freight_charge'] ?? 0;
                 $pim->freight_charge_currency_id    = $req['freight_charge_currency_id'];
+                $pim->remarks               = $req['remarks'];
                 if(isset($req['contract_info'])){
                     $pim->contract_id           = $req['contract_info']->id;
                 }

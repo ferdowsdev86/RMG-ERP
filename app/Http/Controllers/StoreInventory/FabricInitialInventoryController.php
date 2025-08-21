@@ -872,6 +872,7 @@ class FabricInitialInventoryController extends Controller
                                                     'order_code' => $value->order_code,
                                                     'order_id' => $value->order_id,
                                                     'clr_id' => $value->clr_id,
+                                                    'bom_id' => $oc->bom_id,
                                                     'pi_qty' => $addPiQty,
                                                     'import_qty' => $addPiQty,
                                                 ];

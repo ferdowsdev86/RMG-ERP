@@ -269,11 +269,13 @@
                                     ? $color[$pi->material_clr_id]->article
                                     : null);
                         @endphp
-                        <td>
+                        <td>                            
                             @if (isset($article[intval($color_id)]->art_name) && $depends_on == 1)
-                                {{ $article[$color[$pi->clr_id]->article]->art_name }}<br>
-                                {{ $article[$color[$pi->clr_id]->article]->composition }} <br>
-                                {{ $article[$color[$pi->clr_id]->article]->construction }} <br>
+                                @if(!empty($color[$pi->clr_id]->article))
+                                    {{ $article[$color[$pi->clr_id]->article]->art_name ?? ''}}<br>
+                                    {{ $article[$color[$pi->clr_id]->article]->composition ?? '' }} <br>
+                                    {{ $article[$color[$pi->clr_id]->article]->construction ?? '' }} <br>
+                                @endif
                             @else
                                 @isset($article[$pi->art_id]->art_name)
                                     {{ $article[$pi->art_id]->art_name }}<br>

@@ -50,7 +50,7 @@
                     @foreach($unitList as $unit)
                     <div class="custom-control custom-checkbox custom-checkbox-color-check ">
                       <input type="checkbox" name="unit[]" class="custom-control-input bg-primary unit" value="{{ $unit['hr_unit_id'] }}" id="unit-{{ $unit['hr_unit_id'] }}" checked>
-                      <label class="custom-control-label" for="unit-{{ $unit['hr_unit_id'] }}"> {{ $unit['hr_unit_short_name'] }}</label>
+                      <label class="custom-control-label nowrap" for="unit-{{ $unit['hr_unit_id'] }}"> {{ $unit['hr_unit_short_name'] }}</label>
                     </div>
                     @endforeach
                   </div>
@@ -71,7 +71,7 @@
                     @foreach($locationList as $location)
                     <div class="custom-control custom-checkbox custom-checkbox-color-check location-group">
                       <input type="checkbox" name="location[]" class="custom-control-input bg-primary location" value="{{ $location['hr_location_id'] }}" id="location-{{ $location['hr_location_id'] }}" checked>
-                      <label class="custom-control-label" for="location-{{ $location['hr_location_id'] }}"> {{ $location['hr_location_short_name'] }}</label>
+                      <label class="custom-control-label nowrap" for="location-{{ $location['hr_location_id'] }}"> {{ $location['hr_location_short_name'] }}</label>
                     </div>
                     @endforeach
                   </div>

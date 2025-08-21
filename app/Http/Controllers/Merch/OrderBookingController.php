@@ -2648,8 +2648,12 @@ class OrderBookingController extends Controller
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
                                 $cs->color_name = $cns[0]->color_name;
                                 $cs->clr_id = $cns[0]->clr_id;
+                                $cs->gmt_clr_id = $cns[0]->clr_id;
                                 $cs->remarks = $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
+                                if($bd->mr_material_category_mcat_id == 2) {
+                                    $cs->remarks = $cs->color_name.'-'.$cs->additional_color;
+                                }
                                 if($booking_buyer_id == 68 && empty($cs->additional_color) && $bd->mr_material_category_mcat_id == 1)
                                 {
                                     $clr_addt_name_missing = true;
@@ -4056,6 +4060,7 @@ class OrderBookingController extends Controller
             $total_booking_qty = 0.00;
             $total_booking_value = 0.00;
             $rollLists = [];
+            $colorList = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             foreach ($request->data as $bookData) {
                 foreach ($bookData['orderDetails'] as $details) {
                     if(isset($details['orderBom']['item_sub_category_name']) && in_array($details['orderBom']['item_sub_category_name'], ['Main Fabric', 'Shell Fabric']) && (int)$details['orderBom']['liability_qty'] > 0){
@@ -4296,6 +4301,13 @@ class OrderBookingController extends Controller
                         if ($bookingdetail['depends_on'] == '1') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 $poids[] = $po['po_id'];
+                                $remarks = $po['remarks'];
+                                if((int)$po['clr_id'] > 0) {
+                                    $clrName = $colorList[$po['clr_id']]??null;
+                                    if($clrName == $po['color_name']) {
+                                        $remarks = null;
+                                    }
+                                }
                                 $stock_data = [];
                                 if(($po['adjustment_qty']??0) > 0){
                                     foreach ($po['adjustment_stock'] as $adjustOrd) {
@@ -4315,6 +4327,8 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
+                                        'gmt_clr_id' => $po['gmt_clr_id']??null,
+                                        'remarks' => $remarks??null,
                                         'art_id' => $po['mr_article_id'] ?? null,
                                         'unit_consumption' => $po['booking_consumption'],
                                         'req_qty' => $reqQty,
@@ -4355,6 +4369,8 @@ class OrderBookingController extends Controller
                                         'garment_qty' => $po['qty'],
                                         'po_id' => $po['po_id'],
                                         'clr_id' => $po['clr_id'],
+                                        'gmt_clr_id' => $po['gmt_clr_id']??null,
+                                        'remarks' => $remarks??null,
                                         'art_id' => $po['mr_article_id'] ?? null,
                                         'bk_unit_consumption' => $po['booking_consumption'],
                                         'pi_unit_consumption' => $po['booking_consumption'],

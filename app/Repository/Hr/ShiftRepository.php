@@ -266,13 +266,35 @@ class ShiftRepository
 
 			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date);
 		}
-		return collect($employees)->map(function($q) use ($roaster){
-				if(isset($roaster[$q->associate_id])){
-					$q->as_shift_id = $roaster[$q->associate_id]?? $q->as_shift_id;
-				}
-				return $q;
-			});
+		$getShift = collect(shift_by_code())
+		    ->groupBy('hr_shift_unit_id', true)
+		    ->map(function($shiftsByUnit) {
+		        return collect($shiftsByUnit)
+		            ->map(function($shift) {
+		                return collect($shift)->only(['hr_shift_night_flag', 'hr_shift_name', 'hr_shift_start_time']);
+		            })
+		            ->keyBy('hr_shift_name');
+		    });
+		$employees = collect($employees)->map(function($q) use ($roaster, $getShift){
+			if(isset($roaster[$q->associate_id])){
+				$q->as_shift_id = $roaster[$q->associate_id]?? $q->as_shift_id;
+			}
+			$q->shift_type = 0;
+			$q->shift_start_time = null;
+			if(isset($getShift[$q->as_unit_id]) && isset($getShift[$q->as_unit_id][$q->as_shift_id])) {
+				$q->shift_type = $getShift[$q->as_unit_id][$q->as_shift_id]['hr_shift_night_flag']??0;
+				$q->shift_start_time = $getShift[$q->as_unit_id][$q->as_shift_id]['hr_shift_start_time']??0;
+			}
+			return $q;
+		});
+		if (!empty($request['shift_type']) && is_array($request['shift_type']) && count($request['shift_type']) === 1) {
+		    $shift = strtolower($request['shift_type'][0]);
 
+		    $shiftTypeValue = ($shift === 'night') ? 1 : 0;
+
+		    $employees = $employees->where('shift_type', $shiftTypeValue);
+		}
+		return $employees;
 	}
 	
 

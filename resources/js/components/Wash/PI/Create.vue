@@ -102,7 +102,7 @@
                                     <div class="form-group has-float-label">
                                         <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
                                         <label for="">Fright Charge</label>
-                                    </div>                                    
+                                    </div>
                                 </div>
                                 <div class="w-50 float-left">
                                     <div class="form-group has-float-label">
@@ -122,6 +122,12 @@
                                     <label for="contract_info">Contract No</label>
                                 </div>
                                 <span v-html="fields.contract_no"></span>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group has-float-label">
+                                    <input type="text" class="form-control" placeholder="Remarks" v-model="fields.remarks">
+                                    <label for="">Remarks</label>
+                                </div>
                             </div>
                         </div>
                     </template>
@@ -283,6 +289,7 @@ export default {
                 contract_no: '',
                 bookings: [],
                 booking_details: [],
+                remarks: ''
             },
             files:[],
             oldFiles: [],
@@ -307,7 +314,8 @@ export default {
                 freight_charge: info.freight_charge,
                 freight_charge_currency_id: info.freight_charge_currency_id,
                 contract_no: info.sales_contract?.lc_contract_no,
-                tt_payment_type: parseFloat(info.tt_payment_type)
+                tt_payment_type: parseFloat(info.tt_payment_type),
+                remarks: info.remarks
             };    
             this.oldFiles = info.mr_files;
             console.log(this.oldFiles);
@@ -372,7 +380,8 @@ export default {
                         pi_value: 0,
                         last_shipment_date: '',
                         hs_code: '',
-                        tt_payment_type: ''
+                        tt_payment_type: '',
+                        remarks: ''
                     };
                     this.files = [];
                     this.oldFiles = [];

@@ -151,6 +151,11 @@
                                     <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all-default nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
                                         Date Range
                                     </a>
+
+                                     <button v-if="fields.unit.length === 1 && parseInt(fields.unit[0]) === 1" type="button" class="btn btn-md btn-primary month-btn"  @click="shipmentMonitoringReportData()">
+                                                <i class="fa fa-truck" aria-hidden="true"></i>
+                                                Shipment Monitoring
+                                            </button>
                                     <a data-toggle="tooltip" @click="showGSLProd()"  data-placement="top" title="" data-original-title="Date Range"  class="btn btn-xs pull-right" :class="fields.gsl_unit_flag?'btn-success':'btn-outline-success'" style="margin-top:2px;">
                                        &nbsp; GSL &nbsp;
                                     </a>
@@ -779,6 +784,7 @@
         </div>
         <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" :download_link="topSheetDownloadURL" @hideModal="topSheetModalDisplay = false" />
         <HrAttDetails v-if="hrReportModal" :fields="fields" @hideModal="hrReportModal = false" />
+        <ShipmentMonitoringReport v-if="shipmentMonitoring" :search_data="shipmentMonitoringSearchParams" @hideModal="shipmentMonitoring = false" />
     </div>
 </template>
 
@@ -793,13 +799,14 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 import ProductionDetails from './ProductionDetails.vue';
 import TopSheetModal from "./TopSheetModal";
 import HrAttDetails from "./HrAttDetails";
-
+import ShipmentMonitoringReport from '../Production/ShipmentMonitoringReport.vue';
 export default {
     name: "OverallGroupStatus",
     components: {
         TopSheetModal,
         HrAttDetails,
-        ProductionDetails
+        ProductionDetails,
+        ShipmentMonitoringReport
     },
     props: ["attributes"],
     data() {
@@ -808,6 +815,8 @@ export default {
             modalLoading:false,
             pageLoader: false,
             hrReportModal: false,
+            shipmentMonitoring:false,
+            shipmentMonitoringSearchParams:{},
             effiChart: null,
             otChart: null,
             otSectionChart: null,
@@ -2255,6 +2264,14 @@ export default {
             .finally(error => {
                 this.load_prod.loader = false;
             })
+        },
+        shipmentMonitoringReportData()
+        {
+            this.shipmentMonitoringSearchParams = {
+                unit_id: 1,
+                production_month:this.fields.prod_month
+            };
+            this.shipmentMonitoring = true;
         }
     },
 };
@@ -2579,5 +2596,9 @@ export default {
       font-style: normal;
       font-size: 14px;
     }
-
+    .month-btn{
+        font-size: 10px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
 </style>

@@ -4313,8 +4313,8 @@ div#floor-wise-modal .sticky-head {
     }
     .month-btn{
         font-size: 10px;
-    font-weight: bold;
-    white-space: nowrap;
+        font-weight: bold;
+        white-space: nowrap;
     }
 @media (max-width: 768px) {
     .sticky-header2{

@@ -1371,6 +1371,7 @@
 	        	$("#updateItemModal").modal('show');
 	        },
 	        onSupplierChange(type){
+	        	this[type].article = null;
 	        	if(this[type].supplier !== null){
 	        		axios.get(this.url+'/merch/search/ajax-supplier-article-search', {
 	                    params: {

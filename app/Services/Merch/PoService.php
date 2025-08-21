@@ -713,6 +713,7 @@ class PoService
                 $dataFormat['message'] = 'Color Not Found!';
                 return $dataFormat;
             }
+            $styleColor[1] = preg_split('/[\t\s]+/', $styleColor[1])[0];
             $getStyleColor = explode('-', $styleColor[1]);
             
             $summery['style_no'] = $getStyleColor[0];
@@ -807,7 +808,7 @@ class PoService
                 return $dataFormat;
             }
             $plantAddLsp = explode(" ", ltrim($plantAddress[1]), 2);
-
+            $plantAddLsp[0] = preg_split('/[\t\s\n]+/', $plantAddLsp[0])[0]??null;
             $summery['others'] = $plantAddLsp[0];
             $getCodeExplode = $plantAddLsp[1] ?? '';
             $getCodePregExp = preg_replace('/([\r\n\t])/', ' ', $getCodeExplode);
@@ -1226,6 +1227,7 @@ class PoService
                         }
 
                         $rawData = [];
+                        // dd($reFirstS);
                         foreach ($reFirstS as $key => $rawD) {
                             $checkRaw = $ship_mode.' '.$inco_term;
                             if($pcFlag == 1){
@@ -1258,12 +1260,15 @@ class PoService
                                     $keyValue = array_filter(array_splice($valueExp, 0, -3));
                                     $keyValueSpli = array_filter(array_splice($keyValue, 0, -3));
                                 }
+                                // dd($keyValue);
                                 if(is_numeric(end($keyValue))){
                                    if (is_numeric($keyValue[0])) {
                                         if (count($keyValue) > 2) {
-                                            if(is_numeric($keyValue[0]) && is_numeric($keyValue[1])){
+                                            if(is_numeric($keyValue[0]) && is_numeric($keyValue[1])) {
                                                 $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
-                                            }else{
+                                            } elseif(is_numeric($keyValue[0]) && strpos(strtolower($keyValue[1]), "x") !== false){
+                                                $sizeQty[$keyValue[0].$keyValue[1]] = end($keyValue);
+                                            } else{
                                                 $sizeQty[$keyValue[1]] = end($keyValue);
                                             }
                                         } else {

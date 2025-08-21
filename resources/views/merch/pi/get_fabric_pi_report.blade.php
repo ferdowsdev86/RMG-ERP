@@ -72,17 +72,12 @@
                     @endforeach
                 @endforeach
             @endforeach
-
             <tr class="font-bold text-center">
-                <td colspan="6" class="text-right">Total
-                </td>
-
+                <td colspan="6" class="text-right">Total</td>
                 <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
                 <td>{{ isset($pIMaster->first()->total_pi_value) ? number_format($pIMaster->first()->total_pi_value, 2) : '' }}
                 </td>
-
             </tr>
-
         </table>
     </div>
 </div>
@@ -103,6 +98,10 @@
             <tr class="text-center">
                 <th width="2%">SL</th>
                 <th width="5%">Order Ref No</th>
+                @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                <td  style="font-weight: bold;" width="5%">Order Qty</td>
+                <td  style="font-weight: bold;" width="5%">Costing Price</td>
+                @endif
                 <th width="4%">Item</th>
                 <th width="6%">Article</th>
                 <th width="6%">Description</th>
@@ -118,13 +117,13 @@
             @foreach ($piDetails as $pi)
                 <tr class="text-center">
                     <td>{{ $i++ }}</td>
-                    <td class="pi_order" id="pi_{{ $pi->id }}" data-pi-id="{{ $pi->id }}"
-                        style="cursor: pointer;">
-                        
-                        <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span></td>
-
-
-
+                    <td class="pi_order" id="pi_{{ $pi->id }}" data-pi-id="{{ $pi->id }}" style="cursor: pointer;">
+                        <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
+                    </td>
+                    @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                    <td>{{ $pi->bcb_garments_qty ?? 0 }}</td>
+                    <td>{{ $pi->precost_unit_price ?? 0 }}</td>
+                    @endif
                     <td>{{ $pi->item_name ?? '' }}</td>
                     @php
                         $color_id = isset($color[$pi->clr_id]->article)
@@ -148,10 +147,7 @@
                             @endisset()
                         @endif
                     </td>
-
                     <td>{{ $pi->desc2 ?? $pi->desc }}</td>
-
-
                     <td>
                         @if ($pi->greige_size != '')
                             {{ $pi->greige_size }}
@@ -165,9 +161,7 @@
                             @endif
                         @endif
                     </td>
-
                     <td>
-
                         @if (isset($pi->clr_id) && $pi->clr_id != '')
                             @if ($buyer_id == 47)
                                 {{ $color[$pi->clr_id]->clr_name ?? '' }}
@@ -184,9 +178,7 @@
                                 {{ $color[$pi->material_clr_id]->clr_name ?? '' }}
                             @endif
                         @endif
-
                     </td>
-
                     <td>
                         @if ($pi->qty != '')
                             {{ $pi->qty ?? 0 }}
@@ -208,26 +200,19 @@
                             {{ $pi->greige_pi_value ?? 0 }}
                         @endif
                     </td>
-
-
                 </tr>
-
-
             @endforeach
-
             <tr class="font-bold text-center">
-                <td colspan="7" class="text-right">Total
-                </td>
-
+                @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                <td colspan="9" class="text-right">Total</td>
+                @else
+                <td colspan="7" class="text-right">Total</td>
+                @endif
                 <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
                 <td></td>
-                <td>{{ isset($pIMaster->first()->total_pi_value) ? number_format($pIMaster->first()->total_pi_value, 2) : '' }}
-                </td>
-
+                <td>{{ isset($pIMaster->first()->total_pi_value) ? number_format($pIMaster->first()->total_pi_value, 2) : '' }}</td>
             </tr>
-
         </table>
-
         @include('merch.pi.audit_modal')
     </div>
 </div>

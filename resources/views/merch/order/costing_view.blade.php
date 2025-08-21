@@ -425,6 +425,9 @@
             overflow: hidden;
             width=15em;
         }
+        .table-danger, .table-danger>td, .table-danger>th {
+            background-color: #fce4e3;
+        }
 
         @media print {
             .widget-body.table-responsive {

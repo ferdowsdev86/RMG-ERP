@@ -864,6 +864,54 @@ class ProformaInvoiceController extends Controller
                     $send = '6';
                 }
             }
+            if($pi_master->status == 2) {
+                $getPiDetails = DB::table('cm_pi_details')
+                    ->where('pi_id', $pi_master->id)
+                    ->pluck('mr_order_bom_costing_booking_id')
+                    ->unique()
+                    ->toArray();
+
+                if (!empty($getPiDetails)) {
+                    // Get BOM with garments_qty
+                    $boms = DB::table('mr_order_bom_costing_booking')
+                        ->whereIn('id', $getPiDetails)
+                        ->pluck('garments_qty', 'id');
+
+                    // Get total garments_qty from cm_pi_details grouped by booking_id
+                    $piGarments = DB::table('cm_pi_details')
+                        ->select('mr_order_bom_costing_booking_id', DB::raw('SUM(garments_qty) as total_garments_qty'))
+                        ->whereIn('mr_order_bom_costing_booking_id', $getPiDetails)
+                        ->groupBy('mr_order_bom_costing_booking_id')
+                        ->pluck('total_garments_qty', 'mr_order_bom_costing_booking_id');
+
+                    $updateData = [];
+
+                    foreach ($boms as $id => $garments_qty) {
+                        $totalQty = $piGarments[$id] ?? 0;
+                        $status = ($garments_qty > $totalQty) ? 2 : 1;
+                        $updateData[] = ['id' => $id, 'booking_status' => $status];
+                    }
+
+                    // Batch update (not native in Laravel Query Builder, use case/when workaround)
+                    if (!empty($updateData)) {
+                        $ids = array_column($updateData, 'id');
+                        $cases = '';
+                        foreach ($updateData as $row) {
+                            $cases .= "WHEN {$row['id']} THEN {$row['booking_status']} ";
+                        }
+
+                        $idsStr = implode(',', $ids);
+                        $query = "UPDATE mr_order_bom_costing_booking 
+                                  SET booking_status = CASE id 
+                                      {$cases}
+                                  END 
+                                  WHERE id IN ({$idsStr})";
+
+                        DB::statement($query);
+                    }
+                }
+            }
+            
             $pi_master->update([
                 "status" => $send,
                 "c_n_b_approval" => 1,
@@ -938,6 +986,7 @@ class ProformaInvoiceController extends Controller
                         "o.order_id",
                         "pid.pi_id",
                         "o.order_code",
+                        "o.order_qty",
                         "o.mr_buyer_b_id",
                         "o.unit_id",
                         "stl.stl_year",
@@ -2873,6 +2922,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
             ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
+            ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
             ->leftJoin("pms.products as pmsp", "a.mr_cat_item_id", "pmsp.id")
             ->where("a.pi_id", $pi_id);
 
@@ -2888,6 +2938,7 @@ class ProformaInvoiceController extends Controller
             "a.mr_cat_item_id",
             "a.order_id",
             "o.order_code",
+            "o.order_qty",
             "a.delivery_date",
             "a.art_id",
             "a.hs_code",
@@ -2910,7 +2961,9 @@ class ProformaInvoiceController extends Controller
             // "f.item_name",
             "cmpm.pi_type",
             DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
-            "a.garments_qty"
+            "a.garments_qty",
+            "bcb.garments_qty as bcb_garments_qty",
+            "bcb.precost_unit_price"
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');
@@ -3036,7 +3089,7 @@ class ProformaInvoiceController extends Controller
             ->select(["a.name"])
             ->where("a.id", $pIMaster->first()->created_by)
             ->get();
-        $userName = $findUser->first()->name;
+        $userName = $findUser->first()->name??null;
 
         $uniquePi = array_unique(
             collect($piDetails)

@@ -120,7 +120,6 @@ class AttendanceRepository
 
 		$date = $this->date;
 		$this->getEmployees($request);
-
 		$untraced = [];
 
 		$allShift = collect($this->employees)
@@ -146,7 +145,6 @@ class AttendanceRepository
 		}		
 
 		$att = $this->getEmployeeAttendanceStatus($untraced);
-
 		// get operator
 
 		$operator = $this->getOperator();
@@ -245,6 +243,21 @@ class AttendanceRepository
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
 		$attSummary = $this->makeAttSummary($att);
+		// dd($att);
+		$shiftWiseAttSumm = collect($att)
+			->map(function($a, $ak){
+				return $a->groupBy('shift_type', true)
+		        ->map(function ($q, $qk) use($ak){
+		            return (object)[
+						't' => collect($q)->count(),
+						'p' => collect($q)->where('status', 'P')->count(),
+						'a' => collect($q)->where('status', 'A')->count(),
+						'h' => collect($q)->where('status', 'H')->count(),
+						'l' => collect($q)->where('status', 'L')->count(),
+						'u' => collect($q)->where('status', 'U')->count(),
+					];
+		        });
+			});
 		$attDetails = $this->makeGroupedAttendanceBySubsection($att);
 
 		if(isset($request['export'])){
@@ -253,7 +266,7 @@ class AttendanceRepository
 		}
 
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'empOp', 'oprWiseCount'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'empOp', 'oprWiseCount', 'shiftWiseAttSumm'))->render();
 		
 		return $response;
 
@@ -677,7 +690,6 @@ class AttendanceRepository
 
 		$present = $this->getPresent($this->date, $this->unit); 	// get present by as_id
 
-		//dd($present);
 		$present = collect($present)->map(function($q, $i) {
 			return $this->associate[$q];
 		})->toArray();
@@ -689,33 +701,39 @@ class AttendanceRepository
 		$leave = $this->getLeave($this->date)->toArray();	
 		$otButHoliday = collect($holidayOT['ot'])->diff($present);
 		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+		$date = $this->date;
+		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced, $date){
+			// update area
+			$q->area_id = (int)$q->as_area_id;
+			if($q->as_area_id == 1){
+				$q->as_area_id = 'Office';
+			}else if($q->as_area_id == 2){
+				$q->as_area_id = 'Factory';
+			}else if($q->as_area_id == 3){
+				$q->as_area_id = 'General Utilities';
+			}
 
-
-		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
-				// update area
-				$q->area_id = (int)$q->as_area_id;
-				if($q->as_area_id == 1){
-					$q->as_area_id = 'Office';
-				}else if($q->as_area_id == 2){
-					$q->as_area_id = 'Factory';
-				}else if($q->as_area_id == 3){
-					$q->as_area_id = 'General Utilities';
-				}
-
-				// make present
-				if(in_array($q->associate_id, $present)){
-					$q->status = 'P';
-				}else if(in_array($q->associate_id, $holiday)){
-					$q->status = 'H';
-				}else if(in_array($q->associate_id, $leave)){
-					$q->status = 'L';
-				}else if(in_array($q->as_shift_id, $untraced)){
-					$q->status = 'U';
-				}else{
-					$q->status = 'A';
-				}
-				return $q;
-			});
+			// make present
+			if(in_array($q->associate_id, $present)){
+				$q->status = 'P';
+			}else if(in_array($q->as_shift_id, $untraced)){
+				$q->status = 'U';
+			}else if(in_array($q->associate_id, $holiday)){
+				$q->status = 'H';
+			}else if(in_array($q->associate_id, $leave)){
+				$q->status = 'L';
+			}else{
+				$q->status = 'A';
+				// if($date = date('Y-m-d')) {
+				// 	if(date('H:i:s', strtotime($q->shift_start_time)) <= date('H:i:s')) {
+				// 		$q->status = 'A';
+				// 	}
+				// }else {
+				// 	$q->status = 'A';
+				// }
+			}
+			return $q;
+		});
 	}
 
 	public function getEmployeeCustomizeAttendanceStatus($untraced = [])

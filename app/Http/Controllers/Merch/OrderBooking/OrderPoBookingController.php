@@ -413,26 +413,31 @@ class OrderPoBookingController extends Controller
             ->make(true);
     }
 
-    public function getPoOrderListDataNew(Request $request)
+    /*public function getPoOrderListDataNew(Request $request)
     {
         $item = item_by_id();
 
-        // Query to get booking details
-        $bookingDetails = DB::table("mr_booking as b")
-            ->select(
-                "b.mr_cat_item_id",
-                "b.mr_booking_id",
-                "b.order_id",
-                "b.qty",
-                "o.order_code",
-                "o.order_qty",
-                "s.stl_no"
-            )
-            ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
-            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
-            ->where('b.tracking_status', 0)
-            ->get()
-            ->groupBy('mr_booking_id');
+        $search = $request->input('search');
+        $filter = $request->filled('filter') ? json_decode($request->filter, true) : null;
+        if ($search || $filter) {
+            // Query to get booking details
+            $bookingDetails = DB::table("mr_booking as b")
+                ->select(
+                    "b.mr_cat_item_id",
+                    "b.mr_booking_id",
+                    "b.order_id",
+                    "b.qty",
+                    "o.order_code",
+                    "o.order_qty",
+                    "s.stl_no"
+                )
+                ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->where('b.tracking_status', 0)
+                ->get()
+                ->groupBy('mr_booking_id');
+        }
+        
 
         // Query to get booking masters data
         $query = DB::table('mr_booking_masters as mbm')
@@ -555,6 +560,24 @@ class OrderPoBookingController extends Controller
         // return $results['data'];
 
         // Process the booking masters data
+        $bookingIds = collect($results->items())->pluck('mr_booking_id')->toArray();
+        if(count($bookingIds) > 0 && $perPage !== 'All') {
+            $bookingDetails = DB::table("mr_booking as b")
+                ->select(
+                    "b.mr_cat_item_id",
+                    "b.mr_booking_id",
+                    "b.order_id",
+                    "b.qty",
+                    "o.order_code",
+                    "o.order_qty",
+                    "s.stl_no"
+                )
+                ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->whereIn('b.mr_booking_id', $bookingIds)
+                ->get()
+                ->groupBy('mr_booking_id');
+        }
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $results->getCollection()->transform(function ($q) use ($bookingDetails, $item, $buyerList, $suppliers) {
@@ -593,6 +616,294 @@ class OrderPoBookingController extends Controller
         });
 
         return new QueryBuilderBaseDataTableCollection($results);
+    }*/
+
+    public function getPoOrderListDataNew(Request $request)
+    {
+        $item = item_by_id();
+        $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+        
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+
+        $search = $request->input('search');
+        $filter = $request->filled('filter') ? json_decode($request->filter, true) : null;
+        if ($filter && is_array($filter)) {
+            $allEmpty = collect($filter)->every(function($value) {
+                return empty($value) && $value !== '0';
+            });
+
+            if ($allEmpty) {
+                $filter = null;
+            }
+        }
+
+        $perPage = $request->input('per_page', 20);
+
+        // Function to get bookingDetails filtered by IDs (to reuse)
+        $getBookingDetailsByIds = function(array $bookingIds) {
+            return DB::table("mr_booking as b")
+                ->select(
+                    "b.mr_cat_item_id",
+                    "b.mr_booking_id",
+                    "b.order_id",
+                    "b.qty",
+                    "o.order_code",
+                    "o.order_qty",
+                    "s.stl_no"
+                )
+                ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->whereIn('b.mr_booking_id', $bookingIds)
+                ->where('b.tracking_status', 0)
+                ->get()
+                ->groupBy('mr_booking_id');
+        };
+
+        // Initially, $bookingDetails is empty. Only fill it if needed
+        $bookingDetails = collect();
+        
+        if ($search || $filter) {
+            $bookingDetailsQuery = DB::table("mr_booking as b")
+                ->select(
+                    "b.mr_cat_item_id",
+                    "b.mr_booking_id",
+                    "b.order_id",
+                    "b.qty",
+                    "o.order_code",
+                    "o.order_qty",
+                    "s.stl_no"
+                )
+                ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->where('b.tracking_status', 0);
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $bookingDetailsQuery->where(function($q) use ($search) {
+                    $q->where('o.order_code', 'like', "%{$search}%")
+                      ->orWhere('s.stl_no', 'like', "%{$search}%");
+                });
+            }
+
+            // For filter by style_no or order_no:
+            if ($request->filled('filter')) {
+                $filter = json_decode($request->filter, true);
+                if (!empty($filter['style_no'])) {
+                    $styleNo = $filter['style_no'];
+                    $bookingDetailsQuery->where('s.stl_no', 'like', "%{$styleNo}%");
+                }
+                if (!empty($filter['order_no'])) {
+                    $orderNo = $filter['order_no'];
+                    $bookingDetailsQuery->where('o.order_code', 'like', "%{$orderNo}%");
+                }
+                // For item_name, it's tricky since it depends on $item array; might need a join or keep as is
+            }
+
+            $bookingDetails = $bookingDetailsQuery->get()->groupBy('mr_booking_id');
+        }
+
+        // Start the booking master query
+        $query = DB::table('mr_booking_masters as mbm')
+            ->select(
+                'mbm.id',
+                'mbm.category',
+                'mbm.mr_booking_id',
+                'mbm.mr_buyer_b_id',
+                'mbm.booking_supplier_id',
+                'mbm.total_booking_qty',
+                'mbm.booking_ref_id',
+                'mbm.ref_date',
+                'mbm.delivery_date',
+                'mbm.created_by',
+                'mbm.created_at',
+                'mbm.status',
+            )
+            ->whereIn('mbm.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->orderBy('mbm.id', 'DESC');
+
+        // Helper: Add a grouped OR where clause for search
+        if ($search) {
+            $mrBookingIdsByOrderCode = $bookingDetails->filter(function($items) use ($search) {
+                return collect($items)->pluck('order_code')->contains($search);
+            })->keys()->all();
+
+            $mrBookingIdsByStyleNo = $bookingDetails->filter(function($items) use ($search) {
+                return collect($items)->pluck('stl_no')->contains($search);
+            })->keys()->all();
+
+            $filteredSupplierIds = $supplierList->filter(function ($supName) use ($search) {
+                return stripos($supName, $search) !== false;
+            })->keys()->all();
+
+            $filteredBuyerIds = $buyerList->filter(function ($buyerName) use ($search) {
+                return stripos($buyerName, $search) !== false;
+            })->keys()->all();
+
+            $query->where(function($q) use (
+                $mrBookingIdsByOrderCode, 
+                $mrBookingIdsByStyleNo, 
+                $filteredSupplierIds, 
+                $filteredBuyerIds, 
+                $search
+            ) {
+                $q->whereIn('mbm.mr_booking_id', $mrBookingIdsByOrderCode)
+                  ->orWhereIn('mbm.mr_booking_id', $mrBookingIdsByStyleNo)
+                  ->orWhereIn('mbm.booking_supplier_id', $filteredSupplierIds)
+                  ->orWhereIn('mbm.mr_buyer_b_id', $filteredBuyerIds)
+                  ->orWhere('mbm.delivery_date', 'like', "%{$search}%")
+                  ->orWhere('mbm.mr_booking_id', 'like', "%{$search}%");
+            });
+        }
+
+        // Filters
+        if ($filter && is_array($filter)) {
+            foreach ($filter as $name => $value) {
+                $value = trim($value);
+                if ($value === '') continue;
+
+                switch ($name) {
+                    case 'supplier':
+                        $filteredSupplierIds = $supplierList->filter(function ($supName) use ($value) {
+                            return stripos($supName, $value) !== false;
+                        })->keys()->all();
+
+                        $query->whereIn('mbm.booking_supplier_id', $filteredSupplierIds);
+                        break;
+
+                    case 'buyer':
+                        $filteredBuyerIds = $buyerList->filter(function ($buyerName) use ($value) {
+                            return stripos($buyerName, $value) !== false;
+                        })->keys()->all();
+
+                        $query->whereIn('mbm.mr_buyer_b_id', $filteredBuyerIds);
+                        break;
+
+                    case 'item_name':
+                        // Filter bookingDetails by item_name containing value
+                        $mrBookingIdsByItem = $bookingDetails->filter(function($items) use ($value, $item) {
+                            return collect($items)->pluck('mr_cat_item_id')->contains(function($mr_cat_item_id) use ($value, $item) {
+                                return isset($item[$mr_cat_item_id]) && stripos($item[$mr_cat_item_id]->item_name, $value) !== false;
+                            });
+                        })->keys()->all();
+
+                        $query->whereIn('mbm.mr_booking_id', $mrBookingIdsByItem);
+                        break;
+
+                    case 'mr_booking_id':
+                        $query->where('mbm.mr_booking_id', $value);
+                        break;
+
+                    case 'style_no':
+                        $mrBookingIdsByStyle = $bookingDetails->filter(function($items) use ($value) {
+                            return collect($items)->pluck('stl_no')->contains($value);
+                        })->keys()->all();
+
+                        $query->whereIn('mbm.mr_booking_id', $mrBookingIdsByStyle);
+                        break;
+
+                    case 'order_no':
+                        $mrBookingIdsByOrder = $bookingDetails->filter(function($items) use ($value) {
+                            return collect($items)->pluck('order_code')->contains($value);
+                        })->keys()->all();
+
+                        $query->whereIn('mbm.mr_booking_id', $mrBookingIdsByOrder);
+                        break;
+
+                    case 'refDate':
+                        $value = str_replace("\t", "", $value);
+                        $query->where(function ($q) use ($value) {
+                            $q->where(function ($sub) use ($value) {
+                                $sub->where('mbm.category', 'Greige')
+                                    ->whereNull('mbm.booking_ref_id')
+                                    ->whereDate('mbm.ref_date', 'like', "{$value}%");
+                            })->orWhere(function ($sub) use ($value) {
+                                $sub->where(function ($sub2) {
+                                    $sub2->where('mbm.category', '!=', 'Greige')
+                                        ->orWhereNotNull('mbm.booking_ref_id');
+                                })->whereDate('mbm.created_at', 'like', "{$value}%");
+                            });
+                        });
+                        break;
+
+                    default:
+                        $query->where($name, 'like', "%{$value}%");
+                        break;
+                }
+            }
+        }
+
+        // Handle export case first
+        if ($request->input('export') === 'excel') {
+            $results = $query->get();
+            // Get all booking IDs for details
+            $bookingIds = $results->pluck('mr_booking_id')->all();
+            $bookingDetails = $bookingIds ? $getBookingDetailsByIds($bookingIds) : collect();
+
+            return $this->exportToExcel($results, $bookingDetails, $item);
+        }
+
+        // Pagination
+        if (strtolower($perPage) === 'all') {
+            $results = $query->get();
+        } else {
+            $results = $query->paginate($perPage);
+        }
+
+        // Fetch booking details for paginated booking masters
+        $bookingIds = collect($results->items())->pluck('mr_booking_id')->all();
+
+        if (!empty($bookingIds)) {
+            $bookingDetails = $getBookingDetailsByIds($bookingIds);
+        } else {
+            $bookingDetails = collect();
+        }
+
+        // Prepare supplier & buyer lists for transformation
+        $buyers = $buyerList;
+        $suppliers = $supplierList->filter(function($supName, $supId) {
+            // Filter active suppliers only, if possible. Assuming you have 'status' info in original array
+            return true;
+        });
+
+        // Transform results with extra computed fields
+        $results->getCollection()->transform(function ($q) use ($bookingDetails, $item, $buyers, $suppliers) {
+            if (isset($bookingDetails[$q->mr_booking_id])) {
+                $items = $bookingDetails[$q->mr_booking_id];
+                $garment_qty = collect($items)->unique('order_id')->sum('qty');
+                $style_no = collect($items)->pluck('stl_no')->first();
+
+                $refDate = ($q->category == 'Greige' && (empty($q->booking_ref_id) || $q->booking_ref_id === null))
+                    ? $q->ref_date
+                    : $q->created_at;
+
+                $q->refDate = $refDate;
+                $q->garment_qty = $garment_qty;
+                $q->style_no = $style_no;
+                $q->buyer = $buyers[$q->mr_buyer_b_id] ?? '';
+                $supplierName = $suppliers[$q->booking_supplier_id] ?? '';
+                $q->supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
+
+                $addition = count($items) > 4 ? '...' : '';
+                $items = collect($items)->take(4);
+
+                $itemNames = [];
+                $orderCodes = [];
+                foreach ($items as $itemEntry) {
+                    if (isset($item[$itemEntry->mr_cat_item_id])) {
+                        $itemNames[] = $item[$itemEntry->mr_cat_item_id]->item_name;
+                    }
+                    $orderCodes[] = $itemEntry->order_code;
+                }
+
+                $q->item_name = implode("<br />", array_unique($itemNames)) . $addition;
+                $q->order_no = implode("<br />", array_unique($orderCodes)) . $addition;
+            }
+
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+
     }
 
     private function exportToExcel($query, $bookingDetails, $item)

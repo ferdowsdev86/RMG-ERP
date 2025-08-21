@@ -986,6 +986,7 @@ class ProformaInvoiceController extends Controller
                         "o.order_id",
                         "pid.pi_id",
                         "o.order_code",
+                        "o.order_qty",
                         "o.mr_buyer_b_id",
                         "o.unit_id",
                         "stl.stl_year",
@@ -2921,6 +2922,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
             ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
+            ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
             ->leftJoin("pms.products as pmsp", "a.mr_cat_item_id", "pmsp.id")
             ->where("a.pi_id", $pi_id);
 
@@ -2936,6 +2938,7 @@ class ProformaInvoiceController extends Controller
             "a.mr_cat_item_id",
             "a.order_id",
             "o.order_code",
+            "o.order_qty",
             "a.delivery_date",
             "a.art_id",
             "a.hs_code",
@@ -2958,7 +2961,9 @@ class ProformaInvoiceController extends Controller
             // "f.item_name",
             "cmpm.pi_type",
             DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
-            "a.garments_qty"
+            "a.garments_qty",
+            "bcb.garments_qty as bcb_garments_qty",
+            "bcb.precost_unit_price"
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');

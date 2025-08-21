@@ -670,12 +670,13 @@ class InitialInventoryController extends Controller
             ]);
            
             $old_details_id = GateInDetails::where('gate_in_id',$gateIn->id)->pluck('id')->toArray();
-            $old_acc_details_id = StAccessoriesDetail::where('gate_in_id',$gateIn->id)->pluck('id')->toArray();
+            $accesories_details_data = StAccessoriesDetail::where('gate_in_id',$gateIn->id)->select('id','barcode')->orderBy('id','asc')->get();
+            $old_acc_details_id = $accesories_details_data ->pluck('id')->toArray();
             $pi_data = $request->pi_data;
             $accesoriesDetails = [];
             if(count($pi_data) > 0)
             {
-                $prefix = date('ym') . $gateIn->id;
+                $prefix = $accesories_details_data->last()->barcode;
                 foreach ($pi_data as $pi_key => $pi) {
                     foreach ($pi['pi_details'] as $details_key => $pi_details) {
                         $piQty = collect($pi_details['size_details'])->sum('pi_qty');
@@ -755,8 +756,8 @@ class InitialInventoryController extends Controller
                                                 'bin_id' => $pi_details['bin_id'], 
                                             ]);
                                         }else{
-                                            
-                                            $code = $prefix . str_pad($sd_key+1, 10 - strlen($prefix), '0', STR_PAD_LEFT);
+                                            $prefix++;
+                                            $code = $prefix;
                                             $accesoriesDetails[] = [
                                                 'gate_in_id'=> $gateIn->id, 
                                                 'gate_in_details_id' => $gateInDetails->id, 
@@ -802,7 +803,6 @@ class InitialInventoryController extends Controller
                         }
                     }
                 }
-                
                 $result = StAccessoriesDetail::insert($accesoriesDetails);
                 $all_accesories_details  = DB::table(self::STORE_DB.'.st_accessories_details as sa')
                 ->join('mr_order_entry as o','sa.order_id','o.order_id')

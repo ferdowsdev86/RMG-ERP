@@ -1960,6 +1960,7 @@ class OrderBookingController extends Controller
                 $data['texes'] = collect($getBookItems['texes'])->all();
             }
             $data['articles'] = $getBookItems['articles'];
+            $data['colors'] = collect(material_color_by_id());
             $data['thread_brands'] = count($selected_data->items) > 0 ? DB::table('mr_thread_brand')->get() : [];
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id', 'tape_color')
                 ->where('supplier_id', $booking_supplier_id)->get() : [];

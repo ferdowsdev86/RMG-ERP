@@ -300,7 +300,7 @@
                     </div>
                 </div>
                 <div v-else>
-                    <BookingDetailsManualCreate v-if="dataLoading" :getdata="getdata" :articles="articles" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier"></BookingDetailsManualCreate>
+                    <BookingDetailsManualCreate v-if="dataLoading" :getdata="getdata" :articles="articles" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier" :colors="colors"></BookingDetailsManualCreate>
                 </div>
             </div>
         </div>
@@ -362,6 +362,7 @@ export default {
             errors: {},
             shades:[],
             articles:[],
+            colors:[],
             thread_brands:[],
             tapes:[],
             editIndex:'',
@@ -592,6 +593,7 @@ export default {
                         this.editIndex = '';
                         this.fields.description = '';
                         this.articles = response.data.articles;
+                        this.colors = response.data.colors;
                         if(this.fields.booking_category == 'Greige'){
                             this.summary = response.data.summary;
 

@@ -18,6 +18,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
+use App\Models\PmsModels\Requisition;
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -128,13 +129,19 @@ class BillingMasterController extends BaseController
                     $remarks = $h['Bill audited and sent to audit head for approval']->remarks;
                 }
             }
+
+            $requisition = Requisition::with('requisitionItems')->find($q->purchase_order->purchaseOrderRequisitions[0]['requisition_id']);
+
             return [
                 // 'unit' => optional($q->purchase_order->Unit)->hr_unit_short_name ?? null,
                 'Unit' => isset($q->purchase_order->Unit) ? $q->purchase_order->Unit->hr_unit_short_name : null,
                 'PO NO' => optional($q->purchase_order)->reference_no ?? null,
+                'Requisition NO' => $requisition ? $requisition->reference_no : null,
                 'Supplier' => $q->supplier_id == 12 ? 'Local Purchase' : optional($q->supplier)->name,
                 'Bill No' => $q->bill_no,
                 'Bill Date' => $q->bill_date,
+                'Bill Input Date' => $q->created_at,
+                'Audit Date' => $q->entry ? $q->entry->date : '',
                 'Bill Amount' => $q->bill_amount,
                 'Submitted By' => optional($q->creator)->name,
                 'Department' => isset($q->creator->employee->as_department_id) ? $departmens[$q->creator->employee->as_department_id]['hr_department_name'] : null,
@@ -296,13 +303,19 @@ class BillingMasterController extends BaseController
                     $action .= '<a class="dropdown-item btn btn-sm" href="javascript:void(0)" onclick="bill_history($(this))" data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-history text-warning"></i>Bill History</a>';
                 }
                 $no++;
+                
+                $requisition = Requisition::with('requisitionItems')->find($value->purchase_order->purchaseOrderRequisitions[0]['requisition_id']);
+                
                 $row = [];
                 $row[] = $no;
                 $row[] = optional($value->purchase_order->unit)->hr_unit_short_name;
                 $row[] = '<a href="javascript:void(0)" onclick="billDetails('.$value->id.')"  class="font-weight-bold text-success font-weight-bold">'.$value->bill_no.'</a>';
-                $row[] = $value->bill_date ? date('d-M-y', strtotime($value->bill_date)) : '';
+                $row[] = $value->bill_date ? date('M d, Y', strtotime($value->bill_date)) : '';
+                $row[] = $value->created_at ? date('M d, Y', strtotime($value->created_at)) : '';
+                // $row[] = $value->entry && $value->entry->subject_type == 'po-bill' ? date('M d, Y', strtotime($value->date)) : '';
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
                 data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show').($value->po_amend_id ? '?amend_id='.$value->po_amend_id : '').'">'.optional($value->purchase_order)->reference_no.($value->po_amend_id ? ' Amend-'.optional($value->po_amend)->amend_no : '').'</a>';
+                // $row[] = $requisition ? $requisition->reference_no : '';
                 $row[] = (isset($value->purchase_order->relQuotation->relSuppliers->name) ? $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')' : '');
                 $row[] = $value->purchase_order->gross_price;
                 $row[] = poAdvance($value->po_id)['advance'];

@@ -43,89 +43,104 @@
                         </v-select>
                     </div> -->
                 </div>
-                <div class="form-group row align-items-center">
-                    <div class="col-lg-9">
-                        <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
-                        <h4 class="font-weight-bold">Aging Summary</h4>
-                        <table class="table table-bordered mb-0">
-                            <tr class="bg-aliceblue font-weight-bold text-center">
-                                <td>Days</td>
-                                <td>01-30</td>
-                                <td>31-60</td>
-                                <td>61-90</td>
-                                <td> > 90</td>
-                                <td>Total</td>
-                            </tr>
-                            <tr class="text-center">
-                                <td class="font-weight-bold">Amount</td>
-                                <td>{{ parseInt(options?.getTotal?.due_30) }}</td>
-                                <td>{{ parseInt(options?.getTotal?.due_60) }}</td>
-                                <td>{{ parseInt(options?.getTotal?.due_90) }}</td>
-                                <td>{{ parseInt(options?.getTotal?.due_120) }}</td>
-                                <td class="font-weight-bold double-underline">{{ formattedNumber(options?.getTotal?.total_due) }}</td>
-                            </tr>
-                        </table>
-                    </div>
-                    <div class="col-lg-3">
-                        <h4 class="font-weight-bold">Unit Summary</h4>
-                        <table class="table table-bordered mb-0">
-                            <tr class="font-weight-bold">
-                                <td class="bg-lightblue text-center">Unit</td>
-                                <td class="text-right">Amount</td>
-                            </tr>
-                            <tr v-for="(row, r) in options.getUnitSummary" :key="r">
-                                <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
-                                <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
-                            </tr>
-                            <tr class="font-weight-bold">
-                                <td class="bg-lightblue text-center">Total</td>
-                                <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
-                            </tr>
-                        </table>
+
+                <div v-if="dataLoader" class="modal-content-loader">
+                    <div class="animationLoading">
+                        <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
                     </div>
                 </div>
-                <table class="table table-bordered mb-0" id="exportTable">
-                    <thead>
-                        <tr class="text-center bg-aliceblue">
-                            <th class="py-1">Sl</th>
-                            <th class="py-1">Supplier Name</th>
-                            <th class="py-1">Total</th>
-                            <th class="py-1">01-30</th>
-                            <th class="py-1">31-60</th>
-                            <th class="py-1">61-90</th>
-                            <th class="py-1"> > 90 </th>
-                            <th class="py-1"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(supplier, k) in options.getData" :key="k">
-                            <td class="text-center">{{ ++k }}</td>
-                            <td>{{ supplier.name }}</td>
-                            <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
-                            <td class="text-center">
-                                <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
-                                    <i class="fa fa-eye"></i>
-                                </label>
-                            </td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr class="text-right bg-aliceblue">
-                            <th class="py-1"></th>
-                            <th class="py-1">Total</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_90) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_120) }}</th>
-                            <th class="py-1"></th>
-                        </tr>
-                    </tfoot>
-                </table>
+                <template v-else>
+                    <div class="form-group row align-items-center">
+                        <div class="col-lg-9">
+                            <h1 class="font-weight-bold">Supplier Aging Ledger Report</h1>
+                            <h4 class="font-weight-bold">Aging Summary</h4>
+                            <table class="table table-bordered mb-0">
+                                <tr class="bg-aliceblue font-weight-bold text-center">
+                                    <td>Days</td>
+                                    <td>01-30</td>
+                                    <td>31-60</td>
+                                    <td>61-90</td>
+                                    <td> > 90</td>
+                                    <td>Total</td>
+                                </tr>
+                                <tr class="text-center">
+                                    <td class="font-weight-bold">Amount</td>
+                                    <td>{{ parseInt(options?.getTotal?.due_30) }}</td>
+                                    <td>{{ parseInt(options?.getTotal?.due_60) }}</td>
+                                    <td>{{ parseInt(options?.getTotal?.due_90) }}</td>
+                                    <td>{{ parseInt(options?.getTotal?.due_120) }}</td>
+                                    <td class="font-weight-bold double-underline">{{ formattedNumber(options?.getTotal?.total_due) }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-lg-3">
+                            <h4 class="font-weight-bold">Unit Summary</h4>
+                            <table class="table table-bordered mb-0">
+                                <tr class="font-weight-bold">
+                                    <td class="bg-lightblue text-center">Unit</td>
+                                    <td class="text-right">Amount</td>
+                                </tr>
+                                <tr v-for="(row, r) in options.getUnitSummary" :key="r">
+                                    <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
+                                    <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
+                                </tr>
+                                <tr class="font-weight-bold">
+                                    <td class="bg-lightblue text-center">Total</td>
+                                    <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <table class="table table-bordered mb-0" id="exportTable">
+                        <thead>
+                            <tr class="text-center bg-aliceblue">
+                                <th class="py-1">Sl</th>
+                                <th class="py-1">Supplier Name</th>
+                                <th class="py-1">Total</th>
+                                <th class="py-1">01-30</th>
+                                <th class="py-1">31-60</th>
+                                <th class="py-1">61-90</th>
+                                <th class="py-1"> > 90 </th>
+                                <th class="py-1"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(supplier, k) in options.getData" :key="k">
+                                <td class="text-center">{{ ++k }}</td>
+                                <td>{{ supplier.name }}</td>
+                                <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
+                                <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
+                                <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
+                                <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
+                                <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
+                                <td class="text-center">
+                                    <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
+                                        <i class="fa fa-eye"></i>
+                                    </label>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="text-right bg-aliceblue">
+                                <th class="py-1"></th>
+                                <th class="py-1">Total</th>
+                                <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
+                                <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
+                                <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
+                                <th class="py-1">{{ formattedNumber(options.getTotal.due_90) }}</th>
+                                <th class="py-1">{{ formattedNumber(options.getTotal.due_120) }}</th>
+                                <th class="py-1"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </template>                
             </div>
         </div>
 
@@ -208,7 +223,7 @@
                                     </td>
                                     <td class="text-right">{{ formattedNumber(b_data.amount) }}</td>
                                     <td class="text-center">
-                                        <button class="btn btn-danger btn-xs" @click="remove_paid_bill(b_data)" :disabled="removeBtnLoader">
+                                        <button v-if="![4, 5].includes(parseInt(filter.bill_type))" class="btn btn-danger btn-xs" @click="remove_paid_bill(b_data)" :disabled="removeBtnLoader">
                                             <i class="fa fa-spin fa-spinner" v-if="removeBtnLoader"></i>
                                             <i class="fa fa-times" v-else></i>
                                         </button>
@@ -262,6 +277,7 @@ export default {
         return {
             removeBtnLoader: false,
             loader: false,
+            dataLoader: false,
             modalView: false,
             billingData: false,
             supplierInfo: '',
@@ -273,7 +289,13 @@ export default {
             formatCurrency: 'USD',
             ind_supplier_total_due_bill: 0,
             unit_summary_total: 0,
-            bill_types: [{key:'Show All',value:1},{key:'Project Only',value:2},{key:'Local Only',value:3}],
+            bill_types: [
+                {key:'Local PO',value:3},
+                {key:'Local Adv',value:4},
+                {key:'Project PO',value:2},
+                {key:'Project Adv',value:5},
+                {key:'Both Local & Project PO',value:1}                
+            ],
             filter:{
                 date: '',
                 supplier_id: '',
@@ -290,7 +312,7 @@ export default {
             dataUrl: window.location.origin + '/accounting/get-supplier-aging-report'
         }
     },
-    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers", "units"],
+    props: ["rslt", "total", "unit_summary", "get_suppliers", "units"],
     computed: {
         
     },
@@ -300,7 +322,6 @@ export default {
         this.options.getData = this.rslt;
         this.options.getTotal = this.total;
         this.options.getUnitSummary = this.unit_summary;
-        // this.options.getSuppliers = this.supplier_data;
         this.options.getSuppliers = this.get_suppliers;
 
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
@@ -339,6 +360,7 @@ export default {
             });
         },
         getDataLoad() {
+            this.dataLoader = true;
             console.log(this.filter.supplier_id);
             this.options.getData = [];
             axios.get(this.dataUrl , {params: Object.assign(this.filter)})
@@ -348,9 +370,10 @@ export default {
                 this.options.getTotal = rsp.data.total;
                 this.options.getUnitSummary = rsp.data.unit_summary;
                 this.unit_summary_total = rsp.data.unit_summary_total;
+                this.dataLoader = false;
             })
             .catch((error) => {
-                $(".app-loader").hide();
+                this.dataLoader = false;
                 $.notify("Something wrong, please try again!", "error");
                 console.log(error);
             });

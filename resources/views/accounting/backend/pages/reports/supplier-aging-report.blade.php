@@ -35,7 +35,7 @@
 
             </ul>
         </div>
-        <supplier-aging-report :get_suppliers="{{ json_encode($get_suppliers) }}" :supplier_data="{{ json_encode($supplier_data) }}" :rslt="{{ json_encode($rslt) }}" :unit_summary_total="{{ json_encode($unit_summary_total) }}" :unit_summary="{{ json_encode($unit_summary) }}" :total="{{ json_encode($total) }}" :units="{{ json_encode($units) }}">
+        <supplier-aging-report :get_suppliers="{{ json_encode($get_suppliers) }}" :rslt="{{ json_encode($rslt) }}" :unit_summary_total="{{ json_encode($unit_summary_total) }}" :unit_summary="{{ json_encode($unit_summary) }}" :total="{{ json_encode($total) }}" :units="{{ json_encode($units) }}">
     </div>
 </div>
 @endsection

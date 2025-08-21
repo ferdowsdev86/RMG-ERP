@@ -530,7 +530,7 @@ class InitialInventoryController extends Controller
                 GateInDetails::where('gate_in_id',$gateIn->id)->delete();
                 StAccessoriesDetail::where('gate_in_id',$gateIn->id)->delete();
                 $prefix = date('ym') . $gateIn->id;
-
+                $counter = 0;
                 foreach ($pi_data as $pi_key => $pi) {
                     foreach ($pi['pi_details'] as $details_key => $pi_details) {
                         $piQty = collect($pi_details['size_details'])->sum('pi_qty');
@@ -567,7 +567,8 @@ class InitialInventoryController extends Controller
                                 foreach ($pi_details['size_details'] as $sd_key => $value) {
                                     if(($value['receive_qty'] ?? 0) > 0)
                                     {
-                                        $code = $prefix . str_pad(($sd_key+1), 10 - strlen($prefix), '0', STR_PAD_LEFT);
+                                        $counter++;
+                                        $code = $prefix . str_pad($counter, 10 - strlen($prefix), '0', STR_PAD_LEFT);
                                         $accesoriesDetails[] = [
                                             'gate_in_id'=> $gateIn->id, 
                                             'gate_in_details_id' => $gateInDetails->id, 

@@ -513,7 +513,7 @@ class InitialInventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $userId   = auth()->user()->id;
             $date     = date('Y-m-d H:i:s');
             $gateIn   = GateIn::findOrFail($request->id);
@@ -548,7 +548,7 @@ class InitialInventoryController extends Controller
                                 'receive_qty' => $reciveQty, 
                                 'mr_cat_item_id' => $pi_details['mr_cat_item_id'], 
                                 'order_id' => $pi_details['order_id'],  
-                                'art_id' => $pi_details['art_id'] == 0 ? null : $pi_details['art_id'], 
+                                'art_id' => isset($pi_details['art_id']) ?  ($pi_details['art_id'] == 0 ? null : $pi_details['art_id']) : null, 
                                 'import_master_id' => isset($pi_details['import_master_id']) ?  $pi_details['import_master_id'] : null, 
                                 'import_child_details_id' => isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
                                 'pi_id' => $pi['pi_id'], 
@@ -581,7 +581,7 @@ class InitialInventoryController extends Controller
                                             'size' => $value['size_name'], 
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
-                                            'art_id' => $value['art_id'] == 0 ? null : $value['art_id'], 
+                                            'art_id' => isset($value['art_id']) ? ($value['art_id'] == 0 ? null : $value['art_id']) : null, 
                                             'order_id' => $pi_details['order_id'],  
                                             'gi_order_id' => $pi_details['order_id'],  
                                             'tape_id'=> $value['tape_id'], 
@@ -622,10 +622,10 @@ class InitialInventoryController extends Controller
                     sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
                     sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,
                     sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
-                    CONCAT(sa.gi_order_id,'_',sa.garments_qty,'_',sa.consumption,'_',sa.art_id,'_',sa.po_id,'_',sa.cnt_id,'_',sa.clr_id,
-                    '_',sa.size_id,'_',sa.tape_id,'_',sa.size,'_',sa.size_length,'_',sa.shade_id,'_',sa.tex_id,'_',sa.brand,'_',sa.bin_id,'_',gid.mr_order_bom_costing_booking_id) as group_key,
-                    CONCAT(sa.gate_in_details_id,'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
-                 '_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as inspection_summary_key
+                    CONCAT(sa.gi_order_id,'',sa.garments_qty,'',sa.consumption,'',sa.art_id,'',sa.po_id,'',sa.cnt_id,'',sa.clr_id,
+                    '',sa.size_id,'',sa.tape_id,'',sa.size,'',sa.size_length,'',sa.shade_id,'',sa.tex_id,'',sa.brand,'',sa.bin_id,'_',gid.mr_order_bom_costing_booking_id) as group_key,
+                    CONCAT(sa.gate_in_details_id,'',IFNULL(sa.po_id,0),'',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
+                 '',IFNULL(sa.tape_id,0),'',IFNULL(sa.shade_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as inspection_summary_key
                     ")->get();
                     if($all_accesories_details->contains(fn($row) => $row->bin_id > 0))
                     {
@@ -644,8 +644,6 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
-            // dd($data);
-            
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

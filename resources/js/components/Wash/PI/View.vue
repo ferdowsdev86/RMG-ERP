@@ -54,8 +54,8 @@
                                     <tr>
                                         <th class="bg-aliceblue py-1">Last Shipment Date</th>
                                         <td class="py-1">{{ fields.last_shipment_date }}</td>
-                                        <th class="bg-aliceblue py-1"></th>
-                                        <td class="py-1"></td>
+                                        <th class="bg-aliceblue py-1">Remarks</th>
+                                        <td class="py-1">{{ fields.remarks }}</td>
                                     </tr>
                                 </table>
                             </div>
@@ -249,6 +249,7 @@ export default {
                 freight_charge: 0,
                 bookings: [],
                 booking_details: [],
+                remarks: ''
             },
             files:[],
             oldFiles: [],
@@ -271,6 +272,7 @@ export default {
                 hs_code: info.hs_code,
                 tt_payment_type: parseFloat(info.tt_payment_type),
                 freight_charge: info.freight_charge,
+                remarks: info.remarks
             };
 
             this.oldFiles = info.mr_files;
@@ -336,7 +338,8 @@ export default {
                         pi_value: 0,
                         last_shipment_date: '',
                         hs_code: '',
-                        tt_payment_type: ''
+                        tt_payment_type: '',
+                        remarks: ''
                     };
                     this.files = [];
                     this.oldFiles = [];

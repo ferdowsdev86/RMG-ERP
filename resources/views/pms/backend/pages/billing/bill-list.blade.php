@@ -106,11 +106,12 @@
                 <div class="panel-body table-responsive">
                     <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100%;">
                         <thead>
-                            <tr>
+                            <tr class="text-center">
                                 <th class="bg-primary text-white">SL.</th>
                                 <th class="bg-primary text-white">Unit</th>
                                 <th class="bg-primary text-white">Bill No</th>
                                 <th class="bg-primary text-white">Bill Date</th>
+                                <th class="bg-primary text-white">Input Date</th>
                                 <th class="bg-primary text-white">Reference No</th>
                                 <th class="bg-primary text-white">Supplier</th>
                                 <th class="bg-primary text-white">PO Amount</th>

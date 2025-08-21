@@ -86,6 +86,7 @@
                         @endif
                     </tr>
                 @endforeach
+                @if($pIMaster_qry->freight_charge > 0)
                 <tr class="font-bold text-center">
                     <td colspan="{{$column_show ? 5  :3}}" class="text-right">Freight Charge</td>
                     <td></td>
@@ -95,6 +96,7 @@
                     <td></td>
                     @endif
                 </tr>
+                @endif
                 <tr class="font-bold text-center">
                     <td colspan="{{$column_show ? 5  :3}}" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
@@ -126,6 +128,10 @@
                 <tr class="text-center">
                     <td  style="font-weight: bold;" width="2%">SL</td>
                     <td  style="font-weight: bold;" width="5%">Order Ref No</td>
+                    @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                    <td  style="font-weight: bold;" width="5%">Order Qty</td>
+                    <td  style="font-weight: bold;" width="5%">Costing Price</td>
+                    @endif
                     <td  style="font-weight: bold;" width="4%">Item</td>
                     <td  style="font-weight: bold;" width="6%">Article</td>
                     <td  style="font-weight: bold;" width="6%">Description</td>
@@ -147,6 +153,10 @@
                                 style="cursor: pointer;">
                                 <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
                             </td>
+                            @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                            <td>{{ $pi->garments_qty ?? 0 }}</td>
+                            <td>{{ $pi->costing_price ?? 0 }}</td>
+                            @endif
                             <td>{{ $pi->item_name ?? '' }}</td>
                             @php
                                 $color_id = isset($color[$pi->clr_id]->article)
@@ -247,6 +257,10 @@
                             style="cursor: pointer;">
                             <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
                         </td>
+                        @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                        <td>{{ $pi->bcb_garments_qty ?? 0 }}</td>
+                        <td>{{ $pi->precost_unit_price ?? 0 }}</td>
+                        @endif
                         <td>{{ $pi->item_name ?? '' }}</td>
                         @php
                             $color_id = isset($color[$pi->clr_id]->article)
@@ -341,17 +355,21 @@
                     </tr>
                     @endif
                 @endforeach
-
+                @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                @php $rowSpan = 9; @endphp
+                @else 
+                @php $rowSpan = 7; @endphp
+                @endif
+                @if($pIMaster_qry->freight_charge > 0)
                 <tr class="font-bold text-center">
-                    <td colspan="7" class="text-right">Freight Charge</td>
+                    <td colspan="{{$rowSpan}}" class="text-right">Freight Charge</td>
                     <td></td>
                     <td colspan="2"></td>
                     <td>{{ $pIMaster_qry->freight_charge }}</td>
                 </tr>
+                @endif
                 <tr class="font-bold text-center">
-                    <td colspan="7" class="text-right">Total
-                    </td>
-
+                    <td colspan="{{$rowSpan}}" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
                     <td colspan="2"></td>
                     <td>
@@ -367,9 +385,7 @@
                     </td>
                 </tr>
             </tbody>
-
         </table>
-
         @include('merch.pi.audit_modal')
     </div>
 </div>

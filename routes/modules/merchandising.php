@@ -969,6 +969,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // item-wise-stock-check
     Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
     Route::get('buyer-article-wise-stock', 'OrderBookingController@getArtStock');
+    Route::post('order-po-list', 'OrderBookingController@order_po_list');
 });
 
 /*

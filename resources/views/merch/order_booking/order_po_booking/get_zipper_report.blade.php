@@ -1,3 +1,4 @@
+
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
         <table class="table table-bordered" style="width: 100%;">
@@ -23,6 +24,7 @@
 
     </div>
 </div>
+
 <div class="row fs-10 print-zipper m-0">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100% !important;">
@@ -32,6 +34,10 @@
                 <th width="5%">Item</th>
                 <th width="5%">Article</th>
                 <th width="20%">Description</th>
+                @if($bookingMaster[0]->library_type > 0)
+                <th width="20%">PO</th>
+                @endif
+                
                 @if ($buyer_id == 47)
                     <th width="13%">Metal Color</th>
                 @else
@@ -72,7 +78,7 @@
                 $i =1;
                 $totalBooking = 0;
             @endphp
-            {{--            @dd($getDetails)--}}
+                       {{-- @dd($getDetails) --}}
             @foreach($getDetails as $gkey =>$getDetail)
                 @php $booking = $bookingDetails->where('id',$gkey)->first(); @endphp
                 @foreach ($getDetail['items'] as $key => $clr)
@@ -86,7 +92,10 @@
                                     <td rowspan="{{$getDetail['rowSpan']}}">{{ $clr->description??'' }}</td>
                                 @endif
 
-                                @if ($index == 0)
+                                @if ($tkey == 0 && $index == 0)
+                                    @if($bookingMaster[0]->library_type > 0)
+                                    <td rowspan="{{$clr->rowSpan}}"> {{$clr->po_no}}</td>
+                                    @endif
                                     <td rowspan="{{$clr->rowSpan}}">
                                         @if ($buyer_id == 68)
                                             {{$clr->pc_nine}} <br>
@@ -96,31 +105,32 @@
                                                 {{$clr->teeth_color??''}} <br>
                                             @endif
                                         @else
-
                                             @if ($clr->clr_id)
                                                 @if (isset($color[$clr->clr_id]->clr_addt_name) && !empty($color[$clr->clr_id]->clr_addt_name))
-                                                    {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
-                                                    {{$color[$clr->clr_id]->clr_name??'' }}<br>
+                                                  
+                                                    {{$color[$clr->clr_id]->clr_name??'' }}<br>{{$color[$clr->clr_id]->clr_addt_name??''}}
 
                                                 @else
                                                     {{$color[$clr->clr_id]->clr_name??'' }}<br>
-
                                                 @endif
                                             @endif
 
                                         @endif
 
                                     </td>
-
-                                    <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
                                     @if (in_array($buyer_id, [49, 51]))
-                                        <td rowspan="{{$clr->rowSpan}}">{{$clr->teeth_color??''}}
-                                            <br>{{$clr->teeth_color_reference??''}}</td>
-                                        <td rowspan="{{$clr->rowSpan}}">{{$clr->puller_color??''}}
-                                            <br> {{$clr->puller_color_reference??''}}</td>
+                                    <td rowspan="{{$clr->rowSpan}}">{{$clr->teeth_color??''}}
+                                        <br>{{$clr->teeth_color_reference??''}}</td>
+                                    <td rowspan="{{$clr->rowSpan}}">{{$clr->puller_color??''}}
+                                        <br> {{$clr->puller_color_reference??''}}</td>
                                     @endif
+                                   
+                                    
                                 @endif
-
+                                @if ($index == 0)
+                                     <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
+                                @endif
+                                
                                 @if ($buyer_id == 47)
                                     <td>{{ $details->mr_product_size_name??'' }}</td>
                                 @else
@@ -155,11 +165,11 @@
                 <tr class="font-bold text-center">
                     <td 
                         @if (in_array($buyer_id, [49, 51]))
-                        colspan="10"
+                        colspan="{{$bookingMaster[0]->library_type > 0 ? 11 : 10}}"
                         @elseif ($buyer_id == 47)
-                        colspan="8"
+                        colspan="{{$bookingMaster[0]->library_type > 0 ? 9 : 8}}"
                         @else 
-                        colspan="8"
+                        colspan="{{$bookingMaster[0]->library_type > 0 ? 9 : 8}}"
                         @endif class="text-right">Sub Total</td>
                     <td>{{ $booking->booking_qty }}</td>
                     <td></td>
@@ -175,7 +185,7 @@
 
             <tr class="font-bold text-center">
                 @if (in_array($buyer_id, [49, 51]))
-                    <td colspan="10" class="text-right">Total</td>
+                    <td colspan="{{$bookingMaster[0]->library_type > 0 ? 11 : 10}}" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
                     <td></td>
                     <td></td>
@@ -183,12 +193,12 @@
                     <td></td>
                     <td></td>
                 @elseif ($buyer_id == 47)
-                    <td colspan="8" class="text-right">Total</td>
+                    <td colspan="{{$bookingMaster[0]->library_type > 0 ? 9 : 8}}" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
                     <td></td>
                     <td></td>
                 @else
-                    <td colspan="8" class="text-right">Total</td>
+                    <td colspan="{{$bookingMaster[0]->library_type > 0 ? 9 : 8}}" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
                     <td></td>
                     <td></td>

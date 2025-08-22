@@ -2,7 +2,7 @@
     <div>
         <div v-if="pageLoader" class="panel">
             <div class="panel-body">
-                <div class="pageload report-section-fixed">
+                <div class="pageload repoallCheckedResetclosert-section-fixed">
                     <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                 </div>
             </div>
@@ -86,12 +86,11 @@
             </div>
             <!-- search load modal -->
             <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+              <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <div class="row w-100">
+                    <div class="modal-header d-flex">
                             <div class="col-md-4 d-flex">
-                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="allCheckedReset">
+                                <a class="view prev_btn-job close" style="float:right !important;margin: 0 !important;padding: 0 !important;" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="allCheckedReset">
                                 <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
@@ -104,18 +103,12 @@
                                 </ul>
 
                             </div>
-                            <div class="col-md-4 d-flex justify-content-end">
+                            <div class="col-md-4">
                                 <div class="icon-input">
                                     <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
                                     <i class="fa fa-search"></i>
                                 </div>
-                                <div>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="allCheckedReset">
-                                    <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
                             </div>
-                        </div>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="h-min-400">
@@ -281,13 +274,23 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <div v-if="zipperLibraryType">
+                            <button type="button" class="btn btn-outline-warning btn-sm" @click="showSelectedOrderPoList()"><i class="fa fa-th-list"></i>Select PO</button>
+                        </div>
                         <div>
-                            <div class="form-group has-float-label" v-if="libraryType">
+                            <div class="form-group has-float-label mb-0" v-if="libraryType">
                                 <label>Form Type</label>
-                                <div style="border:1px solid #d1d1d1;padding: 5px;">
+                                <div class="custom-section">
                                     <input type="radio" name="library_type" v-model="fields.library_type" value="1"/> Library Wise
-                                    <input type="radio" name="library_type" v-model="fields.library_type" value="2"/> Manual
-                                    <input type="radio" name="library_type" v-model="fields.library_type" value="3"/> IE Library
+                                    <input type="radio" name="library_type" class="ml-3" v-model="fields.library_type" value="2"/> Manual
+                                    <input type="radio" name="library_type" class="ml-3" v-model="fields.library_type" value="3"/> IE Library
+                                </div>
+                            </div>
+                            <div class="form-group has-float-label mb-0" v-if="zipperLibraryType">
+                                <label>Form Type</label>
+                                <div class="custom-section">
+                                    <input type="radio" name="library_type" v-model="fields.library_type" value="1"/> PO Wise
+                                    <input type="radio" name="library_type" class="ml-3" v-model="fields.library_type" value="2"/> All
                                 </div>
                             </div>
                         </div>
@@ -304,7 +307,7 @@
                             </div>
                         </div>
                         <div class="inner_buttons">
-                            <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
+                            <button class=" btn btn-sm btn-outline-success confirm-disbursed mr-2" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
                             <i class="las la-check"></i> Done
                             </button>
                             <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
@@ -691,6 +694,75 @@
                 </div>
               </div>
             </div>
+
+            <div id="splTrack-modal" v-if="poModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg" style="top: 70px;left: 0%;width: 95% !important;height: 600px;margin: 0 auto;">
+                    <div class="modal-content">
+                        <div class="modal-header d-flex justify-content-between" style="position: static !important;">
+                            <h4 class="modal-title text-primary">PO Information</h4>
+
+                            <div>
+                                <button type="button" class="btn btn-danger btn-sm text-white mr-2" @click="poModal = false">
+                                    <i class="fa fa-times-circle"></i> Close
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmSelectedPO()">
+                                    <i class="fa fa-check-circle"></i> Confirm
+                                </button>
+                            </div>
+                        </div>
+                        <div class="modal-body mt-2">
+                            <table class="table table-bordered table-sm w-100">
+                                <thead>
+                                    <tr class="text-center bg-primary text-white">
+                                        <th>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" @change="checkAllOrderPo()" v-model="checkAllPo" id="checkedAll">
+                                                <label class="form-check-label" for="checkedAll"> </label>
+                                            </div>
+                                        </th>
+                                        <th>SL</th>
+                                        <th>PO No</th>
+                                        <th>Country</th>
+                                        <th>Color</th>
+                                        <th>PO Qty</th>
+                                        <th>PO Ex-Fty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="tableLoader"><tr><td class="text-center" colspan="7"><i class="fa fa-spinner fa-spin fa-2x"></i></td></tr></template>
+                                    <template v-else>
+                                        <template v-for="(ord,i) in Object.values(order_po_list)">
+                                            <tr class="table-success" :key="i">
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" @change="checkOrderPo(ord)" v-model="ord.checked" id="checkAll">
+                                                        <label class="form-check-label" for="checkAll"> </label>
+                                                    </div>
+                                                </td>
+                                                <td colspan="6">{{ ord.order_code }}</td>
+                                            </tr>
+                                            <tr v-for="(po,j) in ord.po_list" :key="`${i+'_'+j}`" class="text-center">
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" v-model="po.checked" :id="`po_${i+'_'+j}`">
+                                                        <label class="form-check-label" :for="`po_${i+'_'+j}`"></label>
+                                                    </div>
+                                                </td>
+                                                <td>{{ j+1 }}</td>
+                                                <td>{{ po.po_no }}</td>
+                                                <td>{{ po.cnt_name }}</td>
+                                                <td>{{ po.clr_name }}</td>
+                                                <td>{{ po.po_qty }}</td>
+                                                <td>{{ po.po_ex_fty }}</td>
+                                            </tr>
+                                        </template>    
+                                    </template>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -702,6 +774,7 @@
     import ThreadComponentIELibrary from './ThreadComponentIELibrary.vue';
     import bookingDetails from './BookingDetails.vue';
     import ZipperComponent from './ZipperComponent.vue';
+import { map } from 'jquery';
 
     export default {
         name: "Booking-Create",
@@ -718,6 +791,11 @@
                 itemLoading: false,
                 libraryType: false,
                 btnReloader:false,
+                tableLoader:false,
+                poModal:false,
+                zipperLibraryType:false,
+                order_po_list:[],
+                selected_po:[],
                 fields: {
                     unit_id: '',
                     buyer_id: '',
@@ -768,8 +846,8 @@
                 article_measurements:[],
                 bookingGreigeFlag: false,
                 bookingPoFlag: true,
-                bookingCatFlag: false
-
+                bookingCatFlag: false,
+                checkAllPo:false
             }
         },
 
@@ -1037,6 +1115,29 @@
             },
             selectedOk(){
                 if(this.selectedItems.length > 0){
+                    if(this.zipperLibraryType)
+                    {
+                        if(this.selected_po.length === 0)
+                        {
+                            $.notify("Please select PO","error");
+                            return;
+                        }
+                        if(this.order_po_list.length)
+                        {
+                            let po_missing = 0;
+                            this.order_po_list.forEach(ord => {
+                                if(ord.po_list.filter(po => po.checked).length === 0)
+                                {
+                                    $.notify(`Please select order ${ord.order_code} PO`,"error");
+                                    po_missing++;
+                                }
+                            });
+                            if(po_missing > 0) return;
+                            
+                        }
+                    }
+                    
+                    
                     $('.app-loader').show();
                     let baseUrl = this.url+'/merch/selected-order-item-booking';
                     if(this.fields.booking_category === 'Greige'){
@@ -1048,7 +1149,8 @@
                         po_status:this.fields.po_status,
                         booking_category:this.fields.booking_category,
                         items:this.selectedItems,
-                        library_type: this.fields.library_type
+                        library_type: this.fields.library_type,
+                        order_po_list:this.order_po_list
                     })
                     .then(response => {
                         $('.app-loader').hide();
@@ -1426,6 +1528,7 @@
             itemCheck()
             {
                 let items = 0;
+                let zipper = 0;
                 let checkAll = false;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
@@ -1442,10 +1545,17 @@
                             {
                                 items++;
                             }
+                            if((['Zipper','Hidden Zipper','Drawcord','Draw Cord']).includes(value.item_name))
+                            {
+                                zipper++;
+                            }
                         }
                     }
                 });
+                console.log(zipper);
+                
                 this.libraryType = items > 0 ? true : false;
+                this.zipperLibraryType = zipper > 0 ? true : false;
             },
             changeBookingCategory(){
                 if(this.fields.booking_category === 'Assort'){
@@ -1457,6 +1567,54 @@
             bookingManual(){
                 $('#right_modal_item').modal('show');
                 $('#modal-title-right').html();
+            },
+            showSelectedOrderPoList()
+            {
+                this.checkAllPo = false;
+                if(this.selectedItems.length === 0)
+                {
+                    $.notify("Please select order first!",'error');
+                }
+                const order_ids = this.selectedItems.map(item => item.order_id);
+                this.order_po_list = [];
+                this.poModal = true;
+                this.tableLoader = true;
+                axios.post('/merch/order-po-list', { order_ids: order_ids })
+                .then(response => {
+                    this.tableLoader = false;
+                    this.order_po_list = response.data;
+                    if(this.selected_po.length > 0 && this.order_po_list.length > 0)
+                    {
+                        this.order_po_list.forEach(ord => {
+                            ord.po_list.forEach(po => {
+                                po.checked = this.selected_po.includes(po.po_id) ? true : false;
+                            });
+                            ord.checked = ord.po_list.filter(po => po.checked).length === ord.po_list.length ? true : false;
+                        });
+                    }
+                })
+                .catch(error => {
+                    // handle error
+                    $.notify("Failed to fetch PO list!", 'error');
+                    console.error(error);
+                });
+            },
+            checkOrderPo(ord)
+            {
+                ord.po_list.forEach(po => po.checked = ord.checked);
+            },
+            checkAllOrderPo()
+            {
+                this.order_po_list.forEach(ord => {
+                    ord.checked = this.checkAllPo;
+                    this.checkOrderPo(ord);
+                });
+            },
+            confirmSelectedPO()
+            {
+                this.selected_po = [];
+                this.selected_po = this.order_po_list.flatMap(ord => ord.po_list).filter(po => po.checked).map(po => po.po_id);
+                this.poModal = false;
             }
         },
         mounted(){
@@ -1542,5 +1700,12 @@
     }
     .control-labelbox{
         min-width: 10px !important;
+    }
+    .custom-section{
+        border: 1px solid rgb(209, 209, 209);
+        padding: 5px;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
     }
 </style>

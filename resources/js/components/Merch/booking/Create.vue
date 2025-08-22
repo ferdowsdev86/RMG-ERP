@@ -352,7 +352,7 @@
                             </div>
                         </div>
                         <div v-else>
-                            <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :articles="articles" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                            <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :articles="articles" :fields="fields" :suppliers="attributes.supplier" :colors="colors"></bookingDetails>
                         </div>
 
                     </div>
@@ -816,6 +816,7 @@ import { map } from 'jquery';
                     total_booking_value: 0,
                 },
                 articles:[],
+                colors:[],
                 check_garment_qty:0,
                 check_req_qty:0,
                 getdata:[],
@@ -1167,6 +1168,7 @@ import { map } from 'jquery';
                             this.editIndex = '';
                             this.fields.description = '';
                             this.articles = response.data.articles;
+                            this.colors = response.data.colors;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{

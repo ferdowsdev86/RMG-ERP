@@ -88,6 +88,7 @@ class ManualPIController extends Controller
             $data['thread_brands'] = count($selected_data->items) > 0 ? DB::table('mr_thread_brand')->get() : [];
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id','tape_color')
             ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
+            $data['colors'] = collect(material_color_by_id());
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
                 'item_key'=> array_key_first(collect($bookItems)->all()),
@@ -341,8 +342,12 @@ class ManualPIController extends Controller
                                     $cns = array_values($cn->toArray());
                                     $cs->color_name = $ck;
                                     $cs->clr_id = $cns[0]->clr_id;
+                                    $cs->gmt_clr_id = $cns[0]->clr_id;
                                     $cs->remarks = $cns[0]->remarks;
                                     $cs->additional_color = $cns[0]->additional_color;
+                                    if($bd->mr_material_category_mcat_id == 2) {
+                                        $cs->remarks = $cs->color_name.'-'.$cs->additional_color;
+                                    }
                                     if($booking_buyer_id == 68 && empty($cs->additional_color) && $bd->mr_material_category_mcat_id == 1)
                                     {
                                         $clr_addt_name_missing = true;
@@ -1178,6 +1183,7 @@ class ManualPIController extends Controller
                 return response()->json($result);
             }
             $scAmendId = $this->bookingPiRepository->scIdByLockAmendId($input->contract_id);
+            $colorList = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             if($scAmendId == null){
                 $result['message'] = "This Sales Contract Amend not found!";
                 return response()->json($result);
@@ -1437,11 +1443,20 @@ class ManualPIController extends Controller
                                     if($po->qty > 0 && $po->booking_qty > 0){
                                         $poids[] = $po->po_id;
                                         $reqQty = $po->booking_max_qty??$po->req_qty;
+                                        $remarks = $po->remarks;
+                                        if((int)$po->clr_id > 0) {
+                                            $clrName = $colorList[$po->clr_id]??null;
+                                            if($clrName == $po->color_name) {
+                                                $remarks = null;
+                                            }
+                                        }
                                         DB::table('mr_booking_details')
                                         ->insert([
                                             'booking_id' => $id,
                                             'po_id' => $po->po_id,
                                             'crl_id' => $po->clr_id,
+                                            'gmt_clr_id' => $po->gmt_clr_id??null,
+                                            'remarks' => $remarks,
                                             'art_id' => isset($po->mr_article_id) ? $po->mr_article_id : null,
                                             'unit_consumption' => $po->booking_consumption,
                                             'qty' => $po->booking_qty,
@@ -1458,6 +1473,8 @@ class ManualPIController extends Controller
                                             'garment_qty' => $po->qty,
                                             'po_id' => $po->po_id,
                                             'clr_id' => $po->clr_id,
+                                            'gmt_clr_id' => $po->gmt_clr_id??null,
+                                            'remarks' => $remarks,
                                             'art_id' => isset($po->mr_article_id) ? $po->mr_article_id : null,
                                             'bk_unit_consumption' => $po->booking_consumption,
                                             'pi_unit_consumption' => $po->booking_consumption,

@@ -286,19 +286,31 @@
                                                 <template v-if="orderDeta.orderBom.depends_on === '1'" v-for="(item,k) in orderDeta.orderPo">
                                                     <tr>
                                                         <td>
-                                                            <p>
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
-                                                                {{ item.color_name }}
-                                                                </a>
-                                                            </p>
-                                                            <p>
-                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                {{ item.remarks }}  &nbsp; | &nbsp;
-                                                                </a>
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
-                                                                {{ item.additional_color }}
-                                                                </a>
-                                                            </p>
+                                                            <template v-if="details.category_name == 'trims'">
+                                                                <p>
+                                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb nowrap">
+                                                                    {{ item.color_name }}({{ item.additional_color }})
+                                                                    </a>
+                                                                </p>
+                                                                <v-select v-model="item.clr_id" :options="Object.values(colors)" label="clr_name" :reduce="(clr) => clr.clr_id" placeholder="Choose Color..." style="width:200px;background:white;">
+                                                                </v-select>    
+                                                            </template>
+                                                            <template v-else>
+                                                                <p>
+                                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                    {{ item.color_name }}
+                                                                    </a>
+                                                                </p>
+                                                                <p>
+                                                                    <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                    {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                    </a>
+                                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                                    {{ item.additional_color }}
+                                                                    </a>
+                                                                </p>
+                                                            </template>
+                                                            
                                                         </td>
                                                         <td class="text-right">
                                                             <v-select v-model="item.mr_article_id" :options="Object.values(articles)" label="art_name"
@@ -603,7 +615,7 @@
                 tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
             }
         },
-        props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes','articles'],
+        props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes','articles', 'colors'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             // this.fields.tt_foc_type = 0;

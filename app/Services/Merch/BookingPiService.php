@@ -938,6 +938,8 @@ class BookingPiService
                                     'cm_pi_details_id'=>$pi_details_id,
                                     'po_id' => $po->po_id,
                                     'clr_id' => $po->clr_id,
+                                    'gmt_clr_id' => $po->gmt_clr_id??null,
+                                    'remarks' => $po->remarks??null,
                                     'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->booking_consumption,
@@ -1729,7 +1731,7 @@ class BookingPiService
                             
                         }
 
-                        $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems,$booking_master){
+                        $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems,$booking_master,$getColor){
 
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
@@ -1756,15 +1758,20 @@ class BookingPiService
                                         $cs->carton_type_id = $bdetails ? $bdetails->carton_type_id : '';
                                     }
                                 } else{
-                                    $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first();
+                                    $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first()??null;
+                                    if($bdetails == null) {
+                                        $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cns[0]->clr_id)->first()??null;
+                                    }
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
-
+                                // dd($bdetails);
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
                                 $cs->color_name = $cns[0]->color_name;
 
-                                $cs->clr_id =  $cns[0]->clr_id;
+                                $cs->clr_id =  $bdetails ? $bdetails->crl_id:$cns[0]->clr_id;
+                                $cs->gmt_clr_id =  $bdetails ? $bdetails->gmt_clr_id:$cns[0]->clr_id;
+
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->po_no =  $cns[0]->po_no??'';
                                 $cs->po_details = [];
@@ -1777,7 +1784,24 @@ class BookingPiService
                                 }
                                 $cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
                                 $cs->remarks =  $cns[0]->remarks;
+                                /*$cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
+                                if($cs->art_id == null) {
+                                    $cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
+                                }*/
+                                $match = collect($booking_details)->first(function ($item) use ($bd, $cs) {
+                                    return $item->booking_id === $bd->booking_id &&
+                                           $item->po_id === $cs->po_id &&
+                                           ($item->crl_id === $cs->clr_id || $item->gmt_clr_id === $cs->clr_id);
+                                });
+
+                                $cs->art_id = $match ? $match->art_id : null;
+                                $cs->remarks =  $bdetails ? $bdetails->remarks:$cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
+                                if((int)$cs->clr_id > 0 && $cs->clr_id != $cns[0]->clr_id) {
+                                    $cs->color_name = $getColor[$cs->clr_id]->clr_name??null;
+                                    $cs->additional_color = $getColor[$cs->clr_id]->clr_addt_name??'';
+                                }
+                                
                                 $cs->size_length = '';
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';

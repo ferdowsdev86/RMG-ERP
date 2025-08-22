@@ -2587,6 +2587,7 @@ class ProformaInvoiceController extends Controller
                     ->where("mbd.booking_id", $pi_details_info->id)
                     ->select(
                         "mbd.crl_id",
+                        "mbd.remarks",
                         "mbd.tape_id",
                         "mbd.size_id",
                         "mbd.size_length",
@@ -2989,7 +2990,8 @@ class ProformaInvoiceController extends Controller
                     "mbd.pi_value",
                     "mbd.brand",
                     "mbd.po_id",
-                    "mbd.carton_type_id"
+                    "mbd.carton_type_id",
+                    "mbd.remarks"
                 );
         }
 

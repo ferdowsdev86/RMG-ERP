@@ -325,6 +325,9 @@
                                     @endif
                                 @endif
                             @endif
+                            @if($depends_on == 1 && $pi->remarks != null)
+                                <p class="nowrap">GMT- {{ $pi->remarks }}</p>     
+                            @endif
                         </td>
                         <td>
                             @if ($pi->qty != '')

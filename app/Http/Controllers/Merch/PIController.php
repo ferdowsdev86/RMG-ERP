@@ -183,6 +183,31 @@ class PIController extends Controller
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
 
+               $bookingPoIds = collect($piDetails)
+    ->pluck('po_details')
+    ->map(function ($item) {
+        if (empty($item)) {
+            return collect(); // skip blanks
+        }
+
+        $decoded = json_decode($item, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            return collect(); // skip invalid JSON
+        }
+
+        // Flatten because top level is keyed by clr_id (like "7496")
+        return collect($decoded)
+            ->flatMap(fn($poList) => $poList) // merge all inner arrays
+            ->pluck('po_id');
+    })
+    ->flatten()
+    ->filter() // remove null/empty
+    ->unique()
+    ->values()
+    ->toArray();
+
+
         $supplier_texes = DB::table('mr_tex_count')
             ->select('id','tex_type', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
                 DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
@@ -244,7 +269,7 @@ class PIController extends Controller
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
 
             if (in_array($q->depends_on, [1, 2, 3, 4, 5, 6])) {
-                if (in_array($q->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                if (in_array($q->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord'])) {
                     $size_details = isset($pi_zipper_details[$q->id]) ? $pi_zipper_details[$q->id] : [];
                     $q->po_size_details = collect($size_details)->groupBy('clr_id')->map(function ($z) {
                         $color = (object)[];

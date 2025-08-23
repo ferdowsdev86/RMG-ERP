@@ -129,7 +129,13 @@ class SkillMatrixController extends Controller
 
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
-        $filterData = json_decode($request->filter);
+
+        if ($request->input('export') === 'excelpro') {
+             $filterData = (Object) $request->filter;
+        }else{
+            $filterData = json_decode($request->filter);
+        }
+       
         if(!isset($filterData->unit_id)){
             $unit_id = auth()->user()->unit_permissions();
         }else{
@@ -198,7 +204,11 @@ class SkillMatrixController extends Controller
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
-                $filter = json_decode($request->filter, true);
+                if ($request->input('export') === 'excelpro') {
+                    $filter = (Object) $request->filter;
+                }else{
+                    $filter = json_decode($request->filter, true);
+                }
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);

@@ -48,26 +48,26 @@
 
                 <?php $serial += 1; ?>
                     <tr data-key="{{ $key }}">
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ $serial }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">{{ $row->hr_unit_short_name ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->employee_id ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">{{ $row->name ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->contract_no ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->grade_name ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->pg_name ?? 0 }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->hr_designation_name ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->section ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->sub_section ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: #fde9d9;">
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $serial }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->hr_unit_short_name ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->employee_id ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->name ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->contract_no ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->grade_name ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->pg_name ?? 0 }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->hr_designation_name ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->section ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->sub_section ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: left; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">
                             {{ $row->doj ?? '' }}
                         </td>
 
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->averageEfficiency ?? 0 }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->total_earn_point ?? 0 }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->noom ?? 0 }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->noop ?? 0 }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->line_no ?? '' }}</td>
-                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->last_update_date ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->averageEfficiency ?? 0 }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->total_earn_point ?? 0 }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->noom ?? 0 }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->noop ?? 0 }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->line_no ?? '' }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $row->employee_id && empty($row->temp_id) && $row->attendance == 'A' ? '#f8d7da' : '#fde9d9'}};">{{ $row->last_update_date ?? '' }}</td>
                     </tr>
                 @endforeach
             </tbody>

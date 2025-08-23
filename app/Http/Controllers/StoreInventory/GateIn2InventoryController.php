@@ -10,9 +10,11 @@ use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\StoreInventory\GateIn;
 use Illuminate\Support\Facades\Cache;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
@@ -21,8 +23,12 @@ use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\FabricRollDelete;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\AccessoriesGateInResource;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
+use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
 use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
 
 class GateIn2InventoryController extends Controller
@@ -3382,6 +3388,270 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
+    }
+
+    public function getAccessoriesReportOptimized()
+    {
+        $start = microtime(true);
+        $search = null;
+        if (request()->has('search')) {
+            $search = gettype(request()->search) == 'string' ? json_decode(request()->search, true) : request()->search;
+        }
+
+        Log::debug(print_r($search, true));
+
+        $buyerSearch = request()->has('buyer') && !empty(request()->buyer) ? request()->buyer : null;
+
+        $buyerSearch = !is_null($search) && isset($search['buyer']) && !empty($search['buyer']) ? $search['buyer'] : $buyerSearch;
+        $millSearch = !is_null($search) && isset($search['mill']) && !empty($search['mill']) ? $search['mill'] : null;
+        $challanSearch = !is_null($search) && isset($search['challan_no']) && !empty($search['challan_no']) ? $search['challan_no'] : null;
+        $styleSearch = !is_null($search) && isset($search['style']) && !empty($search['style']) ? $search['style'] : null;
+        $orderSearch = !is_null($search) && isset($search['order_code']) && !empty($search['order_code']) ? $search['order_code'] : null;
+        $exFtySearch = !is_null($search) && isset($search['ex_fty_date']) && !empty($search['ex_fty_date']) ? $search['ex_fty_date'] : null;
+        $orderTypeSearch = !is_null($search) && isset($search['order_type']) && !empty($search['order_type']) ? $search['order_type'] : null;
+        $articleSearch = !is_null($search) && isset($search['article']) && !empty($search['article']) ? $search['article'] : null;
+        $itemSearch = !is_null($search) && isset($search['item_id']) && !empty($search['item_id']) ? $search['item_id'] : null;
+        $piSearch = !is_null($search) && isset($search['pi']) && !empty($search['pi']) ? $search['pi'] : null;
+        $pkgSearch = !is_null($search) && isset($search['package']) && !empty($search['package']) ? $search['package'] : null;
+        $gateInCodeSearch = !is_null($search) && isset($search['gate_in_code']) && !empty($search['gate_in_code']) ? $search['gate_in_code'] : null;
+
+        $perPage = (request()->has('per_page') && (int)request()->per_page > 0) ? (int)request()->per_page : 10;
+
+        $query = DB::table('mbm_store_inventory.gate_in as g')
+            ->select([
+                'b.b_id as mr_buyer_b_id',
+                'b.b_shortname as buyer',
+                's.sup_name as supplier',
+                DB::raw('GROUP_CONCAT(DISTINCT g.id SEPARATOR ", ") as gi_ids'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.challan_no SEPARATOR ", ") as challan_no'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.gate_in_code SEPARATOR ", ") as gate_in_code'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.package SEPARATOR ", ") as package'),
+                DB::raw('CASE WHEN g.bin_status = 1 THEN false WHEN g.bin_status = 2 THEN true END as is_bin'),
+                DB::raw('CASE 
+                            WHEN d.unit_id = 1 THEN "MBM"
+                            WHEN d.unit_id = 2 THEN "CEIL"
+                            WHEN d.unit_id = 3 THEN "AQL"
+                        END as unit'),
+                'c.clr_name',
+                'c.clr_addt_name',
+                'u.measurement_name',
+                'itm.item_name',
+                'itm.id as item_id',
+                'a.art_name',
+                'a.composition',
+                'a.construction',
+                'o.order_code',
+                // 'o.unit_id as order_unit_id',
+                DB::raw('CASE 
+                            WHEN o.unit_id = 1 THEN "MBM"
+                            WHEN o.unit_id = 2 THEN "CEIL"
+                            WHEN o.unit_id = 3 THEN "AQL"
+                        END as order_unit'),
+                'o2.order_code as gi_order_code',
+                "o.order_month",
+                "o.order_year",
+                "o.order_qty",
+                "o.pcd",
+                "o.order_delivery_date as ex_factory_date",
+                "o.order_type as order_type_id",
+                DB::raw("CASE WHEN o.order_type = 1 THEN 'Bulk' 
+                    WHEN o.order_type = 2 THEN 'Sample' 
+                    WHEN o.order_type = 3 THEN 'Combine' 
+                    WHEN o.order_type = 4 THEN 'Chemical' 
+                    WHEN o.order_type = 5 THEN 'SMS'
+                    WHEN o.order_type = 6 THEN 'Sample Courier'
+                    WHEN o.order_type = 7 THEN '2nd Quality'
+                    WHEN o.order_type = 8 THEN 'Liability'
+                    WHEN o.order_type = 9 THEN 'Excess Quantity'
+                    WHEN o.order_type = 10 THEN 'Replenishment'
+                    WHEN o.order_type = 99 THEN 'Dummy'
+                    END as order_type"),
+                'stl.stl_no',
+                "se.se_name as season",
+                'po.po_no',
+                'pi.pi_no',
+                'sz.mr_product_pallete_name',
+                'd.size_length',
+                'd.brand',
+                'tc.tape_color',
+                'ss.shade_name',
+                'tx.tex_name',
+                'tx.length as tex_length',
+                DB::raw('GROUP_CONCAT(DISTINCT g.receive_date SEPARATOR ", ") as receive_date'),
+                DB::raw("DATEDIFF(CURDATE(), g.receive_date) AS aging"),
+                DB::raw('GROUP_CONCAT(DISTINCT d.barcode SEPARATOR ", ") as barcode'),
+                'd.bin_id',
+                'bn.name',
+                'cnt.cnt_name',
+                DB::raw('CONCAT(
+                            d.order_id,"-",
+                            IFNULL(d.garments_qty,0),"-",
+                            IFNULL(d.art_id,0),"-",
+                            IFNULL(d.po_id,0),"-",
+                            IFNULL(d.cnt_id,0),"-",
+                            IFNULL(d.clr_id,0),"-",
+                            IFNULL(d.size_id,0),"-",
+                            IFNULL(d.tape_id,0),"-",
+                            IFNULL(d.size,0),"-",
+                            IFNULL(d.size_length,0),"-",
+                            IFNULL(d.shade_id,0),"-",
+                            IFNULL(d.tex_id,0),"-",
+                            IFNULL(d.brand,0)
+                        ) as grp_key'),
+                DB::raw('SUM(d.qty) - SUM(si.qty) as initial_qty'),
+                DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty) ELSE 0 END) as inv_qty'),
+                DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty) ELSE 0 END) as stk_qty'),
+                DB::raw('SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty) ELSE 0 END) as lft_qty'),
+                DB::raw('SUM(si.remaining_qty) as rem_qty'),
+                DB::raw('SUM(d.qty) as receive_qty')
+            ])
+            ->leftJoin('mbm_store_inventory.gate_in_details as gd', 'gd.gate_in_id', '=', 'g.id')
+            ->leftJoin('mbm_store_inventory.st_accessories_details as d', function($join) {
+                $join->on('d.gate_in_id', '=', 'g.id')
+                    ->on('d.gate_in_details_id', '=', 'gd.id');
+            })
+            ->leftJoin('mbm_store_inventory.st_accessories_inspection as i', 'i.gi_child_id', '=', 'd.gate_in_details_id')
+            ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.acc_code', '=', 'd.barcode')
+            ->leftJoin('mr_buyer as b', 'b.b_id', '=', 'g.mr_buyer_b_id')
+            ->leftJoin('mr_supplier as s', 's.sup_id', '=', 'g.mr_supplier_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'd.clr_id')
+            ->leftJoin('uom as u', 'u.id', '=', 'd.pi_uom_id')
+            ->leftJoin('mr_cat_item as itm', 'itm.id', '=', 'd.mr_cat_item_id')
+            ->leftJoin('mr_article as a', 'a.id', '=', 'd.art_id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'd.order_id')
+            ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'd.gi_order_id')
+            ->leftJoin('mr_style as stl', 'stl.stl_id', '=', 'd.stl_id')
+            ->leftJoin("mr_season as se", "se.se_id", "stl.mr_season_se_id")
+            ->leftJoin('mr_purchase_order as po', 'po.po_id', '=', 'd.po_id')
+            ->leftJoin('mr_product_size as sz', 'sz.id', '=', 'd.size_id')
+            ->leftJoin('mr_tape_color as tc', 'tc.id', '=', 'd.tape_id')
+            ->leftJoin('mr_supplier_shades as ss', 'ss.id', '=', 'd.shade_id')
+            ->leftJoin('mr_tex_count as tx', 'tx.id', '=', 'd.tex_id')
+            ->leftJoin('mr_thread_brand as mtb', 'mtb.id', '=', 'd.brand')
+            ->leftJoin('mr_country as cnt', 'cnt.cnt_id', '=', 'd.cnt_id')
+            ->leftJoin('mbm_store_inventory.st_bin as bn', 'bn.id', '=', 'd.bin_id')
+            ->leftJoin('cm_pi_details as pd', 'pd.id', 'd.cm_pi_details_id')
+            ->leftJoin('cm_pi_master as pi', 'pi.id', 'pd.pi_id')
+            ->where('g.mr_cat_id', GateIn::ACCESSORIES_GATE_IN)
+            ->where('g.bin_status', 2)   // keep this, since raw SQL had it
+            ->where('d.unit_id', request()->unit)
+            // SEARCH AREA START
+            ->when(!is_null($buyerSearch), function ($q) use ($buyerSearch) {
+                $q->where('b.b_id', $buyerSearch);
+            })
+            ->when(!is_null($millSearch), function ($q) use ($millSearch) {
+                $q->where('s.sup_id', $millSearch);
+            })
+            ->when(!is_null($challanSearch), function ($q) use ($challanSearch) {
+                $q->where('g.challan_no', 'LIKE', '%'.$challanSearch.'%');
+            })
+            ->when(!is_null($styleSearch), function ($q) use ($styleSearch) {
+                $q->where('stl.stl_no', 'LIKE', '%'.$styleSearch.'%');
+            })
+            ->when(!is_null($orderSearch), function ($q) use ($orderSearch) {
+                $q->where('o.order_code', 'LIKE', '%'.$orderSearch.'%');
+            })
+            ->when(!is_null($exFtySearch), function ($q) use ($exFtySearch) {
+                $q->where('o.order_delivery_date', $exFtySearch);
+            })
+            ->when(!is_null($orderTypeSearch), function ($q) use ($orderTypeSearch) {
+                $q->where('o.order_type', $orderTypeSearch);
+            })
+            ->when(!is_null($articleSearch), function ($q) use ($articleSearch) {
+                $q->where('a.art_name', 'LIKE', '%'.$articleSearch.'%');
+            })
+            ->when(!is_null($itemSearch), function ($q) use ($itemSearch) {
+                $q->where('itm.id', $itemSearch);
+            })
+            ->when(!is_null($piSearch), function ($q) use ($piSearch) {
+                $q->where('pi.pi_no', 'LIKE', '%'.$piSearch.'%');
+            })
+            ->when(!is_null($pkgSearch), function ($q) use ($pkgSearch) {
+                $q->where('g.package', $pkgSearch);
+            })
+            ->when(!is_null($gateInCodeSearch), function ($q) use ($gateInCodeSearch) {
+                $q->where('g.gate_in_code', $gateInCodeSearch);
+            })
+            // SEARCH AREA END
+            // FILTER START
+            ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY, function ($q) {
+                $q->where("o.order_type", OrderEntry::ORDER_TYPE_LIABILITY);
+            })
+            ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
+                $q->where("o.order_type", OrderEntry::ORDER_TYPE_SMS);
+            })
+            ->when(request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE, function ($q) {
+                $q->where('g.pi_type', 1);
+            })
+            ->when(request()->report_type == FabricColorRoll::REPORT_TYPE_BULK, function ($q) {
+                $q->whereNotIn('g.pi_type', [1]);
+            })
+            // FILTER END
+            ->whereNotNull('d.barcode')
+            ->groupBy('grp_key');
+        // Clone the query before paginate
+        $allData = $query->get();
+
+        $totals = DB::table(DB::raw("({$query->toSql()}) as sub"))
+            ->mergeBindings($query)
+            ->selectRaw("
+                SUM(initial_qty) as incomplete_stock_qty,
+                SUM(inv_qty) as inventory_qty,
+                SUM(stk_qty) as stock_qty,
+                SUM(receive_qty) as receive, 
+                SUM(initial_qty) + SUM(rem_qty) as store_in_hand
+            ")
+            ->first();
+
+        if (request()->has('action') && request()->action == 'excel') {
+            return Excel::download(new AccessoriesGateInToInventoryExport($allData, $totals), 'accessories-gatein-inventory-report.xlsx');
+        }
+
+        $buyerIds = null_clean_array($allData->pluck('mr_buyer_b_id')->unique()->toArray());
+
+        $buyerGroupedData = $allData->groupBy('mr_buyer_b_id');
+
+        $summary_by_buyer = [];
+        $alBuyers = buyer_by_id();
+        foreach ($buyerIds as $buyerId) {
+            $buyerData = isset($buyerGroupedData[$buyerId]) ? $buyerGroupedData[$buyerId] : collect();
+
+            $summary_by_buyer[] = [
+                'name'        => isset($alBuyers[$buyerId]) ? $alBuyers[$buyerId]->b_shortname : 'N/A',
+                'in_process'  => round($buyerData->sum('initial_qty')),
+                'inventory'   => round($buyerData->sum('inv_qty')),
+                'stock'       => round($buyerData->sum('stk_qty')),
+                'receive'     => round($buyerData->sum('receive_qty')),
+            ];
+        }
+
+        // Collect unique itemIds & orderTypes
+        $itemIds = $allData->pluck('item_id')->unique()->values()->toArray();
+        $items   = DB::table("mr_cat_item")
+                        ->select("id as value", "item_name as label")
+                        ->whereIn("id", $itemIds)
+                        ->get();
+
+        $orderTypes = null_clean_array($allData->pluck('order_type_id')->unique()->values()->toArray());
+        $orderTypesAttributes = $this->_getOrderTypeAttributes($orderTypes);
+        // Now paginate (original query)
+        $data = $query->paginate($perPage);
+        // dd($items, $orderTypesAttributes);
+
+        $end = microtime(true); // End time
+        $executionTime = $end - $start; // Time in seconds
+
+        return array_merge(
+            AccessoriesGateInResource::collection($data)->response()->getData(true),
+            [
+                'summary'           => $totals,
+                'summary_by_buyer'  => $summary_by_buyer,
+                'items'             => $items,
+                'order_types'       => $orderTypesAttributes,
+                'prev_request'      => request()->all(),
+                'execution_time'    => $executionTime // Time in seconds
+            ]
+        );
     }
 
     public function getReportOptimized()

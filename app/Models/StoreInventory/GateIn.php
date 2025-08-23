@@ -25,6 +25,9 @@ class GateIn extends Model
     const STATUS_GATE_IN = 0;
     const STATUS_INVENTORY = 1;
 
+    const FABRIC_GATE_IN = 1;
+    const ACCESSORIES_GATE_IN = 2;
+
     protected $appends = ['is_received'];
 
     public function getIsReceivedAttribute()

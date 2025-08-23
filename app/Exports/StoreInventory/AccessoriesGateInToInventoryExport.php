@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Exports\StoreInventory;
+
+use App\Http\Resources\AccessoriesGateInResource;
+use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+
+class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
+{
+    protected $data;
+    protected $totals;
+
+    /**
+     * Map resource keys to Excel column headings
+     */
+    protected $headingMap = [
+        'buyer'                => 'Buyer',
+        'mr_supplier_id'             => 'Supplier',
+        'order_unit'           => 'Order Unit',
+        'order_code'           => 'Order Code',
+        'ex_factory_date'      => 'Garment Exfactory',
+        'pcd'                  => 'PCD',
+        'order_qty'            => 'Order Qty',
+        'order_type'           => 'Order Type',
+        'stl_no'               => 'Style',
+        'season'               => 'Season',
+        'art_name'             => 'Article',
+        'composition'          => 'Composition',
+        'pi_no'                => 'PI',
+        'gate_in_code'         => 'Gate IN',
+        'challan_no'           => 'Challan',
+        'package'              => 'Package',
+        'item_name'            => 'Item',
+        'uom'                  => 'UOM',
+        'aging'                => 'Aging',
+        'incomplete_stock_qty' => 'Inprocess',
+        'inventory_qty'        => 'Inventory',
+        'stock_qty'            => 'Stock',
+        'receive'              => 'Receive',
+        'receive_date'         => 'Receive Date',
+    ];
+
+    public function __construct(Collection $data, $totals)
+    {
+        $this->data   = $data;
+        $this->totals = $totals;
+    }
+
+    /**
+     * Collection of rows for Excel
+     */
+    public function collection()
+    {
+        // Resolve rows from Resource
+        $rows = AccessoriesGateInResource::collection($this->data)->resolve();
+
+        // Reorder keys to match headingMap
+        $mappedRows = collect($rows)->map(function ($row) {
+            return collect($this->headingMap)
+                ->keys()
+                ->mapWithKeys(fn($key) => [$key => $row[$key] ?? '']);
+        });
+
+        // Add totals row at the end
+        $mappedRows->push([
+            'buyer'                => 'TOTAL',
+            'mr_supplier_id'             => '',
+            'order_unit'           => '',
+            'order_code'           => '',
+            'ex_factory_date'      => '',
+            'pcd'                  => '',
+            'order_qty'            => '',
+            'order_type'           => '',
+            'stl_no'               => '',
+            'season'               => '',
+            'art_name'             => '',
+            'composition'          => '',
+            'pi_no'                => '',
+            'gate_in_code'         => '',
+            'challan_no'           => '',
+            'package'              => '',
+            'item_name'            => '',
+            'uom'                  => '',
+            'aging'                => '',
+            'incomplete_stock_qty' => $this->totals->incomplete_stock_qty,
+            'inventory_qty'        => $this->totals->inventory_qty,
+            'stock_qty'            => $this->totals->stock_qty,
+            'receive'              => $this->totals->receive,
+            'receive_date'         => '',
+        ]);
+
+        return $mappedRows;
+    }
+
+    /**
+     * Headings for Excel sheet
+     */
+    public function headings(): array
+    {
+        return array_values($this->headingMap);
+    }
+}

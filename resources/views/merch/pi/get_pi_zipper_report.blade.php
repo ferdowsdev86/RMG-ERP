@@ -30,6 +30,9 @@
                 <th width="5%">Item</th>
                 <th width="5%">Hs Code</th>
                 <th width="20%">Article</th>
+                @if($pIMaster[0]->library_type > 0)
+                 <th width="20%">PO</th>
+                @endif
                 @if ($buyer_id == 47)
                     <th width="13%">Metal Color</th>
                 @else
@@ -38,6 +41,10 @@
 
 
                 <th width="10%">Tape Color</th>
+                @if (in_array($buyer_id, [49, 51]))
+                    <th width="10%">Teeth Color</th>
+                    <th width="10%">Puller Color</th>
+                @endif
                 <th width="5%">Size</th>
                 <th width="5%">Mesurement <br> @if ($zipper_uom !='')
                         ( in {{$zipper_uom}})
@@ -80,7 +87,10 @@
 
                                 @endif
 
-                                @if ($index == 0)
+                                @if ($tkey == 0 && $index == 0)
+                                     @if($pIMaster[0]->library_type > 0)
+                                    <td rowspan="{{$clr->rowSpan}}"> {{$clr->po_no}}</td>
+                                    @endif
                                     <td rowspan="{{$clr->rowSpan}}">
                                         @if ($buyer_id == 68)
                                             {{$clr->pc_nine}} <br>
@@ -93,19 +103,25 @@
 
                                             @if ($clr->clr_id)
                                                 @if ($color[$clr->clr_id]->clr_addt_name != '')
-                                                    {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
-                                                    {{$clr->teeth_color??''}} <br>
-                                                    {{$clr->puller_color??''}}
+                                                     {{$color[$clr->clr_id]->clr_name??'' }}<br>{{$color[$clr->clr_id]->clr_addt_name??''}} 
                                                 @else
-                                                    {{$color[$clr->clr_id]->clr_name??'' }}<br>
-                                                    {{$clr->teeth_color??''}} <br>
-                                                    {{$clr->puller_color??''}}
+                                                    {{$color[$clr->clr_id]->clr_name??'' }}
                                                 @endif
                                             @endif
 
                                         @endif
 
                                     </td>
+                                     @if (in_array($buyer_id, [49, 51]))
+                                    <td rowspan="{{$clr->rowSpan}}">{{$clr->teeth_color??''}}
+                                        <br>{{$clr->teeth_color_reference??''}}</td>
+                                    <td rowspan="{{$clr->rowSpan}}">{{$clr->puller_color??''}}
+                                        <br> {{$clr->puller_color_reference??''}}</td>
+                                    @endif
+                                @endif
+
+                                @if ($index ==0)
+                                    
                                     <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
                                 @endif
 
@@ -137,15 +153,13 @@
                 <tr class="font-bold text-center">
 
                     @if ($buyer_id == 47)
-                        <td colspan="8" class="text-right">Sub Total</td>
+                        <td colspan="{{ $pIMaster[0]->library_type > 0 ? 9 : 8 }}" class="text-right">Sub Total</td>
                         <td>{{ $pi->pi_qty }}</td>
                         <td></td>
-                        
-                        
                         <td>{{ $pi->greige_pi_value }}</td>
                         
                     @else 
-                        <td colspan="8" class="text-right">Sub Total</td>
+                        <td colspan="{{ $pIMaster[0]->library_type > 0 ? 9  : 8 }}" class="text-right">Sub Total</td>
                         <td>{{ $pi->pi_qty }}</td>
                         <td></td> 
                         <td>{{ $pi->greige_pi_value }}</td>                       
@@ -164,14 +178,14 @@
             <tr class="font-bold text-center">
 
                 @if ($buyer_id == 47)
-                    <td colspan="8" class="text-right">Total</td>
+                    <td colspan="{{ $pIMaster[0]->library_type > 0 ? 9 : 8 }}" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
                     <td></td>
                    
 
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
                 @else
-                    <td colspan="8" class="text-right">Total</td>
+                    <td colspan="{{ $pIMaster[0]->library_type > 0 ? 9  : 8 }}" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
                     <td></td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>

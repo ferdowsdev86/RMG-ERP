@@ -213,6 +213,11 @@
                                                     <tr>
                                                         <td>
                                                             <template v-if="details.category_name == 'trims'">
+                                                                <p>
+                                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb nowrap">
+                                                                    {{ item.color_name }}({{ item.additional_color }})
+                                                                    </a>
+                                                                </p>
                                                                 <v-select v-model="item.clr_id" :options="Object.values(colors)" label="clr_name" :reduce="(clr) => clr.clr_id" placeholder="Choose Color..." style="width:200px;background:white;">
                                                                 </v-select>    
                                                             </template>

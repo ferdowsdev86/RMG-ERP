@@ -430,7 +430,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         if ($category == 1) {
             return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getReportOptimized');
         } elseif ($category == 2) {
-            return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getReport');
+            // return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getReport');
+            return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getAccessoriesReportOptimized');
         } else {
             abort(404, 'Invalid category');
         }

@@ -2264,7 +2264,6 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = $data["pi_details_info"];
 
 
-
         $pIMaster = $data["piMaster"];
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
@@ -2518,14 +2517,19 @@ class ProformaInvoiceController extends Controller
                         ->get();
                     $getDetails[$single_pi_details_info->id]['items'] = collect($getItems)
                         ->groupBy("clr_id")
-                        ->map(function ($q) {
+                        ->map(function ($q) use ($single_pi_details_info){
                             $color = (object)[];
                             $color->clr_id = collect($q)->first()->clr_id;
                             $color->pc_nine = collect($q)->first()->pc_nine;
                             $color->teeth_color = collect($q)->first()->teeth_color;
+                            $color_po = json_decode($single_pi_details_info->po_details,true) ?? [];
+                            $po = $color_po[$color->clr_id] ?? [];
+                            
+                            $color->po_no = count($po) > 0 ? implode(', ',collect($po)->pluck('po_no')->toArray()) : '';
                             $color->puller_color = collect(
                                 $q
                             )->first()->puller_color;
+
                             $color->tape = collect($q)
                                 ->groupBy("tape_id")
                                 ->map(function ($t) {
@@ -2583,6 +2587,7 @@ class ProformaInvoiceController extends Controller
                     ->where("mbd.booking_id", $pi_details_info->id)
                     ->select(
                         "mbd.crl_id",
+                        "mbd.remarks",
                         "mbd.tape_id",
                         "mbd.size_id",
                         "mbd.size_length",
@@ -2985,7 +2990,8 @@ class ProformaInvoiceController extends Controller
                     "mbd.pi_value",
                     "mbd.brand",
                     "mbd.po_id",
-                    "mbd.carton_type_id"
+                    "mbd.carton_type_id",
+                    "mbd.remarks"
                 );
         }
 

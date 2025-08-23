@@ -172,7 +172,7 @@
                             <tbody>
                                 <loader v-if="options.loader" :columns="columns" />
                                 <tr v-else v-for="(row, row_index) in options.responseData" :id="row.order_id ? 'id_' + row.order_id : (row.id ? 'id_' + row.id : undefined)" :key="row_index"
-                                    :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                    :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : (row?.employee_id && !row?.temp_id && row?.attendance === 'A' ? 'background:#f8d7da;' : '' )">
                                     <td :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
                                         <template v-if="column.type === 'sl'">

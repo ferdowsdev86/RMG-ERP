@@ -36,7 +36,7 @@ class ThreadStockDataController extends Controller
         ->join('mr_tex_count as t','ss.tex_id','t.id')
         ->join('mr_thread_brand as tb','ss.thread_brand','tb.id')
         ->join('hr_unit as u','si.unit_id','u.hr_unit_id')
-        ->whereIn('u.hr_unit_id',[1])
+        ->whereIn('si.unit_id',explode(',',auth()->user()->unit_permissions))
         ->where('ss.receive_stock','>',0)
         ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,TRUNCATE(ss.stock,0) as stock,si.id as sinv_id,o.order_code,s.shade_name,t.tex_name,t.length,
         tb.name as thread_brand,TRUNCATE(ss.booking_qty,0) as booking_qty,si.buyer_id,b.b_name,sup.sup_name,t.tex_type,u.hr_unit_short_name as unit_name,'1' as status")

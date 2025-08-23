@@ -661,7 +661,7 @@ class OrderPoBookingController extends Controller
 
         // Initially, $bookingDetails is empty. Only fill it if needed
         $bookingDetails = collect();
-        
+
         if ($search || $filter) {
             $bookingDetailsQuery = DB::table("mr_booking as b")
                 ->select(
@@ -1216,6 +1216,7 @@ class OrderPoBookingController extends Controller
     {
         // dd($request->supply_send);
         $data = $this->bookingReportData($booking_id);
+
         $view_type = $request["view_type"];
         $supply_send = $request->supply_send ?? 0;
         $booking_info = $data["booking_info"];
@@ -1427,16 +1428,21 @@ class OrderPoBookingController extends Controller
                         ->where("mbd.booking_id", $single_booking_info->id)
                         ->orderBy("mbd.id", "asc")
                         ->get();
+
                     $po_no_list = collect($po_no_list)->merge($getItems->pluck('po_no')->unique())->values()->all();
 
                     $getDetails[$single_booking_info->id]['items'] = collect($getItems)
                         ->groupBy("clr_id")
-                        ->map(function ($q) {
+                        ->map(function ($q) use ($single_booking_info){
                             $color = (object)[];
                             $color->clr_id = collect($q)->first()->clr_id;
                             $color->pc_nine = collect($q)->first()->pc_nine;
                             $color->description = collect($q)->first()->description;
                             $color->teeth_color = collect($q)->first()->teeth_color;
+                            $color_po = json_decode($single_booking_info->po_details,true) ?? [];
+                            $po = $color_po[$color->clr_id] ?? [];
+                            
+                            $color->po_no = count($po) > 0 ? implode(', ',collect($po)->pluck('po_no')->toArray()) : '';
                             $color->puller_color = collect(
                                 $q
                             )->first()->puller_color;
@@ -1518,7 +1524,8 @@ class OrderPoBookingController extends Controller
                         "mbd.brand",
                         "mbd.po_id",
                         "mbd.teeth_color",
-                        "mbd.puller_color"
+                        "mbd.puller_color",
+                        "mbd.remarks"
                     );
                 if ($booking_category == "Assort") {
                     $query
@@ -1594,7 +1601,7 @@ class OrderPoBookingController extends Controller
                 // if($request->export == 'pdf'){
                 //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
                 // }else{
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom', 'bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'export', 'greige_order_qty','mr_booking_garment_qty', 'po_numbers'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom', 'bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'export', 'greige_order_qty','mr_booking_garment_qty', 'po_numbers','bookingMaster'))->render();
                 // }
                 break;
             case 'Thread':
@@ -1886,7 +1893,7 @@ class OrderPoBookingController extends Controller
             "h.bom_term",
             "h.depends_on",
             "i.id as art_id",
-            "i.construction",
+            "i.construction","a.po_details"
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {
@@ -1920,7 +1927,8 @@ class OrderPoBookingController extends Controller
                     "mpo.po_delivery_country as country_id",
                     "mpo.remarks as pc_nine",
                     "mbd.stock_booking_qty",
-                    "mbd.carton_type_id"
+                    "mbd.carton_type_id",
+                    "mbd.remarks"
                 );
         }
 

@@ -126,9 +126,16 @@ class SkillMatrixController extends Controller
 
     public function indexList(Request $request)
     {
+
         $section = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
         $subSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
-        $filterData = json_decode($request->filter);
+
+        if ($request->input('export') === 'excelpro') {
+             $filterData = (Object) $request->filter;
+        }else{
+            $filterData = json_decode($request->filter);
+        }
+       
         if(!isset($filterData->unit_id)){
             $unit_id = auth()->user()->unit_permissions();
         }else{
@@ -197,7 +204,11 @@ class SkillMatrixController extends Controller
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request, $section) {
-                $filter = json_decode($request->filter, true);
+                if ($request->input('export') === 'excelpro') {
+                    $filter = (Object) $request->filter;
+                }else{
+                    $filter = json_decode($request->filter, true);
+                }
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -360,13 +371,36 @@ class SkillMatrixController extends Controller
         $getEmployeeIds = collect($results->items())->pluck('employee_id')->filter()->values()->toArray();
         $getEmpWorkerIds = collect($results->items())->pluck('temp_id')->filter()->values()->toArray();
         $employeeQuery = DB::table('hr_as_basic_info')
-            ->select('associate_id', 'worker_id', 'as_section_id', 'as_subsection_id','as_line_id', 'as_floor_id')
+            ->select('as_id','associate_id', 'worker_id', 'as_section_id', 'as_subsection_id','as_line_id', 'as_floor_id','as_unit_id')
             ->whereIn('associate_id', $getEmployeeIds);
         if (count($getEmpWorkerIds) > 0) {
             $employeeQuery->orWhereIn('worker_id', $getEmpWorkerIds);
         }
 
         $getEmployee = $employeeQuery->get();
+        $unitWiseEmployeeAsId = $getEmployee->groupBy('as_unit_id')->map(function($q){
+            return $q->pluck('associate_id','as_id')->toArray();
+        })->toArray();
+        $employeeAttendance = [];
+        foreach (array_keys($unitWiseEmployeeAsId) as $key => $unit_id) {
+
+            $table_name = get_att_table($unit_id);
+            $attendance = DB::table($table_name)
+            ->whereIn('as_id',array_keys($unitWiseEmployeeAsId[$unit_id] ?? []))
+            ->where('in_date',date("Y-m-d"))
+            ->pluck( 'in_date','as_id')
+            ->toArray();
+            $employeeAttendance += $attendance;
+        }
+        $attendanceStatus = [];
+        foreach ($unitWiseEmployeeAsId as $unit_id => $employees) {
+            foreach ($employees as $as_id => $associate_id) {
+                $attendanceStatus[$associate_id] = isset($employeeAttendance[$as_id]) 
+                    ? 'P' 
+                    : 'A';
+            }
+        }
+
         $employeeData = collect($getEmployee)->keyBy('associate_id');
         $employeeWorkerData = collect($getEmployee)->keyBy('worker_id');
         $floorList = DB::table('hr_floor')
@@ -383,7 +417,7 @@ class SkillMatrixController extends Controller
             $reqWorker = [];
         }
         // hr_floor
-        $results->getCollection()->transform(function ($q) use ($employeeData, $employeeWorkerData, $reqWorker, $section, $subSection, $floorList, $lines) {
+        $results->getCollection()->transform(function ($q) use ($employeeData, $employeeWorkerData, $reqWorker, $section, $subSection, $floorList, $lines,$attendanceStatus) {
             $emp = (object)[];
             if (isset($employeeData[$q->employee_id])) {
                 $emp = $employeeData[$q->employee_id];
@@ -417,7 +451,7 @@ class SkillMatrixController extends Controller
             } else {
                 $q->line_no = $q->lineNos;
             }
-
+            $q->attendance = $attendanceStatus[$q->employee_id] ?? 'A';
             return $q;
         });
 

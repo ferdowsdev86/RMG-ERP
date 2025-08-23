@@ -257,6 +257,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
+
             $scCheck = $input->contract_id??'';
             if($scCheck == ''){
                 $result['message'] = "This Sales Contract is required!";
@@ -267,7 +268,7 @@ class BookingPiService
                 $result['message'] = "This Sales Contract Amend not found!";
                 return response()->json($result);
             }
-            $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-CORE', 'Drawcord'];
+            $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-CORE', 'Drawcord','Draw Cord'];
             $itemDetails = $input->pi_details;
             $total_bk_qty = 0;
             $total_pi_qty = 0;
@@ -310,7 +311,7 @@ class BookingPiService
                 'library_type' => $library_type,
                 'notify_unit_id' => $input->booking_master->notify_unit_id
                 ])->all();
-            // dd($pi_master);
+
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             if($input->tt_foc_type > 0)
@@ -360,11 +361,21 @@ class BookingPiService
                     }
 
                     $uom = $bookingdetail->uom;
-                    if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                    if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord'])) {
                         $uom = 7;
                     } else if (in_array($bookingdetail->item_name, ['Thread', 'D-CORE'])) {
                         $uom = 8;
                     }
+                    $order_po_color = [];
+                    if(in_array($bookingdetail->item_name,['Zipper','Hidden Zipper','Drawcord','Draw Cord']))
+                    {
+                        $order_po_color = collect($pi_data->orderPo)
+                            ->groupBy('clr_id')
+                            ->map(fn($group) => $group->flatMap->po_details->unique()->values()->toArray())
+                            ->toArray(); 
+                        
+                    }
+                    
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                         'pi_id' => $pi_master_id,
                         'hs_code' => $input->hs_code ?? '',
@@ -392,7 +403,8 @@ class BookingPiService
                         'pi_value' => $bookingdetail->total_pi_value,
                         'garments_qty' => $bookingdetail->garments_qty ?? '',
                         'contract_id' => $bookingdetail->sales_contract_id??null,
-                        'sc_amend_id' => $bookingdetail->sc_amend_id??null
+                        'sc_amend_id' => $bookingdetail->sc_amend_id??null,
+                        'po_details' => json_encode($order_po_color)
                     ]);
 
                     if (in_array($bookingdetail->item_name, ['Thread', 'D-CORE'])) {
@@ -509,7 +521,7 @@ class BookingPiService
                         // dd($pi_data->orderPo);
                         foreach ($pi_data->orderPo as $po) {
 
-                            if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                            if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord'])) {
 
                                 foreach ($po->poSize as $value) {
 
@@ -541,6 +553,7 @@ class BookingPiService
                                                 'total_pi_price' => $value->total_pi_price,
                                                 'pi_value' => $value->pi_value,
                                                 'price_variation' => $value->pi_price_variation,
+                                                'po_details' => json_encode($value->po_details ?? []),
                                             ]);
 
 
@@ -555,6 +568,7 @@ class BookingPiService
                     }
                 }
             }
+            
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
@@ -924,6 +938,8 @@ class BookingPiService
                                     'cm_pi_details_id'=>$pi_details_id,
                                     'po_id' => $po->po_id,
                                     'clr_id' => $po->clr_id,
+                                    'gmt_clr_id' => $po->gmt_clr_id??null,
+                                    'remarks' => $po->remarks??null,
                                     'art_id' => isset($po->art_id) ? $po->art_id : null,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->booking_consumption,
@@ -1417,13 +1433,37 @@ class BookingPiService
             'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity','b.booking_value',
             'b.mr_supplier_sup_id', 'b.currency', 'b.booking_unit_price','b.order_id',
             'b.art_id', 'b.tex_count', 'b.booking_type', 'b.description', 'b.booking_consumption','c.*',
-            'o.order_code', 'o.mr_season_se_id', 'o.sales_contract_id', 'o.costing_status', 'o.order_type','s.stl_no','b.mr_order_bom_costing_booking_id')
+            'o.order_code', 'o.mr_season_se_id', 'o.sales_contract_id', 'o.costing_status', 'o.order_type','s.stl_no','b.mr_order_bom_costing_booking_id','po_details')
             ->leftJoin('mr_order_bom_costing_booking AS c','b.mr_order_bom_costing_booking_id','=','c.id')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->where([['b.mr_booking_id',$booking_id],['b.booking_type','order_costing']])
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
+
+            $bookingPoIds = collect($orders)
+            ->pluck('po_details')
+            ->map(function ($item) {
+                if (empty($item)) {
+                    return collect(); // skip blanks
+                }
+
+                $decoded = json_decode($item, true);
+
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                    return collect(); // skip invalid JSON
+                }
+
+                // Flatten because top level is keyed by clr_id (like "7496")
+                return collect($decoded)
+                    ->flatMap(fn($poList) => $poList) // merge all inner arrays
+                    ->pluck('po_id');
+            })
+            ->flatten()
+            ->filter() // remove null/empty
+            ->unique()
+            ->values()
+            ->toArray();
 
             $po_wise_orders = DB::table('mr_booking as b')
             ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
@@ -1504,8 +1544,11 @@ class BookingPiService
             $itemDetails = collect($getItems)->sortBy('category_name');
             $ordids = collect($items)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no', DB::raw("CONCAT_WS('_',po_no,clr_id)  as po_clr"))
                 ->whereIn('mr_order_entry_order_id', $ordids)
+                 ->when(count($bookingPoIds) > 0,function($q) use ($bookingPoIds){
+                    $q->whereIn('po_id',$bookingPoIds);
+                })
                 ->get();
             $poIds = collect($purchaseOrder)->pluck('po_id')->unique();
             $purchaseOrder = collect($purchaseOrder)->groupBy('mr_order_entry_order_id', true)->map(function ($q) use ($countries) {
@@ -1680,10 +1723,15 @@ class BookingPiService
                         }elseif($bd->depends_on=='5'){
                             $orderPo =collect($orderPo)->groupBy('po_id', true);
                         }else{
-                            $orderPo =collect($orderPo)->groupBy('color_name', true);
+                            if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord']) && $booking_master->library_type == 1) {
+                                $orderPo =collect($orderPo)->groupBy('po_clr', true);
+                            }else{
+                                $orderPo =collect($orderPo)->groupBy('color_name', true);
+                            }
+                            
                         }
 
-                        $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems,$booking_master){
+                        $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems,$booking_master,$getColor){
 
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
@@ -1691,7 +1739,7 @@ class BookingPiService
                                 if(in_array($bd->depends_on, [2,3,5,6]))
                                 {
                                     $colorPo = collect($cns)->pluck('po_id');
-                                    if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                                    if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord'])) {
 
                                         $bk_details = collect($booking_details)->where('booking_id',$bd->booking_id)->where('po_id', $cns[0]->po_id);
                                     }else{
@@ -1710,20 +1758,50 @@ class BookingPiService
                                         $cs->carton_type_id = $bdetails ? $bdetails->carton_type_id : '';
                                     }
                                 } else{
-                                    $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first();
+                                    $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first()??null;
+                                    if($bdetails == null) {
+                                        $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cns[0]->clr_id)->first()??null;
+                                    }
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
-
+                                // dd($bdetails);
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
                                 $cs->color_name = $cns[0]->color_name;
 
-                                $cs->clr_id =  $cns[0]->clr_id;
+                                $cs->clr_id =  $bdetails ? $bdetails->crl_id:$cns[0]->clr_id;
+                                $cs->gmt_clr_id =  $bdetails ? $bdetails->gmt_clr_id:$cns[0]->clr_id;
+
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->po_no =  $cns[0]->po_no??'';
+                                $cs->po_details = [];
+                                if(in_array($bd->item_name,['Zipper','Hidden Zipper','Drawcord','Draw Cord']) && $booking_master->library_type == 1)
+                                {
+                                    $po_details = array_map(function($q){
+                                        return ['po_id'=>$q->po_id,'po_no' => $q->po_no];
+                                    },$cn->values()->toArray());
+                                    $cs->po_details = $po_details;
+                                }
                                 $cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
                                 $cs->remarks =  $cns[0]->remarks;
+                                /*$cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
+                                if($cs->art_id == null) {
+                                    $cs->art_id =  collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cs->clr_id)->where('po_id',$cs->po_id)->count() > 0 ? collect($booking_details)->where('booking_id',$bd->booking_id)->where('gmt_clr_id',$cs->clr_id)->where('po_id',$cs->po_id)->first()->art_id : null;
+                                }*/
+                                $match = collect($booking_details)->first(function ($item) use ($bd, $cs) {
+                                    return $item->booking_id === $bd->booking_id &&
+                                           $item->po_id === $cs->po_id &&
+                                           ($item->crl_id === $cs->clr_id || $item->gmt_clr_id === $cs->clr_id);
+                                });
+
+                                $cs->art_id = $match ? $match->art_id : null;
+                                $cs->remarks =  $bdetails ? $bdetails->remarks:$cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
+                                if((int)$cs->clr_id > 0 && $cs->clr_id != $cns[0]->clr_id) {
+                                    $cs->color_name = $getColor[$cs->clr_id]->clr_name??null;
+                                    $cs->additional_color = $getColor[$cs->clr_id]->clr_addt_name??'';
+                                }
+                                
                                 $cs->size_length = '';
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';

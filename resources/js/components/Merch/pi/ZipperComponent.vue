@@ -245,10 +245,14 @@
                     <template v-for="(d,ck) in orderDeta.orderPo">
                         <tr :key="ck" class="sticky-heading-2">
                             <td :colspan="booking_master.mr_buyer_b_id === '49' ? 15 : 13"
-                                style="vertical-align: top !important;"><span
-                                v-if="inputs.mr_buyer_b_id === '68'">{{ d.color_name }} | {{
+                                style="vertical-align: top !important;">
+                                <template v-if="d.po_details.length">
+                                    <strong>PO No. :</strong>{{ d.po_details.map(po => po.po_no).join(', ') }} &nbsp;&nbsp;&nbsp;
+                                </template>
+                                <strong>Color:</strong> <span
+                                v-if="parseInt(booking_master.mr_buyer_b_id) === 68">{{ d.color_name }} | {{
                                     d.remarks
-                                }} | {{ d.additional_color }}</span> <span v-else>{{ d.color_name }}</span></td>
+                                }} | {{ d.additional_color }}</span> <span v-else>{{ d.color_name }} {{ d.additional_color ? ' | '+d.additional_color : '' }}</span></td>
                         </tr>
                         <template v-for="(data, k) in d.poSize">
                             <tr :key="ck+'-'+k">

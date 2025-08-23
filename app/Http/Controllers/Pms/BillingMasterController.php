@@ -115,6 +115,7 @@ class BillingMasterController extends BaseController
             // dd($q);
             $history = $q->history ? json_decode($q->history) : [];
             $remarks = '';
+            $sent_to_audit = '';
             if(count($history) > 0)
             {
                 $h = collect($history)->whereIn('message',['Bill audited and approved','Bill audited and sent to audit head for approval'])->groupBy('message')->map(function($s){
@@ -127,6 +128,14 @@ class BillingMasterController extends BaseController
                 if(isset($h['Bill audited and sent to audit head for approval']))
                 {
                     $remarks = $h['Bill audited and sent to audit head for approval']->remarks;
+                }
+
+                $sta = collect($history)->whereIn('message',['Bill sent to audit'])->groupBy('message')->map(function($s){
+                    return $s->first();
+                })->all();
+                if(isset($sta['Bill sent to audit']))
+                {
+                    $sent_to_audit = isset($sta['Bill sent to audit']->date) ? date('Y-m-d', strtotime($sta['Bill sent to audit']->date)) : '';
                 }
             }
 
@@ -141,10 +150,12 @@ class BillingMasterController extends BaseController
                 'Bill No' => $q->bill_no,
                 'Bill Date' => $q->bill_date,
                 'Bill Input Date' => $q->created_at,
+                'Sent to Audit' => $sent_to_audit,
                 'Audit Date' => $q->entry ? $q->entry->date : '',
                 'Bill Amount' => $q->bill_amount,
                 'Submitted By' => optional($q->creator)->name,
-                'Department' => isset($q->creator->employee->as_department_id) ? $departmens[$q->creator->employee->as_department_id]['hr_department_name'] : null,
+                'Requisition by' => isset($requisition->creator->employee) ? $requisition->creator->employee->as_name : null,
+                'Department' => isset($requisition->creator->employee->as_department_id) ? $departmens[$requisition->creator->employee->as_department_id]['hr_department_name'] : null,
                 'Audited By' => optional($q->auditor)->name,
                 'Audit Date' => $q->audit_date,
                 'Status' => $q->status == '2' ? 'Approve' : ($q->status == 3 ? 'Rejected' : 'Snet to Audit Head'),

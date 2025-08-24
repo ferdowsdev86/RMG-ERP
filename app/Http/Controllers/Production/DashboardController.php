@@ -4503,7 +4503,7 @@ class DashboardController extends Controller
             }
             $weeklyData['po_list'] = $weeklyPo;
             $weeklyData['non_ship_qty'] = $weeklyPo->sum(function ($po) {
-                return ($po->po_qty > $po->shipped) ? ($po->po_qty - $po->shipped) : 0;
+                return ($po->po_qty > (int)$po->scan_qty) ? ($po->po_qty - (int)$po->scan_qty) : 0;
             });
 
             if ($today->between($currentStart, $weekEnd)) {

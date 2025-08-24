@@ -143,10 +143,11 @@
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Short/Excess</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped (%)</th>
+                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Audit</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Inspection Dt.</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Actual Shipped Dt.</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Pack Quantity/<br>Scan Complete Qty</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Audit Status</th>
+                                                    
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -165,8 +166,6 @@
                                                     <td colspan="4" style="background-color: #c7eed8;"></td>
                                                 </tr>
                                                 <template v-if="(report_data.current_week_data.po_list?.audited || []).length > 0">
-                                                    
-
                                                     
                                                     <tr>
                                                         <td colspan="11" style="background-color: #daffda;">
@@ -212,10 +211,11 @@
                                                         <td style="text-align: center;">{{ po.shipped }}</td>
                                                         <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                         <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                        <td style="text-align: center;">Yes</td>
                                                         <td style="text-align: center;">{{ po.inspection_date }}</td>
                                                         <td style="text-align: center;">{{ po.actual_shipped_date }}</td>
                                                         <td style="text-align: center;">{{ po.scan_qty }}</td>
-                                                        <td style="text-align: center;">Complete</td>
+                                                        
                                                     </tr>
                                                 </template>
                                                 <template v-if="(report_data.current_week_data.po_list?.non_audited || []).length > 0">
@@ -263,6 +263,9 @@
                                                         <td style="text-align: center;">{{ po.shipped }}</td>
                                                         <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                         <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                        <td style="text-align: center;">
+                                                            <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                        </td>
                                                          <td style="text-align: center;">
                                                             <template v-if="!edit">{{ po.inspection_date }}</template>
                                                             <template v-else>
@@ -281,9 +284,7 @@
                                                                 <input type="text" class="form-control" v-model="po.scan_qty" />
                                                             </template>
                                                         </td>
-                                                        <td style="text-align: center;">
-                                                            <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
-                                                        </td>
+                                                        
                                                     </tr>
                                                 </template>
                                                 <!-- Start :: Upcoming Week -->
@@ -291,12 +292,17 @@
                                                     <tr><td colspan="26" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
                                                     <template v-for="(week,i) in report_data.next_week_data">
                                                         <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="11">
+                                                            <td style="background-color: #fffacc;" colspan="8">
                                                                 <strong style="font-size:14px;">
                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
                                                                         @click="week.expand = !week.expand"></i>
                                                                     Week {{ week.week_no }} ({{ week.start+' To '+week.end }})
+                                                                </strong>
+                                                            </td>
+                                                            <td style="background-color: #fffacc;" colspan="3">
+                                                                <strong style="font-size:14px;">
+                                                                    Shipment Balance - {{ week.non_ship_qty }}
                                                                 </strong>
                                                             </td>
                                                             <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
@@ -335,6 +341,9 @@
                                                             <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                             <td style="text-align: center;">{{ po.shipped_pct }}%</td>
                                                             <td style="text-align: center;">
+                                                                <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                            </td>
+                                                            <td style="text-align: center;">
                                                                 <template v-if="!edit">{{ po.inspection_date }}</template>
                                                                 <template v-else>
                                                                     <input type="date" class="form-control" v-model="po.inspection_date" />
@@ -352,7 +361,7 @@
                                                                     <input type="text" class="form-control" v-model="po.scan_qty" />
                                                                 </template>
                                                             </td>
-                                                            <td></td>
+                                                            
                                                         </tr>
                                                     </template>
                                                 </template>
@@ -363,12 +372,17 @@
                                                     <tr><td colspan="26" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
                                                     <template v-for="(week,i) in report_data.previous_week_data">
                                                         <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="11">
+                                                            <td style="background-color: #fffacc;" colspan="8">
                                                                 <strong style="font-size:14px;">
                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
                                                                         @click="week.expand = !week.expand"></i>
                                                                     Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong>
+                                                            </td>
+                                                            <td style="background-color: #fffacc;" colspan="3">
+                                                                <strong style="font-size:14px;">
+                                                                    Shipment Balance - {{ week.non_ship_qty }}
+                                                                </strong>
                                                             </td>
                                                             <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
                                                             <td colspan="2" style="background-color: #fffacc;"></td>
@@ -406,6 +420,9 @@
                                                             <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                             <td style="text-align: center;">{{ po.shipped_pct }}%</td>
                                                             <td style="text-align: center;">
+                                                                <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                            </td>
+                                                            <td style="text-align: center;">
                                                                 <template v-if="!edit">{{ po.inspection_date }}</template>
                                                                 <template v-else>
                                                                     <input type="date" class="form-control" v-model="po.inspection_date" />
@@ -423,7 +440,7 @@
                                                                     <input type="text" class="form-control" v-model="po.scan_qty" />
                                                                 </template>
                                                             </td>
-                                                            <td>{{ parseInt(po.audit_status) === 1 ? '' : 'Complete' }}</td>
+                                                            
                                                         </tr>
                                                     </template>
                                                 </template>
@@ -727,16 +744,38 @@ export default {
             if(this.btnLoader) return;
             if(confirm("Are you sure to save this data"))
             {
-                const po_data = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
+                const currentWeekPOs = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
                     po.inspection_date !== null && po.inspection_date !== '' ||
                     po.actual_shipped_date !== null && po.actual_shipped_date !== '' ||
                     po.scan_qty !== null && po.scan_qty !== '' || parseInt(po.audit_status) === 2
                 );
+                const nextWeekPOs = this.report_data.next_week_data
+                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                  .filter(po =>
+                    (po.inspection_date !== null && po.inspection_date !== '') ||
+                    (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                    (po.scan_qty !== null && po.scan_qty !== '') ||
+                    parseInt(po.audit_status) === 2
+                  );
+                const previousWeekPOs = this.report_data.previous_week_data
+                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                  .filter(po =>
+                    (po.inspection_date !== null && po.inspection_date !== '') ||
+                    (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                    (po.scan_qty !== null && po.scan_qty !== '') ||
+                    parseInt(po.audit_status) === 2
+                  );
+                const po_data = [
+                  ...currentWeekPOs,
+                  ...nextWeekPOs,
+                  ...previousWeekPOs
+                ];
                 if(!po_data.length)
                 {
                     $.notify('Please modify any data','error');
                     return;
                 }
+
                 this.btnLoader = true;
                 await axios.post('/production/shipment-monitoring-data-update', {
                         po_data: po_data
@@ -760,6 +799,9 @@ export default {
 
 
 <style scoped>
+.report-section-fixed::-webkit-scrollbar {
+  height: 16px;
+}
 .modal-header {
     position: sticky;
     top: 0;

@@ -1718,13 +1718,12 @@ class BookingPiService
                                     }
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
-                                // dd($bdetails);
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
                                 $cs->color_name = $cns[0]->color_name;
 
-                                $cs->clr_id =  $bdetails ? $bdetails->crl_id:$cns[0]->clr_id;
-                                $cs->gmt_clr_id =  $bdetails ? $bdetails->gmt_clr_id:$cns[0]->clr_id;
+                                $cs->clr_id =  $bdetails ? ($bdetails->crl_id??$cns[0]->clr_id):$cns[0]->clr_id;
+                                $cs->gmt_clr_id =  $bdetails ? ($bdetails->gmt_clr_id??$cns[0]->clr_id):$cns[0]->clr_id;
 
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->po_no =  $cns[0]->po_no??'';
@@ -1739,7 +1738,7 @@ class BookingPiService
                                 });
 
                                 $cs->art_id = $match ? $match->art_id : null;
-                                $cs->remarks =  $bdetails ? $bdetails->remarks:$cns[0]->remarks;
+                                $cs->remarks =  $bdetails ? ($bdetails->remarks??$cns[0]->remarks):$cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
                                 if((int)$cs->clr_id > 0 && $cs->clr_id != $cns[0]->clr_id) {
                                     $cs->color_name = $getColor[$cs->clr_id]->clr_name??null;

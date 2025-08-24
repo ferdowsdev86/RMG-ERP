@@ -183,29 +183,18 @@ class PIController extends Controller
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
 
-               $bookingPoIds = collect($piDetails)
-    ->pluck('po_details')
-    ->map(function ($item) {
-        if (empty($item)) {
-            return collect(); // skip blanks
-        }
+        $po_details = collect($piDetails)
+            ->pluck('po_details','id')
+            ->map(function ($item) {
+                if (empty($item)) {
+                    return collect(); // skip blanks
+                }
 
-        $decoded = json_decode($item, true);
+                return json_decode($item, true);
+            })
+            ->filter()
+            ->toArray();
 
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
-            return collect(); // skip invalid JSON
-        }
-
-        // Flatten because top level is keyed by clr_id (like "7496")
-        return collect($decoded)
-            ->flatMap(fn($poList) => $poList) // merge all inner arrays
-            ->pluck('po_id');
-    })
-    ->flatten()
-    ->filter() // remove null/empty
-    ->unique()
-    ->values()
-    ->toArray();
 
 
         $supplier_texes = DB::table('mr_tex_count')
@@ -241,11 +230,23 @@ class PIController extends Controller
             ->select('zd.*', 'c.clr_name', 't.tape_color', 'mpo.remarks as pc_nine')
             ->where('zd.cm_pi_master_id', $id)
             ->get();
-        if (!$pi_zipper_details->isEmpty()) {
-            $pi_zipper_details = collect($pi_zipper_details)->groupBy('cm_pi_details_id', true);
+        
+        if(count($po_details)>0){
+            $pi_zipper_details = $pi_zipper_details->map(function($q){
+                $q->clr_po = $q->clr_id.'_'.implode('_',collect(json_decode(json_decode($q->po_details,true)))->pluck('po_id')->toArray());
+                $q->po_no = implode(',',collect(json_decode(json_decode($q->po_details,true)))->pluck('po_no')->toArray());
+                return $q;
+            })->groupBy('cm_pi_details_id', true)->map(function($q){
+                return $q->groupBy('clr_po', true)->values();
+            });
+        }else{
+            if (!$pi_zipper_details->isEmpty()) {
+                $pi_zipper_details = collect($pi_zipper_details)->groupBy('cm_pi_details_id', true);
+            }
         }
+       
         $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $pi_master->mr_buyer_b_id)->get()->keyBy('item_id');
-        $piDetails = collect($piDetails)->map(function ($q) use ($supplier_texes, $item, $color, $article, $season, $pi_master, $pi_size_details, $pi_zipper_details, $byrItems) {
+        $piDetails = collect($piDetails)->map(function ($q) use ($supplier_texes, $item, $color, $article, $season, $pi_master, $pi_size_details, $pi_zipper_details, $byrItems,$po_details) {
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
             $q->article_name = isset($article[$q->art_id]) ? $article[$q->art_id]->art_name : '';
             $q->composition = isset($article[$q->art_id]) ? $article[$q->art_id]->composition : '';
@@ -271,11 +272,13 @@ class PIController extends Controller
             if (in_array($q->depends_on, [1, 2, 3, 4, 5, 6])) {
                 if (in_array($q->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord','Draw Cord'])) {
                     $size_details = isset($pi_zipper_details[$q->id]) ? $pi_zipper_details[$q->id] : [];
-                    $q->po_size_details = collect($size_details)->groupBy('clr_id')->map(function ($z) {
+                    $q->po_size_details = (count($po_details) > 0 ? collect($size_details) : collect($size_details)->groupBy('clr_id'))->map(function ($z) {
                         $color = (object)[];
-                        $color->clr_id = collect($z)->first()->clr_id;
-                        $color->clr_name = collect($z)->first()->clr_name;
-                        $color->pc_nine = collect($z)->first()->pc_nine;
+                        $clr_data = collect($z)->first();
+                        $color->clr_id = $clr_data->clr_id;
+                        $color->clr_name = $clr_data->clr_name;
+                        $color->pc_nine = $clr_data->pc_nine;
+                        $color->po_no = $clr_data->po_no;
                         $color->tape = collect($z)->groupBy('tape_id')->map(function ($t) {
                             $tape = (object)[];
                             $tape->tape_id = collect($t)->first()->tape_id;

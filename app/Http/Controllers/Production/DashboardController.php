@@ -4397,7 +4397,8 @@ class DashboardController extends Controller
         $year = (int) $year;
         $month = (int) $month;
         $firstDayOfMonth = Carbon::create($year, $month, 1);
-        $lastDayOfMonth = $firstDayOfMonth->copy()->endOfMonth();
+        // $lastDayOfMonth = $firstDayOfMonth->copy()->endOfMonth();
+        $lastDayOfMonth = $firstDayOfMonth->copy()->addMonth()->endOfMonth();
         $firstWeekStart = $firstDayOfMonth->copy();
         while ($firstWeekStart->dayOfWeek !== Carbon::THURSDAY) {
             $firstWeekStart->subDay();
@@ -4408,7 +4409,6 @@ class DashboardController extends Controller
         }
         // dd($firstWeekStart->toDateString(),$lastWeekEnd->toDateString());
         [$from_date,$to_date] = [$firstWeekStart->toDateString(),$lastWeekEnd->toDateString()];
-
         $purchase_orders = DB::table('mr_purchase_order as po')
             ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
             ->leftJoin('mr_material_color as c','po.clr_id','c.clr_id')

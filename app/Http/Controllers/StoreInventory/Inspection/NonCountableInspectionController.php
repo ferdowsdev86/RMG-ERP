@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -62,7 +63,7 @@ class NonCountableInspectionController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
             })
-            ->select('a.id','a.acc_code','a.nc_checked_qty','a.nc_defect_qty','a.nc_defect_percentage','o.order_code','b.b_shortname','sp.sup_name',
+            ->select(DB::raw("false as inspection_date_editing"), 'a.id','a.acc_code','a.nc_checked_qty','a.nc_defect_qty','a.nc_defect_percentage','o.order_code','b.b_shortname','sp.sup_name',
             DB::raw("CASE WHEN a.nc_inspection_stage = '1' THEN '10'  WHEN a.nc_inspection_stage = '2' THEN '15' ELSE '100' END AS nc_inspection_stage"),
             DB::raw("CASE WHEN a.nc_inspection_result = '1' THEN 'Pass'  WHEN a.nc_inspection_result = '2' THEN 'Fail' ELSE '' END AS nc_inspection_result"),
             DB::raw("CASE WHEN a.nc_inspection_result = '1' THEN 'bg-success'  WHEN a.nc_inspection_result = '2' THEN 'bg-danger' ELSE '' END AS nc_inspection_result_bg"),
@@ -81,6 +82,18 @@ class NonCountableInspectionController extends Controller
             return response()->json($data);
         }
 
+    }
+
+    public function updateInspectionDate(Request $request, AccessoriesInspectionSummary $summary) 
+    {
+        try {
+            $summary->nc_inspection_date = $request->inspection_date;
+            $summary->save();
+
+            return response()->json(['status' => 'success', 'message' => 'Inspection date has been updated!'], 200);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
     }
 
     public function inspection_data($barcode)
@@ -106,7 +119,7 @@ class NonCountableInspectionController extends Controller
                   ->orWhere('m.type','LIKE',"%3%");
             })
             ->where('a.acc_code',$barcode)
-            ->select('a.id','a.acc_code','a.inspection_id','a.nc_checked_qty','a.nc_defect_qty','a.nc_defect_percentage','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.nc_inspection_result',
+            ->select(DB::raw("false as inspection_date_editing"), 'a.id','a.acc_code','a.inspection_id','a.nc_checked_qty','a.nc_defect_qty','a.nc_defect_percentage','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.nc_inspection_result',
             DB::raw("CASE WHEN a.nc_inspection_result = '1' THEN 'bg-success'  WHEN a.nc_inspection_result = '2' THEN 'bg-danger' ELSE '' END AS nc_inspection_result_bg"),
             'g.challan_no','a.nc_inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
             'a.nc_status','i.item_name','gd.receive_qty','a.nc_total_critical_pt', 'a.nc_total_major_pt','a.nc_total_minor_pt',

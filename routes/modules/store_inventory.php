@@ -230,6 +230,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('aql-one-point-five-inspection', 'OnePointFiveInspectionController@index');
         Route::get('aql-one-point-five-inspection-table-data', 'OnePointFiveInspectionController@list');
         Route::get('aql-one-point-five-inspection/{barcode}', 'OnePointFiveInspectionController@inspection_data');
+        Route::patch('aql-one-point-five-inspection/{summary}/update-inspection-date', 'OnePointFiveInspectionController@updateInspectionDate');
         Route::post('aql-one-point-five-inspection/store', 'OnePointFiveInspectionController@store');
         Route::post('aql-one-point-five-inspection-barcode-status', 'OnePointFiveInspectionController@barcode_update');
         /* End :: AQL 1.5 Normal Inspection */
@@ -238,6 +239,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('non-countable-inspection', 'NonCountableInspectionController@index');
         Route::get('non-countable-inspection-table-data', 'NonCountableInspectionController@list');
         Route::get('non-countable-inspection/{barcode}', 'NonCountableInspectionController@inspection_data');
+        Route::patch('non-countable-inspection/{summary}/update-inspection-date', 'NonCountableInspectionController@updateInspectionDate');
         Route::post('non-countable-inspection/store', 'NonCountableInspectionController@store');
         /* End :: AQL 10% Inspection */
 

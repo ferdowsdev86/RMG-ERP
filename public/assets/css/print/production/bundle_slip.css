@@ -49,9 +49,12 @@
     .col3{
         width: 22% !important;
     }
+    .page-break {
+        page-break-after: always;
+    }
 }
 
 @page{
     size: auto;
-    margin: 5.2mm !important;
+    margin: 4mm 2mm !important;
 }

@@ -333,7 +333,7 @@
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
-                      base_url + "/assets/css/print/production/bundle_slip2.css?v=1.0",
+                      base_url + (this.paperType === 'ADC' ? "/assets/css/print/production/bundle_slip2.css?v=1.0" : '/assets/css/print/production/bundle_slip.css?v=1.0'),
                   ],
               });
               print.render(document.getElementById("printArea"));

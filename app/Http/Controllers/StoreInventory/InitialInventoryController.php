@@ -513,7 +513,6 @@ class InitialInventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
             $userId   = auth()->user()->id;
             $date     = date('Y-m-d H:i:s');
             $gateIn   = GateIn::findOrFail($request->id);
@@ -611,6 +610,7 @@ class InitialInventoryController extends Controller
                         }
                     }
                 }
+   
                 if(count($accesoriesDetails) > 0)
                 {
                     $result = StAccessoriesDetail::insert($accesoriesDetails);
@@ -674,7 +674,15 @@ class InitialInventoryController extends Controller
             $accesoriesDetails = [];
             if(count($pi_data) > 0)
             {
-                $prefix = $accesories_details_data->last()->barcode;
+                
+                if(!$accesories_details_data->isEmpty())
+                {
+                    $prefix = $accesories_details_data->last()->barcode;
+                }else{
+                    $prefix = date('ym') . $gateIn->id;
+                    $prefix = $prefix.str_pad(1, 10 - strlen($prefix), '0', STR_PAD_LEFT);
+                }
+    
                 foreach ($pi_data as $pi_key => $pi) {
                     foreach ($pi['pi_details'] as $details_key => $pi_details) {
                         $piQty = collect($pi_details['size_details'])->sum('pi_qty');
@@ -801,6 +809,7 @@ class InitialInventoryController extends Controller
                         }
                     }
                 }
+
                 $result = StAccessoriesDetail::insert($accesoriesDetails);
                 $all_accesories_details  = DB::table(self::STORE_DB.'.st_accessories_details as sa')
                 ->join('mr_order_entry as o','sa.order_id','o.order_id')
@@ -841,6 +850,7 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
+           
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

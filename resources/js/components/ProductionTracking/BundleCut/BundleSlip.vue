@@ -26,7 +26,19 @@
                                     </div>
                                   </div>
                               </div>
-                              <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+                              <div class="col-md-2">
+                                    <div class="form-group has-float-label">
+                                        <label for="unit"> Paper Type </label>
+                                        <div class="custom-input-div">
+                                             <template v-for="(type,i) in paper_types">
+                                                <input type="radio" :id="`paper_type_${i}`" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                                    v-model="paperType" :value="type.value" :key="`paper_type_${i}`">
+                                                {{ type.text }}
+                                            </template>
+                                        </div>
+                                    </div>
+                              </div>
+                              <div class="col-md-2 text-right" style="display: flex;justify-content: end;align-items: center;">
 
                                    <button
                                       type="button"
@@ -51,9 +63,8 @@
                                     <div v-for="(size,j) in group" :key="j" style="width:100%;" :style="j !== 0 ? 'page-break-before: always;padding-top:10px !important;' : ''">
                                         <table class="table table-borderless table-sm" style="width: 100%;" :key="i+'_'+j">
                                             <tbody>
-
-                                                <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k">
-                                                    <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l" :style="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k) ? 'padding: 10px 0 0 0 !important;' : 'padding: 0 !important;'" style="width: 25%;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
+                                                <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k+'_ADC'" v-show="paperType === 'ADC'">
+                                                    <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l+'_ADC'" :style="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k) ? 'padding: 10px 0 0 0 !important;' : 'padding: 0 !important;'" style="width: 25%;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
                                                         <table class="table table-bordered sub-table" style="margin:0 !important;padding: 0 !important;width: 100%;">
                                                             <tr>
                                                                 <td colspan="2" rowspan="2" class="td7" style="vertical-align: middle;">
@@ -131,7 +142,90 @@
 
                                                     </template>
                                                 </tr>
+                                                <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k+'_A4'" v-show="paperType === 'A4'">
+                                                    <template v-for="(part,l) in shade">
+                                                    <td :key="i+'_'+j+'_'+k+'_'+l+'_A4'" :style="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k) ? 'padding: 10px 0 0 0 !important;' : 'padding: 0 !important;'" style="width: 22.75%;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
+                                                        <table class="table table-bordered sub-table" style="margin:0 !important;padding: 0 !important;width: 100%;">
+                                                            <tr>
+                                                                <td colspan="2" rowspan="2" class="td7" style="vertical-align: middle;">
+                                                                    <b style="font-size: 6.5pt;float:right;padding-right: 2px;margin-left:15px;">CUT#{{ part.cut_no.replace("CUT#", "") }}</b>
+                                                                    <b style="font-size: 6.5pt;float:right;padding-left: 10px;">{{ part.shade }} {{ part.shade_remarks }}, <span style="font-size:6.5pt">Group-</span>{{ part.group_name }}</b>
+                                                                   
+                                                                </td>
+                                                                <td colspan="2" class="td7" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.delivery_dt }}</b></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5" style="font-size: 6pt;padding-left: 1px;padding-top:1px;padding-bottom:1px;">Size:</td>
+                                                                <td class="td5" style="text-align: center;padding-right: 2px;padding-top:1px;padding-bottom:1px;">
+                                                                    <b style="font-size: 6pt;white-space: nowrap;">{{ part.size }} ({{ part.size_group }})</b>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;vertical-align: top;" rowspan="2">Style</td>
+                                                                <td class="col2" rowspan="2" style="font-size: 5.5pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,36) }}</td>
 
+                                                                <td class="td5 col3" style="padding-left:1px;"><b style="font-size: 6pt;">Bdl No</b></td>
+                                                                <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5 col3" style="font-size: 6pt;padding-left:1px;">Pcs</td>
+                                                                <td class="td5 col4" style="text-align: center;white-space: nowrap;padding-right: 2px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>
+                                                                <td colspan="3" class="col2" style="font-size: 5.5pt; padding-right:0;word-wrap: break-word;white-space: normal;">
+                                                                    <template v-if="part.bundle_category == 2">
+                                                                        {{ part.clr_addt_name ? part.clr_addt_name.substr(0,15)+' -':'' }}
+                                                                        {{ part.po_remarks.substr(0,12) }}
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ part.clr_addt_name?part.clr_addt_name.substr(0,15)+' -':'' }}{{ (part.po_remarks.toString().slice(-3) || part.po_remarks.substr(0,4))+' (PO:'+part.po_no+') '+part.cnt_name }}
+                                                                    </template>
+                                                                </td>
+
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Body</td>
+                                                                <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: 6pt;">{{ part.product+part.body }}</td>
+                                                                <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">St. Ply</td>
+                                                                <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>
+
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="td5" colspan="2" style="text-align: center;font-size: 6pt;">({{k+1}}) {{ part.part }}</td>
+                                                                <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">End Ply</td>
+                                                                <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.end_ply }}</b></td>
+                                                                <!-- <td class="td5" style="font-size: 6pt;padding-left: 1px;">Pcs</td>
+                                                                <td class="td5" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td> -->
+                                                            </tr>
+                                                            <tr>
+                                                                <!-- <td colspan="2" style="text-align: center;">
+                                                                    <barcode :value="part.barcode" tag="svg"
+                                                                        :options="{ height: 20, width: 0.8, displayValue: false, }">
+                                                                    </barcode>
+                                                                </td>
+                                                                <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td> -->
+                                                                <td colspan="4" class="td6"  style="text-align: center;">
+                                                                    <barcode :value="part.barcode" tag="svg"
+                                                                        :options="{ height: 14, width: 1.4, displayValue: true, fontSize: 7 }">
+                                                                    </barcode>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                    <td :style="{ width: (l !== shade.length - 1 ? 3 : 0) + '%' }"></td>
+
+                                                     </template>
+                                                    <template v-if="Object.values(shade).length < 4">
+                                                        <template v-if="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k)">
+                                                            <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`padding: 10px 0 0 0 !important;width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                        </template>
+                                                        <template v-else>
+                                                            <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`padding: 0 !important;width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                        </template>
+                                                    </template>
+                                                   
+                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -154,7 +248,12 @@
                 exists_item:[],
                 isCheckAll: true,
                 selected_cnt: [],
-                cntids:[]
+                cntids:[],
+                paperType: 'ADC',
+                paper_types: [
+                    { text: 'ADC', value: 'ADC' },
+                    { text: 'A4', value: 'A4' },
+                ],
             }
       },
       created(){
@@ -253,5 +352,11 @@
     background-color: inherit;
     z-index: 1055;
     }
-
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+}
 </style>

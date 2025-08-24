@@ -93,7 +93,40 @@
                             <label for="po_id">Show</label>
                         </div>
                     </div>
-                    <div class="col-md-6 pb-0" v-if="!loader">
+                    <div class="col-md-1 pb-0 pl-4">
+                        <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
+                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="lar la-eye-slash"></i>
+                            </button>
+                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px" @click.stop>
+                                <div class="dropdown-item">
+                                    <h6 class="bold">
+                                        You can show or hide your specific column
+                                    </h6>
+                                </div>
+                                <hr>
+                                <div class="dropdown-item scroll" style="height: 300px;">
+                                    <div class="row pt-2" style="height: 300px; overflow-y: scroll;">
+                                        <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in columns" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
+                                            <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.title }}</h6>
+                                            <div
+                                                class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible;" :id="column_index" :checked="column.isVisible" :disabled="column.isDisabled">
+                                                <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="dropdown-item">
+                                    <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5 pb-0" v-if="!loader">
                         <!-- <button
                             type="button"
                             class="btn btn-md btn-primary hidden-print mr-3"
@@ -118,6 +151,7 @@
                             data-original-title="Excel Download"
                             ><i class="fa fa-file-excel-o"></i
                         ></a> -->
+                        
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0 float-right">
@@ -152,49 +186,62 @@
                         <table class="table table-bordered table-sm">
                             <thead>
                                 <tr>
-                                    <th class="sticky_head text-center">SL</th>
-                                    <td class="sticky_head text-center">
-                                        Challan No.
-                                    </td>
-                                    <td class="sticky_head text-center">
+                                    <th class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'serial') != -1 && columns[columns.findIndex(item => item.key == 'serial')].isVisible">
+                                        {{ columns[columns.findIndex(item => item.key == 'serial')].title }}
+                                    </th>
+                                    <th class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'challan_no') != -1 && columns[columns.findIndex(item => item.key == 'challan_no')].isVisible">
+                                        {{ columns[columns.findIndex(item => item.key == 'challan_no')].title }}
+                                    </th>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'unit') != -1 && columns[columns.findIndex(item => item.key == 'unit')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'unit')].value" @keyup.enter="searchByFilter(1)" placeholder="Unit" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'unit')].value != null && columns[columns.findIndex(item => item.key == 'unit')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'unit')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'acc_code') != -1 && columns[columns.findIndex(item => item.key == 'acc_code')].isVisible">
                                         Acc Code
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'buyer') != -1 && columns[columns.findIndex(item => item.key == 'buyer')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'buyer')].value" @keyup.enter="searchByFilter(1)" placeholder="Buyer" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'buyer')].value != null && columns[columns.findIndex(item => item.key == 'buyer')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'buyer')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'supplier') != -1 && columns[columns.findIndex(item => item.key == 'supplier')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'supplier')].value" @keyup.enter="searchByFilter(1)" placeholder="Supplier" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'supplier')].value != null && columns[columns.findIndex(item => item.key == 'supplier')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'supplier')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'item') != -1 && columns[columns.findIndex(item => item.key == 'item')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'item')].value" @keyup.enter="searchByFilter(1)" placeholder="Item" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'item')].value != null && columns[columns.findIndex(item => item.key == 'item')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'item')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'style') != -1 && columns[columns.findIndex(item => item.key == 'style')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'style')].value" @keyup.enter="searchByFilter(1)" placeholder="Style" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'style')].value != null && columns[columns.findIndex(item => item.key == 'style')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'style')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'color') != -1 && columns[columns.findIndex(item => item.key == 'color')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'color')].value" @keyup.enter="searchByFilter(1)" placeholder="Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'color')].value != null && columns[columns.findIndex(item => item.key == 'color')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'color')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'order') != -1 && columns[columns.findIndex(item => item.key == 'order')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'order')].value" @keyup.enter="searchByFilter(1)" placeholder="Order" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'order')].value != null && columns[columns.findIndex(item => item.key == 'order')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'order')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'po') != -1 && columns[columns.findIndex(item => item.key == 'po')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'po')].value" @keyup.enter="searchByFilter(1)" placeholder="PO" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'po')].value != null && columns[columns.findIndex(item => item.key == 'po')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'po')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'art_name') != -1 && columns[columns.findIndex(item => item.key == 'art_name')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'art_name')].value" @keyup.enter="searchByFilter(1)" placeholder="Article" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'art_name')].value != null && columns[columns.findIndex(item => item.key == 'art_name')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'art_name')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'tap_color') != -1 && columns[columns.findIndex(item => item.key == 'tap_color')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'tap_color')].value" @keyup.enter="searchByFilter(1)" placeholder="Tap Color" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'tap_color')].value != null && columns[columns.findIndex(item => item.key == 'tap_color')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'tap_color')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'shade') != -1 && columns[columns.findIndex(item => item.key == 'shade')].isVisible">
                                         <input type="text" v-model="columns[columns.findIndex(item => item.key == 'shade')].value" @keyup.enter="searchByFilter(1)" placeholder="Shade" style="background-color: rgb(255, 255, 255);" class="form-control">
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'shade')].value != null && columns[columns.findIndex(item => item.key == 'shade')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'shade')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                     </td>
-                                    <td class="sticky_head text-center">Received Qty</td>
-                                    <td class="sticky_head text-center">Checked Qty</td>
-                                    <td class="sticky_head text-center" style="width: 130px;">
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'received_qty') != -1 && columns[columns.findIndex(item => item.key == 'received_qty')].isVisible">Received Qty</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'checked_qty') != -1 && columns[columns.findIndex(item => item.key == 'checked_qty')].isVisible">Checked Qty</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'status') != -1 && columns[columns.findIndex(item => item.key == 'status')].isVisible" style="width: 130px;">
                                         <v-select
                                             class="style-chooser"
                                             v-model="columns[columns.findIndex(item => item.key == 'status')].value"
@@ -207,13 +254,14 @@
                                             placeholder="Choose a status"
                                             style="min-width: 130px;"
                                         ></v-select>
+                                        <i v-if="columns[columns.findIndex(item => item.key == 'status')].value != null && columns[columns.findIndex(item => item.key == 'status')].value.length > 0" @click="columns[columns.findIndex(item => item.key == 'status')].value = null; searchByFilter(1);" class="las la-times" style="position: absolute; top: 15px; right: 15px; font-size: 20px; color: red; background: white; cursor: pointer;"></i>
                                         <!-- <input type="text" v-model="columns[columns.findIndex(item => item.key == 'status')].value" @keyup.enter="searchByFilter" placeholder="Status" style="background-color: rgb(255, 255, 255);" class="form-control"> -->
                                     </td>
-                                    <td class="sticky_head text-center">Total Point</td>
-                                    <td class="sticky_head text-center">Result</td>
-                                    <td class="sticky_head text-center">Inspection Date</td>
-                                    <td class="sticky_head text-center">Inspected By</td>
-                                    <td class="sticky_head text-center">Barcode</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'total_point') != -1 && columns[columns.findIndex(item => item.key == 'total_point')].isVisible">Total Point</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'result') != -1 && columns[columns.findIndex(item => item.key == 'result')].isVisible">Result</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'inspection_date') != -1 && columns[columns.findIndex(item => item.key == 'inspection_date')].isVisible">Inspection Date</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'inspected_by') != -1 && columns[columns.findIndex(item => item.key == 'inspected_by')].isVisible">Inspected By</td>
+                                    <td class="sticky_head text-center" v-if="columns.findIndex(item => item.key == 'barcode') != -1 && columns[columns.findIndex(item => item.key == 'barcode')].isVisible">Barcode</td>
                                 </tr>
                             </thead>
                             <tbody>
@@ -221,35 +269,35 @@
                                     <tr><td colspan="14" class="text-center">No Records</td></tr>
                                 </template>
                                 <template v-if="tableData.length">
-                                    <tr v-for="(item,i) in tableData" :key="i" :class="item.barcode_status == '1' ? 'bg-primary' : ''">
-                                        <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">{{ item.challan_no }}</td>
-                                        <td class="text-center">{{ item.unit_name }}</td>
-                                        <td class="text-center">
+                                    <tr v-for="(item,i) in tableData" :key="i" :class="item.barcode_status == '1' ? 'bg-printed' : ''">
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'serial') != -1 && columns[columns.findIndex(item => item.key == 'serial')].isVisible">{{ i+1 }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'challan_no') != -1 && columns[columns.findIndex(item => item.key == 'challan_no')].isVisible">{{ item.challan_no }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'unit') != -1 && columns[columns.findIndex(item => item.key == 'unit')].isVisible">{{ item.unit_name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'acc_code') != -1 && columns[columns.findIndex(item => item.key == 'acc_code')].isVisible">
                                             <!-- <a class="text-primary" @click="showInspectionDetails(item)"> -->
                                                 {{ item.acc_code }}
                                             <!-- </a> -->
                                             <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
                                             <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getInspectionData(item.acc_code)"><i class="las la-edit"></i></a>
                                         </td>
-                                        <td class="text-center">{{ item.buyer }}</td>
-                                        <td class="text-center">{{ item.supplier }}</td>
-                                        <td class="text-center">{{ item.item_name }}</td>
-                                        <td class="text-center">{{ item.stl_no }}</td>
-                                        <td class="text-center">{{ item.clr_name ?? item.clr_code ?? item.clr_addt_name }}</td>
-                                        <td class="text-center">{{ item.order_code }}</td>
-                                        <td class="text-center">{{ item.po_no }}</td>
-                                        <td class="text-center">{{ item.art_name }}</td>
-                                        <td class="text-center">{{ item.tape_color }}</td>
-                                        <td class="text-center">{{ item.shade_name }}</td>
-                                        <td class="text-center">{{ item.receive_qty }}</td>
-                                        <td class="text-center">{{ item.checked_qty }}</td>
-                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : 'Not Done' }}</td>
-                                        <td class="text-center">{{ item.total_point }}</td>
-                                        <td class="text-center" :class="item.result_bg">{{ item.result }}</td>
-                                        <td class="text-center">{{ item.inspection_date }}</td>
-                                        <td class="text-center">{{ item.name }}</td>
-                                        <td class="text-center" @click="printSlip(item,item.acc_code)">
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'buyer') != -1 && columns[columns.findIndex(item => item.key == 'buyer')].isVisible">{{ item.buyer }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'supplier') != -1 && columns[columns.findIndex(item => item.key == 'supplier')].isVisible">{{ item.supplier }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'item') != -1 && columns[columns.findIndex(item => item.key == 'item')].isVisible">{{ item.item_name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'style') != -1 && columns[columns.findIndex(item => item.key == 'style')].isVisible">{{ item.stl_no }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'color') != -1 && columns[columns.findIndex(item => item.key == 'color')].isVisible">{{ item.clr_name ?? item.clr_code ?? item.clr_addt_name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'order') != -1 && columns[columns.findIndex(item => item.key == 'order')].isVisible">{{ item.order_code }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'po') != -1 && columns[columns.findIndex(item => item.key == 'po')].isVisible">{{ item.po_no }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'art_name') != -1 && columns[columns.findIndex(item => item.key == 'art_name')].isVisible">{{ item.art_name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'tap_color') != -1 && columns[columns.findIndex(item => item.key == 'tap_color')].isVisible">{{ item.tape_color }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'shade') != -1 && columns[columns.findIndex(item => item.key == 'shade')].isVisible">{{ item.shade_name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'received_qty') != -1 && columns[columns.findIndex(item => item.key == 'received_qty')].isVisible">{{ item.receive_qty }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'checked_qty') != -1 && columns[columns.findIndex(item => item.key == 'checked_qty')].isVisible">{{ item.checked_qty }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'status') != -1 && columns[columns.findIndex(item => item.key == 'status')].isVisible" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : 'Not Done' }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'total_point') != -1 && columns[columns.findIndex(item => item.key == 'total_point')].isVisible">{{ item.total_point }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'result') != -1 && columns[columns.findIndex(item => item.key == 'result')].isVisible" :class="item.result_bg">{{ item.result }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'inspection_date') != -1 && columns[columns.findIndex(item => item.key == 'inspection_date')].isVisible">{{ item.inspection_date }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'inspected_by') != -1 && columns[columns.findIndex(item => item.key == 'inspected_by')].isVisible">{{ item.name }}</td>
+                                        <td class="text-center" v-if="columns.findIndex(item => item.key == 'barcode') != -1 && columns[columns.findIndex(item => item.key == 'barcode')].isVisible" @click="printSlip(item,item.acc_code)">
                                             <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
                                         </td>
                                     </tr>
@@ -318,7 +366,23 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>Date</b></td>
-                                                        <td>{{ fields.inspection_date }}</td>
+                                                        <td>
+                                                            <template v-if="fields.inspection_date_editing == false">
+                                                                {{ fields.inspection_date }}
+                                                                <button type="button" class="btn btn-sm btn-info" v-if="fields.id && canAny(['Change AQL 1.5 Inspection Date'])" @click="fields.inspection_date_editing = true">
+                                                                    <i class="lar la-edit"></i>
+                                                                </button>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span style="display: inline-flex;">
+                                                                    <input type="date" class="form-control" v-model="fields.inspection_date">
+                                                                    <button type="button" class="btn btn-sm btn-success" v-if="fields.id && canAny(['Change AQL 1.5 Inspection Date'])" @click="updateInspectionDate(fields)">
+                                                                        <i class="lar la-save"></i>
+                                                                    </button>
+                                                                </span>
+                                                                
+                                                            </template>
+                                                        </td>
                                                         <td><b>Item</b></td>
                                                         <td>{{ fields.item_name }}</td>
                                                     </tr>
@@ -886,20 +950,28 @@ export default {
             binList:[],
             ware_houses:[],
             columns: [
-                // { 'key': 'challan_no', 'title': 'Challan No.', 'value': null },
-                { 'key': 'unit', 'title': 'Unit', 'value': null },
-                // { 'key': 'acc_code', 'title': 'Acc Code', 'value': null },
-                { 'key': 'buyer', 'title': 'Buyer', 'value': null },
-                { 'key': 'supplier', 'title': 'Supplier', 'value': null },
-                { 'key': 'item', 'title': 'Item', 'value': null },
-                { 'key': 'style', 'title': 'Style', 'value': null },
-                { 'key': 'color', 'title': 'Color', 'value': null },
-                { 'key': 'order', 'title': 'Order', 'value': null },
-                { 'key': 'po', 'title': 'PO', 'value': null },
-                { 'key': 'art_name', 'title': 'Article', 'value': null },
-                { 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
-                { 'key': 'shade', 'title': 'Shade', 'value': null },
-                { 'key': 'status', 'title': 'Status', 'value': null },
+                { 'serial': 1, 'isVisible': true, 'isDisabled': true, 'key': 'serial', 'title': 'SL' },
+                { 'serial': 2, 'isVisible': true, 'isDisabled': false, 'key': 'challan_no', 'title': 'Challan No.' },
+                { 'serial': 3, 'isVisible': true, 'isDisabled': false, 'key': 'unit', 'title': 'Unit', 'value': null },
+                { 'serial': 4, 'isVisible': true, 'isDisabled': false, 'key': 'acc_code', 'title': 'Acc Code' },
+                { 'serial': 5, 'isVisible': true, 'isDisabled': false, 'key': 'buyer', 'title': 'Buyer', 'value': null },
+                { 'serial': 6, 'isVisible': true, 'isDisabled': false, 'key': 'supplier', 'title': 'Supplier', 'value': null },
+                { 'serial': 7, 'isVisible': true, 'isDisabled': false, 'key': 'item', 'title': 'Item', 'value': null },
+                { 'serial': 8, 'isVisible': true, 'isDisabled': false, 'key': 'style', 'title': 'Style', 'value': null },
+                { 'serial': 9, 'isVisible': true, 'isDisabled': false, 'key': 'color', 'title': 'Color', 'value': null },
+                { 'serial': 10, 'isVisible': true, 'isDisabled': false, 'key': 'order', 'title': 'Order', 'value': null },
+                { 'serial': 11, 'isVisible': true, 'isDisabled': false, 'key': 'po', 'title': 'PO', 'value': null },
+                { 'serial': 12, 'isVisible': true, 'isDisabled': false, 'key': 'art_name', 'title': 'Article', 'value': null },
+                { 'serial': 13, 'isVisible': true, 'isDisabled': false, 'key': 'tap_color', 'title': 'Tap Color', 'value': null },
+                { 'serial': 14, 'isVisible': true, 'isDisabled': false, 'key': 'shade', 'title': 'Shade', 'value': null },
+                { 'serial': 15, 'isVisible': true, 'isDisabled': false, 'key': 'received_qty', 'title': 'Received Qty' },
+                { 'serial': 16, 'isVisible': true, 'isDisabled': false, 'key': 'checked_qty', 'title': 'Checked Qty' },
+                { 'serial': 17, 'isVisible': true, 'isDisabled': false, 'key': 'status', 'title': 'Status', 'value': null },
+                { 'serial': 18, 'isVisible': true, 'isDisabled': false, 'key': 'total_point', 'title': 'Total Point' },
+                { 'serial': 19, 'isVisible': true, 'isDisabled': false, 'key': 'result', 'title': 'Result' },
+                { 'serial': 20, 'isVisible': false, 'isDisabled': true, 'key': 'inspection_date', 'title': 'Inspection Date' },
+                { 'serial': 21, 'isVisible': true, 'isDisabled': false, 'key': 'inspected_by', 'title': 'Inspected By' },
+                { 'serial': 22, 'isVisible': true, 'isDisabled': false, 'key': 'barcode', 'title': 'Barcode' }
             ]
         };
     },
@@ -908,6 +980,27 @@ export default {
     },
 
     methods: {
+        async updateInspectionDate(data) {
+            await axios.patch(`/store_inventory/inspection/aql-one-point-five-inspection/${data.id}/update-inspection-date`, {
+                'inspection_date': data.inspection_date,
+            })
+                .then(res => {
+                    if (res.status == 200) {
+                        $.notify(res.data.message, res.data.status)
+                        data.inspection_date_editing = false;
+                    }
+                })
+                .catch(err => {
+                    if (err && err.response && err.response.data) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                });
+        },
+        resetColumnHide() {
+            this.columns.map(item => {
+                return item.isVisible = true
+            });
+        },
         searchByFilter (page) {
             this.loader = true;
             this.pagination.current_page = page;
@@ -1395,12 +1488,16 @@ export default {
 }
 
 .sticky_head input.form-control {
-    width: 80px;
+    width: 100%;
 }
 th.sticky_head, td.sticky_head {
     z-index: 11 !important;
 }
-tr.bg-primary a.text-primary {
+tr.bg-primary a.text-primary, tr.bg-printed a.text-primary {
     color: white !important;
+}
+
+tr.bg-printed {
+    background-color: antiquewhite;
 }
 </style>

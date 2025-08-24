@@ -834,8 +834,8 @@ class ManagementReportBuilderController extends Controller
                     "642",
                     "643",
                     // "471",
-                    "480",
-                    "369"
+                    // "480",
+                    // "369"
                     ])->orderBy('lt.id','asc')->get();
             if(count($data['line_list']) > 0){
                 $data['type'] = 'success';

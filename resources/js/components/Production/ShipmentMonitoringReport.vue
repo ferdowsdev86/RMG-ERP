@@ -727,16 +727,38 @@ export default {
             if(this.btnLoader) return;
             if(confirm("Are you sure to save this data"))
             {
-                const po_data = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
+                const currentWeekPOs = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
                     po.inspection_date !== null && po.inspection_date !== '' ||
                     po.actual_shipped_date !== null && po.actual_shipped_date !== '' ||
                     po.scan_qty !== null && po.scan_qty !== '' || parseInt(po.audit_status) === 2
                 );
+                const nextWeekPOs = this.report_data.next_week_data
+                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                  .filter(po =>
+                    (po.inspection_date !== null && po.inspection_date !== '') ||
+                    (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                    (po.scan_qty !== null && po.scan_qty !== '') ||
+                    parseInt(po.audit_status) === 2
+                  );
+                const previousWeekPOs = this.report_data.previous_week_data
+                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                  .filter(po =>
+                    (po.inspection_date !== null && po.inspection_date !== '') ||
+                    (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                    (po.scan_qty !== null && po.scan_qty !== '') ||
+                    parseInt(po.audit_status) === 2
+                  );
+                const po_data = [
+                  ...currentWeekPOs,
+                  ...nextWeekPOs,
+                  ...previousWeekPOs
+                ];
                 if(!po_data.length)
                 {
                     $.notify('Please modify any data','error');
                     return;
                 }
+                
                 this.btnLoader = true;
                 await axios.post('/production/shipment-monitoring-data-update', {
                         po_data: po_data

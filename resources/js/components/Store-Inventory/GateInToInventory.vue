@@ -338,11 +338,27 @@
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Season')).isVisible">
                                                                     Season
                                                                 </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PO')).isVisible">
+                                                                    <input type="text" v-model="search.po" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="po no" />
+                                                                    PO
+                                                                </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Article')).isVisible">
                                                                     <input type="text" v-model="search.article" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="article" />
                                                                     Article
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Composition')).isVisible">Composition</th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Shade')).isVisible">
+                                                                    <input type="text" v-model="search.shade" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Shade" />
+                                                                    Shade
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Tex')).isVisible">
+                                                                    <input type="text" v-model="search.tex" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Tex" />
+                                                                    Tex
+                                                                </th>
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Color')).isVisible">
+                                                                    <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Color" />
+                                                                    Color
+                                                                </th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI')).isVisible">
                                                                     <input type="text" v-model="search.pi" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="pi" />
@@ -426,8 +442,12 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Order Type')).isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Style')).isVisible) + 
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Season')).isVisible) + 
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'PO')).isVisible) + 
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Article')).isVisible) + 
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Composition')).isVisible) + 
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Shade')).isVisible) + 
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Tex')).isVisible) + 
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Color')).isVisible) + 
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'PI')).isVisible) + 
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Gate In')).isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Challan')).isVisible) +
@@ -475,8 +495,18 @@
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Type')).isVisible">{{ data.order_type }}</td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Style')).isVisible">{{ data.stl_no }}</td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Season')).isVisible">{{ data.season }}</td>
+                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PO')).isVisible">{{ data.po_no }}</td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Article')).isVisible">{{ data.art_name }}</td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Composition')).isVisible">{{ data.composition }}</td>
+                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Shade')).isVisible">{{ data.shade_name }}</td>
+                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Tex')).isVisible">{{ data.tex_name }}</td>
+                                                                        <td class="text-right" 
+                                                                            v-if="(availableColumn[categoryName].find(({ name }) => name === 'Color')).isVisible">
+                                                                            {{
+                                                                                (data.clr_name && data.clr_name.length > 0 ? data.clr_name : '') +
+                                                                                (data.clr_addt_name && data.clr_addt_name.length > 0 ? ' (' + data.clr_addt_name + ')' : '')
+                                                                            }}
+                                                                        </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI')).isVisible">{{ data.pi_no }}</td>
                                                                         <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Gate In')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
                                                                         <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Challan')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.challan_no">{{ data.challan_no }}</td>
@@ -1824,6 +1854,9 @@
                     ex_fty_date: null,
                     challan_no: null,
                     item_name: null,
+                    po: null,
+                    shade: null,
+                    tex: null
                 },
                 all_area_check:false,
                 //changeOrderModal: false,
@@ -1924,6 +1957,9 @@
                         { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
                         { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
                         { sl: 31, name: "Booking", isVisible: true, isDisabled: false },
+                        { sl: 32, name: "PO", isVisible: false, isDisabled: false },
+                        { sl: 33, name: "Shade", isVisible: false, isDisabled: false },
+                        { sl: 34, name: "Tex", isVisible: false, isDisabled: false },
                     ],
 
                     'accessories': [
@@ -1938,26 +1974,30 @@
                         { sl: 9, name: "Order Type", isVisible: false, isDisabled: false },
                         { sl: 10, name: "Style", isVisible: false, isDisabled: false },
                         { sl: 11, name: "Season", isVisible: false, isDisabled: false },
-                        { sl: 12, name: "Article", isVisible: true, isDisabled: false },
-                        { sl: 13, name: "Composition", isVisible: false, isDisabled: false },
-                        { sl: 14, name: "PI", isVisible: false, isDisabled: false },
-                        { sl: 15, name: "Gate In", isVisible: false, isDisabled: false },
-                        { sl: 16, name: "Challan", isVisible: false, isDisabled: false },
-                        { sl: 17, name: "Package", isVisible: false, isDisabled: false },
-                        { sl: 18, name: "Item", isVisible: true, isDisabled: false },
-                        { sl: 19, name: "Description", isVisible: true, isDisabled: false },
-                        { sl: 20, name: "UOM", isVisible: true, isDisabled: false },
-                        { sl: 21, name: "Aging", isVisible: true, isDisabled: false },
-                        { sl: 22, name: "In Process", isVisible: true, isDisabled: false },
-                        { sl: 23, name: "Inventory", isVisible: true, isDisabled: false },
-                        { sl: 24, name: "Stock", isVisible: true, isDisabled: false },
-                        { sl: 25, name: "Store In Hand", isVisible: true, isDisabled: false },
-                        { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                        { sl: 27, name: "Issue", isVisible: false, isDisabled: true },
-                        { sl: 27, name: "Receive Date", isVisible: true, isDisabled: false },
-                        { sl: 29, name: "Claimed Yds.", isVisible: false, isDisabled: true },
-                        { sl: 20, name: "Claimed Roll Count", isVisible: false, isDisabled: true },
-                        { sl: 31, name: "Booking", isVisible: false, isDisabled: true }
+                        { sl: 12, name: "PO", isVisible: false, isDisabled: false },
+                        { sl: 13, name: "Article", isVisible: true, isDisabled: false },
+                        { sl: 14, name: "Composition", isVisible: false, isDisabled: false },
+                        { sl: 15, name: "Shade", isVisible: false, isDisabled: false },
+                        { sl: 16, name: "Tex", isVisible: false, isDisabled: false },
+                        { sl: 17, name: "Color", isVisible: true, isDisabled: false },
+                        { sl: 18, name: "PI", isVisible: false, isDisabled: false },
+                        { sl: 19, name: "Gate In", isVisible: false, isDisabled: false },
+                        { sl: 20, name: "Challan", isVisible: false, isDisabled: false },
+                        { sl: 21, name: "Package", isVisible: false, isDisabled: false },
+                        { sl: 22, name: "Item", isVisible: true, isDisabled: false },
+                        { sl: 23, name: "Description", isVisible: true, isDisabled: false },
+                        { sl: 24, name: "UOM", isVisible: true, isDisabled: false },
+                        { sl: 25, name: "Aging", isVisible: true, isDisabled: false },
+                        { sl: 26, name: "In Process", isVisible: true, isDisabled: false },
+                        { sl: 27, name: "Inventory", isVisible: true, isDisabled: false },
+                        { sl: 28, name: "Stock", isVisible: true, isDisabled: false },
+                        { sl: 29, name: "Store In Hand", isVisible: true, isDisabled: false },
+                        { sl: 30, name: "Receive", isVisible: true, isDisabled: false },
+                        { sl: 31, name: "Issue", isVisible: false, isDisabled: true },
+                        { sl: 32, name: "Receive Date", isVisible: true, isDisabled: false },
+                        { sl: 33, name: "Claimed Yds.", isVisible: false, isDisabled: true },
+                        { sl: 34, name: "Claimed Roll Count", isVisible: false, isDisabled: true },
+                        { sl: 35, name: "Booking", isVisible: false, isDisabled: true },
                     ]
                 },
                 inprocessingRolls: {},
@@ -2329,7 +2369,7 @@
                     this.toggling(this.fields.has_incomplete, 22);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_incomplete, 21);
+                    this.toggling(this.fields.has_incomplete, 25);
                 }
             },
             inventoryToggle() {
@@ -2337,7 +2377,7 @@
                     this.toggling(this.fields.has_inventory, 23);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_inventory, 22);
+                    this.toggling(this.fields.has_inventory, 26);
                 }
             },
             stockToggle() {
@@ -2345,7 +2385,7 @@
                     this.toggling(this.fields.has_stock, 24);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_stock, 23);
+                    this.toggling(this.fields.has_stock, 27);
                 }
             },
             leftoverToggle() {
@@ -2356,7 +2396,7 @@
                     this.toggling(this.fields.has_receive, 27);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_receive, 25);
+                    this.toggling(this.fields.has_receive, 29);
                 }
             },
             issueToggle() {

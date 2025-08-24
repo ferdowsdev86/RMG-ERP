@@ -4502,6 +4502,10 @@ class DashboardController extends Controller
                 $po->audit_status = (int) $po->audit_status;
             }
             $weeklyData['po_list'] = $weeklyPo;
+            $weeklyData['non_ship_qty'] = $weeklyPo->sum(function ($po) {
+                return ($po->po_qty > $po->shipped) ? ($po->po_qty - $po->shipped) : 0;
+            });
+
             if ($today->between($currentStart, $weekEnd)) {
                 $currentWeekData    = $weeklyData;
             }elseif($today > $currentStart){

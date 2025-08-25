@@ -40,6 +40,8 @@
                                         </button>
 
                                         <button v-if="fields.report_type === 'day-efficiency'" class="btn btn-sm btn-success" @click="dayEfficiencyExcelDownload"><i class="las la-file-excel"></i> Day Efficiency Download</button>
+
+                                        <span type="button" v-if="fields.report_type === 'day-efficiency-new'" class="btn btn-sm btn-success" @click="dayEfficiencyNewExcelDownload"><i class="las la-file-excel"></i> Download</span>
                                         <!-- <button type="button" v-if="fields.report_type === 'day-efficiency'" class="btn btn-sm btn-primary" @click="excelDownload"><i class="las la-file-excel"></i> Day Efficiency Download</button> -->
 
                                         <button v-else @click="excelMonitoringReport" target="_blank"
@@ -1178,6 +1180,24 @@
                 XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
                 XLSX.writeFile(workbook, "day-efficiency-report-by-date-range.xlsx");
             },
+            dayEfficiencyNewExcelDownload() {
+                let currentUrl = window.location.href;
+                let explodedCurrentUrl = currentUrl.split("?");
+                let baseUrl = explodedCurrentUrl[0];
+                let params = explodedCurrentUrl[1] ? explodedCurrentUrl[1].split("&") : [];
+
+                // Add export=excel param
+                params.push("export=excel");
+
+                // Build final URL
+                let excelExportUrl = baseUrl + "?" + params.join("&");
+                console.log(excelExportUrl);
+
+                // Redirect (or use window.open if you want a new tab)
+                // window.location.href = excelExportUrl;
+                window.open(excelExportUrl, '_blank');
+            },
+
             // excelDownload() {
             //     this.isDownload = true;
             //     setTimeout(function() {

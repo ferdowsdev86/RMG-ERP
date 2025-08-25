@@ -897,9 +897,14 @@ class SupplierLedgerController extends Controller
                     'sp.purchase_order_id',
                     DB::raw('SUM(sp.total_amount) as bill_amount'),
                     DB::raw('SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount) as paid_amount'),
-                    DB::raw('SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) as due_amount'),
+                    DB::raw('SUM((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) as due_amount'),
                     DB::raw('MAX(sp.transection_date) as transection_date') // needed for age buckets
                 )
+                ->where(function($q){
+                    $q->where('sp.paid_amount', '>', 0)
+                    ->orWhere('sp.advance_adjustment', '>', 0);
+                })
+                ->havingRaw('due_amount > 0')
                 ->whereDate('sp.transection_date', '>', '2024-10-30')
                 ->groupBy('sp.supplier_id', 'sp.purchase_order_id');
 
@@ -1371,33 +1376,37 @@ class SupplierLedgerController extends Controller
                     DB::raw("CONCAT_WS('_', sp.supplier_id, '2') as id"),
                     DB::raw('SUM(sp.total_amount) as bill_amount'),
                     DB::raw('SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount) as paid_amount'),
-                    DB::raw('SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) as total'),
+                    DB::raw('SUM((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) as total'),
 
                     DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_30days ."' 
-                            THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
+                            THEN ((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) 
                             ELSE 0 END) as due_30"),
 
                     DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_60days ."' 
                                 AND DATE(sp.transection_date) <= '". $_30days1."' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
+                                THEN ((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) 
                                 ELSE 0 END) as due_60"),
 
                     DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_90days ."' 
                                 AND DATE(sp.transection_date) <= '". $_60days1."' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
+                                THEN ((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) 
                                 ELSE 0 END) as due_90"),
 
                     DB::raw("sum(CASE WHEN DATE(sp.transection_date) < '". $_90days ."' 
                                 AND DATE(sp.transection_date) > '2024-10-30' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
+                                THEN ((sp.vat_amount + sp.tax_amount + sp.paid_amount) - sp.advance_adjustment) 
                                 ELSE 0 END) as due_120"),
 
                     DB::raw('MAX(sp.transection_date) as date'),
                     DB::raw("'po' as get_bill_type")
                 )
-                ->havingRaw('total > 0')
                 ->whereDate('sp.transection_date', '>', '2024-10-30')
                 ->where('sp.supplier_id', $supplier_id)
+                ->where(function($q){
+                    $q->where('sp.paid_amount', '>', 0)
+                    ->orWhere('sp.advance_adjustment', '>', 0);
+                })
+                ->havingRaw('total > 0')
                 ->when($date, function ($q) use ($date) {
                     $q->whereDate('sp.transection_date', '<=', $date);
                 })

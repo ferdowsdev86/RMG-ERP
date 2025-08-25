@@ -1,452 +1,552 @@
 <template>
-    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
-            <div class="modal-content">
-                <div class="modal-header d-flex py-0">
-                        <div class="col-4 d-flex">
-                            <a class="view prev_btn-job"  @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                                data-placement="top" title="" data-original-title="Back to List">
-                                <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="ml-3 font-weight-bold modal-head-mobile">Shipment Monitoring</h5>
-                        </div>
-                        <div class="col-8 text-right">
-                            <button v-if="!edit" type="button" class="btn btn-sm btn-info hidden-print"
-                                @click="edit=true" data-toggle="tooltip" data-placement="top" title=""
-                                data-original-title="Edit Data" style="font-size: 14px">
-                                <i class="fa fa-edit"></i> Edit
-                            </button>
-                            <button v-if="edit" type="button" class="btn btn-sm btn-primary hidden-print"
-                                @click="saveData()" data-toggle="tooltip" data-placement="top" title=""
-                                data-original-title="Save Data" style="font-size: 14px" :disabled="btnLoader">
-                                <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save
-                            </button>
-                            <button type="button" class="btn btn-sm btn-warning hidden-print"
-                                @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
-                                data-original-title="Print Report" style="font-size: 14px">
-                                <i class="las la-print"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-success hidden-print"
-                                @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
-                                data-original-title="Excel Download" style="font-size: 14px">
-                                <i class="fa fa-file-excel-o"></i>
-                            </button>
-                        </div>
-                </div>
-                <div class="modal-body" id="printarea">
-                    <div class="row px-3" v-if="loader">
-                        <div class="col">
-                            <div class="panel">
-                                <div class="panel-body pt-5">
-                                    <div class="pageload report-section-fixed">
-                                        <div class="animationLoading">
-                                            <div id="container-loader">
-                                                <div id="one"></div>
-                                                <div id="two"></div>
-                                                <div id="three"></div>
+    <div>
+        <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header d-flex py-0">
+                            <div class="col-4 d-flex">
+                                <a class="view prev_btn-job"  @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="ml-3 font-weight-bold modal-head-mobile">Shipment Monitoring</h5>
+                            </div>
+                            <div class="col-8 text-right">
+                                <a class="btn btn-sm btn-dark mr-3" @click="previewShipData">
+                                    <i class="fa fa-eye"></i> Preview
+                                </a>
+                                &nbsp; &nbsp; &nbsp; &nbsp;
+                                <button v-if="!edit" type="button" class="btn btn-sm btn-info hidden-print"
+                                    @click="edit=true" data-toggle="tooltip" data-placement="top" title=""
+                                    data-original-title="Edit Data" style="font-size: 14px">
+                                    <i class="fa fa-edit"></i> Edit
+                                </button>
+                                <button v-if="edit" type="button" class="btn btn-sm btn-primary hidden-print"
+                                    @click="saveData()" data-toggle="tooltip" data-placement="top" title=""
+                                    data-original-title="Save Data" style="font-size: 14px" :disabled="btnLoader">
+                                    <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save
+                                </button>
+                                <button type="button" class="btn btn-sm btn-warning hidden-print"
+                                    @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
+                                    data-original-title="Print Report" style="font-size: 14px">
+                                    <i class="las la-print"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-success hidden-print"
+                                    @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                    data-original-title="Excel Download" style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
+                            </div>
+                    </div>
+                    <div class="modal-body" id="printarea">
+                        <div class="row px-3" v-if="loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
                                             </div>
-                                            <div id="four"></div>
-                                            <div id="five"></div>
-                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" v-else>
+                            <div class="col-sm-12 p-2">
+                                <div class="row pt-2">
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="search.b_id" :options="$parent.buyers"
+                                                label="b_shortname" :reduce="(buyer) => buyer.b_id" id="buyer" placeholder="Choose Buyer...">
+                                            </v-select>
+                                            <label for="buyer">Buyer</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search.style_no" id="style" class="form-control" />
+                                            <label for="style">Style</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search.order_no" id="order" class="form-control" />
+                                            <label for="order">Order</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search.po_no" id="po" class="form-control" />
+                                            <label for="po">PO NO</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="search.clr_name" id="color" class="form-control" />
+                                            <label for="color">Color</label>
+                                        </div>
+                                    </div>
+                                    <div class="col pb-0">
+                                        <div class="form-group has-float-label">
+                                            <label>Order Delivery Date</label>
+                                            <div class="custom-input-div">
+                                                <input class="form-control float-right" id="from_date" type="date" placeholder="From..." v-model="search.order_from_delivery_date" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                                <input class="form-control float-right" id="to_date" type="date" placeholder="To..." v-model="search.order_to_delivery_date" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col pb-0">
+                                        <div class="form-group has-float-label">
+                                            <label>PO Ex-Fty Date</label>
+                                            <div class="custom-input-div">
+                                                <input class="form-control float-right" id="po_from_ex_fty" type="date" placeholder="From..." v-model="search.po_from_ex_fty" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                                <input class="form-control float-right" id="po_to_ex_fty" type="date" placeholder="To..." v-model="search.po_to_ex_fty" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 p-2">
+                                <div class="panel">
+                                    <div class="panel-body p-0" id="report-section">
+                                        <div class="report-section-fixed pb-0">
+                                            <table class="table table-sm table-bordered w-100 custom-table" border="1">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sl</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Buyer</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Style</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order No.</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Month</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Type</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Delivery Date</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Qty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO No.</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Color</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Ex-Fty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Qty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO Qty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Cutting</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sewing</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Wash</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Finishing</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Packing</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Short/Excess</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped (%)</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Audit</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Inspection Dt.</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Actual Shipped Dt.</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Pack Quantity/<br>Scan Complete Qty</th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="background-color: #c7eed8;" colspan="11"><strong style="font-size:14px;">Running Week {{ report_data.current_week_data.week_no }} ({{ report_data.current_week_data.start+' To '+report_data.current_week_data.end }})</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td colspan="2" style="background-color: #c7eed8;"></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'all') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'all') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'all') }}%</strong></td>
+                                                        <td colspan="4" style="background-color: #c7eed8;"></td>
+                                                    </tr>
+                                                    <template v-if="(report_data.current_week_data.po_list?.audited || []).length > 0">
+                                                        
+                                                        <tr>
+                                                            <td colspan="11" style="background-color: #daffda;">
+                                                                <strong style="font-size:14px;">
+                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                            :class="audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                            @click="audit_po_list = !audit_po_list"></i>
+                                                                    Audit Complete
+                                                                </strong>
+                                                            </td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td colspan="2" style="background-color: #daffda;"></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'audited') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'audited') }}</strong></td>
+                                                            <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'audited') }}%</strong></td>
+                                                            <td colspan="4" style="background-color: #daffda;"></td>
+                                                        </tr>
+                                                        <tr  v-show="audit_po_list" v-for="(po,j) in (report_data.current_week_data.po_list?.audited || [])" :key="i+'_'+j+'_audited'">
+                                                            <td style="text-align: center;">{{ j+1 }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                            <td style="text-align: center;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;">{{ po.order_type }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.cutting }}</td>
+                                                            <td style="text-align: center;">{{ po.sewing }}</td>
+                                                            <td style="text-align: center;">{{ po.wash }}</td>
+                                                            <td style="text-align: center;">{{ po.finishing }}</td>
+                                                            <td style="text-align: center;">{{ po.packing }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped }}</td>
+                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                            <td style="text-align: center;">Yes</td>
+                                                            <!-- <td style="text-align: center;">{{ po.inspection_date }}</td> -->
+                                                            <!-- <td style="text-align: center;">{{ po.actual_shipped_date }}</td> -->
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                <template v-else>
+                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                </template>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </template>
+                                                    <template v-if="(report_data.current_week_data.po_list?.non_audited || []).length > 0">
+                                                        <tr>
+                                                            <td colspan="11" style="background-color: bisque;">
+                                                                <strong style="font-size:14px;">
+                                                                     <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                            :class="non_audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                            @click="non_audit_po_list = !non_audit_po_list"></i>
+                                                                    Audit Pending
+                                                                </strong>
+                                                            </td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPoQty }}</strong></td>
+                                                            <td colspan="2" style="background-color: bisque;"></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalCutting }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalSewing }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalWash }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalFinishing }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPacking }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShipped }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong :style="{color: currentWeekNonAuditedTotalShortAccess < 0 ? 'red' : ''}">{{ currentWeekNonAuditedTotalShortAccess }}</strong></td>
+                                                            <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShippedPct }}%</strong></td>
+                                                            <td colspan="4" style="background-color: bisque;"></td>
+                                                        </tr>
+                                                        <tr v-show="non_audit_po_list" v-for="(po,j) in currentWeekNonAditPoList" :key="i+'_'+j+'_non_audited'">
+                                                            <td style="text-align: center;">{{ j+1 }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                            <td style="text-align: center;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;">{{ po.order_type }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.cutting }}</td>
+                                                            <td style="text-align: center;">{{ po.sewing }}</td>
+                                                            <td style="text-align: center;">{{ po.wash }}</td>
+                                                            <td style="text-align: center;">{{ po.finishing }}</td>
+                                                            <td style="text-align: center;">{{ po.packing }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped }}</td>
+                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                            <td style="text-align: center;">
+                                                                <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                <template v-else>
+                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                </template>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </template>
+                                                    <!-- Start :: Upcoming Week -->
+                                                    <template v-if="report_data.next_week_data.length > 0">
+                                                        <tr><td colspan="26" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
+                                                        <template v-for="(week,i) in report_data.next_week_data">
+                                                            <tr :key="`${i}_week`">
+                                                                <td style="background-color: #fffacc;" colspan="8">
+                                                                    <strong style="font-size:14px;">
+                                                                        <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                            :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                            @click="week.expand = !week.expand"></i>
+                                                                        Week {{ week.week_no }} ({{ week.start+' To '+week.end }})
+                                                                    </strong>
+                                                                </td>
+                                                                <td style="background-color: #fffacc;" colspan="3">
+                                                                    <strong style="font-size:14px;">
+                                                                        Shipment Balance - {{ week.non_ship_qty }}
+                                                                    </strong>
+                                                                </td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                                <td colspan="2" style="background-color: #fffacc;"></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
+                                                                <td colspan="4" style="background-color: #fffacc;"></td>
+                                                            </tr>
+                                                            <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
+                                                                <td style="text-align: center;">{{ j+1 }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                                <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                                <td style="text-align: center;">{{ po.order_code }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                                <td style="text-align: center;">{{ po.order_type }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                                <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                                <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                                <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                                <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                                <td style="text-align: center;">{{ po.cutting }}</td>
+                                                                <td style="text-align: center;">{{ po.sewing }}</td>
+                                                                <td style="text-align: center;">{{ po.wash }}</td>
+                                                                <td style="text-align: center;">{{ po.finishing }}</td>
+                                                                <td style="text-align: center;">{{ po.packing }}</td>
+                                                                <td style="text-align: center;">{{ po.shipped }}</td>
+                                                                <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                                <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                                <td style="text-align: center;">
+                                                                    <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                    <template v-else>
+                                                                        <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                    </template>
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                    <template v-else>
+                                                                        <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                    </template>
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                    <template v-else>
+                                                                        <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                    </template>
+                                                                </td>
+                                                                
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                    <!-- End :: Upcoming Week -->
+
+                                                    <!-- Start :: Previous Week -->
+                                                    <template v-if="report_data.previous_week_data.length > 0">
+                                                        <tr><td colspan="26" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
+                                                        <template v-for="(week,i) in report_data.previous_week_data">
+                                                            <tr :key="`${i}_week`">
+                                                                <td style="background-color: #fffacc;" colspan="8">
+                                                                    <strong style="font-size:14px;">
+                                                                        <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                            :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                            @click="week.expand = !week.expand"></i>
+                                                                        Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong>
+                                                                </td>
+                                                                <td style="background-color: #fffacc;" colspan="3">
+                                                                    <strong style="font-size:14px;">
+                                                                        Shipment Balance - {{ week.non_ship_qty }}
+                                                                    </strong>
+                                                                </td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                                <td colspan="2" style="background-color: #fffacc;"></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
+                                                                <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
+                                                                <td colspan="4" style="background-color: #fffacc;"></td>
+                                                            </tr>
+                                                            <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
+                                                                <td style="text-align: center;">{{ j+1 }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                                <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                                <td style="text-align: center;">{{ po.order_code }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                                <td style="text-align: center;">{{ po.order_type }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                                <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                                <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                                <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                                <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                                <td style="text-align: center;">{{ po.cutting }}</td>
+                                                                <td style="text-align: center;">{{ po.sewing }}</td>
+                                                                <td style="text-align: center;">{{ po.wash }}</td>
+                                                                <td style="text-align: center;">{{ po.finishing }}</td>
+                                                                <td style="text-align: center;">{{ po.packing }}</td>
+                                                                <td style="text-align: center;">{{ po.shipped }}</td>
+                                                                <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                                <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                                <td style="text-align: center;">
+                                                                    <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                    <template v-else>
+                                                                        <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                    </template>
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                    <template v-else>
+                                                                        <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                    </template>
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                    <template v-else>
+                                                                        <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                    </template>
+                                                                </td>
+                                                                
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                    <!-- End :: Previous Week -->
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="row" v-else>
-                        <div class="col-sm-12 p-2">
-                            <div class="row pt-2">
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <v-select v-model="search.b_id" :options="$parent.buyers"
-                                            label="b_shortname" :reduce="(buyer) => buyer.b_id" id="buyer" placeholder="Choose Buyer...">
-                                        </v-select>
-                                        <label for="buyer">Buyer</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" v-model="search.style_no" id="style" class="form-control" />
-                                        <label for="style">Style</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" v-model="search.order_no" id="order" class="form-control" />
-                                        <label for="order">Order</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" v-model="search.po_no" id="po" class="form-control" />
-                                        <label for="po">PO NO</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" v-model="search.clr_name" id="color" class="form-control" />
-                                        <label for="color">Color</label>
-                                    </div>
-                                </div>
-                                <div class="col pb-0">
-                                    <div class="form-group has-float-label">
-                                        <label>Order Delivery Date</label>
-                                        <div class="custom-input-div">
-                                            <input class="form-control float-right" id="from_date" type="date" placeholder="From..." v-model="search.order_from_delivery_date" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                            <input class="form-control float-right" id="to_date" type="date" placeholder="To..." v-model="search.order_to_delivery_date" style="width:115px;height: 28px !important;margin-top: 5px;"  />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col pb-0">
-                                    <div class="form-group has-float-label">
-                                        <label>PO Ex-Fty Date</label>
-                                        <div class="custom-input-div">
-                                            <input class="form-control float-right" id="po_from_ex_fty" type="date" placeholder="From..." v-model="search.po_from_ex_fty" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                            <input class="form-control float-right" id="po_to_ex_fty" type="date" placeholder="To..." v-model="search.po_to_ex_fty" style="width:115px;height: 28px !important;margin-top: 5px;"  />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
-                                    </div>
-                                </div>
+                </div>
+            </div>
+        </div>
+        <div id="right_modal_preview" v-if="shipment_preview_flag" role="dialog" aria-labelledby="right_modal_preview" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header d-flex py-0">
+                            <div class="col-4 d-flex">
+                                <a class="view prev_btn-job" @click="shipment_preview_flag=false" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="ml-3 font-weight-bold modal-head-mobile">Shipment Monitoring</h5>
                             </div>
-                        </div>
-                        <div class="col-md-12 p-2">
-                            <div class="panel">
-                                <div class="panel-body p-0" id="report-section">
-                                    <div class="report-section-fixed pb-0">
-                                        <table class="table table-sm table-bordered w-100 custom-table" border="1">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sl</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Buyer</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Style</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order No.</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Month</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Type</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Delivery Date</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Qty</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO No.</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Color</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Ex-Fty</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Qty</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO Qty</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Cutting</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sewing</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Wash</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Finishing</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Packing</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Short/Excess</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Shipped (%)</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Audit</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Inspection Dt.</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Actual Shipped Dt.</th>
-                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Pack Quantity/<br>Scan Complete Qty</th>
-                                                    
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td style="background-color: #c7eed8;" colspan="11"><strong style="font-size:14px;">Running Week {{ report_data.current_week_data.week_no }} ({{ report_data.current_week_data.start+' To '+report_data.current_week_data.end }})</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td colspan="2" style="background-color: #c7eed8;"></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'all') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'all') }}</strong></td>
-                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'all') }}%</strong></td>
-                                                    <td colspan="4" style="background-color: #c7eed8;"></td>
-                                                </tr>
-                                                <template v-if="(report_data.current_week_data.po_list?.audited || []).length > 0">
-                                                    
+                            <div class="col-8 text-right">
+                                
+                            </div>
+                    </div>
+                    <div class="modal-body" id="printarea">
+                        
+                        <div class="row">
+                            
+                            <div class="col-md-12 p-2">
+                                <div class="panel">
+                                    <div class="panel-body p-0" id="report-section">
+                                        <div class="report-section-fixed pb-0">
+                                            <table class="table table-sm table-bordered w-100 custom-table" border="1">
+                                                <thead>
                                                     <tr>
-                                                        <td colspan="11" style="background-color: #daffda;">
-                                                            <strong style="font-size:14px;">
-                                                                 <i class="fa hidden-print cursor-pointer fs-18 mr-3"
-                                                                        :class="audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                        @click="audit_po_list = !audit_po_list"></i>
-                                                                Audit Complete
-                                                            </strong>
-                                                        </td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td colspan="2" style="background-color: #daffda;"></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'audited') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'audited') }}</strong></td>
-                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'audited') }}%</strong></td>
-                                                        <td colspan="4" style="background-color: #daffda;"></td>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sl</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Buyer</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Style</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order No.</th>
+                                                        
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Order Qty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO No.</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Color</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Ex-Fty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Qty</th>
+                                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Scan Complete Qty</th>
+                                                        
                                                     </tr>
-                                                    <tr  v-show="audit_po_list" v-for="(po,j) in (report_data.current_week_data.po_list?.audited || [])" :key="i+'_'+j+'_audited'">
-                                                        <td style="text-align: center;">{{ j+1 }}</td>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(po, k) in report_data.preview_scan_data">
+                                                        <td>{{ ++k }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
                                                         <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_code }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
-                                                        <td style="text-align: center;">{{ po.order_type }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                        
                                                         <td style="text-align: center;">{{ po.order_qty }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
                                                         <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
                                                         <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                        <td style="text-align: center;">{{ po.ref_po_no }}</td>
-                                                        <td style="text-align: center;">{{ po.ref_po_qty }}</td>
-                                                        <td style="text-align: center;">{{ po.cutting }}</td>
-                                                        <td style="text-align: center;">{{ po.sewing }}</td>
-                                                        <td style="text-align: center;">{{ po.wash }}</td>
-                                                        <td style="text-align: center;">{{ po.finishing }}</td>
-                                                        <td style="text-align: center;">{{ po.packing }}</td>
-                                                        <td style="text-align: center;">{{ po.shipped }}</td>
-                                                        <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
-                                                        <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                        <td style="text-align: center;">Yes</td>
-                                                        <td style="text-align: center;">{{ po.inspection_date }}</td>
-                                                        <td style="text-align: center;">{{ po.actual_shipped_date }}</td>
                                                         <td style="text-align: center;">{{ po.scan_qty }}</td>
-                                                        
                                                     </tr>
-                                                </template>
-                                                <template v-if="(report_data.current_week_data.po_list?.non_audited || []).length > 0">
+                                                    
+                                                </tbody>
+                                                <tfoot>
                                                     <tr>
-                                                        <td colspan="11" style="background-color: bisque;">
-                                                            <strong style="font-size:14px;">
-                                                                 <i class="fa hidden-print cursor-pointer fs-18 mr-3"
-                                                                        :class="non_audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                        @click="non_audit_po_list = !non_audit_po_list"></i>
-                                                                Audit Pending
-                                                            </strong>
+                                                        <td colspan="8" class="text-center"><b>Total</b></td>
+                                                        <td>
+                                                            <b>{{ report_data.preview_summary.total_po_qty }}</b>
                                                         </td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPoQty }}</strong></td>
-                                                        <td colspan="2" style="background-color: bisque;"></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalCutting }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalSewing }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalWash }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalFinishing }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPacking }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShipped }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong :style="{color: currentWeekNonAuditedTotalShortAccess < 0 ? 'red' : ''}">{{ currentWeekNonAuditedTotalShortAccess }}</strong></td>
-                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShippedPct }}%</strong></td>
-                                                        <td colspan="4" style="background-color: bisque;"></td>
+                                                        <td>
+                                                            <b>{{ report_data.preview_summary.total_scan_qty }}</b>
+                                                        </td>
                                                     </tr>
-                                                    <tr v-show="non_audit_po_list" v-for="(po,j) in currentWeekNonAditPoList" :key="i+'_'+j+'_non_audited'">
-                                                        <td style="text-align: center;">{{ j+1 }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
-                                                        <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                        <td style="text-align: center;">{{ po.order_code }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
-                                                        <td style="text-align: center;">{{ po.order_type }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
-                                                        <td style="text-align: center;">{{ po.order_qty }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
-                                                        <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                        <td style="text-align: center;">{{ po.ref_po_no }}</td>
-                                                        <td style="text-align: center;">{{ po.ref_po_qty }}</td>
-                                                        <td style="text-align: center;">{{ po.cutting }}</td>
-                                                        <td style="text-align: center;">{{ po.sewing }}</td>
-                                                        <td style="text-align: center;">{{ po.wash }}</td>
-                                                        <td style="text-align: center;">{{ po.finishing }}</td>
-                                                        <td style="text-align: center;">{{ po.packing }}</td>
-                                                        <td style="text-align: center;">{{ po.shipped }}</td>
-                                                        <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
-                                                        <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                        <td style="text-align: center;">
-                                                            <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
-                                                        </td>
-                                                         <td style="text-align: center;">
-                                                            <template v-if="!edit">{{ po.inspection_date }}</template>
-                                                            <template v-else>
-                                                                <input type="date" class="form-control" v-model="po.inspection_date" />
-                                                            </template>
-                                                        </td>
-                                                        <td style="text-align: center;">
-                                                            <template v-if="!edit">{{ po.actual_shipped_date }}</template>
-                                                            <template v-else>
-                                                                <input type="date" class="form-control" v-model="po.actual_shipped_date" />
-                                                            </template>
-                                                        </td>
-                                                        <td style="text-align: center;">
-                                                            <template v-if="!edit">{{ po.scan_qty }}</template>
-                                                            <template v-else>
-                                                                <input type="text" class="form-control" v-model="po.scan_qty" />
-                                                            </template>
-                                                        </td>
-                                                        
-                                                    </tr>
-                                                </template>
-                                                <!-- Start :: Upcoming Week -->
-                                                <template v-if="report_data.next_week_data.length > 0">
-                                                    <tr><td colspan="26" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
-                                                    <template v-for="(week,i) in report_data.next_week_data">
-                                                        <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="8">
-                                                                <strong style="font-size:14px;">
-                                                                    <i class="fa hidden-print cursor-pointer fs-18 mr-3"
-                                                                        :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                        @click="week.expand = !week.expand"></i>
-                                                                    Week {{ week.week_no }} ({{ week.start+' To '+week.end }})
-                                                                </strong>
-                                                            </td>
-                                                            <td style="background-color: #fffacc;" colspan="3">
-                                                                <strong style="font-size:14px;">
-                                                                    Shipment Balance - {{ week.non_ship_qty }}
-                                                                </strong>
-                                                            </td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
-                                                            <td colspan="2" style="background-color: #fffacc;"></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
-                                                            <td colspan="4" style="background-color: #fffacc;"></td>
-                                                        </tr>
-                                                        <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
-                                                            <td style="text-align: center;">{{ j+1 }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
-                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                            <td style="text-align: center;">{{ po.order_code }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
-                                                            <td style="text-align: center;">{{ po.order_type }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
-                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
-                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
-                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
-                                                            <td style="text-align: center;">{{ po.cutting }}</td>
-                                                            <td style="text-align: center;">{{ po.sewing }}</td>
-                                                            <td style="text-align: center;">{{ po.wash }}</td>
-                                                            <td style="text-align: center;">{{ po.finishing }}</td>
-                                                            <td style="text-align: center;">{{ po.packing }}</td>
-                                                            <td style="text-align: center;">{{ po.shipped }}</td>
-                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
-                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                            <td style="text-align: center;">
-                                                                <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
-                                                                <template v-else>
-                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
-                                                                </template>
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
-                                                                <template v-else>
-                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
-                                                                </template>
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
-                                                                <template v-else>
-                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
-                                                                </template>
-                                                            </td>
-                                                            
-                                                        </tr>
-                                                    </template>
-                                                </template>
-                                                <!-- End :: Upcoming Week -->
-
-                                                <!-- Start :: Previous Week -->
-                                                <template v-if="report_data.previous_week_data.length > 0">
-                                                    <tr><td colspan="26" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
-                                                    <template v-for="(week,i) in report_data.previous_week_data">
-                                                        <tr :key="`${i}_week`">
-                                                            <td style="background-color: #fffacc;" colspan="8">
-                                                                <strong style="font-size:14px;">
-                                                                    <i class="fa hidden-print cursor-pointer fs-18 mr-3"
-                                                                        :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                        @click="week.expand = !week.expand"></i>
-                                                                    Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong>
-                                                            </td>
-                                                            <td style="background-color: #fffacc;" colspan="3">
-                                                                <strong style="font-size:14px;">
-                                                                    Shipment Balance - {{ week.non_ship_qty }}
-                                                                </strong>
-                                                            </td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
-                                                            <td colspan="2" style="background-color: #fffacc;"></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
-                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
-                                                            <td colspan="4" style="background-color: #fffacc;"></td>
-                                                        </tr>
-                                                        <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
-                                                            <td style="text-align: center;">{{ j+1 }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
-                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                            <td style="text-align: center;">{{ po.order_code }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
-                                                            <td style="text-align: center;">{{ po.order_type }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
-                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
-                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
-                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
-                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
-                                                            <td style="text-align: center;">{{ po.cutting }}</td>
-                                                            <td style="text-align: center;">{{ po.sewing }}</td>
-                                                            <td style="text-align: center;">{{ po.wash }}</td>
-                                                            <td style="text-align: center;">{{ po.finishing }}</td>
-                                                            <td style="text-align: center;">{{ po.packing }}</td>
-                                                            <td style="text-align: center;">{{ po.shipped }}</td>
-                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
-                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                            <td style="text-align: center;">
-                                                                <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
-                                                                <template v-else>
-                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
-                                                                </template>
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
-                                                                <template v-else>
-                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
-                                                                </template>
-                                                            </td>
-                                                            <td style="text-align: center;">
-                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
-                                                                <template v-else>
-                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
-                                                                </template>
-                                                            </td>
-                                                            
-                                                        </tr>
-                                                    </template>
-                                                </template>
-                                                <!-- End :: Previous Week -->
-                                            </tbody>
-                                        </table>
+                                                </tfoot>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -487,6 +587,7 @@ export default {
             non_audit_po_list:true,
             upcoming_po_list:false,
             previous_po_list:false,
+            shipment_preview_flag:false,
         }
     },
     computed: {
@@ -792,6 +893,9 @@ export default {
                     });
             }
             
+        },
+        previewShipData() {
+            this.shipment_preview_flag = true;
         }
     }
 }
@@ -801,6 +905,7 @@ export default {
 <style scoped>
 .report-section-fixed::-webkit-scrollbar {
   height: 16px;
+  width: 13px;
 }
 .modal-header {
     position: sticky;

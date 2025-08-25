@@ -4521,6 +4521,11 @@ class DashboardController extends Controller
         $data['next_week_data']     = $nextWeekData;
         $data['previous_week_data'] = $previousWeekData;
         $data['unit']               = DB::table('hr_unit')->where('hr_unit_id',$unit_id)->value('hr_unit_name');
+        $data['preview_scan_data']  = collect($purchase_orders)->where('scan_qty', '>', 0)->values();
+        $data['preview_summary']    = [
+            'total_po_qty' => collect($purchase_orders)->where('scan_qty', '>', 0)->sum('po_qty')??0,
+            'total_scan_qty' => collect($purchase_orders)->where('scan_qty', '>', 0)->sum('scan_qty')??0,
+        ];
         return response()->json($data);
     }
 

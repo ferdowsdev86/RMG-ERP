@@ -557,6 +557,7 @@ class InitialInventoryController extends Controller
                                 'stl_id' => $pi_details['stl_id'], 
                                 'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
                                 'bom_type' => $pi_details['bom_type'], 
+                                'bin_id' => $pi_details['bin_id'],
                                 'clr_source' => $pi_details['clr_source'], 
                                 'unit_id' => $gateIn->unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
@@ -602,6 +603,7 @@ class InitialInventoryController extends Controller
                                             'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
                                             'unit_id' => $gateIn->unit_id,
                                             'receiver_unit_id' => $gateIn->receiver_unit_id,
+                                            'bin_id' => $pi_details['bin_id'],
                                         ];
                                     }
                                 }

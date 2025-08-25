@@ -5,9 +5,10 @@ namespace App\Console\Commands;
 use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessOrderChangeLog;
 use App\Notifications\Merch\OrderChangeLogNotify;
+use App\Notifications\NotifyWithEmailReport;
 use App\User;
-use DB;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Console\Command;
 
 class OrderChangeLog extends Command
@@ -52,6 +53,33 @@ class OrderChangeLog extends Command
         $queue = (new ProcessEmployeeAbsent($tableName, [$absentDate], $u))
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
+
+        // set mail production report
+        $date = date('Y-m-d', strtotime('-' . (date('D', strtotime('-1 day')) === 'Fri' ? 2 : 1) . ' day'));
+        
+        // dd($date);
+        $reportDate = date('d F Y', strtotime($date));
+
+        $mail["subject"] = "Day performance report (Production, Hourly Production, Efficiency, Attendance) for ".$reportDate;
+
+        $body = 'Date: '.$reportDate.'<br><br>';
+        $body .= '<strong>Dear Sir,</strong> <br>';
+        $body .= 'The system-generated daily performance report is attached for your reference.<br>';
+        $body .= 'Please access the report via the following ERP link: ';
+
+        $mail['body'] = $body;
+        $mail['btn_link'] = "https://erp.mbm.group/production";
+        // dd($mail);
+        $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'abdullah.mamun@mbmdhaka.com'];
+        // $userList = ['ali.zinnah@mbm.group'];
+        $users = User::whereIn('email',$userList)->get();
+        foreach ($users as $user) {
+            $user->notify(
+                (new NotifyWithEmailReport($mail))->delay(
+                    now()->addSeconds(2)
+                )
+            );
+        }
         // 
 
         $buyer = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');

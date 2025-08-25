@@ -545,7 +545,7 @@
 
                                     </template>
                                 </template>
-                                <template v-else-if="fields.report_type === 'day-efficiency2'">
+                                <template v-else-if="fields.report_type === 'day-efficiency-new'">
                                     <template v-for="(data, unit) in resultData">
                                         <h3 class="text-center mt-4 mb-2">{{  unit  }}</h3>
                                             <SnapshotTable2
@@ -1203,6 +1203,21 @@
                 return text.charAt(0).toUpperCase() + text.slice(1);
             },
             excelMonitoringReport() {
+                // // Clone your table
+                // var table = $("#report-section").clone();
+
+                // // Remove all inline styles, classes, and extra attributes
+                // table.find("*").removeAttr("style").removeAttr("class");
+
+                // // Keep only `rowspan` and `colspan` (others removed)
+                // table.find("*").each(function() {
+                //     $.each(this.attributes, function() {
+                //         if (this.name !== "rowspan" && this.name !== "colspan") {
+                //             $(this.ownerElement).removeAttr(this.name);
+                //         }
+                //     });
+                // });
+
                 var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
                 var url = window.URL.createObjectURL(myBlob);
                 var a = document.createElement("a");

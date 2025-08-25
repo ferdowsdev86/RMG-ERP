@@ -914,6 +914,7 @@ class ProformaInvoiceController extends Controller
             
             $pi_master->update([
                 "status" => $send,
+                "audit_status" => 0,
                 "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),
@@ -2257,13 +2258,9 @@ class ProformaInvoiceController extends Controller
     {
         // return $pi_id;
         $data = $this->pIReportData($pi_id);
-
         $piOrders = $data['pi_order'];
         $view_type = $request["view_type"];
-
         $pi_details_info = $data["pi_details_info"];
-
-
         $pIMaster = $data["piMaster"];
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
@@ -2752,10 +2749,15 @@ class ProformaInvoiceController extends Controller
                         "color",
                         "buyer_id",
                         "article",
+                        "depends_on",
                         "export",
+                        "uom",
+                        "pi_uom_id",
                         "greige_order_qty",
                         "zipper_uom",
-                        "pIMaster"
+                        "pIMaster",
+                        "carton_type",
+                        "itemArtWise"
                     )
                 )->render();
                 break;
@@ -2776,9 +2778,14 @@ class ProformaInvoiceController extends Controller
                         "color",
                         "buyer_id",
                         "article",
+                        "uom",
+                        "pi_uom_id",
+                        "depends_on",
                         "greige_order_qty",
                         "thread_brand",
-                        "pIMaster"
+                        "pIMaster",
+                        "carton_type",
+                        "itemArtWise"
                     )
                 )->render();
                 break;
@@ -2993,6 +3000,32 @@ class ProformaInvoiceController extends Controller
                     "mbd.carton_type_id",
                     "mbd.remarks"
                 );
+        } else if ($reportType == "Zipper") {
+            $query->leftJoin(
+                "cm_pi_zipper_details as mbd",
+                "a.id",
+                "mbd.cm_pi_details_id"
+            )->addSelect(
+                "mbd.clr_id",
+                "mbd.mr_product_size_id",
+                "mbd.pi_qty as qty",
+                "mbd.pi_price as price",
+                "mbd.pi_value",
+                "mbd.po_id"
+            );
+        } else if ($reportType == "Thread") {
+            $query->leftJoin(
+                "cm_pi_zipper_details as mbd",
+                "a.id",
+                "mbd.cm_pi_details_id"
+            )->addSelect(
+                "mbd.clr_id",
+                "mbd.mr_product_size_id",
+                "mbd.pi_qty as qty",
+                "mbd.pi_price as price",
+                "mbd.pi_value",
+                "mbd.po_id"
+            );
         }
 
         // if ($booking_category == 'Assort') {

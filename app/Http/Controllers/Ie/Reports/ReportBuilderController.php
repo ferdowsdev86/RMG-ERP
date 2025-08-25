@@ -4,19 +4,23 @@ namespace App\Http\Controllers\Ie\Reports;
 
 use Carbon\Carbon;
 use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
 use Carbon\CarbonPeriod;
 use App\Models\Hr\Benefits;
 use Illuminate\Http\Request;
+use DateInterval, DatePeriod;
 use App\Models\Hr\ProcessGrade;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Excel, DateInterval, DatePeriod;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Hr\SalarySheetExport;
 use App\Models\Merch\FactoryCapacity;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Models\MachineInventory\DayEfficiencySnap;
+use App\Exports\MachineInventory\DayEfficiencyExport;
 use SebastianBergmann\CodeCoverage\Report\Xml\Totals;
+use App\Exports\MachineInventory\ExportDayEfficiencyByDateRange;
 
 class ReportBuilderController extends Controller
 {
@@ -30,6 +34,25 @@ class ReportBuilderController extends Controller
     }
     public function index(Request $request)
     {
+        if ($request->has("report_type") 
+            && $request->report_type == 'day-efficiency-new' 
+            && $request->has('export') 
+            && $request->export == 'excel') 
+        {
+            ini_set('memory_limit', '1024M'); // 1GB
+
+            $input = $request->all();
+
+            // Fetch the data for the report
+            $data = $this->_dayEfficiencyDataNew($input);
+
+            // Trigger the Excel download
+            return Excel::download(
+                new DayEfficiencyExport($data),
+                'day-efficiency-by-date-range-' . Carbon::now()->format('Y-m-d') . '.xlsx'
+            );
+        }
+
         $data['input'] = $request->all();
         $data['unitList']  = collect(unit_authorization_by_id())->where('hr_unit_id','<>',5)->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
@@ -446,8 +469,11 @@ class ReportBuilderController extends Controller
                 $result['data'] = $this->dayEfficiencyData($input);
             }
 
-            if ($input['report_type'] == 'day-efficiency2') {
+            if ($input['report_type'] == 'day-efficiency-new') {
                 $result['data'] = $this->_dayEfficiencyDataNew($input);
+                // if (!empty($input['export']) && $input['action'] == 'excel') {
+                //     return Excel::download(new ExportDayEfficiencyByDateRange($result['data']), 'day-efficiency-by-date-range-' . Carbon::now()->format('Y-m-d') . '.xlsx');
+                // }
             }
 
             $result['totalSalary'] = collect($getData)->sum('salary');
@@ -662,7 +688,11 @@ class ReportBuilderController extends Controller
     }
 
     private function _dayEfficiencyDataNew($fields)
-    {
+    {   
+        if (empty($fields['unit'])) {
+            $fields['unit'] = [Unit::MBM, Unit::CEIL, Unit::AQL];
+        }
+
         return DayEfficiencySnap::getSnapShotWithDetailsByDateRange(
                                 $fields['unit'], 
                                 [

@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Wash;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\User;
 use App\Models\Wash\Booking;
 use App\Models\Wash\BookingDetails;
 use App\Models\Wash\BookingMaster;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\CmPiDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\MrCommonApproval;
+use App\Notifications\Merch\PITTPaymentApprovalNotification;
+use Illuminate\Support\Facades\Cache;
 use DB, Auth, File;
 class PiController extends Controller{
 
@@ -195,6 +199,10 @@ class PiController extends Controller{
                 }
                 $pim->save();
 
+                if($req['tt_status'] > 0){
+                    $this->ttApprovalProcess($pim, $req);
+                }
+
                 $old_ids = DB::table('mr_file')->where('subject_id', $pim->id)->pluck('id');
 
                 $mr_files = []; 
@@ -307,6 +315,62 @@ class PiController extends Controller{
             $data['error'] = true;
             $data['msg'] = $e->getMessage();
             return response()->json($data);
+        }
+    }
+
+    public function ttApprovalProcess($pi_master_id, $input){
+        $getProcess = CmPiMaster::getTTProcess();
+        $flag = 1;
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $users = User::permission($firstStage->permission)->get();
+            $userIds = array_column($users->toArray(), 'id');
+            // dd($userIds);
+            if(count($users) == 0 || in_array(auth()->user()->id, $userIds)){
+                if(isset($getProcess->active_process[1])){
+                    $firstStage = $getProcess->active_process[1];
+                }else{
+                    $flag = 0;
+                }
+            }
+            // dd($firstStage);
+            if($flag == 0){
+                return 'no data found!';
+            }
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'pi_tt_payment',
+                'description' => 'PI TT Payment Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi_master_id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+            $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                    $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+            Cache::forget('typewise_approval_count');
         }
     }
 }

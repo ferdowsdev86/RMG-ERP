@@ -326,7 +326,7 @@
                          <!-- Start :: Order Select Box -->
                          <div
                                 class="form-group has-float-label select-search-group"
-                                 v-if="['day-efficiency', 'day-efficiency2'].includes(fields.report_type)"
+                                 v-if="['day-efficiency', 'day-efficiency-new'].includes(fields.report_type)"
                             >
                                 <v-select
                                     @search="onSearchOrder"
@@ -343,7 +343,7 @@
                                 <label for="order">Order</label>
                             </div>
                             <!-- End :: Order Select Box -->
-                        <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency' || fields.report_type == 'day-efficiency2' || fields.report_type == 'pg-skill-matrix'">
+                        <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency' || fields.report_type == 'day-efficiency-new' || fields.report_type == 'pg-skill-matrix'">
                             <div class="col">
                                 <div class="form-group has-float-label">
                                     <input
@@ -497,8 +497,8 @@
                 getType:[
                     {'label': 'Skill Matrix', 'value': 'skill-matrix'},
                     {'label': 'Line Wise Summary', 'value': 'line-wise-summary'},
-                    {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency'},
-                    {'label': 'Day Efficiency', 'value': 'day-efficiency2'},
+                    // {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency'},
+                    {'label': 'Day Efficiency By Date Range', 'value': 'day-efficiency-new'},
                     {'label': 'Operator Skill Summary', 'value': 'operator-skill-summary'},
                     {'label': 'PG Skill Matrix', 'value': 'pg-skill-matrix'}
                 ],

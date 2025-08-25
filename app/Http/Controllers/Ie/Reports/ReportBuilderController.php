@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ie\Reports;
 
 use Carbon\Carbon;
 use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
 use Carbon\CarbonPeriod;
 use App\Models\Hr\Benefits;
 use Illuminate\Http\Request;
@@ -446,7 +447,7 @@ class ReportBuilderController extends Controller
                 $result['data'] = $this->dayEfficiencyData($input);
             }
 
-            if ($input['report_type'] == 'day-efficiency2') {
+            if ($input['report_type'] == 'day-efficiency-new') {
                 $result['data'] = $this->_dayEfficiencyDataNew($input);
             }
 
@@ -662,7 +663,11 @@ class ReportBuilderController extends Controller
     }
 
     private function _dayEfficiencyDataNew($fields)
-    {
+    {   
+        if (empty($fields['unit'])) {
+            $fields['unit'] = [Unit::MBM, Unit::CEIL, Unit::AQL];
+        }
+
         return DayEfficiencySnap::getSnapShotWithDetailsByDateRange(
                                 $fields['unit'], 
                                 [

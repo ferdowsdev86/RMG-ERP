@@ -236,7 +236,12 @@
                     <template v-for="(d,ck) in orderData.po_size_details">
                         <tr :key="ck" class="sticky-heading-2">
                             <td :colspan="pidata.mr_buyer_b_id === '49' ? 15 : 13"
-                                style="vertical-align: top !important;"><span
+                                style="vertical-align: top !important;">
+                                <template v-if="d.po_no">
+                                    <strong>PO No. :</strong>{{ d.po_no }} &nbsp;&nbsp;&nbsp;
+                                </template>
+                                <strong>Color:</strong>
+                                <span
                                 v-if="pidata.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span
                                 v-else>{{ d.clr_name }}</span></td>
                         </tr>

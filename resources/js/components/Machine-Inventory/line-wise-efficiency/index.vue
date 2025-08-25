@@ -92,7 +92,7 @@
                                         <tr v-if="item_index == 0">
                                             <th scope="row" :rowspan="line_data.length">{{ item.hr_floor_name }}</th>
                                             <td><span style="font-weight: 700; color: #559aa9; cursor: pointer;" @click="openLineEfficiencyAnalysisModal(item)">{{ item.hr_line_name }}</span></td>
-                                            <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat((item.costing_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
                                                 {{ item.plan_man_hrs }}
@@ -119,7 +119,7 @@
                                         </tr>
                                         <tr v-else>
                                             <td><span style="font-weight: 700; color: #559aa9; cursor: pointer;" @click="openLineEfficiencyAnalysisModal(item)">{{ item.hr_line_name }}</span></td>
-                                            <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat((item.costing_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
                                                 {{ item.plan_man_hrs }}

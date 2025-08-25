@@ -3392,10 +3392,10 @@ export default {
             }
         },
         hourChange(k) {
-            let totalManPower = parseInt(this.worker_input_field.mo) + parseInt(this.worker_input_field.helper) + parseInt(this.worker_input_field.iron_man);
-            if (this.worker_input_field.man_hrs[k].worker > totalManPower) {
-                this.worker_input_field.man_hrs[k].worker = totalManPower;
-            }
+            // let totalManPower = parseInt(this.worker_input_field.mo) + parseInt(this.worker_input_field.helper) + parseInt(this.worker_input_field.iron_man);
+            // if (this.worker_input_field.man_hrs[k].worker > totalManPower) {
+            //     this.worker_input_field.man_hrs[k].worker = totalManPower;
+            // }
             let prevHrInMin = 0;
             let worker = parseFloat(this.worker_input_field.man_hrs[k].worker);
             if (k > 0) {

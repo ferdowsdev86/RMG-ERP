@@ -914,6 +914,7 @@ class ProformaInvoiceController extends Controller
             
             $pi_master->update([
                 "status" => $send,
+                "audit_status" => 0,
                 "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),

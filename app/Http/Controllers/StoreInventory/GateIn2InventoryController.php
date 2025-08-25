@@ -3406,10 +3406,14 @@ class GateIn2InventoryController extends Controller
         $millSearch = !is_null($search) && isset($search['mill']) && !empty($search['mill']) ? $search['mill'] : null;
         $challanSearch = !is_null($search) && isset($search['challan_no']) && !empty($search['challan_no']) ? $search['challan_no'] : null;
         $styleSearch = !is_null($search) && isset($search['style']) && !empty($search['style']) ? $search['style'] : null;
+        $poSearch = !is_null($search) && isset($search['po']) && !empty($search['po']) ? $search['po'] : null;
         $orderSearch = !is_null($search) && isset($search['order_code']) && !empty($search['order_code']) ? $search['order_code'] : null;
         $exFtySearch = !is_null($search) && isset($search['ex_fty_date']) && !empty($search['ex_fty_date']) ? $search['ex_fty_date'] : null;
         $orderTypeSearch = !is_null($search) && isset($search['order_type']) && !empty($search['order_type']) ? $search['order_type'] : null;
+        $colorSearch = !is_null($search) && isset($search['color']) && !empty($search['color']) ? $search['color'] : null;
         $articleSearch = !is_null($search) && isset($search['article']) && !empty($search['article']) ? $search['article'] : null;
+        $shadeSearch = !is_null($search) && isset($search['shade']) && !empty($search['shade']) ? $search['shade'] : null;
+        $texSearch = !is_null($search) && isset($search['tex']) && !empty($search['tex']) ? $search['tex'] : null;
         $itemSearch = !is_null($search) && isset($search['item_id']) && !empty($search['item_id']) ? $search['item_id'] : null;
         $piSearch = !is_null($search) && isset($search['pi']) && !empty($search['pi']) ? $search['pi'] : null;
         $pkgSearch = !is_null($search) && isset($search['package']) && !empty($search['package']) ? $search['package'] : null;
@@ -3557,8 +3561,20 @@ class GateIn2InventoryController extends Controller
             ->when(!is_null($orderTypeSearch), function ($q) use ($orderTypeSearch) {
                 $q->where('o.order_type', $orderTypeSearch);
             })
+            ->when(!is_null($colorSearch), function ($q) use ($colorSearch) {
+                $q->where('c.clr_name', 'LIKE', '%'.$colorSearch.'%')->orWhere('c.clr_addt_name', 'LIKE', '%'.$colorSearch.'%');
+            })
             ->when(!is_null($articleSearch), function ($q) use ($articleSearch) {
                 $q->where('a.art_name', 'LIKE', '%'.$articleSearch.'%');
+            })
+            ->when(!is_null($poSearch), function ($q) use ($poSearch) {
+                $q->where('po.po_no', 'LIKE', '%'.$poSearch.'%');
+            })
+            ->when(!is_null($shadeSearch), function ($q) use ($shadeSearch) {
+                $q->where('ss.shade_name', 'LIKE', '%'.$shadeSearch.'%');
+            })
+            ->when(!is_null($texSearch), function ($q) use ($texSearch) {
+                $q->where('tx.tex_name', 'LIKE', '%'.$texSearch.'%');
             })
             ->when(!is_null($itemSearch), function ($q) use ($itemSearch) {
                 $q->where('itm.id', $itemSearch);

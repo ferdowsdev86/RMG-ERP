@@ -824,7 +824,7 @@ class SupplierLedgerController extends Controller
 
                 // Aggregated condition checks
                 DB::raw("SUM(CASE WHEN sp.bill_type = 'po-advance' THEN 1 ELSE 0 END) as has_po_advance"),
-                DB::raw("SUM(CASE WHEN sp.bill_type = 'po' AND sp.advance_adjustment > 0 THEN 1 ELSE 0 END) as has_po_with_adjustment")
+                // DB::raw("SUM(CASE WHEN sp.bill_type = 'po' AND sp.advance_adjustment > 0 THEN 1 ELSE 0 END) as has_po_with_adjustment")
             )
             ->where(function($q){
                 $q->where('sp.paid_amount', '>', 0)
@@ -832,7 +832,7 @@ class SupplierLedgerController extends Controller
             })
             ->whereDate('sp.transection_date', '>', '2024-10-30')
             // Final filter: must have both conditions
-            ->havingRaw('has_po_advance > 0 AND has_po_with_adjustment > 0')
+            ->havingRaw('has_po_advance > 0')
             // Optional: only keep rows where due > 0
             ->havingRaw('due_amount > 0')
             ->groupBy('sp.supplier_id', 'sp.purchase_order_id');
@@ -1331,7 +1331,7 @@ class SupplierLedgerController extends Controller
 
                     // Aggregated condition checks
                     DB::raw("SUM(CASE WHEN sp.bill_type = 'po-advance' THEN 1 ELSE 0 END) as has_po_advance"),
-                    DB::raw("SUM(CASE WHEN sp.bill_type = 'po' AND sp.advance_adjustment > 0 THEN 1 ELSE 0 END) as has_po_with_adjustment")
+                    // DB::raw("SUM(CASE WHEN sp.bill_type = 'po' AND sp.advance_adjustment > 0 THEN 1 ELSE 0 END) as has_po_with_adjustment")
                 )
                 ->whereDate('sp.transection_date', '>', '2024-10-30')
                 ->where('sp.supplier_id', $supplier_id)
@@ -1340,7 +1340,7 @@ class SupplierLedgerController extends Controller
                     ->orWhere('sp.advance_adjustment', '>', 0);
                 })
                 ->havingRaw('total > 0')
-                ->havingRaw('has_po_advance > 0 AND has_po_with_adjustment > 0')
+                ->havingRaw('has_po_advance > 0')
                 ->when($date, function ($q) use ($date) {
                     $q->whereDate('sp.transection_date', '<=', $date);
                 })

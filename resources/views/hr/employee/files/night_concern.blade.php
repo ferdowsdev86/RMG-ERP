@@ -74,10 +74,10 @@
 			@endif
 			ঘটিকা পর্যন্ত কাজ করিতে আমি সম্মত রহিয়াছি।</p>
 			<br>
-			<p class="text-justify">উক্ত সম্মতি পত্র আমা কর্তৃক বাতিল না করা হইলে উহা আগামী ০১ (এক) @if(in_array($emp->as_unit_id, [1,4,5,8]))মাস @elseবছর@endif পর্যন্ত কার্যকর থাকিবে।</p>
+			<p class="text-justify">উক্ত সম্মতি পত্র আমা কর্তৃক বাতিল না করা হইলে উহা আগামী ০১ (এক) @if(in_array($emp->as_unit_id, [1,2,4,5,8]))মাস @elseবছর@endif পর্যন্ত কার্যকর থাকিবে।</p>
 			<br>
 			<br>
-			@if($emp->as_unit_id == 8)
+			@if(in_array($emp->as_unit_id, [2,8]))
 			<table class="table table-bordered" style="border:1px solid #ccc">
 				<tr>
 					<td>মাস</td>

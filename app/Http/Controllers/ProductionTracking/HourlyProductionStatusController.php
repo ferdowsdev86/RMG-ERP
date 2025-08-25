@@ -600,7 +600,7 @@ class HourlyProductionStatusController extends Controller
 
     public function getHourlyProductionData(Request $request)
     {
-        
+        // dd($request->all());
         $styles = collect(style_by_id());
         $statusCode = 200;
         $data['type'] = 'error';
@@ -708,6 +708,7 @@ class HourlyProductionStatusController extends Controller
         
                     $data['value'] = $main;
                     $data['largest_nth_hour'] = intval($largestNthHour);
+                    
                     $data['type'] = 'success';
                  
                 } catch (\Throwable $e) {
@@ -777,7 +778,6 @@ class HourlyProductionStatusController extends Controller
                                 $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                                 $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
                                 $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
-                                
                                 $maxNthHrOnThisItr = $hQ->max('nth_hour');
                                 if ($largestNthHour < $maxNthHrOnThisItr) {
                                     $largestNthHour = $maxNthHrOnThisItr;
@@ -795,6 +795,16 @@ class HourlyProductionStatusController extends Controller
                             $main[$floorK][$lineK]['total_production'] = collect($lineQ['hours'])->sum();
                             $main[$floorK][$lineK]['balance_production'] = $main[$floorK][$lineK]['target_quantity'] - $main[$floorK][$lineK]['total_production'];
                             $main[$floorK][$lineK]['average_target'] = round($main[$floorK][$lineK]['target_quantity'] / $main[$floorK][$lineK]['production_hours']);
+                            $main[$floorK][$lineK]['total_hours'] = count($main[$floorK][$lineK]['hours'])??0;
+                            // dd($main[$floorK][$lineK]['total_hours'], $main[$floorK][$lineK]['hours']);
+                            $dueTarget = ($main[$floorK][$lineK]['average_target']*$main[$floorK][$lineK]['total_hours']);
+                            $lagsTarget = ($main[$floorK][$lineK]['average_target']*$main[$floorK][$lineK]['total_hours'])-$main[$floorK][$lineK]['total_production'];
+                            $short_dev = 0;
+                            if($lagsTarget > 0 && $dueTarget > 0) {
+                                $short_dev = round(($lagsTarget/$dueTarget)*100, 2);
+                            }
+                            $main[$floorK][$lineK]['lags_target'] = $lagsTarget;
+                            $main[$floorK][$lineK]['short_dev'] = $short_dev;
                             $lastHour = array_key_last($main[$floorK][$lineK]['hours']); // entryed hours
                     
                             if ($lastHour >= $main[$floorK][$lineK]['production_hours']) {
@@ -829,10 +839,18 @@ class HourlyProductionStatusController extends Controller
                     // dd($main);
              
                     $head = [];
+                    $hourHead = [];
                     for ($i=0; $i <= $largestNthHour; $i++) { 
                         $head[$i] = $i;
+                        if($i > 0) {
+                            if($i == 5) {
+                                // $hourHead['4.1'] = 'Break';
+                                $hourHead[] = ['key'=> '4.1', 'label'=> 'Break'];
+                            }
+                            $hourHead[] = ['key'=> $i, 'label'=> $i];
+                        }
                     }
-         
+                    // dd($hourHead);
                     $summary = [];
                     $summary['hours'] = collect($main)->map(function($q)use($head){
                         $qHour = array_column($q, 'hours');
@@ -867,14 +885,21 @@ class HourlyProductionStatusController extends Controller
                         return in_array($k, $lineIdArr) ? $line : false;
                         // return in_array($line, $lineIdArr);
                     })->filter();
-                    
+                    $data['floors'] = [];
+                    if(isset($summary['target_qty'])) {
+                        $floorIds = array_keys($summary['target_qty']->toArray());
+                        $data['floors'] = collect(floor_by_id())->whereIn('hr_floor_id', $floorIds)->map(function($q){
+                            return $q['hr_floor_name'];
+                        });
+                    }
                     $data['summary'] = $summary;
                     $data['value'] = $main;
-                    // dd($main);
                     $data['largest_nth_hour'] = intval($largestNthHour);
+                    $data['hour_head'] = $hourHead;
+                    // dd($data);
                     $data['type'] = 'success';
-    
                 } catch (\Throwable $e) {
+                    // dd($e->getMessage());
                     Log::debug($e->getMessage());
         
                     $data['message'] = "Something went worng while generating report. Please try later. Thank you.";

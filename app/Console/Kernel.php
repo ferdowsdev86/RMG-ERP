@@ -172,7 +172,7 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('complaints:check-unsatisfied')->daily();
 
-        $schedule->command('email:store-receive-report')->dailyAt('5:00');
+        // $schedule->command('email:store-receive-report')->dailyAt('5:00');
 
         $schedule->command('ord:short-leadtime')->dailyAt('06:30');
 

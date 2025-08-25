@@ -108,6 +108,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
+    Route::get('bank-acceptance-entry-attributes', 'BankAcceptanceEntry\BankAcceptanceEntryController@attributes');
+    Route::get('bank-acceptance-entry-consignments/{id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@consignments');
+    Route::get('bank-acceptance-entry-list', 'BankAcceptanceEntry\BankAcceptanceEntryController@dataTable');
     // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
     Route::get('search-lc-list/{search_text}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_list');
     Route::get('search-lc-invoice-list/{btb_master_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_invoice_list');

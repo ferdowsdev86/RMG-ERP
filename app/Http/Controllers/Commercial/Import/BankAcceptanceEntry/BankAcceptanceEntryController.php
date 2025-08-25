@@ -162,7 +162,11 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance){
 
-
+                 $bank_acceptance->update(collect($request->validated())
+                ->merge([
+                    'updated_by'=>auth()->user()->id,
+                    'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
+                    ])->all());
                 if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
                     $ledger = $this->ledger_data($bank_acceptance,$request);
@@ -182,11 +186,7 @@ class BankAcceptanceEntryController extends Controller
                     }
 
                 }
-                $bank_acceptance->update(collect($request->validated())
-                ->merge([
-                    'updated_by'=>auth()->user()->id,
-                    // 'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
-                    ])->all());
+               
                 // $result = $this->ledger_data($bank_acceptance);
                 // if($result){
                     $data['value'] = $bank_acceptance;

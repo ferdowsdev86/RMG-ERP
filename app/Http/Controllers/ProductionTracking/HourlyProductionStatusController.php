@@ -872,6 +872,12 @@ class HourlyProductionStatusController extends Controller
                     $summary['balance_production'] = collect($main)->map(function($q, $k) {
                         return collect($q)->sum('balance_production');
                     });
+                    $summary['short_dev'] = collect($main)->map(function($q, $k) {
+                        return round(collect($q)->sum('short_dev'), 2);
+                    });
+                    $summary['lags_target'] = collect($main)->map(function($q, $k) {
+                        return collect($q)->sum('lags_target');
+                    });
                     $summary['total_hours'] = collect($head)->map(function($h) use ($summary) {
                         return collect($summary['hours'])->sum($h);
                     });

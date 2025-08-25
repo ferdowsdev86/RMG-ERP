@@ -743,7 +743,10 @@
                                                                     <td>{{ lData.average_target }}</td>
                                                                     <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
                                                                     <template v-for="head in sewing_data.hour_head">
-                                                                        <td :class="lData._hours?.[head.label]?.class || null">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              lData._hours?.[head.label]?.class || ''
+                                                                            ]">
                                                                             {{ lData._hours?.[head.label]?.value || '' }}
                                                                         </td>
                                                                     </template>
@@ -763,16 +766,19 @@
                                                                     <td></td>
                                                                     <td></td>
                                                                     <template v-for="head in sewing_data.hour_head">
-                                                                        <td>
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
                                                                             <b>{{ sewing_data.summary.hours[fKey][head.label] }}</b>
                                                                         </td>
                                                                     </template>
                                                                     <td><b>{{ sewing_data.summary.total_production[fKey] }}</b></td>
-                                                                    <td>
-                                                                        
-                                                                        {{ sewing_data.summary.target_qty[fKey] - sewing_data.summary.total_production[fKey] }}
+                                                                    <td><b>
+                                                                        {{ sewing_data.summary.lags_target[fKey] }}</b>
                                                                     </td>
-                                                                    <td></td>
+                                                                    <td>
+                                                                        <b :class="sewing_data.summary.lags_target[fKey] > 0?'text-red':''">{{ sewing_data.summary.short_dev[fKey] }}%</b>
+                                                                    </td>
                                                                     <td><b>{{ sewing_data.summary.target_qty[fKey] - sewing_data.summary.total_production[fKey] }}</b></td>
                                                                 </tr>
                                                             </template>
@@ -783,7 +789,9 @@
                                                                 <td></td>
                                                                 <td></td>
                                                                 <template v-for="head in sewing_data.hour_head">
-                                                                    <td>
+                                                                    <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
                                                                         <b>{{ sewing_data.summary.total_hours[head.label] }}</b>
                                                                     </td>
                                                                 </template>
@@ -840,57 +848,61 @@
                                                                     <td>{{ lData.average_target }}</td>
                                                                     <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
                                                                     <template v-for="head in finishing_data.hour_head">
-                                                                        <td :class="lData._hours?.[head.label]?.class || null">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              lData._hours?.[head.label]?.class || ''
+                                                                            ]">
                                                                             {{ lData._hours?.[head.label]?.value || '' }}
                                                                         </td>
                                                                     </template>
                                                                     <td>{{ lData.total_production }}</td>
                                                                     <td>
-                                                                        {{ lData.lags_target < 0?0:lData.lags_target }}
+                                                                        {{ lData.lags_target }}
                                                                     </td>
                                                                     <td>
                                                                         <b :class="lData.lags_target > 0?'text-red':''">{{ lData.short_dev }}%</b>
                                                                     </td>
                                                                     <td>{{ lData.target_quantity - lData.total_production }}</td>
                                                                 </tr>
-                                                                <tr>
+                                                                <tr class="table-active">
                                                                     <td colspan="2"><b>{{ finishing_data?.floors?.[fKey] || '' }}</b></td>
-                                                                    <td>{{ finishing_data.summary.target_qty[fKey] }}</td>
+                                                                    <td><b>{{ finishing_data.summary.target_qty[fKey] }}</b></td>
                                                                     <td></td>
                                                                     <td></td>
                                                                     <td></td>
                                                                     <template v-for="head in finishing_data.hour_head">
-                                                                        <td>
-                                                                            {{ finishing_data.summary.target_qty[fKey][head.label] }}
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
+                                                                            <b>{{ finishing_data.summary.hours[fKey][head.label] }}</b>
                                                                         </td>
                                                                     </template>
-                                                                    <td>{{ finishing_data.summary.total_production[fKey] }}</td>
+                                                                    <td><b>{{ finishing_data.summary.total_production[fKey] }}</b></td>
+                                                                    <td><b>{{ finishing_data.summary.lags_target[fKey] }}</b></td>
                                                                     <td>
-                                                                        -
-                                                                        <!-- {{ finishing_data.summary.target_qty[fKey] - finishing_data.summary.total_production[fKey] }} -->
+                                                                        <b :class="finishing_data.summary.lags_target[fKey] > 0?'text-red':''">{{ finishing_data.summary.short_dev[fKey] }}%</b>
                                                                     </td>
-                                                                    <td></td>
-                                                                    <td>{{ finishing_data.summary.target_qty[fKey] - finishing_data.summary.total_production[fKey] }}</td>
+                                                                    <td><b>{{ finishing_data.summary.target_qty[fKey] - finishing_data.summary.total_production[fKey] }}</b></td>
                                                                 </tr>
                                                             </template>
                                                             <tr class="bg-dark text-white">
-                                                                <td colspan="2">All Floors</td>
-                                                                <td>{{ finishing_data.summary.total_target_qty }}</td>
+                                                                <td colspan="2"><b>All Floors</b></td>
+                                                                <td><b>{{ finishing_data.summary.total_target_qty }}</b></td>
                                                                 <td></td>
                                                                 <td></td>
                                                                 <td></td>
                                                                 <template v-for="head in finishing_data.hour_head">
                                                                     <td>
-                                                                        {{ finishing_data.summary.total_hours[head.label] }}
+                                                                        <b>{{ finishing_data.summary.total_hours[head.label] }}</b>
                                                                     </td>
                                                                 </template>
-                                                                <td>{{ finishing_data.summary.total_total_production }}</td>
+                                                                <td><b>{{ finishing_data.summary.total_total_production }}</b></td>
                                                                 <td>
                                                                     -
                                                                     <!-- {{ finishing_data.summary.total_target_qty - finishing_data.summary.total_total_production }} -->
                                                                 </td>
                                                                 <td></td>
-                                                                <td>{{ finishing_data.summary.total_target_qty - finishing_data.summary.total_total_production }}</td>
+                                                                <td><b>{{ finishing_data.summary.total_target_qty - finishing_data.summary.total_total_production }}</b></td>
                                                             </tr>  
                                                         </template>
                                                     </tbody>

@@ -123,6 +123,19 @@ class DayEfficiencySnap extends Model
             $query->with('details');
         }
 
+        $query->orderBy('report_date', 'ASC');
+
+        // if ($lineId !== null) {
+        //     $query->with(['details' => function ($q) use ($lineId) {
+        //         $q->where('line_id', $lineId)
+        //         ->where('output_qty', '>', 0);
+        //     }]);
+        // } else {
+        //     $query->with(['details' => function ($q) {
+        //         $q->where('output_qty', '>', 0);
+        //     }]);
+        // }
+
         return $query;
     }
 

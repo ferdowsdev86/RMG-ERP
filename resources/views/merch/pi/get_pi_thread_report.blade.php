@@ -33,7 +33,6 @@
                     <td style="font-weight: bold;">Color</td>
                 @endif
                 <td style="font-weight: bold;">Shade</td>
-                <td style="font-weight: bold;">Remarks</td>
                 <td style="font-weight: bold;">Thread Brand</td>
                 <td style="font-weight: bold;">Tex</td>
                 <td style="font-weight: bold;">PI QTY (in cone)</td>
@@ -71,7 +70,6 @@
                                         <td rowspan="{{ $colors->shadeRowSpan }}">
                                             {{ $getShade[$details->shade_id]->shade_name ?? '' }}</td>
                                     @endif
-                                    <td>{{ $details->remarks ?? '' }}</td>
                                     <td>{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}
                                     </td>
                                     <td>
@@ -83,29 +81,21 @@
                                     <td>{{ $details->pi_qty ?? 0 }}</td>
                                     <td>{{ $details->pi_price ?? 0 }}</td>
                                     <td>{{ $details->pi_value ?? 0 }}</td>
-
-
                                 </tr>
                             @endforeach
                         @endforeach
                     @endforeach
                 @endforeach
             @endif
-
-
             <tr class="font-bold text-center">
-                <td colspan="7" class="text-right">Total</td>
+                <td colspan="6" class="text-right">Total</td>
                 <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
                 <td></td>
                 <td>{{ isset($pIMaster->first()->total_pi_value) ? number_format($pIMaster->first()->total_pi_value, 2) : '' }}
                 </td>
-
-
             </tr>
         </tbody>
         </table>
-
-
         @include('merch.pi.audit_modal')
     </div>
 </div>
@@ -207,9 +197,6 @@
                                     {{ $color[$pi->material_clr_id]->clr_name ?? '' }}
                                 @endif
                             @endif
-                        @endif
-                        @if($depends_on == 1 && $pi->remarks != null)
-                            <p class="nowrap">GMT- {{ $pi->remarks }}</p>     
                         @endif
                     </td>
                     <td>

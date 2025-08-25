@@ -22,7 +22,7 @@
                                                 <strong>Production</strong>
                                             </div>
                                             <div>
-                                                <input type="date" v-model="previous_date" class="form-control bg-white"  @change.prevent="dailyProductionReport();loadEffData();getfloorEffData();loadHr();loadAbsent();" />
+                                                <input type="date" v-model="previous_date" class="form-control bg-white"  @change.prevent="dailyProductionReport();loadEffData();getfloorEffData();loadHr();loadAbsent();loadSewingHourlyProdData();" />
                                             </div>
                                         </div>
                                     </div>
@@ -417,7 +417,7 @@
                                                 <strong>Efficiency</strong>
                                             </div>
                                             <div>
-                                                <input type="date" class="form-control bg-white" v-model="previous_date"  @change.prevent="dailyProductionReport();loadEffData();" />
+                                                <input type="date" class="form-control bg-white" v-model="previous_date"  @change.prevent="dailyProductionReport();loadEffData();loadSewingHourlyProdData();" />
                                             </div>
                                         </div>
                                     </div>
@@ -512,15 +512,11 @@
                                         </div>
                                     </div>
                                 </div>
-
-
-
-
                             </div>
 
                             <!--End :: Shipment Date Wise Buyer Production -->
 
-                             <div class="col-md-12">
+                            <div class="col-md-12">
                                 <div class="row">
                                     <div class="col pl-2 pr-1">
                                         <!-- <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Human Resource </h4></div></div> -->
@@ -693,6 +689,230 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- daily -->
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col pl-2 pr-1">
+                                        <div class="panel mb-1 mt-2">
+                                            <div class="panel-heading nav-year-heading flex items-baseline gap-x-5 bg-primary text-center">
+                                                <div class="bg-stroke block h-px flex-1"></div>
+                                                <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Hourly Production</h4>
+                                                <div class="bg-stroke block h-px flex-1"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <!--  sewing data -->
+                                    <div class="col-sm-12 sewing_section panel pt-0 mb-0">
+                                        <div class="panel-heading" style="border: 1px solid #0aa4b5;"><strong>Sewing Hourly Production</strong></div>
+                                        <div class="panel-body p-0">
+                                            <div class="table-responsive" style="min-height:190px;">
+                                                <table class="table table-sm table-bordered w-100 mb-1">
+                                                    <thead class="prod-head">
+                                                        <tr class="hader-row">
+                                                            <th>Line<br>No</th>
+                                                            <th>Style</th>
+                                                            <th>Daily<br>Target</th>
+                                                            <th>Working<br>Hour</th>
+                                                            <th>Avg Target<br>Per Hour</th>
+                                                            <th>Required<br>Target</th>
+                                                            <template v-if="!sewing_data.loading" v-for="head in sewing_data.hour_head">
+                                                                <th>
+                                                                    {{ headName(head.label) }}
+                                                                </th>
+                                                            </template>
+                                                            <th>Total<br>Prod</th>
+                                                            <th>Lags Behind<br>The Target</th>
+                                                            <th>Short<br>Dev.%</th>
+                                                            <th>Balance<br>Prod</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="prod-head">
+                                                        <template v-if="sewing_data.loading">
+                                                            <td class="text-center" colspan="10">Loading ...</td>
+                                                        </template>
+                                                        <template v-else>
+                                                            <template v-for="(fData, fKey) in sewing_data.data">
+                                                                <tr v-for="(lData, lKey) in fData">
+                                                                    <td>{{ sewing_data.lines[lData.line_id] }}</td>
+                                                                    <td>{{ lData.style_number }}</td>
+                                                                    <td>{{ lData.target_quantity }}</td>
+                                                                    <td>{{ lData.production_hours }}</td>
+                                                                    <td>{{ lData.average_target }}</td>
+                                                                    <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
+                                                                    <template v-for="head in sewing_data.hour_head">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              lData._hours?.[head.label]?.class || ''
+                                                                            ]">
+                                                                            {{ lData._hours?.[head.label]?.value || '' }}
+                                                                        </td>
+                                                                    </template>
+                                                                    <td>{{ lData.total_production }}</td>
+                                                                    <td>
+                                                                        {{ lData.lags_target < 0?0:lData.lags_target }}
+                                                                    </td>
+                                                                    <td>
+                                                                        <b :class="lData.lags_target > 0?'text-red':''">{{ lData.short_dev }}%</b>
+                                                                    </td>
+                                                                    <td>{{ lData.target_quantity - lData.total_production }}</td>
+                                                                </tr>
+                                                                <tr class="table-active">
+                                                                    <td colspan="2"><b>{{ sewing_data?.floors?.[fKey] || '' }}</b></td>
+                                                                    <td><b>{{ sewing_data.summary.target_qty[fKey] }}</b></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <template v-for="head in sewing_data.hour_head">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
+                                                                            <b>{{ sewing_data.summary.hours[fKey][head.label] }}</b>
+                                                                        </td>
+                                                                    </template>
+                                                                    <td><b>{{ sewing_data.summary.total_production[fKey] }}</b></td>
+                                                                    <td><b>
+                                                                        {{ sewing_data.summary.lags_target[fKey] }}</b>
+                                                                    </td>
+                                                                    <td>
+                                                                        <b :class="sewing_data.summary.lags_target[fKey] > 0?'text-red':''">{{ sewing_data.summary.short_dev[fKey] }}%</b>
+                                                                    </td>
+                                                                    <td><b>{{ sewing_data.summary.target_qty[fKey] - sewing_data.summary.total_production[fKey] }}</b></td>
+                                                                </tr>
+                                                            </template>
+                                                            <tr class="bg-dark text-white">
+                                                                <td colspan="2"><b>All Floors</b></td>
+                                                                <td><b>{{ sewing_data.summary.total_target_qty }}</b></td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <template v-for="head in sewing_data.hour_head">
+                                                                    <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
+                                                                        <b>{{ sewing_data.summary.total_hours[head.label] }}</b>
+                                                                    </td>
+                                                                </template>
+                                                                <td><b>{{ sewing_data.summary.total_total_production }}</b></td>
+                                                                <td>
+                                                                    -
+                                                                    <!-- {{ sewing_data.summary.total_target_qty - sewing_data.summary.total_total_production }} -->
+                                                                </td>
+                                                                <td></td>
+                                                                <td><b>{{ sewing_data.summary.total_target_qty - sewing_data.summary.total_total_production }}</b></td>
+                                                            </tr>  
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--  finishing data -->
+                                    <div class="col-sm-12 sewing_section panel pt-0 mb-0">
+                                        <div class="panel-heading" style="border: 1px solid #0aa4b5;"><strong>Finishing Hourly Production</strong></div>
+                                        <div class="panel-body p-0">
+                                            <div class="table-responsive" style="min-height:190px;">
+                                                <table class="table table-sm table-bordered w-100 mb-1">
+                                                    <thead class="prod-head">
+                                                        <tr class="hader-row">
+                                                            <th>Line<br>No</th>
+                                                            <th>Style</th>
+                                                            <th>Daily<br>Target</th>
+                                                            <th>Working<br>Hour</th>
+                                                            <th>Avg Target<br>Per Hour</th>
+                                                            <th>Required<br>Target</th>
+                                                            <template v-if="!finishing_data.loading" v-for="head in finishing_data.hour_head">
+                                                                <th>
+                                                                    {{ headName(head.label) }}
+                                                                </th>
+                                                            </template>
+                                                            <th>Total<br>Prod</th>
+                                                            <th>Lags Behind<br>The Target</th>
+                                                            <th>Short<br>Dev.%</th>
+                                                            <th>Balance<br>Prod</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="prod-head">
+                                                        <template v-if="finishing_data.loading">
+                                                            <td class="text-center" colspan="10">Loading ...</td>
+                                                        </template>
+                                                        <template v-else>
+                                                            <template v-for="(fData, fKey) in finishing_data.data">
+                                                                <tr v-for="(lData, lKey) in fData">
+                                                                    <td>{{ finishing_data.lines[lData.line_id] }}</td>
+                                                                    <td>{{ lData.style_number }}</td>
+                                                                    <td>{{ lData.target_quantity }}</td>
+                                                                    <td>{{ lData.production_hours }}</td>
+                                                                    <td>{{ lData.average_target }}</td>
+                                                                    <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
+                                                                    <template v-for="head in finishing_data.hour_head">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              lData._hours?.[head.label]?.class || ''
+                                                                            ]">
+                                                                            {{ lData._hours?.[head.label]?.value || '' }}
+                                                                        </td>
+                                                                    </template>
+                                                                    <td>{{ lData.total_production }}</td>
+                                                                    <td>
+                                                                        {{ lData.lags_target }}
+                                                                    </td>
+                                                                    <td>
+                                                                        <b :class="lData.lags_target > 0?'text-red':''">{{ lData.short_dev }}%</b>
+                                                                    </td>
+                                                                    <td>{{ lData.target_quantity - lData.total_production }}</td>
+                                                                </tr>
+                                                                <tr class="table-active">
+                                                                    <td colspan="2"><b>{{ finishing_data?.floors?.[fKey] || '' }}</b></td>
+                                                                    <td><b>{{ finishing_data.summary.target_qty[fKey] }}</b></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <template v-for="head in finishing_data.hour_head">
+                                                                        <td :class="[
+                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                            ]">
+                                                                            <b>{{ finishing_data.summary.hours[fKey][head.label] }}</b>
+                                                                        </td>
+                                                                    </template>
+                                                                    <td><b>{{ finishing_data.summary.total_production[fKey] }}</b></td>
+                                                                    <td><b>{{ finishing_data.summary.lags_target[fKey] }}</b></td>
+                                                                    <td>
+                                                                        <b :class="finishing_data.summary.lags_target[fKey] > 0?'text-red':''">{{ finishing_data.summary.short_dev[fKey] }}%</b>
+                                                                    </td>
+                                                                    <td><b>{{ finishing_data.summary.target_qty[fKey] - finishing_data.summary.total_production[fKey] }}</b></td>
+                                                                </tr>
+                                                            </template>
+                                                            <tr class="bg-dark text-white">
+                                                                <td colspan="2"><b>All Floors</b></td>
+                                                                <td><b>{{ finishing_data.summary.total_target_qty }}</b></td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <template v-for="head in finishing_data.hour_head">
+                                                                    <td>
+                                                                        <b>{{ finishing_data.summary.total_hours[head.label] }}</b>
+                                                                    </td>
+                                                                </template>
+                                                                <td><b>{{ finishing_data.summary.total_total_production }}</b></td>
+                                                                <td>
+                                                                    -
+                                                                    <!-- {{ finishing_data.summary.total_target_qty - finishing_data.summary.total_total_production }} -->
+                                                                </td>
+                                                                <td></td>
+                                                                <td><b>{{ finishing_data.summary.total_target_qty - finishing_data.summary.total_total_production }}</b></td>
+                                                            </tr>  
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -1809,6 +2029,34 @@ export default {
             shipmentMonitoringSearchParams:{},
             productionDetailsModal:false,
             productionOpr:null,
+            hourly_fields: {
+                unit_id: '',
+                floor_id: 'all',
+                opr_id: null,
+                production_date: "",
+                columns:[
+                    {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'production_percent','label':'production_percent'},{'sl':33,'name':'balance_prod','label':'balance_prod'}
+                ],
+                new: true
+            },
+            sewing_data:{
+                hour_head: [],
+                loading: true,
+                lines: [],
+                floors: [],
+                data: [],
+                summary: [],
+                largest_nth_hour: null
+            },
+            finishing_data:{
+                hour_head: [],
+                loading: true,
+                lines: [],
+                floors: [],
+                data: [],
+                summary: [],
+                largest_nth_hour: null
+            }
         };
     },
     created() {
@@ -1840,6 +2088,7 @@ export default {
         this.loadAbsent();
         // this.getBasedOnShipmentDateData();
         this.loadEffData();
+        this.loadSewingHourlyProdData();
 
         // this.getMonthlyData();
         // this.getDailyEfficiency();
@@ -2139,6 +2388,7 @@ export default {
             this.dailyProductionReport();
             this.getBasedOnProductionMonthData();
              this.loadEffData();
+             this.loadSewingHourlyProdData();
             // this.getBasedOnShipmentDateData();
             this.getDailyProductionTargets();
             this.getfloorEffData();
@@ -3720,6 +3970,66 @@ export default {
                 this.eff_data.loader = false;
             })
         },
+        async loadSewingHourlyProdData() {
+            this.sewing_data.loading = true;
+            let data = {
+                new: true,
+                production_date: this.previous_date,
+                unit_id: this.selectedUnit,
+                floor_id: 'all',
+                opr_id: 2
+            };
+            axios
+            .post(this.url + "/production-tracking/hourly-production-status", data)
+                .then((response) => {
+                    if(response.data.type == 'success') {
+                        this.sewing_data.hour_head = response.data.hour_head;
+                        this.sewing_data.lines = response.data.lines;
+                        this.sewing_data.floors = response.data.floors;
+                        this.sewing_data.summary = response.data.summary;
+                        this.sewing_data.largest_nth_hour = response.data.largest_nth_hour;
+                        this.sewing_data.data = response.data.value;
+                        this.sewing_data.loading = false;
+                        this.loadFinishingHourlyProdData();
+                    }
+                })
+                .catch((error) => {
+                    console.log(error)
+                });
+        },
+        async loadFinishingHourlyProdData() {
+            this.finishing_data.loading = true;
+            let data = {
+                new: true,
+                production_date: this.previous_date,
+                unit_id: this.selectedUnit,
+                floor_id: 'all',
+                opr_id: 3
+            };
+            axios
+            .post(this.url + "/production-tracking/hourly-production-status", data)
+                .then((response) => {
+                    if(response.data.type == 'success') {
+                        this.finishing_data.hour_head = response.data.hour_head;
+                        this.finishing_data.lines = response.data.lines;
+                        this.finishing_data.floors = response.data.floors;
+                        this.finishing_data.summary = response.data.summary;
+                        this.finishing_data.largest_nth_hour = response.data.largest_nth_hour;
+                        this.finishing_data.data = response.data.value;
+                        this.finishing_data.loading = false;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error)
+                });
+        },
+        headName(nthHr) {
+            let key = '';
+            if(nthHr > 0){
+                key = nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3? 'rd' : 'th';
+            }
+            return nthHr+key;
+        },
         loadUnitEffWiseData() {
              const units = [this.selectedUnit];
             if (units.length > 0) {
@@ -4443,5 +4753,14 @@ div#floor-wise-modal .sticky-head {
     .table-bordered td{
         font-family: Calibri, Candara, Segoe, Segoe UI, Optima, Arial, sans-serif;
         padding: 1px 2px !important;
+    }
+    .prod-head tr th, .prod-head tr td{
+        vertical-align: middle;
+        text-align: center;
+    }
+    .hader-row>th {
+        background: #089bab;
+        color: #fff;
+        border: 1px solid #a79f9f;
     }
 </style>

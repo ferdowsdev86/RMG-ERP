@@ -756,7 +756,7 @@ class FabricInitialInventoryController extends Controller
                     }
 
                     if ($color) {
-
+                       
                         if ($request->type == 1) {
                             $color_pi_clr = $color->order_color ? json_decode($color->order_color) : [];
                             $pi_wise_order_color = collect([]);
@@ -799,7 +799,7 @@ class FabricInitialInventoryController extends Controller
                                     ->orderBy('o.order_delivery_date', 'asc')
                                     // ->orderByRaw('SUM(pd.pi_qty) asc')
                                     ->get();
-                                // dd($orders);
+                       
 
                                 if (collect($orders)->where('clr_id', 0)->count() > 0) {
                                     $pi_size_clr_order =  DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
@@ -895,8 +895,16 @@ class FabricInitialInventoryController extends Controller
                                 $ord_clr->pi_qty = $piQty;// collect($q)->sum('pi_qty');
                                 $ord_clr->import_qty = $piQty;// collect($q)->sum('import_qty');
                                 $ord_clr->received_qty = isset($order_store_received[$ord_clr->order_color]) ? $order_store_received[$ord_clr->order_color]->received_qty : 0;
-                                $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
+                                $ord_clr->remaining_qty = 0;
                                 $ord_clr->pi_qty_in_yds = $q->sum('pi_qty_in_yds');
+                                if($ord_clr->pi_qty > 0)
+                                {
+                                    $ord_clr->remaining_qty = $ord_clr->pi_qty - $ord_clr->received_qty;
+                                }elseif($ord_clr->pi_qty_in_yds > 0)
+                                {
+                                    $ord_clr->remaining_qty = $ord_clr->pi_qty_in_yds - $ord_clr->received_qty;
+                                }
+                                
                                 $ord_clr->item_id = $oc->item_id;
                                 $data_ord = [];
                                 $data_ord[] = collect($ord_clr)->all();
@@ -916,6 +924,7 @@ class FabricInitialInventoryController extends Controller
                                         $data_ord[] = collect($add_ord_clr)->all();
                                     }
                                 }
+                             
                                 return collect($data_ord)->all();
                                 // return collect($ord_clr)->all();
                             })->flatten(1)
@@ -925,6 +934,7 @@ class FabricInitialInventoryController extends Controller
                                 ->sortBy('remaining_qty')
                                 ->sortBy('delivery_date')
                                 ->all();
+                          
                             if(is_array($orderData)){
                                 $orderData = array_values($orderData);
                             }

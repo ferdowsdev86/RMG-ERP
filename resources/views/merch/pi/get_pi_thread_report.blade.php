@@ -109,3 +109,140 @@
         @include('merch.pi.audit_modal')
     </div>
 </div>
+(ORDER DETAILS):
+<div class="row fs-10">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            <thead>
+                <tr class="text-center">
+                    <td  style="font-weight: bold;" width="2%">SL</td>
+                    <td  style="font-weight: bold;" width="5%">Order Ref No</td>
+                    @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                    <td  style="font-weight: bold;" width="5%">Order Qty</td>
+                    <td  style="font-weight: bold;" width="5%">Costing Price</td>
+                    @endif
+                    <td  style="font-weight: bold;" width="4%">Item</td>
+                    <td  style="font-weight: bold;" width="6%">Article</td>
+                    <td  style="font-weight: bold;" width="6%">Description</td>
+                    <td  style="font-weight: bold;" width="4%">Width</td>
+                    <td  style="font-weight: bold;" width="4%">Color Code</td>
+                    <td  style="font-weight: bold;" width="4%">PI QTY </td>
+                    <td  style="font-weight: bold;" width="4%">UOM </td>
+                    <td  style="font-weight: bold;" width="4%">Pi Price</td>
+                    <td  style="font-weight: bold;" width="4%">Pi Value</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($piDetails as $pi)
+                <tr class="text-center">
+                    <td>{{ $i++ }}</td>
+                    <td class="pi_order" id="pi_{{ $pi->id }}" data-pi-id="{{ $pi->id }}"
+                        style="cursor: pointer;">
+                        <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
+                    </td>
+                    @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                    <td>{{ $pi->garments_qty ?? 0 }}</td>
+                    <td>{{ $pi->costing_price ?? 0 }}</td>
+                    @endif
+                    <td>{{ $pi->item_name ?? '' }}</td>
+                    @php
+                        $color_id = isset($pi->clr_id) && isset($color[$pi->clr_id]->article)
+                            ? $color[$pi->clr_id]->article
+                            : (isset($color[$pi->material_clr_id]->article)
+                                ? $color[$pi->material_clr_id]->article
+                                : null);
+                    @endphp
+                    <td>                            
+                        @if (isset($article[intval($color_id)]->art_name) && $depends_on == 1)
+                            @if(!empty($color[$pi->clr_id]->article))
+                                {{ $article[$color[$pi->clr_id]->article]->art_name ?? ''}}<br>
+                                {{ $article[$color[$pi->clr_id]->article]->composition ?? '' }} <br>
+                                {{ $article[$color[$pi->clr_id]->article]->construction ?? '' }} <br>
+                            @endif
+                        @else
+                            @isset($article[$pi->art_id]->art_name)
+                                {{ $article[$pi->art_id]->art_name }}<br>
+                                {{ $article[$pi->art_id]->composition }} <br>
+                                {{ $article[$pi->art_id]->construction }} <br>
+                            @endisset()
+                        @endif
+                    </td>
+                    <td>
+                        {{ $pi->desc2 ?? $pi->desc }}
+                        @if (isset($pi->carton_type_id) && $pi->carton_type_id != '' && $pi->carton_type_id != 0)
+                            <br>
+                            {{ $carton_type[$pi->carton_type_id]->type ?? '' }}
+                        @endif
+                    </td>
+                    <td>
+                        @if ($pi->greige_size != '')
+                            {{ $pi->greige_size }}
+                        @else
+                            @if (isset($pi->size_id))
+                                @if ($pi->size_id != null)
+                                    @php
+                                        $sizeName = $size[$pi->size_id]->mr_product_pallete_name ?? '';
+                                    @endphp
+                                    {{ $depends_on == 6 ? explode('x', $sizeName)[0] : $sizeName }}
+                                @else
+                                    {{ $pi->assort_size ?? '' }}
+                                @endif
+                            @endif
+                        @endif
+                    </td>
+                    <td>
+                        @if (isset($pi->clr_id) && $pi->clr_id != '')
+                            @if ($color[$pi->clr_id]->clr_addt_name != '')
+                                {{ $color[$pi->clr_id]->clr_addt_name ?? '' }}
+                                {{ $color[$pi->clr_id]->clr_name ?? '' }}
+                            @else
+                                {{ $color[$pi->clr_id]->clr_name ?? '' }}
+                            @endif
+                        @else
+                            @if (isset($pi->material_clr_id) && $pi->material_clr_id != 0)
+                                @if ($color[$pi->material_clr_id]->clr_addt_name != '')
+                                    {{ $color[$pi->material_clr_id]->clr_addt_name ?? '' }}
+                                    {{ $color[$pi->material_clr_id]->clr_name ?? '' }}
+                                @else
+                                    {{ $color[$pi->material_clr_id]->clr_name ?? '' }}
+                                @endif
+                            @endif
+                        @endif
+                        @if($depends_on == 1 && $pi->remarks != null)
+                            <p class="nowrap">GMT- {{ $pi->remarks }}</p>     
+                        @endif
+                    </td>
+                    <td>
+                        @if ($pi->qty != '')
+                            {{ $pi->qty ?? 0 }}
+                        @else
+                            {{ $pi->pi_qty ?? 0 }}
+                        @endif
+                    </td>
+                    <td>
+                        @if (isset($uom[$pi->pi_uom]->measurement_short_name))
+                            {{ $uom[$pi->pi_uom]->measurement_short_name }}
+                        @else
+                            {{ '' }}
+                        @endif
+                    </td>
+                    <td>
+                        @if ($pi->price != '')
+                            {{ $pi->price ?? 0 }}
+                        @else
+                            {{ $pi->greige_unit_price ?? 0 }}
+                        @endif
+                    </td>
+                    <td>
+                        @if ($pi->pi_value != '')
+                            {{ $pi->pi_value ?? 0 }}
+                        @else
+                            {{ $pi->greige_pi_value ?? 0 }}
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>

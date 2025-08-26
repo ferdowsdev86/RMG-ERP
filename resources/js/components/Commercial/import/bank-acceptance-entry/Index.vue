@@ -1470,8 +1470,13 @@ export default {
         "options.request.per_page": function () {
             this.getListData();
         },
-        "options.request.search": function () {
+        "options.request.search": function (value) {
             clearTimeout(this.delayTimeout);
+            const cleanedValue = String(value).replace(/,/g, "");
+            if (cleanedValue !== value) {
+                this.options.request.search = cleanedValue;
+                return;
+            }
             this.delayTimeout = setTimeout(() => {
                 this.getListData();
             }, 1000);

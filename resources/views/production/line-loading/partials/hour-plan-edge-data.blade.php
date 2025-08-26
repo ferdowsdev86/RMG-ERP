@@ -33,7 +33,7 @@
                         foreach ($details as $detail) {
                             $dayNum = (int) date('j', strtotime($detail['date'])); 
                             if ($dayNum >= 1 && $dayNum <= $totalDays) {
-                                $dayWiseTargets[$dayNum] = ['target'=>$detail['hour_target'], 'efficiency'=>$detail['efficiency']];
+                                $dayWiseTargets[$dayNum] = ['target'=>$detail['hour_target'], 'efficiency'=>$detail['efficiency'], 'night_hour_target'=>$detail['night_hour_target'], 'night_efficiency'=>$detail['night_efficiency']];
                             }
                         }
                     }
@@ -70,7 +70,15 @@
                     <td nowrap class="text-center">{{ $data['man_power'] }}</td>
                     <td nowrap class="text-center">{{ $data['opr_id'] }}</td>
                     @foreach($data['targets'] as $row)
-                        <td nowrap class="text-center">{{ $row['target'] ?? '-' }}/{{ $row['efficiency'] ?? '-' }}</td>
+                        @if($shift === 'night')
+                            <td nowrap class="text-center">
+                                {{ $row['night_hour_target'] ?? '-' }}/{{ $row['night_efficiency'] ?? '-' }}
+                            </td>
+                        @else
+                            <td nowrap class="text-center">
+                                {{ $row['target'] ?? '-' }}/{{ $row['efficiency'] ?? '-' }}
+                            </td>
+                        @endif
                     @endforeach
                 </tr>
             @endforeach

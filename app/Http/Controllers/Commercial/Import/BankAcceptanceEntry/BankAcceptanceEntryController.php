@@ -58,7 +58,7 @@ class BankAcceptanceEntryController extends Controller
     public function index()
     {
         $payment_due_date_approver = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Import Payment Due Date Approve') ? true : false;
-        return view('commercial/import/bank-acceptance-entry/index', compact('payment_due_date_approver'));
+        return view('commercial.import.bank-acceptance-entry.index', compact('payment_due_date_approver'));
     }
 
     public function dataTable(Request $request)

@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //bill submitted but not yet audited
+    Route::get('bill-submitted-but-not-audited', 'BillTracking\BillTrackingController@billSubmittedButNotAudited');
+    //budget
+    Route::get('cash-budget', 'Myaccounting\BudgetController@index');
+    Route::get('cash-budget-data', 'Myaccounting\BudgetController@getData');
     //banking information
     Route::get('bank-fund-flow-summary', 'Myaccounting\BankingInformationController@bankFundFlowSummary');
     Route::get('bank-fund-flow-summary-data', 'Myaccounting\BankingInformationController@bankFundFlowSummaryData');

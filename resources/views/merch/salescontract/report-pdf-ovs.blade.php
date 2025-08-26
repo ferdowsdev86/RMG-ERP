@@ -187,18 +187,30 @@
                     $total_qty = $total_amount =  0;
                     $last_date = '';
                 @endphp
-                {{-- {{dd($sales_order)}} --}}
+               
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
                     <tr>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']?explode("-", $item['stl_no'])[1]:''}}</td>
+                        
+                        @if(is_array($item))
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{explode('-',collect($item)->last()['stl_no'])[1] ?? ''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{collect($item)->last()['stl_garment_description'] != null ? collect($item)->last()['stl_garment_description']:''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{collect($item)->last()['color_name']}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format(collect($item)->last()['total_po_qty'],2,'.',',') }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ collect($item)->last()['contract_fob'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format(collect($item)->last()['contract_value'],2,'.',',') }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime(collect($item)->last()['order_exfactory_date'])) }}</td>
+                        @else
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ explode("-", $item['stl_no'])[1] ?? ''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_garment_description'] != null ? $item['stl_garment_description']:''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['color_name']}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format($item['total_po_qty'],2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item['contract_value'],2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item['order_exfactory_date'])) }}</td>
+                        @endif
+                        
                       
                     </tr>
                     @endforeach

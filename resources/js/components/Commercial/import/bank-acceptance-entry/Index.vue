@@ -2,158 +2,273 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addItem">
-                        <i class="las la-plus-circle"></i> Add New
-                    </button>
-
-                    <!-- <v-select v-if="attributes.import_payment_due_date_approver" v-model="payment_due_date_lock_status" :options="paymentDueDateLockedStatus" label="name"></v-select> -->
-                </div>
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Bank Acceptance Entry List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
-                                    </v-card-title>
-                                </div>
-
-                                <div class="panel-body" id="printArea">
-                                    <div class="col-md-12 report-header">
-                                        <div style="text-align: center; width: 100%;">
-                                            <h5 style="margin: 0;font-size: 16px;">
-                                                <b>Bank Acceptance Entry List</b>
-                                            </h5>
-                                        </div>
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6 col-lg-6">
+                                <div class="btn-group" role="group">
+                                    <button id="per-page-dropdown" type="button"
+                                        class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
+                                        aria-haspopup="true" aria-expanded="false">
+                                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                        <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                            :key="show_per_page_index" class="dropdown-item"
+                                            @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                     </div>
-                                    <v-data-table
-                                        :headers="headers"
-                                        :items="filteredData"
-                                        :items-per-page="15"
-                                        :search="search"
-                                        class="elevation-2 table table-bordered"
-                                    >
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) + 1 }}
-                                        </template>
-                                        <template #item.lc_number="{ item }">
-                                            <td
-                                                :class="
-                                                    item.dad_status == 1
-                                                        ? 'bg-success'
-                                                        : ''
-                                                "
-                                            >
-                                                <a
-                                                    :style="
-                                                        item.dad_status == 1
-                                                            ? 'color: black'
-                                                            : 'color: #1976d2'
-                                                    "
-                                                    @click="parseInt(item.dad_lock_status) !== 1 ?
-                                                        get_bill_payment(
-                                                            item,
-                                                            tableData.indexOf(
-                                                                item
-                                                            )
-                                                        ) : null
-                                                    "
-                                                    >{{ item.lc_number }} <i v-if="parseInt(item.dad_lock_status) === 1" class="fa fa-lock text-danger" title="Dad Entry Locked! Contact with supervisor to unlock the dad entry."></i></a
-                                                >
-                                            </td>
-                                        </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                            class="hidden-print"
-                                        >
-                                            <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
-                                                </a>
-                                                <div class="dropdown-menu">
-                                                    <a
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            editItem(
-                                                                item,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
-                                                            )
-                                                        "
-                                                        ><i
-                                                            class="ace-icon fa fa-pencil bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Edit</span
-                                                        >
-                                                    </a>
-                                                    <a
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewItem(item)"
-                                                        ><i
-                                                            class="text-warning fa fa-eye bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
-                                                    </a>
-                                                    <a v-if="attributes.is_admin === true && !item.dad_date"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            deleteItem(
-                                                                item,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
-                                                            )
-                                                        "
-                                                        ><i
-                                                            class="fa fa-trash text-danger"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Delete</span
-                                                        >
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </template>
-                                    </v-data-table>
                                 </div>
+                                <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                    class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh
+                                </a>
 
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                </v-app>
+
+                            </div>
+
+
+                            <div class="col-sm-12 col-md-6 col-lg-6 d-flex" style="justify-content: end;">
+                                <button class="btn btn-primary btn-sm mr-3" @click="addItem"><i
+                                        class="las la-plus-circle"></i> Add New</button>
+                                <div class="form-group has-search">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input"
+                                        v-model.trim="options.request.search" autofocus
+                                        placeholder="Type here to search..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <template>
+                            <div class="row">
+                                <div class="col-sm-12 col-md-12">
+                                    <div class="table-container">
+                                        <table class="table table-bordered table-sm" id="app-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center table-title"
+                                                        v-for="(column, index) in options.columns"
+                                                        v-show="column.isVisible" :key="index">
+                                                        <!-- <template v-if="index == 1">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.ls_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 2">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.hr_unit_short_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:80px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 3">
+                                                            <v-select v-model="options.filter.mr_buyer_b_id"
+                                                                :options="Object.values(attributes.buyers)"
+                                                                label="b_shortname"
+                                                                :reduce="(b) => b.b_id" id="b_shortname"
+                                                                placeholder="Buyer"
+                                                                style="font-weight: normal;color: #758489;width: 100px;height: 39px;padding: 0;">
+                                                            </v-select>
+
+                                                        </template>
+                                                        <template v-else-if="index == 4">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.stl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 5">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_code" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:100px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 6">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.order_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 7">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:200px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 8">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.clr_qty" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 9">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.marker_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 10">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.cut_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
+                                                        </template>
+                                                        <template v-else-if="index == 13">
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                        <template v-else-if="index == 14">
+                                                            <v-select v-model="options.filter.status"
+                                                                :options="laysheet_status"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="laysheet_status"
+                                                                placeholder="Status"
+                                                                style="font-weight: normal;color: #758489;width: 180px;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                        </template>
+                                                        <template v-else> -->
+                                                            {{ column.title }}
+                                                               
+                                                        <!-- </template> -->
+
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <loader v-if="options.loader" :columns="options.columns" />
+                                                <template v-else>
+                                                    <tr v-for="(row, row_index) in options.responseData" :key="row_index" :class="parseInt(row.dad_status) === 1 ? 'table-success' : (parseFloat(row.exchange_rate) > 0 ? 'table-warning' : '')">
+                                                        <td  v-for="(column, column_index) in options.columns" :key="column_index" :style="{ textAlign: column.textAlign ? column.textAlign : 'left' }" v-show="column.isVisible">
+                                                            <template v-if="column.type === 'sl'">
+                                                                {{ (parseInt(row_index) + parseInt(1)) }}
+                                                            </template>
+                                                            <template v-else-if="column.type === 'text'">
+                                                                <template v-if="column.key == 'hr_unit'">
+                                                                    {{ attributes.units[row.hr_unit]?.name }}
+                                                                </template>
+                                                                <template v-else-if="column.key == 'btb_type'">
+                                                                    {{ attributes.btb_types[row.btb_type] }}
+                                                                </template>
+                                                                <template v-else-if="column.key == 'lc_type_id'">
+                                                                    {{ attributes.lc_types[row.lc_type_id]?.name }}
+                                                                </template>
+                                                                <template v-else-if="column.key == 'from_date_id'">
+                                                                    {{ attributes.tenor[row.from_date_id]?.name }}
+                                                                </template>
+                                                                <template v-else-if="column.key == 'currency_id'">
+                                                                    {{ attributes.currencies[row.currency_id]?.name }}
+                                                                </template>
+                                                                <template v-else-if="column.key == 'bl_no'">
+                                                                   <span v-html="addNewLine(row.bl_no)"></span>
+                                                                </template>
+
+                                                                <template v-else>
+                                                                    {{ row[column.key] }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else-if="column.type === 'link'">
+                                                                <a :href="column.url">{{ row[column.key] }}</a>
+                                                            </template>
+                                                            <template v-else-if="column.type === 'object'">
+                                                                {{ column.modifier(row[column.key], row) }}
+                                                            </template>
+
+                                                            <template v-else-if="column.type === 'action'">
+                                                                <div class="btn-group">
+                                                                    <a type="button" data-toggle="dropdown"
+                                                                        aria-haspopup="true" aria-expanded="true"
+                                                                        title="Action" @click.prevent="closeAction">
+                                                                        <i
+                                                                            class="las la-cog icon-action action-icon-group"></i>
+                                                                    </a>
+                                                                    <div class="dropdown-menu dropdown-button-menu">
+                                                                        <a v-if="parseInt(row.dad_status) !== 1"
+                                                                            type="button"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="editItem(row,options.responseData.indexOf(row))"><i
+                                                                                class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
+                                                                            <span class="text-black">Edit</span>
+                                                                        </a>
+                                                                        
+                                                                        <a type="button"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewItem(row)"><i
+                                                                                class="ace-icon fa fa-eye bigger-120 text-warning"></i>
+                                                                            <span class="text-black">View</span>
+                                                                        </a>
+                                                                    
+                                                                        <a v-if="parseInt(row.dad_status) !== 1"
+                                                                            type="button"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="get_bill_payment(row,options.responseData.indexOf(row))"><i
+                                                                                class="ace-icon fa fa-usd bigger-120 text-success"></i>
+                                                                            <span class="text-black">Payment Entry</span>
+                                                                        </a>
+
+                                                                    </div>
+                                                                </div>
+                                                                <!-- </center> -->
+                                                            </template>
+                                                            <template v-else-if="column.type === 'custom-html'">
+                                                                <span :class="column.className"
+                                                                    v-html="column.modifier(row[column.key], row)"></span>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row row-pagination pt-3" v-if="options.loader === false">
+                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                        <ul class="pagination justify-content-end">
+                                            <li class="page-item"
+                                                :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.first)">
+                                                    <i class="las la-angle-double-left"></i> First </a>
+                                            </li>
+                                            <li class="page-item"
+                                                :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                                    title="Previous">
+                                                    <i class="las la-angle-left"></i>
+                                                </a>
+                                            </li>
+
+                                            <template
+                                                v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                                <li class="page-item"
+                                                    :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                        {{ pagination.label }}
+                                                    </a>
+                                                </li>
+                                            </template>
+
+                                            <li class="page-item"
+                                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" title="Next"
+                                                    @click.prevent="getListData(options.links.next)">
+                                                    <i class="las la-angle-right"></i>
+                                                </a>
+                                            </li>
+                                            <li class="page-item"
+                                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.last)">
+                                                    Last <i class="las la-angle-double-right"></i> </a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
             </div>
         </div>
-        <!-- modal -->
+        
 
         <!-- Start :: Entry Modal-->
         <div id="right_modal_item" v-if="bankAcceptanceModal" role="dialog" aria-labelledby="right_modal_item"
@@ -833,8 +948,8 @@
                                                 v-model="
                                                     inputPaymentBillField.currency_id
                                                 "
-                                                :options="resultData.currencyList"
-                                                label="currency_name"
+                                                :options="Object.values(attributes.currencies)"
+                                                label="name"
                                                 :reduce="
                                                     (currency_name) => currency_name.id
                                                 "
@@ -1043,119 +1158,282 @@ export default {
             payment_due_date_lock_status: "",
             selected_bill_payment_index: null,
             target:null,
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7px",
-                    divider: true,
-                    class: "custom-header",
-                },
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 15, 25, 50, 100, "All"],
+            dataUrl: window.location.origin + "/commercial/import/bank-acceptance-entry-list",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "ERP Code",
+                        type: "text",
+                        key: "code",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center',
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "hr_unit",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bank",
+                        type: "text",
+                        key: "bank",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Supplier",
+                        type: "text",
+                        key: "sup_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "L/C No.",
+                        type: "text",
+                        key: "lc_number",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Local/Foreign",
+                        type: "text",
+                        key: "lc_status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "BTB Type",
+                        type: "text",
+                        key: "btb_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "L/C Type",
+                        type: "text",
+                        key: "lc_type_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "L/C Period",
+                        type: "text",
+                        key: "lc_period",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Supplier Period",
+                        type: "text",
+                        key: "supplier_period",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Tenor",
+                        type: "text",
+                        key: "from_date_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Item",
+                        type: "text",
+                        key: "item",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bank Bill No",
+                        type: "text",
+                        key: "bank_bill_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "BL No.",
+                        type: "text",
+                        key: "bl_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Currency",
+                        type: "text",
+                        key: "currency_id",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Value",
+                        type: "text",
+                        key: "value",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Acceptance Date",
+                        type: "text",
+                        key: "acceptance_date",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Due Date",
+                        type: "text",
+                        key: "due_date",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Supplier Due Date",
+                        type: "text",
+                        key: "supplier_due_date",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Exc. Rate",
+                        type: "text",
+                        key: "exchange_rate",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Acceptance Commisssion (BDT)",
+                        type: "text",
+                        key: "acceptance_comm",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Days Of Interest",
+                        type: "text",
+                        key: "days_of_int",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Interest Rate",
+                        type: "text",
+                        key: "interest_rate",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Interest Value",
+                        type: "text",
+                        key: "interest_amount",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Paid Value",
+                        type: "text",
+                        key: "dad_amount",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Paid Date",
+                        type: "text",
+                        key: "dad_date",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Reimbursement Charge",
+                        type: "text",
+                        key: "reimbursement_charge",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
 
-
-                {
-                    text: "Code",
-                    value: "code",
-                    align: "left",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 15,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
                 },
-                {
-                    text: "Bank",
-                    value: "bank_name",
-                    align: "left",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
                 },
-                {
-                    text: "File No.",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                filter: {
+                    ls_code:null,
+                    hr_unit_short_name:null,
+                    mr_buyer_b_id:null,
+                    stl_no:null,
+                    order_code:null,
+                    order_qty:null,
+                    clr_name:null,
+                    clr_qty:null,
+                    marker_no:null,
+                    cut_no:null,
+                    status:null,
+                    from_date:null,
+                    to_date:null
                 },
-                {
-                    text: "L/C Number",
-                    value: "lc_number",
-                    align: "left",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Bank Ref No",
-                    value: "bank_bill_no",
-                    align: "left",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Supplier",
-                    value: "sup_name",
-                    align: "left",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "B/L No.",
-                    value: "bl_no",
-                    align: "left",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-
-                {
-                    text: "Acceptance Date",
-                    value: "acceptance_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-
-                {
-                    text: "Due Date",
-                    value: "due_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Supplier Due Date",
-                    value: "supplier_due_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Value",
-                    value: "value",
-                    align: "right",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
-            ],
-            tableData: [],
-            resultData: [],
+            },
             viewData: {},
             editData: {},
             editIndex: "",
@@ -1175,18 +1453,35 @@ export default {
             checkedInvoice:[],
             isCheckAll:false,
             searchValue:"",
-            currentDate:null
+            currentDate:null,
+            attributes:{},
         };
     },
-    props: ["attributes"],
+    props: ["payment_due_date_approver"],
 
     created() {
-        this.tableData = this.attributes.bank_acceptance;
-        this.resultData = this.attributes;
-        this.editIndex = "";
+        this.loadAttributes();
+    },
+    mounted() {
         this.currentDate = moment().format('YYYY-MM-DD');
+        this.getListData();
     },
     watch:{
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
+        },
+        "options.filter.code": function () {
+            this.getListData();
+        },
+        "options.filter.invoice_no": function () {
+            this.getListData();
+        },
         "inputPaymentBillField.interest_rate": function (value) {
             this.inputPaymentBillField.interest_rate =  parseFloat(String(value).replace(/,/g, ""));
         },
@@ -1271,6 +1566,100 @@ export default {
     },
 
     methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    this.options.filter[keyIndex] = "";
+                }
+            }
+            this.getListData();
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
+        async loadAttributes() {
+            await axios.get('/commercial/import/bank-acceptance-entry-attributes')
+                .then(response => {
+                    this.attributes = response.data;
+                })
+                .catch(error => {
+                    console.error("Error loading attributes:", error);
+                });
+        },
         removeCdAmountComma(acc)
         {
             acc.acceptance_comm = acc.acceptance_comm.replace(/,/g,"");
@@ -1412,9 +1801,7 @@ export default {
                                 res.data.status === true ? "success" : "error"
                             );
                         if (res.data.status === true) {
-                            Object.values(res.data.value).forEach((item) => {
-                                this.filteredData.unshift(item);
-                            });
+                            this.getListData();
 
 
                             this.bankAcceptanceModal = false;
@@ -1429,32 +1816,38 @@ export default {
                 $.notify("Please checked at least one B/L No.", "error");
             }
         },
-        editItem(data, k) {
-            this.editData = data;
-            this.editIndex = k;
-            this.editModal = true;
-            this.errors = {};
+        async editItem(data, k) {
+            this.editData = {...data,imports:[]};
+            await axios
+                .get(`/commercial/import/bank-acceptance-entry-consignments/${data.id}`)
+                .then((res) => {
+                    this.editData.imports = res.data;
+                    this.editIndex = k;
+                    this.editModal = true;
+                    this.errors = {};
+                })
+                .catch((err) => {
+                    console.error(err);
+                });
+            
         },
         update(data) {
             var k = this.editIndex;
-            this.filteredData[k].bill_ex_rec_date = data.value.bill_ex_rec_date;
-            this.filteredData[k].acceptance_date = data.value.acceptance_date;
-            this.filteredData[k].negotiation_date = data.value.negotiation_date;
-            this.filteredData[k].bank_bill_no = data.value.bank_bill_no;
-            this.filteredData[k].discre_date = data.value.discre_date;
-            this.filteredData[k].discre_acp_date = data.value.discre_acp_date;
-            this.filteredData[k].days = data.value.days;
-            this.filteredData[k].due_date = data.value.due_date;
-            this.filteredData[k].supplier_due_date =
-                data.value.supplier_due_date;
+            this.getListData();
             this.editModal = false;
         },
-        viewItem(data) {
-            this.viewData = [];
-            this.viewData = data;
-            this.viewData.import_payment_due_date_approver = this.attributes.import_payment_due_date_approver;
-            // console.log(this.attributes.import_payment_due_date_approver, this.viewData);
-            this.viewModal = true;
+        async viewItem(data) {
+            this.viewData = {...data,imports:[]};
+            await axios
+                .get(`/commercial/import/bank-acceptance-entry-consignments/${data.id}`)
+                .then((res) => {
+                    this.viewData.imports = res.data;
+                    this.viewModal = true;
+                })
+                .catch((err) => {
+                    console.error(err);
+                });
+            
         },
 
         deleteItem(data, k) {
@@ -1634,7 +2027,6 @@ export default {
             this.inputPaymentBillField.dad_erq = data.value;
         },
         get_bill_payment(item, index) {
-            console.log(item);
             this.saveBtnDisable = this.saveBtnLoading = false;
             this.inputPaymentBillField =  {
                 id: item.id,
@@ -1647,7 +2039,7 @@ export default {
                 value:item.value,
                 dad_amount: item.dad_amount ? item.dad_amount : 0,
                 index:index,
-                currency_id: item.currency_id ? parseInt(item.currency_id) : 1,
+                currency_id: item.currency_id ? item.currency_id : 1,
                 dad_status:item.dad_status ? parseInt(item.dad_status) : 0,
                 dad_erq:item.dad_erq ? parseInt(item.dad_erq) : 3,
                 unit_id:item.hr_unit,
@@ -1712,16 +2104,7 @@ export default {
                         this.saveBtnDisable = this.saveBtnLoading = false;
                         $.notify(res.data.message, res.data.type);
                         if (res.data.type === "success") {
-                            this.tableData[this.inputPaymentBillField.index].dad_status = 1;
-                            this.tableData[this.inputPaymentBillField.index].dad_erq = this.inputPaymentBillField.dad_erq;
-                            this.tableData[this.inputPaymentBillField.index].dad_amount = this.inputPaymentBillField.dad_amount;
-                            this.tableData[this.inputPaymentBillField.index].interest_rate = this.inputPaymentBillField.interest_rate;
-                            this.tableData[this.inputPaymentBillField.index].interest_amount = this.inputPaymentBillField.interest_amount;
-                            this.tableData[this.inputPaymentBillField.index].dad_date = this.inputPaymentBillField.date;
-                            this.tableData[this.inputPaymentBillField.index].days_of_int = this.inputPaymentBillField.days_of_int;
-                            this.tableData[this.inputPaymentBillField.index].currency_id = this.inputPaymentBillField.currency_id;
-                            this.tableData[this.inputPaymentBillField.index].reimbursement_charge = this.inputPaymentBillField.reimbursement_charge;
-                            this.tableData[this.inputPaymentBillField.index].accounts = res.data.accounts;
+                            this.getListData();
                             this.bill_payment_dialog = false;
                         }
                     })
@@ -1734,6 +2117,26 @@ export default {
 
 
         },
+        addNewLine(invoices) {
+            let parts = invoices.split(',').map(p => p.trim());
+            let threshold = 2;
+
+            return parts.reduce((acc, cur, index) => {
+                acc += cur;
+
+                // add <br> after every threshold items (except last)
+                if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                    acc += '<br>';
+                } 
+                // otherwise add comma if not last element
+                else if (index !== parts.length - 1) {
+                    acc += ', ';
+                }
+
+                return acc;
+            }, '');
+        }
+
     },
 };
 </script>
@@ -1883,5 +2286,145 @@ input[type="number"] {
     display: flex;
     align-items: center;
     padding: 5px;
+}
+.custom-input-div{
+    border: 1px solid #d7dbda;
+    height: 35px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 10px;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -50px !important;
+}
+.table-container {
+    width: 100%;
+    /* height: 550px; */
+    overflow-x: scroll;
+}
+
+table#app-table th,
+table#app-table td {
+    white-space: nowrap;
+}
+
+table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+}
+
+table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
 }
 </style>

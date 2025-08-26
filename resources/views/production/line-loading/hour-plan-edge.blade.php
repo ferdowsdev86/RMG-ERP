@@ -6,6 +6,49 @@
         .table thead th {
             vertical-align: middle;
         }
+        .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 80px;
+        height: 34px;
+        }
+
+        .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        }
+
+        .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: bold;
+        color: white;
+        }
+
+        input:checked + .slider {
+            background-color: #000;
+            color: #fff;
+        }
+
+        .slider:before {
+        content: "Day";
+        }
+
+        input:checked + .slider:before {
+        content: "Night";
+        }
     </style>
 @endpush
 @php
@@ -62,7 +105,14 @@
                     </div>
                     <div class="card ">
                         <div class="p-4 pb-2 border-bottom d-flex justify-content-between">
-                            <h4 class="card-title" style="margin-bottom: 0px;">Line Loading Hour Plan</h4>
+                            <h4 class="card-title" style="margin-bottom: 0px;">Line Loading Hour Plan (<span id="planType" style="font-size:16px; font-weight: bold">Day</span>)</h4>
+                            <div class="float-right">
+                                <!-- Custom Toggle Button -->
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="dayNightToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
                         </div>
                         <div class="card-body">
                             
@@ -303,17 +353,18 @@
 
         // Get form values
         let month = $('input[name="month"]').val();
-        let unit = $('select[name="unit"]').val(); // Assuming it's a select box
+        let unit = $('select[name="unit"]').val(); 
+        let shift = $('#dayNightToggle').is(':checked') ? 'night' : 'day'; // ✅ read toggle
 
         // Validation check
         if (!month || !unit) {
             alert('Please select both Month and Unit before submitting.');
-            return; // Stop submission if validation fails
+            return; 
         }
 
+        // Add shift to formData
+        let formData = $(this).serialize() + "&shift=" + shift;  
 
-        let formData = $(this).serialize();  // Convert form to query string
-        // console.log(formData);
         $(".app-loader").show();
 
         // Construct the final URL with parameters
@@ -324,15 +375,13 @@
         // Update the browser URL without reloading
         window.history.pushState(null, '', finalUrl);
 
-
         $.ajax({
             url: finalUrl,
             type: 'GET',
             headers: {
-                'X-Requested-With': 'XMLHttpRequest'  // Marks as AJAX request
+                'X-Requested-With': 'XMLHttpRequest'
             },
             success: function(data) {
-                // console.log(data);
                 $('#planDataTable').html(data);
                 $(".app-loader").hide();
             },
@@ -341,7 +390,6 @@
                 $(".app-loader").hide();
             }
         });
-        
     });
 
     $(document).on('click', '.pagination a', function (e) {
@@ -366,6 +414,53 @@
             }
         });
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggle = document.getElementById("dayNightToggle");
+
+        // Set toggle initial based on URL param
+        const urlParams = new URLSearchParams(window.location.search);
+        let shift = urlParams.get("shift") || "day";
+        toggle.checked = (shift === "night");
+
+        toggle.addEventListener("change", function () {
+            let month = $('input[name="month"]').val();
+            let unit = $('select[name="unit"]').val();
+            let shift = this.checked ? "night" : "day";
+
+            if (!month || !unit) {
+                alert('Please select both Month and Unit before toggling.');
+                this.checked = false;
+                return;
+            }
+
+            let formData = $('#planDataForm').serialize() + "&shift=" + shift;
+            $(".app-loader").show();
+
+            let finalUrl = url + '/production-tracking/line-loading-hour-plan-edge?' + formData;
+
+            window.history.pushState(null, '', finalUrl);
+
+            $.ajax({
+                url: finalUrl,
+                type: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                success: function (data) {
+                    $('#planDataTable').html(data);
+                    $(".app-loader").hide();
+                },
+                error: function () {
+                    alert('Failed to load data.');
+                    $(".app-loader").hide();
+                }
+            });
+        });
+    });
+
+    document.getElementById('dayNightToggle').addEventListener('change', function () {
+        const planType = document.getElementById('planType');
+        planType.textContent = this.checked ? "Night" : "Day";
+    });
 
 </script>
 @endpush

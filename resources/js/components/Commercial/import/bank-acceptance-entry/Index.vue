@@ -156,6 +156,9 @@
                                                                 <template v-else-if="column.key == 'currency_id'">
                                                                     {{ attributes.currencies[row.currency_id]?.name }}
                                                                 </template>
+                                                                <template v-else-if="column.key == 'lc_number'">
+                                                                    <strong class="text-primary cursor-pointer" @click="get_bill_payment(row,options.responseData.indexOf(row))">{{ row.lc_number }}</strong>
+                                                                </template>
                                                                 <template v-else-if="column.key == 'bl_no'">
                                                                    <span v-html="addNewLine(row.bl_no)"></span>
                                                                 </template>
@@ -2402,7 +2405,7 @@ input[type="number"] {
 }
 .table-container {
     width: 100%;
-    /* height: 550px; */
+    height: 550px;
     overflow-x: scroll;
 }
 

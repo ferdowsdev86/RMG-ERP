@@ -1216,7 +1216,7 @@ class EmployeeController extends Controller
                
                 return $q;
                 });
-           $salaryFlag = true;
+            $salaryFlag = true;
             if($request->associate_id == auth()->user()->associate_id){
                 $inc = collect($increments)->sortByDesc('id')->first();
                 

@@ -12,10 +12,11 @@ use App\Models\GlobalSetting\BankCoa;
 use App\Models\Commercial\ImportMaster;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Commercial\CmBankAcceptanceImp;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Requests\Commercial\BankAcceptanceEntryRequest;
 use App\Http\Requests\Commercial\BankAcceptanceUpdateRequest;
-use App\Models\PmsModels\Accounts\EntryItem;
 
 class BankAcceptanceEntryController extends Controller
 {
@@ -28,42 +29,22 @@ class BankAcceptanceEntryController extends Controller
         ini_set('max_execution_time', 10000);
     }
 
-    public function index()
+    public function attributes()
     {
-        try {
-            $terms = request()->has('terms') ? request()->terms : '';
-            $imports = collect(DB::table('mbmcomm.import_master as im')
-            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->leftJoin('cm_file as f','btb.file_id','f.id')
-            ->select('im.id','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','f.file_no',
-            DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"),'im.cm_bank_acpt_id')
-            ->whereNotNull('im.cm_bank_acpt_id')
-            ->get())->groupBy('cm_bank_acpt_id');
-            $data['bank_acceptance'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','f.file_no','b.bank_name','f.hr_unit','btb.bank_id',
-            DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),'btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
-            ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
-            ->join('bank as b','btb.bank_id','=','b.id')
-            ->join('cm_file as f','btb.file_id','=','f.id')
-            ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-            ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
-            ->when($terms, function($q){
-                $q->where('dad_lock_status', 1);
-            })
-            ->whereNull('acc.deleted_at')
-            ->orderByDesc('acc.id')
-            ->get())->map(function($q) use ($imports){
-                $imports = isset($imports[$q->id]) ? $imports[$q->id]  : "";
-                $q->bl_no = collect($imports)->count() > 0 ? implode(', ',collect($imports)->pluck('bl_no')->all()) : "";
-                $q->imports = $imports;
-                return $q;
-            });
-
-            $data['currencyList']= Currency::get();
-
-            $data['is_admin'] = auth()->user()->hasRole('Super Admin');
-            $data['import_payment_due_date_approver'] = auth()->user()->can('Import Payment Due Date Approve');
-            $data['bank_accounts'] = DB::table('pms.bank_accounts')
+        $data['btb_types'] =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $data['lc_types']   = DB::table('mbmcomm.setup_lc_type')->select('lc_type_name as name','id')->get()->keyBy('id');
+        $data['tenor']      = DB::table('mbmcomm.setup_btb_from_date')->select('name','id')->get()->keyBy('id');
+        $data['currencies'] = DB::table('currencies')->select('currency_name as name','currency_symbol as symbol','id')->get()->keyBy('id');
+        $data['units']      = DB::table('hr_unit')->select('hr_unit_short_name as name','hr_unit_id as id')->get()->keyBy('id');
+        $data['bank_accounts'] = DB::table('pms.bank_accounts')
             ->whereIn('bat_id',[1,2,3,4])
             ->whereNotNull('bank_id')
             ->selectRaw("id,bank_id,bank_name, CONCAT(LEFT(number, 3), REPEAT('X', LENGTH(number) - 6), RIGHT(number, 3)) as account_number,
@@ -71,12 +52,65 @@ class BankAcceptanceEntryController extends Controller
             ->get()
             ->groupBy('bank_unit')
             ->toArray();
+        return response()->json($data);
+    }
 
-            return view('commercial/import/bank-acceptance-entry/index', compact('data'));
-        } catch (\Exception $e) {
-            $msg= $e->getMessage();
-            return redirect()->back()->with('error', $msg);
+    public function index()
+    {
+        $payment_due_date_approver = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Import Payment Due Date Approve') ? true : false;
+        return view('commercial.import.bank-acceptance-entry.index', compact('payment_due_date_approver'));
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = DB::table('mbmcomm.cm_bank_acceptance_imp as a')
+        ->join('mbmcomm.btb_master as btb', 'a.btb_master_id', '=', 'btb.id')
+        ->join('mbmcomm.import_master as m', 'm.cm_bank_acpt_id', '=', 'a.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->selectRaw("a.id,a.code,a.btb_master_id,f.file_no,btb.lc_number,btb.btb_type,sup.sup_name,btb.bank_id,bnk.short_code as bank,bnk.bank_name,btb.lc_period,
+        f.hr_unit,btb.supplier_period,btb.from_date_id,btb.lc_currency as currency_id,btb.lc_status,btb.lc_type_id,btb.lc_date,a.bank_bill_no,
+        a.value,a.acceptance_date,a.due_date,a.supplier_due_date,a.exchange_rate,a.acceptance_comm,a.days_of_int,a.interest_rate,a.dad_status,a.dad_erq,
+        a.interest_amount,a.dad_amount,a.dad_date,a.reimbursement_charge,(CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END) AS item,GROUP_CONCAT(DISTINCT m.transp_doc_no1 SEPARATOR ', ') AS bl_no,a.acceptance_commission_accounts,a.accounts")
+        ->groupBy('a.id')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('a.code', 'like', "%{$request->search}%")
+                ->orWhere('a.bank_bill_no', 'like', "%{$request->search}%")
+                ->orWhere('btb.lc_number', 'like', "%{$request->search}%")
+                ->orWhere('m.transp_doc_no1', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('bnk.short_code', 'like', "%{$request->search}%")
+                ->orWhere('sup.sup_name', 'like', "%{$request->search}%")
+                ->orWhere('a.value', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('a.id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
         }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
     public function store(BankAcceptanceEntryRequest $request)
@@ -1092,6 +1126,16 @@ class BankAcceptanceEntryController extends Controller
         }
         return $data;
 
+    }
+
+    public function consignments(int $id)
+    {
+        $imports = DB::table('mbmcomm.import_master')
+            ->select('id', 'transp_doc_no1 as bl_no', 'transp_doc_date as bl_date', DB::raw("(REPLACE(FORMAT(IFNULL(pkg_value,0), 2), ',', '')) AS value"))
+            ->where('cm_bank_acpt_id', $id)
+            ->get();
+
+        return response()->json($imports);
     }
 
 }

@@ -48,7 +48,7 @@ class BudgetController extends Controller{
             ->when($unit_id && !in_array('-1', $unit_id),function($q) use ($unit_id){
                 $q->whereIn('ei.unit_id', $unit_id);
             })
-            ->groupBy(['ei.cost_centre_id', 'ei.chart_of_account_id'])
+            ->groupBy(['ei.chart_of_account_id', 'ei.cost_centre_id'])
             ->orderBy('unit.hr_unit_short_name', 'asc')
             ->orderBy('cc.name', 'asc')
             ->get();

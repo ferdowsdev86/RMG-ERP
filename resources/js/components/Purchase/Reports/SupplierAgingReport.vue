@@ -114,7 +114,12 @@
                         <tbody>
                             <tr v-for="(supplier, k) in options.getData" :key="k">
                                 <td class="text-center">{{ ++k }}</td>
-                                <td>{{ supplier.name }}</td>
+                                <td>
+                                    <a :href="supplierLedgerLink(supplier)" v-if="[4, 5].includes(filter.bill_type)" target="_blank">
+                                        {{ supplier.name }}
+                                    </a>
+                                    <span v-else>{{ supplier.name }}</span>
+                                </td>
                                 <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
                                 <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
                                 <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
@@ -347,6 +352,18 @@ export default {
         // },
     },
     methods: {
+        supplierLedgerLink(row) {
+            console.log(row);
+            const base = '/pms/accounts/supplier-ledgers';
+            let billType = this.filter.bill_type;
+            const params = new URLSearchParams({
+                from_date: '2025-08-01',
+                to_date: '2025-08-26',
+                supplier_id_and_type: row.id,
+                coa: billType == 4 ? '225' : '226'
+            });
+            return `${base}?${params.toString()}`;
+        },
         async remove_paid_bill(val){
             this.removeBtnLoader = true;
             await axios.get('/accounting/supplier-aging-report/make-bill-paid/'+val.id+'/'+val.type)

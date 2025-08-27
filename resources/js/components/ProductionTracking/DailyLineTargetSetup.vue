@@ -432,6 +432,7 @@ export default {
                 ],
                 item:{},
                 totalQty: 0,
+                shift_id: null
             },
             formLoading: false,
             search: "",
@@ -805,23 +806,29 @@ export default {
             let opr_id = this.fields.opr_id;
             let prod_date = this.fields.production_date;
             let floor_id = this.fields.floor_id;
-
+            let shift_id = this.fields.shift_id;
             this.fields.lines_for_target = [];
 
             axios.post('/production-tracking/get-available-lines-for-target', {
                 "unit_id": unit_id,
                 "opr_id": opr_id,
                 "prod_date": prod_date,
-                "floor_id": floor_id
+                "floor_id": floor_id,
+                "shift_id": shift_id
             })
                 .then(response => {
                     this.$nextTick(() => {
                         let linesForTarget = response.data;
                         linesForTarget = linesForTarget.map(target => {
-                            if (target.man_hrs.length > 0) {
-                                target.man_hrs[0].calcTex = `${target.man_hrs[0].hour} x ${target.man_hrs[0].worker} = ${target.man_hrs[0].worker * target.man_hrs[0].hour}`
-                                target.man_hrs[0].calcResHr = target.man_hrs[0].worker * target.man_hrs[0].hour;
-                                target.man_hrs[0].calcResMin = target.man_hrs[0].worker * target.man_hrs[0].hour * 60;
+                            if (target.day_man_hrs.length > 0) {
+                                target.day_man_hrs[0].calcTex = `${target.day_man_hrs[0].hour} x ${target.day_man_hrs[0].worker} = ${target.day_man_hrs[0].worker * target.day_man_hrs[0].hour}`
+                                target.day_man_hrs[0].calcResHr = target.day_man_hrs[0].worker * target.day_man_hrs[0].hour;
+                                target.day_man_hrs[0].calcResMin = target.day_man_hrs[0].worker * target.day_man_hrs[0].hour * 60;
+                            }
+                            if (target.night_man_hrs.length > 0) {
+                                target.night_man_hrs[0].calcTex = `${target.night_man_hrs[0].hour} x ${target.night_man_hrs[0].worker} = ${target.night_man_hrs[0].worker * target.night_man_hrs[0].hour}`
+                                target.night_man_hrs[0].calcResHr = target.night_man_hrs[0].worker * target.night_man_hrs[0].hour;
+                                target.night_man_hrs[0].calcResMin = target.night_man_hrs[0].worker * target.night_man_hrs[0].hour * 60;
                             }
                             
                             return target;
@@ -840,7 +847,7 @@ export default {
             let prod_date = this.fields.production_date;
             let floor_id = this.fields.floor_id;
             let lines_for_target = this.fields.lines_for_target;
-
+           
             this.formLoading = true;
             axios.post('/production-tracking/generate-available-lines-for-target', {
                 "unit_id": unit_id,

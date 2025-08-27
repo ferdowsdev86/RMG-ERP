@@ -225,7 +225,7 @@
                                                                                     <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                                         {{ styleData.wip }}
-                                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i style="font-size: 18px;" class="la la-exclamation-triangle"></i></button>
                                                                                         <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                                     </td>
                                                                                 </tr>
@@ -287,7 +287,7 @@
                                                                         <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                             {{ styleData.wip }}
-                                                                            <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                            <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i style="font-size: 18px;" class="la la-exclamation-triangle"></i></button>
                                                                             <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                         </td>
                                                                     </tr>
@@ -387,7 +387,7 @@
                                                                     <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                         {{ styleData.wip }}
-                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i style="font-size: 18px;" class="la la-exclamation-triangle"></i></button>
                                                                         <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                     </td>
                                                                 </tr>

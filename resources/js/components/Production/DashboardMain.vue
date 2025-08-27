@@ -22,7 +22,7 @@
                                                 <strong>Production</strong>
                                             </div>
                                             <div>
-                                                <input type="date" v-model="previous_date" class="form-control bg-white"  @change.prevent="dailyProductionReport();loadEffData();getfloorEffData();loadHr();loadAbsent();loadSewingHourlyProdData();" />
+                                                <input type="date" v-model="previous_date" class="form-control bg-white" @change.prevent="dailyProductionReport();loadEffData();getfloorEffData();loadHr();loadAbsent();" />
                                             </div>
                                         </div>
                                     </div>
@@ -417,7 +417,7 @@
                                                 <strong>Efficiency</strong>
                                             </div>
                                             <div>
-                                                <input type="date" class="form-control bg-white" v-model="previous_date"  @change.prevent="dailyProductionReport();loadEffData();loadSewingHourlyProdData();" />
+                                                <input type="date" class="form-control bg-white" v-model="previous_date"  @change.prevent="dailyProductionReport();loadEffData();" />
                                             </div>
                                         </div>
                                     </div>
@@ -695,10 +695,35 @@
                                 <div class="row">
                                     <div class="col pl-2 pr-1">
                                         <div class="panel mb-1 mt-2">
-                                            <div class="panel-heading nav-year-heading flex items-baseline gap-x-5 bg-primary text-center">
-                                                <div class="bg-stroke block h-px flex-1"></div>
+                                            <div class="panel-heading nav-year-heading items-baseline gap-x-5 bg-primary text-center">
+                                                <!-- <div class="bg-stroke block h-px flex-1"></div>
                                                 <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Hourly Production</h4>
-                                                <div class="bg-stroke block h-px flex-1"></div>
+                                                <div class="bg-stroke block h-px flex-1">
+                                                    
+                                                </div> -->
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Hourly Production</h4>
+                                                    </div>
+                                                    <div style="width: 170px; color: black;">
+                                                        <div class="form-group form-group-select-option has-float-label select-search-group mb-0">
+                                                            <v-select
+                                                                v-model="shift"
+                                                                label="value"
+                                                                :reduce="shift => shift.key"
+                                                                :filterable="false"
+                                                                :options="shifts"
+                                                                id="mobile_shift"
+                                                                placeholder="Type to search shift..."
+                                                                @input="loadSewingHourlyProdData();"
+                                                            ></v-select>
+                                                            <label for="mobile_shift">Shift</label>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <input type="date" class="form-control bg-white" v-model="hourly_date" @change.prevent="loadSewingHourlyProdData();" />
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -706,7 +731,10 @@
                                 <div class="row">
                                     <!--  sewing data -->
                                     <div class="col-sm-12 sewing_section panel pt-0 mb-0">
-                                        <div class="panel-heading" style="border: 1px solid #0aa4b5;"><strong>Sewing Hourly Production</strong></div>
+                                        <div class="panel-heading p-1" style="border: 1px solid #0aa4b5;">
+                                            <strong>Sewing Hourly Production</strong>
+                                            
+                                        </div>
                                         <div class="panel-body p-0">
                                             <div class="table-responsive" style="min-height:190px;">
                                                 <table class="table table-sm table-bordered w-100 mb-1">
@@ -734,8 +762,8 @@
                                                             <td class="text-center" colspan="10">Loading ...</td>
                                                         </template>
                                                         <template v-else>
-                                                            <template v-for="(fData, fKey) in sewing_data.data">
-                                                                <tr v-for="(lData, lKey) in fData">
+                                                            <template v-for="(floorData) in sortedSewingFloors">
+                                                                <tr v-for="(lData, lKey) in floorData.fData">
                                                                     <td>{{ sewing_data.lines[lData.line_id] }}</td>
                                                                     <td>{{ lData.style_number }}</td>
                                                                     <td>{{ lData.target_quantity }}</td>
@@ -760,8 +788,8 @@
                                                                     <td>{{ lData.target_quantity - lData.total_production }}</td>
                                                                 </tr>
                                                                 <tr class="table-active">
-                                                                    <td colspan="2"><b>{{ sewing_data?.floors?.[fKey] || '' }}</b></td>
-                                                                    <td><b>{{ sewing_data.summary.target_qty[fKey] }}</b></td>
+                                                                    <td colspan="2"><b>{{ sewing_data?.floors?.[floorData.fKey] || '' }}</b></td>
+                                                                    <td><b>{{ sewing_data.summary.target_qty[floorData.fKey] }}</b></td>
                                                                     <td></td>
                                                                     <td></td>
                                                                     <td></td>
@@ -769,17 +797,17 @@
                                                                         <td :class="[
                                                                               head.label === 'Break' ? 'table-warning' : ''
                                                                             ]">
-                                                                            <b>{{ sewing_data.summary.hours[fKey][head.label] }}</b>
+                                                                            <b>{{ sewing_data.summary.hours[floorData.fKey][head.label] }}</b>
                                                                         </td>
                                                                     </template>
-                                                                    <td><b>{{ sewing_data.summary.total_production[fKey] }}</b></td>
+                                                                    <td><b>{{ sewing_data.summary.total_production[floorData.fKey] }}</b></td>
                                                                     <td><b>
-                                                                        {{ sewing_data.summary.lags_target[fKey] }}</b>
+                                                                        {{ sewing_data.summary.lags_target[floorData.fKey] }}</b>
                                                                     </td>
                                                                     <td>
-                                                                        <b :class="sewing_data.summary.lags_target[fKey] > 0?'text-red':''">{{ sewing_data.summary.short_dev[fKey] }}%</b>
+                                                                        <b :class="sewing_data.summary.lags_target[floorData.fKey] > 0?'text-red':''">{{ sewing_data.summary.short_dev[floorData.fKey] }}%</b>
                                                                     </td>
-                                                                    <td><b>{{ sewing_data.summary.target_qty[fKey] - sewing_data.summary.total_production[fKey] }}</b></td>
+                                                                    <td><b>{{ sewing_data.summary.target_qty[floorData.fKey] - sewing_data.summary.total_production[floorData.fKey] }}</b></td>
                                                                 </tr>
                                                             </template>
                                                             <tr class="bg-dark text-white">
@@ -811,7 +839,7 @@
                                     </div>
                                     <!--  finishing data -->
                                     <div class="col-sm-12 sewing_section panel pt-0 mb-0">
-                                        <div class="panel-heading" style="border: 1px solid #0aa4b5;"><strong>Finishing Hourly Production</strong></div>
+                                        <div class="panel-heading p-1" style="border: 1px solid #0aa4b5;"><strong>Finishing Hourly Production</strong></div>
                                         <div class="panel-body p-0">
                                             <div class="table-responsive" style="min-height:190px;">
                                                 <table class="table table-sm table-bordered w-100 mb-1">
@@ -1822,6 +1850,12 @@ export default {
             shipmentMonth:null,
             shipmentTargetFromDate:null,
             shipmentTargettoDate:null,
+            shifts: [
+                { key: "1", value: "Day" },
+                { key: "2", value: "Night" },
+            ],
+            shift: '',
+            hourly_date: '',
             shipmentTargetAcieveWeek:{
                 loader:false,
                 data:[]
@@ -2071,6 +2105,7 @@ export default {
         this.shipmentFromDate = this.date.monthStartDate;
         this.shipmentToDate = this.date.monthEndDate;
         this.previous_date = this.previous_date;
+        this.hourly_date = this.previous_date;
         this.shipmentMonth = moment().format('YYYY-MM');
         const today = moment();
         const startOfWeek = today.clone().day(today.day() >= 4 ? 4 : -3);
@@ -2080,14 +2115,14 @@ export default {
 
         // this.eff_date = this.previous_date;
         this.dailyProductionReport();
-        this.getfloorEffData();
+        /*this.getfloorEffData();
         this.shipmentTargetAcieveData('week');
         this.shipmentTargetAcieveData('month');
         this.getBasedOnProductionMonthData();
         this.loadHr();
         this.loadAbsent();
         // this.getBasedOnShipmentDateData();
-        this.loadEffData();
+        this.loadEffData();*/
         this.loadSewingHourlyProdData();
 
         // this.getMonthlyData();
@@ -3974,10 +4009,11 @@ export default {
             this.sewing_data.loading = true;
             let data = {
                 new: true,
-                production_date: this.previous_date,
+                production_date: this.hourly_date,
                 unit_id: this.selectedUnit,
                 floor_id: 'all',
-                opr_id: 2
+                opr_id: 2,
+                shift: this.shift
             };
             axios
             .post(this.url + "/production-tracking/hourly-production-status", data)
@@ -4001,10 +4037,11 @@ export default {
             this.finishing_data.loading = true;
             let data = {
                 new: true,
-                production_date: this.previous_date,
+                production_date: this.hourly_date,
                 unit_id: this.selectedUnit,
                 floor_id: 'all',
-                opr_id: 3
+                opr_id: 3,
+                shift: this.shift
             };
             axios
             .post(this.url + "/production-tracking/hourly-production-status", data)
@@ -4482,6 +4519,18 @@ export default {
 
             return [];
 
+        },
+        sortedSewingFloors() {
+            const floorEntries = Object.entries(this.sewing_data.data);
+
+            // Sort based on min line_serial inside each floor group
+            return floorEntries
+              .map(([fKey, fData]) => {
+                const lines = Object.values(fData);
+                const minSerial = Math.min(...lines.map(l => l.line_serial));
+                return { fKey, fData, minSerial }; // <-- keep fKey as string
+              })
+              .sort((a, b) => a.minSerial - b.minSerial);
         }
     }
 };

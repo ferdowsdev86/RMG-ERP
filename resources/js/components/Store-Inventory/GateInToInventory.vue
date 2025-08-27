@@ -1317,6 +1317,7 @@
                                                 <li role="presentation" :class="tab_active == 'inventory'?'active':''" @click="tab_active = 'inventory'"><a href="#inventory-tab" aria-controls="inventory-tab"     role="tab" data-toggle="tab">Inventory</a></li>
                                                 <li role="presentation" :class="tab_active == 'stock'?'active':''" @click="tab_active = 'stock'"><a href="#stock-tab" aria-controls="stock-tab" role="tab" data-toggle="tab">Stock</a></li>
                                                 <li role="presentation" :class="tab_active == 'leftover'?'active':''" @click="tab_active = 'leftover'"><a href="#leftover-tab" aria-controls="leftover-tab" role="tab" data-toggle="tab">Leftover</a></li>
+                                                <li role="presentation" :class="tab_active == 'issued'?'active':''" @click="tab_active = 'issued'"><a href="#issued-tab" aria-controls="issued-tab" role="tab" data-toggle="tab">Issued</a></li>
                                                 <!-- <li role="presentation" :class="tab_active == 'claim'?'active':''" @click="tab_active = 'claim'"><a href="#claim-tab" aria-controls="claim-tab" role="tab" data-toggle="tab">Claim</a></li> -->
                                             </ul>
                                             <div class="tab-content">
@@ -1325,7 +1326,7 @@
                                                         <thead>
                                                             <tr>
                                                                 <th class="bg-primary text-white" style="vertical-align: middle;" width="2%">
-                                                                    <div v-if="viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                    <div v-if="viewType == 'edit' && tab_active != 'issued'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
                                                                         <input type="checkbox" class="custom-control-input" id="all_check" v-model="all_area_check" value="false" @change="check_all_pi_data(roll_info.data[tab_active])">
                                                                         <label class="custom-control-label" for="all_check"></label>
                                                                     </div>
@@ -1348,7 +1349,7 @@
                                                                     <h4 class="capitalize">{{ tab_active }}</h4>
                                                                 </td>
                                                                 <td colspan="6">
-                                                                    <div v-if="viewType == 'edit'">
+                                                                    <div v-if="viewType == 'edit' && tab_active != 'issued'">
                                                                         <div class="add_item_new">
                                                                             <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add News</button>
                                                                         </div>
@@ -1377,14 +1378,14 @@
                                                             </tr>
                                                             <tr v-for="(roll, k) in roll_info.data[tab_active]" style="height: 41.62px;">
                                                                 <td class="text-center">
-                                                                    <div v-if="roll.fab_id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                    <div v-if="roll.fab_id != null && viewType == 'edit' && tab_active != 'issued'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
                                                                       <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.fab_id+'-'+k" v-model="area_check[tab_active].data" :value="roll" :disabled="parseInt(roll.is_rejected) == 1">
                                                                       <label class="custom-control-label" :for="tab_active+'-'+roll.fab_id+'-'+k"></label>
                                                                    </div>
-                                                                   <a v-if="roll.fab_id == null && viewType == 'edit'" class="btn btn-xs btn-outline-primary" @click="rollNoGenerate(roll)"><i class="fa fa-refresh"></i></a>
+                                                                   <a v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" class="btn btn-xs btn-outline-primary" @click="rollNoGenerate(roll)"><i class="fa fa-refresh"></i></a>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.roll">
+                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.roll">
                                                                     <p v-else>
                                                                         {{ roll.roll }} 
                                                                         <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
@@ -1399,7 +1400,7 @@
                                                                     </p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.sup_roll_no">
+                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.sup_roll_no">
                                                                     <p v-else>
                                                                         {{ roll.sup_roll_no }}
                                                                     </p>
@@ -1410,31 +1411,31 @@
                                                                     </p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.lot_no">
+                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.lot_no">
                                                                     <p v-else>
                                                                         {{ roll.lot_no }}
                                                                     </p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.width">
+                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.width">
                                                                     <p v-else>{{ roll.width }}</p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.shrinkage_group">
                                                                     <p v-else>{{ roll.shrinkage_group }}</p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.shade" >
+                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.shade" >
                                                                     <p v-else>{{ roll.shade }}</p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit'" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
+                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
                                                                     <p v-else>
                                                                         {{ roll.qty }}
                                                                     </p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
                                                                     <p v-else>{{ roll.remaining_qty }}</p>
                                                                 </td>
                                                             </tr>
@@ -1805,6 +1806,10 @@
                         data:[]
                     },
                     leftover:{
+                        check: false,
+                        data:[]
+                    },
+                    issued:{
                         check: false,
                         data:[]
                     },
@@ -3026,7 +3031,9 @@
                 this.area_check.stock.check = true;
                 this.area_check.stock.data = [];
                 this.area_check.leftover.check = true;
-                this.area_check.leftover.data = [];
+                this.area_check.leftover.check = true;
+                this.area_check.issued.data = [];
+                this.area_check.issued.data = [];
             },
 
             rollNoGenerate(roll) {

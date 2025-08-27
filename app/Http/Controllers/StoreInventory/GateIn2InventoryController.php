@@ -6792,6 +6792,7 @@ class GateIn2InventoryController extends Controller
                                         DB::raw("CASE WHEN inv.roll_stage = 1 THEN true ELSE false END as is_inventory"),
                                         DB::raw("CASE WHEN inv.roll_stage = 2 THEN true ELSE false END as is_stock"),
                                         DB::raw("CASE WHEN inv.roll_stage = 3 THEN true ELSE false END as is_leftover"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 99 THEN true ELSE false END as is_issued"),
                                         "fab.roll_type"
                                     )
                                     ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
@@ -6859,8 +6860,10 @@ class GateIn2InventoryController extends Controller
                         $q->stage_name = 'inventory';
                     } elseif ($q->roll_stage == 2) {
                         $q->stage_name = 'stock';
-                    } else {
+                    } elseif ($q->roll_stage == 3) {
                         $q->stage_name = 'leftover';
+                    } elseif ($q->roll_stage == 99) {
+                        $q->stage_name = 'issued';
                     }
                     return $q;
                 })->groupBy('stage_name', true)->all();
@@ -7147,7 +7150,7 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException("Color not found!");
             }
             // dd($fields['inventory_qty']);
-
+            unset($stData['issued']);
 
             $newRolls = [];
 
@@ -7218,6 +7221,7 @@ class GateIn2InventoryController extends Controller
             $stageMap = [
                 'stock' => 2,
                 'leftover' => 3,
+                'issued' => 99,
             ];
 
             $fabClrRollIds = [];

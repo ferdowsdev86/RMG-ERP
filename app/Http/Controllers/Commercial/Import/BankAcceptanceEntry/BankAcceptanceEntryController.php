@@ -910,7 +910,7 @@ class BankAcceptanceEntryController extends Controller
                             $value['type'],
                             $value['status']
                         ];
-                        if($acceptance_comm_date >= '2025-05-01')
+                        if($acceptance_comm_date >= '2025-08-01')
                         {
                             $value['entry_id'] = '';
                             if($acceptance_comm > 0 && $coa_id)

@@ -727,33 +727,38 @@ class HourlyProductionStatusController extends Controller
                     if ($request->floor_id != 'all') {
                         $queryDailyLine->where('hr_floor_id', $request->floor_id);
                     }
-    
+                    if(isset($request->shift) && $request->shift != '') {
+                        $queryDailyLine->where('shift', $request->shift);
+                    }
                     $dailyLineTarget = $queryDailyLine->get();
     
                     $data['daily_target'] = $queryDailyLine->get()->keyBy('hr_line_id')->groupBy('hr_floor_id', true);
                     
                     // $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
-                    $hourData = DB::table('hourly_production_outputs as h')
-                                    ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 'dp.stl_id',
-                                    DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
-                                    DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 
-                                    'h.nth_hour', 'h.prod_qty', 
-                                    DB::raw("'0' as daily_total"),
-                                    'l.serial as line_serial'
-                                    // 'dp.prod_qty as daily_total'
-                                    )
-                                    ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
-                                    ->join('pt_sewing_daily_line_targets as pt', 'h.hr_line_id', 'pt.hr_line_id')
-                                    ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
-                                    ->where("h.production_date", $request->production_date)
-                                    ->where("pt.opr_id", $request->opr_id)
-                                    // ->where("dp.status", "Out")
-                                    ->where("pt.production_date", $request->production_date)
-                                    ->whereIn("h.hr_line_id", $lineId)
-                                    ->orderBy("l.serial", 'asc')
-                                    ->get();
-
+                    $queryHourData = DB::table('hourly_production_outputs as h')
+                        ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'pt.shift', 'h.hr_line_id', 'dp.stl_id',
+                        DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
+                        DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 
+                        'h.nth_hour', 'h.prod_qty', 
+                        DB::raw("'0' as daily_total"),
+                        'l.serial as line_serial'
+                        // 'dp.prod_qty as daily_total'
+                        )
+                        ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
+                        ->join('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
+                        ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
+                        ->where("h.production_date", $request->production_date)
+                        ->where("pt.opr_id", $request->opr_id)
+                        // ->where("dp.status", "Out")
+                        ->where("pt.production_date", $request->production_date)
+                        ->whereIn("h.hr_line_id", $lineId);
+                    if(isset($request->shift) && $request->shift != '') {
+                        $queryHourData->where('pt.shift', $request->shift);
+                    }
+                    $hourData = $queryHourData->orderBy("l.serial", 'asc')
+                        ->get();
+                    $maxNthHour = collect($hourData)->max('nth_hour')??0;
                     $main = [];
                     $largestNthHour = 0;
                     collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour, $styles) {
@@ -840,7 +845,7 @@ class HourlyProductionStatusController extends Controller
              
                     $head = [];
                     $hourHead = [];
-                    for ($i=0; $i <= $largestNthHour; $i++) { 
+                    for ($i=0; $i <= $maxNthHour; $i++) { 
                         $head[$i] = $i;
                         if($i > 0) {
                             if($i == 5) {
@@ -850,7 +855,7 @@ class HourlyProductionStatusController extends Controller
                             $hourHead[] = ['key'=> $i, 'label'=> $i];
                         }
                     }
-                    // dd($hourHead);
+
                     $summary = [];
                     $summary['hours'] = collect($main)->map(function($q)use($head){
                         $qHour = array_column($q, 'hours');
@@ -902,7 +907,7 @@ class HourlyProductionStatusController extends Controller
                     $data['value'] = $main;
                     $data['largest_nth_hour'] = intval($largestNthHour);
                     $data['hour_head'] = $hourHead;
-                    // dd($data);
+                    // dd($summary);
                     $data['type'] = 'success';
                 } catch (\Throwable $e) {
                     // dd($e->getMessage());

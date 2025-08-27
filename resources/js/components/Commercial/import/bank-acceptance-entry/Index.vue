@@ -156,6 +156,9 @@
                                                                 <template v-else-if="column.key == 'currency_id'">
                                                                     {{ attributes.currencies[row.currency_id]?.name }}
                                                                 </template>
+                                                                <template v-else-if="column.key == 'lc_number'">
+                                                                    <strong class="text-primary cursor-pointer" @click="get_bill_payment(row,options.responseData.indexOf(row))">{{ row.lc_number }}</strong>
+                                                                </template>
                                                                 <template v-else-if="column.key == 'bl_no'">
                                                                    <span v-html="addNewLine(row.bl_no)"></span>
                                                                 </template>
@@ -1470,8 +1473,13 @@ export default {
         "options.request.per_page": function () {
             this.getListData();
         },
-        "options.request.search": function () {
+        "options.request.search": function (value) {
             clearTimeout(this.delayTimeout);
+            const cleanedValue = String(value).replace(/,/g, "");
+            if (cleanedValue !== value) {
+                this.options.request.search = cleanedValue;
+                return;
+            }
             this.delayTimeout = setTimeout(() => {
                 this.getListData();
             }, 1000);
@@ -2397,7 +2405,7 @@ input[type="number"] {
 }
 .table-container {
     width: 100%;
-    /* height: 550px; */
+    height: 550px;
     overflow-x: scroll;
 }
 

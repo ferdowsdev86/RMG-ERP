@@ -497,18 +497,25 @@ class DailyProductionController extends Controller
                     return $p;
                 });
                 // dd($detailsProData);
-                $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData, $floors) {
-                    return collect($f)->map(function($l) use ($floor, $line, $detailsProData, $floors) {
-                        $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
-                        $l->floor_name = $floor[$floors[$l->hr_line_id]->hr_line_floor_id]['hr_floor_name'] ?? '';
-                        $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
-                        $l->in_qty = collect($l->value)->sum('in_qty') ?? 0;
-                        $l->out_qty = collect($l->value)->sum('out_qty') ?? 0;
-                        $totalCount = count($l->value);
-                        $l->row_count = $totalCount > 1 ? $totalCount + 2 : $totalCount + 1;
+                $alreadyProcessedLines = [];
+                $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk) use ($floor, $line, $detailsProData, $floors, &$alreadyProcessedLines) {
+                    return collect($f)->map(function($l) use ($floor, $line, $detailsProData, $floors, &$alreadyProcessedLines) {
+                        if (!isset($alreadyProcessedLines[$l->hr_line_id])) {
+                            $alreadyProcessedLines[$l->hr_line_id] = $l->hr_line_id;
+                            $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
+                            $l->floor_name = $floor[$floors[$l->hr_line_id]->hr_line_floor_id]['hr_floor_name'] ?? '';
+                            $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
+                            $l->in_qty = collect($l->value)->sum('in_qty') ?? 0;
+                            $l->out_qty = collect($l->value)->sum('out_qty') ?? 0;
+                            $totalCount = count($l->value);
+                            $l->row_count = $totalCount > 1 ? $totalCount + 2 : $totalCount + 1;
 
-                        return $l;
-                    })->values();
+                            return $l;
+                        } else {
+                            return false;
+                        }
+                        
+                    })->filter()->values();
                 })->values();
                 $data['value'] = $prodData;
             }

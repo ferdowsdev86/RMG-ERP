@@ -31,7 +31,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-12 col-md-3 px-1">
+            <div class="col-sm-12 col-md-2 px-1">
                 <div class="form-group m-0 has-float-label">
                     <input
                         type="date"
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-12 col-md-3 px-1">
+            <div class="col-sm-12 col-md-2 px-1">
                 <div class="form-group m-0 has-float-label select-search-group">
                     <v-select required v-model="$parent.fields.floor_id" :options="$parent.floors"
                             label="hr_floor_name" @input="$parent.getFloorLines"
@@ -65,6 +65,20 @@
                     <label for="unit_floor">Unit Floors </label>
                     <small v-if="$parent.errors.floor_id"
                         class="text-danger">{{ $parent.errors.floor_id[0] }}</small>
+                </div>
+            </div>
+
+            <div class="col-sm-12 col-md-2 px-1">
+                <div class="form-group m-0 has-float-label select-search-group">
+                    <v-select required v-model="$parent.fields.shift_id" :options="[{'label': 'Day', 'value': 1}, {'label': 'Night', 'value': 2}]"
+                            label="label"
+                            :reduce="item => item.value" id="shift"
+                            placeholder="Select a Shift">
+                        
+                    </v-select>
+                    <label for="unit_floor">Shift </label>
+                    <small v-if="$parent.errors.shift_id"
+                        class="text-danger">{{ $parent.errors.shift_id[0] }}</small>
                 </div>
             </div>
             <div class="col-sm-12 col-md-2 px-1">
@@ -80,20 +94,42 @@
             <table class="table table-bordered">
                 <thead>
                     <tr>
+                        <th colspan="3">&nbsp;</th>
+                        <th class="day-shift text-center" colspan="4" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">Day</th>
+                        <th class="night-shift text-center" colspan="4" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 2">Night</th>
+                    </tr>
+                    <tr>
                         <th>Serial</th>
                         <th>Line</th>
                         <th>Floor</th>
-                        <!-- <th style="width: 12px;">Style</th> -->
-                       <th>Target Hour <small style="color: red">*</small></th>
-                       <!-- <th>Without Prod.</th> -->
-                        <!--  <th>Production Target <small style="color: red">*</small></th>
-                        <th>Target Number of Worker</th> -->
-                        <th>Floor Line Target</th>
-                        <!-- <th>Monthly Target</th> -->
-                        <th>{{ $parent.fields.opr_id == 2 ? 'Worker In Intial Hr' : 'Actual Number of Worker' }}</th>
-                        <th v-if="$parent.fields.opr_id == 2">Man Hour</th>
-                        <th v-else>Actual Hour</th>
+                        <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                            <th>Target Hour <small style="color: red">*</small></th>
+                            <th>Floor Line Target</th>
+                            <th>{{ $parent.fields.opr_id == 2 ? 'Worker In Intial Hr' : 'Actual Number of Worker' }}</th>
+                            <th v-if="$parent.fields.opr_id == 2">Man Hour</th>
+                            <th v-else>Actual Hour</th>
+                        </template>
+                        
+                        <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 2">
+                            <th class="night">Target Hour <small style="color: red">*</small></th>
+                            <th class="night">Floor Line Target</th>
+                            <th class="night">{{ $parent.fields.opr_id == 2 ? 'Worker In Intial Hr' : 'Actual Number of Worker' }}</th>
+                            <th class="night" v-if="$parent.fields.opr_id == 2">Man Hour</th>
+                            <th class="night" v-else>Actual Hour</th>
+                        </template>
                     </tr>
+                    <!-- <tr v-if="$parent.fields.shift_id == null">
+                        <th colspan="3">&nbsp;</th>
+                        <th>Day</th>
+                        <th>Night</th>
+                        <th>Day</th>
+                        <th>Night</th>
+                        <th>Day</th>
+                        <th>Night</th>
+                        <th>Day</th>
+                        <th>Night</th>
+                        <th>&nbsp;</th>
+                    </tr> -->
                 </thead>
 
                 <tbody>
@@ -104,44 +140,60 @@
                                 <td>{{ line.hr_line_name }}</td>
                                 <td>{{ line.hr_floor_name }}</td>
 
-                               <td style="width: 200px; position: relative;">
-                                    <input :style="parseInt($parent.fields.lines_for_target[k].target_hour) > 0 && ($parent.fields.lines_for_target[k].floor_quantity == null || $parent.fields.lines_for_target[k].floor_quantity == '' || $parent.fields.lines_for_target[k].floor_quantity == undefined) ? 'width: 70%' : ''" class="form-control" v-model="$parent.fields.lines_for_target[k].target_hour">
-                                    <span style="position: absolute; top: 10px; right: 15px;" v-if="parseInt($parent.fields.lines_for_target[k].target_hour) > 0 && ($parent.fields.lines_for_target[k].floor_quantity == null || $parent.fields.lines_for_target[k].floor_quantity == '' || $parent.fields.lines_for_target[k].floor_quantity == undefined)"><input type="checkbox" v-model="$parent.fields.lines_for_target[k].production_without_target" checked> WOP</span>
+                                <td style="width: 200px; position: relative;" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                                    <input :style="parseInt($parent.fields.lines_for_target[k].day_target_hour) > 0 && ($parent.fields.lines_for_target[k].day_floor_quantity == null || $parent.fields.lines_for_target[k].day_floor_quantity == '' || $parent.fields.lines_for_target[k].day_floor_quantity == undefined) ? 'width: 40%' : ''" class="form-control" v-model="$parent.fields.lines_for_target[k].day_target_hour">
+                                    <span style="position: absolute; top: 10px; right: 15px;" v-if="parseInt($parent.fields.lines_for_target[k].day_target_hour) > 0 && ($parent.fields.lines_for_target[k].day_floor_quantity == null || $parent.fields.lines_for_target[k].day_floor_quantity == '' || $parent.fields.lines_for_target[k].day_floor_quantity == undefined)"><input type="checkbox" v-model="$parent.fields.lines_for_target[k].day_production_without_target" checked> WOP</span>
                                 </td>
-                              <!--   <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].plan_target">
+                                <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                                    <td style="width: 200px" v-if="$parent.fields.opr_id == 1 || $parent.fields.opr_id == 9">
+                                        <input class="form-control" style="float: left;"  v-model="$parent.fields.lines_for_target[k].day_floor_quantity">
+                                    </td>
+                                    <td style="width: 200px" v-else>
+                                        <input class="form-control" style="float: left; width: 65%;" readonly v-model="$parent.fields.lines_for_target[k].day_floor_quantity">
+                                        <button type="button" style="float: right;" @click="openStyleModal(line, k, 'day')" class="btn btn-sm btn-success pull-center">
+                                            <i style="font-size: 20px;" class="las la-plus-square"></i>
+                                        </button>
+                                    </td>
+                                </template>
+                                <td style="width: 200px" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                                    <input class="form-control"  v-model="$parent.fields.lines_for_target[k].day_actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].day_id != null">
                                 </td>
-                                <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].total_worker">
-                                </td> -->
-                                <!-- <td>
-                                    
-                                </td> -->
-                                <td style="width: 200px" v-if="$parent.fields.opr_id == 1 || $parent.fields.opr_id == 9">
-                                     <input class="form-control" style="float: left;"  v-model="$parent.fields.lines_for_target[k].floor_quantity">
+                                <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                                    <td style="width: 200px;" v-if="$parent.fields.opr_id == 2">
+                                        {{ line.day_total_man_hrs??0 }}
+                                    </td>
+                                    <td v-else style="width: 200px">
+                                        <input class="form-control" v-model="$parent.fields.lines_for_target[k].day_actual_hour">
+                                    </td>
+                                </template>
+
+                                <td style="width: 200px; position: relative;" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 2">
+                                    <input :style="parseInt($parent.fields.lines_for_target[k].night_target_hour) > 0 && ($parent.fields.lines_for_target[k].night_floor_quantity == null || $parent.fields.lines_for_target[k].night_floor_quantity == '' || $parent.fields.lines_for_target[k].night_floor_quantity == undefined) ? 'width: 40%' : ''" class="form-control" v-model="$parent.fields.lines_for_target[k].night_target_hour">
+                                    <span style="position: absolute; top: 10px; right: 15px;" v-if="parseInt($parent.fields.lines_for_target[k].night_target_hour) > 0 && ($parent.fields.lines_for_target[k].night_floor_quantity == null || $parent.fields.lines_for_target[k].night_floor_quantity == '' || $parent.fields.lines_for_target[k].night_floor_quantity == undefined)"><input type="checkbox" v-model="$parent.fields.lines_for_target[k].night_production_without_target" checked> WOP</span>
                                 </td>
-                                <td style="width: 200px" v-else>
-                                    <input class="form-control" style="float: left; width: 73%;" readonly v-model="$parent.fields.lines_for_target[k].floor_quantity">
-                                    <button type="button" style="float: right;" @click="openStyleModal(line, k)" class="btn btn-sm btn-success pull-center" >
-                                        <i style="font-size: 20px;" class="las la-plus-square"></i>
-                                    </button>
+                                <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 2">
+                                    <td style="width: 200px" v-if="$parent.fields.opr_id == 1 || $parent.fields.opr_id == 9">
+                                        <input class="form-control" style="float: left;"  v-model="$parent.fields.lines_for_target[k].night_floor_quantity">
+                                    </td>
+                                    <td style="width: 200px" v-else>
+                                        <input class="form-control" style="float: left; width: 65%;" readonly v-model="$parent.fields.lines_for_target[k].night_floor_quantity">
+                                        <button type="button" style="float: right;" @click="openStyleModal(line, k, 'night')" class="btn btn-sm btn-success pull-center">
+                                            <i style="font-size: 20px;" class="las la-plus-square"></i>
+                                        </button>
+                                    </td>
+                                </template>
+                                <td style="width: 200px" v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 2">
+                                    <input class="form-control"  v-model="$parent.fields.lines_for_target[k].night_actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].night_id != null">
                                 </td>
-                                <!-- <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].monthly_target">
-                                </td> -->
-                                <td style="width: 200px">
-                                    <input class="form-control"  v-model="$parent.fields.lines_for_target[k].actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].id != null">
-                                     
-                                </td>
-                                <td style="width: 200px;" v-if="$parent.fields.opr_id == 2">
-                                    <!-- <a @click="showHourVsWorkerModal(line, k)" href="javascript:void(0)" title="Hourly Worker" class="btn btn-sm btn-primary">
-                                        {{ line.total_man_hrs??0 }}
-                                    </a> -->
-                                    {{ line.total_man_hrs??0 }}
-                                </td>
-                                <td v-else style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].actual_hour">
-                                </td>
+                                <template v-if="$parent.fields.shift_id == null || $parent.fields.shift_id == 1">
+                                    <td style="width: 200px;" v-if="$parent.fields.opr_id == 2">
+                                        {{ line.night_total_man_hrs??0 }}
+                                    </td>
+                                    <td v-else style="width: 200px">
+                                        <input class="form-control" v-model="$parent.fields.lines_for_target[k].night_actual_hour">
+                                    </td>
+                                </template>
+                                
                             </tr>
                         </template>
                     </template>
@@ -385,6 +437,7 @@ export default {
                 grp_by: [],
                 mode: null,
             },
+            openStyleModalShift: null,
         }
     },
     created() {
@@ -470,8 +523,8 @@ export default {
             //     hr_floor_id: styleData.hr_floor_id,
             // });
         //},
-        openStyleModal(row, key) {
-            console.log(row);
+        openStyleModal(row, key, shift = 'day') {
+            this.openStyleModalShift = shift;
             this.key = key;
             this.displayStyleForm = true;
             this.lineData = row;
@@ -485,15 +538,17 @@ export default {
             this.fields.with_color = 'true';
             this.fields.grp_by = ['hr_line_floor_id','hr_line_id', 'lsc_key'];
             this.fields.mode = 'all_mode';
-            this.loadProductions();
+            this.loadProductions(shift);
             this.styleData = {
                 lines_style_for_target:0,
                 hr_line_id:0,
                 hr_line_floor_id:0,
                 hr_floor_id:0,
+                shift: shift
             };
         },
         closeStyleModal() {
+            this.openStyleModalShift = null;
             this.displayStyleForm = false;
         },
        saveStyleTarget(data){ 
@@ -525,8 +580,16 @@ export default {
             });
         });
 
-        this.$parent.fields.lines_for_target[this.key].floor_quantity = totalQtys;
-        this.$parent.fields.lines_for_target[this.key].lines_style_for_target = this.styleData;
+        if (this.openStyleModalShift == 'day') {
+            this.$parent.fields.lines_for_target[this.key].day_floor_quantity = totalQtys;
+            this.$parent.fields.lines_for_target[this.key].day_lines_style_for_target = this.styleData;
+        }
+
+        if (this.openStyleModalShift == 'night') {
+            this.$parent.fields.lines_for_target[this.key].night_floor_quantity = totalQtys;
+            this.$parent.fields.lines_for_target[this.key].night_lines_style_for_target = this.styleData;
+        }
+        
         this.closeStyleModal();
 
        },
@@ -540,7 +603,7 @@ export default {
             );
         },
 
-        loadProductions() {
+        loadProductions(shift = 'day') {
             let flag = 0;
             let self = this;
 
@@ -564,9 +627,11 @@ export default {
                 this.styleloading = true;
                 let result_data_all = null;
                 
-                axios
-                    .get('/production-tracking/style-wise-finish-hourly-production/create-list', {
-                        params: self.fields
+                axios.get('/production-tracking/style-wise-finish-hourly-production/create-list', {
+                        params: { 
+                            ...self.fields, 
+                            shift 
+                        }
                     })
                     .then(response => {
                             this.result_data_all = response.data;
@@ -745,5 +810,36 @@ export default {
         .slide-enter-from,
         .slide-leave-to {
         transform: translateX(100%);
-        }
+    }
+    .day-shift, .night-shift {
+        position: relative;
+    }
+
+    .night-shift, .night {
+        background: #717171;
+        color: white;
+    }
+
+    .day-shift::before {
+        content: "\f185"; /* the icon unicode */
+        font-family: "Line Awesome Free"; /* line awesome font */
+        font-weight: 900; /* solid */
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%); /* vertical center */
+        font-size: 2rem;
+        color: #333;
+    }
+    .night-shift::before {
+        content: "\f186"; /* the icon unicode */
+        font-family: "Line Awesome Free"; /* line awesome font */
+        font-weight: 900; /* solid */
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%); /* vertical center */
+        font-size: 2rem;
+        color: #ffffff;
+    }
 </style>

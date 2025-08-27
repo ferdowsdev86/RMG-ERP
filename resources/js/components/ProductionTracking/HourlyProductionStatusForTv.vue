@@ -75,7 +75,7 @@
                                             <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
                                         </button>
                                     </div>
-                                    <div class="col-4 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
+                                    <div class="col-2 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
                                         <div class="form-group  form-group-select-option has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.unit_id"
@@ -112,6 +112,22 @@
                                                 placeholder="Type to search unit floor..."
                                             ></v-select>
                                             <label for="unit_floor">Floors</label>
+                                        </div>
+                                    </div>
+                                    <!-- Shift -->
+                                    <div class="col-4 col-md pb-0 coustom-div"  style="padding: 12px 0px 0px 0px; margin-left: -4px !important;" v-if="fields.unit_id && fields.opr_id">
+                                        <div class="form-group form-group-select-option  has-float-label has-required select-search-group">
+                                            <v-select
+                                                v-model="fields.shift"
+                                                label="value"
+                                                :reduce="shift => shift.key"
+                                                :filterable="false"
+                                                :options="shifts"
+                                                id="unit_shift"
+                                                @input="filter()"
+                                                placeholder="Type to search unit floor..."
+                                            ></v-select>
+                                            <label for="unit_shift">Shift</label>
                                         </div>
                                     </div>
                                     <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px; text-align: center;">
@@ -276,14 +292,19 @@ export default {
                     floor_id: 'all',
                     opr_id: null,
                     production_date: "",
+                    shift: '1',
                     columns:[
                         {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'production_percent','label':'production_percent'},{'sl':33,'name':'balance_prod','label':'balance_prod'}
                     ],
                     new: this.isSuperAdmin() ? true : false,
                 },
-                uriParams: ['unit_id', 'floor_id', 'opr_id'],
+                uriParams: ['unit_id', 'floor_id', 'opr_id', 'shift'],
                 // floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
                 tableData: [],
+                shifts: [
+                    { key: "1", value: "Day" },
+                    { key: "2", value: "Night" },
+                ],
                 largestNthHour: 0,
                 totalProd: 0,
                 lines: [],
@@ -604,7 +625,8 @@ export default {
                 let fields = {
                     unit_id: this.fields.unit_id??  parseInt(this.attributes.unitId),
                     floor_id: this.fields.floor_id,
-                    opr_id: this.fields.opr_id
+                    opr_id: this.fields.opr_id,
+                    shift: this.fields.shift
                 }
 
                 return $.param(fields);
@@ -1136,9 +1158,10 @@ export default {
                 //     $.notify("No record found!", 'warning');
                 // }
 
-                // if (this.fields.floor_id === null) {
-                //     $.notify("Please Select Floor", "error");
-                // }
+                if (this.fields.shift === null) {
+                    $.notify("Please Select Shift", "error");
+                    return ;
+                }
                 if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
                 } if (this.fields.production_date === null) {
@@ -1175,7 +1198,7 @@ export default {
                                 }
 
                                 this.tableData = response.data.value;
-                                console.log(this.tableData);
+                                // console.log(this.tableData);
                                 // console.log('this.tableData');
                                 // console.log(this.tableData);
 
@@ -1222,15 +1245,15 @@ export default {
                                         this.largestNthHour = 23;
                                      }  
                                     //  console.log(this.largestNthHour); 
-                                      console.log(StartHours); 
-                                        console.log("StartHours"); 
+                                      // console.log(StartHours); 
+                                        // console.log("StartHours"); 
                                    
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         if(i < 5){
                                             columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }else if(i == 5){
-                                            columns.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columns.push({'sl':pushAt,'name':'L','label':'Break'})
                                             columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }else if(i > 5){
                                             columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
@@ -1238,7 +1261,7 @@ export default {
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
-                                    console.log(this.largestNthHour);
+                                    // console.log(this.largestNthHour);
                                     if(StartHours < 1){
                                         StartHours = 1;
                                          this.largestNthHour = 4;
@@ -1251,7 +1274,7 @@ export default {
                                         if(i < 5){
                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }else if(i == 5){
-                                            columnsForFields.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columnsForFields.push({'sl':pushAt,'name':'L','label':'Break'})
                                             columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                          }else if(i > 5){
                                             columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
@@ -1602,8 +1625,6 @@ export default {
                             this.errors = true;
                         });
                 }
-
-
 
                 const expandButton = document.querySelector(".expand-button > i");
                 if (expandButton) {

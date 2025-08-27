@@ -70,52 +70,55 @@ class SewingWIPReportController extends Controller
                 ->toArray();
         });
 
-        $productionData = DB::table('daily_productions as dp')
-                                ->select('pt.id as pt_id', 'dp.prod_date',
-                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
-                                'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
-                                'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
-                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
-                                DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
-                                DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
-                                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
-                                 ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
-                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
-                                ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
+        $queryProductionData = DB::table('daily_productions as dp')
+            ->select('pt.id as pt_id', 'dp.prod_date',
+            'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
+            'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+            'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
+            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
+            DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
+            DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
+            ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+            ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+             ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+            ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
 
-                                ->leftJoin('po_operation_closes as sc', 'p.po_id', 'sc.po_id')
-                                ->where('dp.prod_date', '<=', $productionDate)
-                                ->where('dp.mr_operation_type_id', self::OPR_TYPE)
-                                ->where('dp.prod_unit_id', $unitId)
-                                ->where(function ($query) use ($productionDate) {
-                                    $query->whereNull('sc.is_sewing_close') // include rows where no close info
-                                    ->orWhere('sc.is_sewing_close', '<>', 1)
-                                    ->orWhere(function ($q) use ($productionDate) {
-                                        $q->where('sc.is_sewing_close', '=', 1)
-                                            ->whereDate('sc.sewing_close_at', '>=', $productionDate);
-                                    });
-                                })
-                                ->when($request->buyer_id, function($q) use ($request){
-                                    $q->where('o.mr_buyer_b_id',$request->buyer_id);
-                                })
-                                ->when($request->stl_id, function($q) use ($request){
-                                    $q->where('dp.stl_id',$request->stl_id);
-                                })
-                                ->when($request->order_id, function($q) use ($request){
-                                    $q->where('dp.order_id',$request->order_id);
-                                })
-                                ->when($request->po_no, function($q) use ($request){
-                                    $q->where('p.po_no','LIKE',"%{$request->po_no}%");
-                                })
-                                ->when($request->floor_id, function($q) use ($request){
-                                    $q->where('pt.hr_floor_id', $request->floor_id);
-                                })
-                                ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
-                                    $q->whereBetween('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
-                                })
-                                ->orderBy('h.serial','asc')
-                                ->get();
+            ->leftJoin('po_operation_closes as sc', 'p.po_id', 'sc.po_id')
+            ->where('dp.prod_date', '<=', $productionDate)
+            ->where('dp.mr_operation_type_id', self::OPR_TYPE)
+            ->where('dp.prod_unit_id', $unitId)
+            ->where(function ($query) use ($productionDate) {
+                $query->whereNull('sc.is_sewing_close') // include rows where no close info
+                ->orWhere('sc.is_sewing_close', '<>', 1)
+                ->orWhere(function ($q) use ($productionDate) {
+                    $q->where('sc.is_sewing_close', '=', 1)
+                        ->whereDate('sc.sewing_close_at', '>=', $productionDate);
+                });
+            })
+            ->when($request->buyer_id, function($q) use ($request){
+                $q->where('o.mr_buyer_b_id',$request->buyer_id);
+            })
+            ->when($request->stl_id, function($q) use ($request){
+                $q->where('dp.stl_id',$request->stl_id);
+            })
+            ->when($request->order_id, function($q) use ($request){
+                $q->where('dp.order_id',$request->order_id);
+            })
+            ->when($request->po_no, function($q) use ($request){
+                $q->where('p.po_no','LIKE',"%{$request->po_no}%");
+            })
+            ->when($request->floor_id, function($q) use ($request){
+                $q->where('pt.hr_floor_id', $request->floor_id);
+            })
+            ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                $q->whereBetween('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+            });
+        if(isset($request->shift) && $request->shift != '') {
+            $queryProductionData->where('pt.shift', $request->shift);
+        }
+        $productionData = $queryProductionData->orderBy('h.serial','asc')
+            ->get();
 
         $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
         $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();

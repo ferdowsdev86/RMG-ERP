@@ -1189,11 +1189,11 @@ class EmployeeController extends Controller
             $earnedLeaves = collect($earnedLeaves)->groupBy('leave_year', true)->map(function($q){
                 return $q->first();
             });
-            if ($earnedLeaves->isNotEmpty()) {
+            /*if ($earnedLeaves->isNotEmpty()) {
                 $earnYears = array_keys($earnedLeaves->toArray());
                 $getYear = array_unique(array_merge($getYear, $earnYears));
                 rsort($getYear);
-            }
+            }*/
             // dd($getYear);
             $records = DB::table('hr_dis_rec AS r')
                 ->select(

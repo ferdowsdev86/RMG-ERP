@@ -79,7 +79,8 @@ class BankAcceptanceEntryController extends Controller
          WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
          WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
          WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
-         ELSE 'FAB & ACC' END) AS item,GROUP_CONCAT(DISTINCT m.transp_doc_no1 SEPARATOR ', ') AS bl_no,a.acceptance_commission_accounts,a.accounts")
+         ELSE 'FAB & ACC' END) AS item,GROUP_CONCAT(DISTINCT m.transp_doc_no1 SEPARATOR ', ') AS bl_no,a.acceptance_commission_accounts,a.accounts,a.bill_ex_rec_date,
+         a.discre_date,a.discre_acp_date,a.negotiation_date,a.days,a.bank_frd_receive,a.libor_rate_present,a.libor_rate,a.due_provided_by,a.mix_period,bill_ex_drawn_by")
         ->groupBy('a.id')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -909,7 +910,7 @@ class BankAcceptanceEntryController extends Controller
                             $value['type'],
                             $value['status']
                         ];
-                        if($acceptance_comm_date >= '2025-05-01')
+                        if($acceptance_comm_date >= '2025-08-01')
                         {
                             $value['entry_id'] = '';
                             if($acceptance_comm > 0 && $coa_id)

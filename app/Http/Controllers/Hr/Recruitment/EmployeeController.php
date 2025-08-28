@@ -1164,7 +1164,22 @@ class EmployeeController extends Controller
                 array_unshift($getYear, $year);
                 $leaveBalance = $this->leaveRepository->getLeaveBalance($info->associate_id, $info->as_doj);
             }
-
+            if($leaveBalance == '') {
+                $previusEarn = DB::table($tableName)
+                    ->where('as_id', $info->as_id)
+                    ->where('in_date', 'like', date('Y', strtotime('-1')).'%')
+                    ->count()??0;
+                if($previusEarn > 0) {
+                    $previusEarn = round($previusEarn/18)??0;
+                }
+                $leaveBalance = (object)[
+                    'casual' => (object)['total' => 10, 'enjoyed' => 0],
+                    'earned' => (object)['total' => $previusEarn, 'enjoyed' => 0],
+                    'sick'   => (object)['total' => 14, 'enjoyed' => 0],
+                    'special'   => (object)['total' => 0, 'enjoyed' => 0],
+                ];
+            }
+            // dd($leaveBalance);
             //Earned Leave Calculation
             // $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
             $earnedLeaves = DB::table('hr_earned_leave')
@@ -1174,6 +1189,12 @@ class EmployeeController extends Controller
             $earnedLeaves = collect($earnedLeaves)->groupBy('leave_year', true)->map(function($q){
                 return $q->first();
             });
+            /*if ($earnedLeaves->isNotEmpty()) {
+                $earnYears = array_keys($earnedLeaves->toArray());
+                $getYear = array_unique(array_merge($getYear, $earnYears));
+                rsort($getYear);
+            }*/
+            // dd($getYear);
             $records = DB::table('hr_dis_rec AS r')
                 ->select(
                     'r.*',
@@ -1185,7 +1206,6 @@ class EmployeeController extends Controller
                 ->leftJoin('hr_grievance_steps AS s', 's.hr_griv_steps_id', '=', 'r.dis_re_issue_id')
                 ->where('r.dis_re_offender_id', $request->associate_id)
                 ->get();
-
 
             $promotions = DB::table("hr_promotion AS p")
                 ->select(

@@ -46,8 +46,12 @@
                     <div class="col-sm-6" style="width: 50%; float: left;">
                         <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ tableData.unit }} <br /></h4>
                         <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
-                            Daily Finishing Line Input Output Status <br />
-                            Date : {{ tableData.date }}
+                          Daily Finishing Line Input Output Status
+                          <span v-if="fields.shift">
+                            ({{ fields.shift === '1' ? 'Day' : fields.shift === '2' ? 'Night' : '' }})
+                          </span>
+                          <br />
+                          Date: {{ tableData.date }}
                         </h5>
                     </div>
                     <div class="col-sm-3">

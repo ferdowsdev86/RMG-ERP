@@ -145,6 +145,21 @@
                         <label for="to_delivery_date">To Delivery Date</label>
                     </div>
                 </div>
+                <div class="col pb-0 " v-if="shiftSection && mobileFilterSection">
+                    <div class="form-group form-group-select-option has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.shift"
+                            label="value"
+                            :reduce="shift => shift.key"
+                            :filterable="false"
+                            :options="shifts"
+                            id="mobile_shift"
+                            placeholder="Type to search shift..."
+                            @input="onChnageShift"
+                        ></v-select>
+                        <label for="mobile_shift">Shift</label>
+                    </div>
+                </div>
                 <div class="col pb-0 " v-if="fields.shipment_flag && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label" style="margin-top: 10px;">
                         <input type="checkbox" v-model="fields.all_po_status" class="form-control" id="all_po" autocomplete="off" style="width:15px; height:15px;" />
@@ -275,6 +290,10 @@ export default {
             reportShow: true,
             loading:false,
             renderHtml:null,
+            shifts: [
+                { key: "1", value: "Day" },
+                { key: "2", value: "Night" },
+            ],
             fields: {
                 report_type: "cutting_daily_production",
                 isMobile: false,
@@ -296,6 +315,7 @@ export default {
                 all_po_status: false,
                 from_date:'',
                 to_date:'',
+                shift: ''
             },
             floors: [],
             styleList:[],
@@ -320,6 +340,7 @@ export default {
             static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status'],
             dynamic_layout_reports:[],
             floorSection:true,
+            shiftSection:false,
             styleSection:false,
             indStyleSection:false,
             indStyleInputSection:false,
@@ -658,6 +679,7 @@ export default {
             this.indStyleSection=false;
             this.indStyleInputSection=false;
             this.poSection=false;
+            this.shiftSection=false;
             this.poInputSection=false;
             this.orderSection=false;
             this.dateSection=false;
@@ -668,7 +690,7 @@ export default {
             this.ship_flag = false;
             this.fields.shipment_flag = false;
             // this.fields.unit_id = this.attributes.unit_id;
-
+            this.fields.shift = '';
 
             if(['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
@@ -734,12 +756,22 @@ export default {
                 // this.fields.production_date = this.attributes.current_date;
             }
 
+            if(['sewing_line_wise','finishing_line_wise'].includes(this.fields.report_type))
+            {
+                this.shiftSection = true;
+            }
+
             // if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
             // {
             //     this.fields.date_type = 1;
             //     this.fields.from_date = this.attributes.from_date;
             //     this.fields.to_date   = this.attributes.to_date;
             // }
+        },
+        onChnageShift() {
+            this.loading=false;
+            this.reportShow = false;
+            this.tableData = [];
         },
         setFromDate() {
             if (this.fields.from_date) {

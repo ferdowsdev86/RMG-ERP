@@ -3141,11 +3141,16 @@ class StoreIssueController extends Controller
             // dd($rollsData);
             foreach($rollsData as $roll) {
                 $invRoll = StInventory::findOrFail($roll['id']);
-                $invRoll->remaining_qty = $roll['remaining_qty'];
-                $invRoll->issued_qty = $invRoll->issued_qty + $roll['issuing_qty'];
-                $invRoll->roll_stage = 99;
-                $invRoll->save();
-
+                if($invRoll->roll_stage == 1 || $invRoll->remaining_qty > 0) {
+                    $invRoll->remaining_qty = $roll['remaining_qty'];
+                    $invRoll->issued_qty = $invRoll->issued_qty + $roll['issuing_qty'];
+                    $invRoll->roll_stage = 99;
+                    $invRoll->save();
+                }else {
+                    DB::rollback();
+                    $data['message'] = $invRoll->roll.' this roll already issued, please reload the page and try again!';
+                    return $data;
+                }
                 // dd($invRoll);
             }
             // inventory update
@@ -3172,7 +3177,6 @@ class StoreIssueController extends Controller
             $data["url"] = url("/store_inventory/store-issue");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";
-            // dd('ok');
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

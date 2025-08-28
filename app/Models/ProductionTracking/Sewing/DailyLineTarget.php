@@ -10,6 +10,7 @@ use App\Models\Merch\OrderEntry;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -36,12 +37,53 @@ class DailyLineTarget extends Model
         'total_man_hrs',
         'man_hrs',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'shift'
     ];
 
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    const SHIFT_DAY = 1;
+    const SHIFT_NIGHT = 2;
+
+    public static $shifts = [
+        1 => 'day',
+        2 => 'night'
+    ];
+
+    public $collections;
+
+    public function getShiftAttribute($value)
+    {
+        return self::$shifts[$value] ?? null;
+    }
+
+    public function setShiftAttribute($value)
+    {
+        // Before saving, modify the input
+        $this->attributes['shift'] = array_search($value, self::$shifts, true);
+    }
+
+    public static function transformDataWithShiftCast($data)
+    {
+        $data->shift = self::$shifts[$data->shift] ?? null;
+
+        return $data;
+    }
+
+    public static function transformDataWithCast($data) 
+    {
+        return self::transformDataWithShiftCast($data);
+    }
+
+    public static function transformCollectionWithCast(Collection $collections)
+    {
+        return $collections->map(function ($data) {
+            return self::transformDataWithCast($data);
+        });
+    }
 
     public function dailyProductions()
     {

@@ -100,14 +100,14 @@
                                                     <template v-if="details.depends_on !== '0' && details.depends_on !== '' && details.item_name === 'Carton' && details.depends_on === '4'">
                                                         <td :colspan="12" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
-                                                            <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
+                                                            <span class="mx-3 highlight"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
                                                         </td>
                                                     </template>
                                                     <template v-else-if="details.depends_on === '0' && details.depends_on === '' && details.item_name === 'Carton' && details.depends_on === '4'">
                                                         <td :colspan="13" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
-                                                            <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
+                                                            <span class="mx-3 highlight"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
                                                         </td>
                                                     </template>
@@ -117,14 +117,14 @@
                                                         </td>
                                                         <td :colspan="['Main Fabric', 'Shell Fabric'].includes(orderDeta.orderBom.item_sub_category_name) ? '10' : '9'" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
-                                                            <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
+                                                            <span class="mx-3 highlight"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
                                                         </td>
                                                     </template>
                                                     <template v-else-if="details.depends_on === '0' && details.item_name !== 'Carton' && details.depends_on !== '4'">
                                                         <td :colspan="12" class="text-right">
                                                             <span><b>Required Value: </b>{{ orderDeta.orderBom.precost_value }}</span>
-                                                            <span class="mx-3"><b>Prev. Booking Value: </b>{{ orderDeta.orderBom.previous_booking_value }}</span>
+                                                            <span class="mx-3 highlight"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
                                                             <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
                                                         </td>
                                                     </template>

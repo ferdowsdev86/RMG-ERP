@@ -33,7 +33,7 @@ class OrderService
             $input = $request->all();
             $order = OrderEntry::findOrFail($input['order_id']);
             // check item 
-            if($order->costing_status == 0 && isset($request->fabric_bom)){
+            /*if($order->costing_status == 0 && isset($request->fabric_bom)){
                 foreach ($request->fabric_bom as $key => $value) {
                     if($value['depends_on'] == '0'){
                         if(!isset($value['color']['text']) || $value['color']['text'] == ''){
@@ -48,13 +48,80 @@ class OrderService
                         return $data;
                     }
                 }
+            }*/
+            
+            if ($order->costing_status == 0) {
+
+                // Validate Fabric BOM
+                if (!empty($request->fabric_bom)) {
+                    foreach ($request->fabric_bom as $item) {
+                        $itemName = $item['item_name'] ?? 'Unknown';
+
+                        // Check color when 'depends_on' is 0
+                        if (($item['depends_on'] ?? null) == '0') {
+                            $colorText = $item['color']['text'] ?? null;
+                            if (empty($colorText)) {
+                                return [
+                                    'type' => 'error',
+                                    'message' => "Item Name - {$itemName} - Color not found. Color is mandatory unless item is dependent on none!",
+                                ];
+                            }
+                        }
+
+                        // Check article
+                        $articleText = $item['article']['text'] ?? null;
+                        if (empty($articleText)) {
+                            return [
+                                'type' => 'error',
+                                'message' => "Item Name - {$itemName} - Article is required for fabric category items.",
+                            ];
+                        }
+                    }
+                }
+
+                // Validate Trims BOM (Thread)
+                if (!empty($request->trims_bom)) {
+                    foreach ($request->trims_bom as $item) {
+                        if (($item['item_name'] ?? '') !== 'Thread') {
+                            continue;
+                        }
+
+                        $itemName = $item['item_name'];
+                        $measurement = $item['unit_of_measurement']['measurement_name'] ?? null;
+
+                        // UOM required
+                        if (empty($measurement)) {
+                            return [
+                                'type' => 'error',
+                                'message' => "Item Name - {$itemName} - Unit of Measurement (UOM) is required.",
+                            ];
+                        }
+
+                        // Check Cone size
+                        if ($measurement === 'Cone' && ((int) ($item['size'] ?? 0)) < 1) {
+                            return [
+                                'type' => 'error',
+                                'message' => "Item Name - {$itemName} - Tex/Count length must be greater than 0 when UOM is 'Cone'.",
+                            ];
+                        }
+
+                        // Check Meter consumption
+                        if ($measurement === 'Meter' && ((int) ($item['unit_consumption'] ?? 0)) < 30) {
+                            return [
+                                'type' => 'error',
+                                'message' => "Item Name - {$itemName} - Consumption must be at least 30 when UOM is 'Meter'.",
+                            ];
+                        }
+                    }
+                }
             }
+
             // check sent shipment schedule
             $checkShipment = $this->checkShipmentSchedule($input['order_id'], $request->to_summary['agent_fob']);
             if($checkShipment['type'] == 'error'){
                 return $checkShipment;
             }
-            // dd($input);
+            // dd($request->all());
             // costing create or update
             $bomCosting = [];
             if(count($request->fabric_bom) > 0 && count($request->trims_bom) > 0){

@@ -1990,9 +1990,9 @@ class OrderBookingController extends Controller
         try {
             $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
-
             // $bookItems = $this->selectedOrdItemBook($request);
             $getBookItems = $this->selectedOrdItemBookOperation($request);
+            // dd($getBookItems);
 
             if(isset($getBookItems['clr_addt_name_missing']) && $getBookItems['clr_addt_name_missing'] == true)
             {
@@ -2290,15 +2290,16 @@ class OrderBookingController extends Controller
             $bookingData = DB::table('mr_booking as mb')
             ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
             ->whereIn('mb.mr_order_bom_costing_booking_id',collect($itemDetails)->pluck('id')->all())
-            ->selectRaw("bm.id,mb.mr_order_bom_costing_booking_id as bom_id,mb.booking_type as bom_type,mb.order_id,mb.mr_cat_item_mcat_id as item_id,mb.booking_value as value,
-            CONCAT_WS('_',mb.mr_order_bom_costing_booking_id,mb.order_id,mb.booking_type,mb.mr_cat_item_mcat_id) as group_key")
+            ->selectRaw("bm.id,mb.mr_order_bom_costing_booking_id as bom_id,mb.booking_type as bom_type,mb.order_id,mb.mr_cat_item_id as item_id,mb.booking_value as value,
+            CONCAT_WS('_',mb.mr_order_bom_costing_booking_id,mb.order_id,mb.booking_type,mb.mr_cat_item_id) as group_key")
             ->get();
+
             $piData = DB::table('cm_pi_details as cpd')
             ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
             ->whereIn('cpm.booking_master_id',collect($bookingData)->pluck('id')->all())
             ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
-            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
-            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_mcat_id) as group_key")
+            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id) as group_key")
             ->get();
 
             $regularPi = collect($piData)->whereNull('ref_pi_id');
@@ -2308,6 +2309,7 @@ class OrderBookingController extends Controller
             $previous_value      =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
                 return collect($q)->sum('value');
             });
+            // dd($previous_value);
             // liability qty
             $mainFabOrderIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', 'Shell Fabric'])->pluck('order_id')->unique();
 
@@ -2712,8 +2714,6 @@ class OrderBookingController extends Controller
                                 }
                                 
                             }
-
-                            
 
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($bd, $ordStockQty, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems,
                                 $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,

@@ -1597,6 +1597,7 @@ class BankAdviceController extends Controller
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
             if($result['success'] == true)
             {
+                $dollar_rate_diff = 0;
                 if((float)($value['discount_settlement_amount'] ?? 0) > 0)
                 {
                     $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
@@ -1618,14 +1619,14 @@ class BankAdviceController extends Controller
                         $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['discount_settlement_amount']];
                         $dollar_rate_diff = $discount_exchange_rate - $value['rate'];
                     
-                        if($dollar_rate_diff > 0)
-                        {
-                            $discount_gain = number_format($dollar_rate_diff * $value['discount_settlement_amount'],2,'.','');
-                            $discount_total_credit += $discount_gain;
-                        }else{
-                            $discount_loss = number_format(abs($dollar_rate_diff) * $value['discount_settlement_amount'],2,'.','');
-                            $discount_total_debit += $discount_loss;
-                        }
+                        // if($dollar_rate_diff > 0)
+                        // {
+                        //     $discount_gain = number_format($dollar_rate_diff * $value['discount_settlement_amount'],2,'.','');
+                        //     $discount_total_credit += $discount_gain;
+                        // }else{
+                        //     $discount_loss = number_format(abs($dollar_rate_diff) * $value['discount_settlement_amount'],2,'.','');
+                        //     $discount_total_debit += $discount_loss;
+                        // }
                     }
                 }
                 if((float)($value['interest_amount'] ?? 0) > 0)
@@ -1649,7 +1650,7 @@ class BankAdviceController extends Controller
                         return $data;
                     }
                 }
-                
+                $bank_amount  = 0;
                 if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
                 {
                     if(isset($bank_coa[3]) && !empty($bank_coa[3]))
@@ -1671,6 +1672,14 @@ class BankAdviceController extends Controller
                         return $data;
                     }
                 }
+                if($dollar_rate_diff > 0)
+                {
+                    $discount_gain = number_format($discount_total_debit - $bank_amount,2,'.','');
+                    $discount_total_credit += $discount_gain;
+                }else{
+                    $discount_loss = number_format($bank_amount - $discount_total_credit,2,'.','');
+                    $discount_total_debit += $discount_loss;
+                }
                 if($default_coa['currency_gain_loss_account'] && ($discount_gain > 0 || $discount_loss > 0))
                 {
                     array_push($discount_item, [
@@ -1691,8 +1700,9 @@ class BankAdviceController extends Controller
                     'subject_type' => 'mbmcomm.cm_bank_advice_child',
                     'unit_id'=>$unit_id
                 ];
-                // dd($discount_total_debit,$discount_total_credit,$discount_item);
+                
                 if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
+                    // dd($discount_total_debit,$discount_total_credit,$discount_item);
                     $data['type'] = 'error';
                     $data['message'] = 'Discount journal debit and credit balance mismatch';
                     return $data;

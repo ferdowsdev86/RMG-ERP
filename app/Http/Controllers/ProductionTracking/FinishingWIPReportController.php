@@ -2,26 +2,27 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use App\Exceptions\UserDisplayableException;
+use App\Exports\DailyProduction\DailyProductionStatusExcel;
+use App\Exports\DailyProduction\FinishingWIPProjectionReportExcel;
+use App\Exports\DailyProduction\FinishingWIPReportExcel;
+use App\Exports\DailyProduction\SewingWIPReportExcel;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
-use Barryvdh\DomPDF\Facade as PDF;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Cache;
-use App\Services\Common\CommonService;
-use Illuminate\Support\Facades\Storage;
-use App\Exceptions\UserDisplayableException;
-use Illuminate\Http\Resources\Json\JsonResource;
-use App\Exports\DailyProduction\SewingWIPReportExcel;
-use App\Exports\DailyProduction\FinishingWIPReportExcel;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
-use App\Exports\DailyProduction\DailyProductionStatusExcel;
+use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
-use App\Exports\DailyProduction\FinishingWIPProjectionReportExcel;
+use Barryvdh\DomPDF\Facade as PDF;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FinishingWIPReportController extends Controller
 {
@@ -62,6 +63,19 @@ class FinishingWIPReportController extends Controller
                 ->toArray();
         });
 
+        $ptLine = [];
+        if (isset($request->shift) && $request->shift == 2) {
+            $ptLine = DB::table('pt_sewing_daily_line_targets')
+                ->where([
+                    ['shift', '=', DailyLineTarget::SHIFT_NIGHT],
+                    ['production_date', '=', $productionDate],
+                    ['hr_unit_id', '=', $unitId],
+                    ['opr_id', '=', self::OPR_TYPE]
+                ])
+                ->pluck('hr_line_id')
+                ->unique()
+                ->toArray();
+        }
         $queryProductionData = DB::table('daily_productions as dp')
             ->select('pt.id as pt_id', 'dp.prod_date',
             'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id','dp.clr_qty',
@@ -105,8 +119,22 @@ class FinishingWIPReportController extends Controller
             ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
                 $q->whereBetween('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
             });
-        if(isset($request->shift) && $request->shift != '') {
-            $queryProductionData->where('pt.shift', $request->shift);
+        if (isset($request->shift)) {
+            if ($request->shift == 1) {
+                // $queryProductionData->where('pt.shift', 1);
+                $queryProductionData->where(function ($query) use ($productionDate) {
+                    $query->where(function ($q) use ($productionDate) {
+                        // Only ProductionDate day shift
+                        $q->where('dp.prod_date', '=', $productionDate)
+                          ->where('pt.shift', '=', DailyLineTarget::SHIFT_DAY);
+                    })->orWhere(function ($q) use ($productionDate) {
+                        // All previous production day night shifts
+                        $q->where('dp.prod_date', '<', $productionDate);
+                    });
+                });
+            } elseif ($request->shift == 2 && !empty($ptLine)) {
+                $queryProductionData->whereIn('pt.hr_line_id', $ptLine);
+            }
         }
         $productionData = $queryProductionData->orderBy('h.serial','asc')
             ->get();

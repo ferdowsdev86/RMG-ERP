@@ -70,6 +70,18 @@ class SewingWIPReportController extends Controller
                 ->toArray();
         });
 
+        $ptLine = [];
+        if(isset($request->shift) && $request->shift == 2) {
+            $ptLine = DB::table('pt_sewing_daily_line_targets')
+                ->select('hr_line_id')
+                ->where('shift', 2)
+                ->where('production_date', $productionDate)
+                ->where('hr_unit_id', $unitId)
+                ->where('opr_id', self::OPR_TYPE)
+                ->pluck('hr_line_id')->unique();
+        }
+        
+
         $queryProductionData = DB::table('daily_productions as dp')
             ->select('pt.id as pt_id', 'dp.prod_date',
             'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
@@ -114,8 +126,11 @@ class SewingWIPReportController extends Controller
             ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
                 $q->whereBetween('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
             });
-        if(isset($request->shift) && $request->shift != '') {
+        if(isset($request->shift) && $request->shift == 1) {
             $queryProductionData->where('pt.shift', $request->shift);
+        }
+        if(isset($request->shift) && $request->shift == 2) {
+            $queryProductionData->whereIn('pt.hr_line_id', $ptLine);
         }
         $productionData = $queryProductionData->orderBy('h.serial','asc')
             ->get();

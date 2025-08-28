@@ -1435,6 +1435,8 @@ class RequestProposalController extends Controller
         $req = Requisition::find($req_id);
         $title = 'Revised Requisition';
 
+        // dd($req->cost_center_id);
+
         try {
 
             $requisitionIds = getMergedRequisisionID([
@@ -1443,6 +1445,7 @@ class RequestProposalController extends Controller
                 'delivery_status' => 'processing',
                 'approved_id' => 1,
                 'status' => 1,
+                'cost_center_id' => $req->cost_center_id
             ],[
                 'is_po_generate' => 'no',
                 'is_send_to_rfp' => 'yes',

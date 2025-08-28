@@ -442,7 +442,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $currentTargets = null;
             $styleIds = [];
-            if (in_array($request->opr_id, [Line::OPR_SEWING, Line::OPR_FINISHING])) {
+            if (in_array($request->opr_id, [Line::OPR_SEWING])) {
                 $currentTargets = DB::table("pt_sewing_daily_line_targets as pt")
                 ->select("pt.id as pt_id", "pt.hr_line_id", "st.style_id", "s.stl_no")
                 ->leftJoin("daily_line_style_targets as st", "st.pt_sewing_id", "pt.id")
@@ -493,7 +493,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->when($request->has('floors') && is_array($request->floors) && count($request->floors) > 0, function ($q) use ($request) {
                     $q->whereIn("pt.hr_floor_id", $request->floors);
                 })
-                ->when(in_array($request->opr_id, [Line::OPR_SEWING, Line::OPR_FINISHING]) && count($styleIds) > 0, function ($query) use ($styleIds) {
+                ->when(in_array($request->opr_id, [Line::OPR_SEWING]) && count($styleIds) > 0, function ($query) use ($styleIds) {
                     $query->whereIn('dp.stl_id', $styleIds);
                 })
                 ->when($request->opr_id == Line::OPR_SEWING, function ($query) {

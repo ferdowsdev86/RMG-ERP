@@ -83,7 +83,6 @@ class SewingWIPReportController extends Controller
                 ->unique()
                 ->toArray();
         }
-        
 
         $queryProductionData = DB::table('daily_productions as dp')
             ->select('pt.id as pt_id', 'dp.prod_date',

@@ -403,13 +403,13 @@
 		                    					<label for="garment-size">Garment Size</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="newItem.item_name === 'Thread'">
-		                    					<input type="text" class="form-control" v-model="newItem.tex_count">
+		                    					<input type="text" id="tex-count" class="form-control" v-model="newItem.tex_count">
 		                    					<label for="tex-count">Tex/Count</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<input v-if="newItem.item_name === 'Thread'" type="text" class="form-control" v-model="newItem.size" @input="calPerValue('newItem')">
+		                    					<input v-if="newItem.item_name === 'Thread'" id="length" type="text" class="form-control" v-model="newItem.size" @input="calPerValue('newItem')">
 		                    					<input v-else type="text" class="form-control" v-model="newItem.size">
-		                    					<label for="size">
+		                    					<label for="length">
 		                    						<span v-if="categtoryType.category === '1'">Width</span>
 		                    						<span v-else-if="newItem.item_name === 'Zipper'">Zipper Measurements</span>
 		                    						<span v-else-if="newItem.item_name === 'Thread'">Tex/Count Length(mtr)</span>
@@ -430,7 +430,7 @@
 		                    				</div>
 
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom" @input="calPerValue('newItem')">
+		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom" @input="calPerValue('newItem');">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>
@@ -440,7 +440,7 @@
 		                    					<label for="uom">UOM</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="newItem.consumption" @input="calPerValue('newItem')">
+		                    					<input type="text" id="consumption" class="form-control" v-model="newItem.consumption" @input="calPerValue('newItem')">
 		                    					<label for="consumption">Consumption</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
@@ -623,13 +623,13 @@
 		                    					<label for="update-garment-size">Garment Size</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Thread'">
-		                    					<input type="text" class="form-control" v-model="upItem.tex_count" :readonly="upItem.booking_status=='0' ? false : true">
+		                    					<input type="text" class="form-control" id="update-tex-count" v-model="upItem.tex_count" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="update-tex-count">Tex/Count</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<input v-if="upItem.item_name === 'Thread'" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
+		                    					<input v-if="upItem.item_name === 'Thread'" id="update-length" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<input v-else type="text" class="form-control" v-model="upItem.size" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="size">
+		                    					<label for="update-length">
 		                    						<span v-if="categtoryType.category === '1'">Width</span>
 		                    						<span v-else-if="upItem.item_name === 'Zipper'">Zipper Measurements</span>
 		                    						<span v-else-if="upItem.item_name === 'Thread'">Tex/Count Length(mtr)</span>
@@ -657,9 +657,9 @@
 		                    					<label for="uom">UOM</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-												<input type="text" class="form-control" v-model="upItem.consumption" @input="calPerValue('upItem')"
+												<input type="text" class="form-control" id="update-consumption" v-model="upItem.consumption" @input="calPerValue('upItem')"
 													:readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="consumption">Consumption</label>
+		                    					<label for="update-consumption">Consumption</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
@@ -876,6 +876,19 @@
             	'6': 'Waist Wise',
             	'0': 'None',
             },
+            dependencyTrimsColumn: [
+                { key: "0", value: "None" },
+                { key: "1", value: "Color" },
+                { key: "2", value: "Size" },
+                { key: "3", value: "Color & Size" },
+                { key: "5", value: "PO" },
+                { key: "4", value: "Country" },
+                { key: "6", value: "Waist Wise" },
+            ],
+            dependencyFabricColumn: [
+                { key: "0", value: "None" },
+                { key: "1", value: "Color" },
+            ],
             zipperTypeColumn: [
                 { key: "Waist", value: "0" },
                 { key: "Insem", value: "1" },
@@ -1073,7 +1086,7 @@
 	           	}
 	            this[type].total = parseFloat(this[type].unit_consumption * totalPrice).toFixed(4);
 	            if(this[type].item_name === 'Thread'){
-	            	let size = this[type].size??0
+	            	let size = this[type].size??0;
 	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
 	            		// this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
 	            		this.cone_requ = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
@@ -1180,6 +1193,16 @@
 	        		}
 	        		
 	        	}
+	        	if(flag === 0 && this.newItem.item_name == 'Thread') {
+	        		if(this.newItem.unit_of_measurement.measurement_name === 'Cone' && Number(this.newItem.size) < 1){
+	        			$("#length").notify('Please type Tex/Count Length', 'error');
+	        			flag = 1;
+	        		}
+	        		if(this.newItem.unit_of_measurement.measurement_name === 'Meter' && parseInt(this.newItem.unit_consumption) < 30){
+	        			$("#consumption").notify('Please type valid consumption for meter, minimum 30 for garment', 'error');
+	        			flag = 1;
+	        		}
+	        	}
 
 	        	if(flag === 0){
 	        		if(this.categtoryType.name === 'fabric'){
@@ -1227,6 +1250,16 @@
 	        			flag = 1;
 	        		}
 		        		
+	        	}
+	        	if(flag === 0 && this.upItem.item_name == 'Thread') {
+	        		if(this.upItem.unit_of_measurement.measurement_name === 'Cone' && Number(this.upItem.size) < 1){
+	        			$("#update-length").notify('Tex/Count length must be greater than 0 when UOM is Cone.', 'error');
+	        			flag = 1;
+	        		}
+	        		if(this.upItem.unit_of_measurement.measurement_name === 'Meter' && parseInt(this.upItem.unit_consumption) < 30){
+	        			$("#update-consumption").notify('Consumption must be at least 30 when UOM is Meter', 'error');
+	        			flag = 1;
+	        		}
 	        	}
 
 	        	if(flag === 0){

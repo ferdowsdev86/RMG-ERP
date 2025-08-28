@@ -260,7 +260,7 @@
                                                     <td>{{ d.e_clr_name }}</td>
                                                     <td>
                                                         <p v-if="viewType == 'view'">{{ d.prod_qty }}</p>
-                                                        <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="d.prod_qty" @input="onInputQty(lists)" :disabled="d.pt_daily_line_target_id == null">
+                                                        <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="d.prod_qty" @input="onInputQty(lists)" :disabled="d.is_edit_disable || d.pt_daily_line_target_id == null">
                                                     </td>
                                                     <td>
                                                         <a class="text-success" v-if="d.history != null" @click="modifyHistory(d.id)">

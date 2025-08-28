@@ -44,7 +44,8 @@ class Requisition extends Model
         'parent_id',
         'has_child',
         'dept_status',
-        'pmd_user_id'
+        'pmd_user_id',
+        'cost_center_id',
     ];
 
     public static $types = ['Product', 'Service', 'Commercial Service', 'Raw Materials'];

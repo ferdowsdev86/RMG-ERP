@@ -95,7 +95,7 @@ class NewChallanController extends Controller
         $data['uom']        = uom_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['uom']        = uom_4_select();
-        $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address')->get()->keyBy('id');
+        $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
 
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
@@ -140,7 +140,7 @@ class NewChallanController extends Controller
             ->leftJoin('mbm_os.os_units as ou','pcm.os_unit_id','ou.id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name',
             'ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by',
-            'ou.shortcode as os_unit_shortcode','ou.address as os_unit_address','c.name as created_by')
+            'ou.shortcode as os_unit_shortcode', 'ou.replaced_by', 'ou.address as os_unit_address','c.name as created_by')
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -297,7 +297,7 @@ class NewChallanController extends Controller
             if($q->to_unit_id == 16)
             {
                 $q->hr_unit_short_name = 'GSL';
-                $q->destination = $q->os_unit_shortcode;
+                $q->destination = $q->replaced_by ?? $q->os_unit_shortcode;
             }
             // elseif ($q->challan_type == "4") {
             //     $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
@@ -1139,9 +1139,11 @@ class NewChallanController extends Controller
             ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address',
             'h.hr_unit_telephone as destination_telephone','b.as_name as send_by','u.associate_id')
             ->first();
+            // dd($data['master_data']);
 
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
+            // dd($data['master_data']->factory_information);
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
             // $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;

@@ -66,6 +66,7 @@ class FabricInitialInventoryController extends Controller
             $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
 
             $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
+            $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
@@ -100,6 +101,8 @@ class FabricInitialInventoryController extends Controller
                 'gi.status as gate_in_status',
                 'gi.grn_status',
                 'gi.packing_status',
+                'gi.bin_status',
+                'gi.receive_date',
                 'gi.color_source','gi.id as gi_id'
             )
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
@@ -114,6 +117,7 @@ class FabricInitialInventoryController extends Controller
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
+                // dd($filter);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -131,6 +135,15 @@ class FabricInitialInventoryController extends Controller
                                     break;
                                 case 'inv_no':
                                     $q->where('gi.inv_no', 'like', "%$value%");
+                                    break;
+                                case 'unit':
+                                    $q->where('gi.receiver_unit_id', 'like', "%$value%");
+                                    break;
+                                case 'packing_status':
+                                    $q->where('gi.packing_status', $value);
+                                    break;
+                                case 'bin_status':
+                                    $q->where('gi.bin_status', $value);
                                     break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");

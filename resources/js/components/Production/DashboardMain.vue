@@ -2115,14 +2115,14 @@ export default {
 
         // this.eff_date = this.previous_date;
         this.dailyProductionReport();
-        /*this.getfloorEffData();
+        this.getfloorEffData();
         this.shipmentTargetAcieveData('week');
         this.shipmentTargetAcieveData('month');
         this.getBasedOnProductionMonthData();
         this.loadHr();
         this.loadAbsent();
         // this.getBasedOnShipmentDateData();
-        this.loadEffData();*/
+        this.loadEffData();
         this.loadSewingHourlyProdData();
 
         // this.getMonthlyData();

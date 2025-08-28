@@ -12,7 +12,8 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16">
+                    <!-- <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16"> -->
+                    <template v-if="Object.keys(resultData).length">
                         <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
                             data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                             <i class="las la-print"></i>
@@ -65,7 +66,7 @@
                             <tr>
                                 <td style="width: 50%;vertical-align: top !important;">
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) === 16">
-                                         Factory Address :<br />
+                                        Factory Address :<br />
                                         GSL
                                         <br />
                                         East Sadarpur, Ashulia, Savar, Dhaka
@@ -107,12 +108,10 @@
                                     </template>
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 3 && resultData.master_data.os_unit_id">
                                         To Address : <br />
-                                        {{
-                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.name || ''
-                                    }}
+                                        {{  osUnitLabel }}
                                     <br />
                                     {{
-                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || ''
+                                        $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || ''
                                     }}
                                     </template>
                                     <template v-else>
@@ -789,6 +788,10 @@ export default {
                 }
             });
             return total;
+        },
+        osUnitLabel() {
+            const osUnit = this.$parent.attributes.os_units?.[this.resultData.master_data.os_unit_id];
+            return osUnit?.replaced_by || osUnit?.name || '';
         }
     },
     methods: {

@@ -144,8 +144,8 @@
                                                 v-else-if="column.type === 'select'"
                                                 :options="column.options"
                                                 label="label"
-                                                :placeholder=column.title
-                                                class="table-select text-custom"
+                                                :placeholder="column.title"
+                                                class="table-select text-custom text-black"
                                                 @input="filter(column.key, $event ? $event.value : null)"
                                                 :style="{ width: column.width || '100%' }"
                                                 v-model="column.selectedValue"
@@ -214,8 +214,17 @@
                                     <template v-if="column.type === 'sl'">
                                         {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + row_index + 1 : row_index + 1 }}
                                     </template>
-                                    <template v-else-if="column.type === 'text'">
-                                        {{ row[column.key] }}
+                                    <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'date'">
+                                        <span v-if="column.key == 'packing_status'">
+                                            <span v-if="parseFloat(row[column.key]) === 2" class="btn btn-success btn-xs px-3 py-1">Complete</span>
+                                            <span v-else-if="parseFloat(row[column.key]) === 1" class="btn btn-warning btn-xs px-3 py-1">Draft</span>
+                                            <span v-else class="btn btn-danger btn-xs px-3 py-1">No</span>
+                                        </span>
+                                        <span v-else-if="column.key == 'bin_status'">
+                                            <span v-if="parseFloat(row[column.key]) === 2" class="btn btn-success btn-xs px-3 py-1">Yes</span>
+                                            <span v-else class="btn btn-danger btn-xs px-3 py-1">No</span>
+                                        </span>
+                                        <span v-else>{{ row[column.key] }}</span>
                                     </template>
                                     <template v-else-if="column.type === 'link'">
                                         <a :href="column.url">{{ row[column.key] }}</a>

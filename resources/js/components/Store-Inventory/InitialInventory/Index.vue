@@ -78,11 +78,12 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'Unit',
-                        type: 'text',
-                        key: 'unit',
-                        isFilter: false,
+                        title: "Unit",
+                        type: "select",
+                        options: [],
+                        key: "unit",
                         isVisible: true,
+                        isFilter: true,
                         orderable: false
                     },
                     {
@@ -104,9 +105,42 @@ export default {
                         componentName: 'gate-in-action'
                     },
                     {
+                        title: 'Receive Date',
+                        type: 'date',
+                        key: 'receive_date',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Challan No',
                         type: 'text',
                         key: 'challan_no',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Packing Status',
+                        type: 'select',
+                        key: 'packing_status',
+                        options: [
+                            { value: 2, label: 'Complete' },
+                            { value: 1, label: 'Draft' },
+                            { value: 0, label: 'No' }
+                        ],
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Bin Status',
+                        type: 'select',
+                        key: 'bin_status',
+                        options: [
+                            { value: 2, label: 'Yes' },
+                            { value: 1, label: 'No' }
+                        ],
                         isVisible: true,
                         isFilter: true,
                         orderable: false
@@ -238,6 +272,13 @@ export default {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
                     this.pageLoader = false;
+                    //unit in column head drop down
+                    console.log(this.attributes.units);
+                    const unitColumn = this.options.columns.find(column => column.key === 'unit');
+                    if(unitColumn){
+                        unitColumn.options = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key]['hr_unit_short_name'] }));
+                        console.log(unitColumn.options);
+                    }
                     this.getListData();
                 }else{
                     $.notify(response.data.message, response.data.type);

@@ -964,11 +964,12 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'Gate In Unit',
-                        type: 'text',
-                        key: 'unit',
-                        isFilter: false,
+                        title: "Unit",
+                        type: "select",
+                        options: [],
+                        key: "unit",
                         isVisible: true,
+                        isFilter: true,
                         orderable: false
                     },
                     {
@@ -990,9 +991,42 @@ export default {
                         componentName: 'gate-in-action'
                     },
                     {
+                        title: 'Receive Date',
+                        type: 'date',
+                        key: 'receive_date',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Challan No',
                         type: 'text',
                         key: 'challan_no',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Packing Status',
+                        type: 'select',
+                        key: 'packing_status',
+                        options: [
+                            { value: 2, label: 'Complete' },
+                            { value: 1, label: 'Draft' },
+                            { value: 0, label: 'No' }
+                        ],
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Bin Status',
+                        type: 'select',
+                        key: 'bin_status',
+                        options: [
+                            { value: 2, label: 'Yes' },
+                            { value: 1, label: 'No' }
+                        ],
                         isVisible: true,
                         isFilter: true,
                         orderable: false
@@ -1149,7 +1183,6 @@ export default {
         this.loadAttributes();
         // this.data_colors = this.attributes.colors;
         // this.uoms = this.attributes.uom;
-
     },
     watch: {
         'options.request.per_page': function () {
@@ -1369,6 +1402,12 @@ export default {
                     this.attributes = response.data.values;
                     this.uoms = this.attributes.uom;
                     this.pageLoader = false;
+                    //unit in column head drop down
+                    const unitColumn = this.options.columns.find(column => column.key === 'unit');
+                    if(unitColumn){
+                        unitColumn.options = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
+                        console.log(unitColumn.options);
+                    }
                     // this.getListData();
                 }else{
                     $.notify(response.data.message, response.data.type);

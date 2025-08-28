@@ -29,54 +29,65 @@
                                 <label :for="'courier_id'">Courier</label>
                             </div>
                         </div>
-                        <div class="col-md-1 pb-0 pr-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <input v-model="filter.way_bill_number" class="form-control" :id="'way_bill_number'" placeholder="Way Bill Number">
                                 <label>Way Bill Number</label>
                             </div>
                         </div>
-                        <div class="col-md-1 pb-0 pr-0">
+                        <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <input v-model="filter.invoice_number" class="form-control" :id="'invoice_number'" placeholder="Invoice Number">
                                 <label>Invoice Number</label>
                             </div>
                         </div>
-                        <div class="col-md-2 pb-0">
+                        <div class="col-lg-3">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.courier_date_from" class="form-control" placeholder="Courier Date From">
-                                <label>Courier Date From</label>
+                                <span class="zindex99 bg-white">Courier Date Filter</span>
+                                <div class="input-group w-100">
+                                    <div class="input-group-prepend w-45">
+                                        <input type="date" v-model="filter.courier_date_from" class="form-control ">
+                                    </div>
+                                    <div class="input-group-append w-10 d-block text-center">
+                                        <div class="input-group-text d-block">To</div>
+                                    </div>
+                                    <div class="input-group-append w-45">
+                                        <input type="date" v-model="filter.courier_date_to" class="form-control">
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-2 pb-0">
+
+                        <div class="col-lg-3">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.courier_date_to" class="form-control" placeholder="Courier Date To">
-                                <label>Courier Date To</label>
+                                <span class="zindex99 bg-white">Payment Submission Date Filter</span>
+                                <div class="input-group w-100">
+                                    <div class="input-group-prepend w-45">
+                                        <input type="date" v-model="filter.invoice_date_from" class="form-control ">
+                                    </div>
+                                    <div class="input-group-append w-10 d-block text-center">
+                                        <div class="input-group-text d-block">To</div>
+                                    </div>
+                                    <div class="input-group-append w-45">
+                                        <input type="date" v-model="filter.invoice_date_to" class="form-control">
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="form-group row mb-0">
-                        <div class="col-md-2 pb-0">
+                        <div class="col-lg-3">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.invoice_date_from" class="form-control" placeholder="Invoice Date From">
-                                <label>Bill Submission Date From</label>
-                            </div>
-                        </div>
-                        <div class="col-md-2 pb-0">
-                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.invoice_date_to" class="form-control" placeholder="Invoice Date To">
-                                <label>Bill Submission Date To</label>
-                            </div>
-                        </div>
-                        <div class="col-md-2 pb-0">
-                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.payment_date_from" class="form-control" placeholder="Payment Date From">
-                                <label>Payment Date From</label>
-                            </div>
-                        </div>
-                        <div class="col-md-2 pb-0">
-                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                <input type="date" v-model="filter.payment_date_to" class="form-control" placeholder="Payment Date To">
-                                <label>Payment Date To</label>
+                                <span class="zindex99 bg-white">Payment Value Date Filter</span>
+                                <div class="input-group w-100">
+                                    <div class="input-group-prepend w-45">
+                                        <input type="date" v-model="filter.payment_date_from" class="form-control ">
+                                    </div>
+                                    <div class="input-group-append w-10 d-block text-center">
+                                        <div class="input-group-text d-block">To</div>
+                                    </div>
+                                    <div class="input-group-append w-45">
+                                        <input type="date" v-model="filter.payment_date_to" class="form-control">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-2 pb-0">
@@ -115,9 +126,9 @@
                                             <th class="py-1">Invoice Date</th>
                                             <th class="py-1">Courier</th>
                                             <th class="py-1">Courier Date</th>
-                                            <th class="py-1">Bill Submission Date</th>
-                                            <th class="py-1">Payment Receive Status</th>
-                                            <th class="py-1">Payment Receive Date</th>
+                                            <th class="py-1">Payment Submission Date</th>
+                                            <th class="py-1">Payment Value Status</th>
+                                            <th class="py-1">Payment Value Date</th>
                                             <th class="py-1">Created by</th>
                                             <th class="py-1">Input Date</th>
                                             <th class="py-1">#</th>
@@ -296,16 +307,16 @@
                             <div class="row">
                                 <div class="col-lg-12 pb-1">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <input type="date" v-model="fields.bill_submission_date" class="form-control" placeholder="Bill Submission Date">
-                                        <label>Bill Submission Date</label>
+                                        <input type="date" v-model="fields.bill_submission_date" class="form-control" placeholder="Payment Submission Date">
+                                        <label>Payment Submission Date</label>
                                     </div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-lg-12 pb-1">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <input type="date" v-model="fields.payment_receive_date" class="form-control" placeholder="Payment Received Date">
-                                        <label>Payment Received Date</label>
+                                        <input type="date" v-model="fields.payment_receive_date" class="form-control" placeholder="Payment Value Date">
+                                        <label>Payment Value Date</label>
                                     </div>
                                 </div>
                             </div>
@@ -456,5 +467,17 @@ export default {
 <style>
 .bg-aliceblue{
     background: aliceblue;
+}
+.zindex99{
+    z-index: 99 !important;
+}
+.w-45{
+    width: 45%;
+}
+.w-10{
+    width: 10%;
+}
+.form-control{
+    border-radius: 0.25rem !important;
 }
 </style>

@@ -131,6 +131,9 @@ class InitialInventoryController extends Controller
                         'im.btb_master_id',
                         'gi.import_master_id',
                         'gi.status as gate_in_status',
+                        'gi.bin_status',
+                        'gi.packing_status',
+                        'gi.receive_date',
                         'gi.grn_status'
                     )
                     ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
@@ -162,6 +165,15 @@ class InitialInventoryController extends Controller
                                             break;
                                         case 'inv_no':
                                             $q->where('gi.inv_no', 'like', "%$value%");
+                                            break;
+                                        case 'unit':
+                                            $q->where('gi.receiver_unit_id', 'like', "%$value%");
+                                            break;
+                                        case 'packing_status':
+                                            $q->where('gi.packing_status', $value);
+                                            break;
+                                        case 'bin_status':
+                                            $q->where('gi.bin_status', $value);
                                             break;
                                         default:
                                             $q->where($name, 'like', "%{$value}%");

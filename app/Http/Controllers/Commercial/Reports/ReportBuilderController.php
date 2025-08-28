@@ -2734,13 +2734,14 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('mr_country as cnt','sup.cnt_id','cnt.cnt_id')
         ->leftJoin('cm_file as f','btb.file_id','f.id')
         ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
         ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
         ->leftJoin('currencies as c','btb.lc_currency','c.id')
-        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','cnt.cnt_name as country',
         'u.hr_unit_short_name as unit','btb.lc_period as applicant_payment_term_at_bank',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',

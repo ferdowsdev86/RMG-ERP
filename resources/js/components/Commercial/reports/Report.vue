@@ -807,6 +807,7 @@
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>File No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Supplier</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Country</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Pkg</b></td>
@@ -826,6 +827,7 @@
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.file_no }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ilc_number }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.supplier_name }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.country }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_no }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_date }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.pkg }}</td>

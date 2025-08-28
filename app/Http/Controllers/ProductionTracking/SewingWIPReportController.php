@@ -2,29 +2,29 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
-use DateTime;
-use DatePeriod;
-use DateInterval;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use App\Models\Merch\Operation;
-use App\Models\Merch\PoSizeQty;
-use Barryvdh\DomPDF\Facade as PDF;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Cache;
-use App\Services\Common\CommonService;
-use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
-use Illuminate\Http\Resources\Json\JsonResource;
-use App\Exports\DailyProduction\SewingWIPReportExcel;
-
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Exports\DailyProduction\SewingWIPProjectionReportExcel;
+use App\Exports\DailyProduction\SewingWIPReportExcel;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\Operation;
+use App\Models\Merch\PoSizeQty;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
+use Barryvdh\DomPDF\Facade as PDF;
+use Carbon\Carbon;
+use DateInterval;
+use DatePeriod;
+use DateTime;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class SewingWIPReportController extends Controller
 {
@@ -71,11 +71,10 @@ class SewingWIPReportController extends Controller
         });
 
         $ptLine = [];
-
         if (isset($request->shift) && $request->shift == 2) {
             $ptLine = DB::table('pt_sewing_daily_line_targets')
                 ->where([
-                    ['shift', '=', 2],
+                    ['shift', '=', DailyLineTarget::SHIFT_NIGHT],
                     ['production_date', '=', $productionDate],
                     ['hr_unit_id', '=', $unitId],
                     ['opr_id', '=', self::OPR_TYPE]
@@ -132,7 +131,17 @@ class SewingWIPReportController extends Controller
             });
         if (isset($request->shift)) {
             if ($request->shift == 1) {
-                $queryProductionData->where('pt.shift', 1);
+                // $queryProductionData->where('pt.shift', DailyLineTarget::SHIFT_DAY);
+                $queryProductionData->where(function ($query) use ($productionDate) {
+                    $query->where(function ($q) use ($productionDate) {
+                        // Only ProductionDate day shift
+                        $q->where('dp.prod_date', '=', $productionDate)
+                          ->where('pt.shift', '=', DailyLineTarget::SHIFT_DAY);
+                    })->orWhere(function ($q) use ($productionDate) {
+                        // All previous production day night shifts
+                        $q->where('dp.prod_date', '<', $productionDate);
+                    });
+                });
             } elseif ($request->shift == 2 && !empty($ptLine)) {
                 $queryProductionData->whereIn('pt.hr_line_id', $ptLine);
             }

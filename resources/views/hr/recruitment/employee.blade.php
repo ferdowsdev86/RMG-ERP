@@ -1488,19 +1488,19 @@ table th {
 														<tbody>
 														<tr>
 															<th >Casual</th>
-															<td >{{$balance->casual->total??0}}</td>
+															<td >{{ $balance->casual->total??0}}</td>
 															<td >{{ $balance->casual->enjoyed??0 }}</td>
 															<td >{{ $balance->casual->total - $balance->casual->enjoyed }}</td>
 														</tr>
 														<tr>
 															<th >Earned</th>
-															<td > {{$balance->earned->total??0}}</td>
-															<td > {{$balance->earned->enjoyed??0}} </td>
-															<td > {{round((($balance->earned->total) - $balance->earned->enjoyed),2) }} </td>
+															<td > {{ $balance->earned->total??0 }}</td>
+															<td > {{ $balance->earned->enjoyed??0 }} </td>
+															<td > {{ round((($balance->earned->total) - $balance->earned->enjoyed),2) }} </td>
 														</tr>
 														<tr>
 															<th >Sick</th>
-															<td >{{$balance->sick->total??0}}</td>
+															<td >{{ $balance->sick->total??0}}</td>
 															<td >{{ $balance->sick->enjoyed??0 }}</td>
 															<td >{{ $balance->sick->total - $balance->sick->enjoyed }}</td>
 														</tr>

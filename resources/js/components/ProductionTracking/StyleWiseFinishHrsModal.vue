@@ -13,7 +13,7 @@
                         <thead>
                             <tr>
                                 <th style="font-size: 22px;">Style</th>
-                                <td style="font-size: 22px;">: {{ data.style_data?.values?.e_stl_no ?? '-' }}</td>
+                                <td style="font-size: 22px;" :colspan="data.data.length">: {{ data.style_data?.values?.e_stl_no ?? '-' }}</td>
                             </tr>
                             <!-- <tr>
                                 <th style="font-size: 22px;">PO</th>
@@ -23,24 +23,56 @@
                                 <th style="font-size: 22px;">Color</th>
                                 <td style="font-size: 22px;">: {{ data.style_data?.values?.e_clr_name ?? '-' }}</td>
                             </tr> -->
+                            <tr>
+                                <th>&nbsp;</th>
+                                <template v-for="(shiftProd, k) in data.data">
+                                    <th class="text-center" :key="k">{{ shiftProd.shift == 1 ? 'Day' : 'Night' }}</th>
+                                </template>
+                            </tr>
+                            
+<!--                             
+                            <tr v-if="data.data.length == 2">
+                                <th>&nbsp;</th>
+                                <th class="text-center">Day</th>
+                                <th class="text-center">Night</th>
+                            </tr>
+                            <tr v-else>
+                                <th>&nbsp;</th>
+                                <th class="text-center">{{ data.data[0].shift == 1 ? 'Day' : 'Night' }}</th>
+                            </tr> -->
                         </thead>
                         <tbody>
-                            <!-- <tr>
-                                <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
-                            </tr> -->
                             <tr v-for="n in 18" :key="'v' + n">
                                 <th style="font-size: 22px;">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
-                                <td style="font-size: 22px;">
+                                <template v-for="(shiftProd, k) in data.data">
+                                    <td style="font-size: 22px;" :key="k">
+                                        <input
+                                            style="font-size: 22px;"
+                                            type="number"
+                                            class="form-control form-control-sm"
+                                            v-model="data.data[k].hourly_prod_data[n-1].prod_qty"
+                                            :placeholder="`${n} hour qty`"
+                                            />
+                                    </td>
+                                </template>
+                                <!-- <td style="font-size: 22px;" v-if="data.data[0].shift == '1'">
                                     <input
                                         style="font-size: 22px;"
                                         type="number"
                                         class="form-control form-control-sm"
-                                        v-model="data.data.hourly_prod_data[n-1].prod_qty"
+                                        v-model="data.data[0].hourly_prod_data[n-1].prod_qty"
                                         :placeholder="`${n} hour qty`"
                                         />
-                                        <!-- <span style="font-size: 24px; font-weight: 700; color: green;"> -- BREAK -- </span> -->
-                                    <!-- {{ (data.data.hourly_prod_data.find(h => parseInt(h.nth_hour) === n) || {}).prod_qty ?? '-' }} -->
                                 </td>
+                                <td style="font-size: 22px;" v-if="data.data[0].shift == '2'">
+                                    <input
+                                        style="font-size: 22px;"
+                                        type="number"
+                                        class="form-control form-control-sm"
+                                        v-model="data.data[1].hourly_prod_data[n-1].prod_qty"
+                                        :placeholder="`${n} hour qty`"
+                                        />
+                                </td> -->
                             </tr>
                         </tbody>
                     </table>
@@ -110,7 +142,7 @@
 import { data } from 'jquery';
 
 export default {
-    'name': 'FinishHrsModal',
+    'name': 'StyleWiseFinishHrsModal',
     props: ['data'],
     data() {
         return {
@@ -127,7 +159,7 @@ export default {
     prefillHourlyInputs() {
         // Prefill from existing data
         for (let i = 1; i <= 18; i++) {
-        const hourData = this.data.data.hourly_prod_data.find(h => parseInt(h.nth_hour) === i);
+        const hourData = this.data.data[0].hourly_prod_data.find(h => parseInt(h.nth_hour) === i);
         this.hourlyInputs[i] = hourData?.prod_qty ?? '';
         }
     },
@@ -147,7 +179,8 @@ export default {
             e_stl_no: this.data.style_data?.values?.e_stl_no, // or adapt as needed
             line_id: this.data.style_data.values.hr_line_id,
             floor_id: this.data.style_data.values.hr_line_floor_id,
-            hourly_prod_data: this.data.data.hourly_prod_data,
+            // hourly_prod_data: this.data.data.hourly_prod_data,
+            data: this.data.data,
             opr_id: this.data.opr_id,
             with_color: this.data.with_color,
             os_order_id: this.data.style_data.values.os_order_id

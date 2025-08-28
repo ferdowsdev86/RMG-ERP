@@ -389,8 +389,13 @@ class DailyLineTargetSetupController extends Controller
                                 ->orderBy('l.serial', 'asc')
                                 ->get();
 
+        // dd($lineResult);
+
         $existingLineTarget = DB::table('pt_sewing_daily_line_targets')
-            ->where('hr_unit_id', $request->unit_id);
+            ->where('hr_unit_id', $request->unit_id)
+            ->when(!empty($request->shift_id), function ($q) use ($request) {
+                $q->where('shift', $request->shift_id);
+            });
 
         if ($request->has('floor_id') && ($request->floor_id != null || $request->floor_id != "")) {
             $existingLineTarget = $existingLineTarget->where('hr_floor_id', $request->floor_id);
@@ -402,27 +407,76 @@ class DailyLineTargetSetupController extends Controller
 
         $existingLineTarget = $existingLineTarget->get();
 
+        // dd($existingLineTarget);
+        // $existingLineTarget = DailyLineTarget::transformCollectionWithCast($existingLineTarget->get())->groupBy('shift');
+
+        // dd($existingLineTarget);
+
         $lineResult = $lineResult->map(function($result) use ($existingLineTarget) {
             $existingLineTarget = collect($existingLineTarget)
                                         ->where('hr_line_id', $result->hr_line_id)
-                                        ->where('hr_floor_id', $result->hr_floor_id)->first();
+                                        ->where('hr_floor_id', $result->hr_floor_id);
+            $existingLineTargeInDayShift = collect($existingLineTarget)
+                                        ->where('hr_line_id', $result->hr_line_id)
+                                        ->where('hr_floor_id', $result->hr_floor_id)->where('shift', DailyLineTarget::SHIFT_DAY)->first();
+            $existingLineTargeInNightShift = collect($existingLineTarget)
+                                        ->where('hr_line_id', $result->hr_line_id)
+                                        ->where('hr_floor_id', $result->hr_floor_id)->where('shift', DailyLineTarget::SHIFT_NIGHT)->first();
+            // $shift = null;
+            // if (!empty($existingLineTargeInDayShift)) {
+            //     $shift = DailyLineTarget::SHIFT_DAY;
+            // }
+            // if (!empty($existingLineTargeInNightShift)) {
+            //     $shift = DailyLineTarget::SHIFT_NIGHT;
+            // }
+            // dump($existingLineTargeInDayShift, $existingLineTargeInNightShift);
             
-            $result->id = !is_null($existingLineTarget) && $existingLineTarget->id ? $existingLineTarget->id : null;
-            $result->total_man_hrs = !is_null($existingLineTarget) && $existingLineTarget->total_man_hrs ? $existingLineTarget->total_man_hrs : null;
-            $result->man_hrs = !is_null($existingLineTarget) && $existingLineTarget->man_hrs ? unserialize($existingLineTarget->man_hrs) : [['hour' => 8, 'worker' => $existingLineTarget->act_worker??0]];
+            $result->day_id = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->id) ? $existingLineTargeInDayShift->id : null;
+            $result->night_id = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->id) ? $existingLineTargeInNightShift->id : null;
 
-            $result->target_hour = !is_null($existingLineTarget) && $existingLineTarget->hour ? $existingLineTarget->hour : null;
+            $result->day_total_man_hrs = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->total_man_hrs) ? $existingLineTargeInDayShift->total_man_hrs : null;
+            $result->night_total_man_hrs = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->total_man_hrs) ? $existingLineTargeInNightShift->total_man_hrs : null;
+            
+            $result->day_man_hrs = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->man_hrs) ? unserialize($existingLineTargeInDayShift->man_hrs) : [['hour' => 8, 'worker' => !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->act_worker) ? $existingLineTargeInDayShift->act_worker : 0]];
+            $result->night_man_hrs = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->man_hrs) ? unserialize($existingLineTargeInNightShift->man_hrs) : [['hour' => 8, 'worker' => !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->act_worker) ? $existingLineTargeInNightShift->act_worker : 0]];
 
-            $result->floor_quantity = !is_null($existingLineTarget) && $existingLineTarget->target_qty ? $existingLineTarget->target_qty : null;
+            $result->day_target_hour = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->hour) ? $existingLineTargeInDayShift->hour : null;
+            $result->night_target_hour = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->hour) ? $existingLineTargeInNightShift->hour : null;
 
-            $result->total_worker = !is_null($existingLineTarget) && $existingLineTarget->number_worker ? $existingLineTarget->number_worker : 0;
-            $result->plan_target = !is_null($existingLineTarget) && $existingLineTarget->plan_target ? $existingLineTarget->plan_target : null;
-            $result->monthly_target = !is_null($existingLineTarget) && $existingLineTarget->monthly_target ? $existingLineTarget->monthly_target : 0;
-            $result->actual_hour = !is_null($existingLineTarget) && $existingLineTarget->act_hour ? $existingLineTarget->act_hour : 0;
-            $result->actual_worker = !is_null($existingLineTarget) && $existingLineTarget->act_worker ? $existingLineTarget->act_worker : 0;
+            $result->day_floor_quantity = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->target_qty) ? $existingLineTargeInDayShift->target_qty : null;
+            $result->night_floor_quantity = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->target_qty) ? $existingLineTargeInNightShift->target_qty : null;
 
+            $result->day_total_worker = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->number_worker) ? $existingLineTargeInDayShift->number_worker : 0;
+            $result->night_total_worker = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->number_worker) ? $existingLineTargeInNightShift->number_worker : 0;
+
+            $result->day_plan_target = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->plan_target) ? $existingLineTargeInDayShift->plan_target : null;
+            $result->night_plan_target = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->plan_target) ? $existingLineTargeInNightShift->plan_target : null;
+
+            $result->day_monthly_target = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->monthly_target) ? $existingLineTargeInDayShift->monthly_target : 0;
+            $result->night_monthly_target = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->monthly_target) ? $existingLineTargeInNightShift->monthly_target : 0;
+
+            $result->day_actual_hour = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->act_hour) ? $existingLineTargeInDayShift->act_hour : 0;
+            $result->night_actual_hour = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->act_hour) ? $existingLineTargeInNightShift->act_hour : 0;
+
+            $result->day_actual_worker = !is_null($existingLineTargeInDayShift) && !empty($existingLineTargeInDayShift->act_worker) ? $existingLineTargeInDayShift->act_worker : 0;
+            $result->night_actual_worker = !is_null($existingLineTargeInNightShift) && !empty($existingLineTargeInNightShift->act_worker) ? $existingLineTargeInNightShift->act_worker : 0;
+
+            // $result->shift = $shift;
+            // dump($result);
             return $result;
+
+            // return DailyLineTarget::transformDataWithCast($result);
         });
+        // dd($lineResult);
+
+        // $lineResultGrp = $lineResult->groupBy('shift')->map(function ($item) {
+        //     return $item->keyBy("hr_line_id");
+        // });
+        // dd($lineResultGrp);
+
+        // $lineResultGrp['day'];
+
+        // $lineResult = DailyLineTarget::transformCollectionWithCast($lineResult);
         
         return response()->json($lineResult);
     }
@@ -445,20 +499,36 @@ class DailyLineTargetSetupController extends Controller
             }
 
             $lines_for_target = collect($request->lines_for_target)->filter(function($line) {
-                if (!isset($line["production_without_target"]) || (isset($line["production_without_target"]) && $line["production_without_target"] == false)) {
-                    return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
+                // dd($line);
+                // if (!isset($line["production_without_target"]) || (isset($line["production_without_target"]) && $line["production_without_target"] == false)) {
+                //     return !is_null($line['target_hour']) && !is_null($line['floor_quantity']);
+                // }
+
+                // if (isset($line["production_without_target"]) && $line["production_without_target"] == true) {
+                //     return !is_null($line['target_hour']);
+                // }
+
+                if (empty($line["production_without_target"])) {
+                    return (
+                        ($line['day_target_hour'] !== null && $line['day_floor_quantity'] !== null)
+                        || 
+                        ($line['night_target_hour'] !== null && $line['night_floor_quantity'] !== null)
+                    );
                 }
 
-                if (isset($line["production_without_target"]) && $line["production_without_target"] == true) {
-                    return !is_null($line['target_hour']);
+                if (!empty($line['production_without_target'])) {
+                    !is_null($line['day_target_hour']) || !is_null($line['night_target_hour']);
                 }
             });
+
+            // dd($lines_for_target);
 
             if ($lines_for_target->count() == 0) {
                 throw new \Exception("Please mention both target hour and plan target on at least one line.");
             }
             $getLineIds = array_column($lines_for_target->toArray(), 'hr_line_id');
             $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
+            // dd($getLineIds);
             // line replace 461=24 - 632, 633, 451 = 11 - 630, 631
             // get line loading plan
             if($request->opr_id == Line::OPR_SEWING) {
@@ -507,9 +577,11 @@ class DailyLineTargetSetupController extends Controller
             } else {
                 $lineWisePlan = [];
             }
+            // dd($lineWisePlan);
             
             $pt_ids = [];
             $lines_for_target->map(function($line) use ($request, $lineWisePlan, &$pt_ids) {
+                // dd($line);
                 
                 $allocated_qty = $lineWisePlan[$line['hr_line_id']]->allocated_qty??0;
                 $plan_target = $lineWisePlan[$line['hr_line_id']]->plan_target??0;
@@ -519,100 +591,237 @@ class DailyLineTargetSetupController extends Controller
                                     ->where('hr_line_id', $line['hr_line_id'])
                                     ->where('opr_id', $request['opr_id'])
                                     ->where('production_date', $request->prod_date);
-                $totalManHrs = 0;
+                // dump($dailyLineTarget->get());
+                // $totalManHrs = 0;
+                $dayTotalManHrs = 0;
+                $nightTotalManHrs = 0;
                 
-                $totalManMinutes = collect($line['man_hrs'])->sum('calcResMin');
-                $totalManMinInHr = $totalManMinutes / 60;
-                $explodedHr = explode('.', $totalManMinInHr);
-                $onlyDecimal = $totalManMinInHr - intval($explodedHr[0]);
-                
-                $minPart = intval(round($onlyDecimal * 60));
-                $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
-                
-                $dataValue = [
-                    'hr_unit_id' => $request->unit_id,
-                    'hr_floor_id' => $line['hr_floor_id'],
-                    'hr_line_id' => $line['hr_line_id'],
-                    'opr_id' => $request->opr_id,
-                    'hour' => $line['target_hour']??0,
-                    'act_hour' => $line['actual_hour'],
-                    'act_worker' => $line['actual_worker'],
-                    'line_Style_smv' => $line['line_Style_smv']??0,
-                    'production_date' => $request->prod_date,
-                    'target_qty' => $line['floor_quantity']??0,
-                    // 'number_worker' => $manpower,
-                    // 'plan_target' => $plan_target,
-                    // 'allocated_qty' => $allocated_qty,
-                    'monthly_target' => $line['monthly_target']??0,
-                    'updated_by' => auth()->id(),
-                ];
+                // $totalManMinutes = collect($line['man_hrs'])->sum('calcResMin');
+                $dayTotalManMinutes = collect($line['day_man_hrs'])->sum('calcResMin');
+                $nightTotalManMinutes = collect($line['night_man_hrs'])->sum('calcResMin');
 
-                if($request->opr_id != Line::OPR_SEWING) {
-                    $dataValue['man_hrs'] = serialize($line['man_hrs']);
-                    $dataValue['total_man_hrs'] = $totalManHrs;
-                }
-                
-                if ((int)$line['hr_line_id'] == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
-                    if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
-                    if (isset($dataValue['mo'])) unset($dataValue['mo']);
-                    if (isset($dataValue['helper'])) unset($dataValue['helper']);
-                    if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
-                }
-                 $lastInsertedId = null;
-                if ($dailyLineTarget->exists()) {
-                    $dailyLineTarget->update($dataValue);
-                    $lastInsertedId = $dailyLineTarget->first()->id;
-                    $pt_ids[] = $dailyLineTarget->first()->id;
-                } else {
-                    $dataValue['created_by'] = auth()->id();
-                    $lineTarget = DailyLineTarget::create($dataValue);
-                    $lastInsertedId = $lineTarget->id;
-                    $pt_ids[] = $lineTarget->id;
-                }
-                if($lastInsertedId && isset($line['lines_style_for_target'])) {
-                    if( $request->opr_id == 2 || $request->opr_id == 3 ) {
-                        foreach($line['lines_style_for_target'] as $row) {
-                            // dd();
-                            
-                           $checkTarget = DB::table('daily_line_style_targets')
-                                ->where('pt_sewing_id', $lastInsertedId)
-                                ->where('style_id', $row['style_id'])
-                                ->where('production_date', $request->prod_date)
-                                ->first();
+                // $totalManMinInHr = $totalManMinutes / 60;
+                $dayTotalManMinInHr = $dayTotalManMinutes / 60;
+                $nightTotalManMinInHr = $nightTotalManMinutes / 60;
 
-                            if ($checkTarget) {
-                                DB::table('daily_line_style_targets')
-                                    ->where('id', $checkTarget->id)
-                                    ->update([
+                // $explodedHr = explode('.', $totalManMinInHr);
+                // $onlyDecimal = $totalManMinInHr - intval($explodedHr[0]);
+                $dayExplodedHr = explode('.', $dayTotalManMinInHr);
+                $dayOnlyDecimal = $dayTotalManMinInHr - intval($dayExplodedHr[0]);
+                $nightExplodedHr = explode('.', $nightTotalManMinInHr);
+                $nightOnlyDecimal = $nightTotalManMinInHr - intval($nightExplodedHr[0]);
+                
+                // $minPart = intval(round($onlyDecimal * 60));
+                // $totalManHrs = floatval($explodedHr[0] . '.' . $minPart);
+                $dayMinPart = intval(round($dayOnlyDecimal * 60));
+                $dayTotalManHrs = floatval($dayExplodedHr[0] . '.' . $dayMinPart);
+                $nightMinPart = intval(round($nightOnlyDecimal * 60));
+                $nightTotalManHrs = floatval($nightExplodedHr[0] . '.' . $nightMinPart);
+                // dd($dayTotalManHrs, $nightTotalManHrs);
+                
+                if (!empty($line['day_target_hour'])) { // inserting day target
+                    $dataValue = [
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $line['hr_floor_id'],
+                        'hr_line_id' => $line['hr_line_id'],
+                        'opr_id' => $request->opr_id,
+                        'hour' => $line['day_target_hour']??0,
+                        'act_hour' => $line['day_actual_hour'],
+                        'act_worker' => $line['day_actual_worker'],
+                        'line_Style_smv' => $line['line_Style_smv']??0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => $line['day_floor_quantity']??0,
+                        // 'number_worker' => $manpower,
+                        // 'plan_target' => $plan_target,
+                        // 'allocated_qty' => $allocated_qty,
+                        'monthly_target' => $line['day_monthly_target']??0,
+                        'updated_by' => auth()->id(),
+                        'shift' => 'day',
+                    ];
+
+                    if($request->opr_id != Line::OPR_SEWING) {
+                        $dataValue['man_hrs'] = serialize($line['day_man_hrs']);
+                        $dataValue['total_man_hrs'] = $dayTotalManHrs;
+                    }
+
+                    $lastInsertedId = null;
+                    $dayDailyLineTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
+                                    ->where('hr_floor_id', $line['hr_floor_id'])
+                                    ->where('hr_line_id', $line['hr_line_id'])
+                                    ->where('opr_id', $request['opr_id'])
+                                    ->where('production_date', $request->prod_date)
+                                    ->where('shift', DailyLineTarget::SHIFT_DAY)->first();
+                    
+                    if ($dayDailyLineTarget) {
+                        $dayDailyLineTarget->update($dataValue);
+                        $lastInsertedId = $dayDailyLineTarget->id;
+                        $pt_ids[] = $dayDailyLineTarget->id;
+                    } else {
+                        $dataValue['created_by'] = auth()->id();
+                        $lineTarget = DailyLineTarget::create($dataValue);
+                        $lastInsertedId = $lineTarget->id;
+                        $pt_ids[] = $lineTarget->id;
+                    }
+                    if($lastInsertedId && isset($line['day_lines_style_for_target'])) {
+                        if( $request->opr_id == 2 || $request->opr_id == 3 ) {
+                            foreach($line['day_lines_style_for_target'] as $row) {
+
+                            $checkTarget = DB::table('daily_line_style_targets')
+                                    ->where('pt_sewing_id', $lastInsertedId)
+                                    ->where('style_id', $row['style_id'])
+                                    ->where('production_date', $request->prod_date)
+                                    ->first();
+
+                                if ($checkTarget) {
+                                    DB::table('daily_line_style_targets')
+                                        ->where('id', $checkTarget->id)
+                                        ->update([
+                                            'style_id' => $row['style_id'],
+                                            'production_date' => $request->prod_date,
+                                            'hr_unit_id' => $request->unit_id,
+                                            'target_qty' => $row['lines_style_for_target'],
+                                            'stl_no' => $row['stl_no'],
+                                            'updated_by' => auth()->id(),
+                                            'updated_at' => now(),
+                                        ]);
+
+                                    
+                                } else {
+                                    DB::table('daily_line_style_targets')->insert([
+                                        'pt_sewing_id' => $lastInsertedId,
                                         'style_id' => $row['style_id'],
                                         'production_date' => $request->prod_date,
                                         'hr_unit_id' => $request->unit_id,
                                         'target_qty' => $row['lines_style_for_target'],
-                                        'stl_no' => $row['stl_no'],
-                                        'updated_by' => auth()->id(),
+                                        'stl_no'     => $row['stl_no'],
+                                        'created_by' => auth()->id(),
+                                        'created_at' => now(),
                                         'updated_at' => now(),
+                                        'updated_by' => auth()->id(),
                                     ]);
-
-                                 
-                            } else {
-                                DB::table('daily_line_style_targets')->insert([
-                                    'pt_sewing_id' => $lastInsertedId,
-                                    'style_id' => $row['style_id'],
-                                    'production_date' => $request->prod_date,
-                                    'hr_unit_id' => $request->unit_id,
-                                    'target_qty' => $row['lines_style_for_target'],
-                                    'stl_no'     => $row['stl_no'],
-                                    'created_by' => auth()->id(),
-                                    'created_at' => now(),
-                                    'updated_at' => now(),
-                                    'updated_by' => auth()->id(),
-                                ]);
+                                }
                             }
                         }
                     }
                 }
-                
 
+                if (!empty($line['night_target_hour'])) { // inserting line target
+                    $dataValue = [
+                        'hr_unit_id' => $request->unit_id,
+                        'hr_floor_id' => $line['hr_floor_id'],
+                        'hr_line_id' => $line['hr_line_id'],
+                        'opr_id' => $request->opr_id,
+                        'hour' => $line['night_target_hour']??0,
+                        'act_hour' => $line['night_actual_hour'],
+                        'act_worker' => $line['night_actual_worker'],
+                        'line_Style_smv' => $line['line_Style_smv']??0,
+                        'production_date' => $request->prod_date,
+                        'target_qty' => $line['night_floor_quantity']??0,
+                        // 'number_worker' => $manpower,
+                        // 'plan_target' => $plan_target,
+                        // 'allocated_qty' => $allocated_qty,
+                        'monthly_target' => $line['night_monthly_target']??0,
+                        'updated_by' => auth()->id(),
+                        'shift' => 'night',
+                    ];
+
+                    if($request->opr_id != Line::OPR_SEWING) {
+                        $dataValue['man_hrs'] = serialize($line['night_man_hrs']);
+                        $dataValue['total_man_hrs'] = $nightTotalManHrs;
+                    }
+                    // dd($dataValue);
+
+                    $lastInsertedId = null;
+                    $nightDailyLineTarget = DailyLineTarget::where('hr_unit_id', $request->unit_id)
+                                    ->where('hr_floor_id', $line['hr_floor_id'])
+                                    ->where('hr_line_id', $line['hr_line_id'])
+                                    ->where('opr_id', $request['opr_id'])
+                                    ->where('production_date', $request->prod_date)
+                                    ->where('shift', DailyLineTarget::SHIFT_NIGHT)->first();
+           
+                    if ($nightDailyLineTarget) {
+                        $nightDailyLineTarget->update($dataValue);
+                        $lastInsertedId = $nightDailyLineTarget->id;
+                        $pt_ids[] = $nightDailyLineTarget->id;
+                    } else {
+                        $dataValue['created_by'] = auth()->id();
+                        $lineTarget = DailyLineTarget::create($dataValue);
+                        $lastInsertedId = $lineTarget->id;
+                        $pt_ids[] = $lineTarget->id;
+                    }
+                    if($lastInsertedId && isset($line['night_lines_style_for_target'])) {
+                        if( $request->opr_id == 2 || $request->opr_id == 3 ) {
+                            foreach($line['night_lines_style_for_target'] as $row) {
+                                // dd();
+                                
+                            $checkTarget = DB::table('daily_line_style_targets')
+                                    ->where('pt_sewing_id', $lastInsertedId)
+                                    ->where('style_id', $row['style_id'])
+                                    ->where('production_date', $request->prod_date)
+                                    ->first();
+
+                                if ($checkTarget) {
+                                    DB::table('daily_line_style_targets')
+                                        ->where('id', $checkTarget->id)
+                                        ->update([
+                                            'style_id' => $row['style_id'],
+                                            'production_date' => $request->prod_date,
+                                            'hr_unit_id' => $request->unit_id,
+                                            'target_qty' => $row['lines_style_for_target'],
+                                            'stl_no' => $row['stl_no'],
+                                            'updated_by' => auth()->id(),
+                                            'updated_at' => now(),
+                                        ]);
+
+                                    
+                                } else {
+                                    DB::table('daily_line_style_targets')->insert([
+                                        'pt_sewing_id' => $lastInsertedId,
+                                        'style_id' => $row['style_id'],
+                                        'production_date' => $request->prod_date,
+                                        'hr_unit_id' => $request->unit_id,
+                                        'target_qty' => $row['lines_style_for_target'],
+                                        'stl_no'     => $row['stl_no'],
+                                        'created_by' => auth()->id(),
+                                        'created_at' => now(),
+                                        'updated_at' => now(),
+                                        'updated_by' => auth()->id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // $dataValue = [
+                //     'hr_unit_id' => $request->unit_id,
+                //     'hr_floor_id' => $line['hr_floor_id'],
+                //     'hr_line_id' => $line['hr_line_id'],
+                //     'opr_id' => $request->opr_id,
+                //     'hour' => $line['target_hour']??0,
+                //     'act_hour' => $line['actual_hour'],
+                //     'act_worker' => $line['actual_worker'],
+                //     'line_Style_smv' => $line['line_Style_smv']??0,
+                //     'production_date' => $request->prod_date,
+                //     'target_qty' => $line['floor_quantity']??0,
+                //     // 'number_worker' => $manpower,
+                //     // 'plan_target' => $plan_target,
+                //     // 'allocated_qty' => $allocated_qty,
+                //     'monthly_target' => $line['monthly_target']??0,
+                //     'updated_by' => auth()->id(),
+                // ];
+
+                // if($request->opr_id != Line::OPR_SEWING) {
+                //     $dataValue['man_hrs'] = serialize($line['man_hrs']);
+                //     $dataValue['total_man_hrs'] = $totalManHrs;
+                // }
+                
+                // if ((int)$line['hr_line_id'] == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer'])) { // only developer can insert and update this roles
+                //     if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+                //     if (isset($dataValue['mo'])) unset($dataValue['mo']);
+                //     if (isset($dataValue['helper'])) unset($dataValue['helper']);
+                //     if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+                // }
             });
 
             // insert wash target

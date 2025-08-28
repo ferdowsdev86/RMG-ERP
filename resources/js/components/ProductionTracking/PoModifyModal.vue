@@ -39,6 +39,7 @@
                                 <tr>
                                     <th nowrap class="py-1 text-center">PO No.</th>
                                     <th nowrap class="py-1 text-center">Clr Qty</th>
+                                    <th nowrap class="py-1 text-center">Shift</th>
                                     <th nowrap class="py-1 text-center">Prod Qty</th>
                                 </tr>
                             </thead>
@@ -46,6 +47,7 @@
                                 <tr v-for="(dt, i) in data" :key="'v' + i">
                                     <td nowrap>{{ dt.po_no }}</td>
                                     <td class="text-center">{{ dt.clr_qty }}</td>
+                                    <td class="text-center">{{ dt.shift_name }}</td>
                                     <td class="text-center" width="135">
                                         <input type="number" class="form-control text-center" style="width: 125px;" v-model="dt.prod_qty">
                                     </td>

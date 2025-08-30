@@ -34,11 +34,11 @@
                         <button class="btn btn-primary" @click="exportToExcel">Excel</button>
                     </div>
                 </div>
-                <div class="form-group row mb-0">
+                <!-- <div class="form-group row mb-0">
                     <div class="col-lg-2">
                         <label><input type="checkbox" v-model="filter.cash_point_summary"> Cash Point Summary</label>
                     </div>
-                </div>
+                </div> -->
 
                 <template v-if="loader">
                     <div class="col">

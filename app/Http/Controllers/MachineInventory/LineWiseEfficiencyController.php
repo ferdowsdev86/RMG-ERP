@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\MachineInventory\DayEfficiencySnap;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Exports\MachineInventory\ExportLineWiseEfficiency;
 use App\Http\Resources\MachineInventory\LineWiseEfficiencyResource;
 
@@ -40,7 +41,7 @@ class LineWiseEfficiencyController extends Controller
         // if (!empty($fields->old)) {
             // $data = $this->line_target_data($fields);
         // }
-        if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
+        if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id)) {
             $data = $this->_line_target_data_from_snapshot($fields);
             $mode = 'snapshot';
         } else {
@@ -564,7 +565,7 @@ class LineWiseEfficiencyController extends Controller
                 'd.id as dp_id',
                 'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                 DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id AND d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
@@ -616,6 +617,7 @@ class LineWiseEfficiencyController extends Controller
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
                 DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
             )
+            ->where('a.shift', $fields->shift_id)
             ->where('a.opr_id', Line::OPR_SEWING)
             // ->where('d.status', 'Out')
             ->where('a.production_date', $fields->production_date)
@@ -653,11 +655,28 @@ class LineWiseEfficiencyController extends Controller
                 return $item->keyBy('date');
             });
 
-        $lineIds = DB::table("hr_line")
-            ->select('hr_line_id')
-            ->where('hr_line_unit_id', $fields->unit_id)
-            ->where('opr_id', LINE::OPR_SEWING)
-            ->get()->pluck('hr_line_id')->toArray();
+        if ($fields->shift_id == DailyLineTarget::SHIFT_NIGHT) {
+            $onlyProductionLines = DB::table("pt_sewing_daily_line_targets as t")
+                    ->select("t.id as pt_id", "t.hr_line_id", "t.shift", "l.hr_line_name")
+                    ->leftJoin("daily_productions as d", "t.id", "d.pt_daily_line_target_id")
+                    ->leftJoin("hr_line as l", "l.hr_line_id", "t.hr_line_id")
+                    ->where("t.production_date", $fields->production_date)
+                    ->where("t.hr_unit_id", $fields->unit_id)
+                    ->where("t.shift", $fields->shift_id)
+                    ->where("d.status", "Out")
+                    ->whereNotNull("d.id")
+                    ->get();
+
+            $lineIds = $onlyProductionLines->pluck("hr_line_id")->unique()->toArray();
+        }
+
+        if ($fields->shift_id == DailyLineTarget::SHIFT_DAY) {
+            $lineIds = DB::table("hr_line")
+                ->select('hr_line_id')
+                ->where('hr_line_unit_id', $fields->unit_id)
+                ->where('opr_id', LINE::OPR_SEWING)
+                ->get()->pluck('hr_line_id')->toArray();
+        }
 
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
@@ -930,6 +949,7 @@ class LineWiseEfficiencyController extends Controller
                     })->sum('day_sah'),
                     'costing_sah' => $_item->first()->costing_sah,
                     'output_qty' => $_item->sum('output_qty'),
+                    // 'costing_smv' => $_item->where('output_qty', '>', 0)->avg('costing_smv'),
                     'hr_floor_id' => $_item->first()->floor_id,
                     'hr_line_id' => $_item->first()->line_id,
                     'efficiency_percentage' => $_item->first()->line_efficiency,

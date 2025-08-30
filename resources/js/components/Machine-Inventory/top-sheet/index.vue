@@ -23,6 +23,15 @@
                         </div>
                     </div>
                     <div class="col pb-0">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <v-select v-model="fields.shift_id" label="label"
+                                :reduce="item => item.value" :filterable="true"
+                                :options="[{value: 1, label: 'Day'}, {value: 2, label: 'Night'}]" id="shift" placeholder="Select a Shift">
+                            </v-select>
+                            <label for="shift">Shift</label>
+                        </div>
+                    </div>
+                    <div class="col pb-0">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="getListData()">
                                 <i class="fa fa-cogs" aria-hidden="true"></i>
@@ -404,6 +413,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
+                shift_id: null,
             },
             input_field: {
                 unit_name: null,

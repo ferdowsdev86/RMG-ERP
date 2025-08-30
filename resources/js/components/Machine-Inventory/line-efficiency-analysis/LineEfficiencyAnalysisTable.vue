@@ -54,6 +54,18 @@
                             <td>{{ _data.remarks }}</td>
                         </tr>
                     </template>
+                    <tr v-if="summary != null">
+                        <td colspan="3" class="text-left"><b>Total</b></td>
+                        <td><b>{{ summary.plan_man_hrs }}</b></td>
+                        <td><b>{{ summary.total_man_hrs }}</b></td>
+                        <td><b>{{ summary.plan_sah }}</b></td>
+                        <td><b>{{ summary.sah }}</b></td>
+                        <td><b>{{ summary.plan_eff + '%' }}</b></td>
+                        <td><b>{{ summary.efficiency_percentage }}%</b></td>
+                        <td><b>{{ summary.plan_target }}</b></td>
+                        <td><b>{{ summary.output_qty }}</b></td>
+                        <td colspan="2">&nbsp;</td>
+                    </tr>
                 </template>
             </tbody>
         </table>
@@ -63,14 +75,12 @@
 <script>
 export default {
     name: "LineEfficiencyAnalysisTable",
-    props: ['data'],
+    props: ["data", "summary"],
     data() {
         return {
             //
         };
     },
-
-    props: ["data"],
 
     mounted() {
         // 

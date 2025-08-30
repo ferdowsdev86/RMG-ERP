@@ -758,12 +758,11 @@ class TopSheetController extends Controller
 
     private function _line_target_data_new($fields)
     {
-
         $reportDate = Carbon::parse($fields->production_date);
         $startDate = $reportDate->copy()->startOfMonth()->toDateString();
         $endDate = $reportDate->toDateString();
         // $unitIds = array_diff($fields->unit_id, ['8']);
-        $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange($fields->unit_id, [$startDate, $endDate])->keyBy('report_date');
+        $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange((int) $fields->unit_id, [$startDate, $endDate], (int) $fields->shift_id)->keyBy('report_date');
         // dd($snapshotData->count());
         // dd(collect($snapshotData['2025-07-31']->details)->last());
 
@@ -889,7 +888,7 @@ class TopSheetController extends Controller
                 'd.id as dp_id',
                 'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                 DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id AND d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
@@ -941,6 +940,7 @@ class TopSheetController extends Controller
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
                 DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
             )
+            ->where('a.shift', $fields->shift_id)
             ->where('a.opr_id', Line::OPR_SEWING)
             // ->where('d.status', 'Out')
             ->whereBetween('a.production_date', [$startDate, $fields->production_date])
@@ -1552,7 +1552,7 @@ class TopSheetController extends Controller
                 'd.id as dp_id',
                 'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                 DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id AND d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
@@ -1604,6 +1604,7 @@ class TopSheetController extends Controller
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
                 DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
             )
+            ->where('a.shift', $fields->shift_id)
             ->where('a.opr_id', Line::OPR_SEWING)
             // ->where('d.status', 'Out')
             ->where('a.production_date', $fields->production_date)
@@ -2063,7 +2064,7 @@ class TopSheetController extends Controller
             'plan_target_total' => $planTargetsTotal,
             'current_date_data_mode' => $currentDateSanpshot == null ? 'generated' : 'snapshot',
         ];
-        $data['unit_day_man_hrs'] = count($dayWorkingHour) > 0 ? array_sum($dayWorkingHour) / count($dayWorkingHour) : 0;
+        $data['unit_day_man_hrs'] = round(count($dayWorkingHour) > 0 ? array_sum($dayWorkingHour) / count($dayWorkingHour) : 0, 2);
         $data['total_sah_for_efficiency'] = array_sum($lineSah);
         $data['value'] = collect($floorWiseData)->sortBy('serial')->values()->toArray();
 
@@ -2081,14 +2082,14 @@ class TopSheetController extends Controller
         }
         // dd($currentDateSanpshotTotal);
         // $data['snapshot_total'] = $currentDateSanpshotTotal;
-        $data['snapshot_total'] = ['total_day_man_hrs' => $totalDayManHrs, 'day_sah' => $totalDaySah, 'line_efficiency' => $totalDayManHrs > 0 ? round(($totalDaySah / $totalDayManHrs) * 100, 2) : 0];
+        $data['snapshot_total'] = ['total_day_man_hrs' => $totalDayManHrs, 'day_sah' => round($totalDaySah, 2), 'line_efficiency' => $totalDayManHrs > 0 ? round(($totalDaySah / $totalDayManHrs) * 100, 2) : 0];
         $data['unit_name'] = $unitName;
         $data['unit_id'] = $fields->unit_id;
         $data['production_date'] = $fields->production_date;
         $data['total_day_plan_target'] = collect($floorWiseData)->sum('plan_target');
         $data['total_day_output'] = collect($floorWiseData)->sum('output_qty');
-        $data['total_earn_mtd'] = collect($floorWiseData)->sum('earn_mtd');
-        $data['total_cost_mtd'] = collect($floorWiseData)->sum('cost_mtd');
+        $data['total_earn_mtd'] = round(collect($floorWiseData)->sum('earn_mtd'), 2);
+        $data['total_cost_mtd'] = round(collect($floorWiseData)->sum('cost_mtd'), 2);
         $data['total_plan_day_eff'] = $lineEffData[$fields->production_date]??0;
         $data['total_plan_month_eff'] = round(collect($lineEffData)->values()->avg(),2);
         $data['total_day_avg_eff'] = collect($floorWiseData)->sum('total_man_hrs') > 0 ? round(collect($floorWiseData)->sum('day_achieve_sah') / collect($floorWiseData)->sum('total_man_hrs') * 100, 2) : 0;

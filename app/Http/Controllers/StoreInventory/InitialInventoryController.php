@@ -1275,7 +1275,7 @@ class InitialInventoryController extends Controller
             $pi['pi_details'] = $q->groupBy('pi_details_id')->map(function($o,$pi_details_id) use ($pi_id,$pi_size_and_zipper_details){
                 $order_item = $o->first();
                 $details_qty = $o->sum('pi_qty');
-                $sizeDetails = collect($pi_size_and_zipper_details[$pi_details_id])->map(function($d) use ($order_item){
+                $sizeDetails = collect($pi_size_and_zipper_details[$pi_details_id] ?? [])->map(function($d) use ($order_item){
                     $d->art_id = $order_item->art_id;
                     return $d;
                 })->toArray() ?? [];

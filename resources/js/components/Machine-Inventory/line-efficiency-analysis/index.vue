@@ -17,6 +17,15 @@
                         </div>
                     </div>
 
+                    <div class="col pb-0">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <v-select @change="getLines" v-model="fields.shift_id" label="label"
+                                :reduce="item => item.value" :filterable="true"
+                                :options="[{value: 1, label: 'Day'}, {value: 2, label: 'Night'}]" id="shift" placeholder="Select a Shift">
+                            </v-select>
+                            <label for="shift">Shift</label>
+                        </div>
+                    </div>
 
                     <div class="col pb-0">
                         <div class="form-group has-float-label has-required select-search-group">
@@ -82,7 +91,7 @@
                 </div>
 
                 <div class="table-responsive" id="printArea">
-                    <LineEfficiencyAnalysisTable :data="input_field.data"></LineEfficiencyAnalysisTable>
+                    <LineEfficiencyAnalysisTable :data="input_field.data" :summary="input_field.summary"></LineEfficiencyAnalysisTable>
                     <!-- <table class="table table-hover table-bordered table-sm">
                         <thead>
                             <tr class="sticky-top">
@@ -155,6 +164,7 @@ export default {
             yesterday: null,
             fields: {
                 unit_id: null,
+                shift_id: null,
                 line_id: null,
                 start_date: null,
                 end_date: null,
@@ -164,6 +174,7 @@ export default {
                 production_date: null,
                 unit_id: null,
                 data: [],
+                summary: null
             },
             lines: [],
         };
@@ -218,7 +229,6 @@ export default {
             }, 500);
         },
         async getLines() {
-            console.log('fires');
             await axios.get(`/ind_eng/line_efficiency_analysis/get_lines/${this.fields.unit_id}`)
                         .then(response => {
                             this.lines = response.data
@@ -248,6 +258,7 @@ export default {
                         self.input_field.end_date = response.data.end_date;
                         // self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
+                        self.input_field.summary = response.data.summary;
                     });
 
             }

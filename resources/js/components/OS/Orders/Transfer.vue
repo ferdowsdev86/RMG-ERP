@@ -328,7 +328,7 @@
                                         <td colspan="7"></td>
                                         <td>
                                             <div class="row">
-                                                
+                                                <div class="col-3"></div>
                                                 <div class="col-3 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                         <v-select
@@ -353,7 +353,7 @@
                                                         <label for="transfer_type">Type</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-3 pr-0">
+                                                <!-- <div class="col-3 pr-0">
                                                     <div class="form-group has-float-label has-required select-search-group capitalize">
                                                         <v-select
                                                             :disabled="total_order_qty == 0"
@@ -365,7 +365,7 @@
                                                         </v-select>
                                                         <label for="category">Category </label>
                                                     </div>
-                                                </div>
+                                                </div> -->
                                                 <div class="col-3">
                                                     <button v-if="total_order_qty > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Transfer</button>
                                                 </div>
@@ -614,7 +614,7 @@ export default {
                 to_date: "",
                 os_unit: "",
                 type: "",
-                category: "",
+                category: 1,
                 report_type: 2,
             },
             getType: [

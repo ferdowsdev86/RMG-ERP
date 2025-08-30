@@ -43,6 +43,20 @@ class ReportBuilderController extends Controller
 
             $input = $request->all();
 
+            // Fix URL-encoded array keys like unit%5B%5D → unit
+            $normalized = [];
+            foreach ($input as $key => $value) {
+                $decodedKey = urldecode($key);  // decode %5B%5D
+                if (str_ends_with($decodedKey, '[]')) {
+                    $decodedKey = rtrim($decodedKey, '[]');
+                    $normalized[$decodedKey][] = $value;
+                } else {
+                    $normalized[$decodedKey] = $value;
+                }
+            }
+
+            $input = $normalized;
+
             // Fetch the data for the report
             $data = $this->_dayEfficiencyDataNew($input);
 

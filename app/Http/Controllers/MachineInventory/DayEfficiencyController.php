@@ -53,7 +53,7 @@ class DayEfficiencyController extends Controller
 
         if (!$fields->explicitlyWantsGenerate) {
             if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id)) {
-                return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date)));
+                return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id));
             } else {
                 $data2 = $this->_line_target_data_new($fields);
 

@@ -36,6 +36,7 @@ class PackingController extends Controller
                     DB::raw("0 as gsm_edit_mode"),
                     DB::raw("0 as cw_edit_mode"))
                 ->get();
+  
             $piIds = collect($orders)->pluck('cm_pi_master_id')->unique()->toArray();
             $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
             if($request->color_source == 1)
@@ -158,7 +159,7 @@ class PackingController extends Controller
                     $order->order_id = $piOrder->order_id;
                     $order->order_code = $piOrder->order_code;
                     $order->pi_qty = $piOrder->pi_qty;
-                    $order->import_qty = $piOrder->qty;
+                    $order->import_qty = $o->sum('qty');
                     $order->received_qty = isset($order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]) ? $order_store_received[$piOrder->cm_pi_master_id.'_'.$piOrder->order_id.'_'.$piOrder->clr_id]->qty : 0;
                     $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     return $order;

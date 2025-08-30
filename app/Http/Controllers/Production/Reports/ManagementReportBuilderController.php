@@ -727,7 +727,15 @@ class ManagementReportBuilderController extends Controller
                 END as status"),
 
                 DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
-                DB::raw("CASE WHEN snp.id IS NULL THEN false ELSE true END as is_edit_disable")
+                DB::raw("
+                    CASE 
+                        WHEN dp.mr_operation_type_id = ".Line::OPR_SEWING." 
+                            AND dp.status = 'Out' 
+                            AND snp.id IS NOT NULL 
+                        THEN true 
+                        ELSE false 
+                    END as is_edit_disable
+                ")
                 )
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {

@@ -141,6 +141,7 @@ class NewChallanController extends Controller
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name',
             'ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by',
             'ou.shortcode as os_unit_shortcode', 'ou.replaced_by', 'ou.address as os_unit_address','c.name as created_by')
+            ->whereNotIn('pcm.challan_type', [6])
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })

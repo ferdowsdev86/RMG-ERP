@@ -485,21 +485,22 @@ class OrderService
             ]);*/
 
 
-            if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id == 49){
+            if (isset($order->mr_buyer_b_id) && in_array((int)$order->mr_buyer_b_id, [49, 56, 156])) {
+                // Update selling_fob only for specific buyers where sent_commercial is not 1
                 DB::table('mr_purchase_order')
-                ->where('mr_order_entry_order_id', $order->order_id)
-                ->where('sent_commercial', '!=', 1)
-                ->update([
-                    'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
-                ]);
-                DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
-                    'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
-                ]);
-            }else{
-                DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
-                    'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
-                ]);
+                    ->where('mr_order_entry_order_id', $order->order_id)
+                    ->where('sent_commercial', '!=', 1)
+                    ->update([
+                        'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+                    ]);
             }
+
+            // Update country_fob for all cases
+            DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $order->order_id)
+                ->update([
+                    'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+                ]);
         }
         $removed_mr_po_bom_costing_booking_ids = array_diff($mr_po_bom_costing_booking_ids, $new_mr_po_bom_costing_booking_ids);
         DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();

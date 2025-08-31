@@ -86,7 +86,7 @@ class DayEfficiencySnap extends Model
         return self::_querySnapshot($unit, $date, $shift, true)->first();
     }
 
-    public static function getSnapShotWithDetailsByDateRange($unit, Array $dateRange, int $shiftId, $lineId = null)
+    public static function getSnapShotWithDetailsByDateRange($unit, Array $dateRange, $shiftId = null, $lineId = null)
     {
         return self::_querySnapshotByDateRange($unit, $dateRange, $shiftId, $lineId)->get();
     }
@@ -104,7 +104,7 @@ class DayEfficiencySnap extends Model
         return $query;
     }
 
-    private static function _querySnapshotByDateRange($unit, array $dateRange, int $shiftId, $lineId)
+    private static function _querySnapshotByDateRange($unit, array $dateRange, $shiftId, $lineId)
     {
         if (gettype($unit) == 'string') {
             $unit = intval($unit);
@@ -116,7 +116,9 @@ class DayEfficiencySnap extends Model
 
         $query = self::whereIn("unit_id", $unit)
                     ->whereBetween("report_date", [$dateRange[0], $dateRange[1]])
-                    ->where('shift_id', $shiftId);
+                    ->when(!is_null($shiftId) || (int) $shiftId > 0, function ($q) use ($shiftId) {
+                        $q->where('shift_id', $shiftId);
+                    });
 
         if ($lineId !== null) {
             $query->with(['details' => function ($q) use ($lineId) {

@@ -16,6 +16,7 @@
                             <i style="font-size: 24px;" class="las la-file-pdf"></i>
                         </button> -->
                         <button 
+                            v-if="false"
                             class="btn btn-sm btn-danger pull-right" 
                             style="position: absolute; right: 30px;" 
                             :disabled="downloading"
@@ -68,7 +69,7 @@
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">
                                     <div class="col-md-12 px-2 py-0" id="report-section-fixed">
-                                        <TopSheetData :download_link="download_link" :details_data="unitData" :snap_total="unitData.snap_total" :uk="uk" :key="uk" :ref="`tsd_${uk}`"></TopSheetData>
+                                        <TopSheetData :download_link="download_link" :details_data="unitData" :uk="uk" :key="uk" :ref="`tsd_${uk}`"></TopSheetData>
                                     </div>
                                 </div>
                             </div>
@@ -100,68 +101,6 @@ export default {
         this.getTopSheetData();
     },
     methods: {
-        // async takeSnapshot() {
-        //     // Ensure result_data is populated (e.g., after getTopSheetData)
-        //     if (!this.result_data || this.result_data.length === 0) {
-        //         console.error('No result data available for snapshot');
-        //         return;
-        //     }
-
-        //     // Use indices from result_data as keys for refs
-        //     const indices = this.result_data.map((_, index) => index);
-        //     const childRefs = indices.map(index => this.$refs[`tsd_${index}`]?.[0]); // Safely access ref
-        //     const elements = childRefs.map(child => child?.getGraphElement()).filter(element => element);
-
-        //     if (elements.length === 0) {
-        //         console.error('No elements found');
-        //         return;
-        //     }
-
-        //     // Capture snapshots concurrently
-        //     const snapshotPromises = elements.map(element => html2canvas(element, { scale: 2 }));
-        //     const canvases = await Promise.all(snapshotPromises);
-
-        //     const snapshots = {};
-        //     canvases.forEach((canvas, index) => {
-        //         snapshots[`snapshot_${index}`] = canvas.toDataURL('image/png');
-        //     });
-
-        //     const formData = new FormData();
-        //     formData.append('production_date', '2025-07-12');
-        //     // Dynamically set unit_id based on result_data length or fetched unit IDs
-        //     this.result_data.forEach((item, index) => {
-        //         formData.append('unit_id[]', index + 1); // Assuming unit IDs are 1, 2, 3 based on index + 1
-        //     });
-        //     Object.entries(snapshots).forEach(([key, value]) => {
-        //         formData.append('snapshot[]', value); // Append multiple snapshots
-        //     });
-
-        //     try {
-        //         const response = await fetch('/ind_eng/top_sheet_pdf_download', {
-        //         method: 'POST',
-        //         body: formData,
-        //         headers: {
-        //             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-        //         },
-        //         });
-
-        //         if (!response.ok) {
-        //         throw new Error('Failed to generate PDF');
-        //         }
-
-        //         const blob = await response.blob();
-        //         const url = window.URL.createObjectURL(blob);
-        //         const a = document.createElement('a');
-        //         a.href = url;
-        //         a.download = 'snapshot-' + new Date().toISOString().slice(0, 10) + '.pdf';
-        //         document.body.appendChild(a);
-        //         a.click();
-        //         document.body.removeChild(a);
-        //         window.URL.revokeObjectURL(url);
-        //     } catch (error) {
-        //         console.error('Error:', error);
-        //     }
-        // },
         async download() {
             this.downloading = true;
             if (!this.result_data || this.result_data.length === 0) {
@@ -240,10 +179,35 @@ export default {
                         .then(res => {
                             // console.log(res.data);
                             this.result_data = Object.values(res.data).map(item => {
-                                // console.log(item)
-                                item.data = item.value ? Object.values(item.value) : [];
-                                item.summary = item.summary;
-                                item.snap_total = item.snapshot_total;
+
+                                if (item.day != undefined) {
+                                    item.day.data = item.day.value ? Object.values(item.day.value) : [];
+                                    item.day.summary = item.day.summary;
+                                    item.day.snap_total = item.day.snapshot_total;
+                                }
+                                // if (item.night != undefined) {
+                                //     item.night.data = item.night.value ? Object.values(item.night.value) : [];
+                                //     item.night.summary = item.night.summary;
+                                //     item.night.snap_total = item.night.snapshot_total;
+                                // }
+
+                                if (item.night != undefined) {
+                                    if (item.night.unit_id == 2) {
+                                        let idx = item.night.value.findIndex(v => {
+                                            return parseInt(v.floor_id) == 90;
+                                        });
+
+                                        if (idx != -1) {
+                                            item.night.data = Object.values(item.night.value);
+                                        } else {
+                                            item.night.data = [];
+                                        }
+                                    }
+                                    item.night.summary = item.night.summary;
+                                    item.night.snap_total = item.night.snapshot_total;
+                                }
+
+
                                 return item;
                             });
                         })

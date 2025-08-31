@@ -73,7 +73,10 @@
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">OR/Qty</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">D/INPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/INPUT</th>
-                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">D/OUTPUT</th>
+                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">
+                                <template v-if="fields.shift === '2'">N/OUTPUT</template>
+                                <template v-else> D/OUTPUT</template>
+                            </th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/OUTPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/REJECT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">WIP</th>

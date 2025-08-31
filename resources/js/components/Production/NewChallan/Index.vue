@@ -585,12 +585,13 @@ import moment from "moment-timezone";
                         challan_type_name: "",
                         from_date:'',
                         to_date:'',
-                        po_no: '',
+                        po_no: ''
                     },
                 },
                 tableData: [],
                 isReqActive: false,
-
+                req_type: '',
+                os_units: []
             };
         },
 
@@ -628,7 +629,11 @@ import moment from "moment-timezone";
             },
         },
 
-        created() {},
+        created() {
+            this.req_type = this.attributes.req_type;
+            this.os_units = this.attributes.os_units;
+            this.options.filter.req_type = this.req_type;
+        },
         computed: {
             // visibleValues(values) {
             //     let val = [values];

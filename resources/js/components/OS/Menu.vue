@@ -42,7 +42,7 @@
             </li>
             <li v-if="canAny(['Production Challan List'])">
                 <!-- <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-challan-list' }" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></router-link> -->
-                <a class="iq-waves-effect" target="_blank" :href="`${url}/production/newchallan/list`">
+                <a class="iq-waves-effect" target="_blank" :href="`${url}/production/newchallan/list?type=os`">
                     <i class="las la-truck"></i><span>Challan List</span>
                 </a>
             </li>

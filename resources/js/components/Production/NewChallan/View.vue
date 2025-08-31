@@ -53,7 +53,7 @@
                         </div>
                     </div>
                     <div class="px-4" v-else id="printArea">
-                        <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.to_unit_id) !== 16">
+                        <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.unit_id) && parseInt(resultData.master_data.to_unit_id) !== 16">
                             <div>
                                 <img class="unit-logo" style="height: 55px"
                                     :src="'../../..' + resultData.master_data.factory_information.hr_unit_logo"
@@ -71,19 +71,19 @@
                                         <br />
                                         East Sadarpur, Ashulia, Savar, Dhaka
                                     </template>
+                                    <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) != 16">
+                                         Factory Address :<br />
+                                        {{ resultData.master_data?.os_unit_info.shortcode }}
+                                        <br />
+                                        {{ resultData.master_data?.os_unit_info.address }}
+                                    </template>
                                     <template v-else>
                                          Factory Address :<br />
-                                        {{
-                                                resultData.master_data.factory_information.hr_unit_name
-                                        }}
+                                        {{ resultData.master_data.factory_information.hr_unit_name }}
                                         <br />
-                                        {{
-                                                resultData.master_data.factory_information.hr_unit_address
-                                        }}
+                                        {{ resultData.master_data.factory_information.hr_unit_address }}
                                         <br />
-                                        {{
-                                                resultData.master_data.factory_information.hr_unit_telephone
-                                        }}
+                                        {{ resultData.master_data.factory_information.hr_unit_telephone }}
                                     </template>
 
                                 </td>
@@ -740,8 +740,9 @@ export default {
                             }
                         );
                     }
-                    if(parseInt(this.resultData.master_data.challan_type) === 1)
-                    {
+
+                    console.log(this.resultData.master_data);
+                    if(parseInt(this.resultData.master_data.challan_type) === 1){
                         const keyFieldMap = {
                             // item: 'item_name',
                             buyer_id: (d) => d.buyer || d.b_name,
@@ -770,7 +771,7 @@ export default {
                                 col.isVisible = true;
                             }
                         });
-                                            }
+                    }
                     this.loader = false;
                 }
             });

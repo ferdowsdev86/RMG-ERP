@@ -113,28 +113,93 @@ class OsProductionController extends Controller
 
             $orders = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
-                // ->leftJoin('mr_purchase_order as po', 'oc.po_id', '=', 'po.po_id')
                 ->where('oc.os_unit_id', $request->unit_id)
                 ->where('o.order_status', 'Active')
                 ->where('oc.status', 1)
+                ->where('oc.clr_qty', '>', 0)
                 ->select([
                     'o.mr_order_code', 'o.odd', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty',
                     'o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
-                    'oc.clr_id', 'oc.po_id', 'oc.clr_qty',
-                    'oc.po_no',
-                    'oc.id as ord_clr_id',
-                    'oc.cutting_qty as total_cutting',
-                    'oc.sewing_qty as total_sewing',
-                    'oc.wash_qty as total_wash_prod',
-                    'oc.wash_send as total_wash_send',
-                    'oc.finish_qty as total_finish',
-                    'oc.packing_qty as total_packing',
-                    'oc.ship_qty as total_ship',
-                    DB::raw("CONCAT(oc.os_order_id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
-                ])
-                ->get();
+                    'oc.clr_id', 'oc.po_id', 'oc.id as ord_clr_id',
+                    DB::raw("CASE WHEN o.mr_buyer_id = 157 THEN oc.po_no ELSE null END as po_no"),
+                    DB::raw('COUNT(*) as total_po'),
+                    DB::raw('SUM(oc.clr_qty) as clr_qty'),
+                    DB::raw('SUM(oc.cutting_qty) as total_cutting'),
+                    DB::raw('SUM(oc.sewing_qty) as total_sewing'),
+                    DB::raw('SUM(oc.wash_qty) as total_wash_prod'),
+                    DB::raw('SUM(oc.wash_send) as total_wash_send'),
+                    DB::raw('SUM(oc.finish_qty) as total_finish'),
+                    DB::raw('SUM(oc.packing_qty) as total_packing'),
+                    DB::raw('SUM(oc.ship_qty) as total_ship'),
 
-            $daily = DB::table('mbm_os.os_daily_productions')
+                    DB::raw("CASE WHEN o.mr_buyer_id = 157 THEN 'po' ELSE 'clr' END as row_type"),
+                    DB::raw("
+                        CASE 
+                            WHEN o.mr_buyer_id = 157 
+                            THEN CONCAT(oc.os_order_id, '-', oc.clr_id, '-', oc.po_id) 
+                            ELSE CONCAT(oc.os_order_id, '-', oc.clr_id) 
+                        END as ord_clr
+                    ")
+                ])
+                ->groupBy(
+                    DB::raw("
+                        CASE 
+                            WHEN o.mr_buyer_id = 157 
+                            THEN CONCAT(oc.os_order_id, '-', oc.clr_id, '-', oc.po_id) 
+                            ELSE CONCAT(oc.os_order_id, '-', oc.clr_id) 
+                        END
+                    ")
+                )
+                ->get();
+            $poOrdIds = collect($orders)->where('row_type', 'po')->pluck('os_order_id')->unique()->values();
+            $clrOrdIds = collect($orders)->where('row_type', 'clr')->pluck('os_order_id')->unique()->values();
+
+            $poWiseProd = [];
+            $clrWiseProd = [];
+            if(count($poOrdIds) > 0) {
+                $poWiseProd = DB::table('mbm_os.os_daily_productions')
+                    ->whereDate('prod_date', $request->production_date)
+                    ->where('os_unit_id', $request->unit_id)
+                    ->whereIn('os_order_id', $poOrdIds)
+                    ->select([
+                        'id', 'cutting_qty', 'sewing_qty', 'wash_send',
+                        'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty',
+                        DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr")
+                    ])
+                    ->get()
+                    ->keyBy('ord_clr');
+            }
+            if(count($clrOrdIds) > 0) {
+                $clrWiseProd = DB::table('mbm_os.os_daily_productions')
+                    ->whereDate('prod_date', $request->production_date)
+                    ->where('os_unit_id', $request->unit_id)
+                    ->whereIn('os_order_id', $clrOrdIds)
+                    ->select([
+                        'id', 
+                        // 'cutting_qty', 
+                        // 'sewing_qty', 
+                        // 'wash_send',
+                        // 'wash_qty', 
+                        // 'finish_qty', 
+                        // 'packing_qty', 
+                        // 'ship_qty',
+                        DB::raw('SUM(cutting_qty) as cutting_qty'),
+                        DB::raw('SUM(sewing_qty) as sewing_qty'),
+                        DB::raw('SUM(wash_qty) as wash_qty'),
+                        DB::raw('SUM(wash_send) as wash_send'),
+                        DB::raw('SUM(finish_qty) as finish_qty'),
+                        DB::raw('SUM(packing_qty) as packing_qty'),
+                        DB::raw('SUM(ship_qty) as ship_qty'),
+                        DB::raw("CONCAT(os_order_id, '-', clr_id) as ord_clr")
+                    ])
+                    ->groupBy(
+                        DB::raw("CONCAT(os_order_id, '-', clr_id)")
+                    )
+                    ->get()
+                    ->keyBy('ord_clr');
+            }
+            // dd($poWiseProd, $clrWiseProd);
+            /*$daily = DB::table('mbm_os.os_daily_productions')
                 ->whereDate('prod_date', $request->production_date)
                 ->where('os_unit_id', $request->unit_id)
                 ->select([
@@ -143,11 +208,16 @@ class OsProductionController extends Controller
                     DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr")
                 ])
                 ->get()
-                ->keyBy('ord_clr');
+                ->keyBy('ord_clr');*/
 
 
-            $results = $orders->map(function ($item) use ($daily) {
-                $prod = $daily[$item->ord_clr] ?? null;
+            $results = $orders->map(function ($item) use ($poWiseProd, $clrWiseProd) {
+                if($item->row_type == 'clr') {
+                    $prod = $clrWiseProd[$item->ord_clr] ?? null;
+                } else {
+                    $prod = $poWiseProd[$item->ord_clr] ?? null;
+                }
+                // $prod = $daily[$item->ord_clr] ?? null;
                 foreach (['cutting_qty', 'sewing_qty', 'wash_send', 'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty'] as $field) {
                     $item->$field = $prod->$field ?? 0;
                 }
@@ -156,9 +226,10 @@ class OsProductionController extends Controller
                 }else {
                     $item->id = $prod->id;
                 }
+                $item->dirty = false;
                 return $item;
             });
-
+            // dd($results);
             $data['values'] = $results;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -298,8 +369,315 @@ class OsProductionController extends Controller
         $data['type'] = 'error';
         $input = $request->input;
         $resProdData = $request->data;
+        // dd($resProdData);
+        DB::beginTransaction();
+
+        try {
+            $insertProd = [];
+            $updateProd = [];
+            $updateOrdClr = [];
+            $ordClrData = [];
+
+            $colorList = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $qtyKeys = ['cutting_qty', 'sewing_qty', 'wash_send', 'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty'];
+
+            foreach ($resProdData as $value) {
+                $isNew = is_null($value['id']);
+
+                // Skip if new and all qty are zero
+                if ($isNew && !array_filter(array_intersect_key($value, array_flip($qtyKeys)))) {
+                    continue;
+                }
+
+                // PO-wise distribution logic
+                if ($value['row_type'] === 'clr' && (int)$value['total_po'] > 1) {
+                    // Get all POs for this order/color
+                    $getData = DB::table('mbm_os.os_order_color as oc')
+                        ->select(
+                            'o.mr_order_code', 'o.odd', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty',
+                            'o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
+                            'oc.clr_id', 'oc.po_id', 'oc.clr_qty',
+                            'oc.po_no', 'oc.id as ord_clr_id',
+                            'oc.cutting_qty as total_cutting',
+                            'oc.sewing_qty as total_sewing',
+                            'oc.wash_qty as total_wash_prod',
+                            'oc.wash_send as total_wash_send',
+                            'oc.finish_qty as total_finish',
+                            'oc.packing_qty as total_packing',
+                            'oc.ship_qty as total_ship',
+                            DB::raw("CONCAT(oc.os_order_id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
+                        )
+                        ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
+                        ->where('oc.os_order_id', $value['os_order_id'])
+                        ->where('o.order_status', 'Active')
+                        ->where('oc.status', 1)
+                        ->where('oc.clr_qty', '>', 0)
+                        ->orderBy('o.odd', 'asc')
+                        ->get()
+                        ->toArray();
+                    // dd($getData);
+                    // Get cumulative production excluding today
+                    $prevProdGroup = DB::table('mbm_os.os_daily_productions')
+                        ->where('os_order_id', $value['os_order_id'])
+                        ->whereDate('prod_date', '!=', $input['production_date']) // exclude today
+                        ->select([
+                            DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr"),
+                            DB::raw("SUM(cutting_qty) as cutting_qty"),
+                            DB::raw("SUM(sewing_qty) as sewing_qty"),
+                            DB::raw("SUM(wash_send) as wash_send"),
+                            DB::raw("SUM(wash_qty) as wash_qty"),
+                            DB::raw("SUM(finish_qty) as finish_qty"),
+                            DB::raw("SUM(packing_qty) as packing_qty"),
+                            DB::raw("SUM(ship_qty) as ship_qty"),
+                        ])
+                        ->groupBy('ord_clr')
+                        ->get()
+                        ->keyBy('ord_clr');
+
+                    // Get today's existing daily production for this order/color/PO
+                    $dailyProdGroup = DB::table('mbm_os.os_daily_productions')
+                        ->whereDate('prod_date', $input['production_date'])
+                        ->where('os_order_id', $value['os_order_id'])
+                        ->select([
+                            'id',
+                            DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr")
+                        ])
+                        ->get()
+                        ->keyBy('ord_clr');
+
+                    // Distribute each production step qty across POs
+                    foreach ($qtyKeys as $step) {
+                        $remainingQty = $value[$step] ?? 0;
+                        // if ($remainingQty <= 0) continue;
+
+                        foreach ($getData as &$row) {
+                            $row = (array)$row;
+                            $prodKey = $row['ord_clr'];
+                            $prevQty = $prevProdGroup[$prodKey]->$step ?? 0;
+                            $row[$step] = 0;
+                            $available = $row['clr_qty'] - $prevQty;
+                            if ($available <= 0) continue;
+
+                            $toFill = min($available, $remainingQty);
+                            $row[$step] = $toFill;
+                            $remainingQty -= $toFill;
+
+                            // Determine if new or existing production
+                            $row['id'] = $dailyProdGroup[$prodKey]->id ?? null;
+                        }
+                        // Second pass: if extra qty remains, distribute evenly across all POs
+                        /*if ($remainingQty > 0) {
+                            $poCount = count($getData);
+                            if ($poCount > 0) {
+                                $extraPerPo = floor($remainingQty / $poCount);
+                                $remainder = $remainingQty % $poCount;
+
+                                foreach ($getData as &$row) {
+                                    $row = (array)$row;
+                                    $addQty = $extraPerPo;
+                                    if ($remainder > 0) {
+                                        $addQty += 1;
+                                        $remainder -= 1;
+                                    }
+
+                                    $row[$step] = ($row[$step] ?? 0) + $addQty;
+                                }
+                            }
+                        }*/
+                        if ($remainingQty > 0) {
+                            $getData = array_values($getData);
+                            // total capacity (clr_qty or any weight base you choose)
+                            $totalWeight = array_sum(array_column($getData, 'clr_qty'));
+
+                            if ($totalWeight > 0) {
+                                $allocatedTotal = 0;
+                                $lastIndex = count($getData) - 1;
+                                // dd($getData);
+                                foreach ($getData as $i => &$row) {
+                                    $row = (array)$row;
+
+                                    // proportional share
+                                    $share = ($row['clr_qty'] / $totalWeight) * $remainingQty;
+                                    // round down except last row
+                                    $addQty = ($i === $lastIndex)
+                                        ? $remainingQty - $allocatedTotal
+                                        : floor($share);
+
+                                    $row[$step] = ($row[$step] ?? 0) + $addQty;
+
+                                    $allocatedTotal += $addQty;
+                                }
+                            }
+                        }
+
+                    }
+
+                    // $getData = array_filter($getData, function($row) use ($qtyKeys) {
+                    //     foreach ($qtyKeys as $step) {
+                    //         if (!empty($row[$step]) && $row[$step] > 0) {
+                    //             return true;
+                    //         }
+                    //     }
+                    //     return false; // all qtys are zero
+                    // });
+                    $getData = array_values($getData);
+                    // dd($getData);
+                    // Now convert $getData into insert/update arrays
+                    foreach ($getData as $rowPo) {
+                        $ordClrData[] = [
+                            'ord_clr_id' => $rowPo['ord_clr_id'],
+                            'ord_clr' => $rowPo['ord_clr'],
+                            'order_code' => $rowPo['mr_order_code'],
+                            'type' => $rowPo['type'],
+                            'clr_name' => $colorList[$rowPo['clr_id']] ?? null,
+                            'po_no' => $rowPo['po_no']
+                        ];
+                        $common = [
+                            'prod_date' => $input['production_date'],
+                            'os_unit_id' => $rowPo['os_unit_id'],
+                            'os_order_id' => $rowPo['os_order_id'],
+                            'mr_order_id' => $rowPo['mr_order_id'],
+                            'po_id' => $rowPo['po_id'],
+                            'po_no' => $rowPo['po_no'],
+                            'clr_id' => $rowPo['clr_id'],
+                            'clr_qty' => $rowPo['clr_qty'],
+                            'created_by' => auth()->id(),
+                        ];
+
+                        $quantities = array_intersect_key($rowPo, array_flip($qtyKeys));
+                        $isNew = is_null($rowPo['id']);
+
+                        if ($isNew) {
+                            $insertProd[] = $common + $quantities;
+                        } else {
+                            $updateProd[] = ['data' => $quantities, 'keyval' => $rowPo['id']];
+                        }
+                    }
+
+                } else {
+                    $ordClrData[] = [
+                        'ord_clr_id' => $value['ord_clr_id'],
+                        'ord_clr' => $value['ord_clr'],
+                        'order_code' => $value['mr_order_code'],
+                        'type' => $value['type'],
+                        'clr_name' => $colorList[$value['clr_id']] ?? null,
+                        'po_no' => $value['po_no']
+                    ];
+                    // Single PO or normal row
+                    $common = [
+                        'prod_date' => $input['production_date'],
+                        'os_unit_id' => $value['os_unit_id'],
+                        'os_order_id' => $value['os_order_id'],
+                        'mr_order_id' => $value['mr_order_id'],
+                        'po_id' => $value['po_id'],
+                        'po_no' => $value['po_no'],
+                        'clr_id' => $value['clr_id'],
+                        'clr_qty' => $value['clr_qty'],
+                        'created_by' => auth()->id(),
+                    ];
+
+                    $quantities = array_intersect_key($value, array_flip($qtyKeys));
+
+                    if ($isNew) {
+                        $insertProd[] = $common + $quantities;
+                    } else {
+                        $updateProd[] = ['data' => $quantities, 'keyval' => $value['id']];
+                    }
+                }
+            }
+            // dd($insertProd, $updateProd);
+            // Insert & Update Daily Production
+            if (count($insertProd) > 0) {
+                DB::table('mbm_os.os_daily_productions')->insert($insertProd);
+            }
+            if (count($updateProd) > 0) {
+                $chunkedProd = array_chunk($updateProd, 100);
+                foreach ($chunkedProd as $update) {
+                    if (count($update) > 0) {
+                        (new QueryExtra)
+                            ->table('mbm_os.os_daily_productions')
+                            ->whereKey('id')
+                            ->bulkup($update);
+                    }
+                }
+            }
+
+            // Update Order Color totals
+            $getOrdClr = collect();
+            $ordClrIds = collect($ordClrData)->pluck('ord_clr')->unique()->values();
+            foreach ($ordClrIds->chunk(100) as $chunk) {
+                $chunkArray = $chunk->toArray();
+                $results = DB::table('mbm_os.os_daily_productions')
+                    ->selectRaw('
+                        SUM(cutting_qty) as total_cutting,
+                        SUM(sewing_qty) as total_sewing,
+                        SUM(wash_send) as total_wash_send,
+                        SUM(wash_qty) as total_wash,
+                        SUM(finish_qty) as total_finish,
+                        SUM(packing_qty) as total_packing,
+                        SUM(ship_qty) as total_ship,
+                        CONCAT(os_order_id, "-", clr_id, "-", po_id) as ord_clr
+                    ')
+                    ->whereRaw("CONCAT(os_order_id, '-', clr_id, '-', po_id) IN (" . implode(',', array_fill(0, count($chunkArray), '?')) . ")", $chunkArray)
+                    ->groupBy('os_order_id', 'clr_id', 'po_id')
+                    ->get();
+
+                $getOrdClr = $getOrdClr->merge($results);
+            }
+            $getOrdClr = $getOrdClr->keyBy('ord_clr');
+
+            foreach ($ordClrData as $value) {
+                $prodData = $getOrdClr[$value['ord_clr']] ?? null;
+                if (!$prodData) continue;
+                $validation = $this->validateProductionSteps($prodData, $value);
+                if ($validation['error']) {
+                    DB::rollback();
+                    return ['message' => $validation['message']];
+                }
+
+                $updateOrdClr[] = [
+                    'data' => [
+                        'cutting_qty' => $prodData->total_cutting,
+                        'sewing_qty' => $prodData->total_sewing,
+                        'wash_send' => $prodData->total_wash_send,
+                        'wash_qty' => $prodData->total_wash,
+                        'finish_qty' => $prodData->total_finish,
+                        'packing_qty' => $prodData->total_packing,
+                        'ship_qty' => $prodData->total_ship,
+                    ],
+                    'keyval' => $value['ord_clr_id'],
+                ];
+            }
+
+            if (count($updateOrdClr) > 0) {
+                $chunkedOrdClr = array_chunk($updateOrdClr, 100);
+                foreach ($chunkedOrdClr as $update) {
+                    if (count($update) > 0) {
+                        (new QueryExtra)
+                            ->table('mbm_os.os_order_color')
+                            ->whereKey('id')
+                            ->bulkup($update);
+                    }
+                }
+            }
+
+            $data['message'] = "Successfully updated!";
+            $data['type'] = 'success';
+            DB::commit();
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function saveDailyProdOld(Request $request)
+    {
+        $data['type'] = 'error';
+        $input = $request->input;
+        $resProdData = $request->data;
         $ordClrKeyBy = collect($resProdData)->keyBy('ord_clr');
-        // dd($request->all());
         DB::beginTransaction();
         try {
             $insertProd = [];
@@ -367,25 +745,6 @@ class OsProductionController extends Controller
 
             $getOrdClr = collect();
             $ordClrIds = collect($ordClrData)->pluck('ord_clr')->unique()->values();
-
-            /*foreach ($ordClrIds->chunk(100) as $chunk) {
-                $getOrdClr = $getOrdClr->merge(
-                    DB::table('mbm_os.os_daily_productions')
-                        ->selectRaw('
-                            SUM(cutting_qty) as total_cutting,
-                            SUM(sewing_qty) as total_sewing,
-                            SUM(wash_send) as total_wash_send,
-                            SUM(wash_qty) as total_wash,
-                            SUM(finish_qty) as total_finish,
-                            SUM(packing_qty) as total_packing,
-                            SUM(ship_qty) as total_ship,
-                            CONCAT(os_order_id, "-", clr_id, "-", po_id) as ord_clr
-                        ')
-                        ->whereIn(DB::raw("CONCAT(os_order_id, "-", clr_id, "-", po_id)"), $chunk)
-                        ->groupBy('os_order_id', 'clr_id')
-                        ->get()
-                );
-            }*/
             foreach ($ordClrIds->chunk(100) as $chunk) {
                 $chunkArray = $chunk->toArray();
 
@@ -470,8 +829,8 @@ class OsProductionController extends Controller
                 ['wash_send', 'wash']
             ], $baseSteps);
         foreach ($steps as [$from, $to]) {
-            $fromQty = $prodData->{'total_' . $from};
-            $toQty = $prodData->{'total_' . $to};
+            $fromQty = (int)$prodData->{'total_' . $from};
+            $toQty = (int)$prodData->{'total_' . $to};
 
             if (!($toQty <= $fromQty)) {
                 return [

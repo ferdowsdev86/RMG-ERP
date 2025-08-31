@@ -24,6 +24,7 @@ class OsDashboardController extends Controller
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 ->where('oc.status', 1)
+                ->where('o.category', 1)
                 ->where('o.status', 1)
                 ->where('o.order_qty', '>', 0);
             // Optional month/year filter
@@ -33,7 +34,8 @@ class OsDashboardController extends Controller
 
             // Fetch data
             $orders = collect($ordQuery->get());
-            $allMonYr = collect($orders)->pluck('month_year')->unique()->sort()->values();
+            
+            $allMonYr = collect($orders)->pluck('month_year')->sort()->values();
             $buyerMonData = $orders
                 ->groupBy('os_unit_id')  // Group by unit
                 ->map(function ($unitOrders) use ($allMonYr) {
@@ -42,7 +44,7 @@ class OsDashboardController extends Controller
                         $monthOrders = $unitOrders->where('month_year', $monthYear);
 
                         // Optional: unique by order_id if needed
-                        $sumQty = $monthOrders->unique('order_id')->sum('order_qty');
+                        $sumQty = $monthOrders->unique('os_order_code')->sum('order_qty');
 
                         return [$monthYear => $sumQty];
                     });
@@ -57,7 +59,7 @@ class OsDashboardController extends Controller
             // Prepare default categories
             $defaultCategories = collect([
                 1 => 'UnOfficial',
-                2 => 'Official'
+                // 2 => 'Official'
             ]);
 
             // Group by category, fallback to empty if not exists
@@ -111,7 +113,8 @@ class OsDashboardController extends Controller
                 ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'o.category', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
-                ->where('o.status', 1);
+                ->where('o.status', 1)
+                ->where('o.category', 1);
             if(isset($request->prod_date) && $request->prod_date != ''){
                 $ordQuery->where('oc.prod_date', $request->prod_date);
             }
@@ -128,7 +131,7 @@ class OsDashboardController extends Controller
             // Prepare default categories
             $defaultCategories = collect([
                 1 => 'UnOfficial',
-                2 => 'Official'
+                // 2 => 'Official'
             ]);
 
             // Group by category, fallback to empty if not exists

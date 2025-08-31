@@ -161,7 +161,9 @@
             <div class="row">
                 <div v-if="result.data.length > 0" v-for="categoryData in result.data" class="col p-1">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">{{ categoryData.name }} Production Status As Off Today</h4></div>
+                        <div class="panel-heading"><h4 class="">
+                        <!-- {{ categoryData.name }}  -->
+                        Production Status As Off Today</h4></div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>
@@ -250,7 +252,9 @@
             <div class="row">
                 <div v-if="result.data.length > 0" v-for="categoryData in today_result.data"  class="col p-1">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">{{ categoryData.name }} Production Status Today({{ daily_prod_date }})</h4></div>
+                        <div class="panel-heading"><h4 class="">
+                            <!-- {{ categoryData.name }}  -->
+                        Production Status Today({{ daily_prod_date }})</h4></div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>

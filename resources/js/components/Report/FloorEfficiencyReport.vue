@@ -155,14 +155,14 @@
                 </div>
             </div>
         </div>
-        <LineEfficiencyAnalysisModal  v-if="lineModal" :unit_id="unit_id" :production_date="production_date" :line_id="line_id" :line_name="line_name" @hideModal="lineModal=false" />
+        <LineEfficiencyAnalysisModal  v-if="lineModal" :unit_id="unit_id" :production_date="production_date" :shift="shift" :line_id="line_id" :line_name="line_name" @hideModal="lineModal=false" />
     </div>
 </template>
 <script>
 import LineEfficiencyAnalysisModal from './LineEfficiencyAnalysisModal.vue';
  export default {
     name:"FloorEfficiencyReport",
-    props:['unit_id','production_date','floor_id'],
+    props:['unit_id','production_date','floor_id', 'shift'],
     components:{LineEfficiencyAnalysisModal},
     data() {
         return {
@@ -190,6 +190,7 @@ import LineEfficiencyAnalysisModal from './LineEfficiencyAnalysisModal.vue';
         async fetchData()
         {
             this.loader=true;
+            this.fields.shift_id = this.shift;
             await axios
                 .get(`/ind_eng/line_wise_efficiency/${this.fields.unit_id}/edit`, {
                     params: {

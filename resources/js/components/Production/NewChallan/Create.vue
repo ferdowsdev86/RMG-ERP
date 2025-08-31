@@ -126,7 +126,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 pb-1">
-                                    <div v-if="inputField.challan_type === 3 && inputField.rm_garment === 2" class="form-group mb-0 has-required has-float-label">
+                                    <div v-if="inputField.challan_type === 3 && inputField.rm_garment === 2 && this.$parent.attributes.req_type == 'os'" class="form-group mb-0 has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.os_unit_id"
                                             :options="Object.values($parent.attributes.os_units)" label="name"
                                             @input="get_challan_no()" :reduce="(unit) => unit.id"

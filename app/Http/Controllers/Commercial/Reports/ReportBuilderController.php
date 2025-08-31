@@ -3943,122 +3943,122 @@ class ReportBuilderController extends Controller
             return $p;
         });
 
-        // $oracleDB = oracle_db();
-        // $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
-        //     ->select('e.fno as file_no',DB::raw("null as gs_invoice_no"),
-        //     DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
-        //     'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date',
-        //     'e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
-        //     DB::raw("to_char(e.invdt,'DD-MON-YYYY') AS invoice_date"),
-        //     DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
-        //     DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
-        //     DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
-        //     DB::raw("to_char(e.td1dt,'DD-MON-YYYY') AS bl_date"),
-        //     DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),'e.exrate as ex_rate',
-        //     DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
-        //     WHEN e.byr = 'HNM' THEN 'H&M'
-        //     WHEN e.byr = 'GST' THEN 'G-STAR'
-        //     WHEN e.byr = 'TEN' THEN 'TOPTEN'
-        //     WHEN e.byr = 'SMR' THEN 'SANMAR'
-        //     WHEN e.byr = 'JGO' THEN 'JAAGO'
-        //     WHEN e.byr = 'NXT' THEN 'Next'
-        //     WHEN e.byr = 'LNF' THEN 'L&F'
-        //     WHEN e.byr = 'L&F' THEN 'K&F'
-        //     ELSE e.byr END) as buyer")
-        //     )
-        //     ->where('e.byr','<>','DBN')
-        //     ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
-        //         $q->whereIn('e.fno',$input['file_no']);
-        //     })
-        //     ->when(count($buyer_names),function($q) use ($buyer_names){
-        //         $q->where('e.byr',$buyer_names);
-        //     })
-        //     ->when(count($banks),function($q) use ($banks){
-        //         $q->where('e.bnk',$banks);
-        //     });
-        //     if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
-        //     {
-        //         foreach ($input['export_search_dates'] as $value) {
+        $oracleDB = oracle_db();
+        $oracle_invoices = $oracleDB->table('EXPORT123_ERP_INT as e')
+            ->select('e.fno as file_no',DB::raw("null as gs_invoice_no"),
+            DB::raw("CASE WHEN e.unit = 'CEG' THEN 'CEIL' ELSE e.unit END as unit"),
+            'e.bnk as bank','e.qty_pcs as qty','e.value','e.ram','e.invdt as invoice_date',
+            'e.invno as invoice_no','e.expno as exp_no','e.elcno as elc_no','e.dest as destination',
+            DB::raw("to_char(e.invdt,'DD-MON-YYYY') AS invoice_date"),
+            DB::raw("to_char(e.expdt,'DD-MON-YYYY') AS exp_date"),
+            DB::raw("to_char(e.ex_fty,'DD-MON-YYYY') AS ex_factory_date"),
+            DB::raw("to_char(e.vsl_sail,'DD-MON-YYYY') AS vessel_sail"),
+            DB::raw("to_char(e.td1dt,'DD-MON-YYYY') AS bl_date"),
+            DB::raw("to_char(e.rdt,'DD-MON-YYYY') AS rdt"),'e.exrate as ex_rate',
+            DB::raw("(CASE WHEN e.byr = 'LVI' THEN 'LEVIS'
+            WHEN e.byr = 'HNM' THEN 'H&M'
+            WHEN e.byr = 'GST' THEN 'G-STAR'
+            WHEN e.byr = 'TEN' THEN 'TOPTEN'
+            WHEN e.byr = 'SMR' THEN 'SANMAR'
+            WHEN e.byr = 'JGO' THEN 'JAAGO'
+            WHEN e.byr = 'NXT' THEN 'Next'
+            WHEN e.byr = 'LNF' THEN 'L&F'
+            WHEN e.byr = 'L&F' THEN 'K&F'
+            ELSE e.byr END) as buyer")
+            )
+            ->where('e.byr','<>','DBN')
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('e.fno',$input['file_no']);
+            })
+            ->when(count($buyer_names),function($q) use ($buyer_names){
+                $q->where('e.byr',$buyer_names);
+            })
+            ->when(count($banks),function($q) use ($banks){
+                $q->where('e.bnk',$banks);
+            });
+            if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+            {
+                foreach ($input['export_search_dates'] as $value) {
 
-        //             if(isset($input['export']) && $input['export'] == 'excel')
-        //             {
-        //                 $value = json_decode(collect($value));
-        //             }else{
-        //                 $value = json_decode($value);
-        //             }
-        //             $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt','invoice_date'=>'invdt','exp_date'=>'expdt','bl_date'=>'td1dt'];
-        //             if(isset($date[$value->search_key]))
-        //             {
-        //                 $oracle_invoices = $oracle_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$date){
-        //                     $column = "e.".$date[$value->search_key];
-        //                     $q->whereBetween($column,[$value->from_value,$value->to_value]);
-        //                 });
-        //             }
-        //         }
-        //     }
-        // $oracle_invoices = $oracle_invoices->get();
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+                    $date = ['ex_factory_date' => 'ex_fty','vessel_sail'=>'vsl_sail','rdt'=>'rdt','invoice_date'=>'invdt','exp_date'=>'expdt','bl_date'=>'td1dt'];
+                    if(isset($date[$value->search_key]))
+                    {
+                        $oracle_invoices = $oracle_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$date){
+                            $column = "e.".$date[$value->search_key];
+                            $q->whereBetween($column,[$value->from_value,$value->to_value]);
+                        });
+                    }
+                }
+            }
+        $oracle_invoices = $oracle_invoices->get();
 
-        // if(count(collect($oracle_invoices)->pluck('invoice_no')->all()) > 0)
-        // {
-        //     $incentives = $oracleDB->table('EXPORT_CASH_INCENTIVE')
-        //     ->whereIn("invno",collect($oracle_invoices)->pluck('invoice_no')->all())
-        //     ->where('pct',4)
-        //     ->select('invno','pct')
-        //     ->get()->keyBy('invno');
+        if(count(collect($oracle_invoices)->pluck('invoice_no')->all()) > 0)
+        {
+            $incentives = $oracleDB->table('EXPORT_CASH_INCENTIVE')
+            ->whereIn("invno",collect($oracle_invoices)->pluck('invoice_no')->all())
+            ->where('pct',4)
+            ->select('invno','pct')
+            ->get()->keyBy('invno');
 
-        //     $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
-        //     ->leftJoin('EXPORT01B', function($q) {
-        //         $q->on('EXPORT01B.fno', 'inv.fno')
-        //         ->on('EXPORT01B.invno','inv.invno' )
-        //         ->on('EXPORT01B.invdt', 'inv.invdt');
-        //     })
-        //     ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx','EXPORT01B.unit_price_gs as gr_unit_price',
-        //     DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
-        //     DB::raw("EXPORT01B.exqty * EXPORT01B.unit_price_gs AS gs_value"),
-        //     DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN inv.byr = 'LVI' AND (inv.dest = 'TURKEY'
-        //     OR inv.dest = 'INDIA'
-        //     OR inv.dest = 'PAKISTAN'
-        //     OR inv.dest = 'BRAZIL'
-        //     OR inv.dest = 'EGYPT'
-        //     OR inv.dest = 'LEBANON'
-        //     OR inv.dest = 'MONACO'
-        //     OR inv.dest = 'CHINA'
-        //     OR inv.dest = 'ALGERIA'
-        //     OR inv.dest = 'UAE'
-        //     OR inv.dest = 'SAUDI ARABIA'
-        //     OR inv.dest = 'GUAM'
-        //     OR inv.dest = 'LYBIA'
-        //     OR inv.dest = 'SINGAPORE'
-        //     OR inv.dest = 'VIETNAM'
-        //     OR inv.dest = 'QATAR'
-        //     OR inv.dest = 'IRAQ'
-        //     ) THEN to_char(inv.ex_fty + 90,'yyyy-mm-dd')
-        //     WHEN inv.byr = 'HNM' AND (inv.dest = 'CHILE'
-        //     OR inv.dest = 'TAIWAN'
-        //     OR inv.dest = 'INDIA'
-        //     OR inv.dest = 'PHILIPPINE'
-        //     OR inv.dest = 'SERBIA'
-        //     OR inv.dest = 'PERU'
-        //     OR inv.dest = 'KOREA'
-        //     OR inv.dest = 'CANADA'
-        //     ) THEN to_char(LAST_DAY(inv.ex_fty + 63),'yyyy-mm-dd')
-        //     ELSE to_char(inv.ex_fty + 10 + NUMTODSINTERVAL((select ageing from BYER_PAYMENT_PLAN where buyer_name = inv.byr),'DAY'),'yyyy-mm-dd') END) as expected_dt"),'inv.ex_fty as po_ex_fty'
-        //     )
-        //     ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
-        //     ->get())->groupBy('invno');
+            $oracle_po = collect($oracleDB->table('EXPORT123_ERP_INT as inv')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'inv.fno')
+                ->on('EXPORT01B.invno','inv.invno' )
+                ->on('EXPORT01B.invdt', 'inv.invdt');
+            })
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx','EXPORT01B.unit_price_gs as gr_unit_price',
+            DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
+            DB::raw("EXPORT01B.exqty * EXPORT01B.unit_price_gs AS gs_value"),
+            DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN inv.byr = 'LVI' AND (inv.dest = 'TURKEY'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PAKISTAN'
+            OR inv.dest = 'BRAZIL'
+            OR inv.dest = 'EGYPT'
+            OR inv.dest = 'LEBANON'
+            OR inv.dest = 'MONACO'
+            OR inv.dest = 'CHINA'
+            OR inv.dest = 'ALGERIA'
+            OR inv.dest = 'UAE'
+            OR inv.dest = 'SAUDI ARABIA'
+            OR inv.dest = 'GUAM'
+            OR inv.dest = 'LYBIA'
+            OR inv.dest = 'SINGAPORE'
+            OR inv.dest = 'VIETNAM'
+            OR inv.dest = 'QATAR'
+            OR inv.dest = 'IRAQ'
+            ) THEN to_char(inv.ex_fty + 90,'yyyy-mm-dd')
+            WHEN inv.byr = 'HNM' AND (inv.dest = 'CHILE'
+            OR inv.dest = 'TAIWAN'
+            OR inv.dest = 'INDIA'
+            OR inv.dest = 'PHILIPPINE'
+            OR inv.dest = 'SERBIA'
+            OR inv.dest = 'PERU'
+            OR inv.dest = 'KOREA'
+            OR inv.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(inv.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(inv.ex_fty + 10 + NUMTODSINTERVAL((select ageing from BYER_PAYMENT_PLAN where buyer_name = inv.byr),'DAY'),'yyyy-mm-dd') END) as expected_dt"),'inv.ex_fty as po_ex_fty'
+            )
+            ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
+            ->get())->groupBy('invno');
 
-        //     $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po,$incentives){
-        //         $q->pct = isset($incentives[$q->invoice_no]) ? $incentives[$q->invoice_no]->pct : 1;
-        //         $q->actual_value = '0.00';
-        //         $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
-        //         $q->rowspan = count($q->po_list);
-        //         $q->buyer = str_replace('&','&amp;',$q->buyer);
-        //         $q->elc_no = str_replace('&','&amp;',$q->elc_no);
-        //         return $q;
-        //     });
-        // }
+            $oracle_invoices = collect($oracle_invoices)->map(function($q) use ($oracle_po,$incentives){
+                $q->pct = isset($incentives[$q->invoice_no]) ? $incentives[$q->invoice_no]->pct : 1;
+                $q->actual_value = '0.00';
+                $q->po_list = isset($oracle_po[$q->invoice_no]) ? $oracle_po[$q->invoice_no] : [];
+                $q->rowspan = count($q->po_list);
+                $q->buyer = str_replace('&','&amp;',$q->buyer);
+                $q->elc_no = str_replace('&','&amp;',$q->elc_no);
+                return $q;
+            });
+        }
 
-        // $exports              = collect($exports)->merge($oracle_invoices)->sortBy('invoice_date')->values();
+        $exports              = collect($exports)->merge($oracle_invoices)->sortBy('invoice_date')->values();
         $data['master']       = $exports;
         $data['total_qty']    = number_format(collect($exports)->sum('qty'),0,'.',',');
         $data['total_value']  = number_format(collect($exports)->sum('value'),2,'.',',');

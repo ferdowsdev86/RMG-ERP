@@ -77,14 +77,69 @@
                                         <table class="table table-sm table-bordered w-100 mb-1">
 
                                             <tbody>
-                                                 <tr class="table-info">
-                                                    <th :colspan="Object.keys(floorEffData).length ? (floorEffData?.data.length + 2): 6" class="text-center"><strong>Efficiency</strong></th>
+                                                <tr class="table-info">
+                                                    <th 
+                                                        :colspan="
+                                                        floorEffData.day 
+                                                            ? (floorEffData.day.data.length + 2) 
+                                                            : floorEffData.night 
+                                                            ? (floorEffData.night.data.length + 2) 
+                                                            : 6
+                                                        " 
+                                                        class="text-center"
+                                                    >
+                                                        <strong>Efficiency</strong>
+                                                    </th>
                                                 </tr>
-                                                <template v-if="Object.keys(floorEffData).length === 0 ">
-                                                    <tr><td :colspan="Object.keys(floorEffData).length ? (floorEffData?.data.length + 2): 6" class="text-center">Loading...</td></tr>
+
+                                                <template v-if="!floorEffData.day && !floorEffData.night">
+                                                    <tr>
+                                                        <td :colspan="6" class="text-center">Loading...</td>
+                                                    </tr>
                                                 </template>
+
                                                 <template v-else>
-                                                    <tr class="text-center bg-primary">
+                                                    <template v-if="floorEffData.day != undefined">
+                                                        <tr class="text-center">
+                                                            <th :colspan="2 + (floorEffData.day?.data?.length || 0)">DAY SHIFT</th>
+                                                        </tr>
+                                                        <tr class="text-center bg-primary">
+                                                            <th>Type</th>
+                                                            <th>Efficiency</th>
+                                                            <th v-for="(item,i) in floorEffData.day.data" :key="i">{{ item.hr_floor_name }}</th>
+                                                        </tr>
+                                                        <tr class="text-center">
+                                                            <th>Plan</th>
+                                                            <td>{{ floorEffData.day.total_plan_day_eff }}%</td>
+                                                            <td v-for="(item,i) in floorEffData.day.data" :key="i">{{  item.plan_eff_day }}%</td>
+                                                        </tr>
+                                                        <tr class="text-center">
+                                                            <th>Achieve</th>
+                                                            <td :class="(parseFloat(floorEffData.day.snap_total.line_efficiency) > 0 ? parseFloat(floorEffData.day.snap_total.line_efficiency) : parseFloat(floorEffData.day.total_day_avg_eff)) >= parseFloat(floorEffData.day.total_plan_day_eff) ? 'text-success' : 'text-danger'">{{parseFloat(floorEffData.day.snap_total.line_efficiency) > 0 ? floorEffData.day.snap_total.line_efficiency : floorEffData.day.total_day_avg_eff}}%</td>
+                                                            <td v-for="(item,i) in floorEffData.day.data" :key="i">{{  item.eff_day }}%</td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-if="floorEffData.night">
+                                                        <tr class="text-center">
+                                                            <th :colspan="2 + (floorEffData.night?.data?.length || 0)">NIGHT SHIFT</th>
+                                                        </tr>
+                                                        <tr class="text-center bg-primary">
+                                                            <th>Type</th>
+                                                            <th>Efficiency</th>
+                                                            <th v-for="(item,i) in floorEffData.night.data" :key="i">{{ item.hr_floor_name }}</th>
+                                                        </tr>
+                                                        <tr class="text-center">
+                                                            <th>Plan</th>
+                                                            <td>{{ floorEffData.night.total_plan_day_eff }}%</td>
+                                                            <td v-for="(item,i) in floorEffData.night.data" :key="i">{{  item.plan_eff_day }}%</td>
+                                                        </tr>
+                                                        <tr class="text-center">
+                                                            <th>Achieve</th>
+                                                            <td :class="(parseFloat(floorEffData.night.snap_total.line_efficiency) > 0 ? parseFloat(floorEffData.night.snap_total.line_efficiency) : parseFloat(floorEffData.night.total_day_avg_eff)) >= parseFloat(floorEffData.night.total_plan_day_eff) ? 'text-success' : 'text-danger'">{{parseFloat(floorEffData.night.snap_total.line_efficiency) > 0 ? floorEffData.night.snap_total.line_efficiency : floorEffData.night.total_day_avg_eff}}%</td>
+                                                            <td v-for="(item,i) in floorEffData.night.data" :key="i">{{  item.eff_day }}%</td>
+                                                        </tr>
+                                                    </template>
+                                                    <!-- <tr class="text-center bg-primary">
                                                         <th>Type</th>
                                                         <th>Efficiency</th>
                                                         <th v-for="(item,i) in floorEffData.data" :key="i">{{ item.hr_floor_name }}</th>
@@ -98,7 +153,7 @@
                                                         <th>Achieve</th>
                                                         <td :class="(parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? parseFloat(floorEffData.snap_total.line_efficiency) : parseFloat(floorEffData.total_day_avg_eff)) >= parseFloat(floorEffData.total_plan_day_eff) ? 'text-success' : 'text-danger'">{{parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? floorEffData.snap_total.line_efficiency : floorEffData.total_day_avg_eff}}%</td>
                                                         <td v-for="(item,i) in floorEffData.data" :key="i">{{  item.eff_day }}%</td>
-                                                    </tr>
+                                                    </tr> -->
                                                 </template>
                                             </tbody>
                                         </table>
@@ -3410,10 +3465,31 @@ export default {
             await axios.get(`/ind_eng/top_sheet_data?${$.param(fields)}`)
                                     .then(res => {
                                         this.floorEffData = Object.values(res.data).map(item => {
+                                             if (item.day != undefined) {
+                                                item.day.data = item.day.value ? Object.values(item.day.value) : [];
+                                                item.day.summary = item.day.summary;
+                                                item.day.snap_total = item.day.snapshot_total;
+                                            }
+
+                                            if (item.night != undefined) {
+                                                if (item.night.unit_id == 2) {
+                                                    let idx = item.night.value.findIndex(v => {
+                                                        return parseInt(v.floor_id) == 90;
+                                                    });
+
+                                                    if (idx != -1) {
+                                                        item.night.data = Object.values(item.night.value);
+                                                    } else {
+                                                        item.night.data = [];
+                                                    }
+                                                }
+                                                item.night.summary = item.night.summary;
+                                                item.night.snap_total = item.night.snapshot_total;
+                                            }
                                             // console.log(item)
-                                            item.data = item.value ? Object.values(item.value) : [];
-                                            item.summary = item.summary;
-                                            item.snap_total = item.snapshot_total;
+                                            // item.data = item.value ? Object.values(item.value) : [];
+                                            // item.summary = item.summary;
+                                            // item.snap_total = item.snapshot_total;
                                             return item;
                                         })[0];
                                         console.log( this.floorEffData);

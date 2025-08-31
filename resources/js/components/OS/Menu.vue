@@ -34,6 +34,19 @@
             <li v-if="canAny(['OS Production Manage'])">
                 <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-report' }" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></router-link>
             </li>
+            <li v-if="canAny(['Cut Plan'])">
+                <!-- <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-cut-plan' }" class="iq-waves-effect"><i class="lab la-cuttlefish"></i><span>Cut Plan</span></router-link> -->
+                <a class="iq-waves-effect" target="_blank" :href="`${url}/production/cut-plan`">
+                    <i class="lab la-cuttlefish"></i><span>Cut Plan</span>
+                </a>
+            </li>
+            <li v-if="canAny(['Production Challan List'])">
+                <!-- <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-challan-list' }" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></router-link> -->
+                <a class="iq-waves-effect" target="_blank" :href="`${url}/production/newchallan/list?type=os`">
+                    <i class="las la-truck"></i><span>Challan List</span>
+                </a>
+            </li>
+
         </ul>
     </nav>
 </template>

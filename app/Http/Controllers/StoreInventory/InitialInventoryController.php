@@ -961,6 +961,7 @@ class InitialInventoryController extends Controller
                 'bom_id' => $value->bom_id,
                 'item_inspection_id' => $st_accessories_inspection[$value->gate_in_details_id] ?? null,
                 'inspection_id' => $inspectionMaster->id,
+                'inspection_type' => 'Accessories'
             ];
         }
         $stInventory = StInventory::insert($stInventoryData);

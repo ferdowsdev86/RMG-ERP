@@ -91,10 +91,11 @@
                                   </thead>
                                   <tbody>
                                     
-                                    <tr v-for="(item, index) in result_data" :key="index">
+                                    <tr v-for="(item, index) in result_data" :key="index" :class="item.dirty?'table-warning':''">
                                         
                                         <td nowrap class="bg-custom">
-                                            <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a> <br>
+                                            <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                            <br>
                                             {{ item.os_order_code }}({{ item.type }})
                                         </td>
                                         <td class="bg-custom">
@@ -104,57 +105,58 @@
                                                     ? (attributes.color_list[item.clr_id] || '').substring(0, 10) + '..'
                                                     : attributes.color_list[item.clr_id]
                                                 }}
+                                                ({{ item.clr_qty }})
                                               </span>
                                               <br>
                                               <span class="text-success">{{ item.po_no }}</span>
-                                              ({{ item.clr_qty }})
+                                              
                                               <p class="nowrap">{{ item.odd }}</p>
                                         </td>
                                         <td>
                                             <div v-if="['C', 'C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.cutting_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.cutting_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_cutting }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div v-if="['S', 'C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.sewing_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.sewing_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_sewing }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div v-if="['S', 'W', 'C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.wash_send" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.wash_send" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_wash_send }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div v-if="['W', 'C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.wash_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.wash_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_wash_prod }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div v-if="['F', 'C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.finish_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.finish_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_finish }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div  v-if="['P', 'C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.packing_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.packing_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_packing }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div  v-if="['P', 'C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.ship_qty" type="number" class="form-control entry-control">
+                                              <input @input="markDirty(item)" v-model="item.ship_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_ship }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
@@ -273,7 +275,7 @@
                                                     <th style="" class="modal-th"> Cutting</th>
                                                     <td>
                                                         <div v-if="['C', 'C2P', 'C2S'].includes(prod_entry.type)" class="input-group">
-                                                          <input v-model="prod_entry.cutting_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <input v-model="prod_entry.cutting_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()"  @input="markDirty(prod_entry)">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_cutting }}</span>
                                                         </div>
                                                     </td>
@@ -421,6 +423,7 @@ export default {
         handleResize() {
             this.isMobile = window.innerWidth < 768;
         },
+        
         dailyProductionLoad() {
             let flag = 0;
             let self = this;
@@ -467,9 +470,19 @@ export default {
             this.prod_entry = item;
             $("#right_modal_common").modal('show');
         },
-        saveProd() {
+        markDirty(row) {
+            row.dirty = true;
+        },
+        async saveProd() {
             $('.app-loader').show();
-            axios.post(this.base_url + '/os-daily-production-save', { data: this.result_data, input: this.fields })
+            // send only modified rows
+            const changedRows = this.result_data.filter(r => r.dirty);
+            if (changedRows.length === 0) {
+                $('.app-loader').hide();
+                $.notify("No changes to save", "warning");
+                return;
+            }
+            await axios.post(this.base_url + '/os-daily-production-save', { data: changedRows, input: this.fields })
                 .then(response => {
                     $('.app-loader').hide();
                     $.notify(response.data.message, response.data.type);

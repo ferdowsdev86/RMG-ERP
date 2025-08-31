@@ -32,6 +32,15 @@
                         </div>
                     </div>
                     <div class="col pb-0">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <v-select v-model="fields.shift_id" label="label"
+                                :reduce="item => item.value" :filterable="true"
+                                :options="[{value: 1, label: 'Day'}, {value: 2, label: 'Night'}]" id="shift" placeholder="Select a Shift">
+                            </v-select>
+                            <label for="shift">Shift</label>
+                        </div>
+                    </div>
+                    <div class="col pb-0">
                         <div class="form-group text-center" v-if="dataMode == 'snapshot' && snapshotData.details.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data'])">
                             <button type="button" class="btn btn-sm btn-info" @click="getListData(true)">
                                 <i class="fa fa-cogs" aria-hidden="true"></i>
@@ -1544,6 +1553,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
+                shift_id: null
             },
             input_field: {
                 unit_name: null,
@@ -1692,6 +1702,7 @@ export default {
                 this.requestingForSnapshotData = 3; // request create
                 await axios.post("/ind_eng/day_efficiency/snapshots", {
                         'unit_id': this.fields.unit_id,
+                        'shift_id': this.fields.shift_id,
                         'report_date': this.fields.production_date,
                         'details': this.insertableDataset
                     },
@@ -1736,6 +1747,7 @@ export default {
             await axios.get("/ind_eng/day_efficiency/snapshots", {
                     params: {
                         'unit_id': this.fields.unit_id,
+                        'shift_id': this.fields.shift_id,
                         'report_date': this.fields.production_date
                     }
                 })
@@ -3363,7 +3375,15 @@ export default {
             this.worker_input_field.hr_floor_name = item.hr_floor_name;
             this.worker_input_field.hr_line_name = item.hr_line_name;
             axios
-                .get("/ind_eng/day_efficiency_sewing_daily_line_targets/" + item.id) // item.id is pt_id
+                .get(`/ind_eng/day_efficiency_sewing_daily_line_targets/${item.id}`, {
+                    params: {
+                        pt_id: item.id,
+                        line_id: parseInt(item.hr_line_id),
+                        date: item.production_date,
+                        unit_id: parseInt(item.hr_unit_id),
+                        shift_id: this.fields.shift_id,
+                    }
+                }) // item.id is pt_id
                 .then((response) => {
                     this.worker_input_field.mo = response.data.value.mo;
                     this.worker_input_field.helper = response.data.value.helper;

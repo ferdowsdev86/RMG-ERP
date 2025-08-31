@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
+use App\Exceptions\UserDisplayableException;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
@@ -39,9 +40,6 @@ class LineEfficiencyAnalysis extends Controller
     public function getData(Request $request)
     {
         $fields = collect(json_decode($request->fields))->toArray();
-        // dd($fields);
-        // return 
-    //    return $this->line_target_data($fields);
 
         return $this->_line_target_data_new($fields);
     }
@@ -326,7 +324,8 @@ class LineEfficiencyAnalysis extends Controller
 
         // gather snapshot data
         // DB::enableQueryLog();
-        $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange($fields['unit_id'], [$startDate, $endDate], $fields['line_id'])->keyBy('report_date');
+        $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange((int) $fields['unit_id'], [$startDate, $endDate], (int) $fields['shift_id'], $fields['line_id'])->keyBy('report_date');
+        // dd($snapshotData);
         // dd(DB::getQueryLog());
         // prepare the snapshot data
         $sData = [];
@@ -401,7 +400,7 @@ class LineEfficiencyAnalysis extends Controller
                 'd.id as dp_id',
                 'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                 DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("SUM(CASE WHEN a.shift = " . $fields['shift_id'] . " AND d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
@@ -454,6 +453,7 @@ class LineEfficiencyAnalysis extends Controller
                 DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key"),
                 DB::raw("'generated' as mode"),
             )
+            ->where('a.shift', $fields['shift_id'])
             ->where('a.opr_id', Line::OPR_SEWING)
             // ->where('d.status', 'Out')
             ->whereBetween('a.production_date', [$startDate, $endDate])
@@ -715,6 +715,17 @@ class LineEfficiencyAnalysis extends Controller
         }
 
         return [
+            'summary' => [
+                'plan_man_hrs' => $returnableData->sum('plan_man_hrs'),
+                'total_man_hrs' => $returnableData->sum('total_man_hrs'),
+                'plan_target' => $returnableData->sum('plan_target'),
+                'output_qty' => $returnableData->sum('output_qty'),
+                'plan_sah' => round($returnableData->sum('plan_sah'), 2),
+                'sah' => round($returnableData->sum('sah'), 2),
+                'costing_sah' => round($returnableData->sum('costing_sah'), 2),
+                'plan_eff' => round($returnableData->avg('plan_eff'), 2),
+                'efficiency_percentage' => $returnableData->sum('total_man_hrs') > 0 ? round(($returnableData->sum('sah') / $returnableData->sum('total_man_hrs')) * 100, 2) : 0
+            ],
             'value' => $returnableData,
             'unit_name' => $unitName,
             'start_date' => $startDate,

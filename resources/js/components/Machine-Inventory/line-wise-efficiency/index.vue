@@ -23,6 +23,15 @@
                         </div>
                     </div>
                     <div class="col pb-0">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <v-select v-model="fields.shift_id" label="label"
+                                :reduce="item => item.value" :filterable="true"
+                                :options="[{value: 1, label: 'Day'}, {value: 2, label: 'Night'}]" id="shift" placeholder="Select a Shift">
+                            </v-select>
+                            <label for="shift">Shift</label>
+                        </div>
+                    </div>
+                    <div class="col pb-0">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="getListData()">
                                 <i class="fa fa-cogs" aria-hidden="true"></i>
@@ -216,6 +225,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
+                shift_id: null
             },
             input_field: {
                 unit_name: null,
@@ -264,10 +274,11 @@ export default {
     methods: {
         async openLineEfficiencyAnalysisModal(item) {
             let self = this;
-            console.log({'line_id': item.hr_line_id}, Object.assign({}, this.fields))
+            // console.log({'line_id': item.hr_line_id}, Object.assign({}, this.fields))
             let formData = {
                 line_id: item.hr_line_id,
                 unit_id: this.fields.unit_id,
+                shift_id: this.fields.shift_id,
                 end_date: this.fields.production_date,
             }
             // let self = this;

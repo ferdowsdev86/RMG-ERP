@@ -626,7 +626,7 @@ class HourlyProductionStatusController extends Controller
                     // dump(collect($dailyLineTarget)->pluck('hr_line_id'));
                     $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     // dd($lineId);
-                    $hourData = DB::table('hourly_production_outputs as h')
+                    $queryHourData = DB::table('hourly_production_outputs as h')
                                     ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id','dp.stl_id',
                                             DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
                                             DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 
@@ -635,16 +635,19 @@ class HourlyProductionStatusController extends Controller
                                             // 'dp.prod_qty as daily_total'
                                             )
                                     ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
-                                    ->join('pt_sewing_daily_line_targets as pt', 'h.hr_line_id', 'pt.hr_line_id')
+                                    ->join('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                                     ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
                                     ->where("pt.opr_id", $request->opr_id)
                                     ->where("h.production_date", $request->production_date)
                                     // ->where("h.hr_line_id", "pt.hr_line_id")
                                     ->where("pt.production_date", $request->production_date)
                                     // ->where("dp.status", "Out")
-                                    ->whereIn("h.hr_line_id", $lineId)
-                                    ->orderBy("l.serial", 'asc')
-                                    ->get();
+                                    ->whereIn("h.hr_line_id", $lineId);
+                    if(isset($request->shift) && $request->shift != '') {
+                        $queryHourData->where('pt.shift', $request->shift);
+                    }
+                    $hourData = $queryHourData->orderBy("l.serial", 'asc')
+                        ->get();
                     // dd($hourData);
                     $main = [];
     

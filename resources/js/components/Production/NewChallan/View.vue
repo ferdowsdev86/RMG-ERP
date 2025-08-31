@@ -73,7 +73,7 @@
                                     </template>
                                     <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) != 16">
                                          Factory Address :<br />
-                                        {{ resultData.master_data?.os_unit_info.shortcode }}
+                                        {{ osUnitLabel }}
                                         <br />
                                         {{ resultData.master_data?.os_unit_info.address }}
                                     </template>
@@ -107,15 +107,13 @@
                                     }}
                                     </template>
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 3">
-                                        To Address : <br />
-                                        <template v-if="resultData.master_data.unit_id == '' && resultData.master_data.unit_id == null">
-                                            {{  $parent.attributes.units[resultData.master_data.to_unit_id]?.hr_unit_short_name }}
-                                            <br />
-                                            {{ $parent.attributes.units[resultData.master_data.to_unit_id]?.hr_unit_address || '' }}
+                                        To Address: <br />
+                                        <template v-if="(resultData.master_data.unit_id == '' || resultData.master_data.unit_id == null) && resultData.master_data.to_unit_id">
+                                            {{ resultData.master_data.destination_unit }}<br />
+                                            {{ resultData.master_data.destination_address }}
                                         </template>
-                                        <template v-if="resultData.master_data.os_unit_id">
-                                            {{  osUnitLabel }}
-                                            <br />
+                                        <template v-else-if="resultData.master_data.os_unit_id">
+                                            {{ osUnitLabel }}<br />
                                             {{ $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || '' }}
                                         </template>
                                     </template>

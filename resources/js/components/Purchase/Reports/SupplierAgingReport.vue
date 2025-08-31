@@ -314,7 +314,9 @@ export default {
                 getUnitSummary: [],
                 getSuppliers: []
             },
-            dataUrl: window.location.origin + '/accounting/get-supplier-aging-report'
+            dataUrl: window.location.origin + '/accounting/get-supplier-aging-report',
+            today: '',
+            firstDayOfMonth: ''
         }
     },
     props: ["rslt", "total", "unit_summary", "get_suppliers", "units"],
@@ -336,13 +338,20 @@ export default {
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
             return sum + item.due_amount;
         }, 0);
+
+        const now = new Date();
+        // Get today's date in local time
+        this.today = this.formatDateToYYYYMMDD(now);
+        // Get first day of the current month
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        this.firstDayOfMonth = this.formatDateToYYYYMMDD(firstDay);
     },
     created() {
         setInterval(this.getNow, 1000);
     },
     watch: {
         // "filter.date": function () {
-        //     this.getDataLoad();
+        //     this.getDataLoad(); 
         // },
         // "filter.supplier_id": function () {
         //     this.getDataLoad();
@@ -357,8 +366,8 @@ export default {
             const base = '/pms/accounts/supplier-ledgers';
             let billType = this.filter.bill_type;
             const params = new URLSearchParams({
-                from_date: '2025-08-01',
-                to_date: '2025-08-26',
+                from_date: this.firstDayOfMonth,
+                to_date: this.today,
                 supplier_id_and_type: row.id,
                 coa: billType == 4 ? '225' : '226'
             });
@@ -497,6 +506,12 @@ export default {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
+        },
+        formatDateToYYYYMMDD(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         }
     }
 }

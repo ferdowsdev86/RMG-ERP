@@ -808,10 +808,10 @@
                                                             <td class="text-center">{{ roll.total_lay }}</td>
                                                             <td class="text-center">{{ roll.used_qty }}</td>
                                                             <td class="text-center">
-                                                                <input type="number" v-model="roll.remaining_qty"
+                                                                <input type="number" v-model.number="roll.remaining_qty"
                                                                         class="form-control text-center"
                                                                         @input="calculateRollUsedData(roll)"
-                                                                        :id="`remaining_qty_${i}`" min="0"
+                                                                        :id="`remaining_qty_${i}`" :min="0"
                                                                         style="width: 150px;margin:0 3px;">
 
                                                             </td>
@@ -1570,7 +1570,7 @@ export default {
                     {
                         roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
                         roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
-                        roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+                        roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
                         const short_qty = parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0));
                         roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
                     }
@@ -1874,7 +1874,7 @@ export default {
         {
             if(parseFloat(roll.remaining_qty) < 0)
             {
-                roll.remaining_qty = null;
+                roll.remaining_qty = 0;
 
             }
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
@@ -1885,7 +1885,7 @@ export default {
         calculateRollData(roll)
         {
             roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
-            roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+            roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             let ttl_lay = 0;

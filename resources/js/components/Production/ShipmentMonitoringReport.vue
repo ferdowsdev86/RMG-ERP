@@ -845,32 +845,45 @@ export default {
             if(this.btnLoader) return;
             if(confirm("Are you sure to save this data"))
             {
-                const currentWeekPOs = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
-                    po.inspection_date !== null && po.inspection_date !== '' ||
-                    po.actual_shipped_date !== null && po.actual_shipped_date !== '' ||
-                    po.scan_qty !== null && po.scan_qty !== '' || parseInt(po.audit_status) === 2
-                );
-                const nextWeekPOs = this.report_data.next_week_data
-                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                const currentWeekNonAuditedPOs = this.report_data?.current_week_data?.po_list?.non_audited?.filter(po =>
+                  (po.inspection_date !== null && po.inspection_date !== '') ||
+                  (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                  (po.scan_qty !== null && po.scan_qty !== '') ||
+                  parseInt(po.audit_status) === 2
+                ) || [];
+
+                const currentWeekAuditedPOs = this.report_data?.current_week_data?.po_list?.audited?.filter(po =>
+                  (po.inspection_date !== null && po.inspection_date !== '') ||
+                  (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
+                  (po.scan_qty !== null && po.scan_qty !== '') ||
+                  parseInt(po.audit_status) === 2
+                ) || [];
+
+                const nextWeekPOs = this.report_data?.next_week_data
+                  ?.flatMap(week => week.po_list || [])
                   .filter(po =>
                     (po.inspection_date !== null && po.inspection_date !== '') ||
                     (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
                     (po.scan_qty !== null && po.scan_qty !== '') ||
                     parseInt(po.audit_status) === 2
-                  );
-                const previousWeekPOs = this.report_data.previous_week_data
-                  ?.flatMap(week => week.po_list || []) // flatten all po_lists
+                  ) || [];
+
+                const previousWeekPOs = this.report_data?.previous_week_data
+                  ?.flatMap(week => week.po_list || [])
                   .filter(po =>
                     (po.inspection_date !== null && po.inspection_date !== '') ||
                     (po.actual_shipped_date !== null && po.actual_shipped_date !== '') ||
                     (po.scan_qty !== null && po.scan_qty !== '') ||
                     parseInt(po.audit_status) === 2
-                  );
+                  ) || [];
+
                 const po_data = [
-                  ...currentWeekPOs,
+                  ...currentWeekNonAuditedPOs,
+                  ...currentWeekAuditedPOs,
                   ...nextWeekPOs,
                   ...previousWeekPOs
                 ];
+                
                 if(!po_data.length)
                 {
                     $.notify('Please modify any data','error');

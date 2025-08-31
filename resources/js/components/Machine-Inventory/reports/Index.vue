@@ -24,7 +24,7 @@
                             </div>
 
                         </div>
-                    <div  v-if="fields.report_type != 'pg-skill-matrix'">
+                    <div  v-if="fields.report_type != 'pg-skill-matrix' && fields.report_type != 'day-efficiency-new'">
                         <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button>
@@ -46,7 +46,7 @@
 
                         </div>
 
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button>
                             </div>
@@ -71,7 +71,7 @@
 
                         </div>
 
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.emp_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empType', 'click')" @mouseover="openNav('empType', 'mouseover')" @mouseleave="openNav('empType', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type">Emp. Type</button>
                             </div>
@@ -90,7 +90,7 @@
                             </div>
 
                         </div>
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.emp_status.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empSta', 'click')" @mouseover="openNav('empSta', 'mouseover')" @mouseleave="openNav('empSta', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Status">Emp. Status</button>
                             </div>
@@ -110,7 +110,7 @@
 
                         </div>
 
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)"  >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)"  >
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.department.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('depart', 'click')" @mouseover="openNav('depart', 'mouseover')" @mouseleave="openNav('depart', 'mouseleave')">Department</button>
                             </div>
@@ -134,7 +134,7 @@
                             </div>
 
                         </div>
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.section.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('section', 'click')" @mouseover="openNav('section', 'mouseover')" @mouseleave="openNav('section', 'mouseleave')">Section</button>
                             </div>
@@ -159,7 +159,7 @@
 
                         </div>
 
-                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)" >
+                        <div class="row mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.designation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('designation', 'click')" @mouseover="openNav('designation', 'mouseover')" @mouseleave="openNav('designation', 'mouseleave')">Designation</button>
                             </div>
@@ -238,7 +238,7 @@
 
                         </div>
 
-                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
+                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button>
                             </div>
@@ -265,7 +265,7 @@
                             </div>
 
                         </div>
-                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary'].includes(fields.report_type)">
+                        <div class="row p-0 mt-0" v-if="!['operator-skill-summary','line-wise-summary', 'day-efficiency-new'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button>
                             </div>
@@ -342,6 +342,21 @@
                                 </v-select>
                                 <label for="order">Order</label>
                             </div>
+                        <div
+                            class="form-group has-float-label select-search-group"
+                                v-if="['day-efficiency-new'].includes(fields.report_type)"
+                        >
+                            <v-select
+                                id="shift"
+                                v-model="fields.shift_id"
+                                :options="[{label: 'Day', value: 1}, {label: 'Night', value: 2}]"
+                                label="label"
+                                :reduce="(item) => item.value"
+                                placeholder="select a shift"
+                            >
+                            </v-select>
+                            <label for="shift">Shift</label>
+                        </div>
                             <!-- End :: Order Select Box -->
                         <div class="row" id="range-form" v-if="fields.report_type == 'day-efficiency' || fields.report_type == 'day-efficiency-new' || fields.report_type == 'pg-skill-matrix'">
                             <div class="col">

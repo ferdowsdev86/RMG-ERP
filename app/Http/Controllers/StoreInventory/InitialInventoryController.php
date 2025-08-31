@@ -586,7 +586,7 @@ class InitialInventoryController extends Controller
                                             'gate_in_details_id' => $gateInDetails->id, 
                                             'cm_pi_details_id' => $pi_details['pi_details_id'], 
                                             'type' => 2, 
-                                            'cnt_id' => $value['cnt_id'] == 0 ? null : $value['cnt_id'], 
+                                            'cnt_id' => isset($value['cnt_id']) && (empty($value['cnt_id']) || $value['cnt_id'] == 0) ? null : $value['cnt_id'], 
                                             'clr_id' => $value['clr_id'] == 0 ? null : $value['clr_id'], 
                                             'pi_uom_id' => $value['uom_id'] ?? $pi_details['uom_id'], 
                                             'qty' => $value['pi_qty'], 
@@ -634,7 +634,7 @@ class InitialInventoryController extends Controller
                     ->where('sa.gate_in_id',$gateIn->id)
                     ->selectRaw("sa.id,sa.gate_in_id, sa.gate_in_details_id, sa.cm_pi_details_id, sa.clr_id, sa.pi_uom_id as uom_id,
                     sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
-                    sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,
+                    sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,sa.cnt_id,
                     sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
                     CONCAT(sa.gi_order_id,'',sa.garments_qty,'',sa.consumption,'',sa.art_id,'',sa.po_id,'',sa.cnt_id,'',sa.clr_id,
                     '',sa.size_id,'',sa.tape_id,'',sa.size,'',sa.size_length,'',sa.shade_id,'',sa.tex_id,'',sa.brand,'',sa.bin_id,'_',gid.mr_order_bom_costing_booking_id) as group_key,
@@ -1248,7 +1248,8 @@ class InitialInventoryController extends Controller
         ->whereIn('cpsd.cm_pi_details_id',$pi_details_id)
         ->selectRaw("cpsd.id as pi_size_details_id,cpsd.cm_pi_master_id as pi_id,cpsd.cm_pi_details_id as pi_details_id,cpsd.po_id,cpsd.clr_id,
         cpsd.size_id,cpsd.shade_id,cpsd.tex_id,cpsd.brand,cpsd.pi_qty,null as receive_qty, null as pi_zipper_details_id,null as tape_id,null as size_length,
-        null as actual_size_name,null as teeth_color,null as puller_color,cpsd.country_id as cnt_id,null as size_name,null as uom_id,cpsd.garment_qty,cpsd.pi_unit_consumption as consumption")
+        null as actual_size_name,null as teeth_color,null as puller_color,cpsd.country_id as cnt_id,null as size_name,null as uom_id,cpsd.garment_qty,null as art_id,
+        cpsd.pi_unit_consumption as consumption")
         ->where('cpsd.pi_qty','>',0)
         ->orderBy('cpsd.id','asc')
         ->get();
@@ -1257,7 +1258,7 @@ class InitialInventoryController extends Controller
         ->whereIn('cpsd.cm_pi_details_id',$pi_details_id)
         ->selectRaw("cpsd.id as pi_zipper_details_id,cpsd.cm_pi_master_id as pi_id,cpsd.cm_pi_details_id as pi_details_id,cpsd.po_id,cpsd.clr_id,
         cpsd.pi_qty,cpsd.size_name,cpsd.tape_id,cpsd.size_length,cpsd.mr_product_size_name as actual_size_name,cpsd.mr_product_size_id as size_id,
-        cpsd.teeth_color,cpsd.puller_color,null as receive_qty,null as shade_id,null as tex_id,null as brand,null as pi_size_details_id,null as cnt_id,
+        cpsd.teeth_color,cpsd.puller_color,null as receive_qty,null as shade_id,null as tex_id,null as brand,null as pi_size_details_id,null as cnt_id,null as art_id,
         cpsd.size_name,null as uom_id,cpsd.qty as garment_qty,cpsd.pi_unit_consumption as consumption")
         ->where('cpsd.pi_qty','>',0)
         ->orderBy('cpsd.id','asc')
@@ -1274,7 +1275,10 @@ class InitialInventoryController extends Controller
             $pi['pi_details'] = $q->groupBy('pi_details_id')->map(function($o,$pi_details_id) use ($pi_id,$pi_size_and_zipper_details){
                 $order_item = $o->first();
                 $details_qty = $o->sum('pi_qty');
-                $sizeDetails = $pi_size_and_zipper_details[$pi_details_id] ?? [];
+                $sizeDetails = collect($pi_size_and_zipper_details[$pi_details_id] ?? [])->map(function($d) use ($order_item){
+                    $d->art_id = $order_item->art_id;
+                    return $d;
+                })->toArray() ?? [];
                 if (empty($sizeDetails)) {
                     $sizeDetails = [[
                         'pi_size_details_id' => null,
@@ -1283,6 +1287,7 @@ class InitialInventoryController extends Controller
                         'po_id' => null,
                         'clr_id' => $order_item->clr_id,
                         'size_id' => $order_item->size_id,
+                        'art_id' => $order_item->art_id,
                         'garment_qty' => $order_item->garment_qty,
                         'consumption' => $order_item->consumption,
                         'shade_id' => null,

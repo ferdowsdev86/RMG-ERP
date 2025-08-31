@@ -23,6 +23,7 @@ use Illuminate\Validation\ValidationException;
 use App\Models\MachineInventory\DayEfficiencySnap;
 use App\Exports\MachineInventory\ExportDayEfficiency;
 use App\Http\Resources\MachineInventory\DayEfficiencySnapResource;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 
 class DayEfficiencyController extends Controller
 {
@@ -51,8 +52,8 @@ class DayEfficiencyController extends Controller
         // dd($fields->explicitlyWantsGenerate);
 
         if (!$fields->explicitlyWantsGenerate) {
-            if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
-                return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date)));
+            if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id)) {
+                return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id));
             } else {
                 $data2 = $this->_line_target_data_new($fields);
 
@@ -71,23 +72,10 @@ class DayEfficiencyController extends Controller
         // return ['old_format' => $data, 'new_format' => $data2];
     }
 
-    private function _sewingWips($fields, $line_loading_plan)
+    private function _sewingWips($fields, $line_loading_plan, $lines = [])
     {
-        // $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
-        // $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
-        //     return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$key')) AS DECIMAL(10,2)), 0)";
-        // })->implode(' ') . ' ELSE 0 END';
-        // $smvProdCaseSql = "CASE dp.prod_unit_id $smvProdCase";
-        // $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
-        //     return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
-        // })->implode(' ') . ' ELSE 0 END';
-        // $smvStlCaseSql = "CASE dp.prod_unit_id $smvStlCase";
-
         $productionDate = $fields->production_date;
         $unitId = intval($fields->unit_id);
-        // $action = $fields->action;
-        // $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
-        // $floors = DB::table('hr_floor')->where('hr_floor_unit_id',$unitId)->pluck('hr_floor_name','hr_floor_id')->toArray();
 
         $buyers = Cache::remember("buyers_unit_{$unitId}", now()->addHours(24), function () {
             return DB::table('mr_buyer')->pluck('b_name', 'b_id')->toArray();
@@ -104,17 +92,14 @@ class DayEfficiencyController extends Controller
 
         $productionData = DB::table('daily_productions as dp')
                                 ->select(
-                            DB::raw("CONCAT_WS('-', h.hr_line_id, dp.po_id) as lp_key"),
-
-                                // DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
-                                // DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
+                                    DB::raw("CONCAT_WS('-', h.hr_line_id, dp.po_id) as lp_key"),
                                     'pt.id as pt_id', 'dp.prod_date',
-                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id as hr_floor_id', 'f.hr_floor_name',
-                                'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
-                                'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
-                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
-                                DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
-                                DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"), 't.prd_type_name')
+                                    'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id as hr_floor_id', 'f.hr_floor_name',
+                                    'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+                                    'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
+                                    'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
+                                    DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
+                                    DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"), 't.prd_type_name')
                                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
                                  ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
@@ -136,21 +121,12 @@ class DayEfficiencyController extends Controller
                                             ->whereDate('sc.sewing_close_at', '>=', $productionDate);
                                     });
                                 })
-                                
                                 ->whereNotIn('pt.hr_line_id', [406, 644, 645, 646])
-                                // ->whereIn('pt.hr_line_id', [453
-                                // // , 457, 460, 465
-                                // ])
-                                // ->where('p.po_no', 300114541932)
-                                // ->where('dp.po_id', 26407)
-                                // ->where('pt.hr_line_id', 233)
-                                // ->whereIn('dp.po_id', [43225, 43226, 44556, 44557, 44978])
-                                // ->whereNotIn('dp.po_id', $poIds)
+                                ->when(count($lines), function ($q) use ($lines) {
+                                    $q->whereIn('pt.hr_line_id', $lines);
+                                })
                                 ->orderBy('h.serial','asc')
                                 ->get();
-                                // dd($productionData->where('po_no', 300114541932));
-
-                                // dd($productionData->count());
 
         $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
         $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();
@@ -227,11 +203,14 @@ class DayEfficiencyController extends Controller
         $ordIds = $data->pluck("order_id")->unique()->toArray();
         $lineIds = $data->pluck("hr_line_id")->unique()->toArray();
 
-        $lineIds = DB::table("hr_line")
-            ->select('hr_line_id')
-            ->where('hr_line_unit_id', $fields->unit_id)
-            ->where('opr_id', LINE::OPR_SEWING)
-            ->get()->pluck('hr_line_id')->toArray();
+        if (count($lines) == 0) {
+            $lineIds = DB::table("hr_line")
+                ->select('hr_line_id')
+                ->where('hr_line_unit_id', $fields->unit_id)
+                ->where('opr_id', LINE::OPR_SEWING)
+                ->get()->pluck('hr_line_id')->toArray();
+        }
+        
         // dd($lineIds);
         // dd(in_array(19767, $ordIds));
         $unitId = $fields->unit_id; // Default to 1 if not set
@@ -365,7 +344,7 @@ class DayEfficiencyController extends Controller
         ];
         $unit = $unitMap[$fields->unit_id] ?? 'mbm';
 
-        $oprId = 2;
+        $oprId = Line::OPR_SEWING;
 
         // Get Planned Line
         $plannedLines = DB::table("line_loading_plan_edge as p")
@@ -1066,8 +1045,11 @@ class DayEfficiencyController extends Controller
                 'd.status',
                 'd.id as dp_id',
                 'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.total_man_hrs ELSE 0 END) as total_man_hrs"),
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.number_worker ELSE 0 END) as number_worker"),
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.hour ELSE 0 END) as plan_hour"),
                 DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id AND d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
                 DB::raw("SUM(d.reject_qty) as total_reject"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
@@ -1089,6 +1071,9 @@ class DayEfficiencyController extends Controller
                 "a.mo",
                 "a.helper",
                 "a.iron_man",
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.mo ELSE 0 END) as mo"),
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.helper ELSE 0 END) as helper"),
+                // DB::raw("SUM(CASE WHEN a.shift = $fields->shift_id THEN a.iron_man ELSE 0 END) as iron_man"),
                 DB::raw('(a.number_worker - (a.mo+a.helper+a.iron_man)) as plan_vs_present_manpower'),
                 DB::raw('(a.mo+a.helper+a.iron_man) as total_man_power'),
                 DB::raw("ROUND(a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0), 2) as avg_w_h"),
@@ -1120,6 +1105,7 @@ class DayEfficiencyController extends Controller
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
                 DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
             )
+            ->where('a.shift', $fields->shift_id)
             ->where('a.opr_id', Line::OPR_SEWING)
             // ->where('d.status', 'Out')
             ->where('a.production_date', $fields->production_date)
@@ -1129,7 +1115,9 @@ class DayEfficiencyController extends Controller
             // ->where('l.hr_line_name', '1')
             // ->whereIn('a.hr_unit_id', [2])
             ->where('a.hour', '>', 0)
+            // ->where('a.hr_line_id', 465) // CEIL 27 Sewing Line
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+            // ->where('a.hr_line_id', 465)
 
             // ->whereIn('a.hr_line_id', [453
             // // , 457, 460, 465
@@ -1169,7 +1157,21 @@ class DayEfficiencyController extends Controller
             )
             ->where('d.prod_unit_id', $fields->unit_id)
             ->whereIn(DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id)"), $grpKeys)
-            ->where('d.prod_date', '<=',$fields->production_date)
+            ->where(function($q) use ($fields) {
+                if ($fields->shift_id == 1) {
+                    // Day shift → current date only day, previous dates all
+                    $q->where(function($sub) use ($fields) {
+                        $sub->where('d.prod_date', '<', $fields->production_date);
+                    })
+                    ->orWhere(function($sub) use ($fields) {
+                        $sub->where('d.prod_date', '=', $fields->production_date)
+                            ->where('a.shift', 1);
+                    });
+                } else {
+                    // Night shift → current and previous dates all shifts
+                    $q->where('d.prod_date', '<=', $fields->production_date);
+                }
+            })
             ->groupBy('a.hr_line_id', 'd.po_id', 'd.status')
             ->orderBy('a.hr_line_id')
             ->orderBy('d.po_id')
@@ -1192,12 +1194,29 @@ class DayEfficiencyController extends Controller
             });
 
         // dd($lineNDateWiseSMVs);
+        if ($fields->shift_id == DailyLineTarget::SHIFT_NIGHT) {
+            $onlyProductionLines = DB::table("pt_sewing_daily_line_targets as t")
+                    ->select("t.id as pt_id", "t.hr_line_id", "t.shift", "l.hr_line_name")
+                    ->leftJoin("daily_productions as d", "t.id", "d.pt_daily_line_target_id")
+                    ->leftJoin("hr_line as l", "l.hr_line_id", "t.hr_line_id")
+                    ->where("t.production_date", $fields->production_date)
+                    ->where("t.hr_unit_id", $fields->unit_id)
+                    ->where("t.shift", $fields->shift_id)
+                    ->where("d.status", "Out")
+                    ->whereNotNull("d.id")
+                    ->get();
 
-        $lineIds = DB::table("hr_line")
-            ->select('hr_line_id')
-            ->where('hr_line_unit_id', $fields->unit_id)
-            ->where('opr_id', LINE::OPR_SEWING)
-            ->get()->pluck('hr_line_id')->toArray();
+            $lineIds = $onlyProductionLines->pluck("hr_line_id")->unique()->toArray();
+        }
+
+        if ($fields->shift_id == DailyLineTarget::SHIFT_DAY) {
+            $lineIds = DB::table("hr_line")
+                ->select('hr_line_id')
+                ->where('hr_line_unit_id', $fields->unit_id)
+                ->where('opr_id', LINE::OPR_SEWING)
+                ->get()->pluck('hr_line_id')->toArray();
+        }
+        
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -1264,7 +1283,27 @@ class DayEfficiencyController extends Controller
 
         $poIds = null_clean_array($productionData->pluck('po_id')->unique()->toArray());
 
-        $prevData = $this->_sewingWips($fields, $line_loading_plan);
+        // $prevData = collect([]);
+        if ($fields->shift_id == 1) {
+            $prevData = $this->_sewingWips($fields, $line_loading_plan);
+        }
+    
+        if ($fields->shift_id == 2) {
+            $onlyProductionLines = DB::table("pt_sewing_daily_line_targets as t")
+                ->select("t.id as pt_id", "t.hr_line_id", "t.shift", "l.hr_line_name")
+                ->leftJoin("daily_productions as d", "t.id", "d.pt_daily_line_target_id")
+                ->leftJoin("hr_line as l", "l.hr_line_id", "t.hr_line_id")
+                ->where("t.production_date", $fields->production_date)
+                ->where("t.hr_unit_id", $fields->unit_id)
+                ->where("t.shift", $fields->shift_id)
+                ->where("d.status", "Out")
+                ->whereNotNull("d.id")
+                ->get();
+
+            $nightShiftProductionLines = $onlyProductionLines->pluck("hr_line_id")->unique()->toArray();
+
+            $prevData = $this->_sewingWips($fields, $line_loading_plan, $nightShiftProductionLines);
+        }
 
         $productionData = $productionData->where('status', 'Out')->map(function ($item) use ($todaysLineInput, $fields, $lineNDateWiseSMVs, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
             $item->_serial = 1;
@@ -1644,9 +1683,17 @@ class DayEfficiencyController extends Controller
         }
     }
 
-    public function get_sewing_daily_line_targets($id)
+    public function get_sewing_daily_line_targets(Request $request, $id)
     {
-        $data['value'] = DB::table('pt_sewing_daily_line_targets')->select('man_hrs', 'total_man_hrs', 'mo', 'helper', 'iron_man')->where('id', $id)->first();
+        $data['value'] = DB::table('pt_sewing_daily_line_targets')
+                            ->select('man_hrs', 'total_man_hrs', 'mo', 'helper', 'iron_man')
+                            ->where('hr_line_id', $request->line_id)
+                            ->where('production_date', $request->date)
+                            ->where('hr_unit_id', $request->unit_id)
+                            ->where('shift', $request->shift_id)
+                            // ->where('id', $id)
+                            ->first();
+
         $data['value']->man_hrs = isset($data['value']->man_hrs) ? unserialize($data['value']->man_hrs) : null;
         return $data;
     }
@@ -1766,10 +1813,10 @@ class DayEfficiencyController extends Controller
     public function storeDayEfficiency(Request $request)
     {
         DB::beginTransaction();
-
         try {
             $validator = Validator::make($request->all(), [
                 'unit_id' => 'required|integer',
+                'shift_id' => 'required|integer',
                 'report_date' => 'required|date',
                 'name' => 'nullable|string',
                 'details' => 'required|array',
@@ -1779,11 +1826,13 @@ class DayEfficiencyController extends Controller
                 throw new ValidationException($validator);
             }
 
-             $lastSerial = DayEfficiencySnap::where('unit_id', $request->unit_id)
+            $lastSerial = DayEfficiencySnap::where('unit_id', $request->unit_id)
+                ->where('shift_id', $request->shift_id)
                 ->where('report_date', $request->report_date)
                 ->max('serial') ?? 0;
 
             $existingSnap = DayEfficiencySnap::where('unit_id', $request->unit_id)
+                ->where('shift_id', $request->shift_id)
                 ->where('report_date', $request->report_date)
                 ->first();
 
@@ -1797,6 +1846,7 @@ class DayEfficiencyController extends Controller
 
             $snap = DayEfficiencySnap::create([
                 'unit_id' => $request->unit_id,
+                'shift_id' => $request->shift_id,
                 'report_date' => $request->report_date,
                 'name' => $request->name ?? '',
                 '_prev_serial' => $newSerial - 1 < 1 ? null : $newSerial - 1,
@@ -1828,7 +1878,9 @@ class DayEfficiencyController extends Controller
             default: $unit = '0';
         }
 
-        $filePrefix = "day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}";
+        $snapShotName = DailyLineTarget::$shifts[$snap->shift_id] ?? '-';
+
+        $filePrefix = "day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$snapShotName}_{$timestamp}";
         $backupPath = storage_path("app/backups");
         if (!File::exists($backupPath)) {
             File::makeDirectory($backupPath, 0755, true);
@@ -1892,6 +1944,7 @@ class DayEfficiencyController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'unit_id' => 'required|integer',
+            'shift_id' => 'required|integer',
             'report_date' => 'nullable|date',
         ]);
 
@@ -1901,6 +1954,7 @@ class DayEfficiencyController extends Controller
 
         $data = DayEfficiencySnap::withCount('details')
             ->where('unit_id', $request->unit_id)
+            ->where('shift_id', $request->shift_id)
             ->when($request->report_date, function ($query) use ($request) {
                 $query->where('report_date', $request->report_date);
             })

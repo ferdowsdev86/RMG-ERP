@@ -6,6 +6,7 @@ use App\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use App\Exceptions\UserDisplayableException;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 
 class DayEfficiencySnap extends Model
 {
@@ -70,30 +71,31 @@ class DayEfficiencySnap extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    public static function hasSnapShot(int $unit, Carbon $date)
+    public static function hasSnapShot(int $unit, Carbon $date, int $shift = DailyLineTarget::SHIFT_DAY)
     {
-        return self::_querySnapshot($unit, $date)->exists();
+        return self::_querySnapshot($unit, $date, $shift)->exists();
     }
 
-    public static function getSnapShot(int $unit, Carbon $date)
+    public static function getSnapShot(int $unit, Carbon $date, int $shift = DailyLineTarget::SHIFT_DAY)
     {
-        return self::_querySnapshot($unit, $date, )->first();
+        return self::_querySnapshot($unit, $date, $shift)->first();
     }
 
-    public static function getSnapShotWithDetails(int $unit, Carbon $date)
+    public static function getSnapShotWithDetails(int $unit, Carbon $date, int $shift = DailyLineTarget::SHIFT_DAY)
     {
-        return self::_querySnapshot($unit, $date, true)->first();
+        return self::_querySnapshot($unit, $date, $shift, true)->first();
     }
 
-    public static function getSnapShotWithDetailsByDateRange($unit, Array $dateRange, $lineId = null)
+    public static function getSnapShotWithDetailsByDateRange($unit, Array $dateRange, int $shiftId, $lineId = null)
     {
-        return self::_querySnapshotByDateRange($unit, $dateRange, $lineId)->get();
+        return self::_querySnapshotByDateRange($unit, $dateRange, $shiftId, $lineId)->get();
     }
 
-    private static function _querySnapshot(int $unit, Carbon $date, bool $withDetails = false)
+    private static function _querySnapshot(int $unit, Carbon $date, int $shift, bool $withDetails = false)
     {
         $query = self::where("unit_id", $unit)
-                     ->where("report_date", $date);
+                     ->where("report_date", $date)
+                     ->where("shift_id", $shift);
 
         if ($withDetails) {
             $query->with('details');
@@ -102,7 +104,7 @@ class DayEfficiencySnap extends Model
         return $query;
     }
 
-    private static function _querySnapshotByDateRange($unit, array $dateRange, $lineId)
+    private static function _querySnapshotByDateRange($unit, array $dateRange, int $shiftId, $lineId)
     {
         if (gettype($unit) == 'string') {
             $unit = intval($unit);
@@ -113,7 +115,8 @@ class DayEfficiencySnap extends Model
         // dd(gettype($unit));
 
         $query = self::whereIn("unit_id", $unit)
-                    ->whereBetween("report_date", [$dateRange[0], $dateRange[1]]);
+                    ->whereBetween("report_date", [$dateRange[0], $dateRange[1]])
+                    ->where('shift_id', $shiftId);
 
         if ($lineId !== null) {
             $query->with(['details' => function ($q) use ($lineId) {

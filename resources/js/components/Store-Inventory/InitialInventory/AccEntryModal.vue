@@ -691,7 +691,7 @@ export default {
                                 $.notify(`${details.order_code} bin is required`,'error');
                             }
                             details.size_details.forEach(sz => {
-                                if(!sz.uom_id)
+                                if(!sz.uom_id && parseFloat(sz.receive_qty) > 0)
                                 {
                                     uom_count++;
                                 }

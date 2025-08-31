@@ -122,7 +122,7 @@
 <script>
 export default {
     name:'LineEfficiencyAnalysisModal',
-    props:['unit_id', 'line_id','production_date','line_name'],
+    props:['unit_id', 'line_id','production_date','line_name', 'shift'],
     data() {
         return {
             loader:false,
@@ -142,6 +142,7 @@ export default {
             let formData = {
                 line_id: this.line_id,
                 unit_id: this.unit_id,
+                shift_id: this.shift,
                 end_date: this.production_date,
             }
             await axios

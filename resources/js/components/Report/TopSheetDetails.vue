@@ -209,10 +209,10 @@
                     </table>
                 </div>
             </div>
-            <FloorEfficiencyReport v-if="floor_eff_modal" :unit_id="details_data.day.unit_id" :production_date="details_data.day.production_date" :floor_id="floor_id" @hideModal="floor_eff_modal=false" />
+            <FloorEfficiencyReport v-if="floor_eff_modal" :unit_id="details_data.day.unit_id" :shift="1" :production_date="details_data.day.production_date" :floor_id="floor_id" @hideModal="floor_eff_modal=false" />
         </template>
 
-        <template v-if="details_data.night != undefined && parseInt(details_data.night.unit_id) == 2">
+        <template v-if="details_data.night != undefined">
             <div class="row" v-if="details_data.night">
                 <div class="col-md-12 pb-1">
                     <div class="panel" style="border:1px solid #dee2e6;border-radius:0 !important;">
@@ -420,7 +420,7 @@
                     </table>
                 </div>
             </div>
-            <FloorEfficiencyReport v-if="floor_eff_modal" :unit_id="details_data.night.unit_id" :production_date="details_data.night.production_date" :floor_id="floor_id" @hideModal="floor_eff_modal=false" />
+            <FloorEfficiencyReport v-if="floor_eff_modal" :unit_id="details_data.night.unit_id" :shift="2" :production_date="details_data.night.production_date" :floor_id="floor_id" @hideModal="floor_eff_modal=false" />
         </template>
     </div>
 </template>
@@ -485,11 +485,15 @@
             this.fields.unit_id = this.uk;
             // console.log(this.details_data.bar_chart);
             this.barChartDay(this.details_data.day.bar_chart);
-            this.barChartNight(this.details_data?.night?.bar_chart);
+            this.pieChartDay();
+
+            if (this.details_data.night != undefined) {
+                this.barChartNight(this.details_data?.night?.bar_chart);
+                this.pieChartNight();
+            }
+            
             // this.getListData();
             // this.barChart();
-            this.pieChartDay();
-            this.pieChartNight();
         },
         computed: {
             circumference() {

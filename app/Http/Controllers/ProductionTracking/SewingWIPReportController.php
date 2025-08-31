@@ -147,9 +147,9 @@ class SewingWIPReportController extends Controller
                 $queryProductionData->whereIn('pt.hr_line_id', $ptLine);
             }
         }
-        $shiftFlag = $request->shift??null;
         $productionData = $queryProductionData->orderBy('h.serial','asc')
             ->get();
+        $shiftFlag = $request->shift??null;
         // dd($productionData);
         $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
         $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();

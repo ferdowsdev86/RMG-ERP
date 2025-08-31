@@ -17,15 +17,15 @@ class OsDashboardController extends Controller
             $ordQuery = DB::table('mbm_os.os_order_color as oc')
                 ->select(
                     'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
-                    'o.order_qty', 'o.category',
+                    'o.order_qty', 'o.category', 'o.month_year',
                     'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
                     'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
                     'oc.packing_qty', 'oc.ship_qty'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 ->where('oc.status', 1)
-                ->where('o.status', 1);
-
+                ->where('o.status', 1)
+                ->where('o.order_qty', '>', 0);
             // Optional month/year filter
             if (!empty($request->month_year)) {
                 $ordQuery->where('o.month_year', $request->month_year);
@@ -33,7 +33,21 @@ class OsDashboardController extends Controller
 
             // Fetch data
             $orders = collect($ordQuery->get());
+            $allMonYr = collect($orders)->pluck('month_year')->unique()->sort()->values();
+            $buyerMonData = $orders
+                ->groupBy('os_unit_id')  // Group by unit
+                ->map(function ($unitOrders) use ($allMonYr) {
+                    return $allMonYr->mapWithKeys(function ($monthYear) use ($unitOrders) {
+                        // Filter orders by month_year
+                        $monthOrders = $unitOrders->where('month_year', $monthYear);
 
+                        // Optional: unique by order_id if needed
+                        $sumQty = $monthOrders->unique('order_id')->sum('order_qty');
+
+                        return [$monthYear => $sumQty];
+                    });
+                });
+            // dd($buyerMonData);
             // Overall summary
             $summary = $this->generateSummary($orders);
 
@@ -81,6 +95,8 @@ class OsDashboardController extends Controller
                 'summary' => $summary,
                 'data' => $categoryWiseData,
             ];
+            $data['unit_name'] = $unitNames;
+            $data['order_data'] = $buyerMonData;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
         }

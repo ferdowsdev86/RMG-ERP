@@ -114,6 +114,51 @@
                 </div>
             </div>
             <div class="row">
+                <div class="col-12">
+                    <div class="panel panel-info">
+                        <div class="panel-heading"><h4>Monthly Orders</h4></div>
+                        <div class="panel-body">
+                            <div class="order-table table-responsive">
+                                <table class="table table-bordered table-hover table-head w-100">
+                                  <thead>
+                                    <tr class="bg-primary">
+                                      <th class="text-center bg-custom text-white">Unit</th>
+                                      <th class="empty-cell"
+                                            width="1%"
+                                        ></th>
+                                      <th class="text-center bg-custom text-white" v-for="month in months" :key="month">{{ formatMonth(month) }}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr v-for="(buyerData, uId) in orderData" :key="uId">
+                                      <td>{{ getUnitName(uId) }}</td>
+                                      <td class="empty-cell"></td>
+                                      <td v-for="month in months" :key="month">
+                                        {{ buyerData[month] || 0 }}
+                                      </td>
+                                    </tr>
+                                    <tr class="total-row table-active">
+                                      <td><strong>TOTAL</strong></td>
+                                      <td class="empty-cell"></td>
+                                      <td v-for="month in months" :key="'total-' + month">
+                                        <strong>{{ getTotalForMonth(month) }}</strong>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                            </div>        
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="col-5">
+                    <div class="panel panel-info">
+                        <div class="panel-body">
+                            
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+            <div class="row">
                 <div v-if="result.data.length > 0" v-for="categoryData in result.data" class="col p-1">
                     <div class="panel">
                         <div class="panel-heading"><h4 class="">{{ categoryData.name }} Production Status As Off Today</h4></div>
@@ -473,6 +518,9 @@ export default {
                 summary:{},
                 data:[],
             },
+            orderData: {},
+            months: [],
+            unit_name: [],
             modal_result:{
                 unit: '',
                 summary:{},
@@ -501,6 +549,9 @@ export default {
             .then(response => {
                 if(response.data.type === 'success'){
                     this.result = response.data.values;
+                    this.orderData = response.data.order_data
+                    this.unit_name = response.data.unit_name
+                    this.extractMonths()
                     this.pageLoader = false;
                 }else{
                     $.notify(response.data.message, response.data.type);
@@ -557,11 +608,36 @@ export default {
                 this.modalLoading = false;
             });
 
+        },
+        extractMonths() {
+          const allMonths = new Set();
+          Object.values(this.orderData).forEach(buyer => {
+            Object.keys(buyer).forEach(month => allMonths.add(month));
+          });
+          this.months = Array.from(allMonths).sort();
+        },
+        getTotalForMonth(month) {
+          return Object.values(this.orderData).reduce((sum, buyer) => {
+            return sum + (buyer[month] || 0);
+          }, 0);
+        },
+        getUnitName(id) {
+          return this.unit_name[id] || `Unit ${id}`;
+        },
+        formatMonth(monthStr) {
+          const [year, month] = monthStr.split('-');
+          const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          return `${monthNames[parseInt(month) - 1]}-${year}`;
         }
     },
 };
 </script>
 <style scoped>
+    .empty-cell {
+        border: none;
+        background: white;
+        padding: 5px;
+    }
     .panel-body {
         padding: 5px 5px;
     }

@@ -316,6 +316,11 @@ class NewChallanController extends Controller
             if($q->to_unit_id == 16){
                 $q->hr_unit_short_name = 'GSL';
                 $q->destination = $q->replaced_by ?? $q->os_unit_shortcode;
+            } else if(($q->unit_id == '' || $q->unit_id == null) && $q->os_unit_id){
+                $q->hr_unit_short_name = $q->replaced_by ?? $q->os_unit_shortcode;
+                if($q->os_unit_id){
+                    $q->destination = $q->to_unit_name;
+                }
             } else {
                 $q->destination = $q->to_unit_name;
             }

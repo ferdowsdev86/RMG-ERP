@@ -179,18 +179,19 @@
 </div>
 
 <div class="modal fade2" id="courier_document_details_view" tabindex="-1" role="dialog" aria-labelledby="courier_document_details_viewLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document">
+  <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
         <div class="modal-header py-2 bg-lightblue align-items-center">
             <h3 class="modal-title font-weight-bold" id="courier_document_details_viewLabel">
-                <i class="fa fa-eye"></i> Courier Document View - 
+                <i class="fa fa-eye"></i> Courier Document - View
             </h3>
             <i class="fa fa-times-circle text-danger close fa-2x cursor-pointer opacity-1" data-dismiss="modal" aria-label="Close"></i>
             <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
             </button> -->
+            <button id="printBtn">Print</button>
         </div>
-      <div class="modal-body p-4">
+      <div class="modal-body p-4" id="printableContent">
         
       </div>
     </div>
@@ -286,25 +287,40 @@ $(document).on("click", ".courier-document-view", function(){
             $("#courier_document_details_view .modal-body").html(loaderContent);
         },
         success: function(rsp){
+            console.log(rsp);
             var order_details = $.parseJSON(rsp.order_json_data);
             var total_qty = total_price = 0;
             var order_codes = 
-                "<tr class='text-center bg-aliceblue'>\
-                    <th class='py-1' width='150'>Order Code</th>\
+                "<tr class='text-center'>\
+                    <th class='py-1' width='150'>Marks & Number</th>\
+                    <th class='py-1' colspan='6'>Description of Goods</th>\
+                    <th class='py-1' width='100' rowspan='3'>Qty</th>\
+                    <th class='py-1' width='100' rowspan='3'>CIF Unit Price</th>\
+                    <th class='py-1' width='100' rowspan='3'>Amount</th>\
+                </tr>\
+                <tr class='text-center'>\
+                    <th class='py-1' width='150' rowspan='"+rsp.mr_prc_orders.length+"'>"+ rsp.receiver.b_name +"</th>\
+                    <th class='py-1' colspan='6'>Matilated Sample</th>\
+                </tr>\
+                <tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>PO No</th>\
-                    <th class='py-1'>Style</th>\
-                    <th class='py-1' width='100'>Order Qty</th>\
-                    <th class='py-1' width='100'>Unit Price</th>\
-                    <th class='py-1' width='100'>Total Value</th>\
+                    <th class='py-1' width='150'>PC#</th>\
+                    <th class='py-1' width='150'>Color</th>\
+                    <th class='py-1' width='150'>Art</th>\
+                    <th class='py-1' width='150'>Fiber Content</th>\
+                    <th class='py-1' width='150'>Mill</th>\
                 </tr>";
             if(rsp.mr_prc_orders.length > 0){
                 $(rsp.mr_prc_orders).each(function(){
                     var qty_price = parseFloat(this.po_qty * this.selling_fob);
                     order_codes += 
                     '<tr>\
-                        <td class="text-center">'+ this.mr_order.order_code +'</td>\
                         <td class="text-center">'+ this.po_no +'</td>\
-                        <td>'+ this.mr_order.style.stl_no +'</td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
                         <td class="text-center">'+ this.po_qty +'</td>\
                         <td class="text-right">'+ parseFloat(this.selling_fob) +'</td>\
                         <td class="text-right">'+ qty_price.toFixed(2) +'</td>\
@@ -317,9 +333,12 @@ $(document).on("click", ".courier-document-view", function(){
                 $(order_details).each(function(){
                     order_codes += 
                     '<tr>\
-                        <td class="text-center">'+ this.order_code +'</td>\
                         <td class="text-center">'+ (this.po_no ? this.po_no : '') +'</td>\
-                        <td>'+ this.stl_no +'</td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
+                        <td class="text-center"></td>\
                         <td class="text-center">'+ this.order_qty +'</td>\
                         <td class="text-right"></td>\
                         <td class="text-right"></td>\
@@ -332,9 +351,19 @@ $(document).on("click", ".courier-document-view", function(){
 
             order_codes += 
             '<tr>\
-                <td></td>\
-                <td></td>\
-                <td class="text-right font-weight-bold">Total</td>\
+                <td class="fs-8" colspan="6">\
+                    <div>GRS Weight: '+ rsp.gross_weight +' KG</div>\
+                    <div>NET Weight: '+ rsp.net_weight +' KG</div>\
+                    <div>Total Carton: '+ rsp.total_carton +'</div>\
+                    <div class="mt-3"><br>Manufacturer Name & Address<hr class="w-75 mt-0 mb-1 ml-0"></div>\
+                    <div>'+ rsp.shipper.hr_unit_name +'<pre>'+rsp.shipper.hr_unit_address+'</pre></div>\
+                </td>\
+                <td class="text-center"></td>\
+                <td class="text-right"></td>\
+                <td class="text-right"></td>\
+            </tr>\
+            <tr>\
+                <td class="text-right font-weight-bold" colspan="6">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
                 <td class="text-right font-weight-bold"></td>\
                 <td class="text-right font-weight-bold">'+ total_price.toFixed(2) +'</td>\
@@ -357,45 +386,37 @@ $(document).on("click", ".courier-document-view", function(){
 
             var cont = 
             '<div class="form-group row">\
-                <div class="col-lg-6">Courier Date: '+ (rsp.courier_date ?? '') +'</div>\
-                <div class="col-lg-6 text-right">Way Bill Number: '+ (rsp.way_bill_number ?? '-') +'</div>\
+                <div class="col-lg-12"><h3 class="text-center font-weight-bold">Invoice</h3></div>\
             </div>\
             <div class="form-group row">\
                 <div class="col-lg-12">\
                     <table class="table table-bordered mb-0">\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Shipper</td>\
-                            <td>'+ rsp.shipper.hr_unit_name +'</td>\
+                            <td colspan="2"><strong>Shipper/Exporter</strong><pre>'+ rsp.shipper.hr_unit_name +'</pre><pre>'+rsp.shipper.hr_unit_address+'</pre></td>\
+                            <td><strong>Invoice Number#</strong> '+ rsp.invoice_number +'</td>\
+                            <td><strong>Date</strong>: '+ (rsp.courier_date ?? '') +'</td>\
                         </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Buyer</td>\
-                            <td>'+ rsp.receiver.b_name +'</td>\
+                            <td colspan="2"><strong>For Account & Risk of : (Consignee)</strong><pre>'+ rsp.consignee_address +'</pre></td>\
+                            <td colspan="2"><strong>'+ rsp.courier.short_name +' AWB</strong>: '+ rsp.way_bill_number +'</td>\
                         </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Courier</td>\
-                            <td>'+ rsp.courier.ship_company_name +'</td>\
+                            <td colspan="2"><strong>Notify Parties</strong><pre>'+ rsp.notify_parties+'</pre></td>\
+                            <td colspan="2"><strong>Remarks</strong><br>'+ rsp.remarks +'</td>\
                         </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue" width="150">Destination</td>\
-                            <td>'+ rsp.destination.cnt_name +'</td>\
+                            <td><strong>Port of Loading</strong><br>'+ rsp.port_of_loading +'</td>\
+                            <td><strong>Final Destination</strong><br>'+ rsp.destination.cnt_name +'</td>\
+                            <td colspan="2"><strong>Sample Are Sending on FOB Basis Through '+ rsp.receiver.b_name +' '+ rsp.courier.short_name +' Account</strong>: '+ rsp.fob_basis_sending_account +'</td>\
                         </tr>\
                         <tr>\
-                            <td class="font-weight-bold bg-aliceblue">Buyer Bank/Branch</td>\
-                            <td>'+ buyer_bank +'</td>\
-                        </tr>\
-                        <tr>\
-                            <td class="font-weight-bold bg-aliceblue">Payment Receive Bank/Branch</td>\
-                            <td>'+ payment_receive_bank +'</td>\
-                        </tr>\
-                        <tr>\
-                            <td class="font-weight-bold bg-aliceblue">Buyer Address</td>\
-                            <td>'+ rsp.receiver.b_address +'</td>\
+                            <td colspan="4"><strong>Carrier</strong>: '+ rsp.ship_mode +'</td>\
                         </tr>\
                     </table>\
                 </div>\
             </div>\
-            <div class="form-group row mb-4">\
-                <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table></div>\
+            <div class="form-group row">\
+                <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table><br>In Words: '+numberToWords(total_qty)+'</div>\
             </div>';
             if(buyer_bank){
                 cont += '<div class="form-group row mb-0">\
@@ -521,6 +542,75 @@ function billReceiveHistory(source_id) {
 
         }
     });
+}
+
+$(document).on('click', '#printBtn', function() {
+    var divContents = $('#printableContent').html();
+    var printWindow = window.open('', '', 'height=600,width=800');
+    var style = `
+      <style>
+        .table{
+            width: 100%;
+        }
+        table, th, td {
+          border: 1px solid black;
+          border-collapse: collapse;
+        }
+        th, td {
+          padding: 3px;
+          text-align: left;
+        }
+        .text-center{
+            text-align: center;
+        }
+        .mb-4{
+            margin-bottom: 2rem;
+        }
+        body, table, table td, pre{
+            font-size: 9px;
+            font-family: arial
+        }
+        body{
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .fs-8{
+            font-size: 8px
+        }
+      </style>
+    `;
+    printWindow.document.write(style);
+    printWindow.document.write(divContents);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+});
+
+function numberToWords(num) {
+    const a = [
+      '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+      'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+      'seventeen', 'eighteen', 'nineteen'
+    ];
+    const b = [
+      '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy',
+      'eighty', 'ninety'
+    ];
+
+    if ((num = num.toString()).length > 9) return 'overflow';
+    let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{3})(\d{3})(\d{1})$/);
+    if (!n) return; 
+    let str = '';
+    str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + ' crore ' : '';
+    str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + ' lakh ' : '';
+    str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + ' thousand ' : '';
+    str += (n[4] != 0) ? a[n[4]] + ' hundred ' : '';
+    let lastTwoDigits = Number(num.toString().slice(-2));
+    if (lastTwoDigits) {
+      str += (str != '' ? 'and ' : '') + (a[lastTwoDigits] || b[Math.floor(lastTwoDigits / 10)] + ' ' + a[lastTwoDigits % 10]);
+    }
+    return str.trim();
 }
 </script>
 @endpush

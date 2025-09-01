@@ -83,8 +83,7 @@
                                             {{ resultData.master_data.factory_information.hr_unit_address }}
                                             <br />
                                             {{ resultData.master_data.factory_information.hr_unit_telephone }}
-                                        </span>
-                                        
+                                        </span>                                        
                                     </template>
                                     <template v-else>
                                          Factory Address :<br />

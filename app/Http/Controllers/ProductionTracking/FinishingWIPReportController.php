@@ -81,7 +81,9 @@ class FinishingWIPReportController extends Controller
             'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id','dp.clr_qty',
             'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
             'dp.os_order_id','os.os_order_code','os.style',
-            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_finishing_close',
+            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_finishing_close', 'pt.shift',
+            DB::raw("CASE WHEN pt.shift = 2 THEN dp.prod_qty ELSE 0 END as night_prod_qty"),
+            DB::raw("CASE WHEN pt.shift = 1 THEN dp.prod_qty ELSE 0 END as day_prod_qty"),
             DB::raw("DATE_FORMAT(sc.finishing_close_at,'%Y-%m-%d') as close_date"),
             DB::raw("CONCAT(p.po_id,'_',dp.order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
@@ -138,14 +140,14 @@ class FinishingWIPReportController extends Controller
         }
         $productionData = $queryProductionData->orderBy('h.serial','asc')
             ->get();
-
+        $shiftFlag = $request->shift??null;
         $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
         $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();
 
         $clrIds = $productionData->pluck('clr_id')->unique()->filter()->all();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$clrIds)->pluck(DB::raw("(CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as clr_name"),"clr_id")->toArray();
 
-        $floor_wise_data = $productionData->groupBy('hr_line_floor_id')->map(function($f,$floor_id) use ($buyers,$floors,$styles,$colors,$productionDate){
+        $floor_wise_data = $productionData->groupBy('hr_line_floor_id')->map(function($f,$floor_id) use ($buyers,$floors,$styles,$colors,$productionDate,$shiftFlag){
             $floor = [
                 'id' => $floor_id,
                 'name' => $floors[$floor_id] ?? null,
@@ -158,14 +160,15 @@ class FinishingWIPReportController extends Controller
                 'total_wip' => 0,
                 'total_reject' => 0
             ];
-            $lines = $f->groupBy('hr_line_id')->map(function($l,$line_id) use ($buyers,$styles,$colors,$productionDate){
+            $lines = $f->groupBy('hr_line_id')->map(function($l,$line_id) use ($buyers,$styles,$colors,$productionDate,$shiftFlag){
                 $line = [];
                 $line['id'] = $line_id;
                 $line['name'] = $l->first()->hr_line_name;
-                $line['po_list'] = $l->groupBy('po_order_os_order')->map(function($p) use ($buyers,$styles,$colors,$productionDate){
+                $line['po_list'] = $l->groupBy('po_order_os_order')->map(function($p) use ($buyers,$styles,$colors,$productionDate,$shiftFlag){
                     $po_data        = $p->first();
                     $day_in         = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
                     $day_out        = $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
+                    $day_night_out  = $p->where('prod_date',$productionDate)->where('status','Out')->sum('night_prod_qty');
                     $total_in       = $p->where('status','In')->sum('prod_qty');
                     $total_out      = $p->where('status','Out')->sum('prod_qty');
                     $total_reject   = $p->where('status','Out')->sum('reject_qty');
@@ -190,7 +193,7 @@ class FinishingWIPReportController extends Controller
                     $po['po_qty']         = $po_data->os_order_code ? $po_data->clr_qty : $po_data->po_qty;
                     $po['po_ex_fty']      = $po_data->po_ex_fty;
                     $po['day_in']         = $day_in;
-                    $po['day_out']        = $day_out;
+                    $po['day_out']        = $shiftFlag == 2?$day_night_out:$day_out;
                     $po['total_in']       = $total_in;
                     $po['total_out']      = $total_out;
                     $po['wip']            = $wip;

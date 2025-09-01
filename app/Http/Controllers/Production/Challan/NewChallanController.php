@@ -95,6 +95,7 @@ class NewChallanController extends Controller
         $data['uom']        = uom_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['uom']        = uom_4_select();
+        $data['req_type']   = request()->has('type') ? request()->type : '';
         $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
 
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
@@ -127,6 +128,7 @@ class NewChallanController extends Controller
 
     public function dataTable(Request $request)
     {
+        // dd($request->req_type);
         $includeUsers = User::with('employee')->whereHas('employee',function($q){
             $q->where('reporting_to',auth()->user()->associate_id);
         })->pluck('id')->toArray();
@@ -134,16 +136,32 @@ class NewChallanController extends Controller
         $pr_challan_master = DB::table('mbm_production.pr_challan_master as pcm')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'pcm.ship_mode_id', 'ssm.id')
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
+            ->leftJoin('hr_unit as u2','pcm.to_unit_id','u2.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
             ->leftJoin('users as c','pcm.created_by','c.id')
             ->leftJoin('mbm_os.os_units as ou','pcm.os_unit_id','ou.id')
-            ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name',
-            'ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by',
-            'ou.shortcode as os_unit_shortcode', 'ou.replaced_by', 'ou.address as os_unit_address','c.name as created_by')
+            ->select(
+                'pcm.*',
+                // 'u.hr_unit_short_name as hr_unit_short_name',
+                'u2.hr_unit_short_name as to_unit_name',
+                'b.b_name as b_name',
+                'ssm.shipping_mode_name as shipping_mode_name',
+                'user.name as dispatch_by',
+                'ou.shortcode as os_unit_shortcode',
+                'ou.replaced_by',
+                'ou.address as os_unit_address',
+                'c.name as created_by',
+                DB::raw("case when pcm.os_unit_id then ou.shortcode else u.hr_unit_short_name end as hr_unit_short_name")
+            )
             ->whereNotIn('pcm.challan_type', [6])
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
+            })
+            ->when($request->req_type && $request->req_type == 'os', function($q){
+                $q->where('pcm.os_unit_id', '>', 0)
+                ->orWhereNotNull('pcm.os_unit_id')
+                ->orWhere('pcm.os_unit_id', '!=', '');
             })
             ->when($request->filled('destination'), function ($q) use ($request) {
                 $q->where('pcm.destination', 'like', "%{$request->destination}%");
@@ -295,10 +313,16 @@ class NewChallanController extends Controller
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             }
 
-            if($q->to_unit_id == 16)
-            {
+            if($q->to_unit_id == 16){
                 $q->hr_unit_short_name = 'GSL';
                 $q->destination = $q->replaced_by ?? $q->os_unit_shortcode;
+            } else if(($q->unit_id == '' || $q->unit_id == null) && $q->os_unit_id){
+                $q->hr_unit_short_name = $q->replaced_by ?? $q->os_unit_shortcode;
+                if($q->os_unit_id){
+                    $q->destination = $q->to_unit_name;
+                }
+            } else {
+                $q->destination = $q->to_unit_name;
             }
             // elseif ($q->challan_type == "4") {
             //     $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
@@ -1127,6 +1151,7 @@ class NewChallanController extends Controller
         try {
             $data['challan_id'] = $id;
             $units = Unit::where([['hr_unit_status', 1],['hr_unit_id','<>',5]])->orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+            $os_units = DB::table('mbm_os.os_units')->orderBy('unit_name', 'asc')->get()->keyBy('id')->toArray();
             $buyers = buyer_4_select();
             $countries = country_4_select();
             $ship_modes = shipping_mode_4_select();
@@ -1137,13 +1162,20 @@ class NewChallanController extends Controller
             ->leftJoin('users as u','p.created_by','u.id')
             ->leftJoin('hr_as_basic_info as b','u.associate_id','b.associate_id')
             ->where('p.id', $id)
-            ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address',
-            'h.hr_unit_telephone as destination_telephone','b.as_name as send_by','u.associate_id')
+            ->select(
+                'p.*',
+                'h.hr_unit_name as destination_unit',
+                'h.hr_unit_address as destination_address',
+                'h.hr_unit_telephone as destination_telephone',
+                'b.as_name as send_by',
+                'u.associate_id'
+            )
             ->first();
             // dd($data['master_data']);
 
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
-            $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
+            $data['master_data']->factory_information = $units[$data['master_data']->unit_id] ?? null;
+            $data['master_data']->os_unit_info = $os_units[$data['master_data']->os_unit_id] ?? null;
             // dd($data['master_data']->factory_information);
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
@@ -1850,8 +1882,7 @@ class NewChallanController extends Controller
         $clr_name     = isset($request->clr_name) ? $request->clr_name : null;
         $unit_id   = isset($request->unit_id) ? $request->unit_id : null;
         $os_unit_id   = isset($request->os_unit_id) ? $request->os_unit_id : null;
-        $hasSearch = $po_no || $stl_no || $order_code || $clr_name;
-
+        $hasSearch = $po_no || $stl_no || $order_code || $clr_name || $os_unit_id;
         if($hasSearch){
             if($os_unit_id)
             {
@@ -1862,6 +1893,7 @@ class NewChallanController extends Controller
                 ->join('mr_buyer as b','b.b_id','o.buyer_id')
                 ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
                 ->where('o.os_unit_id',$os_unit_id)
+                ->where('o.category', '1')
                 ->when($order_code,function($q) use ($order_code){
                     $q->where('o.os_order_code','like',"%{$order_code}%");
                 })

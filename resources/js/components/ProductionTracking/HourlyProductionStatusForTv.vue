@@ -142,7 +142,9 @@
                                     </div>
                                 </div>
                                 <div class="row " style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
-                                    <div class="col-8 font-bold text-xl text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
+                                    <div class="col-8 font-bold text-xl text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of 
+                                        {{ fields.unit_id === null ? 'Unknown' : (fields.unit_id === 1 ? 'MBM' : (fields.unit_id === 2 ? 'CEIL' : 'AQL')) }}
+                                    </div>
                                     <div class="col-4 text-sm text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-weight: 600;margin: 0px;"class="clock font-bold-bold" v-text="date"></span> </div>
                                 </div>
                                 <div class="report-section-fixed table-responsive tabel-zoom-id" v-on:scroll="onScroll" style="margin-bottom: 0px;">

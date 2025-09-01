@@ -712,7 +712,8 @@ class ReportBuilderController extends Controller
                                 [
                                         $fields['from_date'], 
                                         $fields['to_date']
-                                    ]
+                                ],
+                                $fields['shift_id']
                                 )
                 ->groupBy('unit');
     }

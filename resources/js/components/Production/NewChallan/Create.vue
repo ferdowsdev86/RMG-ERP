@@ -126,7 +126,14 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 pb-1">
-                                    <div class="form-group mb-0 has-required has-float-label">
+                                    <div v-if="this.$parent.attributes.req_type == 'os'" class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="unit" class="select-data" v-model="inputField.os_unit_id"
+                                            :options="Object.values($parent.attributes.os_units)" label="name"
+                                            @input="get_challan_no()" :reduce="(unit) => unit.id"
+                                            placeholder="Select Unit..."></v-select>
+                                        <label for="unit">{{ inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
+                                    </div>
+                                    <div v-else class="form-group mb-0 has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
                                             @input="get_challan_no()" :reduce="(unit) => unit.hr_unit_id"
@@ -285,7 +292,15 @@
 
                                 <div class="col-md-4 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <textarea id="remarks" v-model="inputField.remarks"
+                                        
+                                        <v-select v-if="this.$parent.attributes.req_type == 'os'"
+                                            id="remarks" 
+                                            v-model="inputField.remarks" 
+                                            :options="remarks_types" 
+                                            placeholder="Select Remarks...">
+                                        </v-select>
+
+                                        <textarea v-else id="remarks" v-model="inputField.remarks"
                                             placeholder="Enter remarks..." style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
@@ -1105,6 +1120,16 @@ export default {
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
+            remarks_types: [
+                'Size Set',
+                'Wash Goods',
+                'In-line Goods',
+                'TOP/PS Sample',
+                'Lab Test Sample',
+                'Wash Approval',
+                'PP Sample',
+                'Finished Goods'
+            ],
             poLoader: false,
             dialog: false,
             order: [],
@@ -1122,8 +1147,8 @@ export default {
             btnDisableTransfer:false,
             roll_list:[],
             challans: [],
-             checkedRolls:[],
-             selected_rolls:[],
+            checkedRolls:[],
+            selected_rolls:[],
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
@@ -1168,6 +1193,11 @@ export default {
             this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
         }else{
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+        }
+
+        console.log(this.$parent.attributes.os_units);
+        if(this.$parent.attributes.req_type == 'os'){
+            this.inputField.challan_type = 3;
         }
     },
     computed: {
@@ -1555,7 +1585,7 @@ export default {
             this.transports = [];
             this.inputField.transport_name = null;
             this.inputField.tracking_id = null;
-            if (this.inputField.unit) {
+            if (this.inputField.unit || this.inputField.os_unit_id) {
                 if (this.inputField.challan_type == 0) {
                     this.inputField.order = [];
                 }
@@ -1644,8 +1674,7 @@ export default {
 
                     this.dialog = true;
                 }
-            }else if(this.inputField.challan_type && parseInt(this.inputField.challan_type)===3)
-            {
+            } else if(this.inputField.challan_type && parseInt(this.inputField.challan_type) === 3) {
                 if (this.inputField.to_unit == null) {
                     $.notify("Provide To Unit First!", "error");
                     return;
@@ -1657,7 +1686,7 @@ export default {
                 }
                 let data = {};
                 this.order = [];
-                if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
+                // if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                     this.orderLoader = true;
                     data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit } }
                     axios.get(`/production/newchallan/garments-po-list`, data)
@@ -1673,7 +1702,7 @@ export default {
                         });
                         this.orderLoader = false;
                     });
-                }
+                // }
 
                 this.dialog = true;
 
@@ -1767,7 +1796,11 @@ export default {
                 this.inputField.rolls = this.checkedRolls;
             }
 
-            if (this.inputField.unit == null) {
+            if(this.$parent.attributes.req_type == 'os' && this.inputField.os_unit_id == null){
+                $.notify("Provide Unit First!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) != 3 && this.inputField.unit == null) {
                 $.notify("Provide Unit First!", "error");
                 return;
             }

@@ -3400,13 +3400,14 @@ export default {
             this.worker_input_field.id = item.id;
             this.worker_input_field.hr_floor_name = item.hr_floor_name;
             this.worker_input_field.hr_line_name = item.hr_line_name;
+            let self = this;
             axios
                 .get(`/ind_eng/day_efficiency_sewing_daily_line_targets/${item.id}`, {
                     params: {
                         pt_id: item.id,
                         line_id: parseInt(item.hr_line_id),
-                        date: item.production_date,
-                        unit_id: parseInt(item.hr_unit_id),
+                        date: self.fields.production_date,
+                        unit_id: parseInt(self.fields.unit_id),
                         shift_id: this.fields.shift_id,
                     }
                 }) // item.id is pt_id
@@ -3502,7 +3503,11 @@ export default {
             this.worker_input_field.total_man_hrs = this.totalManHrs;
             console.log(this.fields);
             axios
-                .put("/ind_eng/day_efficiency/" + this.worker_input_field.id, this.worker_input_field)
+                .put("/ind_eng/day_efficiency/" + this.worker_input_field.id, {...this.worker_input_field, 
+                    unit_id: this.fields.unit_id,
+                    shift_id: this.fields.shift_id,
+                    production_date: this.fields.production_date
+                })
                 .then((res) => {
                     if (res.data.type === 'success') {
                         this.btn_loader = false;

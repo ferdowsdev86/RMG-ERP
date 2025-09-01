@@ -510,8 +510,8 @@
                                                                 <td class="text-center"><b>Day</b></td>
                                                                 <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
                                                                 <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                                <td class="text-center">{{ load_prod.summary.sewing.daily_plan_target }}</td>
-                                                                <td class="text-center">{{ load_prod.summary.sewing.daily_prod_qty }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.daily_plan_target }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.daily_prod_qty }}</td>
                                                                 <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
@@ -533,7 +533,10 @@
                                                     </tbody>
                                                 </table>
                                                  <div class="panel-body border w-50" v-if="!eff_data.loader" style="    display: flex;flex-direction: column;justify-content: center;">
-                                                    <div class="top-row">
+                                                    <template v-if="eff_data.summary.lock_status == 0">
+                                                        <h4 class="text-red" style="margin:12px;">Efficiency not final </h4>
+                                                    </template>
+                                                    <div v-else class="top-row">
                                                         <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>
                                                         <div class="mini-chart">
                                                         <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">

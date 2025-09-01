@@ -335,7 +335,10 @@
                                                             <template v-if="effUnit.unit_id == 2">CEIL</template>
                                                             <template v-if="effUnit.unit_id == 3">AQL</template>
                                                         </h4>
-                                                        <div class="top-row">
+                                                        <template v-if="effUnit.lock_status == 0">
+                                                            <h4 class="text-red" style="margin:12px;">Efficiency not final </h4>
+                                                        </template>
+                                                        <div v-else class="top-row">
                                                             <div class="percentage">{{ effUnit.daily_actual_eff }}%</div>
                                                             <div class="mini-chart">
                                                                 <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">

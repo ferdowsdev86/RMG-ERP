@@ -353,7 +353,7 @@ class PiForwardingController extends Controller
                     FROM mbmcomm.import_child as dgc
                     INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
                     WHERE dgc.cm_pi_master_id = a.id
-                 ) as consignment_no"), "a.audit_status", DB::raw("CASE WHEN audit_status = 0 THEN 'pending' WHEN audit_status = 1 THEN 'approved' WHEN audit_status = 2 THEN 'rejected' END as audit")
+                 ) as consignment_no"), "a.audit_remarks", "a.audit_status", DB::raw("CASE WHEN audit_status = 0 THEN 'pending' WHEN audit_status = 1 THEN 'approved' WHEN audit_status = 2 THEN 'rejected' END as audit")
         )
         ->when(!empty($consignment_no), function ($q) use ($consignment_no) {
             $q->where(function ($subQuery) use ($consignment_no) {

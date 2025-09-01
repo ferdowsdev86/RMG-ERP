@@ -1832,11 +1832,20 @@ class SampleCourierController extends Controller{
         $qry->courier_date = $e->courier_date;
         $qry->payment_receive_from_buyer = $e->payment_receive_from_buyer == 'on' ? 1 : null;
         $qry->payment_receive_channel_from_buyer = $e->payment_receive_channel_from_buyer;
+        $qry->notify_parties            = $e->notify_parties;
+        $qry->consignee_address         = $e->consignee_address;
+        $qry->fob_basis_sending_account = $e->fob_basis_sending_account;
+        $qry->port_of_loading           = $e->port_of_loading;
+        $qry->ship_mode                 = $e->ship_mode;
+        $qry->remarks                   = $e->remarks;
+        $qry->gross_weight              = $e->gross_weight;
+        $qry->net_weight                = $e->net_weight;
+        $qry->total_carton              = $e->total_carton;        
         $qry->invoice_number = $e->id ? $qry->invoice_number : $inv_no;
         
         $order_codes = [];
         $codes = "";
-        if($e->order_id){
+        if(isset($e->order_id) && count($e->order_id) > 0){
             for($i = 0; $i < count($e->order_code); $i++){
                 if($e->order_id[$i]){
                     $order_codes[] = [
@@ -1849,17 +1858,6 @@ class SampleCourierController extends Controller{
                     ];
 
                     $codes .= $e->order_code[$i].', ';
-
-                    // DB::table('mr_order_entry')->where('order_id', $e->order_id[$i])->where('order_type', 6)->update([
-                    //     'sample_courier_document' => 1
-                    // ]);
-
-                    // $order_check = DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $e->order_id[$i]);
-                    // if($order_check->exists()){
-                    //     $order_check->update([
-                    //         'sample_courier_document' => 1
-                    //     ]);
-                    // }
                 }
             }
             $qry->order_json_data = json_encode($order_codes);
@@ -1867,20 +1865,20 @@ class SampleCourierController extends Controller{
         }
         
         if($qry->save()){
-            if(count($e->order_id) > 0){
+            if(isset($e->order_id) && count($e->order_id) > 0){
                 MrOrderEntry::whereIn('order_id', $e->order_id)->update([
                     'sample_courier_document' => 1
                 ]);
             }
             
-            if(count($e->po_id)){
+            if(isset($e->po_id) && count($e->po_id)){
                 MrPurchaseOrder::whereIn('po_id', $e->po_id)->update([
                     'sample_courier_document' => 1,
                     'mr_sample_courier_id' => $qry->id
                 ]);
             }
-
-            if($e->payment_receive_bank_id){
+            
+            if($qry->payment_receive_from_buyer && $e->payment_receive_bank_id){
                 $export_master = [
                     'buyer_id'              => $e->receiver_id,
                     'invoice_no'            => $inv_no,
@@ -1893,6 +1891,7 @@ class SampleCourierController extends Controller{
                     'created_by'            => auth()->user()->id,
                     'created_at'            => now()
                 ];
+
                 $export = ExportMaster::create($export_master);
                 if ($export) {
                     $mpo = MrPurchaseOrder::where('sample_courier_document', 1)->where('mr_sample_courier_id', $qry->id)->get();

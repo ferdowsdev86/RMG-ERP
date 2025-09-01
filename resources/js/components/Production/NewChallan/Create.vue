@@ -292,7 +292,15 @@
 
                                 <div class="col-md-4 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <textarea id="remarks" v-model="inputField.remarks"
+                                        
+                                        <v-select v-if="this.$parent.attributes.req_type == 'os'"
+                                            id="remarks" 
+                                            v-model="inputField.remarks" 
+                                            :options="remarks_types" 
+                                            placeholder="Select Buyer...">
+                                        </v-select>
+
+                                        <textarea v-else id="remarks" v-model="inputField.remarks"
                                             placeholder="Enter remarks..." style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
@@ -1112,6 +1120,16 @@ export default {
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
+            remarks_types: [
+                'Size Set',
+                'Wash Goods',
+                'In-line Goods',
+                'TOP/PS Sample',
+                'Lab Test Sample',
+                'Wash Approval',
+                'PP Sample',
+                'Finished Goods'
+            ],
             poLoader: false,
             dialog: false,
             order: [],
@@ -1778,7 +1796,7 @@ export default {
                 this.inputField.rolls = this.checkedRolls;
             }
 
-            if(parseInt(this.inputField.challan_type) === 3 && this.inputField.os_unit_id == null){
+            if(this.$parent.attributes.req_type == 'os' && this.inputField.os_unit_id == null){
                 $.notify("Provide Unit First!", "error");
                 return;
             }

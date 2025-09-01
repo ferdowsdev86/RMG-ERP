@@ -917,11 +917,11 @@
                                                     <td  class="text-center" v-if="inputField.custom_data === 2"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
                                                     <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
                                                     <td  class="text-center" v-else>
-                                                        <v-select :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
+                                                        <v-select v-model="acc.uom_id" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                     </td>
                                                     <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
                                                     <td>
-                                                        <input type="number" v-model.number="acc.transfer_qty" min="1" :id="`acc_${i}`" class="form-control text-center" />
+                                                        <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
                                                     </td>
                                                 </tr>
                                             </template>
@@ -1072,7 +1072,7 @@
                                                 <div class="col-md-1 pb-0 ">
                                                     <div class="form-group mb-0 has-float-label">
                                                         <button type="button" class="btn btn-sm btn-outline-danger ml-3"
-                                                            @click="resetData()"><i class="fa fa-undo"></i></button>
+                                                            @click="resetAccSearchData()"><i class="fa fa-undo"></i></button>
                                                     </div>
                                                 </div>
                                             </template>
@@ -1203,7 +1203,7 @@
                                                     <tbody>
                                                         <template v-if="rollLoader">
                                                             <tr>
-                                                                <td :colspan="11+accessories_columns.length" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
+                                                                <td :colspan="12+accessories_columns.length" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
@@ -1217,9 +1217,9 @@
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.challan_no }}</td>
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.package }}</td>
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.barcode }}</td>
-                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.item_name }}</td>
-                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.stl_no }}</td>
-                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.order_code }}</td>
+                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.item_name">{{ acc.item_name }}</td>
+                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.stl_no ">{{ acc.stl_no }}</td>
+                                                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.order_code">{{ acc.order_code }}</td>
                                                                     <template v-if="accessories_columns.length > 0">
                                                                         <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible" tyle="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"  :title="acc[column.key]">{{ acc[column.key] }}</td>
                                                                     </template>
@@ -2100,6 +2100,19 @@ export default {
             // }
             this.dialog = false;
         },
+        resetAccSearchData()
+        {
+            this. acc_search_params = {
+                challan_no:'',
+                package:'',
+                buyer:'',
+                item:'',
+                order_code:'',
+                clr_name:'',
+                article:'',
+                unit_id:'',
+            };
+        },
         toggleAccType()
         {
             this.inputField.custom_data = this.inputField.custom_data === 2 ? 1 : 2;
@@ -2254,14 +2267,20 @@ export default {
                     $.notify("Select at least one accessories to transfer!", "error");
                     return;
                 }
+                let uom_missing = 0,
+                transfer_qty_missing = 0,
+                os_order_code_missing = 0;
+
                 this.inputField.accessories.forEach(acc => {
                     if(!acc.uom_id)
                     {
+                        uom_missing++;
                         $.notify(`${acc.item_name} uom is required`, "error");
                         return;
                     }
                     if(!acc.transfer_qty || parseFloat(acc.transfer_qty) <= 0)
                     {
+                        transfer_qty_missing++;
                         $.notify(`${acc.item_name} transfer qty is required`, "error");
                         return;
                     }
@@ -2269,11 +2288,16 @@ export default {
                     {
                         if(!acc.os_order_code)
                         {
+                            os_order_code_missing++;
                             $.notify(`${acc.item_name} os order code is required`, "error");
                             return;
                         }
                     }
-                })
+                });
+                if(uom_missing > 0 || transfer_qty_missing > 0 || os_order_code_missing)
+                {
+                    return;
+                }
             }
             if (parseInt(this.inputField.challan_type) === -1 && !this.inputField.to_address) {
                 $.notify("To address is required!", "error");

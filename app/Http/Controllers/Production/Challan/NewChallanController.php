@@ -286,7 +286,7 @@ class NewChallanController extends Controller
 
         $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;
-            $q->total_shift_qty = 0;
+            // $q->total_shift_qty = 0;
             $q->total_carton_qty = 0;
             $q->create_time = null;
             $q->po_numbers = [];
@@ -319,6 +319,11 @@ class NewChallanController extends Controller
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
                 $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+            } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 2) {
+                $q->total_carton_qty = 0;
+                $q->challan_type_name = 'RM/Garments (Acc)';
+                $q->po_numbers = [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             }elseif ($q->challan_type == "3" && $q->rm_garment == 2) {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
@@ -483,6 +488,7 @@ class NewChallanController extends Controller
                 'os_unit_id' => $request->os_unit_id ?? null,
                 'total_rolls' => $request->total_rolls ?? null,
                 'total_roll_qty' => $request->total_roll_qty ?? null,
+                'total_shift_qty' => collect($request->accessories)->sum('transfer_qty') ?? null,
                 'gi_id' => $request->gi_id ?? null,
                 'order_code' => $orderCodes,
                 'style_no' => $styleNo,
@@ -1083,9 +1089,9 @@ class NewChallanController extends Controller
                             $acc_data = StAccessoriesDetail::where('id', $acc['st_acc_details_id'])->lockForUpdate()->firstOrFail();
                             if($acc_data)
                             {
-                                if($acc_data->receive_qty >= ($acc['transfer_qty'] ?? 0))
+                                if($acc_data->receive_qty >= $acc['transfer_qty'])
                                 {
-                                    $acc_data->receive_qty = $acc_data->receive_qty - ($acc['transfer_qty'] ?? 0);
+                                    $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
                                     $acc_data->save();
                                 }else{
                                     $data['message'] = $acc['item_name'].' Barcode '.$acc['barcode'].' Challan No. '.$acc['challan_no'].' available qty is shorter than transfer qty';
@@ -1121,74 +1127,123 @@ class NewChallanController extends Controller
                                 if($acc_data->remaining_qty >= ($acc['transfer_qty'] ?? 0))
                                 {
                                     $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
+                                    $acc_data->save();
                                 }else{
                                     $data['message'] = $acc['item_name'].' Barcode '.$acc['barcode'].' Challan No. '.$acc['challan_no'].' available qty is shorter than transfer qty';
                                     return $data;
                                 }
                             }
                         }
+            
+                        $stockData = collect($with_bin)
+                        ->groupBy('group_key')
+                        ->map(function ($q) {
+                            $data = (object) $q->first();
+                            $qty  = $q->sum('transfer_qty');
+                            $groupKey = implode('-', [
+                                $data->order_id ?? 0,
+                                $data->garments_qty ?? 0,
+                                $data->consumption ?? 0,
+                                $data->art_id ?? 0,
+                                $data->po_id ?? 0,
+                                $data->cnt_id ?? 0,
+                                $data->clr_id ?? 0,
+                                $data->size_id ?? 0,
+                                $data->tape_id ?? 0,
+                                $data->size ?? 0,
+                                $data->size_length ?? 0,
+                                $data->shade_id ?? 0,
+                                $data->thread_brand_id ?? 0,
+                                $data->tex_id ?? 0,
+                                $data->bom_id ?? 0,
+                                $data->bin_id ?? 0,
+                                $data->uom_id ?? 0,
+                            ]);
 
-                        $stockData = collect($with_bin)->groupBy('group_key')->map(function($q){
-                            $data = $q->first();
-                            $qty = $q->sum('transfer_qty');
                             return [
-                                'order_id' => $data->order_id, 
-                                'item_id' => $data->mr_cat_item_id, 
-                                'qty' => $qty, 
-                                'clr_id' => $data->clr_id, 
-                                'art_id' => $data->art_id, 
-                                'garment_qty' => $data->garments_qty, 
-                                'pi_consumption' => $data->consumption, 
-                                'uom_id' => $data->uom_id, 
-                                'item_type' => 2, 
-                                'size_length' => $data->size_length, 
-                                'shade_id' => $data->shade_id, 
-                                'thread_brand' => $data->brand, 
-                                'tex_id' => $data->tex_id, 
-                                'depends_on' => $data->depends_on, 
-                                'tape_id' => $data->tape_id, 
-                                'size_id' => $data->size_id, 
-                                'bin_id' => $data->bin_id, 
-                                'unit_id' => $data->unit_id, 
-                                'transfer_qty' => $qty, 
-                                'bom_id' => $data->bom_id, 
-                                'po_id' => $data->po_id, 
-                                'cnt_id'  => $data->cnt_id, 
-                                'size_name' => $data->size
+                                'group_key'     => $groupKey,
+                                'order_id'      => $data->order_id,
+                                'item_id'       => $data->mr_cat_item_id,
+                                'qty'           => $qty,
+                                'clr_id'        => $data->clr_id,
+                                'art_id'        => $data->art_id,
+                                'garment_qty'   => $data->garments_qty,
+                                'pi_consumption'=> $data->consumption,
+                                'uom_id'        => $data->uom_id,
+                                'item_type'     => 2,
+                                'size_length'   => $data->size_length,
+                                'shade_id'      => $data->shade_id,
+                                'thread_brand'  => $data->thread_brand_id,
+                                'tex_id'        => $data->tex_id,
+                                'depends_on'    => $data->depends_on,
+                                'tape_id'       => $data->tape_id,
+                                'size_id'       => $data->size_id,
+                                'bin_id'        => $data->bin_id,
+                                'unit_id'       => $data->unit_id,
+                                'transfer_qty'  => $qty,
+                                'bom_id'        => $data->bom_id,
+                                'po_id'         => $data->po_id,
+                                'cnt_id'        => $data->cnt_id,
+                                'size_name'     => $data->size,
                             ];
-                        })->values();
+                        })
+                        ->values();
 
-                        // Bulk fetch existing stocks in one query
-                        $conditions = $stockData->map(fn($s) => [
-                            $s['order_id'], $s['garment_qty'], $s['pi_consumption'],
-                            $s['art_id'], $s['po_id'], $s['cnt_id'], $s['clr_id'],
-                            $s['size_id'], $s['tape_id'], $s['size_name'], $s['size_length'],
-                            $s['shade_id'], $s['thread_brand'], $s['tex_id'], $s['bom_id'], $s['bin_id'], $s['uom_id']
-                        ])->toArray();
+                        $groupKeys = $stockData->pluck('group_key')->toArray();
 
-                        // Convert conditions to hashes for fast lookup
-                        $makeKey = fn($s) => md5(json_encode([
-                            $s['order_id'], $s['garment_qty'], $s['pi_consumption'],
-                            $s['art_id'], $s['po_id'], $s['cnt_id'], $s['clr_id'],
-                            $s['size_id'], $s['tape_id'], $s['size_name'], $s['size_length'],
-                            $s['shade_id'], $s['thread_brand'], $s['tex_id'], $s['bom_id'], $s['bin_id'], $s['uom_id']
-                        ]));
+                        $existingStocks = StStocks::select('*', DB::raw("
+                            CONCAT(
+                                order_id,'-',
+                                IFNULL(garment_qty,0),'-',
+                                IFNULL(pi_consumption,0),'-',
+                                IFNULL(art_id,0),'-',
+                                IFNULL(po_id,0),'-',
+                                IFNULL(cnt_id,0),'-',
+                                IFNULL(clr_id,0),'-',
+                                IFNULL(size_id,0),'-',
+                                IFNULL(tape_id,0),'-',
+                                IFNULL(size_name,0),'-',
+                                IFNULL(size_length,0),'-',
+                                IFNULL(shade_id,0),'-',
+                                IFNULL(thread_brand,0),'-',
+                                IFNULL(tex_id,0),'-',
+                                IFNULL(bom_id,0),'-',
+                                IFNULL(bin_id,0),'-',
+                                IFNULL(uom_id,0)
+                            ) as group_key
+                        "))
+                        ->whereIn(DB::raw("
+                            CONCAT(
+                                order_id,'-',
+                                IFNULL(garment_qty,0),'-',
+                                IFNULL(pi_consumption,0),'-',
+                                IFNULL(art_id,0),'-',
+                                IFNULL(po_id,0),'-',
+                                IFNULL(cnt_id,0),'-',
+                                IFNULL(clr_id,0),'-',
+                                IFNULL(size_id,0),'-',
+                                IFNULL(tape_id,0),'-',
+                                IFNULL(size_name,0),'-',
+                                IFNULL(size_length,0),'-',
+                                IFNULL(shade_id,0),'-',
+                                IFNULL(thread_brand,0),'-',
+                                IFNULL(tex_id,0),'-',
+                                IFNULL(bom_id,0),'-',
+                                IFNULL(bin_id,0),'-',
+                                IFNULL(uom_id,0)
+                            )
+                        "), $groupKeys)
+                        ->get()
+                        ->keyBy('group_key');
 
-                        $existingStocks = StStocks::whereIn(DB::raw("CONCAT(order_id,'-',garment_qty,'-',pi_consumption,'-',art_id,'-',po_id,'-',cnt_id,'-',clr_id,'-',size_id,'-',tape_id,'-',size_name,'-',size_length,'-',shade_id,'-',thread_brand,'-',tex_id,'-',bom_id,'-',bin_id,'-',uom_id)"),
-                            $stockData->map(fn($s) => implode('-', [
-                                $s['order_id'],$s['garment_qty'],$s['pi_consumption'],$s['art_id'],$s['po_id'],$s['cnt_id'],$s['clr_id'],$s['size_id'],$s['tape_id'],$s['size_name'],$s['size_length'],$s['shade_id'],$s['thread_brand'],$s['tex_id'],$s['bom_id'],$s['bin_id'], $s['uom_id']
-                            ]))->toArray()
-                        )->get()->keyBy(fn($stock) => $makeKey($stock->toArray()));
-
-                        // Update or insert
                         foreach ($stockData as $value) {
-                            $key = $makeKey($value);
+                            $key = $value['group_key'];
                             if (isset($existingStocks[$key])) {
                                 $stock = $existingStocks[$key];
                                 $stock->receive_qty -= $value['transfer_qty'];
-                                $stock->updated_by = auth()->user()->id;
+                                $stock->updated_by  = auth()->id();
                                 $stock->save();
-                            } 
+                            }
                         }
                     }
                 }
@@ -1196,6 +1251,7 @@ class NewChallanController extends Controller
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
+
             DB::commit();
             return $data;
         } catch (\Exception $e) {
@@ -1376,6 +1432,8 @@ class NewChallanController extends Controller
                 return null;
             })->filter()->values()->toArray() : [];
 
+
+
             $data['stl_no'] = '';
             $data['pi_no']  = '';
             if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id != 16)
@@ -1423,7 +1481,12 @@ class NewChallanController extends Controller
 
                 return $q;
             });
-
+            $data['accessories'] = [];
+            if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 2)
+            {
+   
+                $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)->get()->toArray();
+            }
             $data['value'] = $data;
             $data['type'] = 'success';
 
@@ -2188,6 +2251,7 @@ class NewChallanController extends Controller
         ->when($article,fn($q) => $q->where('art.art_name','LIKE',"%{$article}%"))
         // ->when($cnt_name,fn($q) => $q->where('c.cnt_name','LIKE',"%{$cnt_name}%"))
         ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
+        ->whereRaw("COALESCE(si.remaining_qty,a.receive_qty) > 0")
         // ->when($size,fn($q) => $q->where('sz.mr_product_pallete_name','LIKE',"%{$size}%"))
         // ->when($size_length,fn($q) => $q->where('a.size_length','LIKE',"%{$size_length}%"))
         // ->when($tape_color,fn($q) => $q->where('tp.tape_color','LIKE',"%{$tape_color}%"))

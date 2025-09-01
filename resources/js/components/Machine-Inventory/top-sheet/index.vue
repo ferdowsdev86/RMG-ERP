@@ -413,7 +413,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
-                shift_id: null,
+                shift_id: 1,
             },
             input_field: {
                 unit_name: null,

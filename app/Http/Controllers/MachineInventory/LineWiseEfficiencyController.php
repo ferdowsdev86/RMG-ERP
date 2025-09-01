@@ -924,7 +924,7 @@ class LineWiseEfficiencyController extends Controller
 
     private function _line_target_data_from_snapshot($fields)
     {
-        $data = DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date));
+        $data = DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date), $fields->shift_id);
         $detailsData = $data->details->where('type', 1);
         $returningData = [];
         $planEffByFloor = [];

@@ -49,16 +49,16 @@
                 <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier/store') }}">
                     <input type="hidden" name="id" value="{{ $info->id ?? '' }}">
                     <div class="form-group row mb-4">
-                        <div class="col-lg-3">
+                        <div class="col-lg-2">
                             <select class="form-control" name="shipper_id" required id="shipper_id">
                                 <option value="">Select</option>
                                 @foreach($units as $unit)
-                                <option value="{{ $unit['hr_unit_id'] }}" @if($info && $info->shipper_id == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_name'] }}</option>
+                                <option value="{{ $unit['hr_unit_id'] }}" @if($info && $info->shipper_id == $unit['hr_unit_id']) selected @endif>{{ $unit['hr_unit_short_name'] }}</option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Shipper <span class="text-danger">*</span></label>
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-2">
                             <select class="form-control" name="receiver_id" required id="receiver_id">
                                 <option value="">Select</option>
                                 @foreach($buyers as $buyer)
@@ -67,19 +67,11 @@
                             </select>
                             <label class="custom-input-label">Buyer <span class="text-danger">*</span></label>
                         </div>
-                        <div class="col-lg-3">
-                            <select class="form-control w-100" name="buyer_address_id" id="buyer_address">
-                                <option value="">Select</option>
-                            </select>
-                            <label class="custom-input-label">Buyer Address</label>
-                        </div>
-                    </div>
-                    <div class="form-group row mb-4">
-                        <div class="col-lg-3">
+                        <div class="col-lg-2 pr-0">
                             <input type="text" class="form-control" placeholder="Way Bill Number" name="way_bill_number" value="{{ $info->way_bill_number ?? '' }}" required>
                             <label class="custom-input-label">Way Bill Number <span class="text-danger">*</span></label>
                         </div> 
-                        <div class="col-lg-3">
+                        <div class="col-lg-2">
                             <select class="form-control" name="courier_company_id" id="courier_id" required>
                                 <option value="">Select</option>
                                 @foreach($couriers as $courier)
@@ -90,15 +82,61 @@
                             </select>
                             <label class="custom-input-label">Courier Company <span class="text-danger">*</span></label>
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-2">
                             <select class="form-control" name="destination_id" id="destination_id" required>
                                 <option value="">Select</option>
                             </select>
                             <label class="custom-input-label">Destination <span class="text-danger">*</span></label>
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-2">
                             <input type="date" class="form-control" placeholder="Courier Date" name="courier_date" value="{{ $info ? $info->courier_date : '' }}" required>
                             <label class="custom-input-label">Courier Date <span class="text-danger">*</span></label>
+                        </div>
+                        <!-- <div class="col-lg-3">
+                            <select class="form-control w-100" name="buyer_address_id" id="buyer_address">
+                                <option value="">Select</option>
+                            </select>
+                            <label class="custom-input-label">Buyer Address</label>
+                        </div> -->
+                    </div>
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-2">
+                            <input type="text" name="fob_basis_sending_account" id="fob_basis_sending_account" placeholder="Fob Basis Sending Account" class="form-control" value="{{ $info ? $info->fob_basis_sending_account : '' }}">
+                            <label class="custom-input-label" for="fob_basis_sending_account">Fob Basis Sending Account</label>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="text" name="port_of_loading" id="port_of_loading" placeholder="Port of Loading" class="form-control" value="{{ $info ? $info->port_of_loading : '' }}">
+                            <label class="custom-input-label" for="port_of_loading">Port of Loading</label>
+                        </div>
+                        <div class="col-lg-2 pr-0">
+                            <input type="text" name="ship_mode" id="ship_mode" placeholder="Ship Mode" class="form-control" value="{{ $info ? $info->ship_mode : '' }}">
+                            <label class="custom-input-label" for="ship_mode">Ship Mode</label>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="text" name="gross_weight" id="gross_weight" placeholder="Gross Weight" class="form-control" value="{{ $info ? $info->gross_weight : '' }}">
+                            <label class="custom-input-label" for="gross_weight">Gross Weight</label>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="text" name="net_weight" id="net_weight" placeholder="Net Weight" class="form-control" value="{{ $info ? $info->net_weight : '' }}">
+                            <label class="custom-input-label" for="net_weight">Net Weight</label>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="text" name="total_carton" id="total_carton" placeholder="Total Carton" class="form-control" value="{{ $info ? $info->total_carton : '' }}">
+                            <label class="custom-input-label" for="total_carton">Total Carton</label>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-4">
+                            <textarea name="notify_parties" id="notify_parties" class="form-control" placeholder="Notify Parties">{{ $info ? $info->notify_parties : '' }}</textarea>
+                            <label class="custom-input-label" for="notify_parties">Notify Parties</label>
+                        </div>
+                        <div class="col-lg-4">
+                            <textarea name="consignee_address" id="consignee_address" placeholder="Consignee Address" class="form-control">{{ $info ? $info->consignee_address : '' }}</textarea>
+                            <label class="custom-input-label" for="consignee_address">Consignee Address</label>
+                        </div>
+                        <div class="col-lg-4">
+                            <textarea name="remarks" id="remarks" placeholder="Remarks" class="form-control">{{ $info ? $info->remarks : '' }}</textarea>
+                            <label class="custom-input-label" for="remarks">Remarks</label>
                         </div>
                     </div>
 
@@ -210,7 +248,11 @@
                             <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
                                 <i class="fa fa-plus-circle"></i> Add Existing Orders
                             </a>
+                            @if($info)
+                            <button class="btn btn-primary submit-btn float-right">Update</button>
+                            @else
                             <button class="btn btn-primary submit-btn float-right d-none">Save</button>
+                            @endif
                         </div>
                     </div>
                 </form>
@@ -248,7 +290,7 @@
             </a>
             <h5 class="modal-title right-modal-title text-center"> Order Numbers</h5>
         </div>
-        <div class="modal-body p-4">
+        <div class="modal-body p-4" style="height: 400px; overflow-y: scroll;">
             <table class="table table-bordered">
                 <thead>
                     <tr class="text-center bg-secondary">

@@ -1082,7 +1082,7 @@ class StoreReturnController extends Controller
         $color = material_color_by_id();
         $unitPermissions = auth()->user()->unit_permissions();
         $query = DB::table('mbm_store_inventory.st_inventory as si')
-            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id')
+            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id', 'a.art_name', 'usr.name as inputBy')
             ->whereIn('si.unit_id', $unitPermissions)
             ->where('si.laysheet_remaining_qty', '>', 0)
             ->where('si.roll_stage', 99)
@@ -1090,6 +1090,10 @@ class StoreReturnController extends Controller
                 $join->on('si.order_id', '=', 'cut.order_id')
                     ->on('si.clr_id', '=', 'cut.clr_id');
             })
+
+            ->leftJoin('users as usr', 'usr.id', 'si.created_by')
+            ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
+
             ->groupBy('si.unit_id', 'si.order_id', 'si.clr_id')
             ->when($request->has('search') && strlen($request->search) > 0, function ($q) use ($request) {
                 return $q->whereIn('si.order_id', function ($subquery) use ($request) {

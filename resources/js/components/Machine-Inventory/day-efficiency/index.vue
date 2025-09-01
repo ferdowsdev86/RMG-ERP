@@ -1553,7 +1553,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
-                shift_id: null
+                shift_id: 1
             },
             input_field: {
                 unit_name: null,
@@ -3307,6 +3307,7 @@ export default {
             this.input_field.production_date = null;
             this.input_field.data = [];
             this.fields.explicitlyWantsGenerate = explicitlyWantsGenerate;
+
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
                     .get(`/ind_eng/day_efficiency/${this.fields.unit_id}/edit`, {
@@ -3358,6 +3359,11 @@ export default {
 
                                 self.displaySaveDataBtn = true;
                             }
+                        }
+                    })
+                    .catch(function (error) {
+                        if (error && error.response && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, "error");
                         }
                     });
 

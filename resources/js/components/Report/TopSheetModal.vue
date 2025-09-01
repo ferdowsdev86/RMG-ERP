@@ -185,27 +185,27 @@ export default {
                                     item.day.summary = item.day.summary;
                                     item.day.snap_total = item.day.snapshot_total;
                                 }
-                                // if (item.night != undefined) {
-                                //     item.night.data = item.night.value ? Object.values(item.night.value) : [];
-                                //     item.night.summary = item.night.summary;
-                                //     item.night.snap_total = item.night.snapshot_total;
-                                // }
-
                                 if (item.night != undefined) {
-                                    if (item.night.unit_id == 2) {
-                                        let idx = item.night.value.findIndex(v => {
-                                            return parseInt(v.floor_id) == 90;
-                                        });
-
-                                        if (idx != -1) {
-                                            item.night.data = Object.values(item.night.value);
-                                        } else {
-                                            item.night.data = [];
-                                        }
-                                    }
+                                    item.night.data = item.night.value ? Object.values(item.night.value) : [];
                                     item.night.summary = item.night.summary;
                                     item.night.snap_total = item.night.snapshot_total;
                                 }
+
+                                // if (item.night != undefined) {
+                                //     if (item.night.unit_id == 2) {
+                                //         let idx = item.night.value.findIndex(v => {
+                                //             return parseInt(v.floor_id) == 90;
+                                //         });
+
+                                //         if (idx != -1) {
+                                //             item.night.data = Object.values(item.night.value);
+                                //         } else {
+                                //             item.night.data = [];
+                                //         }
+                                //     }
+                                //     item.night.summary = item.night.summary;
+                                //     item.night.snap_total = item.night.snapshot_total;
+                                // }
 
 
                                 return item;

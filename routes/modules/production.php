@@ -118,6 +118,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'NewChallanController@getTransportSl');
         Route::get('truck_receive', 'NewChallanController@truckReceiveList');
         Route::post('truck_receive_apporve', 'NewChallanController@truckReceiveApporve');
+        Route::post('accessories-data', 'NewChallanController@accessories_data');
         Route::group(['prefix' => 'report'], function () {
             Route::get('/', 'NewChallanController@report');
             Route::get('get_challan_data', 'NewChallanController@get_challan_data');

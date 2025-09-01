@@ -522,7 +522,17 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                },{
+                },
+                {
+                    title: "Article",
+                    type: "text",
+                    key: "art_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
                     title: "Color Qty",
                     type: "text",
                     key: "clr_qty",
@@ -530,7 +540,8 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                },{
+                },
+                {
                     title: "Cutting Qty",
                     type: "text",
                     key: "cutting_prod",
@@ -538,7 +549,17 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
-                },{
+                },
+                {
+                    title: "Created By",
+                    type: "text",
+                    key: "inputBy",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
                     title: "Status",
                     type: "select",
                     options: [

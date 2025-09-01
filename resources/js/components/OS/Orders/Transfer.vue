@@ -460,7 +460,7 @@
                                                 </td>
                                                 <td nowrap class="text-center">{{ item.ord_month_year }}</td>
                                                 <td class="text-center">
-                                                    <input type="month" v-model="item.month_year" :disabled="item.checked == '1' ? false : true" :min="item.min_month_year" :max="item.max_month_year" class="form-control" />
+                                                    <input type="month" v-model="item.month_year" class="form-control" />
                                                 </td>
                                                 
                                                 <td class="text-center">{{ item.order_fob }}</td>
@@ -503,7 +503,7 @@
             <!-- order split -->
             <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                 <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content" style="height:auto;left:5%;width: 75%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <div class="modal-content" style="height:auto;left:0%;width: 90%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                         <div class="content-area p-4">
                             <h4 class="font-weight-bold text-center"> Order Split - {{ order_clr.title }}</h4>
@@ -520,11 +520,13 @@
                                     <table v-else class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                         <thead>
                                             <tr class="sticky-top table-success">
-                                                <th class="vertical-align" nowrap>PO No</th>
                                                 <th class="vertical-align" nowrap>Delivery Date</th>
-                                                <th class="vertical-align" nowrap>Color Name</th>
+                                                <th class="vertical-align" nowrap>Act PO No</th>
+                                                <th class="vertical-align" nowrap>PO No</th>
+                                                <th class="vertical-align" nowrap>Act Color Name</th>
+                                                <th class="vertical-align" nowrap style="width:22%">Color Name</th>
                                                 <th class="vertical-align">Qty</th>
-                                                <th class="vertical-align" nowrap>Already Transfer</th>
+                                                <th class="vertical-align">Already<br>Transfer</th>
                                                 <th class="vertical-align" nowrap>Available Qty</th>
                                                 <th class="vertical-align" nowrap>Transfer Qty</th>
                                             </tr>
@@ -532,18 +534,33 @@
                                         <tbody>
                                             <template v-if="typeof order_clr.item.data !== 'undefined' && order_clr.item.data.length > 0">
                                                 <tr v-for="clr in order_clr.item.data">
-                                                    <td nowrap="">{{ clr.po_no }}</td>
                                                     <td nowrap="">{{ clr.po_ex_fty }}</td>
-                                                    <td nowrap="">{{ clr.clr_name }}</td>
+                                                    <td nowrap="">{{ clr.act_po_no }}</td>
+                                                    <td nowrap="">{{ clr.po_no }}</td>
+                                                    <td nowrap="">{{ clr.act_clr_name }}</td>
+                                                    <td>
+                                                        <div class="form-group has-required has-float-label select-search-group high-index mb-1">
+                                                            <v-select
+                                                                :disabled="clr.max_transfer_qty == 0"
+                                                                v-model="clr.clr_id"
+                                                                :options="attributes.color_list"
+                                                                placeholder="Select color..."
+                                                                label="clr_name"
+                                                                :reduce="(clr) => clr.clr_id"
+                                                                @input="onColorSelect(clr, order_clr.item)"
+                                                            ></v-select>
+                                                            <label for="transfer_type">Color</label>
+                                                        </div>
+                                                    </td>
                                                     <td>{{ clr.po_clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
                                                     <td>{{ clr.max_transfer_qty }}</td>
                                                     <td>
-                                                        <input type="number" v-model="clr.clr_qty" @input="onChangeTransQty(order_clr.item)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
+                                                        <input type="number" v-model="clr.clr_qty" @input="onChangeTransQty(order_clr.item)" :disabled="clr.max_transfer_qty > 0 && parseInt(clr.clr_id) > 0 ? false : true" class="form-control" />
                                                     </td>
                                                 </tr>
                                                 <tr class="tsticky-bottom">
-                                                    <td colspan="3"><h4 class="text-center">Total</h4></td>
+                                                    <td colspan="5"><h4 class="text-center">Total</h4></td>
                                                     <td><h4>{{ order_clr.item.summary.clr_qty }}</h4></td>
                                                     <td><h4>{{ order_clr.item.summary.already_transfer }}</h4></td>
                                                     <td><h4></h4></td>
@@ -999,6 +1016,11 @@ export default {
                     message: 'CM must be greater than 0 for all selected rows.'
                 },
                 {
+                    field: 'os_order_qty',
+                    isValid: val => val > 0,
+                    message: 'Order Qty must be greater than 0 for all selected rows.'
+                },
+                {
                     field: 'product_type',
                     isValid: val => val != null,
                     message: 'Product Type cannot be null for all selected rows.'
@@ -1084,6 +1106,14 @@ export default {
         },
         okModal() {
             $('#orderClrModal').modal('hide');
+        },
+        onColorSelect(clr, item) {
+            if (clr.clr_id === null || clr.clr_id === 0) {
+              clr.clr_qty = 0;
+            } else {
+              clr.clr_qty = clr.max_transfer_qty;
+            }
+            this.onChangeTransQty(item);
         },
         onChangeTransQty(clrData) {
           let total = 0;

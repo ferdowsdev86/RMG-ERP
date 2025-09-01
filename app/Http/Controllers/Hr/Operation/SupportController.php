@@ -1903,6 +1903,7 @@ class SupportController extends Controller
                 ->where('m.remarks', '!=', 'DSI')
                 ->where('b.as_subsection_id', '!=', 108)
                 ->whereNotIn('b.as_department_id', [53, 64])
+                ->whereNotIn('b.as_line_id', [465])
                 ->where(function ($query) {
                     $query->where(function ($q) {
                         $q->where('m.shift_start', 'like', '%18:00:00')

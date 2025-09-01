@@ -5,50 +5,67 @@
                 <div class="row">
                     <div class="col-sm-12 col-md-4">
                         <div class="btn-group" role="group">
-                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <button id="per-page-dropdown" type="button"
+                                class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown"
+                                aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
                             </button>
                             <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                                <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                    :key="show_per_page_index" class="dropdown-item"
+                                    @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                             </div>
                         </div>
-                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
+                            <i class="la la-refresh"></i> Refresh </a>
                     </div>
                     <div class="col-sm-12 col-md-6">
                         <div class="d-flex gap-3 flex-wrap">
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-success me-1" id="customCheck-1" v-model="search_fields.fabric">
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-success me-1" id="customCheck-1"
+                                    v-model="search_fields.fabric">
                                 <label class="custom-control-label" for="customCheck-1">Fabric</label>
                             </div>
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-2" v-model="search_fields.accessories">
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-2"
+                                    v-model="search_fields.accessories">
                                 <label class="custom-control-label" for="customCheck-2">Accessories</label>
                             </div>
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-3" v-model="search_fields.chemical">
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-3"
+                                    v-model="search_fields.chemical">
                                 <label class="custom-control-label" for="customCheck-3">Chemical</label>
                             </div>
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-4" v-model="search_fields.machinaries">
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-4"
+                                    v-model="search_fields.machinaries">
                                 <label class="custom-control-label" for="customCheck-4">Machinaries</label>
                             </div>
-                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-5" v-model="search_fields.pending_audit">
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-5"
+                                    v-model="search_fields.pending_audit">
                                 <label class="custom-control-label" for="customCheck-5">Pending Audit</label>
                             </div>
-                            <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i class="las la-search"></i> Search </a>
+                            <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i
+                                    class="las la-search"></i> Search </a>
                         </div>
                     </div>
 
                     <div class="col-sm-12 col-md-2">
                         <div class="form-group has-search">
                             <span class="fa fa-search form-control-feedback"></span>
-                            <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                            <input type="search" class="form-control border-primary search-input"
+                                v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
                             <!--<span class="fa fa-times form-control-clear"></span>-->
                         </div>
                     </div>
                 </div>
-                <br/>
+                <br />
                 <template>
                     <div class="row">
                         <div class="col-sm-12 col-md-12">
@@ -56,7 +73,9 @@
                                 <table class="table table-bordered table-sm" id="app-table">
                                     <thead>
                                         <tr>
-                                            <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                            <th class="text-center table-title"
+                                                v-for="(column, index) in options.columns" v-if="column.isVisible"
+                                                :key="index">
                                                 {{ column.title }}
 
                                                 <!-- <template v-if="column.orderable">
@@ -75,68 +94,145 @@
                                     </thead>
                                     <tbody>
                                         <loader v-if="options.loader" :columns="options.columns" />
-                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.btb_status) === 1 ? '' : 'background:#ffcaca;'">
-                                            <td :style="{textAlign:column.textAlign,backgroundColor: column.key === 'pi_no' ? (parseInt(row.cm_download_status) === 1 ? '#8BC34A' : '') : ''}" v-for="(column, column_index) in options.columns" :key="column_index" @click="column.key === 'file_no' ? add_file(row) : (column.key === 'pi_no' ? copyToClipboard(row[column.key]) : '')">
+                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
+                                            :style="parseInt(row.btb_status) === 1 ? '' : 'background:#ffcaca;'">
+                                            <td :style="{ textAlign: column.textAlign, backgroundColor: column.key === 'pi_no' ? (parseInt(row.cm_download_status) === 1 ? '#8BC34A' : '') : '' }"
+                                                v-for="(column, column_index) in options.columns" :key="column_index"
+                                                @click="column.key === 'file_no' ? add_file(row) : (column.key === 'pi_no' ? copyToClipboard(row[column.key]) : '')">
                                                 <template v-if="column.type === 'sl'">
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
                                                 </template>
                                                 <template v-else-if="column.type === 'text'">
-                                                        <template v-if="column.key === 'pi_no'">
-                                                            <span  class="text-center" style="font-weight: 600;"  data-toggle="tooltip" data-placement="top" :title="parseInt(row.cm_download_status) === 1 ? 'Pi File Downloaded' : ''">{{ row[column.key] }}</span>
-                                                        </template>
-                                                        <template v-else-if="column.key === 'tt_payment'">
-                                                            <template v-if="parseInt(row.block_status) === 1">
-                                                                <span  class="badge badge-primary w-100" style="background: #0097A7 !important;">BLOCK PI</span>
-                                                            </template>
-                                                            <template v-else>
-                                                                <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0" class="badge badge-success w-100" style="background:#66BB6A !important;">TT</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 4" class="badge badge-warning w-100" style="background:#66BB6A !important;">TT</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="badge badge-warning w-100" style="background:#9E9D24 !important;">FOC TT</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 3 && parseInt(row.pi_type) === 0" class="badge badge-warning w-100" style="background:#673AB7 !important;">RTGS</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"  class="badge badge-primary w-100" style="background: #0097A7 !important;">REGULAR PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"  class="badge badge-primary w-100" style="background: #0097A7 !important;">DIRECT PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"  class="badge badge-danger w-100"  style="background:darkred !important;">CHEMICAL PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 3"  class="badge badge-info w-100"  style="background:chocolate !important;">MACHINARIS PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 3"  class="badge badge-info w-100"  style="background:chocolate !important;">MACHINARIS PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 3"  class="badge badge-info w-100"  style="background:chocolate !important;">MACHINARIS PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 4"  class="badge badge-secondary w-100"  style="background:grey !important;">OTHERS PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 5"  class="badge badge-secondary w-100"  style="background:grey !important;">TRADING PI</span>
-                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 6"  class="badge badge-secondary w-100"  style="background:grey !important;">WASH PI</span>
-                                                            </template>
-                                                        </template>
-                                                        <template v-else-if="column.key === 'tt_approval_status'">
-                                                            <span v-if="parseInt(row.tt_approval_status) === 1 && parseInt(row.tt_foc_type) !== 0" class="badge badge-success">Approved</span>
-                                                            <span v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0" class="badge badge-danger">Pending</span>
-                                                            <span v-else>-</span>
-                                                        </template>
-                                                        <template v-else-if="column.key === 'audit'">
-                                                            <template v-if="row['pi_item']">
-                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-warning">{{ row[column.key] }}</span>
-                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-success">{{ row[column.key] }}</span>
-                                                                <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-danger">{{ row[column.key] }}</span>
-                                                            </template>
-                                                            <template v-else>
-                                                                <span>-</span>
-                                                            </template>
-                                                        </template>
-                                                        <template v-else-if="column.key === 'send_date'">
-                                                            <strong>Generated At: </strong> {{ dateFormat(row.created_at) }}<br>
-                                                            <strong>Sent Date: </strong>  {{ dateFormat(row.sent_date)}}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'btb_authorization'">
-                                                            <template v-if="parseInt(row.btb_authorization) === 2">
-                                                                <span class="badge badge-success">Authorized For LC Open</span>
-                                                            </template>
-                                                            <template v-else>
-                                                                <span>-</span>
-                                                            </template>
+                                                    <template v-if="column.key === 'pi_no'">
+                                                        <span class="text-center" style="font-weight: 600;"
+                                                            data-toggle="tooltip" data-placement="top"
+                                                            :title="parseInt(row.cm_download_status) === 1 ? 'Pi File Downloaded' : ''">{{
+                                                            row[column.key] }}</span>
+                                                    </template>
+                                                    <template v-else-if="column.key === 'tt_payment'">
+                                                        <template v-if="parseInt(row.block_status) === 1">
+                                                            <span class="badge badge-primary w-100"
+                                                                style="background: #0097A7 !important;">BLOCK PI</span>
                                                         </template>
                                                         <template v-else>
-                                                            <label v-if="parseInt(row.pi_type) === 5 && column.key === 'total_pi_value'">
-                                                                {{ row.pi_lc_portion > 0 ? row.pi_lc_portion : row[column.key] }}
-                                                            </label>
-                                                            <label v-else>{{ row[column.key] }}</label>
+                                                            <span
+                                                                v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0"
+                                                                class="badge badge-success w-100"
+                                                                style="background:#66BB6A !important;">TT</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 4"
+                                                                class="badge badge-warning w-100"
+                                                                style="background:#66BB6A !important;">TT</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0"
+                                                                class="badge badge-warning w-100"
+                                                                style="background:#9E9D24 !important;">FOC TT</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 3 && parseInt(row.pi_type) === 0"
+                                                                class="badge badge-warning w-100"
+                                                                style="background:#673AB7 !important;">RTGS</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"
+                                                                class="badge badge-primary w-100"
+                                                                style="background: #0097A7 !important;">REGULAR
+                                                                PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"
+                                                                class="badge badge-primary w-100"
+                                                                style="background: #0097A7 !important;">DIRECT PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"
+                                                                class="badge badge-danger w-100"
+                                                                style="background:darkred !important;">CHEMICAL
+                                                                PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 3"
+                                                                class="badge badge-info w-100"
+                                                                style="background:chocolate !important;">MACHINARIS
+                                                                PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 3"
+                                                                class="badge badge-info w-100"
+                                                                style="background:chocolate !important;">MACHINARIS
+                                                                PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 3"
+                                                                class="badge badge-info w-100"
+                                                                style="background:chocolate !important;">MACHINARIS
+                                                                PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 4"
+                                                                class="badge badge-secondary w-100"
+                                                                style="background:grey !important;">OTHERS PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 5"
+                                                                class="badge badge-secondary w-100"
+                                                                style="background:grey !important;">TRADING PI</span>
+                                                            <span
+                                                                v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 6"
+                                                                class="badge badge-secondary w-100"
+                                                                style="background:grey !important;">WASH PI</span>
                                                         </template>
+                                                    </template>
+                                                    <template v-else-if="column.key === 'tt_approval_status'">
+                                                        <span
+                                                            v-if="parseInt(row.tt_approval_status) === 1 && parseInt(row.tt_foc_type) !== 0"
+                                                            class="badge badge-success">Approved</span>
+                                                        <span
+                                                            v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0"
+                                                            class="badge badge-danger">Pending</span>
+                                                        <span v-else>-</span>
+                                                    </template>
+                                                    <template v-else-if="column.key === 'audit'">
+                                                        <template v-if="row['pi_item']">
+                                                            <span :style="`text-transform: ${column.textTransform}`"
+                                                                v-if="row[column.key] == 'pending'"
+                                                                class="badge badge-warning"
+                                                                :title="`${row.audit_remarks ?? ''}`">
+                                                                {{ row[column.key] }}
+                                                            </span>
+
+                                                            <span :style="`text-transform: ${column.textTransform}`"
+                                                                v-if="row[column.key] == 'approved'"
+                                                                class="badge badge-success"
+                                                                >
+                                                                {{ row[column.key] }}
+                                                            </span>
+
+                                                            <span :style="`text-transform: ${column.textTransform}`"
+                                                                v-if="row[column.key] == 'rejected'"
+                                                                class="badge badge-danger"
+                                                                :title="`${row.audit_remarks ?? ''}`">
+                                                                {{ row[column.key] }}
+                                                            </span>
+                                                        </template>
+
+                                                        <template v-else>
+                                                            <span>-</span>
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.key === 'send_date'">
+                                                        <strong>Generated At: </strong> {{ dateFormat(row.created_at)
+                                                        }}<br>
+                                                        <strong>Sent Date: </strong> {{ dateFormat(row.sent_date) }}
+                                                    </template>
+                                                    <template v-else-if="column.key === 'btb_authorization'">
+                                                        <template v-if="parseInt(row.btb_authorization) === 2">
+                                                            <span class="badge badge-success">Authorized For LC
+                                                                Open</span>
+                                                        </template>
+                                                        <template v-else>
+                                                            <span>-</span>
+                                                        </template>
+                                                    </template>
+                                                    <template v-else>
+                                                        <label
+                                                            v-if="parseInt(row.pi_type) === 5 && column.key === 'total_pi_value'">
+                                                            {{ row.pi_lc_portion > 0 ? row.pi_lc_portion :
+                                                            row[column.key] }}
+                                                        </label>
+                                                        <label v-else>{{ row[column.key] }}</label>
+                                                    </template>
                                                 </template>
                                                 <template v-else-if="column.type === 'link'">
                                                     <a :href="column.url">{{ row[column.key] }}</a>
@@ -151,58 +247,80 @@
 
                                                 <template v-else-if="column.type === 'action'">
                                                     <div class="btn-group">
-                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true"
+                                                            aria-expanded="true" title="Action"
+                                                            @click.prevent="closeAction">
                                                             <i class="las la-cog icon-action action-icon-group"></i>
                                                         </a>
                                                         <div class="dropdown-menu dropdown-button-menu">
 
                                                             <a :href="row[column.key].view.url" target="_blank"
-                                                            type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                                type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                                     class="ace-icon fa fa-eye bigger-120"></i>
-                                                                <span class="text-black">{{row[column.key].view.name}}</span>
+                                                                <span
+                                                                    class="text-black">{{ row[column.key].view.name }}</span>
                                                             </a>
 
-                                                            <a v-if="parseInt(row.tt_foc_type) !== 2" :href="row[column.key].revision.url"  target="_blank" type="button"
+                                                            <a v-if="parseInt(row.tt_foc_type) !== 2"
+                                                                :href="row[column.key].revision.url" target="_blank"
+                                                                type="button"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                                     class="text-warning fa fa-pencil bigger-120"></i><span
-                                                                    class="text-black"> {{row[column.key].revision.name}}</span></a>
+                                                                    class="text-black">
+                                                                    {{ row[column.key].revision.name }}</span></a>
 
                                                             <a :href="row[column.key].download.url" target="_blank"
-                                                            type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                <i class="fa fa-download" :class="parseInt(row.total_file) > 0 ? 'text-success' : 'text-muted'"></i>
-                                                                <span class="text-black">{{ row[column.key].download.name }}</span>
+                                                                type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                <i class="fa fa-download"
+                                                                    :class="parseInt(row.total_file) > 0 ? 'text-success' : 'text-muted'"></i>
+                                                                <span class="text-black">{{
+                                                                    row[column.key].download.name }}</span>
                                                             </a>
 
-                                                            <a v-if="parseInt(row.btb_status) === 0" @click="returnModal(row,options.responseData.indexOf(row))" :disabled="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true"
+                                                            <a v-if="parseInt(row.btb_status) === 0"
+                                                                @click="returnModal(row, options.responseData.indexOf(row))"
+                                                                :disabled="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? false : true"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
+                                                                <i class="fa fa-arrow-circle-left"
+                                                                    :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
-                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5' || row.pi_type == '6')" @click="add_file(row)"
+                                                            <a v-if="row.btb_status == '0' && (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5' || row.pi_type == '6')"
+                                                                @click="add_file(row)"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
                                                             </a>
                                                             <template v-if="hasPermission('PI Audit')">
-                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditApprove(row)">
+                                                                <a v-if="row.audit_status == 0" type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="auditApprove(row)">
                                                                     <i class="las la-check-circle"></i>
                                                                     <span class="text-black">Audit Approve</span>
                                                                 </a>
-                                                                <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditRejectModal(row)">
+                                                                <a v-if="row.audit_status == 0" type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="auditRejectModal(row)">
                                                                     <i class="las la-times-circle"></i>
                                                                     <span class="text-black">Audit Reject</span>
                                                                 </a>
                                                             </template>
                                                             <template v-if="attributes.btb_authorization">
-                                                                <a v-if="row.audit_status == 0 && parseInt(row.btb_authorization) === 1" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="authorizeToLCOpen(row)">
+                                                                <a v-if="row.audit_status == 0 && parseInt(row.btb_authorization) === 1"
+                                                                    type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="authorizeToLCOpen(row)">
                                                                     <i class="las la-check-circle"></i>
                                                                     <span class="text-black">Authorize to LC Open</span>
                                                                 </a>
                                                             </template>
                                                             <a v-if="parseInt(row.tt_foc_type) === 2
-                                                            && parseInt(row.tt_approval_status) === 1
+                                                                && parseInt(row.tt_approval_status) === 1
                                                             " href="javascript::void(0);" @click="showPostTTModal(row)"
-                                                            type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                                type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                                     class="ace-icon fa fa-pencil-square-o bigger-120"></i>
                                                                 <span class="text-black">Add TT Number</span>
                                                             </a>
@@ -211,7 +329,8 @@
                                                     <!-- </center> -->
                                                 </template>
                                                 <template v-else-if="column.type === 'custom-html'">
-                                                    <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                    <span :class="column.className"
+                                                        v-html="column.modifier(row[column.key], row)"></span>
                                                 </template>
                                             </td>
                                         </tr>
@@ -226,29 +345,36 @@
                             <nav aria-label="Page navigation example">
                                 <ul class="pagination justify-content-end">
                                     <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                        <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                                class="las la-angle-double-left"></i> First </a>
                                     </li>
                                     <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                        <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                            title="Previous">
                                             <i class="las la-angle-left"></i>
                                         </a>
                                     </li>
 
                                     <template v-for="(pagination, pagination_index) in options.links.pagination_links">
-                                        <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                        <li class="page-item"
+                                            :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
                                             <a class="page-link" @click.prevent="getListData(pagination.url)">
                                                 {{ pagination.label }}
                                             </a>
                                         </li>
                                     </template>
 
-                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                        <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" title="Next"
+                                            @click.prevent="getListData(options.links.next)">
                                             <i class="las la-angle-right"></i>
                                         </a>
                                     </li>
-                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i
+                                                class="las la-angle-double-right"></i> </a>
                                     </li>
                                 </ul>
                             </nav>
@@ -310,17 +436,17 @@
                     <form id="sampleModal">
                         <div class="col-md-12">
                             <div class="form-group has-required has-float-label">
-                               <input type="text" id="post_tt_no" v-model="postTTData.post_tt_no" class="form-control">
+                                <input type="text" id="post_tt_no" v-model="postTTData.post_tt_no" class="form-control">
                                 <label for="post_tt_no">Post TT No</label>
                             </div>
                         </div>
                         <div style=" border-top: 1px solid #d7dbda; padding: 10px; text-align: right;">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white"
                                 @click="postTTModal = false">
-                               <i class="fa fa-times-cirlce-o"></i> Close
+                                <i class="fa fa-times-cirlce-o"></i> Close
                             </button>
-                            <button type="button" data-dismiss="modal" class="btn btn-primary btn-sm text-white ml-2" :disabled="btnDisable"
-                                @click="savePostTTData()">
+                            <button type="button" data-dismiss="modal" class="btn btn-primary btn-sm text-white ml-2"
+                                :disabled="btnDisable" @click="savePostTTData()">
                                 <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Save
                             </button>
                         </div>
@@ -342,9 +468,10 @@
                     <v-card-text class="card-padding">
                         <v-container>
                             <div class="form-group has-required has-float-label">
-                                <v-select class="select-data" id="file_no" :filterable="false" v-model="inputFile.file_id"
-                                    :options="file" label="file_no" :reduce="(file) => file.id"
-                                    @search="onSearchFile" placeholder="Choose File No..." @input="setFile">
+                                <v-select class="select-data" id="file_no" :filterable="false"
+                                    v-model="inputFile.file_id" :options="file" label="file_no"
+                                    :reduce="(file) => file.id" @search="onSearchFile" placeholder="Choose File No..."
+                                    @input="setFile">
                                     <template slot="no-options">
                                         Type to search File No. ...
                                     </template>
@@ -358,9 +485,8 @@
                                 <label for="bank">Bank :</label>
                             </div>
                             <div class="form-group has-float-label">
-                                <v-select class="select-data" v-model="inputFile.branch_id"
-                                    :options="bank_branch" label="branch_name"
-                                    :reduce="(branch) => branch.id" placeholder="Branch">
+                                <v-select class="select-data" v-model="inputFile.branch_id" :options="bank_branch"
+                                    label="branch_name" :reduce="(branch) => branch.id" placeholder="Branch">
                                 </v-select>
 
                                 <label for="branch">Branch</label>
@@ -406,21 +532,26 @@
             </v-card>
         </v-dialog> -->
 
-        <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
+        <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1"
+            aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title" id="exampleModalLabel"><b>Audit Reject PI: {{ audit.auditable.pi_no }}</b></h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="audit.modalDisplay = false"></button>
+                        <h4 class="modal-title" id="exampleModalLabel"><b>Audit Reject PI: {{ audit.auditable.pi_no
+                                }}</b></h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            @click="audit.modalDisplay = false"></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-group">
                             <label for="exampleFormControlTextarea1"><b></b>Rejection Note</b></label>
-                            <textarea v-model="audit.rejectionNote" class="form-control my-2" id="exampleFormControlTextarea1" rows="5"></textarea>
+                            <textarea v-model="audit.rejectionNote" class="form-control my-2"
+                                id="exampleFormControlTextarea1" rows="5"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="audit.modalDisplay = false">Close</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"
+                            @click="audit.modalDisplay = false">Close</button>
                         <button type="button" class="btn btn-warning" @click="auditReject">Reject</button>
                     </div>
                 </div>
@@ -434,13 +565,13 @@ import { http } from "@/http";
 import moment from 'moment'
 export default {
     name: "PIForwarding",
-    props:['attributes'],
+    props: ['attributes'],
     data() {
         return {
             file_dialog: false,
             file_dialog_title: true,
-            postTTModal:false,
-            postTTData:{},
+            postTTModal: false,
+            postTTData: {},
             file: [],
             bank_branch: [],
             selected_bank: '',
@@ -496,7 +627,7 @@ export default {
                         type: "sl",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "PI No.",
@@ -504,7 +635,7 @@ export default {
                         key: "pi_no",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'left'
+                        textAlign: 'left'
                     },
                     {
                         title: "Supplier",
@@ -512,7 +643,7 @@ export default {
                         key: "sup_name",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'left',
+                        textAlign: 'left',
                         textTransform: 'capitalize'
                     },
                     {
@@ -521,7 +652,7 @@ export default {
                         key: "file_no",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "SC/ELC No.",
@@ -529,7 +660,7 @@ export default {
                         key: "lc_contract_no",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'left'
+                        textAlign: 'left'
                     },
                     {
                         title: "Buyer",
@@ -537,7 +668,7 @@ export default {
                         key: "b_shortname",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
 
                     // {
@@ -561,7 +692,7 @@ export default {
                         key: "total_pi_qty",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "PI Value",
@@ -569,7 +700,7 @@ export default {
                         key: "total_pi_value",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'right'
+                        textAlign: 'right'
                     },
                     {
                         title: "PI For",
@@ -577,7 +708,7 @@ export default {
                         key: "pi_item",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "PI Status",
@@ -585,7 +716,7 @@ export default {
                         key: "tt_payment",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "PI TT Approval Status",
@@ -593,7 +724,7 @@ export default {
                         key: "tt_approval_status",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                     {
                         title: "Audit Status",
@@ -601,7 +732,7 @@ export default {
                         key: "audit",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center',
+                        textAlign: 'center',
                         textTransform: 'capitalize'
                     },
                     {
@@ -610,7 +741,7 @@ export default {
                         key: "btb_authorization",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center',
+                        textAlign: 'center',
                         textTransform: 'capitalize'
                     },
                     {
@@ -619,7 +750,7 @@ export default {
                         key: "post_tt_no",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center',
+                        textAlign: 'center',
                     },
                     {
                         title: "Generated By",
@@ -627,7 +758,7 @@ export default {
                         key: "created_by",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center',
+                        textAlign: 'center',
                     },
                     {
                         title: "Date",
@@ -635,7 +766,7 @@ export default {
                         key: "send_date",
                         isVisible: true,
                         orderable: false,
-                        textAlign:'center',
+                        textAlign: 'center',
                     },
                     {
                         title: "Action",
@@ -644,7 +775,7 @@ export default {
                         isVisible: true,
                         orderable: false,
                         componentName: "action-button",
-                        textAlign:'center'
+                        textAlign: 'center'
                     },
                 ],
                 meta: {},
@@ -668,8 +799,8 @@ export default {
                 auditable: null,
                 rejectionNote: null,
             },
-            btnLoader:false,
-            btnDisable:false
+            btnLoader: false,
+            btnDisable: false
         };
     },
 
@@ -717,41 +848,37 @@ export default {
 
     },
     methods: {
-        dateFormat(value)
-        {
+        dateFormat(value) {
             return moment(value).format('DD-MMM-YYYY');
         },
-        showPostTTModal(row){
+        showPostTTModal(row) {
             this.postTTData = {
-                id:row.id,
-                pi_no:row.pi_no,
-                post_tt_no:row.post_tt_no
+                id: row.id,
+                pi_no: row.pi_no,
+                post_tt_no: row.post_tt_no
             };
             this.postTTModal = true;
         },
-        async savePostTTData()
-        {
-            if(this.btnDisable) return;
-            if(this.postTTData.post_tt_no)
-            {
+        async savePostTTData() {
+            if (this.btnDisable) return;
+            if (this.postTTData.post_tt_no) {
                 this.btnDisable = this.btnLoader = true;
                 await axios
-                .post('/commercial/import/pi-tt-no-update',this.postTTData)
-                .then((res) => {
-                    this.btnDisable = this.btnLoader = true;
-                    $.notify(res.data.message,res.data.status);
-                    if(res.data.status === 'success')
-                    {
-                        this.postTTModal = false;
-                        this.postTTData = {};
-                        this.getListData();
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-            }else{
-                $.notify("Please insert tt no","error");
+                    .post('/commercial/import/pi-tt-no-update', this.postTTData)
+                    .then((res) => {
+                        this.btnDisable = this.btnLoader = true;
+                        $.notify(res.data.message, res.data.status);
+                        if (res.data.status === 'success') {
+                            this.postTTModal = false;
+                            this.postTTData = {};
+                            this.getListData();
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            } else {
+                $.notify("Please insert tt no", "error");
             }
         },
         copyToClipboard(text) {
@@ -769,7 +896,7 @@ export default {
         async authorizeToLCOpen(pi) {
             if (confirm(`Are you sure you want to authorize this PI ${pi.pi_no} for open LC?`)) {
                 http.get(`/commercial/import/pi/btb-authorization/${pi.id}`).then(res => {
-                    $.notify(res.data.message,res.data.status);
+                    $.notify(res.data.message, res.data.status);
                     if (res.status == 200) {
                         let index = this.options.responseData.findIndex(d => {
                             return d.id == pi.id
@@ -806,7 +933,7 @@ export default {
         },
         async auditReject() {
             if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
-                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, {"notes": this.audit.rejectionNote}).then(res => {
+                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, { "notes": this.audit.rejectionNote }).then(res => {
                     if (res.status == 200) {
                         let index = this.options.responseData.findIndex(d => d.id == this.audit.auditable.id);
 
@@ -963,7 +1090,7 @@ export default {
             }
         },
         onSearchFile(search) {
-            if (search!=null && search.length) {
+            if (search != null && search.length) {
                 // this.searchFile(search);
                 // loading(true);
                 axios.get("/commercial/import/pi/search/file_list/",
@@ -984,40 +1111,40 @@ export default {
                     })
             }
         },
-        setFile(){
+        setFile() {
             this.bank_branch = [];
             this.inputFile.branch_id = null;
             this.selected_bank = '';
-            if(this.inputFile.file_id){
+            if (this.inputFile.file_id) {
                 // console.log(this.file);
                 let selectedFile = Object.values(this.file).find(obj => obj.id === this.inputFile.file_id);
-                if(selectedFile.bank==null){
+                if (selectedFile.bank == null) {
                     $.notify("Please include Bank on file setup For Branch", "error");
-                }else{
+                } else {
                     this.selected_bank = selectedFile.bank.bank_name;
                     axios.get("/commercial/import/pi/getBranch/",
-                    {
-                        params: {
-                            bank_id: selectedFile.bank.id,
-                        },
-                    })
-                    .then(response => {
-                        this.bank_branch = response.data;
-                        if(response.data.length==0){
-                            $.notify("There have no Branch on this file Bank", "error");
-                        }
-                    })
-                    .catch(error => {
-                        console.log(error)
-                        this.errors = true
-                    });
+                        {
+                            params: {
+                                bank_id: selectedFile.bank.id,
+                            },
+                        })
+                        .then(response => {
+                            this.bank_branch = response.data;
+                            if (response.data.length == 0) {
+                                $.notify("There have no Branch on this file Bank", "error");
+                            }
+                        })
+                        .catch(error => {
+                            console.log(error)
+                            this.errors = true
+                        });
                 }
             }
         },
-        saveFileAndBranch(){
-            if(!this.inputFile.file_id){
+        saveFileAndBranch() {
+            if (!this.inputFile.file_id) {
                 $.notify("file is required", "error");
-            }else{
+            } else {
                 axios
                     .post(
                         "/commercial/import/pi/saveFileAndBranch",
@@ -1151,13 +1278,18 @@ table tr th {
     z-index: 10;
     background: #089bab;
 }
+
 .custom-label-warning {
     background: orange !important;
     color: #fff !important;
 }
+
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
 }
-#app-table thead th{white-space: nowrap !important;}
+
+#app-table thead th {
+    white-space: nowrap !important;
+}
 </style>

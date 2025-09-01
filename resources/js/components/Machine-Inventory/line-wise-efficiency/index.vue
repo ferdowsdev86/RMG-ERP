@@ -45,7 +45,22 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <div class="row">
+                <div class="row" v-if="loading">
+                    <div v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                        <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                            <div id="container-loader">
+                                <div id="one"></div>
+                                <div id="two"></div>
+                                <div id="three"></div>
+                            </div>
+                            <div id="four"></div>
+                            <div id="five"></div>
+                            <div id="six"></div>
+                            <div id="seven"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" v-else>
                     <div class="col-4"></div>
                     <div class="col-4">
                         <p style="text-align: center;">
@@ -225,7 +240,7 @@ export default {
             fields: {
                 unit_id: null,
                 production_date: null,
-                shift_id: null
+                shift_id: 1
             },
             input_field: {
                 unit_name: null,
@@ -239,6 +254,7 @@ export default {
             lineEfficiencyData: [],
             modalOpendLine: null,
             dataMode: null,
+            loading: false,
             // summary: {
             //     line_plan_target: null,
             //     floor_plan_target: null,
@@ -311,6 +327,7 @@ export default {
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
+            self.loading = true;
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
                     .get(`/ind_eng/line_wise_efficiency/${this.fields.unit_id}/edit`, {
@@ -325,19 +342,15 @@ export default {
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.data.values ? Object.values(response.data.data.values) : [];
                         self.summary = response.data.data.summary;
-                        console.log(self.summary.plan_efficiency_by_floor[89])
-                        // if (self.summary.plan_efficiency_by_floor_in_json != undefined) {
-                        //     self.summary.plan_efficiency_by_floor = JSON.parse(self.summary.plan_efficiency_by_floor_in_json)
-                        //     console.log(self.summary.plan_efficiency_by_floor);
-                        // }
-                        // self.summary = response.data.summary ?? {
-                        //     line_plan_target: null,
-                        //     floor_plan_target: null,
-                        //     total_plan_target: null,
-                        //     line_sah: null,
-                        //     floor_sah: null,
-                        //     total_sah: null,
-                        // };
+                        
+                        self.loading = false;
+                    })
+                    .catch(function (error) {
+                        if (error && error.response && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, "error");
+                        }
+                        
+                        self.loading = false;
                     });
 
             }

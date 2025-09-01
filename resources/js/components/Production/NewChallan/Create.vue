@@ -297,7 +297,7 @@
                                             id="remarks" 
                                             v-model="inputField.remarks" 
                                             :options="remarks_types" 
-                                            placeholder="Select Buyer...">
+                                            placeholder="Select Remarks...">
                                         </v-select>
 
                                         <textarea v-else id="remarks" v-model="inputField.remarks"

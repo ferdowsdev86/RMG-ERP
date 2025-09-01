@@ -2115,7 +2115,7 @@ class NewChallanController extends Controller
                     $q->where('o.os_order_code','like',"%{$order_code}%");
                 })
                 ->when($stl_no,function($q) use ($stl_no){
-                    $q->where('o.stlyle','like',"%{$stl_no}%");
+                    $q->where('o.style','like',"%{$stl_no}%");
                 })
                 ->when($clr_name,function($q) use ($clr_name){
                     $q->where(function($c) use ($clr_name){

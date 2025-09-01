@@ -2208,80 +2208,86 @@ class NewChallanController extends Controller
         $article      = $request->article ?? null;
         $order_code     = $request->order_code ?? null;
         // $po_no        = $request->po_no ?? null;
-        $accessories = DB::table("mbm_store_inventory.st_accessories_details as a")
-        ->join('mbm_store_inventory.gate_in as g','a.gate_in_id','g.id')
-        ->join('mbm_store_inventory.gate_in_details as gid','a.gate_in_details_id','gid.id')
-        ->leftJoin('mr_buyer as byr','g.mr_buyer_b_id','byr.b_id')
-        ->leftJoin('mr_supplier as sup','g.mr_supplier_id','sup.sup_id')
-        ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
-        ->leftJoin('mr_style as st','o.mr_style_stl_id','st.stl_id')
-        ->leftJoin('mr_purchase_order as po','a.po_id','po.po_id')
-        ->leftJoin('mr_country as c','a.cnt_id','c.cnt_id')
-        ->leftJoin('mr_material_color as cl','a.clr_id','cl.clr_id')
-        ->leftJoin('mr_article as art','a.art_id','art.id')
-        ->leftJoin('mr_product_size as sz','a.size_id','sz.id')
-        ->leftJoin('mr_tape_color as tp','a.tape_id','tp.id')
-        ->leftJoin('mr_supplier_shades as sd','a.shade_id','sd.id')
-        ->leftJoin('mr_tex_count as tx','a.tex_id','tx.id')
-        ->leftJoin('mr_thread_brand as br','a.brand','br.id')
-        ->leftJoin('mr_cat_item as item','a.mr_cat_item_id','item.id')
-        ->leftJoin('mbm_store_inventory.st_inventory as si',function($join){
-            $join->on('a.barcode','=','si.acc_code')->on('a.gate_in_id','=','si.gate_in_id');
-        })
-        ->selectRaw("a.id as st_acc_details_id,a.gate_in_id, a.gate_in_details_id,  a.cm_pi_details_id, a.type, a.clr_id, a.pi_uom_id as uom_id, a.qty, a.size, 
-            COALESCE(si.remaining_qty,a.receive_qty) as stock_qty, a.mr_cat_item_id, a.art_id, a.order_id, a.tape_id, a.shade_id, a.tex_id, a.barcode, a.cm_pi_size_details_id, 
-            a.cm_pi_zipper_details_id, a.st_acc_inspection_id, a.st_acc_inspection_sum_id, a.size_length, a.brand as thread_brand_id, a.depends_on, a.garments_qty,
-            a.import_child_pi_id, a.import_child_details_id, a.consumption, a.stl_id, a.po_id, a.size_id, a.unit_id, a.receiver_unit_id, a.gi_order_id,
-            a.bin_id, a.cnt_id,CONCAT(a.order_id,'_',IFNULL(a.garments_qty,0),'_',IFNULL(a.consumption,0),'_',IFNULL(a.art_id,0),'_',IFNULL(a.po_id,0),'_',IFNULL(a.cnt_id,0),'_',IFNULL(a.clr_id,0),
-            '_',IFNULL(a.size_id,0),'_',IFNULL(a.tape_id,0),'_',IFNULL(a.size,0),'_',IFNULL(a.size_length,0),'_',IFNULL(a.shade_id,0),'_',IFNULL(a.tex_id,0),'_',IFNULL(a.brand,0),'_',
-            IFNULL(a.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,byr.b_id,sup.sup_id,byr.b_name,sup.sup_name,
-            si.id as st_inv_id,g.challan_no,g.gate_in_code,gid.mr_order_bom_costing_booking_id as bom_id,st.stl_no,o.order_code,po.po_no,c.cnt_name,
-             (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,art.art_name,
-             sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tx.tex_type) as tex_name,
-             br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style")
-        ->whereNotNull('a.barcode')
-        ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))
-        ->when($package,fn($q) => $q->where('g.package','LIKE',"%{$package}%"))
-        ->when($item,fn($q) => $q->where('item.item_name','LIKE',"%{$item}%"))
-        // ->when($gate_in_code,fn($q) => $q->where('g.gate_in_code','LIKE',"%{$gate_in_code}%"))
-        ->when($buyer,fn($q) => $q->where('byr.b_name','LIKE',"%{$buyer}%")->orWhere('byr.b_shortname','LIKE',"%{$buyer}%"))
-        // ->when($sup_name,fn($q) => $q->where('sup.sup_name','LIKE',"%{$sup_name}%"))
-        ->when($order_code,fn($q) => $q->where('o.order_code','LIKE',"%{$order_code}%"))
-        // ->when($po_no,fn($q) => $q->where('po.po_no','LIKE',"%{$po_no}%"))
-        ->when($article,fn($q) => $q->where('art.art_name','LIKE',"%{$article}%"))
-        // ->when($cnt_name,fn($q) => $q->where('c.cnt_name','LIKE',"%{$cnt_name}%"))
-        ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
-        ->whereRaw("COALESCE(si.remaining_qty,a.receive_qty) > 0")
-        // ->when($size,fn($q) => $q->where('sz.mr_product_pallete_name','LIKE',"%{$size}%"))
-        // ->when($size_length,fn($q) => $q->where('a.size_length','LIKE',"%{$size_length}%"))
-        // ->when($tape_color,fn($q) => $q->where('tp.tape_color','LIKE',"%{$tape_color}%"))
-        // ->when($shade,fn($q) => $q->where('sd.shade_name','LIKE',"%{$shade}%"))
-        // ->when($tex,fn($q) => $q->where('tx.tex_name','LIKE',"%{$tex}%"))
-        // ->when($brand,fn($q) => $q->where('br.name','LIKE',"%{$brand}%"))
-        ->get();
+        try {
+            $accessories = DB::table("mbm_store_inventory.st_accessories_details as a")
+            ->join('mbm_store_inventory.gate_in as g','a.gate_in_id','g.id')
+            ->join('mbm_store_inventory.gate_in_details as gid','a.gate_in_details_id','gid.id')
+            ->leftJoin('mr_buyer as byr','g.mr_buyer_b_id','byr.b_id')
+            ->leftJoin('mr_supplier as sup','g.mr_supplier_id','sup.sup_id')
+            ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
+            ->leftJoin('mr_style as st','o.mr_style_stl_id','st.stl_id')
+            ->leftJoin('mr_purchase_order as po','a.po_id','po.po_id')
+            ->leftJoin('mr_country as c','a.cnt_id','c.cnt_id')
+            ->leftJoin('mr_material_color as cl','a.clr_id','cl.clr_id')
+            ->leftJoin('mr_article as art','a.art_id','art.id')
+            ->leftJoin('mr_product_size as sz','a.size_id','sz.id')
+            ->leftJoin('mr_tape_color as tp','a.tape_id','tp.id')
+            ->leftJoin('mr_supplier_shades as sd','a.shade_id','sd.id')
+            ->leftJoin('mr_tex_count as tx','a.tex_id','tx.id')
+            ->leftJoin('mr_thread_brand as br','a.brand','br.id')
+            ->leftJoin('mr_cat_item as item','a.mr_cat_item_id','item.id')
+            ->leftJoin('mbm_store_inventory.st_inventory as si',function($join){
+                $join->on('a.barcode','=','si.acc_code')->on('a.gate_in_id','=','si.gate_in_id');
+            })
+            ->selectRaw("a.id as st_acc_details_id,a.gate_in_id, a.gate_in_details_id,  a.cm_pi_details_id, a.type, a.clr_id, a.pi_uom_id as uom_id, a.qty, a.size, 
+                COALESCE(si.remaining_qty,a.receive_qty) as stock_qty, a.mr_cat_item_id, a.art_id, a.order_id, a.tape_id, a.shade_id, a.tex_id, a.barcode, a.cm_pi_size_details_id, 
+                a.cm_pi_zipper_details_id, a.st_acc_inspection_id, a.st_acc_inspection_sum_id, a.size_length, a.brand as thread_brand_id, a.depends_on, a.garments_qty,
+                a.import_child_pi_id, a.import_child_details_id, a.consumption, a.stl_id, a.po_id, a.size_id, a.unit_id, a.receiver_unit_id, a.gi_order_id,
+                a.bin_id, a.cnt_id,CONCAT(a.order_id,'_',IFNULL(a.garments_qty,0),'_',IFNULL(a.consumption,0),'_',IFNULL(a.art_id,0),'_',IFNULL(a.po_id,0),'_',IFNULL(a.cnt_id,0),'_',IFNULL(a.clr_id,0),
+                '_',IFNULL(a.size_id,0),'_',IFNULL(a.tape_id,0),'_',IFNULL(a.size,0),'_',IFNULL(a.size_length,0),'_',IFNULL(a.shade_id,0),'_',IFNULL(a.tex_id,0),'_',IFNULL(a.brand,0),'_',
+                IFNULL(a.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,byr.b_id,sup.sup_id,byr.b_name,sup.sup_name,
+                si.id as st_inv_id,g.challan_no,g.gate_in_code,gid.mr_order_bom_costing_booking_id as bom_id,st.stl_no,o.order_code,po.po_no,c.cnt_name,
+                (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,art.art_name,
+                sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tx.tex_type) as tex_name,
+                br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style")
+            ->whereNotNull('a.barcode')
+            ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))
+            ->when($package,fn($q) => $q->where('g.package','LIKE',"%{$package}%"))
+            ->when($item,fn($q) => $q->where('item.item_name','LIKE',"%{$item}%"))
+            // ->when($gate_in_code,fn($q) => $q->where('g.gate_in_code','LIKE',"%{$gate_in_code}%"))
+            ->when($buyer,fn($q) => $q->where('g.mr_buyer_b_id',$buyer))
+            // ->when($sup_name,fn($q) => $q->where('sup.sup_name','LIKE',"%{$sup_name}%"))
+            ->when($order_code,fn($q) => $q->where('o.order_code','LIKE',"%{$order_code}%"))
+            // ->when($po_no,fn($q) => $q->where('po.po_no','LIKE',"%{$po_no}%"))
+            ->when($article,fn($q) => $q->where('art.art_name','LIKE',"%{$article}%"))
+            // ->when($cnt_name,fn($q) => $q->where('c.cnt_name','LIKE',"%{$cnt_name}%"))
+            ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
+            ->whereRaw("COALESCE(si.remaining_qty,a.receive_qty) > 0")
+            // ->when($size,fn($q) => $q->where('sz.mr_product_pallete_name','LIKE',"%{$size}%"))
+            // ->when($size_length,fn($q) => $q->where('a.size_length','LIKE',"%{$size_length}%"))
+            // ->when($tape_color,fn($q) => $q->where('tp.tape_color','LIKE',"%{$tape_color}%"))
+            // ->when($shade,fn($q) => $q->where('sd.shade_name','LIKE',"%{$shade}%"))
+            // ->when($tex,fn($q) => $q->where('tx.tex_name','LIKE',"%{$tex}%"))
+            // ->when($brand,fn($q) => $q->where('br.name','LIKE',"%{$brand}%"))
+            ->get();
 
-        $visibilityConditions = [
-            'art_name'       => $accessories->whereNotNull('art_name')->count() > 0,
-            'po_no'      => $accessories->whereNotNull('po_no')->count() > 0,
-            'cnt_name'      => $accessories->whereNotNull('cnt_name')->count() > 0,
-            'clr_name'      => $accessories->whereNotNull('clr_name')->count() > 0,
-            'size_no'     => $accessories->whereNotNull('size_no')->count() > 0,
-            'tape_color'     => $accessories->whereNotNull('tape_color')->count() > 0,
-            'size_length'   => $accessories->whereNotNull('size_length')->count() > 0,
-            'shade_name' => $accessories->whereNotNull('shade_name')->count() > 0,
-            'tex_name'    => $accessories->whereNotNull('tex_name')->count() > 0,
-            'brand_name'       => $accessories->whereNotNull('brand_name')->count() > 0
-        ];
-
-        $columns = array_map(function ($column) use ($visibilityConditions) {
-            return [
-                'key' => $column['key'],
-                'value' => $column['value'],
-                'visible' => $visibilityConditions[$column['key']] ?? false,
-                'filter' => null
+            $visibilityConditions = [
+                'art_name'       => $accessories->whereNotNull('art_name')->count() > 0,
+                'po_no'      => $accessories->whereNotNull('po_no')->count() > 0,
+                'cnt_name'      => $accessories->whereNotNull('cnt_name')->count() > 0,
+                'clr_name'      => $accessories->whereNotNull('clr_name')->count() > 0,
+                'size_no'     => $accessories->whereNotNull('size_no')->count() > 0,
+                'tape_color'     => $accessories->whereNotNull('tape_color')->count() > 0,
+                'size_length'   => $accessories->whereNotNull('size_length')->count() > 0,
+                'shade_name' => $accessories->whereNotNull('shade_name')->count() > 0,
+                'tex_name'    => $accessories->whereNotNull('tex_name')->count() > 0,
+                'brand_name'       => $accessories->whereNotNull('brand_name')->count() > 0
             ];
-        }, self::COLUMNS);
-        return response()->json(compact('accessories','columns'));
+
+            $columns = array_map(function ($column) use ($visibilityConditions) {
+                return [
+                    'key' => $column['key'],
+                    'value' => $column['value'],
+                    'visible' => $visibilityConditions[$column['key']] ?? false,
+                    'filter' => null
+                ];
+            }, self::COLUMNS);
+            return response()->json(compact('accessories','columns'));
+        } catch (\Exception $th) {
+            return response()->json($th->getMessage());
+        }
+        
+        
 
     }
 

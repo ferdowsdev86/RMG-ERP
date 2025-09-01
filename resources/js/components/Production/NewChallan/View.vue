@@ -74,8 +74,17 @@
                                     <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) != 16">
                                          Factory Address :<br />
                                         {{ osUnitLabel }}
-                                        <br />
-                                        {{ resultData.master_data?.os_unit_info.address }}
+                                        <span v-if="resultData.master_data.os_unit_id">
+                                            <br />{{ resultData.master_data?.os_unit_info?.address }}
+                                        </span>
+                                        <span v-else-if="resultData.master_data.unit_id">
+                                            {{ resultData.master_data.factory_information.hr_unit_name }}
+                                            <br />
+                                            {{ resultData.master_data.factory_information.hr_unit_address }}
+                                            <br />
+                                            {{ resultData.master_data.factory_information.hr_unit_telephone }}
+                                        </span>
+                                        
                                     </template>
                                     <template v-else>
                                          Factory Address :<br />
@@ -94,21 +103,19 @@
                                     ">
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 2 && resultData.master_data.destination_address !== null">
                                         To Address : <br />
-                                        {{
-                                            resultData.master_data.destination_unit
-                                    }}
-                                    <br />
-                                    {{
-                                            resultData.master_data.destination_address
-                                    }}
-                                    <br />
-                                    {{
-                                            resultData.master_data.destination_telephone
-                                    }}
+                                        {{ resultData.master_data.destination_unit }}
+                                        <br />
+                                        {{ resultData.master_data.destination_address }}
+                                        <br />
+                                        {{ resultData.master_data.destination_telephone }}
                                     </template>
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 3">
                                         To Address: <br />
                                         <template v-if="(resultData.master_data.unit_id == '' || resultData.master_data.unit_id == null) && resultData.master_data.to_unit_id">
+                                            {{ resultData.master_data.destination_unit }}<br />
+                                            {{ resultData.master_data.destination_address }}
+                                        </template>
+                                        <template v-else-if="resultData.master_data.unit_id && resultData.master_data.to_unit_id">
                                             {{ resultData.master_data.destination_unit }}<br />
                                             {{ resultData.master_data.destination_address }}
                                         </template>
@@ -124,17 +131,11 @@
                                             {{ resultData.master_data.to_address }}
                                             </template>
                                             <template v-else>
-                                                {{
-                                                resultData.master_data.destination_unit
-                                                }}
+                                                {{ resultData.master_data.destination_unit }}
                                                 <br />
-                                                {{
-                                                        resultData.master_data.destination_address
-                                                }}
+                                                {{ resultData.master_data.destination_address }}
                                                 <br />
-                                                {{
-                                                        resultData.master_data.destination_telephone
-                                                }}
+                                                {{ resultData.master_data.destination_telephone }}
                                             </template>
                                         </template>
                                         <template v-else-if="parseInt(resultData.master_data.challan_type) === 6">

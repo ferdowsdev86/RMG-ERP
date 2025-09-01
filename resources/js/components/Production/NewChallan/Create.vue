@@ -861,7 +861,7 @@
                                         <button type="button" class="btn btn-sm mx-3" :class="inputField.custom_data === 2 ? 'btn-danger' : 'btn-success'" @click="toggleAccType()"><i class="fa" :class="inputField.custom_data === 2 ? 'fa-toggle-off' : 'fa-toggle-on'"></i> Custom Item</button>
                                         <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
                                     </div>
-                                    <div class="px-0 w-100" style="overflow: visible;">
+                                    <div class="px-0 w-100" :style="{overflow: inputField.custom_data === 2 ? 'scroll' : 'visible'}">
                                         <table class="table table-sm table-bordered">
                                             <thead>
                                                 <tr class="text-center bg-primary text-white">
@@ -1026,58 +1026,61 @@
                                                 </div>
                                             </template>
                                             <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="getAccList()" class="form-control">
-                                                        <label>Challan No</label>
+                                                <div class="grid-container pt-3">
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="getAccList()" class="form-control">
+                                                            <label>Challan No</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
-                                                        <label>Package</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
+                                                            <label>Package</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <!-- <input type="text" v-model="acc_search_params.buyer" @keydown.enter="getAccList()" class="form-control"> -->
-                                                        <v-select v-model="acc_search_params.buyer" :options="Object.values($parent.attributes.buyer)" @input="getAccList()" label="label" :reduce="b=>b.value" id="search_buyer"></v-select>
-                                                        <label>Buyer</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <!-- <input type="text" v-model="acc_search_params.buyer" @keydown.enter="getAccList()" class="form-control"> -->
+                                                            <v-select v-model="acc_search_params.buyer" :options="Object.values($parent.attributes.buyer)" @input="getAccList()" label="label" :reduce="b=>b.value" id="search_buyer"></v-select>
+                                                            <label>Buyer</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Item</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <!-- <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
+                                                                class="form-control"> -->
+                                                                <v-select v-model="acc_search_params.item" @input="getAccList()" :options="$parent.attributes.items" label="name" :reduce="i => i.id" id="item"></v-select>
+                                                            <label>Item</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                
-                                                <div class="col-md-2 pb-0 ">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Order No</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.stl_no"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Style</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Color</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Order No</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.article"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Article</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Color</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 pb-0 ">
-                                                    <div class="form-group mb-0 has-float-label">
-                                                        <button type="button" class="btn btn-sm btn-outline-danger ml-3"
-                                                            @click="resetAccSearchData()"><i class="fa fa-undo"></i></button>
+                                                    
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label">
+                                                            <button type="button" class="btn btn-sm btn-outline-danger ml-3"
+                                                                @click="resetAccSearchData()"><i class="fa fa-undo"></i></button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </template>
@@ -1142,6 +1145,7 @@
                                                             <th class="text-center sticky-head" scope="col">Pattern</th>
                                                             <th class="text-center sticky-head" scope="col">Qty (Yds)</th>
                                                         </tr>
+
                                                     </thead>
                                                     <tbody>
                                                         <template v-if="rollLoader">
@@ -1198,7 +1202,9 @@
                                                             <th class="text-center sticky-head" scope="col">Style</th>
                                                             <th class="text-center sticky-head" scope="col">Order No.</th>
                                                             <template v-if="accessories_columns.length > 0">
-                                                                <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
+                                                                <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">
+                                                                    <input type="search" v-model="column.filter" :id="`column_${l}`" :placeholder="column.value" class="form-control bg-white text-dark search-input" style="min-width: 100px;height:30px;line-height:30px;">
+                                                                </th>
                                                             </template>
                                                             <th class="text-center sticky-head" scope="col">BIN Status</th>
                                                             <th class="text-center sticky-head" scope="col">UOM</th>
@@ -1226,7 +1232,7 @@
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.stl_no ">{{ acc.stl_no }}</td>
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.order_code">{{ acc.order_code }}</td>
                                                                     <template v-if="accessories_columns.length > 0">
-                                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible" tyle="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"  :title="acc[column.key]">{{ acc[column.key] }}</td>
+                                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible" class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"  :title="acc[column.key]">{{ acc[column.key] }}</td>
                                                                     </template>
                                                                     <td class="text-center"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
                                                                     <td class="text-center">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
@@ -1432,7 +1438,7 @@ export default {
                 item:'',
                 order_code:'',
                 clr_name:'',
-                article:'',
+                stl_no:'',
                 unit_id:'',
             },
             orders: [],
@@ -1591,7 +1597,19 @@ export default {
 
         accessoriesList()
         {
-            return this.accessories ?? [];
+            let list = this.accessories ?? [];
+
+            // loop over each column that has a filter
+            this.accessories_columns.forEach(col => {
+            if (col.filter && col.filter.trim() !== "") {
+                list = list.filter(acc => {
+                const value = acc[col.key] ? acc[col.key].toString().toLowerCase() : "";
+                return value.includes(col.filter.toLowerCase());
+                });
+            }
+            });
+
+            return list;
         }
 
     },
@@ -1827,7 +1845,7 @@ export default {
             this.accessories = [];
             this.accessories_columns = [];
             this.acc_search_params.unit_id = this.inputField.unit;
-            const hasFilter = this.acc_search_params.challan_no || this.acc_search_params.package || this.acc_search_params.buyer || this.acc_search_params.item || this.acc_search_params.order_code || this.acc_search_params.clr_name || this.acc_search_params.article;
+            const hasFilter = this.acc_search_params.challan_no || this.acc_search_params.package || this.acc_search_params.buyer || this.acc_search_params.item || this.acc_search_params.order_code || this.acc_search_params.clr_name || this.acc_search_params.stl_no;
             if (hasFilter) {
                 this.rollLoader = true;
                 await axios.post(`/production/newchallan/accessories-data`,this.acc_search_params)
@@ -2116,7 +2134,7 @@ export default {
                 item:'',
                 order_code:'',
                 clr_name:'',
-                article:'',
+                stl_no:'',
                 unit_id:'',
             };
         },
@@ -2593,4 +2611,23 @@ export default {
     top: 25px;
     background: white;
 }
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px; /* spacing between fields */
+    align-items: start;
+  }
+
+  .grid-item {
+    width: 100%;
+  }
+
+  .grid-container .form-group {
+    width: 100%;
+  }
+
+  .grid-container .form-control,
+  .grid-container .v-select {
+    width: 100%; /* make inputs/selects stretch */
+  }
 </style>

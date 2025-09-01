@@ -105,11 +105,21 @@ class NewChallanController extends Controller
 
         $data['unit']       = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer']      = buyer_4_select();
+        $data['items']      = collect(item_by_id())
+                    ->filter(fn($item) => in_array($item->mcat_id, [2, 3]))
+                    ->map(function ($item) {
+                        // Transform each item as needed
+                        return [
+                            'id'   => $item->id,
+                            'name' => $item->item_name,
+                        ];
+                    })
+                    ->values()   // reset keys
+                    ->toArray();
         $data['country']    = country_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['uom']        = uom_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
-        $data['uom']        = uom_4_select();
         $data['req_type']   = request()->has('type') ? request()->type : '';
         $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
 
@@ -2205,7 +2215,7 @@ class NewChallanController extends Controller
         // $shade        = $request->shade ?? null;
         // $tex          = $request->tex ?? null;
         // $brand        = $request->brand ?? null;
-        $article      = $request->article ?? null;
+        $stl_no      = $request->stl_no ?? null;
         $order_code     = $request->order_code ?? null;
         // $po_no        = $request->po_no ?? null;
         try {
@@ -2243,13 +2253,13 @@ class NewChallanController extends Controller
             ->whereNotNull('a.barcode')
             ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))
             ->when($package,fn($q) => $q->where('g.package','LIKE',"%{$package}%"))
-            ->when($item,fn($q) => $q->where('item.item_name','LIKE',"%{$item}%"))
+            ->when($item,fn($q) => $q->where('a.mr_cat_item_id',$item))
             // ->when($gate_in_code,fn($q) => $q->where('g.gate_in_code','LIKE',"%{$gate_in_code}%"))
             ->when($buyer,fn($q) => $q->where('g.mr_buyer_b_id',$buyer))
             // ->when($sup_name,fn($q) => $q->where('sup.sup_name','LIKE',"%{$sup_name}%"))
             ->when($order_code,fn($q) => $q->where('o.order_code','LIKE',"%{$order_code}%"))
             // ->when($po_no,fn($q) => $q->where('po.po_no','LIKE',"%{$po_no}%"))
-            ->when($article,fn($q) => $q->where('art.art_name','LIKE',"%{$article}%"))
+            ->when($stl_no,fn($q) => $q->where('st.stl_no','LIKE',"%{$stl_no}%"))
             // ->when($cnt_name,fn($q) => $q->where('c.cnt_name','LIKE',"%{$cnt_name}%"))
             ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
             ->whereRaw("COALESCE(si.remaining_qty,a.receive_qty) > 0")

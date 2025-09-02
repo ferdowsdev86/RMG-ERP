@@ -4,7 +4,7 @@
             type="button" 
             class="btn btn-sm btn-info" 
             style="position: absolute; right: 180px; top: 90px; cursor: pointer; z-index: 1;" 
-            v-if="dataMode == 'generated' && generatedData.values.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data']) && displaySaveDataBtn" 
+            v-if="dataMode == 'generated' && generatedData.values.length > 0 && canAny(['Save Day Efficiency Data', 'Update Day Efficiency Data']) && displaySaveDataBtn" 
             @click="openSnapshotModal()">
             <i class="las la-save"></i> 
             Saved Data
@@ -41,7 +41,7 @@
                         </div>
                     </div>
                     <div class="col pb-0">
-                        <div class="form-group text-center" v-if="dataMode == 'snapshot' && snapshotData.details.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data'])">
+                        <div class="form-group text-center" v-if="dataMode == 'snapshot' && snapshotData.details.length > 0 && canAny(['Update Day Efficiency Data'])">
                             <button type="button" class="btn btn-sm btn-info" @click="getListData(true)">
                                 <i class="fa fa-cogs" aria-hidden="true"></i>
                                 Regenerate
@@ -1203,7 +1203,7 @@
                                     <v-col><h6 style="font-size: 2em;">New data has been generated for Saveing. Are you wish to <button type="button" class="btn btn-sm btn-warning" @click="storeSnapShotData">Continue?</button> | <button type="button" class="btn btn-sm btn-danger" @click="insertableDataset = null">No</button></h6></v-col>
                                 </v-row>
 
-                                <v-row v-if="insertableDataset != null && snapshotList.length != 0 && canAny(['Alter Day Efficiency Data'])">
+                                <v-row v-if="insertableDataset != null && snapshotList.length != 0 && canAny(['Update Day Efficiency Data'])">
                                     <v-col><h6 style="font-size: 2em;">Do you want to update the Day Efficiency Data? !!! Previous data will be replaced !!!<button type="button" class="btn btn-sm btn-warning" @click="storeSnapShotData">Yes!</button> | <button type="button" class="btn btn-sm btn-danger" @click="insertableDataset = null">No</button></h6></v-col>
                                 </v-row>
                             </template>

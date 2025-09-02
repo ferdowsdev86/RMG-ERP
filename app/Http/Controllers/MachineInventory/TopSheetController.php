@@ -799,6 +799,22 @@ class TopSheetController extends Controller
         // $params['date'] = $reportDate;
         // $params['startDate'] = $startDate;
         // $params['endDate'] = $endDate;
+        $lineIds = [];
+        if ($shift == DailyLineTarget::SHIFT_NIGHT) {
+            $onlyProductionLines = DB::table("pt_sewing_daily_line_targets as t")
+                    ->select("t.id as pt_id", "t.hr_line_id", "t.shift", "l.hr_line_name")
+                    ->leftJoin("daily_productions as d", "t.id", "d.pt_daily_line_target_id")
+                    ->leftJoin("hr_line as l", "l.hr_line_id", "t.hr_line_id")
+                    ->where("t.production_date", $fields->production_date)
+                    ->where("t.hr_unit_id", $fields->unit_id)
+                    ->where("t.shift", $shift)
+                    ->where("d.status", "Out")
+                    ->whereNotNull("d.id")
+                    ->get();
+
+            $lineIds = $onlyProductionLines->pluck("hr_line_id")->unique()->toArray();
+        }
+
         $params['unit'] = [$fields->unit_id];
         $planDateUnit = [];
 
@@ -816,8 +832,12 @@ class TopSheetController extends Controller
             ->where('llpe.unit_id', $fields->unit_id)
             ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
             ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->when((!empty($shift) && count($lineIds) > 0), function ($q) use ($lineIds) {
+                $q->whereIn('llpe.line_id', $lineIds);
+            })
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id','l.hr_line_floor_id')
             ->get();
+
         $floorPlanEffData = collect($getFloorPlanEff)
             ->groupBy('floor_id', true)
             ->map(function ($group) {
@@ -828,6 +848,7 @@ class TopSheetController extends Controller
                 $floor['month_eff'] = round(collect($floor['day_wise_eff'])->avg(),2);
                 return $floor;
             });
+
         $getLinePlanEff = DB::table('line_loading_plan_edge as llpe')
             ->select(
                 // 'llpe.line',
@@ -842,8 +863,12 @@ class TopSheetController extends Controller
             ->where('llpe.unit_id', $fields->unit_id)
             ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
             ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->when((!empty($shift) && count($lineIds) > 0), function ($q) use ($lineIds) {
+                $q->whereIn('llpe.line_id', $lineIds);
+            })
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
             ->get();
+
         $lineEffData = collect($getLinePlanEff)
             ->groupBy('plan_date', true)
             ->map(function ($group) {
@@ -2174,6 +2199,22 @@ class TopSheetController extends Controller
         // $params['date'] = $reportDate;
         // $params['startDate'] = $startDate;
         // $params['endDate'] = $endDate;
+        $lineIds = [];
+        if ($fields->shift_id == DailyLineTarget::SHIFT_NIGHT) {
+            $onlyProductionLines = DB::table("pt_sewing_daily_line_targets as t")
+                    ->select("t.id as pt_id", "t.hr_line_id", "t.shift", "l.hr_line_name")
+                    ->leftJoin("daily_productions as d", "t.id", "d.pt_daily_line_target_id")
+                    ->leftJoin("hr_line as l", "l.hr_line_id", "t.hr_line_id")
+                    ->where("t.production_date", $fields->production_date)
+                    ->where("t.hr_unit_id", $fields->unit_id)
+                    ->where("t.shift", $fields->shift_id)
+                    ->where("d.status", "Out")
+                    ->whereNotNull("d.id")
+                    ->get();
+
+            $lineIds = $onlyProductionLines->pluck("hr_line_id")->unique()->toArray();
+        }
+
         $params['unit'] = [$fields->unit_id];
         $planDateUnit = [];
 
@@ -2191,8 +2232,12 @@ class TopSheetController extends Controller
             ->where('llpe.unit_id', $fields->unit_id)
             ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
             ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->when((!empty($fields->shift_id) && count($lineIds) > 0), function ($q) use ($lineIds) {
+                $q->whereIn('llpe.line_id', $lineIds);
+            })
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id','l.hr_line_floor_id')
             ->get();
+
         $floorPlanEffData = collect($getFloorPlanEff)
             ->groupBy('floor_id', true)
             ->map(function ($group) {
@@ -2203,6 +2248,7 @@ class TopSheetController extends Controller
                 $floor['month_eff'] = round(collect($floor['day_wise_eff'])->avg(),2);
                 return $floor;
             });
+        
         $getLinePlanEff = DB::table('line_loading_plan_edge as llpe')
             ->select(
                 // 'llpe.line',
@@ -2217,8 +2263,12 @@ class TopSheetController extends Controller
             ->where('llpe.unit_id', $fields->unit_id)
             ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
             ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->when((!empty($fields->shift_id) && count($lineIds) > 0), function ($q) use ($lineIds) {
+                $q->whereIn('llpe.line_id', $lineIds);
+            })
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
             ->get();
+
         $lineEffData = collect($getLinePlanEff)
             ->groupBy('plan_date', true)
             ->map(function ($group) {
@@ -3429,9 +3479,7 @@ class TopSheetController extends Controller
 
             return $item;
         });
-
-        // dd(collect($floorWiseData)->sortBy('serial')->values());
-// dd($mtdLineManHrs);
+        
         $data = [];
         $data['summary'] = [
             'floor_plan_target' => $floorPlanTarget,

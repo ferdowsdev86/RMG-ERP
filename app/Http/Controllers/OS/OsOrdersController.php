@@ -347,6 +347,12 @@ class OsOrdersController extends Controller
                 return collect($buyer)->only(['b_id', 'b_name', 'b_shortname']);
             })->values();
             $data['unit_list'] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['color_list'] = DB::table('mr_material_color')
+                ->select('clr_id', 'clr_name')
+                ->whereNotNull('clr_name')
+                ->distinct()
+                ->get();
+            
             $data['buyer_list'] = collect($data['buyers'])->pluck('b_shortname', 'b_id');
             $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
             $data['product_type'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
@@ -934,6 +940,7 @@ class OsOrdersController extends Controller
                     $q->min_month_year = date('Y-m', strtotime($minMonYr));
                     $q->max_month_year = date('Y-m', strtotime($q->month_year));
                     $q->data = [];
+                    $q->os_order_qty = 0;
                     $q->summary = null;
                     return $q;
                 });
@@ -978,10 +985,9 @@ class OsOrdersController extends Controller
         // dd($request->all());
         try {
             $po = DB::table('mr_purchase_order as p')
-                ->select('p.clr_id', 'clr.clr_name','p.po_ex_fty as delivery_date', 'p.mr_order_entry_order_id as mr_order_id', 
-                    DB::raw('SUM(p.po_qty) as po_clr_qty'), 
-                    // 'p.po_qty as po_clr_qty', 
-                    'p.po_id', 'p.po_no', 'p.po_ex_fty',
+                ->select('p.clr_id as act_clr_id', 'clr.clr_name as act_clr_name','p.po_ex_fty as delivery_date', 'p.mr_order_entry_order_id as mr_order_id', 
+                    DB::raw('SUM(p.po_qty) as po_clr_qty'),
+                    'p.po_id', 'p.po_no as act_po_no', 'p.po_ex_fty',
                     DB::raw('CONCAT(p.mr_order_entry_order_id, "_", p.clr_id, "_", p.po_id) as ord_clr')
                 )
                 ->leftJoin('mr_material_color as clr', 'p.clr_id', 'clr.clr_id')
@@ -996,12 +1002,16 @@ class OsOrdersController extends Controller
             
             $transferOrder = DB::table('mbm_os.os_order_color')
                 ->where('mr_order_id', $request->order_id)
-                ->pluck('clr_qty', DB::raw('CONCAT(mr_order_id, "_", clr_id, "_", po_id) as ord_clr'));
-                // ->pluck('clr_qty', 'po_id');
+                ->pluck('clr_qty', DB::raw('CONCAT(mr_order_id, "_", clr_id, "_", po_id) as ord_clr'))
+                ->toArray();
             $po = collect($po)->map(function($q)use($transferOrder){
                 $q->already_transfer = $transferOrder[$q->ord_clr]??0;
                 $q->clr_qty = $q->po_clr_qty - $q->already_transfer;
                 $q->max_transfer_qty = $q->clr_qty;
+                $q->clr_name = '-';
+                $q->clr_id = null;
+                $q->clr_qty = 0;
+                $q->po_no = $this->modifyStringRandomly($q->act_po_no);
                 return $q;
             });
             $summary = [
@@ -1020,14 +1030,43 @@ class OsOrdersController extends Controller
         return response()->json($data);
     }
 
+    public function modifyStringRandomly($input)
+    {
+        // Convert input to array of characters
+        $chars = str_split($input);
+
+        // Shuffle the array
+        shuffle($chars);
+
+        if (count($chars) > 2) {
+            for ($i = 0; $i < 2; $i++) {
+                unset($chars[array_rand($chars)]);
+            }
+            $chars = array_values($chars); // Re-index after unset
+        }
+
+        $pool = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+        for ($i = 0; $i < 2; $i++) {
+            $newChar = $pool[random_int(0, strlen($pool) - 1)];
+            $insertPos = random_int(0, count($chars));
+            array_splice($chars, $insertPos, 0, $newChar);
+        }
+
+        return implode('', $chars);
+    }
+
     public function makeColorData($request='')
     {
         return collect([
             (object)[
                 'po_id' => 0,
-                'clr_id' => 0,
+                'act_clr_id' => 0,
+                'act_clr_name' => '-',
+                'clr_id' => null,
                 'clr_name' => '-',
-                'po_no' => '-',
+                'act_po_no' => '00000',
+                'po_no' => '',
                 'delivery_date' => date('Y-m-d', strtotime($request->ex_factory)),
                 'mr_order_id' => $request->order_id,
                 'po_clr_qty' => $request->order_qty,

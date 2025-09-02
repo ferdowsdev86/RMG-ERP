@@ -2258,6 +2258,7 @@ class ProformaInvoiceController extends Controller
     {
         // return $pi_id;
         $data = $this->pIReportData($pi_id);
+        // dd($data);
         $piOrders = $data['pi_order'];
         $view_type = $request["view_type"];
         $pi_details_info = $data["pi_details_info"];
@@ -2904,7 +2905,6 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = DB::table("cm_pi_details as a")
             ->where("a.pi_id", $pi_id)
             ->get();
-        // dd($pi_details_info);
 
         // $booking_type = $pi_details_info->booking_type;
         $pi_cat_id = $pi_details_info->first()->mr_cat_item_mcat_id ?? null;
@@ -2975,7 +2975,11 @@ class ProformaInvoiceController extends Controller
             DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
             "a.garments_qty",
             "bcb.garments_qty as bcb_garments_qty",
-            "bcb.precost_unit_price"
+            "bcb.precost_unit_price",
+            "bcb.precost_value",
+            "bcb.uom as pre_uom",
+            DB::raw('((bcb.consumption/100)*bcb.extra_percent)+bcb.consumption AS unit_consumption'),
+            DB::raw('(bcb.precost_unit_price * ((bcb.consumption*bcb.extra_percent)/100 + bcb.consumption)) AS unit_costing_price')
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');
@@ -3034,7 +3038,7 @@ class ProformaInvoiceController extends Controller
         // }
 
         $piDetails = $query->get();
-
+        // dd($piDetails);
         $data['pi_order'] = $piDetails->map(function ($d) {
             return [
                 'id' => $d->id,

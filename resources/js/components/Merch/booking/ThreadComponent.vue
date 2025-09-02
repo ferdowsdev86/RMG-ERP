@@ -78,14 +78,17 @@
                                 <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Garments Quantity"> {{ parseInt(singleBom.garments_qty) }}</a>
                             </td>
-                            <td></td>
-                            <td></td>
+                            <td colspan="2">
+                                <span class="mx-3 highlight" style="display: block;"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
+                                <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
+                            </td>
                             <td class="text-center sticky-heading"
                                 :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                                 <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Unit Consumption">
                                     {{ (parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)).toFixed(4) }}</a>
                             </td>
+                            
                             <td class="text-center sticky-heading"></td>
 
                         </tr>

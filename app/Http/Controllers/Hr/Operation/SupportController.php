@@ -1904,6 +1904,7 @@ class SupportController extends Controller
                 ->where('b.as_subsection_id', '!=', 108)
                 ->whereNotIn('b.as_department_id', [53, 64])
                 ->whereNotIn('b.as_line_id', [465])
+                ->whereNotIn('b.associate_id', ['13K000329A', '16K000333A', '19G102836N', '21B045046I', '21F000611A', '24H127624N', '25B045119I', '25H000958A', '25H075393L'])
                 ->where(function ($query) {
                     $query->where(function ($q) {
                         $q->where('m.shift_start', 'like', '%18:00:00')

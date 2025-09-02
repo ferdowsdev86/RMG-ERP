@@ -160,9 +160,10 @@
                                data-original-title="Total Order Price">
                                 {{ parseFloat(orderDeta.orderBom.total_price).toFixed(2) }}</a>
                         </td>
-                        <td class="sticky-heading"></td>
-                        <td class="sticky-heading text-center"></td>
-                        <td class="sticky-heading text-center"></td>
+                        <td class="sticky-heading" colspan="3">
+                            <span class="mx-3 highlight"><b class="">Prev. Booking Value: </b>{{ parseFloat(orderDeta.orderBom.previous_booking_value).toFixed(2) }}</span>
+                            <span><b>Remaining Booking Value: </b>{{ orderDeta.orderBom.remaining_value }}</span>
+                        </td>
                         <td class="sticky-heading text-center">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Costing Require Quantity">
@@ -405,7 +406,7 @@
                         </td> -->
                         <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold"
-                               :class="parseFloat(orderDeta.orderBom.total_booking_req_value) < parseFloat(orderDeta.orderBom.total_booking_value) ? 'text-danger' : ''"
+                               :class="parseFloat(orderDeta.orderBom.remaining_value) < parseFloat(orderDeta.orderBom.total_booking_value) ? 'text-danger' : ''"
                                data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Booking Value">
                                 {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
@@ -526,6 +527,30 @@ export default {
             //     $.notify("The total booking value can't exceed the total costing value!", "error");
             //     flag = 1;
             // }
+            let over_booking_value = 0;
+
+            this.singleBoms.forEach(details => {
+                if (Array.isArray(details.orderDetails)) {
+                  details.orderDetails.forEach(orderDeta => {
+                    const bom = orderDeta.orderBom;
+                    if (
+                      bom &&
+                      parseFloat(bom.total_booking_value) > parseFloat(bom.remaining_value)
+                    ) {
+                      over_booking_value++;
+                      $.notify(
+                        `The order ${bom.order_code} booking value ${parseFloat(bom.total_booking_value)} can't be greater than remaining value ${parseFloat(bom.remaining_value)}!`,
+                        'error'
+                      );
+                    }
+                  });
+                }
+            });
+
+            if (over_booking_value > 0) {
+              flag = 1;
+              return;
+            }
             if(flag === 0){
                 if(typeof this.fields.auto_pi != 'undefined' && this.fields.auto_pi != '' && this.fields.auto_pi === true){
                     if (confirm("Are you sure you want to create auto PI?")) {

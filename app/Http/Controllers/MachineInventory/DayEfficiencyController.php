@@ -1670,6 +1670,7 @@ class DayEfficiencyController extends Controller
                 'helper' => $request->helper ?? null,
                 'iron_man' => $request->iron_man ?? null,
             ];
+            // dd($dataValue);
             // $line = DB::table('pt_sewing_daily_line_targets as pt')->where('id',$request->id)->first()->hr_line_id;
             // if ((int)$line == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer', 'Update PLMH'])) { // only developer can insert and update this roles
             //     if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
@@ -1677,9 +1678,13 @@ class DayEfficiencyController extends Controller
             //     if (isset($dataValue['helper'])) unset($dataValue['helper']);
             //     if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
             // }
+            $lineId = DB::table('hr_line')
+                ->where('hr_line_name', $request->hr_line_name)
+                ->where('hr_line_unit_id', $request->unit_id)
+                ->value('hr_line_id');
+
             DB::table('pt_sewing_daily_line_targets as t')
-                ->leftJoin('hr_line as l', 'l.hr_line_id', 't.hr_line_id')
-                ->where('l.hr_line_name', $request->hr_line_name)
+                ->where('hr_line_id', $lineId)
                 ->where('t.shift', $request->shift_id)
                 ->where('t.production_date', $request->production_date)
                 ->where('t.hr_unit_id', $request->unit_id)

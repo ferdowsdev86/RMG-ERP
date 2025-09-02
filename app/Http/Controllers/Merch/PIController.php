@@ -193,7 +193,7 @@ class PIController extends Controller
         })
         ->map(function ($item) {
             // Remove empty inner arrays
-            return array_filter($item, fn($v) => !empty($v));
+            return array_filter((array) $item, fn($v) => !empty($v));
         })
         ->filter() // remove outer entries that are now empty
         ->toArray();

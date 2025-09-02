@@ -107,15 +107,16 @@
                 <tr class="text-center">
                     <td  style="font-weight: bold;" width="2%">SL</td>
                     <td  style="font-weight: bold;" width="5%">Order Ref No</td>
+                    <td  style="font-weight: bold;" width="4%">Item</td>
                     @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                     <td  style="font-weight: bold;" width="5%">Order Qty</td>
-                    <td  style="font-weight: bold;" width="5%">UOM</td>
-                    <td  style="font-weight: bold;" width="5%">Costing Price</td>
+                    <!-- <td  style="font-weight: bold;" width="5%">Costing Price</td> -->
                     <td  style="font-weight: bold;" width="5%">Unit Cons.</td>
+                    <td  style="font-weight: bold;" width="5%">UOM</td>
                     <td  style="font-weight: bold;" width="5%">Per Unit Price</td>
                     <td  style="font-weight: bold;" width="5%">Costing Value</td>
                     @endif
-                    <td  style="font-weight: bold;" width="4%">Item</td>
+                    
                     <td  style="font-weight: bold;" width="6%">Article</td>
                     <td  style="font-weight: bold;" width="6%">Description</td>
                     <!-- <td  style="font-weight: bold;" width="4%">Width</td> -->
@@ -134,15 +135,16 @@
                         style="cursor: pointer;">
                         <span class="badge badge-info">{{ $pi->order_code ?? '' }}</span>
                     </td>
+                    <td>{{ $pi->item_name ?? '' }}</td>
                     @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                     <td>{{ $pi->bcb_garments_qty ?? 0 }}</td>
-                    <td>{{ $pi->pre_uom ?? NULL }}</td>
-                    <td>{{ round($pi->precost_unit_price, 2) ?? 0 }}</td>
+                    <!-- <td>{{ round($pi->precost_unit_price, 2) ?? 0 }}</td> -->
                     <td>{{ round($pi->unit_consumption, 4) ?? 0 }}</td>
-                    <td>{{ round($pi->unit_costing_price, 2) ?? 0 }}</td>
+                    <td>{{ $pi->pre_uom ?? NULL }}</td>
+                    <td>{{ $pi->unit_costing_price > 0?round($pi->unit_costing_price, 4):round($pi->precost_unit_price, 4) }}</td>
                     <td>{{ round($pi->precost_value, 2) ?? 0 }}</td>
                     @endif
-                    <td>{{ $pi->item_name ?? '' }}</td>
+                    
                     @php
                         $color_id = isset($pi->clr_id) && isset($color[$pi->clr_id]->article)
                             ? $color[$pi->clr_id]->article

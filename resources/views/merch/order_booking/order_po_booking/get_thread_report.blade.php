@@ -105,6 +105,8 @@
                                                 @else
                                                     {{ $color[$details->crl_id]->clr_name??'' }}
                                                 @endif
+                                            @else
+                                                {{ $color[$details->crl_id]->clr_name??'' }}
                                             @endif
 
                                         </td>

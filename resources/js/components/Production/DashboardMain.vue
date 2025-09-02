@@ -534,7 +534,7 @@
                                                 </table>
                                                  <div class="panel-body border w-50" v-if="!eff_data.loader" style="    display: flex;flex-direction: column;justify-content: center;">
                                                     <template v-if="eff_data.summary.lock_status == 0">
-                                                        <h4 class="text-red" style="margin:12px;">Efficiency not final </h4>
+                                                        <h4 class="text-red" style="margin:12px;">Efficiency Not Approved </h4>
                                                     </template>
                                                     <div v-else class="top-row">
                                                         <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>

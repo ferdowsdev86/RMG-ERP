@@ -130,7 +130,11 @@
                     <td  style="font-weight: bold;" width="5%">Order Ref No</td>
                     @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                     <td  style="font-weight: bold;" width="5%">Order Qty</td>
+                    <td  style="font-weight: bold;" width="5%">UOM</td>
                     <td  style="font-weight: bold;" width="5%">Costing Price</td>
+                    <td  style="font-weight: bold;" width="5%">Unit Cons.</td>
+                    <td  style="font-weight: bold;" width="5%">Per Unit Price</td>
+                    <td  style="font-weight: bold;" width="5%">Costing Value</td>
                     @endif
                     <td  style="font-weight: bold;" width="4%">Item</td>
                     <td  style="font-weight: bold;" width="6%">Article</td>
@@ -156,6 +160,7 @@
                             @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                             <td>{{ $pi->garments_qty ?? 0 }}</td>
                             <td>{{ $pi->costing_price ?? 0 }}</td>
+                            <td>{{ round($pi->garments_qty * $pi->costing_price, 2) ?? 0 }}</td>
                             @endif
                             <td>{{ $pi->item_name ?? '' }}</td>
                             @php
@@ -259,7 +264,11 @@
                         </td>
                         @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                         <td>{{ $pi->bcb_garments_qty ?? 0 }}</td>
-                        <td>{{ $pi->precost_unit_price ?? 0 }}</td>
+                        <td>{{ $pi->pre_uom ?? NULL }}</td>
+                        <td>{{ round($pi->precost_unit_price, 2) ?? 0 }}</td>
+                        <td>{{ round($pi->unit_consumption, 4) ?? 0 }}</td>
+                        <td>{{ round($pi->unit_costing_price, 2) ?? 0 }}</td>
+                        <td>{{ round($pi->precost_value, 2) ?? 0 }}</td>
                         @endif
                         <td>{{ $pi->item_name ?? '' }}</td>
                         @php
@@ -352,7 +361,11 @@
                         </td>
                         <td>
                             @if ($pi->pi_value != '')
-                                {{ $pi->pi_value ?? 0 }}
+                                @if(request()->has('view_type') && request()->view_type == 'commercial_view')
+                                    <p class="@if($pi->pi_value > $pi->precost_value) text-red @else text-black @endif">{{ $pi->pi_value ?? 0 }}</p>
+                                @else
+                                    {{ $pi->pi_value ?? 0 }}
+                                @endif
                             @else
                                 {{ $pi->greige_pi_value ?? 0 }}
                             @endif
@@ -361,7 +374,7 @@
                     @endif
                 @endforeach
                 @if(request()->has('view_type') && request()->view_type == 'commercial_view')
-                @php $rowSpan = 9; @endphp
+                @php $rowSpan = 13; @endphp
                 @else 
                 @php $rowSpan = 7; @endphp
                 @endif

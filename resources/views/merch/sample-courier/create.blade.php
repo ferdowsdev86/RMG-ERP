@@ -30,7 +30,7 @@
 
         <div class="card">
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }} | <code>{{ $info->invoice_number }}</code></h3>
+                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }} | <code>{{ $info ? $info->invoice_number : '' }}</code></h3>
                 <div class="card-tools">
                     <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
                         <i class="fa fa-plus-circle"></i> Create New Order
@@ -233,7 +233,7 @@
                         </div>
                     </div>
                     @endif
-                    @if ($cartsable_count > 0)
+                    @if (isset($cartsable_count) && $cartsable_count > 0)
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
                         <div class="col-lg-12 order-data {{ $info && $info->order_json_data ? '' : 'd-none' }}" id="main-order-data">

@@ -250,8 +250,8 @@
                                         <th scope="col" class="t_head" colspan="3">Month Qty</th>
                                         <th scope="col" class="t_head" colspan="4">SAH Status</th>
                                         <th scope="col" class="t_head" colspan="2">Man Hours</th>
-                                        <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
-                                        <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
+                                        <th scope="col" class="t_head" colspan="4">Efficiency (%)</th>
+                                        <!-- <th scope="col" class="t_head" colspan="3">Profit/Loss</th> -->
                                     </tr>
                                     <tr class="sticky-top">
                                         <th scope="col" class="t_head">Day</th>
@@ -268,13 +268,13 @@
                                         <th scope="col" class="t_head">MTD Achieve SAH</th>
                                         <th scope="col" class="t_head">Day Hours</th>
                                         <th scope="col" class="t_head">MTD Hours</th>
-                                        <th scope="col" class="t_head">Day%</th>
-                                        <th scope="col" class="t_head">MTD %</th>
-                                        <th scope="col" class="t_head">Earn MTD</th>
+                                        <th scope="col" class="t_head">Plan Day%</th>
+                                        <th scope="col" class="t_head">Plan MTD %</th>
+                                        <th scope="col" class="t_head">Achieve Day%</th>
+                                        <th scope="col" class="t_head">Achieve MTD %</th>
+                                        <!-- <th scope="col" class="t_head">Earn MTD</th>
                                         <th scope="col" class="t_head">Cost MTD</th>
-                                        <th scope="col" class="t_head">P/L- MTD</th>
-
-
+                                        <th scope="col" class="t_head">P/L- MTD</th> -->
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -313,13 +313,11 @@
                                             <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat(item.total_man_hrs, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
-                                            <td>
-                                                {{ item.eff_day }}%
-                                            </td>
-                                            <td>
-                                                {{ numberFormat(item.eff_mtd, 2, '.', ',') }}%
-                                            </td>
-                                            <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
+                                            <td style="background-color: #fffacc;">{{ item.plan_eff_day }}%</td>
+                                            <td style="background-color: #fffacc;">{{ item.plan_eff_mtd }}%</td>
+                                            <td style="background-color: #c7eed8;">{{ item.eff_day }}%</td>
+                                            <td style="background-color: #c7eed8;">{{ numberFormat(item.eff_mtd, 2, '.', ',') }}%</td>
+                                            <!-- <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
                                             <td
                                                 :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
@@ -329,7 +327,7 @@
                                                         parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
                                                             parseFloat(item.cost_mtd))), 2, '.', ',')
                                                 }}
-                                            </td>
+                                            </td> -->
 
                                         </tr>
 
@@ -375,12 +373,14 @@
                                         <td style="font-weight: 700;" v-text="snap_total.total_day_man_hrs ?? summary.total_day_man_hrs"></td>
                                         <!-- <td style="font-weight: 700;" v-text="summary.total_day_man_hrs"></td> -->
                                         <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
-                                        <!-- <td style="font-weight: 700;" v-text="`${input_field.total_day_avg_eff}%`"></td> -->
-                                        <td style="font-weight: 700;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : input_field.total_day_avg_eff}%`"></td>
-                                        <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
-                                        <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
+                                        <!-- <td style="font-weight: 700;" v-text="`${input_field.total_day_avg_eff}%`"></td> -->         
+                                        <td style="font-weight: 700; background-color:#fffacc;" v-text="`${input_field.total_plan_day_eff}%`"></td>
+                                        <td style="font-weight: 700; background-color:#fffacc;" v-text="`${input_field.total_plan_month_eff}%`"></td>
+                                        <td style="font-weight: 700; background-color: #c7eed8;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : input_field.total_day_avg_eff}%`"></td>
+                                        <td style="font-weight: 700; background-color: #c7eed8;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
+                                        <!-- <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
                                         <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
-                                        <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td> -->
                                     </tr>
                                 </tbody>
                             </table>
@@ -709,7 +709,7 @@ export default {
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
-            // this.loading = true;
+            this.loading = true;
             let self = this;
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
@@ -741,13 +741,25 @@ export default {
                         self.input_field.unit_day_man_hrs = response.data.unit_day_man_hrs;
                         self.summary = response.data.summary;
                         self.snap_total = response.data.snapshot_total;
-                        // self.loading = false;
+                        self.input_field.total_plan_day_eff = response.data.total_plan_day_eff;
+                        self.input_field.total_plan_month_eff = response.data.total_plan_month_eff
+                        self.loading = false;
                         // if(response.data.bar_chart.length > 0)
                         // {
+                        setTimeout(() => {
                             self.barChart(response.data.bar_chart);
+                            self.pieChart();
+                        }, 2000);
+                            
                         // }
-                        self.pieChart();
-
+                        
+                    })
+                    .catch(function (error) {
+                        if (error && error.response && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, "error");
+                        }
+                        
+                        self.loading = false;
                     });
 
             }

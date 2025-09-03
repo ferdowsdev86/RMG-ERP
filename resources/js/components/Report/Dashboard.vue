@@ -336,7 +336,7 @@
                                                             <template v-if="effUnit.unit_id == 3">AQL</template>
                                                         </h4>
                                                         <template v-if="effUnit.lock_status == 0">
-                                                            <h4 class="text-red" style="margin:12px;">Efficiency not final </h4>
+                                                            <h4 class="text-red" style="margin:12px;">Efficiency Not Approved </h4>
                                                         </template>
                                                         <div v-else class="top-row">
                                                             <div class="percentage">{{ effUnit.daily_actual_eff }}%</div>

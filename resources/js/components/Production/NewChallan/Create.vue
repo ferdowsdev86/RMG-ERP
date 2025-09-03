@@ -812,125 +812,129 @@
                                 </table>
                             </template>
                             <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
-                                <div class="col-md-12 px-0 text-right">
-                                    
-                                    <div class="btn-group column-hide-show bg-white" role="group" v-if="inputField.custom_data === 1">
-                                        <button id="per-page-dropdown" type="button"
-                                            class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
-                                            <i class="lar la-eye-slash"></i> Column
-                                        </button>
-                                        <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
-                                            style="padding: 25px">
-                                            <div class="dropdown-item">
-                                                <h6 class="bold">
-                                                    You can show or hide your specific column
-                                                </h6>
-                                            </div>
-                                            <hr>
-                                            <div class="dropdown-item scroll">
-                                                <div class="row pt-2">
-                                                <div class="col-12 d-flex justify-content-between"
-                                                            v-for="(column, column_index) in accessories_columns"
-                                                            :key="column_index"
-                                                            style="padding-bottom: 0px; padding-top: 3px">
+                                <template v-if="$parent.attributes.req_type == 'os'">
 
-                                                        <h6>{{ column.value }}</h6>
+                                </template>
+                                <template v-else>
+                                    <div class="col-md-12 px-0 text-right">
+                                        <div class="btn-group column-hide-show bg-white" role="group" v-if="inputField.custom_data === 1">
+                                            <button id="per-page-dropdown" type="button"
+                                                class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
+                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
+                                                <i class="lar la-eye-slash"></i> Column
+                                            </button>
+                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
+                                                style="padding: 25px">
+                                                <div class="dropdown-item">
+                                                    <h6 class="bold">
+                                                        You can show or hide your specific column
+                                                    </h6>
+                                                </div>
+                                                <hr>
+                                                <div class="dropdown-item scroll">
+                                                    <div class="row pt-2">
+                                                    <div class="col-12 d-flex justify-content-between"
+                                                                v-for="(column, column_index) in accessories_columns"
+                                                                :key="column_index"
+                                                                style="padding-bottom: 0px; padding-top: 3px">
 
-                                                        <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
-                                                            <input type="checkbox"
-                                                                class="custom-control-input bg-primary float-right"
-                                                                :id="`${column.key+'_'+column_index}`"
-                                                                v-model="column.visible">
-                                                            <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
+                                                            <h6>{{ column.value }}</h6>
+
+                                                            <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input bg-primary float-right"
+                                                                    :id="`${column.key+'_'+column_index}`"
+                                                                    v-model="column.visible">
+                                                                <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <hr>
-                                            <div class="dropdown-item">
-                                                <button class="btn btn-sm btn-default float-right" type="button"
-                                                    @click="resetAccColumnHide()">Clear
-                                                </button>
+                                                <hr>
+                                                <div class="dropdown-item">
+                                                    <button class="btn btn-sm btn-default float-right" type="button"
+                                                        @click="resetAccColumnHide()">Clear
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
+                                        <button type="button" class="btn btn-sm mx-3" :class="inputField.custom_data === 2 ? 'btn-danger' : 'btn-success'" @click="toggleAccType()"><i class="fa" :class="inputField.custom_data === 2 ? 'fa-toggle-off' : 'fa-toggle-on'"></i> Custom Item</button>
+                                        <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
                                     </div>
-                                    <button type="button" class="btn btn-sm mx-3" :class="inputField.custom_data === 2 ? 'btn-danger' : 'btn-success'" @click="toggleAccType()"><i class="fa" :class="inputField.custom_data === 2 ? 'fa-toggle-off' : 'fa-toggle-on'"></i> Custom Item</button>
-                                    <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
-                                </div>
-                                <div class="px-0 w-100" style="overflow: visible;">
-                                    <table class="table table-sm table-bordered">
-                                        <thead>
-                                            <tr class="text-center bg-primary text-white">
-                                                <th><i class="fa fa-trash text-white"></i></th>
-                                                <th>Sl</th>
-                                                <th v-if="inputField.custom_data === 2">Buyer</th>
-                                                <th v-if="inputField.custom_data === 2">Challan No</th>
-                                                <th v-if="inputField.custom_data === 2">Acc Code</th>
-                                                <th>Item</th>
-                                                <th v-if="parseInt(inputField.to_unit) === 16">GSL Style</th>
-                                                <th v-if="parseInt(inputField.to_unit) === 16">GSL Order No</th>
-                                                <th>Style</th>
-                                                <th>Order No.</th>
-                                                 <template v-if="accessories_columns.length > 0">
-                                                    <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
-                                                </template>
-                                                <th v-if="inputField.custom_data === 2">BIN Status</th>
-                                                <th>UOM</th>
-                                                <th v-if="inputField.custom_data === 2">Stock Qty</th>
-                                                <th>Transfer Qty</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <template v-if="inputField.accessories.length">
-                                                <tr v-for="(acc,i) in inputField.accessories" :key="i">
-                                                    <td><button type="button" class="btn btn-sm btn-danger" @click="inputField.accessories.splice(i,1)"><i class="fa fa-trash"></i></button></td>
-                                                    <td class="text-center">{{ i+1 }}</td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.b_name }}</td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.challan_no }}</td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.barcode }}</td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">
-                                                        <input type="text" v-model="acc.item_name" style="min-width:100px;" class="form-control" :id="`item_name_${i}`" />
-                                                    </td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
-                                                        <input type="text" v-model="acc.style" style="min-width:100px;" class="form-control" :id="`style_${i}`" />
-                                                    </td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
-                                                        <input type="text" v-model="acc.os_order_code" style="min-width:100px;" class="form-control" :id="`os_order_code_${i}`" />
-                                                    </td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
-                                                        <input type="text" v-model="acc.stl_no" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`stl_no_${i}`" />
-                                                    </td>
-                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
-                                                        <input type="text" v-model="acc.order_code" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`order_code_${i}`" />
-                                                    </td>
+                                    <div class="px-0 w-100" :style="{overflow: inputField.custom_data === 2 ? 'scroll' : 'visible'}">
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                                <tr class="text-center bg-primary text-white">
+                                                    <th><i class="fa fa-trash text-white"></i></th>
+                                                    <th>Sl</th>
+                                                    <th v-if="inputField.custom_data === 2">Buyer</th>
+                                                    <th v-if="inputField.custom_data === 2">Challan No</th>
+                                                    <th v-if="inputField.custom_data === 2">Acc Code</th>
+                                                    <th>Item</th>
+                                                    <th v-if="parseInt(inputField.to_unit) === 16">GSL Style</th>
+                                                    <th v-if="parseInt(inputField.to_unit) === 16">GSL Order No</th>
+                                                    <th>Style</th>
+                                                    <th>Order No.</th>
                                                     <template v-if="accessories_columns.length > 0">
-                                                        <template v-if="inputField.custom_data === 2">
-                                                            <td v-for="(column,l) in accessories_columns" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :key="`${column.key}_${i}_${l}`" v-show="column.visible" :title="acc[column.key]">{{ acc[column.key] }}</td>
-                                                        </template>
-                                                        <template v-else>
-                                                            <td v-for="(column,l) in accessories_columns" :key="`${i}_${l}`"  v-show="column.visible">
-                                                                <input type="text" v-model="acc[column.key]" class="form-control" style="min-width:100px;" :id="`${column.key}_${i}_${l}`" >
-                                                            </td>
-                                                        </template>
+                                                        <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
                                                     </template>
-                                                    <td  class="text-center" v-if="inputField.custom_data === 2"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
-                                                    <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
-                                                    <td  class="text-center" v-else>
-                                                        <v-select v-model="acc.uom_id" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
-                                                    </td>
-                                                    <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
-                                                    <td>
-                                                        <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
-                                                    </td>
+                                                    <th v-if="inputField.custom_data === 2">BIN Status</th>
+                                                    <th>UOM</th>
+                                                    <th v-if="inputField.custom_data === 2">Stock Qty</th>
+                                                    <th>Transfer Qty</th>
                                                 </tr>
-                                            </template>
-                                        </tbody>
-                                       
-                                    </table>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="inputField.accessories.length">
+                                                    <tr v-for="(acc,i) in inputField.accessories" :key="i">
+                                                        <td><button type="button" class="btn btn-sm btn-danger" @click="inputField.accessories.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.b_name }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.challan_no }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.barcode }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">
+                                                            <input type="text" v-model="acc.item_name" style="min-width:100px;" class="form-control" :id="`item_name_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                            <input type="text" v-model="acc.style" style="min-width:100px;" class="form-control" :id="`style_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                            <input type="text" v-model="acc.os_order_code" style="min-width:100px;" class="form-control" :id="`os_order_code_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                            <input type="text" v-model="acc.stl_no" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`stl_no_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                            <input type="text" v-model="acc.order_code" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`order_code_${i}`" />
+                                                        </td>
+                                                        <template v-if="accessories_columns.length > 0">
+                                                            <template v-if="inputField.custom_data === 2">
+                                                                <td v-for="(column,l) in accessories_columns" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :key="`${column.key}_${i}_${l}`" v-show="column.visible" :title="acc[column.key]">{{ acc[column.key] }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td v-for="(column,l) in accessories_columns" :key="`${i}_${l}`"  v-show="column.visible">
+                                                                    <input type="text" v-model="acc[column.key]" class="form-control" style="min-width:100px;" :id="`${column.key}_${i}_${l}`" >
+                                                                </td>
+                                                            </template>
+                                                        </template>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
+                                                        <td  class="text-center" v-else>
+                                                            <v-select v-model="acc.uom_id" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
+                                                        </td>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
+                                                        <td>
+                                                            <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        
+                                        </table>
 
-                                </div>
-                                <button v-if="inputField.custom_data === 1" type="button" class="btn btn-sm btn-outline-success" @click="addMoreAccessories()"><i class="fa fa-plus-circle"></i></button>
+                                    </div>
+                                    <button v-if="inputField.custom_data === 1" type="button" class="btn btn-sm btn-outline-success" @click="addMoreAccessories()"><i class="fa fa-plus-circle"></i></button>
+                                </template>
                             </template>
                         </div>
                     </form>
@@ -1022,57 +1026,61 @@
                                                 </div>
                                             </template>
                                             <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="getAccList()" class="form-control">
-                                                        <label>Challan No</label>
+                                                <div class="grid-container pt-3">
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="getAccList()" class="form-control">
+                                                            <label>Challan No</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
-                                                        <label>Package</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
+                                                            <label>Package</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.buyer" @input="getAccList()" class="form-control">
-                                                        <label>Buyer</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <!-- <input type="text" v-model="acc_search_params.buyer" @keydown.enter="getAccList()" class="form-control"> -->
+                                                            <v-select v-model="acc_search_params.buyer" :options="Object.values($parent.attributes.buyer)" @input="getAccList()" label="label" :reduce="b=>b.value" id="search_buyer"></v-select>
+                                                            <label>Buyer</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 px-1">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Item</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <!-- <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
+                                                                class="form-control"> -->
+                                                                <v-select v-model="acc_search_params.item" @input="getAccList()" :options="$parent.attributes.items" label="name" :reduce="i => i.id" id="item"></v-select>
+                                                            <label>Item</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                
-                                                <div class="col-md-2 pb-0 ">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Order No</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.stl_no"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Style</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Color</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Order No</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0 has-float-label select-search-group">
-                                                        <input type="text" v-model="acc_search_params.article"  @keydown.enter="getAccList()"
-                                                            class="form-control">
-                                                        <label>Article</label>
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                                            <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
+                                                                class="form-control">
+                                                            <label>Color</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-1 pb-0 ">
-                                                    <div class="form-group mb-0 has-float-label">
-                                                        <button type="button" class="btn btn-sm btn-outline-danger ml-3"
-                                                            @click="resetAccSearchData()"><i class="fa fa-undo"></i></button>
+                                                    
+                                                    <div class="grid-item">
+                                                        <div class="form-group mb-0 has-float-label">
+                                                            <button type="button" class="btn btn-sm btn-outline-danger ml-3"
+                                                                @click="resetAccSearchData()"><i class="fa fa-undo"></i></button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </template>
@@ -1137,6 +1145,7 @@
                                                             <th class="text-center sticky-head" scope="col">Pattern</th>
                                                             <th class="text-center sticky-head" scope="col">Qty (Yds)</th>
                                                         </tr>
+
                                                     </thead>
                                                     <tbody>
                                                         <template v-if="rollLoader">
@@ -1193,7 +1202,9 @@
                                                             <th class="text-center sticky-head" scope="col">Style</th>
                                                             <th class="text-center sticky-head" scope="col">Order No.</th>
                                                             <template v-if="accessories_columns.length > 0">
-                                                                <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
+                                                                <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">
+                                                                    <input type="search" v-model="column.filter" :id="`column_${l}`" :placeholder="column.value" class="form-control bg-white text-dark search-input" style="min-width: 100px;height:30px;line-height:30px;">
+                                                                </th>
                                                             </template>
                                                             <th class="text-center sticky-head" scope="col">BIN Status</th>
                                                             <th class="text-center sticky-head" scope="col">UOM</th>
@@ -1221,7 +1232,7 @@
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.stl_no ">{{ acc.stl_no }}</td>
                                                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" :title="acc.order_code">{{ acc.order_code }}</td>
                                                                     <template v-if="accessories_columns.length > 0">
-                                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible" tyle="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"  :title="acc[column.key]">{{ acc[column.key] }}</td>
+                                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible" class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"  :title="acc[column.key]">{{ acc[column.key] }}</td>
                                                                     </template>
                                                                     <td class="text-center"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
                                                                     <td class="text-center">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
@@ -1356,6 +1367,7 @@ export default {
                 remarks:'',
                 total_rolls:0,
                 total_roll_qty:0,
+                req_type: null
             },
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
@@ -1426,7 +1438,7 @@ export default {
                 item:'',
                 order_code:'',
                 clr_name:'',
-                article:'',
+                stl_no:'',
                 unit_id:'',
             },
             orders: [],
@@ -1449,6 +1461,7 @@ export default {
         console.log(this.$parent.attributes.os_units);
         if(this.$parent.attributes.req_type == 'os'){
             this.inputField.challan_type = 3;
+            this.inputField.req_type = 'os';
         }
     },
     computed: {
@@ -1584,7 +1597,19 @@ export default {
 
         accessoriesList()
         {
-            return this.accessories ?? [];
+            let list = this.accessories ?? [];
+
+            // loop over each column that has a filter
+            this.accessories_columns.forEach(col => {
+            if (col.filter && col.filter.trim() !== "") {
+                list = list.filter(acc => {
+                const value = acc[col.key] ? acc[col.key].toString().toLowerCase() : "";
+                return value.includes(col.filter.toLowerCase());
+                });
+            }
+            });
+
+            return list;
         }
 
     },
@@ -1820,7 +1845,7 @@ export default {
             this.accessories = [];
             this.accessories_columns = [];
             this.acc_search_params.unit_id = this.inputField.unit;
-            const hasFilter = this.acc_search_params.challan_no || this.acc_search_params.package || this.acc_search_params.buyer || this.acc_search_params.item || this.acc_search_params.order_code || this.acc_search_params.clr_name || this.acc_search_params.article;
+            const hasFilter = this.acc_search_params.challan_no || this.acc_search_params.package || this.acc_search_params.buyer || this.acc_search_params.item || this.acc_search_params.order_code || this.acc_search_params.clr_name || this.acc_search_params.stl_no;
             if (hasFilter) {
                 this.rollLoader = true;
                 await axios.post(`/production/newchallan/accessories-data`,this.acc_search_params)
@@ -2109,7 +2134,7 @@ export default {
                 item:'',
                 order_code:'',
                 clr_name:'',
-                article:'',
+                stl_no:'',
                 unit_id:'',
             };
         },
@@ -2586,4 +2611,23 @@ export default {
     top: 25px;
     background: white;
 }
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px; /* spacing between fields */
+    align-items: start;
+  }
+
+  .grid-item {
+    width: 100%;
+  }
+
+  .grid-container .form-group {
+    width: 100%;
+  }
+
+  .grid-container .form-control,
+  .grid-container .v-select {
+    width: 100%; /* make inputs/selects stretch */
+  }
 </style>

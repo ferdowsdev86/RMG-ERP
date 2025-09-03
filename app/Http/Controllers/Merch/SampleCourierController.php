@@ -1,46 +1,49 @@
 <?php
 namespace App\Http\Controllers\Merch;
-use DB, Auth, File;
-
 use App\User;
+
+use Auth, File;
+use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\Reservation;
+use App\Models\GlobalSetting\Bank;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\OperationCost;
 use App\Http\Controllers\Controller;
+use App\Models\GlobalSetting\Branch;
+use App\Models\Merch\SampleShipment;
+use App\Models\Merch\StyleSizeGroup;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Merch\MrSampleCourier;
-use App\Models\Merch\MrSampleCourierChildBill;
+use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Commercial\ExportMaster;
+use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\BillTracking\BillReceiveFile;
+use App\Models\Commercial\ExportChildPOInfo;
+
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\Merch\MrSampleCourierChildBill;
 use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
-use App\Models\Commercial\Setup\ShippingCompany;
-use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\Reservation;
-use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\TnaLibrary;
-use App\Models\BillTracking\BillReceive;
-use App\Models\BillTracking\BillReceiveFile;
-use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\Merch\MrSampleCourierCarts;
+use App\Notifications\BillReceive\BillSubmissionNotification;
 
-use App\Models\Inventory\MrOrderEntry;
-use App\Models\Merch\MrPurchaseOrder;
-use App\Models\Merch\SampleShipment;
-use App\Models\PmsModels\Accounts\Entry;
-use App\Models\PmsModels\Accounts\EntryItem;
-use App\Models\Merch\Style;
-use App\Models\GlobalSetting\Bank;
-use App\Models\GlobalSetting\Branch;
-use App\Models\Commercial\ExportMaster;
-use App\Models\Commercial\ExportChildPOInfo;
 class SampleCourierController extends Controller{
 
     public $financeService;
@@ -1404,6 +1407,15 @@ class SampleCourierController extends Controller{
 
         $data['qry'] = $qry->latest()->get();
 
+        $sampleCourierIds = $data['qry']->pluck('id')->toArray();
+        $data['carts'] = DB::table("mr_sample_courier_carts as c")
+                            ->select("c.id", "c.mr_sample_courier_id", "c.invoice_no", "u.name", "u.associate_id")
+                            ->leftJoin("users as u", "u.id", "c.created_by")
+                            ->whereIn("c.mr_sample_courier_id", $sampleCourierIds)
+                            ->get()
+                            ->groupBy('mr_sample_courier_id');
+
+        // dd($data['carts']);
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id()->values();
         $data['couriers'] = $this->get_couriers();
@@ -1499,9 +1511,26 @@ class SampleCourierController extends Controller{
         return $data;
     }
 
-    public function courier_document_view($id){
+    public function courier_document_view(Request $request, $id)
+    {
+        // dd($request->all());
         $info = MrSampleCourier::with([
-            'mr_prc_orders',
+            'mr_prc_orders' => function ($q) use ($request) {
+                if ($request->has('carts_id')) {
+                    $carts = MrSampleCourierCarts::find($request->carts_id);
+
+                    if ($carts) {
+                        $poIds = collect(json_decode($carts->order_json_data, true))
+                            ->pluck('po_id')
+                            ->filter()
+                            ->unique();
+
+                        if ($poIds->isNotEmpty()) {
+                            $q->whereIn('po_id', $poIds);
+                        }
+                    }
+                }
+            },
             'mr_prc_orders.mr_order',
             'mr_prc_orders.mr_order.style',
             'mr_prc_orders.po_color',
@@ -1515,6 +1544,15 @@ class SampleCourierController extends Controller{
             'payment_receive_branch',
             'courier'
         ])->find($id);
+
+        if (!$info) {
+            return response()->json(['error' => 'Courier not found'], 404);
+        }
+
+        // If carts_id is present → filter data
+        if ($request->has('carts_id')) {
+            
+        }
 
         return response()->json($info);
 
@@ -1552,6 +1590,26 @@ class SampleCourierController extends Controller{
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
         $data['info'] = MrSampleCourier::find($id);
+        $data['carts'] = $data['info']->carts->map(function($item) {
+            $orderData = collect(json_decode($item->order_json_data));
+            return [
+                'id' => $item->id,
+                'styles' => implode(', ', $orderData->pluck('stl_no')->toArray()),
+                'orders' => implode(', ', $orderData->pluck('order_code')->toArray()),
+                'po_nos' => implode(', ', null_clean_array($orderData->pluck('po_no')->toArray())),
+                'invoice_no' => $item->invoice_no,
+                'order_qty' => array_sum($orderData->pluck('order_qty')->toArray()),
+            ];
+        })->toArray();
+        // dd($data['info']->order_json_data);
+        $data['cartsable_count'] = 0;
+        collect(json_decode($data['info']->order_json_data, true))->map(function ($item) use (&$data) {
+            if (isset($item['checked'])) {
+                $data['cartsable_count']++;
+            }
+        });
+        // dd($data['cartsable_count']);
+
         $data['title'] = 'Courier Document Modify';
         $data['couriers'] = $this->get_couriers();
         return view('merch.sample-courier.create', $data);
@@ -1792,7 +1850,29 @@ class SampleCourierController extends Controller{
 
     public function store(Request $e){
         //dd(array_sum($e->order_qty));
-        //dd($e->all());
+        if ($e->has("id") && $e->has("checked")) {
+            $courier = MrSampleCourier::find($e->id);
+
+            $data = [];
+            foreach($e->checked as $checked) {
+                $checked = json_decode($checked, true);
+
+                unset($checked->checked);
+
+                $data[] = $checked;
+
+            }
+
+            $courier->carts()->create([
+                'order_json_data' => json_encode($data),
+            ]);
+
+            return response()->json([
+                'data' => MrSampleCourier::find($e->id),
+                'error' => false,
+                'msg' => 'Carts data saved!'
+            ], 201);
+        }
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);

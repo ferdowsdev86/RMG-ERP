@@ -366,7 +366,7 @@ class PiForwardingController extends Controller
                 ", ["%{$consignment_no}%"]);
             });
         })
-        ->whereIn('a.status', [1,6])
+        ->whereIn('a.status', [1,6,8])
         ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
         // ->when(!auth()->user()->canany(['PI Audit']),function($q){
         //     $q->where('a.audit_status',1);
@@ -479,7 +479,7 @@ class PiForwardingController extends Controller
         $pi->audit_remarks = $request->notes;
       }
       $pi->audit_status = 2;
-      $pi->status = 2;
+      $pi->status = 8; // When audit rejected
       $pi->audited_by = auth()->user()->id;
 
       $pi->save();
@@ -933,7 +933,7 @@ class PiForwardingController extends Controller
       if ($request->status == '6') {
         $status = 7;
       }
-      DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->update(['status' => $status]);
+      DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->update(['status' => $status, 'remarks'=>$request->comment]);
 
       $userName = $user->name;
       // Notification

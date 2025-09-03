@@ -1108,16 +1108,16 @@ class InitialInventoryController extends Controller
         }
 
         list($shades, $texes, $brands, $tape_colors) = [[],[],[],[]];
-        if(collect($this->items)->intersect(['Thread', 'D-CORE'])->isNotEmpty())
-        {
+        // if(collect($this->items)->intersect(['Thread', 'D-CORE'])->isNotEmpty())
+        // {
             $shades = DB::table('mr_supplier_shades')->whereIn('supplier_id',$this->suppliers)->selectRaw('id,shade_name as name')->get();
             $texes = DB::table('mr_tex_count')->whereIn('supplier_id',$this->suppliers)->selectRaw("id,CONCAT(tex_name,' (',length,'M)', tex_type) as name")->get();
             $brands = DB::table('mr_thread_brand')->select('id','name')->get();
-        }
-        if(collect($this->items)->intersect(['Zipper','Hidden Zipper','Draw Cord','Drawcord'])->isNotEmpty())
-        {
+        // }
+        // if(collect($this->items)->intersect(['Zipper','Hidden Zipper','Draw Cord','Drawcord'])->isNotEmpty())
+        // {
             $tape_colors = DB::table("mr_tape_color")->whereIn('supplier_id',$this->suppliers)->selectRaw('id,tape_color as name')->get();
-        }
+        // }
         $styles = DB::table('mr_style')->whereIn('stl_id',$this->styles)->pluck('stl_no','stl_id')->toArray();
 
         $po             = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id',$this->orders)->selectRaw('po_id,po_no,clr_id,mr_order_entry_order_id as order_id')->get();

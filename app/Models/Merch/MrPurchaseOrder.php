@@ -15,4 +15,8 @@ class MrPurchaseOrder extends Model
     public function mr_order(){
         return $this->belongsTo(OrderEntry::class, 'mr_order_entry_order_id', 'order_id');
     }
+
+    public function po_color(){
+        return $this->belongsTo(MaterialColor::class, 'clr_id', 'clr_id');
+    }
 }

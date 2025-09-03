@@ -61,6 +61,7 @@ class PaymentCollectionController extends Controller{
         ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
         ->leftJoin('users as u', 'u.id', 'msc.created_by')
         ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->leftJoin('mr_sample_courier_carts as carts', 'carts.mr_sample_courier_id', 'msc.id')
         ->where('msc.payment_receive_from_buyer', 1)
         ->when($req->shipper_id, function($q) use ($req){
             $q->whereIn('msc.shipper_id', [$req->shipper_id]);
@@ -93,7 +94,9 @@ class PaymentCollectionController extends Controller{
             'mc.cnt_name as destination',
             'scsn.short_name as courier',
             'u.name as invoice_created_by',
-            'u.associate_id'
+            'u.associate_id',
+            'carts.id as carts_id',
+            'carts.invoice_no as invoice_no_carts'
         )
         ->orderBy('payment_receive_from_buyer', 'asc')
         ->orderBy('bill_submission_date', 'asc');

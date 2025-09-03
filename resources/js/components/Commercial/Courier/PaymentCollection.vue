@@ -120,10 +120,10 @@
                                             <th class="py-1">Shipper</th>
                                             <th class="py-1">Buyer</th>
                                             <th class="py-1">Destination</th>
-                                            <th class="py-1">Order Code</th>
+                                            <!-- <th class="py-1">Order Code</th> -->
                                             <th class="py-1">Way Bill No</th>
                                             <th class="py-1">Invoice</th>
-                                            <th class="py-1">Invoice Date</th>
+                                            <!-- <th class="py-1">Invoice Date</th> -->
                                             <th class="py-1">Courier</th>
                                             <th class="py-1">Courier Date</th>
                                             <th class="py-1">Payment Submission Date</th>
@@ -140,18 +140,18 @@
                                             <td class="text-center">{{ dt.shipper }}</td>
                                             <td>{{ dt.buyer }}</td>
                                             <td class="text-center">{{ dt.destination }}</td>
-                                            <td class="text-center">{{ dt.order_details }}</td>
+                                            <!-- <td class="text-center">{{ dt.order_details }}</td> -->
                                             <td class="text-center">
-                                                <a class="text-primary" @click="getInfo('way_bill_number', dt.way_bill_number)">
+                                                <a class="text-primary" @click="getInfo('way_bill_number', dt.id, dt.carts_id, dt.invoice_no_carts)">
                                                     {{ dt.way_bill_number }}
                                                 </a>
                                             </td>
                                             <td class="text-center">
-                                                <a class="text-primary" @click="getInfo('invoice_number', dt.invoice_number)">
-                                                    {{ dt.invoice_number }}
+                                                <a class="text-primary" @click="getInfo('invoice_number', dt.id, dt.carts_id, dt.invoice_no_carts)">
+                                                    {{ dt.invoice_no_carts ? dt.invoice_no_carts : dt.invoice_number }}
                                                 </a>
                                             </td>
-                                            <td class="text-center">{{ dt.invoice_date }}</td>
+                                            <!-- <td class="text-center">{{ dt.invoice_date }}</td> -->
                                             <td class="text-center">{{ dt.courier }}</td>
                                             <td class="text-center">{{ dt.courier_date }}</td>
                                             <td class="text-center">{{ dt.bill_submission_date }}</td>
@@ -180,104 +180,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="modalShow" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content">
-                    <div class="modal-header bg-aliceblue">
-                        <h4 class="modal-title font-weight-bold" id="exampleModalLabel">
-                            <i class="fa fa-book"></i> Details
-                        </h4>
-                        <button type="button" @click="modalShow = false" class="close" data-dismiss="modal" aria-label="Close">
-                            <i class="fa fa-times-circle"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <div v-if="modalLoader" class="modal-content-loader">
-                            <div class="animationLoading">
-                                <div id="container-loader">
-                                    <div id="one"></div>
-                                    <div id="two"></div>
-                                    <div id="three"></div>
-                                </div>
-                                <div id="four"></div>
-                                <div id="five"></div>
-                                <div id="six"></div>
-                            </div>
-                        </div>
-                        <template v-if="parseFloat(modalData.length) > 0">
-                            <h4 class="mb-3">
-                                <i class="fa fa-info-circle"></i> Master Info
-                                <a @click="downloadExcel(modalInfo?.id)" class="btn btn-sm btn-primary float-right">
-                                    <i class="fa fa-download"></i>
-                                </a>
-                            </h4>
-                            <table class="table table-bordered">
-                                <tr>
-                                    <th class="bg-aliceblue py-1">Disposal Code</th>
-                                    <td class="py-1">{{ modalInfo?.code }}</td>
-                                    <th class="bg-aliceblue py-1">Unit</th>
-                                    <td class="py-1">{{ modalInfo?.unit }}</td>
-                                </tr>
-                                <tr>
-                                    <th class="bg-aliceblue py-1">Qty</th>
-                                    <td class="py-1">{{ modalInfo?.total_qty }}</td>
-                                    <th class="bg-aliceblue py-1">Stage</th>
-                                    <td class="py-1">
-                                        <label v-if="parseInt(modalInfo?.stage) === 1">Inventory</label>
-                                        <label v-if="parseInt(modalInfo?.stage) === 2">Stock</label>
-                                        <label v-if="parseInt(modalInfo?.stage) === 3">Leftover</label>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th class="bg-aliceblue py-1">Created by</th>
-                                    <td class="py-1">{{ modalInfo?.user }}</td>
-                                    <th class="bg-aliceblue py-1">Created at</th>
-                                    <td class="py-1">{{ modalInfo?.created_at }}</td>
-                                </tr>
-                            </table>
-                            <h4><i class="fa fa-eye"></i> Details</h4>
-                            <table class="table table-bordered mb-0">
-                                <thead>
-                                    <tr class="text-center bg-primary">
-                                        <th class="py-1">Sl</th>
-                                        <th class="py-1">Buyer</th>
-                                        <th class="py-1">Style</th>
-                                        <th class="py-1">Season</th>
-                                        <th class="py-1">Order Code</th>
-                                        <th class="py-1">Item Name</th>
-                                        <th class="py-1">Type</th>                                        
-                                        <th class="py-1">Color</th>
-                                        <th class="py-1">Article</th>
-                                        <th class="py-1">Order Qty</th>
-                                        <th class="py-1">Qty</th>
-                                        <th class="py-1">UoM</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(dt, i) in modalData" :key="i">
-                                        <td>{{ i+1 }}</td>
-                                        <td>{{ dt.buyer }}</td>
-                                        <td>{{ dt.style }}</td>
-                                        <td>{{ dt.season }}</td>
-                                        <td class="text-center">{{ dt.order_code }}</td>
-                                        <td>{{ dt.item_name }}</td>
-                                        <td class="text-center">{{ dt.type == 1 ? 'Fabric' : 'Accessories' }}</td>
-                                        <td>{{ dt.color }}</td>
-                                        <td>{{ dt.article }}</td>
-                                        <td class="text-center">{{ dt.order_qty }}</td>
-                                        <td class="text-center">
-                                            <a class="text-primary" @click="showRollInfo(dt.roll_data)">{{ dt.qty }}</a>
-                                        </td>
-                                        <td class="text-center">{{ dt.uom }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </template>
-                    </div>
-                </div>
-            </div>
-        </div> -->
 
         <div class="modal fade show" id="rollModalToggle" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="editModalShow" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
             <div class="modal-dialog modal-md" role="document">
@@ -348,9 +250,143 @@
                 </div>
             </div>
         </div>
+
+        <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="modalShow" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-aliceblue">
+                        <h4 class="modal-title font-weight-bold" id="exampleModalLabel">
+                            <i class="fa fa-book"></i> Details
+                        </h4>
+                        <button type="button" @click="modalShow = false" class="close" data-dismiss="modal" aria-label="Close">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div v-if="modalLoader" class="modal-content-loader">
+                            <div class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                            </div>
+                        </div>
+                        <template v-else>
+                            <div class="form-group row mb-0">
+                                <div class="col-lg-12 py-0"><h3 class="text-center font-weight-bold">Invoice</h3></div>
+                            </div>
+                            <div class="form-group row my-0">
+                                <div class="col-lg-12 pb-0">
+                                    <table class="table table-bordered mb-0">
+                                        <tr>
+                                            <td colspan="2"><strong>Shipper/Exporter</strong><pre class="mb-0">{{ modalInfo.shipper.hr_unit_name }}</pre><pre class="mb-0">{{ modalInfo.shipper.hr_unit_address }}</pre></td>
+                                            <td><strong>Invoice Number#</strong> {{ modalInfo.invoice_number }}</td>
+                                            <td><strong>Date</strong>: {{ modalInfo.courier_date }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2"><strong>For Account & Risk of : (Consignee)</strong><pre class="mb-0">{{ modalInfo.consignee_address }}</pre></td>
+                                            <td colspan="2"><strong>{{ modalInfo.courier.short_name }} AWB</strong>: {{ modalInfo.way_bill_number }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2"><strong>Notify Parties</strong><pre class="mb-0">{{ modalInfo.notify_parties }}</pre></td>
+                                            <td colspan="2"><strong>Remarks</strong><br>{{ modalInfo.remarks }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Port of Loading</strong><br>{{ modalInfo.port_of_loading }}</td>
+                                            <td><strong>Final Destination</strong><br>{{ modalInfo.destination.cnt_name }}</td>
+                                            <td colspan="2"><strong>Sample Are Sending on FOB Basis Through {{ modalInfo.receiver.b_name }} {{ modalInfo.courier.short_name }} Account</strong>: {{ modalInfo.fob_basis_sending_account }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4"><strong>Carrier</strong>: {{ modalInfo.ship_mode }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="form-group row my-0">
+                                <div class="col-lg-12 py-0">
+                                    <table class="table table-bordered">
+                                        <tbody>
+                                            <tr class='text-center'>
+                                                <th class='py-1' width='150'>Marks & Number</th>
+                                                <th class='py-1' colspan='6'>Description of Goods</th>
+                                                <th class='py-1' width='100' rowspan='3'>Qty</th>
+                                                <th class='py-1' width='100' rowspan='3'>CIF Unit Price</th>
+                                                <th class='py-1' width='100' rowspan='3'>Amount</th>
+                                            </tr>
+                                            <tr class='text-center'>
+                                                <th class='py-1 text-center' width='150' :rowspan='rowspan'>
+                                                    {{ modalInfo.receiver?.b_name }}
+                                                </th>
+                                                <th class='py-1' colspan='6'>Matilated Sample</th>
+                                            </tr>
+                                            <tr class='text-center bg-aliceblue'>
+                                                <th class='py-1' width='150'>PO No</th>
+                                                <th class='py-1' width='150'>PC#</th>
+                                                <th class='py-1' width='150'>Color</th>
+                                                <th class='py-1' width='150'>Art</th>
+                                                <th class='py-1' width='150'>Fiber Content</th>
+                                                <th class='py-1' width='150'>Mill</th>
+                                            </tr>
+                                            <template v-if="parseFloat(modalInfo.mr_prc_orders.length) > 0">
+                                                <tr v-for="(dt, i) in modalInfo.mr_prc_orders" :key="i">
+                                                    <td class="text-center">{{ dt.po_no }}</td>
+                                                    <td class="text-center">
+                                                        {{ modalInfo.receiver_id == 68 ? dt.po_color.clr_name : '' }}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {{ modalInfo.receiver_id == 68 ? dt.po_color.clr_addt_name : dt.po_color.clr_name }}
+                                                    </td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center">{{ dt.po_qty }}</td>
+                                                    <td class="text-right">{{ dt.selling_fob }}</td>
+                                                    <td class="text-right">{{ parseFloat(dt.po_qty * dt.selling_fob).toFixed(2) }}</td>
+                                                </tr>    
+                                            </template>
+                                            <tr>
+                                                <td class="fs-8" colspan="6">
+                                                    <div>GRS Weight: {{ modalInfo.gross_weight }} KG</div>
+                                                    <div>NET Weight: {{ modalInfo.net_weight }} KG</div>
+                                                    <div>Total Carton: {{ modalInfo.total_carton }}</div>
+                                                    <div class="mt-3"><br>Manufacturer Name & Address<hr class="w-75 mt-0 mb-1 ml-0"></div>
+                                                    <div>
+                                                        {{ modalInfo.shipper.hr_unit_name }}
+                                                        <pre> {{ modalInfo.shipper.hr_unit_address }}</pre>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center"></td>
+                                                <td class="text-right"></td>
+                                                <td class="text-right"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-right font-weight-bold" colspan="6">Total</td>
+                                                <td class="text-center font-weight-bold">{{ total_qty }}</td>
+                                                <td class="text-right font-weight-bold"></td>
+                                                <td class="text-right font-weight-bold">{{ total_price.toFixed(2) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="form-group row my-0">
+                                <div class="col-lg-12 py-0">In Words: {{ numberToWords(parseInt(total_price)) }}</div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 <script>
+import axios from 'axios';
+
 export default {
     name: "SampleCourierDocumentPaymentCollection",
     components: {},
@@ -370,6 +406,7 @@ export default {
             modalData: [],
             modalInfo: {},
             rollData: [],
+            rowspan: 0,
             filter: {
                 'shipper_id': [],
                 'receiver_id': [],
@@ -395,8 +432,46 @@ export default {
         this.getDataList();
         this.iData = this.attributes;
     },
-    computed: { },
+    computed: {
+        total_qty() {
+            return this.modalInfo.mr_prc_orders.reduce((sum, item) => sum + Number(item.po_qty || 0), 0);
+        },
+        total_price() {
+            return this.modalInfo.mr_prc_orders.reduce((sum, item) => sum + Number(item.po_qty * item.selling_fob || 0), 0);
+        }
+    },
     methods: {
+        getInfo(type, id, carts_id, carts_inv_no = null){
+            this.modalLoader = this.modalShow = true;
+            this.modalData = [];
+            this.modalInfo = {};
+            let urlInfo = type == 'way_bill_number' ? '' : (type == 'invoice_number' ? (carts_id ? '?carts_id='+carts_id : '') : '');
+            axios.get('/merch/courier-document-view/'+id+urlInfo)
+            // axios.get('/commercial/export/sample-courier/payment-collection-data/get-info', {
+            //     params: {
+            //         type: type,
+            //         data: data
+            //     }
+            // })
+            .then((rsp) => {
+                console.log(rsp);
+                // this.modalData = rsp.data;
+                // this.modalLoader = false;
+                this.modalInfo = rsp.data;
+                console.log(this.modalInfo);
+                let order_details = JSON.parse(this.modalInfo.order_json_data);
+                if(order_details.length > 0){
+                    this.rowspan = order_details.length + 4;
+                } else if(rsp.mr_prc_orders.length > 0){
+                    this.rowspan = this.modalInfo.mr_prc_orders.length + 4;
+                }
+                this.modalLoader = false;
+                this.modalInfo.invoice_number = carts_inv_no;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
         getDataList(url = null){
             this.rspData = [];
             this.meta = {};
@@ -437,29 +512,61 @@ export default {
                 console.log(err);
             });
         },
-        getInfo(type, data){
-            this.modalLoader = this.modalShow = true;
-            this.modalData = [];
-            this.modalInfo = {};
-            axios.get('/commercial/export/sample-courier/payment-collection-data/get-info', {
-                params: {
-                    type: type,
-                    data: data
-                }
-            })
-            .then((rsp) => {
-                console.log(rsp);
-                this.modalData = rsp.data;
-                this.modalLoader = false;
-                this.modalInfo = data;
-            })
-            .catch((err) => {
-                console.log(err);
-            });
-        },
         downloadExcel(val){
             window.location = '/store_inventory/issue-disposal-details/'+val+'?type=excel';
             console.log(val);
+        },
+        numberToWords(num) {
+            const a = [
+                '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six',
+                'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
+                'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+                'Seventeen', 'Eighteen', 'Nineteen'
+            ];
+            const b = [
+                '', '', 'Twenty', 'Thirty', 'Forty', 'Fifty',
+                'Sixty', 'Seventy', 'Eighty', 'Ninety'
+            ];
+
+            const g = [
+                '', 'Thousand', 'Million', 'Billion', 'Trillion'
+            ];
+
+            if ((num = num.toString()).length > 15) return 'Number too large';
+            if (Number(num) === 0) return 'Zero';
+
+            let i = 0;
+            let words = '';
+
+            while (num.length > 0) {
+                let n = parseInt(num.slice(-3), 10);
+                num = num.slice(0, -3);
+
+                if (n !== 0) {
+                    let str = '';
+                    const hundreds = Math.floor(n / 100);
+                    const tensUnits = n % 100;
+
+                    if (hundreds > 0) {
+                        str += a[hundreds] + ' Hundred ';
+                    }
+
+                    if (tensUnits > 0) {
+                        if (tensUnits < 20) {
+                            str += a[tensUnits] + ' ';
+                        } else {
+                            str += b[Math.floor(tensUnits / 10)] + ' ';
+                            if (tensUnits % 10) str += a[tensUnits % 10] + ' ';
+                        }
+                    }
+
+                    words = str + g[i] + ' ' + words;
+                }
+
+                i++;
+            }
+
+            return words.trim();
         }
     }
 };

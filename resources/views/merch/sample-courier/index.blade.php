@@ -109,9 +109,9 @@
                                     <th>Buyer</th>
                                     <th>Destination</th>
                                     <th width="180">Order Code</th>
+                                    <th>Courier</th>
                                     <th width="150">Way Bill Number</th>
                                     <th width="150">Invoice No</th>
-                                    <th>Courier</th>
                                     <th>Created By</th>
                                     <th width="100">Status</th>
                                     <th width="150"></th>
@@ -120,16 +120,18 @@
                             <tbody>
                             @foreach($qry as $k => $ftc)
                                 <tr>
-                                    <td class="text-center">{{ $k+1 }}</td>
-                                    <td>{{ $ftc->shipper }}</td>
-                                    <td>{{ $ftc->buyer }}</td>
-                                    <td>{{ $ftc->country }}</td>
-                                    <td>{{ $ftc->order_details }}</td>
-                                    <td>{{ $ftc->way_bill_number }}</td>
-                                    <td>{{ $ftc->invoice_number }}</td>
-                                    <td>{{ $ftc->courier }}</td>
-                                    <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}" class="text-center">{{ $k+1 }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->shipper }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->buyer }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->country }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->order_details }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->courier }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->way_bill_number }}</td>
                                     <td class="text-center">
+                                        <a href="javascript:" rid="{{ $ftc->id }}" class="text-primary courier-document-view">{{ $ftc->invoice_number }}</a>
+                                    </td>
+                                    <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}" class="text-center">
                                     @if($ftc->status == 1)
                                         <label class="badge badge-warning">Sent to HOD</label>
                                     @elseif($ftc->status == 2)
@@ -162,12 +164,31 @@
                                         </a>
                                         @endif
 
-                                        <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
+                                        <!-- <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                             <i class="fa fa-eye"></i>
-                                        </a>
+                                        </a> -->
                                         <a onclick="billReceiveHistory('{{ $ftc->id }}')" class="btn btn-sm btn-warning hidden-print" title="History"><i class="ace-icon fa fa-history bigger-120"></i></a>
                                     </td>
                                 </tr>
+                                @if (!empty($carts[$ftc->id]))
+                                @foreach($carts[$ftc->id] as $c => $value)
+                                <tr class="carts-{{ $ftc->invoice_number }}">
+                                    <!-- <td colspan="6">&nbsp;</td> -->
+                                    <td class="text-center">
+                                        <a href="javascript:" rid="{{ $ftc->id }}" data-carts-inv-id="{{$value->id}}" class="text-success courier-document-view carts-inv-view">
+                                            {{$value->invoice_no}}
+                                        </a>
+                                    </td>
+                                    <td>{{$value->name}} ({{$value->associate_id}})</td>
+                                    <td>
+                                        <!-- <a href="javascript:" rid="{{ $ftc->id }}" data-carts-inv-id="{{$value->id}}" class="btn btn-success btn-sm border-0 courier-document-view carts-inv-view">
+                                            <i class="fa fa-eye"></i>
+                                        </a> -->
+                                    </td>
+                                    <!-- <td colspan="4">&nbsp;</td> -->
+                                </tr>
+                                @endforeach
+                                @endif
                             @endforeach
                             </tbody>
                         </table>
@@ -278,9 +299,14 @@ $(document).on("click", ".courier-document-to-hod", function(){
 });
 
 $(document).on("click", ".courier-document-view", function(){
-    var id = $(this).attr('rid');
+    let id = $(this).attr('rid');
+    let url = "{{ url('merch/courier-document-view') }}/"+id;
+    if ($(this).hasClass("carts-inv-view")) {
+        let carts_id = $(this).attr("data-carts-inv-id");
+        url += "?carts_id=" + carts_id;
+    }
     $.ajax({
-        url: "{{ url('merch/courier-document-view') }}/"+id,
+        url: url,
         method: "GET",
         beforeSend: function(){
             $("#courier_document_details_view").modal();
@@ -290,6 +316,12 @@ $(document).on("click", ".courier-document-view", function(){
             console.log(rsp);
             var order_details = $.parseJSON(rsp.order_json_data);
             var total_qty = total_price = 0;
+            let rowspan = 0;
+            if(order_details.length > 0){
+                rowspan = order_details.length + 4;
+            } else if(rsp.mr_prc_orders.length > 0){
+                rowspan = rsp.mr_prc_orders.length + 4;
+            }
             var order_codes = 
                 "<tr class='text-center'>\
                     <th class='py-1' width='150'>Marks & Number</th>\
@@ -299,7 +331,7 @@ $(document).on("click", ".courier-document-view", function(){
                     <th class='py-1' width='100' rowspan='3'>Amount</th>\
                 </tr>\
                 <tr class='text-center'>\
-                    <th class='py-1' width='150' rowspan='"+rsp.mr_prc_orders.length+"'>"+ rsp.receiver.b_name +"</th>\
+                    <th class='py-1 text-center' width='150' rowspan='"+rowspan+"'>"+ rsp.receiver.b_name +"</th>\
                     <th class='py-1' colspan='6'>Matilated Sample</th>\
                 </tr>\
                 <tr class='text-center bg-aliceblue'>\
@@ -316,8 +348,8 @@ $(document).on("click", ".courier-document-view", function(){
                     order_codes += 
                     '<tr>\
                         <td class="text-center">'+ this.po_no +'</td>\
-                        <td class="text-center"></td>\
-                        <td class="text-center"></td>\
+                        <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_name : '') +'</td>\
+                        <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_addt_name : this.po_color.clr_name) +'</td>\
                         <td class="text-center"></td>\
                         <td class="text-center"></td>\
                         <td class="text-center"></td>\
@@ -392,16 +424,16 @@ $(document).on("click", ".courier-document-view", function(){
                 <div class="col-lg-12">\
                     <table class="table table-bordered mb-0">\
                         <tr>\
-                            <td colspan="2"><strong>Shipper/Exporter</strong><pre>'+ rsp.shipper.hr_unit_name +'</pre><pre>'+rsp.shipper.hr_unit_address+'</pre></td>\
+                            <td colspan="2"><strong>Shipper/Exporter</strong><pre class="mb-0">'+ rsp.shipper.hr_unit_name +'</pre><pre class="mb-0">'+rsp.shipper.hr_unit_address+'</pre></td>\
                             <td><strong>Invoice Number#</strong> '+ rsp.invoice_number +'</td>\
                             <td><strong>Date</strong>: '+ (rsp.courier_date ?? '') +'</td>\
                         </tr>\
                         <tr>\
-                            <td colspan="2"><strong>For Account & Risk of : (Consignee)</strong><pre>'+ rsp.consignee_address +'</pre></td>\
+                            <td colspan="2"><strong>For Account & Risk of : (Consignee)</strong><pre class="mb-0">'+ rsp.consignee_address +'</pre></td>\
                             <td colspan="2"><strong>'+ rsp.courier.short_name +' AWB</strong>: '+ rsp.way_bill_number +'</td>\
                         </tr>\
                         <tr>\
-                            <td colspan="2"><strong>Notify Parties</strong><pre>'+ rsp.notify_parties+'</pre></td>\
+                            <td colspan="2"><strong>Notify Parties</strong><pre class="mb-0">'+ rsp.notify_parties+'</pre></td>\
                             <td colspan="2"><strong>Remarks</strong><br>'+ rsp.remarks +'</td>\
                         </tr>\
                         <tr>\
@@ -416,7 +448,7 @@ $(document).on("click", ".courier-document-view", function(){
                 </div>\
             </div>\
             <div class="form-group row">\
-                <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table><br>In Words: '+numberToWords(total_qty)+'</div>\
+                <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table><br>In Words: '+numberToWords(parseInt(total_price))+'</div>\
             </div>';
             if(buyer_bank){
                 cont += '<div class="form-group row mb-0">\
@@ -589,28 +621,55 @@ $(document).on('click', '#printBtn', function() {
 
 function numberToWords(num) {
     const a = [
-      '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
-      'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
-      'seventeen', 'eighteen', 'nineteen'
+        '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six',
+        'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
+        'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+        'Seventeen', 'Eighteen', 'Nineteen'
     ];
     const b = [
-      '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy',
-      'eighty', 'ninety'
+        '', '', 'Twenty', 'Thirty', 'Forty', 'Fifty',
+        'Sixty', 'Seventy', 'Eighty', 'Ninety'
     ];
 
-    if ((num = num.toString()).length > 9) return 'overflow';
-    let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{3})(\d{3})(\d{1})$/);
-    if (!n) return; 
-    let str = '';
-    str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + ' crore ' : '';
-    str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + ' lakh ' : '';
-    str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + ' thousand ' : '';
-    str += (n[4] != 0) ? a[n[4]] + ' hundred ' : '';
-    let lastTwoDigits = Number(num.toString().slice(-2));
-    if (lastTwoDigits) {
-      str += (str != '' ? 'and ' : '') + (a[lastTwoDigits] || b[Math.floor(lastTwoDigits / 10)] + ' ' + a[lastTwoDigits % 10]);
+    const g = [
+        '', 'Thousand', 'Million', 'Billion', 'Trillion'
+    ];
+
+    if ((num = num.toString()).length > 15) return 'Number too large';
+    if (Number(num) === 0) return 'Zero';
+
+    let i = 0;
+    let words = '';
+
+    while (num.length > 0) {
+        let n = parseInt(num.slice(-3), 10);
+        num = num.slice(0, -3);
+
+        if (n !== 0) {
+            let str = '';
+            const hundreds = Math.floor(n / 100);
+            const tensUnits = n % 100;
+
+            if (hundreds > 0) {
+                str += a[hundreds] + ' Hundred ';
+            }
+
+            if (tensUnits > 0) {
+                if (tensUnits < 20) {
+                    str += a[tensUnits] + ' ';
+                } else {
+                    str += b[Math.floor(tensUnits / 10)] + ' ';
+                    if (tensUnits % 10) str += a[tensUnits % 10] + ' ';
+                }
+            }
+
+            words = str + g[i] + ' ' + words;
+        }
+
+        i++;
     }
-    return str.trim();
+
+    return words.trim();
 }
 </script>
 @endpush

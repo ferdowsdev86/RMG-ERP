@@ -104,4 +104,42 @@ class MrSampleCourier extends Model
     public function courier_document_process(){
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name', 'sample_courier');
     }
+
+    public function carts()
+    {
+        return $this->hasMany(MrSampleCourierCarts::class, 'mr_sample_courier_id', 'id');
+    }
+
+    /**
+     * Accessor for order_json_data with "checked" flag
+     */
+    public function getOrderJsonDataAttribute($value)
+    {
+        $orders = !is_array($value) ? json_decode($value, true) : [];
+
+        // Collect all order_ids from child carts
+        $cartPOs = $this->carts()
+            ->pluck('order_json_data')
+            ->map(function ($json) {
+                return json_decode($json, true) ?: [];
+            })
+            ->flatten(1)
+            ->pluck('po_id')
+            ->toArray();
+
+        // Add / remove checked flag
+        $orders = array_map(function ($order) use ($cartPOs) {
+            if (in_array($order['po_id'], $cartPOs)) {
+                // If order exists in carts → remove checked
+                unset($order['checked']);
+            } else {
+                // Otherwise → explicitly false
+                $order['checked'] = false;
+            }
+            return $order;
+        }, $orders);
+
+        return json_encode($orders);
+    }
+
 }

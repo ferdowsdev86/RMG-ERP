@@ -2,7 +2,6 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Merch\Reservation;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use DB;

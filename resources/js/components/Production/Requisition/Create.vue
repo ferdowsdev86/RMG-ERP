@@ -11,13 +11,13 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="col-sm-2 pr-0">
+                    <div class="col-sm-2 pr-0" v-if="rq_order == ''">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Item..." id="item_type"></v-select>
                             <label for="item_type">Item</label>
                         </div>
                     </div>
-                    <div v-if="fields.type == 1" class="col-sm-2 pr-0">
+                    <div v-if="rq_order == ''" class="col-sm-2 pr-0">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
                             <label for="requisition_type">Type</label>
@@ -27,6 +27,12 @@
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                             <label for="buyer">Buyer</label>
+                        </div>
+                    </div>
+                    <div v-if="rq_order" class="col-sm-2 pr-0">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
+                            <label for="requisition_type">Type</label>
                         </div>
                     </div>
                     <div class="col-md-2 pr-0">
@@ -39,6 +45,12 @@
                             </v-select>
                             <label for="order_id">Order No.</label>
                             <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 pr-0" v-if="rq_order">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Item..." id="item_type" @input="setData('manual')"></v-select>
+                            <label for="item_type">Item</label>
                         </div>
                     </div>
                     <div class="col-sm-1 pull-right">
@@ -532,7 +544,7 @@
                     remarks:"",
                     stl_no:"",
                     requisition_date: '',
-                    type: 1,
+                    type: "",
                     requisition_type: 2
                 },
                 shade_flag: false,
@@ -548,7 +560,9 @@
                 loading:false,
                 itemLoading:false,
                 req_flag:false,
-                ord_search_flag:false
+                ord_search_flag:false,
+                rq_order: "",
+                rq_order_id: ""
             };
         },
         props: ["attributes"],
@@ -558,10 +572,16 @@
             this.uomList = this.attributes.uomList;
             this.unitList = this.attributes.unitList;
             this.fields.requisition_date = this.attributes.current_date;
-            // this.fields.type = 1;
-            this.fields.unit_id = this.attributes.unit_id;
-            this.fields.buyer_id = this.attributes.buyer_id;
+            // this.fields.type = 1;            
             this.fields.req_type = this.attributes.req_type;
+            this.rq_order = this.attributes.rq_order;
+            this.rq_order_id = this.attributes.rq_order_id;
+            this.fields.order = this.rq_order ?? '';
+            this.fields.order_id = this.rq_order ?  this.rq_order.order_id : "";          
+            this.fields.unit_id = this.rq_order ? this.rq_order.msr_unit_id : this.attributes.unit_id;
+            this.fields.buyer_id = this.rq_order ? this.rq_order.mr_buyer_b_id : this.attributes.buyer_id;
+            this.fields.stl_no = this.rq_order ? this.rq_order.msr_stl_no : "";
+            this.fields.order_qty = this.rq_order ? this.rq_order.msr_qty : "";
         },
         mounted() {
             if (window.location.href.split('/')[5] == 'foc-requisitions') {
@@ -577,6 +597,10 @@
                 ]
                 this.fields.requisition_type = 2
             }
+
+            // if(this.fields.order){
+            //     this.onClickFilter('manual');
+            // }
         },
         methods: {
             dataChange(type){
@@ -607,14 +631,21 @@
             },
             setData(loadType)
             {
+                console.log(this.fields.order);
                 this.fields.style_id = this.fields.order.stl_id;
                 this.fields.order_qty = this.fields.order.order_qty;
                 this.fields.stl_no = this.fields.order.stl_no;
                 this.fields.order_id = this.fields.order.order_id;
                 this.fields.os_order_id = this.fields.order.os_order_id;
+                if(this.rq_order){
+                    this.fields.stl_no = this.rq_order.msr_stl_no;
+                    this.fields.order_qty = this.rq_order.msr_qty;
+                    this.fields.style_id = this.rq_order.msr_style;
+                }
+                
                 this.onClickFilter(loadType);
             },
-            onOrderSearch(search, loading) {
+            onOrderSearch(search, loading = null) {
                 if (search.length) {
                     clearTimeout(this.delayTimeout);
                     this.delayTimeout = setTimeout(() => {
@@ -625,6 +656,7 @@
                             .then((response) => {
                                 // console.log(response);
                                 this.order_list = response.data;
+                                // console.log(this.order_list);
                             })
                             .catch((error) => {
                                 console.log(error);
@@ -650,12 +682,15 @@
                     message = 'Order fields is required';
 
                 }
+                console.log(flag);
                 if(flag === 0){
                     $("#right_modal_common").modal('show');
                     this.selectedItems = [];
+                    console.log(this.fields);
                     this.filterIssueSearch(loadType);
                 }else{
-                    $.notify(message, 'error');
+                    console.log(message);
+                    // $.notify(message, 'error');
                 }
             },
             filterIssueSearch(loadType){

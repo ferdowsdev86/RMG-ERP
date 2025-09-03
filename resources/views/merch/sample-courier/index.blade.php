@@ -120,16 +120,22 @@
                             <tbody>
                             @foreach($qry as $k => $ftc)
                                 <tr>
-                                    <td class="text-center">{{ $k+1 }}</td>
-                                    <td>{{ $ftc->shipper }}</td>
-                                    <td>{{ $ftc->buyer }}</td>
-                                    <td>{{ $ftc->country }}</td>
-                                    <td>{{ $ftc->order_details }}</td>
-                                    <td>{{ $ftc->way_bill_number }}</td>
-                                    <td>{{ $ftc->invoice_number }}</td>
-                                    <td>{{ $ftc->courier }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}" class="text-center">{{ $k+1 }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->shipper }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->buyer }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->country }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->order_details }}</td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->way_bill_number }}</td>
+                                    <td>
+                                        {{ $ftc->invoice_number }}
+                                        <!-- @if (!empty($carts[$ftc->id]))
+                                        <i style="font-size: 18px; color: darkgreen;" class="las la-chevron-circle-right _toggle" id="open-handler-{{$ftc->invoice_number}}" data-inv-no="{{$ftc->invoice_number}}" data-action="open" data-target=".carts-{{$ftc->invoice_number}}"></i>
+                                        <i style="font-size: 18px; color: darkgreen; display: none;" class="las la-chevron-circle-down _toggle" id="close-handler-{{$ftc->invoice_number}}" data-inv-no="{{$ftc->invoice_number}}" data-action="close" data-target=".carts-{{$ftc->invoice_number}}"></i>
+                                        @endif -->
+                                    </td>
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}">{{ $ftc->courier }}</td>
                                     <td>{{ $ftc->created_by }} <br> ({{ $ftc->associate_id }})</td>
-                                    <td class="text-center">
+                                    <td rowspan="{{!empty($carts[$ftc->id]) && count($carts[$ftc->id]) > 0 ? count($carts[$ftc->id]) + 1 : 1}}" class="text-center">
                                     @if($ftc->status == 1)
                                         <label class="badge badge-warning">Sent to HOD</label>
                                     @elseif($ftc->status == 2)
@@ -168,6 +174,21 @@
                                         <a onclick="billReceiveHistory('{{ $ftc->id }}')" class="btn btn-sm btn-warning hidden-print" title="History"><i class="ace-icon fa fa-history bigger-120"></i></a>
                                     </td>
                                 </tr>
+                                @if (!empty($carts[$ftc->id]))
+                                @foreach($carts[$ftc->id] as $c => $value)
+                                <tr class="carts-{{ $ftc->invoice_number }}">
+                                    <!-- <td colspan="6">&nbsp;</td> -->
+                                    <td><code>{{$value->invoice_no}}</code></td>
+                                    <td>{{$value->name}} ({{$value->associate_id}})</td>
+                                    <td>
+                                        <a href="javascript:" rid="{{ $ftc->id }}" data-carts-inv-id="{{$value->id}}" class="btn btn-success btn-sm border-0 courier-document-view carts-inv-view">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                    <!-- <td colspan="4">&nbsp;</td> -->
+                                </tr>
+                                @endforeach
+                                @endif
                             @endforeach
                             </tbody>
                         </table>
@@ -278,9 +299,15 @@ $(document).on("click", ".courier-document-to-hod", function(){
 });
 
 $(document).on("click", ".courier-document-view", function(){
-    var id = $(this).attr('rid');
+    let id = $(this).attr('rid');
+    let url = "{{ url('merch/courier-document-view') }}/"+id;
+    if ($(this).hasClass("carts-inv-view")) {
+        let carts_id = $(this).attr("data-carts-inv-id");
+
+        url += "?carts_id=" + carts_id;
+    }
     $.ajax({
-        url: "{{ url('merch/courier-document-view') }}/"+id,
+        url: url,
         method: "GET",
         beforeSend: function(){
             $("#courier_document_details_view").modal();

@@ -577,6 +577,7 @@ class InitialInventoryController extends Controller
                             if($gateInDetails)
                             {
                                 foreach ($pi_details['size_details'] as $sd_key => $value) {
+                                   
                                     if(($value['receive_qty'] ?? 0) > 0)
                                     {
                                         $counter++;
@@ -624,7 +625,7 @@ class InitialInventoryController extends Controller
                         }
                     }
                 }
-   
+ 
                 if(count($accesoriesDetails) > 0)
                 {
                     $result = StAccessoriesDetail::insert($accesoriesDetails);
@@ -968,7 +969,27 @@ class InitialInventoryController extends Controller
         $stockData = $accessories->groupBy('group_key')->map(function($q){
             $data = $q->first();
             $qty = $q->sum('receive_qty');
+            $groupKey = implode('-', [
+                                $data->order_id ?? 0,
+                                $data->garments_qty ?? 0,
+                                $data->consumption ?? 0,
+                                $data->art_id ?? 0,
+                                $data->po_id ?? 0,
+                                $data->cnt_id ?? 0,
+                                $data->clr_id ?? 0,
+                                $data->size_id ?? 0,
+                                $data->tape_id ?? 0,
+                                $data->size ?? 0,
+                                $data->size_length ?? 0,
+                                $data->shade_id ?? 0,
+                                $data->thread_brand_id ?? 0,
+                                $data->tex_id ?? 0,
+                                $data->bom_id ?? 0,
+                                $data->bin_id ?? 0,
+                                $data->uom_id ?? 0,
+                            ]);
             return [
+                'group_key'     => $groupKey,
                 'order_id' => $data->order_id, 
                 'item_id' => $data->mr_cat_item_id, 
                 'qty' => $qty, 
@@ -996,31 +1017,56 @@ class InitialInventoryController extends Controller
             ];
         })->values();
 
-        // 🔹 Bulk fetch existing stocks in one query
-        $conditions = $stockData->map(fn($s) => [
-            $s['order_id'], $s['garment_qty'], $s['pi_consumption'],
-            $s['art_id'], $s['po_id'], $s['cnt_id'], $s['clr_id'],
-            $s['size_id'], $s['tape_id'], $s['size_name'], $s['size_length'],
-            $s['shade_id'], $s['thread_brand'], $s['tex_id'], $s['bom_id'], $s['bin_id']
-        ])->toArray();
+        $groupKeys = $stockData->pluck('group_key')->toArray();
 
-        // Convert conditions to hashes for fast lookup
-        $makeKey = fn($s) => md5(json_encode([
-            $s['order_id'], $s['garment_qty'], $s['pi_consumption'],
-            $s['art_id'], $s['po_id'], $s['cnt_id'], $s['clr_id'],
-            $s['size_id'], $s['tape_id'], $s['size_name'], $s['size_length'],
-            $s['shade_id'], $s['thread_brand'], $s['tex_id'], $s['bom_id'], $s['bin_id']
-        ]));
-
-        $existingStocks = StStocks::whereIn(DB::raw("CONCAT(order_id,'-',garment_qty,'-',pi_consumption,'-',art_id,'-',po_id,'-',cnt_id,'-',clr_id,'-',size_id,'-',tape_id,'-',size_name,'-',size_length,'-',shade_id,'-',thread_brand,'-',tex_id,'-',bom_id,'-',bin_id)"),
-            $stockData->map(fn($s) => implode('-', [
-                $s['order_id'],$s['garment_qty'],$s['pi_consumption'],$s['art_id'],$s['po_id'],$s['cnt_id'],$s['clr_id'],$s['size_id'],$s['tape_id'],$s['size_name'],$s['size_length'],$s['shade_id'],$s['thread_brand'],$s['tex_id'],$s['bom_id'],$s['bin_id']
-            ]))->toArray()
-        )->get()->keyBy(fn($stock) => $makeKey($stock->toArray()));
+        $existingStocks = StStocks::select('*', DB::raw("
+            CONCAT(
+                order_id,'-',
+                IFNULL(garment_qty,0),'-',
+                IFNULL(pi_consumption,0),'-',
+                IFNULL(art_id,0),'-',
+                IFNULL(po_id,0),'-',
+                IFNULL(cnt_id,0),'-',
+                IFNULL(clr_id,0),'-',
+                IFNULL(size_id,0),'-',
+                IFNULL(tape_id,0),'-',
+                IFNULL(size_name,0),'-',
+                IFNULL(size_length,0),'-',
+                IFNULL(shade_id,0),'-',
+                IFNULL(thread_brand,0),'-',
+                IFNULL(tex_id,0),'-',
+                IFNULL(bom_id,0),'-',
+                IFNULL(bin_id,0),'-',
+                IFNULL(uom_id,0)
+            ) as group_key
+        "))
+        ->whereIn(DB::raw("
+            CONCAT(
+                order_id,'-',
+                IFNULL(garment_qty,0),'-',
+                IFNULL(pi_consumption,0),'-',
+                IFNULL(art_id,0),'-',
+                IFNULL(po_id,0),'-',
+                IFNULL(cnt_id,0),'-',
+                IFNULL(clr_id,0),'-',
+                IFNULL(size_id,0),'-',
+                IFNULL(tape_id,0),'-',
+                IFNULL(size_name,0),'-',
+                IFNULL(size_length,0),'-',
+                IFNULL(shade_id,0),'-',
+                IFNULL(thread_brand,0),'-',
+                IFNULL(tex_id,0),'-',
+                IFNULL(bom_id,0),'-',
+                IFNULL(bin_id,0),'-',
+                IFNULL(uom_id,0)
+            )
+        "), $groupKeys)
+        ->get()
+        ->keyBy('group_key');
 
         // Update or insert
         foreach ($stockData as $value) {
-            $key = $makeKey($value);
+            $key = $value['group_key'];
             if (isset($existingStocks[$key])) {
                 $stock = $existingStocks[$key];
                 $stock->qty += $value['qty'];
@@ -1028,6 +1074,7 @@ class InitialInventoryController extends Controller
                 $stock->updated_by = $userId;
                 $stock->save();
             } else {
+                unset($value['group_key']);
                 StStocks::create(array_merge($value, ['created_by' => $userId]));
             }
         }
@@ -1061,16 +1108,16 @@ class InitialInventoryController extends Controller
         }
 
         list($shades, $texes, $brands, $tape_colors) = [[],[],[],[]];
-        if(collect($this->items)->intersect(['Thread', 'D-CORE'])->isNotEmpty())
-        {
+        // if(collect($this->items)->intersect(['Thread', 'D-CORE'])->isNotEmpty())
+        // {
             $shades = DB::table('mr_supplier_shades')->whereIn('supplier_id',$this->suppliers)->selectRaw('id,shade_name as name')->get();
             $texes = DB::table('mr_tex_count')->whereIn('supplier_id',$this->suppliers)->selectRaw("id,CONCAT(tex_name,' (',length,'M)', tex_type) as name")->get();
             $brands = DB::table('mr_thread_brand')->select('id','name')->get();
-        }
-        if(collect($this->items)->intersect(['Zipper','Hidden Zipper','Draw Cord','Drawcord'])->isNotEmpty())
-        {
+        // }
+        // if(collect($this->items)->intersect(['Zipper','Hidden Zipper','Draw Cord','Drawcord'])->isNotEmpty())
+        // {
             $tape_colors = DB::table("mr_tape_color")->whereIn('supplier_id',$this->suppliers)->selectRaw('id,tape_color as name')->get();
-        }
+        // }
         $styles = DB::table('mr_style')->whereIn('stl_id',$this->styles)->pluck('stl_no','stl_id')->toArray();
 
         $po             = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id',$this->orders)->selectRaw('po_id,po_no,clr_id,mr_order_entry_order_id as order_id')->get();

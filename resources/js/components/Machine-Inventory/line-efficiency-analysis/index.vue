@@ -66,88 +66,104 @@
 
         <div class="panel panel-info">
             <div class="panel-body">
-                <div class="row">
-                    <div class="col-4"></div>
-                    <div class="col-4">
-                        <p style="text-align: center;">
-                            <b>Unit : {{ input_field.unit_name }}</b>
-                        </p>
-                        <p style="text-align: center;">
-                            <b>Date : {{ input_field.start_date }} To {{ input_field.end_date }}</b>
-                        </p>
-                    </div>
-                    <div class="col-4">
-                        <div class="d-flex flex-row-reverse bd-highlight w-100">
-                            <div class="bd-highlight">
-                                <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
-                                <!-- <a type="button" class="btn btn-success btn-sm"
-                                    :href="'/ind_eng/line_wise_efficiency_excel_data/' + fields.unit_id + '/' + fields.line_id + '/' + fields.start_date + '/' + fields.end_date"
-                                    tabindex="0" style="color: white;" target="_blank">
-                                    <i class="fa fa-file-excel-o"></i>
-                                </a> -->
+                <div class="row" v-if="loading">
+                    <div v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                        <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                            <div id="container-loader">
+                                <div id="one"></div>
+                                <div id="two"></div>
+                                <div id="three"></div>
                             </div>
+                            <div id="four"></div>
+                            <div id="five"></div>
+                            <div id="six"></div>
+                            <div id="seven"></div>
                         </div>
                     </div>
                 </div>
+                <template v-else>
+                    <div class="row">
+                        <div class="col-4"></div>
+                        <div class="col-4">
+                            <p style="text-align: center;">
+                                <b>Unit : {{ input_field.unit_name }}</b>
+                            </p>
+                            <p style="text-align: center;">
+                                <b>Date : {{ input_field.start_date }} To {{ input_field.end_date }}</b>
+                            </p>
+                        </div>
+                        <div class="col-4">
+                            <div class="d-flex flex-row-reverse bd-highlight w-100">
+                                <div class="bd-highlight">
+                                    <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
+                                    <!-- <a type="button" class="btn btn-success btn-sm"
+                                        :href="'/ind_eng/line_wise_efficiency_excel_data/' + fields.unit_id + '/' + fields.line_id + '/' + fields.start_date + '/' + fields.end_date"
+                                        tabindex="0" style="color: white;" target="_blank">
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </a> -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="table-responsive" id="printArea">
-                    <LineEfficiencyAnalysisTable :data="input_field.data" :summary="input_field.summary"></LineEfficiencyAnalysisTable>
-                    <!-- <table class="table table-hover table-bordered table-sm">
-                        <thead>
-                            <tr class="sticky-top">
-                                <th scope="col" class="t_head">Floor</th>
-                                <th scope="col" class="t_head">Line</th>
-                                <th scope="col" class="t_head">Date</th>
-                                <th scope="col" class="t_head">Plan Man Hours</th>
-                                <th scope="col" class="t_head">Actual Man Hours</th>
-                                <th scope="col" class="t_head">Plan SAH</th>
-                                <th scope="col" class="t_head">Actual SAH</th>
-                                <th scope="col" class="t_head">Plan Efficiency</th>
-                                <th scope="col" class="t_head">Efficiency</th>
-                                <th scope="col" class="t_head">Plan Target</th>
-                                <th scope="col" class="t_head">Actual Output</th>
-                                <th scope="col" class="t_head">Remarks</th>
-                            </tr>
+                    <div class="table-responsive" id="printArea">
+                        <LineEfficiencyAnalysisTable :data="input_field.data" :summary="input_field.summary"></LineEfficiencyAnalysisTable>
+                        <!-- <table class="table table-hover table-bordered table-sm">
+                            <thead>
+                                <tr class="sticky-top">
+                                    <th scope="col" class="t_head">Floor</th>
+                                    <th scope="col" class="t_head">Line</th>
+                                    <th scope="col" class="t_head">Date</th>
+                                    <th scope="col" class="t_head">Plan Man Hours</th>
+                                    <th scope="col" class="t_head">Actual Man Hours</th>
+                                    <th scope="col" class="t_head">Plan SAH</th>
+                                    <th scope="col" class="t_head">Actual SAH</th>
+                                    <th scope="col" class="t_head">Plan Efficiency</th>
+                                    <th scope="col" class="t_head">Efficiency</th>
+                                    <th scope="col" class="t_head">Plan Target</th>
+                                    <th scope="col" class="t_head">Actual Output</th>
+                                    <th scope="col" class="t_head">Remarks</th>
+                                </tr>
 
-                        </thead>
-                        <tbody>
-                            <tr v-if="input_field.data.length == 0">
-                                <td colspan="11">No Data Found!</td>
-                            </tr>
-                            <template v-else>
-                                <template v-for="(line_data, line_index) in input_field.data">
-                                    <tr v-if="line_index == 0">
-                                        <th scope="row" :rowspan="input_field.data.length">{{ line_data.hr_floor_name }}</th>
-                                        <td :rowspan="input_field.data.length">{{ line_data.hr_line_name }}</td>
-                                        <td>{{ line_data.production_date }}</td>
-                                        <td>{{ line_data.plan_man_hrs }}</td>
-                                        <td>{{ line_data.total_man_hrs }}</td>
-                                        <td>{{ line_data.plan_sah }}</td>
-                                        <td>{{ line_data.sah }}</td>
-                                        <td>{{ line_data.plan_eff + '%' }}</td>
-                                        <td>{{ line_data.efficiency_percentage }}%</td>
-                                        <td>{{ line_data.plan_target }}</td>
-                                        <td>{{ line_data.output_qty }}</td>
-                                        <td>{{ line_data.remarks }}</td>
-                                    </tr>
-                                    <tr v-else>
-                                        <td>{{ line_data.production_date }}</td>
-                                        <td>{{ line_data.plan_man_hrs }}</td>
-                                        <td>{{ line_data.total_man_hrs }}</td>
-                                        <td>{{ line_data.plan_sah }}</td>
-                                        <td>{{ line_data.sah }}</td>
-                                        <td>{{ line_data.plan_eff + '%' }}</td>
-                                        <td>{{ line_data.efficiency_percentage }}%</td>
-                                        <td>{{ line_data.plan_target }}</td>
-                                        <td>{{ line_data.output_qty }}</td>
-                                        <td>{{ line_data.remarks }}</td>
-                                    </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="input_field.data.length == 0">
+                                    <td colspan="11">No Data Found!</td>
+                                </tr>
+                                <template v-else>
+                                    <template v-for="(line_data, line_index) in input_field.data">
+                                        <tr v-if="line_index == 0">
+                                            <th scope="row" :rowspan="input_field.data.length">{{ line_data.hr_floor_name }}</th>
+                                            <td :rowspan="input_field.data.length">{{ line_data.hr_line_name }}</td>
+                                            <td>{{ line_data.production_date }}</td>
+                                            <td>{{ line_data.plan_man_hrs }}</td>
+                                            <td>{{ line_data.total_man_hrs }}</td>
+                                            <td>{{ line_data.plan_sah }}</td>
+                                            <td>{{ line_data.sah }}</td>
+                                            <td>{{ line_data.plan_eff + '%' }}</td>
+                                            <td>{{ line_data.efficiency_percentage }}%</td>
+                                            <td>{{ line_data.plan_target }}</td>
+                                            <td>{{ line_data.output_qty }}</td>
+                                            <td>{{ line_data.remarks }}</td>
+                                        </tr>
+                                        <tr v-else>
+                                            <td>{{ line_data.production_date }}</td>
+                                            <td>{{ line_data.plan_man_hrs }}</td>
+                                            <td>{{ line_data.total_man_hrs }}</td>
+                                            <td>{{ line_data.plan_sah }}</td>
+                                            <td>{{ line_data.sah }}</td>
+                                            <td>{{ line_data.plan_eff + '%' }}</td>
+                                            <td>{{ line_data.efficiency_percentage }}%</td>
+                                            <td>{{ line_data.plan_target }}</td>
+                                            <td>{{ line_data.output_qty }}</td>
+                                            <td>{{ line_data.remarks }}</td>
+                                        </tr>
+                                    </template>
                                 </template>
-                            </template>
-                        </tbody>
-                    </table> -->
-                </div>
-
+                            </tbody>
+                        </table> -->
+                    </div>
+                </template>
             </div>
         </div>
     </div>
@@ -177,6 +193,7 @@ export default {
                 summary: null
             },
             lines: [],
+            loading: false,
         };
     },
 
@@ -243,6 +260,7 @@ export default {
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
+            self.loading = true;
             // console.log(this.fields.unit_id, this.fields.line_id, this.fields.start_date, this.fields.end_date );
             if (this.fields.unit_id != null && this.fields.line_id != null && this.fields.start_date != null && this.fields.end_date != null ) {
                 await axios
@@ -252,13 +270,21 @@ export default {
                         }
                     })
                     .then(function (response) {
-                        console.log(response);
                         self.input_field.unit_name = response.data.unit_name;
                         self.input_field.start_date = response.data.start_date;
                         self.input_field.end_date = response.data.end_date;
                         // self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
                         self.input_field.summary = response.data.summary;
+
+                        self.loading = false;
+                    })
+                    .catch(function (error) {
+                        if (error && error.response && error.response.data && error.response.data.message) {
+                            $.notify(error.response.data.message, "error");
+                        }
+                        
+                        self.loading = false;
                     });
 
             }

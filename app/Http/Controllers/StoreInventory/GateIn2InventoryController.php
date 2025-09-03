@@ -6792,6 +6792,8 @@ class GateIn2InventoryController extends Controller
                                         DB::raw("CASE WHEN inv.roll_stage = 1 THEN true ELSE false END as is_inventory"),
                                         DB::raw("CASE WHEN inv.roll_stage = 2 THEN true ELSE false END as is_stock"),
                                         DB::raw("CASE WHEN inv.roll_stage = 3 THEN true ELSE false END as is_leftover"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 5 THEN true ELSE false END as is_booked"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 6 THEN true ELSE false END as is_old"),
                                         DB::raw("CASE WHEN inv.roll_stage = 99 THEN true ELSE false END as is_issued"),
                                         "fab.roll_type"
                                     )
@@ -6864,6 +6866,12 @@ class GateIn2InventoryController extends Controller
                         $q->stage_name = 'leftover';
                     } elseif ($q->roll_stage == 99) {
                         $q->stage_name = 'issued';
+                    } elseif ($q->roll_stage == 4) {
+                        $q->stage_name = 'reject';
+                    } elseif ($q->roll_stage == 5) {
+                        $q->stage_name = 'booked';
+                    } elseif ($q->roll_stage == 6) {
+                        $q->stage_name = 'old';
                     }
                     return $q;
                 })->groupBy('stage_name', true)->all();
@@ -7219,6 +7227,7 @@ class GateIn2InventoryController extends Controller
             $fabUpdate = [];
 
             $stageMap = [
+                'inventory' => 1,
                 'stock' => 2,
                 'leftover' => 3,
                 'issued' => 99,
@@ -7233,9 +7242,11 @@ class GateIn2InventoryController extends Controller
             $leftoverQty = 0;
             $leftRemainQty = 0;
             $stage_name = null;
-
             foreach ($stData as $stKey => $storeData) {
-                $stage = $stageMap[$stKey] ?? 1; // Default to 1 if key is not found
+                $stage = $stageMap[$stKey] ?? null;
+                if($stage == null) {
+                    continue;
+                }
                 foreach ($storeData as $value) {
                     // dd([$storeData,$stage,$value]);
 

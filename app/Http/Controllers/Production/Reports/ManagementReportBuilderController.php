@@ -713,35 +713,32 @@ class ManagementReportBuilderController extends Controller
             // DB::enableQueryLog();
             $getData = DB::table('daily_productions as dp')
                 ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name',
-                // 'dp.status',
-                DB::raw("CASE
-                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
-                        AND dp.mr_operation_type_id = " . LINE::OPR_WASH . "
-                        AND dp.status = 'IN' THEN 'IN'
+                    // 'dp.status',
+                    DB::raw("CASE
+                        WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                            AND dp.mr_operation_type_id = " . LINE::OPR_WASH . "
+                            AND dp.status = 'IN' THEN 'IN'
 
-                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
-                        AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . "
-                        AND dp.status = 'IN' THEN 'OUT'
+                        WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                            AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . "
+                            AND dp.status = 'IN' THEN 'OUT'
 
-                    ELSE dp.status
-                END as status"),
+                        ELSE dp.status
+                    END as status"),
 
-                DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
-                DB::raw("
-                    CASE 
-                        WHEN dp.mr_operation_type_id = ".Line::OPR_SEWING." 
-                            AND dp.status = 'Out' 
-                            AND snp.id IS NOT NULL 
-                        THEN true 
-                        ELSE false 
-                    END as is_edit_disable
-                ")
+                    DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
+                    DB::raw("EXISTS (
+                        SELECT 1
+                        FROM mbm_ie.day_efficiency_snap snp
+                        WHERE snp.report_date = dp.prod_date
+                          AND snp.unit_id = dp.prod_unit_id
+                    ) as is_edit_disable")
                 )
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
-                ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {
-                    $on->on('snp.report_date', '=', 'dp.prod_date')
-                    ->on('snp.unit_id', '=', 'dp.prod_unit_id');
-                })
+                // ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {
+                //     $on->on('snp.report_date', '=', 'dp.prod_date')
+                //     ->on('snp.unit_id', '=', 'dp.prod_unit_id');
+                // })
                 ->where('dp.po_id', $request->po_id)
                 ->when((int)$request->opr_id != LINE::OPR_WASH, function ($query) use ($request) {
                     $query->where('dp.mr_operation_type_id', $request->opr_id);
@@ -755,14 +752,10 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('dp.created_at', 'desc')
                 ->get()->map(function ($item) {
                     $item->is_edit_disable = ($item->is_edit_disable == "0") ? false : true; 
-
                     return $item;
                 })
-                // ->map(function ($item) {
-                //     dump($item);
-                // })
                 ->toArray();
-                // dd($getData);
+                
             // dd(DB::getQueryLog());
             if(count($getData) > 0){
                 $userId = array_unique(array_column($getData, 'created_by'));

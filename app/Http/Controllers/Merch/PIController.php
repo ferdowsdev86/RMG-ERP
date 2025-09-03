@@ -184,17 +184,19 @@ class PIController extends Controller
             ->get();
 
         $po_details = collect($piDetails)
-            ->pluck('po_details','id')
-            ->map(function ($item) {
-                if (empty($item)) {
-                    return collect(); // skip blanks
-                }
-
-                return json_decode($item, true);
-            })
-            ->filter()
-            ->toArray();
-
+        ->pluck('po_details','id')
+        ->map(function ($item) {
+            if (empty($item)) {
+                return collect(); // skip blanks
+            }
+            return json_decode($item, true);
+        })
+        ->map(function ($item) {
+            // Remove empty inner arrays
+            return array_filter((array) $item, fn($v) => !empty($v));
+        })
+        ->filter() // remove outer entries that are now empty
+        ->toArray();
 
 
         $supplier_texes = DB::table('mr_tex_count')
@@ -278,7 +280,7 @@ class PIController extends Controller
                         $color->clr_id = $clr_data->clr_id;
                         $color->clr_name = $clr_data->clr_name;
                         $color->pc_nine = $clr_data->pc_nine;
-                        $color->po_no = $clr_data->po_no;
+                        $color->po_no = $clr_data->po_no ?? null;
                         $color->tape = collect($z)->groupBy('tape_id')->map(function ($t) {
                             $tape = (object)[];
                             $tape->tape_id = collect($t)->first()->tape_id;

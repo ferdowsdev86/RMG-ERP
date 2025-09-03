@@ -357,6 +357,7 @@ export default {
             fields:{
                 issue_date: '',
                 employee_id:'',
+                token: '',
             },
             modalPosition: { top: 0, left: 0 }, // Modal position
             showFilterModal: false, // Show/Hide Filter Modal
@@ -713,6 +714,11 @@ export default {
             .finally(error => {
                 //
             })
+        },
+        generateUniqueToken() {
+          const timeBase36 = Date.now().toString(36);
+          const randomPart = Math.random().toString(36).substr(2, 6);
+          this.fields.token = `${timeBase36}${randomPart}`;
         },
         async onChangeSearch(){
             let flag = 0;

@@ -218,7 +218,9 @@ class DayEfficiencyController extends Controller
         $pts = DB::table("pt_sewing_daily_line_targets as p")
             ->where('hr_unit_id', $unitId)
             ->where('production_date', $productionDate)
-            ->whereIn('hr_line_id', $lineIds)->get()->keyBy('hr_line_id');
+            ->whereIn('hr_line_id', $lineIds)
+            ->where('p.shift', $fields->shift_id)
+            ->get()->keyBy('hr_line_id');
 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -298,10 +300,15 @@ class DayEfficiencyController extends Controller
             $item['plan_target'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->plan_target : 0;
             $item['plan_man_w_h'] = $item['number_worker'] * $item['hour'];
             $item['plan_sah'] = $item['plan_target_efficiency'] > 0 ? round(($item['plan_target_efficiency'] / 100) * ($item['number_worker'] * $item['hour']), 2) : 0;
-            $item['mo'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->mo : 0;
-            $item['helper'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->helper : 0;
-            $item['iron_man'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->iron_man : 0;
-            $item['total_man_hrs'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->total_man_hrs : 0;
+            // $item['mo'] = !empty($pts[$item['hr_line_id']])) ? $pts[$item['hr_line_id']]->mo : 0;
+            // $item['helper'] = !empty($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->helper : 0;
+            // $item['iron_man'] = !empty($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->iron_man : 0;
+            // $item['total_man_hrs'] = !empty($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->total_man_hrs : 0;
+            $line = $pts[$item['hr_line_id']] ?? null;
+            $item['mo']           = $line->mo ?? 0;
+            $item['helper']       = $line->helper ?? 0;
+            $item['iron_man']     = $line->iron_man ?? 0;
+            $item['total_man_hrs']= $line->total_man_hrs ?? 0;
 
             $item['total_man_power'] = ($item['mo'] + $item['helper'] + $item['iron_man']);
             $item['plan_vs_present_manpower'] = $item['number_worker'] - $item['total_man_power'];
@@ -1004,6 +1011,10 @@ class DayEfficiencyController extends Controller
             return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
         })->implode(' ') . ' ELSE 0 END';
         $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
+
+        if (empty($fields->shift_id)) {
+            throw new \Exception("Shift is required");
+        }
         
         $productionData = DB::table('pt_sewing_daily_line_targets as a')
             ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
@@ -1018,6 +1029,7 @@ class DayEfficiencyController extends Controller
                 DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id, d.status) as lps_key"),
                 DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id) as lp_key"),
                 'a.id', // pt_id
+                'a.id as pt_id',
                 'd.prod_unit_id as hr_unit_id',
                 'f.serial as floor_serial',
                 'f.hr_floor_id',
@@ -1283,7 +1295,7 @@ class DayEfficiencyController extends Controller
 
         $poIds = null_clean_array($productionData->pluck('po_id')->unique()->toArray());
 
-        // $prevData = collect([]);
+        $prevData = collect([]);
         if ($fields->shift_id == 1) {
             $prevData = $this->_sewingWips($fields, $line_loading_plan);
         }
@@ -1658,15 +1670,25 @@ class DayEfficiencyController extends Controller
                 'helper' => $request->helper ?? null,
                 'iron_man' => $request->iron_man ?? null,
             ];
-            $line = DB::table('pt_sewing_daily_line_targets as pt')->where('id',$request->id)->first()->hr_line_id;
-            if ((int)$line == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer', 'Update PLMH'])) { // only developer can insert and update this roles
-                if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
-                if (isset($dataValue['mo'])) unset($dataValue['mo']);
-                if (isset($dataValue['helper'])) unset($dataValue['helper']);
-                if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
-            }
-            DB::table('pt_sewing_daily_line_targets')
-                ->where('id', $id)
+            // dd($dataValue);
+            // $line = DB::table('pt_sewing_daily_line_targets as pt')->where('id',$request->id)->first()->hr_line_id;
+            // if ((int)$line == Line::PROTECTED_LINE_ID && !auth()->user()->hasAnyRole(['Super Admin', 'Developer', 'Update PLMH'])) { // only developer can insert and update this roles
+            //     if (isset($dataValue['total_man_hrs'])) unset($dataValue['total_man_hrs']);
+            //     if (isset($dataValue['mo'])) unset($dataValue['mo']);
+            //     if (isset($dataValue['helper'])) unset($dataValue['helper']);
+            //     if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
+            // }
+            $lineId = DB::table('hr_line')
+                ->where('hr_line_name', $request->hr_line_name)
+                ->where('hr_line_unit_id', $request->unit_id)
+                ->value('hr_line_id');
+
+            DB::table('pt_sewing_daily_line_targets as t')
+                ->where('hr_line_id', $lineId)
+                ->where('t.shift', $request->shift_id)
+                ->where('t.production_date', $request->production_date)
+                ->where('t.hr_unit_id', $request->unit_id)
+                // ->where('id', $id)
                 ->update($dataValue);
 
             DB::commit();
@@ -1694,7 +1716,8 @@ class DayEfficiencyController extends Controller
                             // ->where('id', $id)
                             ->first();
 
-        $data['value']->man_hrs = isset($data['value']->man_hrs) ? unserialize($data['value']->man_hrs) : null;
+        $data['value']->man_hrs = (isset($data['value']->man_hrs) && !is_null($data['value']->man_hrs)) ? unserialize($data['value']->man_hrs) : null;
+        
         return $data;
     }
     public function day_efficiency_remarks_update(Request $request, $id)

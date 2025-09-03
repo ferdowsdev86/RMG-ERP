@@ -490,6 +490,23 @@ class PiForwardingController extends Controller
         'comment' => $request->notes,
         'returned_by' => auth()->user()->id,
       ]);
+      // sent mail
+      $user = Auth::user();
+      $userName = $user->name;
+      // Notification
+      $sent_by = $pi->sent_by ?? null;
+
+      if ($sent_by) {
+        $return_to = User::where('id', $sent_by)->first();
+        if ($return_to) {
+          $notification_data = [];
+          $notification_data['subject'] = 'Audit Return this below PI';
+          $notification_data['url'] = url('/merch/proforma_invoice/pi_report/' . $pi->id);
+          $notification_data['title'] = 'PI#' . $pi->pi_no . ' Rejected from Audit ' . $userName . ' for this reason- ' . $request->notes;
+
+          $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
+        }
+      }
 
       DB::commit();
 

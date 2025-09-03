@@ -2432,19 +2432,31 @@ if(!function_exists('pi_by_id')){
  * @date 2024-12-18
  * @purpose Strip out null elements from array
  */
+// if (!function_exists('null_clean_array')) {
+//     function null_clean_array(array $array) {
+//         $nullStrKey = array_search('null', $array);
+//         if ($nullStrKey !== false) {
+//             unset($array[$nullStrKey]);
+//         }
+        
+//         $nullKey = array_search(null, $array);
+//         if ($nullKey !== false) {
+//             unset($array[$nullKey]);
+//         }
+
+//         return collect($array)->values()->toArray();
+//     }
+// }
+
 if (!function_exists('null_clean_array')) {
     function null_clean_array(array $array) {
-        $nullStrKey = array_search('null', $array);
-        if ($nullStrKey !== false) {
-            unset($array[$nullStrKey]);
-        }
-        
-        $nullKey = array_search(null, $array);
-        if ($nullKey !== false) {
-            unset($array[$nullKey]);
-        }
+        // Remove all null and 'null' values
+        $cleaned = array_filter($array, function($value) {
+            return !is_null($value) && $value !== 'null';
+        });
 
-        return collect($array)->values()->toArray();
+        // Reindex array keys and return
+        return array_values($cleaned);
     }
 }
 

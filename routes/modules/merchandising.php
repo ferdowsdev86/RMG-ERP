@@ -1236,7 +1236,12 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
 
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
+    Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');
+    Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
+    Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
+    Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
+    Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');
     Route::get('/sample_requisition_list', 'sampleRequisitionController@list');
     Route::get('/sample_requisition_listcollect', 'sampleRequisitionController@listSelect');

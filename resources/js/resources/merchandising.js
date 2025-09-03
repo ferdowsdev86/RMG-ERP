@@ -99,10 +99,10 @@ Vue.component('order-reconciliation', require('./../components/Merch/reconciliat
 
 //courier sample document
 Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);
-
-
+//sample requisition
+Vue.component('sample-requisition-list', require('./../components/Merch/Requisition/SampleRequisitionList.vue').default);
+Vue.component('sample-requisition-create', require('./../components/Merch/Requisition/SampleRequisitionCreate.vue').default);
 // reservation
-
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
 //stone setup
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);

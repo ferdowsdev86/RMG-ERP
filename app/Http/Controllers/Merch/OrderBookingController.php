@@ -2610,6 +2610,7 @@ class OrderBookingController extends Controller
                         if ($greigeData != null) {
                             $bd->precost_value = number_format((float)$bd->precost_unit_price * $bd->precost_req_qty, 2, '.', '');
                         }
+
                         $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
                         $bd->total_booking_price = in_array($bd->item_name, ['Thread', 'D-CORE']) ? 0 : $bd->total_price;
                         $bd->booking_unit_price = in_array($bd->item_name, ['Thread', 'D-CORE']) ? 0 : $bd->precost_unit_price;
@@ -2625,6 +2626,10 @@ class OrderBookingController extends Controller
                         $bd->global_gmt_qty = $bd->depends_on == '0'?$bd->gmt_qty:$bd->garments_qty;
                         $bd->order_qty = $bd->order_qty??$bd->garments_qty;
                         $bd->precost_value = round(($bd->unit_consumption * $bd->order_qty)*$bd->precost_unit_price, 2);
+                        
+                        if(in_array($bd->item_name, ['Thread', 'D-CORE']) && (int)$bd->size > 0) {
+                            $bd->precost_value = round((($bd->unit_consumption/$bd->size) * $bd->order_qty)*$bd->precost_unit_price, 2);
+                        }
                         $bd->remaining_value = ($bd->precost_value - $bd->previous_booking_value) > 0 ? number_format($bd->precost_value - $bd->previous_booking_value,2,'.','') : 0;
                         if((int)$bd->depends_on > 0){
                             $bd->global_unit_consumption = $bd->unit_consumption;

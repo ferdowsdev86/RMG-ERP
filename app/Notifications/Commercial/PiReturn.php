@@ -41,8 +41,13 @@ class PiReturn extends Notification implements ShouldQueue
      */
     public function toMail($notifiable)
     {
+        $subject = 'Commercial Return this below PI';
+        if(isset($this->details['subject']) && $this->details['subject'] != '') {
+            $subject = $this->details['subject'];
+        }
+        
         return (new MailMessage)
-                    ->subject('Commercial Return this below PI')
+                    ->subject($subject)
                     ->greeting('Dear Sir')
                     ->line($this->details['title'].'. Please kindly click the below button to complete the process.')
                     ->action('Click Here', $this->details['url'])

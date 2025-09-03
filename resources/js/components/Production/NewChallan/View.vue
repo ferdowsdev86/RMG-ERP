@@ -152,10 +152,10 @@
                         </table>
                         <div id="excelArea">
 
-                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1,3].includes(parseInt(resultData.master_data.challan_type))">Delivery Challan</p>
+                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1,3].includes(parseInt(resultData.master_data.challan_type))">{{parseInt(resultData.master_data.receive_challan) === 1 ? 'Receive Challan' : 'Delivery Challan'}}</p>
                         <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 2 || parseInt(resultData.master_data.challan_type) === 5">Wash Delivery Challan</p>
 
-                        <table class="border-none" style="display: table;" :border="view_type=='excel' ? 1 : 0 " :style="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16 ? 'width: 75%;float: left;' : 'width:100%;'">
+                        <table class="border-none" style="display: table;" :border="view_type=='excel' ? 1 : 0 " :style="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16  || resultData.master_data.os_unit_id) ? 'width: 75%;float: left;' : 'width:100%;'">
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
@@ -202,7 +202,7 @@
                                 </td>
 
                             </tr>
-                            <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16">
+                            <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16  || resultData.master_data.os_unit_id)">
                                 <tr>
                                     <td>
                                         Vechicle No :
@@ -222,10 +222,12 @@
                                         Color:
                                         {{ resultData.master_data.clr_name }}
                                     </td>
-                                    <td colspan="2">Article: {{resultData.master_data.art_name}}</td>
+                                    <td colspan="2">
+                                        <!-- Article: {{resultData.master_data.art_name}} -->
+                                    </td>
                                 </tr>
                             </template>
-                            <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 2 && parseInt(resultData.master_data.to_unit_id) === 16">
+                            <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 2 && (parseInt(resultData.master_data.to_unit_id) === 16 || resultData.master_data.os_unit_id)">
                                 <tr>
                                     <td>
                                         Vechicle No :
@@ -245,10 +247,12 @@
                                         Color:
                                         {{ resultData.master_data.clr_name }}
                                     </td>
-                                    <td colspan="2">Article: {{resultData.master_data.art_name}}</td>
+                                    <td colspan="2">
+                                        <!-- Article: {{resultData.master_data.art_name}} -->
+                                    </td>
                                 </tr>
                             </template>
-                            <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                            <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16 && !resultData.master_data.os_unit_id">
                                 <tr>
                                 <td>
                                     PI No. :
@@ -280,7 +284,8 @@
                             </template>
 
                         </table>
-                        <table class="table table-bordered table-sm" style="width: 25%;float: left;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16 && resultData.shrinkage_group.length > 0">
+                        <table class="table table-bordered table-sm" style="width: 25%;float: left;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 
+                        && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16 || resultData.master_data.os_unit_id) && resultData.shrinkage_group.length > 0">
                             <tbody>
                                 <tr>
                                     <td style="text-align: center;"><b>Shrinkage</b></td>
@@ -553,7 +558,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16">
+                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16 || resultData.master_data.os_unit_id)">
                             <thead>
                                 <tr>
                                     <th style="text-align: center;">Sl</th>
@@ -585,7 +590,7 @@
 
                             </tbody>
                         </table>
-                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16 && !resultData.master_data.os_unit_id">
                             <thead>
                                 <tr>
                                     <th style="text-align: center;">Sl</th>
@@ -637,6 +642,7 @@
                                             <template  v-if="acc.shade_name"><strong>Shade:</strong> {{ acc.shade_name }}</template>
                                             <template  v-if="acc.tex_name"><strong>Tex:</strong> {{ acc.tex_name }}</template>
                                             <template  v-if="acc.size_no"><strong>Size:</strong> {{ acc.size_no }}</template>
+                                            <template  v-if="acc.tape_color"><strong>Tape Color:</strong> {{ acc.tape_color }}</template>
                                             <template  v-if="acc.size_length"><strong>Measurement:</strong> {{ acc.size_length }} (Inch)</template>
                                         </td>
                                         <td style="text-align: right;">{{ acc.transfer_qty }}</td>
@@ -689,22 +695,39 @@
                                     margin-top: 20px;
                                 ">
                                 <tr>
-                                    <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
-                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
-                                    </td>
-                                    <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
-                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
-                                    </td>
-                                    <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
-                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
-                                    </td>
-                                    <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
-                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
-                                    </td>
+                                    <template v-if="parseInt(resultData.master_data.receive_challan) === 1">
+                                        <td width="33%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
+                                        </td>
+                                         <td width="34%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
+                                        </td>
+                                        <td width="33%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                        </td>   
+                                    </template>
+                                    <template v-else>
+                                        <td width="25%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
+                                        </td>
+                                        <td width="25%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
+                                        </td>
+                                        <td width="25%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
+                                        </td>
+                                        <td width="25%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                        </td>   
+                                    </template>
+                                    
                                 </tr>
                             </table>
 

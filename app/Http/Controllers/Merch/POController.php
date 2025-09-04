@@ -747,7 +747,10 @@ class POController extends Controller
             $getBuyer = buyer_by_id();
             $getPort = port_by_id();
             $getSeason = season_by_id();
-            return view("merch.po.create", compact("input","order","getSizeGroup","sizeValue","totalPoQty","polist","getColor","getCountry","getBuyer","getPort","getSeason","orderOtherCosting", "getUnit"));
+        
+            $is_sample = $order->order_type == 2;
+
+            return view("merch.po.create", compact("input","order","getSizeGroup","sizeValue","totalPoQty","polist","getColor","getCountry","getBuyer","getPort","getSeason","orderOtherCosting", "getUnit", "is_sample"));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);
@@ -1346,6 +1349,11 @@ class POController extends Controller
     public function process(Request $request)
     {
         return $this->poService->pdfProcessNUpload($request);
+    }
+
+    public function importSampleOrderPoExcel(Request $request)
+    {
+        return $this->poService->importSampleOrderPoExcel($request);
     }
 
     public function download_report_pdf(int $id)

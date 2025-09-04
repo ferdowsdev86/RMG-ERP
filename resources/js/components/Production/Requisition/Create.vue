@@ -582,6 +582,8 @@
             this.fields.buyer_id = this.rq_order ? this.rq_order.mr_buyer_b_id : this.attributes.buyer_id;
             this.fields.stl_no = this.rq_order ? this.rq_order.msr_stl_no : "";
             this.fields.order_qty = this.rq_order ? this.rq_order.msr_qty : "";
+            this.fields.msr_req_id = this.attributes.req_rq;
+            console.log(this.fields.msr_req_id);
             this.fields.type = this.rq_order ? '' : 1;
         },
         mounted() {

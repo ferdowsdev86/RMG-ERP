@@ -421,7 +421,7 @@
                                     </fieldset>
                                     
                                     <fieldset class="fieldset-success mt-4" v-if="booking_history.pi_created_by">
-                                        <legend class="legend-success"><h5>PI Confirm</h5></legend>
+                                        <legend class="legend-success"><h5>PI Create</h5></legend>
                                         <div class="row mx-0">
                                             <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
                                             <div class="col-lg-11 px-0">
@@ -431,7 +431,7 @@
                                         </div>
                                     </fieldset>
                                     <fieldset class="fieldset-danger mt-4" v-else>
-                                        <legend class="legend-danger"><h5>PI Confirm</h5></legend>
+                                        <legend class="legend-danger"><h5>PI Create</h5></legend>
                                         <div class="row mx-0">
                                             <div class="col-lg-12 px-0 text-center"><h3 class="text-danger">Pending</h3></div>
                                         </div>

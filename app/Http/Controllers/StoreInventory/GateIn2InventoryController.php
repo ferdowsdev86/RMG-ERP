@@ -4261,14 +4261,25 @@ class GateIn2InventoryController extends Controller
                         // ->leftJoin("mbm_store_inventory.st_issue_roll as sir", "sir.roll_no", "inv.roll")
                         // ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sir.issue_details_id", "sid.id")
                         ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
-                        ->whereIn("inv.roll_stage", [1, 2, 3]) // [inventory, stock, leftover]
+                        
                         // ->where("inv.unit_id", request()->unit)
                         ->where("f.unit_id", request()->unit)
                         ->where("inv.unit_id", request()->unit)
                         ->whereNotNull("inv.roll")
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
-                            $q->where("inv.remaining_qty", ">", 0);
+                            // Case TRUE: Must have remaining > 0, only stages 1,2,3
+                            $q->where("inv.remaining_qty", ">", 0)
+                            ->whereIn("inv.roll_stage", [1, 2, 3]);
+                        }, function ($q) {
+                            // Case FALSE: No remaining check, stages 1,2,3,99 allowed
+                            $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
                         })
+                        // ->when($remainingGreaterThenZeroChcek, function ($q) {
+                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3, 99]); // [inventory, stock, leftover, issued];
+                        // })
+                        // ->when(!$remainingGreaterThenZeroChcek, function ($q) {
+                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3]); // [inventory, stock, leftover, issued];
+                        // })
                         // ->where("inv.remaining_qty", ">", 0)
                         // ->where("f.checked", 1)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {

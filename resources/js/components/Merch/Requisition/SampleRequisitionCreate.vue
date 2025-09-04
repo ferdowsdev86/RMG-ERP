@@ -316,7 +316,7 @@ export default {
                             selected_orders: [],
                             new_orders: []
                         };
-                        window.location = '/merch/sample/sample_requisition_list'; 
+                        // window.location = '/merch/sample/sample_requisition_list'; 
                     }
                 });
             } catch (e) {

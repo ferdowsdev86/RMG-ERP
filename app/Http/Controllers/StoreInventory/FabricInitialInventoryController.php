@@ -1046,10 +1046,12 @@ class FabricInitialInventoryController extends Controller
                                             }
                                         }
                                     }
-
+                                    // dd($rollInfo, $gi_order_id, $item_name, $fallBackItemId);
                                     // dd($gi_pi_id,$gi_order_id,$gi_clr_id);
                                     if (isset($rollInfo['id']) && !empty($rollInfo['id'])) {
                                         $roll = FabricColorRoll::findOrFail($rollInfo['id']);
+                                        // dd($roll);
+                                        $_itemId = $item_name??$fallBackItemId;
                                         $rollId [] = $roll;
                                         if (empty($roll->order_id) && empty($roll->shrinkage_group) && empty($roll->shade)) {
                                             // dump(collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no']), [
@@ -1087,6 +1089,22 @@ class FabricInitialInventoryController extends Controller
                                             }
 
                                             $roll->update(collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($_data)->all());
+                                        } else if(empty($roll->order_id) && empty($roll->gi_order_id)) {
+                                            $_data = [
+                                                'gi_pi_id' => $gi_pi_id,
+                                                'gi_order_id' => $gi_order_id,
+                                                'gi_clr_id' => $gi_clr_id,
+                                                'bom_id' => $bom_id,
+                                                'item_id' => $item_name??$fallBackItemId
+                                            ];
+                                            $roll->update(collect($_data)->all());
+                                        } else if($roll->item_id != $_itemId) {
+                                            $_data = [
+                                                'gi_pi_id' => $gi_pi_id,
+                                                'bom_id' => $bom_id,
+                                                'item_id' => $item_name??$fallBackItemId
+                                            ];
+                                            $roll->update(collect($_data)->all());
                                         }
                                     } else {
                                         // dd('else');
@@ -1139,7 +1157,6 @@ class FabricInitialInventoryController extends Controller
                 }
 
                 // }
-
                 // dd($gateIn->pi_type == 1);
                 // dd($rollId);
                 if($gateIn->pi_type == 1 && $request->type == 1) {   /// this block only for Used FOC

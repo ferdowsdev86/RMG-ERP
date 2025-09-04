@@ -756,7 +756,7 @@ export default {
                     msg = 'Back C&B';
                     icon = 'la-arrow-circle-left text-blue';
                 } else {
-                    msg = 'Back Commercial';
+                    msg = `Back Commercial (${row.remarks})`;
                     icon = 'la-arrow-circle-left text-red';
                 }
             } else if (row.status == '3') {
@@ -801,21 +801,23 @@ export default {
             if(row.status == '0'){
                 ttSendStatus = 'Not Send';
             }else if(row.status == '1' || row.status == '6'){
-                   ttSendStatus = 'Merch Sent to commercial';
-                if(row.mr_cat_item_mcat_id == '1'){
-                    if(row.audit_status == '1'){
-                        ttSendStatus = 'Already Audit Approved';
-                    } else if (row.audit_status == '2'){
-                        msg = 'Audit Approval Rejected';
-                        icon = 'la-times-circle text-red';
-                    } else {
-                        msg = 'Audit Approval Pending';
-                        icon = 'la-hourglass-half text-yellow';
-                    }
-                }else{
-                    ttSendStatus = 'Already Approved';
-                    // ttSendStatus = 'Merch Sent to commercial';
-                }
+                ttSendStatus = 'Merch Sent to commercial';
+                // if(['1', '2', '3', '4', '5'].includes(row.mr_cat_item_mcat_id)){
+                //     if(row.audit_status == '1'){
+                //         ttSendStatus = 'Already Audit Approved';
+                //     } else if (row.audit_status == '2'){
+                //         // msg = 'Audit Approval Rejected';
+                //         msg = `Audit Approval Rejected (${row.audit_remarks})`;
+
+                //         icon = 'la-times-circle text-red';
+                //     } else {
+                //         msg = 'Audit Approval Pending';
+                //         icon = 'la-hourglass-half text-yellow';
+                //     }
+                // }else{
+                //     ttSendStatus = 'Already Approved';
+                //     // ttSendStatus = 'Merch Sent to commercial';
+                // }
             }else if(row.status == '2'){
                 ttSendStatus = 'Commercial return to merch';
             }else if(row.status == '3'){
@@ -826,6 +828,24 @@ export default {
                 ttSendStatus = 'Store Received Goods';
             }else if(row.status == '7'){
                 ttSendStatus = 'Commercial Return to Merch';
+            }else if(row.status == '8'){
+                ttSendStatus = 'Merch Sent to commercial';
+                if(['1', '2', '3', '4', '5'].includes(row.mr_cat_item_mcat_id)){
+                    if(row.audit_status == '1'){
+                        ttSendStatus = 'Already Audit Approved';
+                    } else if (row.audit_status == '2'){
+                        // msg = 'Audit Approval Rejected';
+                        msg = `Audit Approval Rejected (${row.audit_remarks})`;
+
+                        icon = 'la-times-circle text-red';
+                    } else {
+                        msg = 'Audit Approval Pending';
+                        icon = 'la-hourglass-half text-yellow';
+                    }
+                }else{
+                    ttSendStatus = 'Already Approved';
+                    // ttSendStatus = 'Merch Sent to commercial';
+                }
             }
             return `<a class="tooltip-container">
                         <i class="las ${icon} f-25"></i>

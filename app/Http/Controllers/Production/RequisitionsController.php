@@ -114,9 +114,9 @@ class RequisitionsController extends Controller
                 ->join('mr_style as stl', 'stl.stl_id', 'msr.style')
                 ->where('req_id', $rq)
                 ->select(
-                    'moe.*', 
-                    'msr.quantity as msr_qty', 
+                    'moe.*',
                     'stl.stl_no as msr_stl_no', 
+                    'msr.quantity as msr_qty', 
                     'msr.style as msr_style', 
                     'msr.hr_unit_id as msr_unit_id'
                 )

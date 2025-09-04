@@ -212,47 +212,61 @@ export default {
         printReport(){
             window.print();
         },
-        excelDownload(){
-            //Prepare the sheet data (2D array)
+        excelDownload() {
+            // Prepare the sheet data (2D array)
             const sheetData = [];
 
-            //Custom Title Row
+            // Title row
             sheetData.push(['Cash Budget Report']);
 
-            //Empty Row
+            // Empty row
             sheetData.push([]);
 
-            //Header Row (from object keys)
-            const headers = Object.keys(this.report_data[0]);
-            sheetData.push(headers);
+            // Header row
+            const headerRow = ['SL', 'Head Name', ...this.unit_cost_centers.map(cc => cc.name), 'Total'];
+            sheetData.push(headerRow);
 
-            //Data Rows
-            this.report_data.forEach(row => {
-                sheetData.push(Object.values(row));
+            // Data rows
+            this.report_data.forEach((row, index) => {
+                const rowData = [
+                    index + 1,
+                    row.coa_name,
+                    ...this.unit_cost_centers.map(cc => parseFloat(row[cc.id] || 0).toFixed(2)),
+                    parseFloat(row.total || 0).toFixed(2)
+                ];
+                sheetData.push(rowData);
             });
-            
-            sheetData.push(['', '', '', 'Total', this.get_total]);
-            
-            // 1. Convert JSON to worksheet
-            // const worksheet = XLSX.utils.json_to_sheet(this.report_data);
+
+            // Footer: Cost center-wise totals
+            const costCenterTotals = this.unit_cost_centers.map(cc => {
+                return parseFloat(this.cost_center_wise_total[cc.id] || 0).toFixed(2);
+            });
+
+            const totalFooterRow = [
+                '', 'Total',
+                ...costCenterTotals,
+                this.grand_total
+            ];
+            sheetData.push(totalFooterRow);
+
+            // Create worksheet
             const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
 
-            // 2. Create workbook
+            // Create workbook and append sheet
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
 
-            // 3. Generate Excel buffer
+            // Generate Excel buffer
             const excelBuffer = XLSX.write(workbook, {
                 bookType: 'xlsx',
                 type: 'array'
             });
 
-            // 4. Create Blob from buffer
+            // Create Blob and trigger download
             const blob = new Blob([excelBuffer], {
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             });
 
-            // 5. Create a temporary link to trigger download
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -260,7 +274,7 @@ export default {
             document.body.appendChild(link);
             link.click();
 
-            // 6. Clean up
+            // Clean up
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
         },

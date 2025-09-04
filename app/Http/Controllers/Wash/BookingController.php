@@ -32,6 +32,7 @@ class BookingController extends Controller{
         // "buyer" => "ITX"
         // "unit" => "CEIL"
         // "brand" => "Stradivarius"
+        
         $maxPi = DB::table('cm_pi_details')
         ->where('order_id', $req->order_id)
         ->max('id');
@@ -41,11 +42,9 @@ class BookingController extends Controller{
         ->leftJoin('cm_pi_details as cpd', 'cpd.order_id', 'moe.order_id')
         ->leftJoin('cm_pi_master as cpm', 'cpm.id', '=', 'cpd.pi_id')
         ->leftJoin('users as u2', 'u2.id', 'cpm.created_by')
-
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'cpi.cm_pi_master_id', 'cpm.id')
         ->leftJoin('mbmcomm.btb_master as bm', 'bm.id', '=', 'cpi.btb_master_id')
         ->leftJoin('users as u3', 'u3.id', 'bm.created_by')
-
         ->where('moe.order_id', $req->order_id)
         ->when($maxPi, function ($q) use ($maxPi) {
             $q->where('cpd.id', $maxPi);

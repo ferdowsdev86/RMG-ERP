@@ -552,6 +552,7 @@ export default {
         getBookingHistory(dt){
             console.log(dt);
             this.bookingHistoryModalLoader = true;
+            this.booking_history = {};
             $("#bookingHistoryModal").modal('show');
             axios.get(this.url+'/wash/booking-history', {
                 params: dt

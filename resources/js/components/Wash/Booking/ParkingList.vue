@@ -102,6 +102,7 @@
                                             <th class="py-1">Brand</th>
                                             <th class="py-1">Order Qty</th>
                                             <th class="py-1">Booking Status</th>
+                                            <th class="py-1">TNA</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -129,12 +130,18 @@
                                                     <i class="fa fa-times-circle fa-2x text-danger"></i>
                                                 </label>
                                             </td>
+                                            <td class="text-center">
+                                                <a class="btn btn-primary btn-sm" @click="getBookingHistory(dt)">
+                                                    <i class="fa fa-eye"></i>
+                                                </a>
+                                            </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr class="bg-aliceblue">
                                             <th class="text-right py-1" colspan="7">Total</th>
                                             <th class="text-center py-1">{{ total_order_qty }}</th>
+                                            <th></th>
                                             <th></th>
                                         </tr>
                                     </tfoot>
@@ -349,6 +356,111 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="bookingHistoryModal" tabindex="-1" role="dialog" aria-labelledby="piSendModalTitle"
+            aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLongTitle">Booking TnA</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div v-if="bookingHistoryModalLoader" class="panel">
+                            <div class="panel-body">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <template v-else>
+                            <!-- <div class="row">
+                                <div class="col-lg-12">
+                                    <h5>Order Confirm</h5>
+                                    <div class="ml-2">
+                                      <strong>{{ booking_history.order_created_by }}</strong><br>
+                                        {{ booking_history.order_created_at }}  
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-lg-12">
+                                    <h5>PI</h5>
+                                    <strong>{{ booking_history.pi_created_by }}</strong><br>
+                                    {{ booking_history.pi_created_at }}
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-lg-12">
+                                    <h5>LC</h5>
+                                    <strong>{{ booking_history.btb_created_by }}</strong><br>
+                                    {{ booking_history.btb_created_at }}
+                                </div>
+                            </div> -->
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <fieldset class="fieldset-success">
+                                        <legend class="legend-success"><h5>Order Confirm</h5></legend>
+                                        <div class="row mx-0">
+                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
+                                            <div class="col-lg-11 px-0">
+                                                <strong>{{ booking_history.order_created_by }}</strong><br>
+                                                {{ booking_history.order_created_at }}
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    
+                                    <fieldset class="fieldset-success mt-4" v-if="booking_history.pi_created_by">
+                                        <legend class="legend-success"><h5>PI Confirm</h5></legend>
+                                        <div class="row mx-0">
+                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
+                                            <div class="col-lg-11 px-0">
+                                                <strong>{{ booking_history.pi_created_by }}</strong><br>
+                                                {{ booking_history.pi_created_at }}
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="fieldset-danger mt-4" v-else>
+                                        <legend class="legend-danger"><h5>PI Confirm</h5></legend>
+                                        <div class="row mx-0">
+                                            <div class="col-lg-12 px-0 text-center"><h3 class="text-danger">Pending</h3></div>
+                                        </div>
+                                    </fieldset>
+
+                                    <fieldset class="fieldset-success mt-4" v-if="booking_history.btb_created_by">
+                                        <legend class="legend-success"><h5>LC Open</h5></legend>
+                                        <div class="row mx-0">
+                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
+                                            <div class="col-lg-11 px-0">
+                                                <strong>{{ booking_history.btb_created_by }}</strong><br>
+                                                {{ booking_history.btb_created_at }}
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="fieldset-danger mt-4" v-else>
+                                        <legend class="legend-danger"><h5>LC Open</h5></legend>
+                                        <div class="row mx-0">
+                                            <div class="col-lg-12 px-0 text-center"><h3 class="text-danger">Pending</h3></div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
+                        </template>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -362,6 +474,7 @@ export default {
             saveBtnDisable: false,
             pageLoader: false,
             modalLoader: false,
+            bookingHistoryModalLoader: false,
             url: window.location.origin,
             attributes:[],
             rspData: [],
@@ -370,6 +483,7 @@ export default {
                 {key:'Done', value:1},
                 {key:'Not Done', value:0}
             ],
+            booking_history: {},
             total_order_qty: 0,
             dt_order_qty: 0,
             dt_booking_qty: 0,
@@ -435,6 +549,21 @@ export default {
         },
     },
     methods:{
+        getBookingHistory(dt){
+            console.log(dt);
+            this.bookingHistoryModalLoader = true;
+            $("#bookingHistoryModal").modal('show');
+            axios.get(this.url+'/wash/booking-history', {
+                params: dt
+            })
+            .then((rsp) => {
+                this.bookingHistoryModalLoader = false;
+                this.booking_history = rsp.data;
+            })
+            .catch((err) => {
+                console.log(err);
+            })
+        },
         save(){
             let flag = 0;
             let message = 'Something wrong, please try again!';
@@ -687,12 +816,34 @@ export default {
         getBrand(){
             this.brands = this.attributes.brands.filter(item => this.fields.buyer_id.includes(item.b_id));
             console.log(this.brands);
-        },
+        }
     }
 }
 </script>
 <style scoped>
 .table td, .table th{
     vertical-align: middle;
+}
+fieldset{
+    min-width: 0;
+    padding: 5px 10px;
+    margin: 0;
+    border: 1px solid #CCC;
+    border-radius: 5px;
+}
+.fieldset-success, .legend-success{
+    background: #e5f5e5;
+}
+.fieldset-danger, .legend-danger{
+    background: #f9dddd;
+}
+legend{
+    margin-bottom: 0;
+    width: inherit;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid #CCC;
+    text-align: center;
+    width: 185px;
 }
 </style>

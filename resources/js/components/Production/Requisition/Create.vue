@@ -17,7 +17,7 @@
                             <label for="item_type">Item</label>
                         </div>
                     </div>
-                    <div v-if="rq_order == ''" class="col-sm-2 pr-0">
+                    <div class="col-sm-2 pr-0" v-if="fields.type == 1">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
                             <label for="requisition_type">Type</label>
@@ -582,6 +582,7 @@
             this.fields.buyer_id = this.rq_order ? this.rq_order.mr_buyer_b_id : this.attributes.buyer_id;
             this.fields.stl_no = this.rq_order ? this.rq_order.msr_stl_no : "";
             this.fields.order_qty = this.rq_order ? this.rq_order.msr_qty : "";
+            this.fields.type = this.rq_order ? '' : 1;
         },
         mounted() {
             if (window.location.href.split('/')[5] == 'foc-requisitions') {

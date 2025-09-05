@@ -233,14 +233,14 @@
                         </div>
                     </div>
                     @endif
-                    @if (isset($cartsable_count) && $cartsable_count > 0)
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
                         <div class="col-lg-12 order-data {{ $info && $info->order_json_data ? '' : 'd-none' }}" id="main-order-data">
-                            <h4>PO List of <code>{{ $info->invoice_number }}</code></h4>
+                            @if($info)<h4>PO List of <code>{{ $info->invoice_number }}</code></h4>@endif
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-secondary">
+                                        @if (isset($cartsable_count) && $cartsable_count > 0)
                                         <td style="width: 100px;">
                                             <input 
                                                 style="font-size: 22px"
@@ -248,10 +248,11 @@
                                                 id="check_all" 
                                                 value="1"> Check All
                                         </td>
+                                        @endif
                                         <td>Order Code</td>
-                                        <td class="po-no-2 d-none">PO No</td>
+                                        <td>PO No</td>
                                         <td>Style</td>
-                                        <td>Order Qty</td>
+                                        <td>Qty</td>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -260,8 +261,8 @@
                                     @foreach(json_decode($info->order_json_data) as $ojd)
                                     @php $total_qty += $ojd->order_qty; @endphp
                                     <tr>
+                                        @if(isset($ojd->checked))
                                         <td style="width: 100px;">
-                                            @if(isset($ojd->checked))
                                                 <input 
                                                     style="font-size: 22px"
                                                     class="_carts-entryable"
@@ -271,10 +272,10 @@
                                                     value="{{ json_encode($ojd) }}"
                                                     @if($ojd->checked) checked @endif
                                                 >
-                                            @endif
                                         </td>
+                                        @endif
                                         <td class="text-center">{{ $ojd->order_code }}</td>
-                                        <td class="po-no-2 {{ $ojd->po_no ? '' : 'd-none' }}">{{ $ojd->po_no }}</td>
+                                        <td>{{ $ojd->po_no }}</td>
                                         <td>{{ $ojd->stl_no }}</td>
                                         <td class="text-center">{{ $ojd->order_qty }}</td>
                                     </tr>
@@ -283,8 +284,11 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
+                                        @if (isset($cartsable_count) && $cartsable_count > 0)
                                         <td></td>
-                                        <td class="po-no-2 {{ $info && $info->order_json_data ? '' : 'd-none' }}"></td>
+                                        @endif
+                                        <td></td>
+                                        <td></td>
                                         <td class="text-right">Total</td>
                                         <td class="main-total-qty text-center">{{ $total_qty }}</td>
                                     </tr>
@@ -292,7 +296,6 @@
                             </table>
                         </div>
                     </div>
-                    @endif
                     <div class="form-group row">
                         <div class="col-lg-12">
                             <div class="form-error"></div>                            
@@ -605,6 +608,7 @@ $(document).on("click", ".order-code-selection", function(){
     var cont = '';
     var total_qty = 0;
     var pono = "";
+    let carts_count = "<?= $info && $cartsable_count ? $cartsable_count : '';?>";
     $('.single-order-code:checked').each(function(){
         var idn = $(this).parents('tr');
         var order_code = idn.find('.order_code').text();
@@ -615,8 +619,9 @@ $(document).on("click", ".order-code-selection", function(){
         pono += po_no;
         cont += 
             '<tr>\
-                <td>'+ order_code +'</td>\
-                <td class="po-no-2 d-none">'+ po_no +'</td>\
+                <td class="'+ (carts_count ? '' : 'd-none') +'"></td>\
+                <td class="text-center">'+ order_code +'</td>\
+                <td>'+ po_no +'</td>\
                 <td>'+ stl_no +'</td>\
                 <td class="text-center">'+ order_qty +'\
                     <input type="hidden" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
@@ -632,7 +637,7 @@ $(document).on("click", ".order-code-selection", function(){
     });
 
     if(cont){
-        $(".order-data").removeClass('d-none').find('tbody').html(cont);
+        $(".order-data").removeClass('d-none').find('tbody').append(cont);
         $("button.submit-btn").removeClass("d-none");
         if(pono){
             $(".po-no-2").removeClass('d-none');
@@ -740,7 +745,7 @@ $(document).on("change", "#receiver_id", function(){
                         <input type="hidden" name="po_id[]" class="po_id" value="'+ (this.po_id ?? '') +'">\
                     </td>\
                     <td class="text-center order_code">'+ this.order_code +'</td>\
-                    <td class="text-center po_no">'+ (this.po_no ?? '') +'</td>\
+                    <td class="text-center po-nos">'+ (this.po_no ?? '') +'</td>\
                     <td class="stl_no">'+ this.stl_no +'</td>\
                     <td class="text-center order_qty">'+ (this.po_qty ?? this.order_qty) +'\
                         <input type="hidden" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\

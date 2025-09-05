@@ -2,20 +2,23 @@
 
 namespace App\Services\Merch;
 
-use App\Imports\Merch\PoFileImport;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\PurchaseOrder;
-use App\Notifications\Merch\NotifyWithEmail;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Repository\Merch\PoRepository;
 use App\User;
 use DateTime;
-use Rap2hpoutre\FastExcel\FastExcel;
+use Validator, DB;
 use Spatie\PdfToText\Pdf;
-use Validator, DB, Excel;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Imports\Merch\PoFileImport;
+use App\Models\Merch\PurchaseOrder;
+use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Repository\Merch\PoRepository;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Merch\OrderOperationNCost;
+use App\Imports\Merch\SampleOrderPoImport;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class PoService
 {
@@ -4435,5 +4438,17 @@ class PoService
             return $data;
         }
         
+    }
+
+    public function importSampleOrderPoExcel(Request $request)
+    {
+        $request->validate([
+            'po_file' => 'required|file|mimes:xlsx,xls,csv',
+        ]);
+
+        $import = new SampleOrderPoImport($request->except('_token', 'po_file'));
+        Excel::import($import, $request->file('po_file'));
+
+        return response()->json(['message' => $import->getInsertedCount() . ' POs imported successfully!']);
     }
 }

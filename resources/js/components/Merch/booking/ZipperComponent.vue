@@ -584,7 +584,8 @@ export default {
                     $.notify("Booking consumption must be numeric value and greater than 0!", "error");
                 }
 
-                data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * gQty));
+                data.req_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * gQty));
+                data.booking_qty = Math.max(0, parseFloat(data.req_qty || 0) - parseFloat(data.booked_qty || 0));
                 data.booking_max_qty = data.booking_qty;
                 let total_value = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0)).toFixed(2);
                 data.total_booking_price = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0)).toFixed(2);

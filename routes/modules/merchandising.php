@@ -302,6 +302,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // Route::get('po-export/{id}', 'POController@bomSingleView');
     Route::get('po-order', 'POController@orderWise');
     Route::post('po-process-text', 'POController@process');
+    Route::post('import-sample-order-po-excel', 'POController@importSampleOrderPoExcel');
     // po data syn
     Route::get('po-price-log', 'POController@synIndex');
     Route::get('po-price-log-list', 'POController@synList');

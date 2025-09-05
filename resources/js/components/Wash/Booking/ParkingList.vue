@@ -358,7 +358,7 @@
         </div>
         <div class="modal fade" id="bookingHistoryModal" tabindex="-1" role="dialog" aria-labelledby="piSendModalTitle"
             aria-hidden="true">
-            <div class="modal-dialog" role="document">
+            <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLongTitle">Booking TnA</h5>
@@ -384,79 +384,65 @@
                             </div>
                         </div>
                         <template v-else>
-                            <!-- <div class="row">
-                                <div class="col-lg-12">
-                                    <h5>Order Confirm</h5>
-                                    <div class="ml-2">
-                                      <strong>{{ booking_history.order_created_by }}</strong><br>
-                                        {{ booking_history.order_created_at }}  
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col-lg-12">
-                                    <h5>PI</h5>
-                                    <strong>{{ booking_history.pi_created_by }}</strong><br>
-                                    {{ booking_history.pi_created_at }}
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col-lg-12">
-                                    <h5>LC</h5>
-                                    <strong>{{ booking_history.btb_created_by }}</strong><br>
-                                    {{ booking_history.btb_created_at }}
-                                </div>
-                            </div> -->
                             <div class="row">
                                 <div class="col-lg-12">
-                                    <fieldset class="fieldset-success">
-                                        <legend class="legend-success"><h5>Order Confirm</h5></legend>
-                                        <div class="row mx-0">
-                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
-                                            <div class="col-lg-11 px-0">
-                                                <strong>{{ booking_history.order_created_by }}</strong><br>
-                                                {{ booking_history.order_created_at }}
-                                            </div>
-                                        </div>
-                                    </fieldset>
-                                    
-                                    <fieldset class="fieldset-success mt-4" v-if="booking_history.pi_created_by">
-                                        <legend class="legend-success"><h5>PI Create</h5></legend>
-                                        <div class="row mx-0">
-                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
-                                            <div class="col-lg-11 px-0">
-                                                <strong>{{ booking_history.pi_created_by }}</strong><br>
-                                                {{ booking_history.pi_created_at }}
-                                            </div>
-                                        </div>
-                                    </fieldset>
-                                    <fieldset class="fieldset-danger mt-4" v-else>
-                                        <legend class="legend-danger"><h5>PI Create</h5></legend>
-                                        <div class="row mx-0">
-                                            <div class="col-lg-12 px-0 text-center"><h3 class="text-danger">Pending</h3></div>
-                                        </div>
-                                    </fieldset>
-
-                                    <fieldset class="fieldset-success mt-4" v-if="booking_history.btb_created_by">
-                                        <legend class="legend-success"><h5>LC Open</h5></legend>
-                                        <div class="row mx-0">
-                                            <div class="col-lg-1 text-center px-0"><i class="fa fa-user fa-3x text-muted"></i></div>
-                                            <div class="col-lg-11 px-0">
-                                                <strong>{{ booking_history.btb_created_by }}</strong><br>
-                                                {{ booking_history.btb_created_at }}
-                                            </div>
-                                        </div>
-                                    </fieldset>
-                                    <fieldset class="fieldset-danger mt-4" v-else>
-                                        <legend class="legend-danger"><h5>LC Open</h5></legend>
-                                        <div class="row mx-0">
-                                            <div class="col-lg-12 px-0 text-center"><h3 class="text-danger">Pending</h3></div>
-                                        </div>
-                                    </fieldset>
+                                    <table class="table table-bordered mb-0">
+                                        <thead>
+                                            <tr class="text-center bg-primary">
+                                                <th>Activity/Milestone</th>
+                                                <th>Activity Date</th>
+                                                <th>Status</th>
+                                                <th>Responsible Dept.</th>
+                                                <th>Action Taken By</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Order Confirm</td>
+                                                <td class="text-center">{{ booking_history.order_created_at }}</td>
+                                                <td class="text-center">{{ booking_history.order_created_by ? 'Done' : 'Pending' }}</td>
+                                                <td class="text-center">Merchandising</td>
+                                                <td>{{ booking_history.order_created_by }}</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Strass Booking</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td>PI Create</td>
+                                                <td class="text-center">{{ booking_history.pi_created_at }}</td>
+                                                <td class="text-center">{{ booking_history.pi_created_by ? 'Done' : 'Pending' }}</td>
+                                                <td class="text-center">Purchase</td>
+                                                <td>{{ booking_history.pi_created_by }}</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td>LC Open</td>
+                                                <td class="text-center">{{ booking_history.btb_created_at }}</td>
+                                                <td class="text-center">{{ booking_history.btb_created_by ? 'Done' : 'Pending' }}</td>
+                                                <td class="text-center">Commercial</td>
+                                                <td>{{ booking_history.btb_created_by }}</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Goods Receive</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                        </template>
-                        
+                        </template>                        
                     </div>
                 </div>
             </div>

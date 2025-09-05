@@ -73,14 +73,24 @@
                     <i class="las la-angle-right iq-arrow-right"></i>
                 </a>
                 <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('sample')">
-                    <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'create') }">
+                    <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_requisition`">
-                            <i class="las la-book-medical"></i> Sample Requisition
+                            <i class="las la-book-medical"></i> Create New Requisition
                         </a>
                     </li>
-                    <li v-if="canAny(['Sample List'])" :class="{ active: isActive('sample', '') }">
+                    <li v-if="canAny(['Sample List'])" :class="{ active: isActive('sample', 'sample_requisition_list') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_requisition_list`">
-                            <i class="las la-list-ol"></i> Sample List
+                            <i class="las la-list-ol"></i> Requisition List
+                        </a>
+                    </li>
+                    <li :class="{ active: isActive('sample', 'create') }">
+                        <a :href="`${url}/merch/sample/create`">
+                            <i class="las la-folder-plus"></i> Create New Invoice
+                        </a>
+                    </li>
+                    <li :class="{ active: isActive('sample', '') }">
+                        <a :href="`${url}/merch/sample`">
+                            <i class="las la-list-ol"></i> Invoice List
                         </a>
                     </li>
                 </ul>
@@ -240,7 +250,7 @@
                     </li>
                 </ul>
             </li>
-            <li :class="{ active: isActive('sample-courier') }">
+            <!-- <li :class="{ active: isActive('sample-courier') }">
                 <a href="#sample-courier" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                     <i class="las la-address-book"></i>
                     <span>Courier Document</span>
@@ -263,7 +273,7 @@
                         </a>
                     </li>
                 </ul>
-            </li>
+            </li> -->
 
             <li v-if="canAny(['Sub Contract'])" :class="{ active: isActive('sub-contract') }">
                 <a href="#sub-contract" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">

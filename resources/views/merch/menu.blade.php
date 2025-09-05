@@ -135,24 +135,35 @@
         @endif
         {{-- Sample start --}}
         @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
-
             <li class="@if($segment2 == 'sample') active @endif">
                 <a href="#sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las fa-shopping-cart"></i><span>Sample</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'sample' && $segment3=='create') active @endif">
-                            <a href="{{ url('merch/sample/sample_requisition') }}"><i class="las la-book-medical"></i> Sample Requisition</a>
-
+                        <li class="@if($segment2 == 'sample' && $segment3=='sample_requisition') active @endif">
+                            <a href="{{ url('merch/sample/sample_requisition') }}">
+                                <i class="las la-book-medical"></i> Create New Requisition
+                            </a>
                         </li>
                     @endif
-                     @if($user->can('Sample List') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'sample' && $segment3==' ') active @endif">
-                            <a href="{{ url('merch/sample/sample_requisition_list') }}"><i class="las la-list-ol"></i> Sample List</a>
+                    @if($user->can('Sample List') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample' && $segment3=='sample_requisition_list') active @endif">
+                            <a href="{{ url('merch/sample/sample_requisition_list') }}">
+                                <i class="las la-list-ol"></i> Requisition List
+                            </a>
                         </li>
                     @endif
-
+                    <li class="@if($segment2 == 'sample' && $segment3=='create') active @endif">
+                        <a href="{{url('merch/sample/create')}}">
+                            <i class="las la-folder-plus"></i> Create New Invoice
+                        </a>
+                    </li>
+                    <li class="@if($segment2 == 'sample' && $segment3 == '') active @endif">
+                        <a href="{{url('merch/sample')}}">
+                            <i class="las la-list-ol"></i> Invoice List
+                        </a>
+                    </li>
                 </ul>
             </li>
         @endif
@@ -385,34 +396,34 @@
         @endif
 
         {{--@if(auth()->user()->canany(['Manage Courier Document', 'Create Courier Document', 'Edit Courier Document', 'View Courier Document', 'Courier Document List']) || $user->hasRole('Super Admin')) --}}
-            <li class="@if($segment2 == 'sample-courier') active @endif">
+            <!-- <li class="@if($segment2 == 'sample-courier') active @endif">
                 <a href="#sample-courier" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="las la-address-book"></i><span>Courier Document</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="sample-courier" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <ul id="sample-courier" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle"> -->
                 {{-- @if($user->can('Create Courier Order') || $user->hasRole('Super Admin')) --}}
-                        <li class="@if($segment2 == 'sample-courier' && $segment3=='new-order') active @endif">
+                        <!-- <li class="@if($segment2 == 'sample-courier' && $segment3=='new-order') active @endif">
                             <a href="{{url('merch/sample-courier/new-order')}}">
                                 <i class="las la-folder-plus"></i> Create New Order
                             </a>
-                        </li>
+                        </li> -->
                         {{--@endif
                     @if($user->can('Create Courier Document') || $user->hasRole('Super Admin'))--}}
-                        <li class="@if($segment2 == 'sample-courier' && $segment3=='create') active @endif">
+                        <!-- <li class="@if($segment2 == 'sample-courier' && $segment3=='create') active @endif">
                             <a href="{{url('merch/sample-courier/create')}}">
                                 <i class="las la-folder-plus"></i> Add Courier Document
                             </a>
-                        </li>
+                        </li> -->
                         {{--@endif
                     @if($user->can('Courier Document List') || $user->hasRole('Super Admin'))--}}
-                        <li class="@if($segment2 == 'sample-courier' && $segment3 == '') active @endif">
+                        <!-- <li class="@if($segment2 == 'sample-courier' && $segment3 == '') active @endif">
                             <a href="{{url('merch/sample-courier')}}">
                                 <i class="las la-list-ol"></i> Courier Document List
                             </a>
-                        </li>
+                        </li> -->
                         {{--@endif--}}
-                </ul>
-            </li>
+                <!-- </ul>
+            </li> -->
         {{-- @endif --}}
 
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))

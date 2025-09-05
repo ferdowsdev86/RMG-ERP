@@ -32,21 +32,21 @@
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
                 <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }} | <code>{{ $info ? $info->invoice_number : '' }}</code></h3>
                 <div class="card-tools">
-                    <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
+                    <!-- <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
                         <i class="fa fa-plus-circle"></i> Create New Order
-                    </a>
-                    <a href="{{ url('merch/sample-courier') }}" class="btn btn-primary border-0">
-                        <i class="fa fa-list"></i> View Document List
+                    </a> -->
+                    <a href="{{ url('merch/sample') }}" class="btn btn-primary border-0">
+                        <i class="fa fa-list"></i> View Invoice List
                     </a>
                     @if($info)
-                    <a href="{{ url('merch/sample-courier/create') }}" class="btn btn-success border-0">
-                        <i class="fa fa-plus-circle"></i> Create New Document
+                    <a href="{{ url('merch/sample/create') }}" class="btn btn-success border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Invoice
                     </a>
                     @endif
                 </div>
             </div>
             <div class="card-body py-4">
-                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier/store') }}">
+                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample/store') }}">
                     <input type="hidden" name="id" value="{{ $info->id ?? '' }}">
                     <div class="form-group row mb-4">
                         <div class="col-lg-2">
@@ -299,9 +299,9 @@
                             <a href="javascript:" class="btn btn-success btn-sm add-order py-0">
                                 <i class="fa fa-plus-circle"></i> Add Order
                             </a>
-                            <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
+                            <!-- <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
                                 <i class="fa fa-plus-circle"></i> Add Existing Orders
-                            </a>
+                            </a> -->
                             @if($info)
                             <button class="btn btn-primary submit-btn float-right">Update</button>
                             @else
@@ -351,9 +351,9 @@
                     <tr class="text-center bg-secondary">
                         <td><input type="checkbox" class="check-all"></td>
                         <td>Order Code</td>
-                        <td class="po-no-0 d-none">PO No</td>
+                        <td>PO No</td>
                         <td>Style</td>
-                        <td>Order Qty</td>
+                        <td>Qty</td>
                     </tr>
                 </thead>
                 <tbody id="order-data"></tbody>
@@ -737,11 +737,13 @@ $(document).on("change", "#receiver_id", function(){
                         <input type="hidden" class="order_id" name="order_id[]">\
                         <input type="hidden" name="order_code[]" value="'+ this.order_code +'">\
                         <input type="hidden" name="stl_no[]" value="'+ this.stl_no +'">\
+                        <input type="hidden" name="po_id[]" class="po_id" value="'+ (this.po_id ?? '') +'">\
                     </td>\
                     <td class="text-center order_code">'+ this.order_code +'</td>\
+                    <td class="text-center po_no">'+ (this.po_no ?? '') +'</td>\
                     <td class="stl_no">'+ this.stl_no +'</td>\
-                    <td class="text-center order_qty">'+ this.order_qty +'\
-                        <input type="hidden" value="'+ this.order_qty +'" class="single-qty" name="order_qty[]">\
+                    <td class="text-center order_qty">'+ (this.po_qty ?? this.order_qty) +'\
+                        <input type="hidden" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\
                     </td>\
                 </tr>';
             });

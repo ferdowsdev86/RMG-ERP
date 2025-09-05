@@ -302,6 +302,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // Route::get('po-export/{id}', 'POController@bomSingleView');
     Route::get('po-order', 'POController@orderWise');
     Route::post('po-process-text', 'POController@process');
+    Route::post('import-sample-order-po-excel', 'POController@importSampleOrderPoExcel');
     // po data syn
     Route::get('po-price-log', 'POController@synIndex');
     Route::get('po-price-log-list', 'POController@synList');
@@ -1352,8 +1353,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('sample-courier/new-order', 'SampleCourierController@new_order');
     Route::post('sample-courier/order-create', 'SampleCourierController@order_create');
-    Route::resource('sample-courier', 'SampleCourierController');
-    Route::post('sample-courier/store', 'SampleCourierController@store');
+    Route::resource('sample', 'SampleCourierController');
+    // Route::post('sample/store', 'SampleCourierController@store');
     Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');
     Route::post('courier-document-to-hod', 'SampleCourierController@courier_document_to_hod');
     Route::get('get-buyer-orders/{id}', 'SampleCourierController@get_buyer_orders');

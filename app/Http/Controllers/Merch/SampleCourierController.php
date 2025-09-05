@@ -360,7 +360,7 @@ class SampleCourierController extends Controller{
             //     $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
             // }else{
                 // $data['url'] = url("/merch/orders?view=$orderId");
-                $data['url'] = url("merch/sample-courier/create");
+                $data['url'] = url("merch/sample/create");
            // }
             return response()->json($data);
         } catch (\Exception $e) {
@@ -1483,17 +1483,25 @@ class SampleCourierController extends Controller{
             }
         } else {
             $orders = DB::table('mr_order_entry as moe')
-            ->join('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
+            ->leftJoin('mr_purchase_order as po', 'po.mr_order_entry_order_id', 'moe.order_id')
+            ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
             ->select(
                 'moe.order_id',
                 'moe.order_code',
                 'mst.stl_no',
-                'moe.order_qty'
+                'moe.order_qty',
+                'po.po_id',
+                'po.po_no',
+                'po.po_qty'
             )
             ->where('moe.mr_buyer_b_id', $id)
             ->where('moe.order_status', 'Active')
-            ->where('moe.order_type', 6)
+            ->whereIn('moe.order_type', [2, 6])
             ->where('moe.sample_courier_document', 0)
+            ->where(function($q){
+                $q->where('po.po_qty', '>', 0)
+                ->orWhere('moe.order_qty', '>', 0);
+            })
             ->get();
             //dd($orders);
         }
@@ -1843,8 +1851,8 @@ class SampleCourierController extends Controller{
 
         return response()->json([
             'error' => false,
-            'msg' => 'Courier Document successfully sent to HOD',
-            'back' => url('merch/sample-courier')
+            'msg' => 'Sample Invoice successfully sent to HOD',
+            'back' => url('merch/sample')
         ]);
     }
 
@@ -2004,8 +2012,8 @@ class SampleCourierController extends Controller{
 
             return response()->json([
                 'error' => false,
-                'msg' => 'Courier Document successfully saved',
-                'back' => url('merch/sample-courier')
+                'msg' => 'Sample Invoice successfully saved',
+                'back' => url('merch/sample')
             ]);
         }
 

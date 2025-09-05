@@ -830,7 +830,7 @@ export default {
                 ttSendStatus = 'Commercial Return to Merch';
             }else if(row.status == '8'){
                 ttSendStatus = 'Merch Sent to commercial';
-                if(['1', '2', '3', '4', '5'].includes(row.mr_cat_item_mcat_id)){
+                if(['1', '2', '3', '4', '5', '6'].includes(row.mr_cat_item_mcat_id)){
                     if(row.audit_status == '1'){
                         ttSendStatus = 'Already Audit Approved';
                     } else if (row.audit_status == '2'){

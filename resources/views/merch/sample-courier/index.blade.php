@@ -46,11 +46,11 @@
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
                 <h3 class="card-title mb-0"><i class="fa fa-list"></i> {{ $title }}</h3>
                 <div class="card-tools">
-                    <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
+                    <!-- <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
                         <i class="fa fa-plus-circle"></i> Create New Order
-                    </a>
-                    <a href="{{ url('merch/sample-courier/create') }}" class="btn btn-primary border-0">
-                        <i class="fa fa-plus-circle"></i> Create New Document
+                    </a> -->
+                    <a href="{{ url('merch/sample/create') }}" class="btn btn-primary border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Invoice
                     </a>
                 </div>
             </div>
@@ -92,7 +92,7 @@
                     <div class="col-lg-2">
                         <button class="btn btn-primary border-0 search-terms"><i class="fa fa-search"></i></button>
                         @if($reset)
-                        <a href="{{ url('merch/sample-courier') }}" class="btn btn-danger border-0">
+                        <a href="{{ url('merch/sample') }}" class="btn btn-danger border-0">
                             <i class="fa fa-times"></i>
                         </a>
                         @endif
@@ -159,7 +159,7 @@
                                         <a href="javascript:" class="btn btn-info btn-sm border-0 courier-document-to-hod" rid="{{ $ftc->id }}">
                                             <i class="fa fa-send"></i>
                                         </a>
-                                        <a href="{{ url('merch/sample-courier', $ftc->id) }}" class="btn btn-primary btn-sm border-0">
+                                        <a href="{{ url('merch/sample', $ftc->id) }}" class="btn btn-primary btn-sm border-0">
                                             <i class="fa fa-edit"></i>
                                         </a>
                                         @endif
@@ -289,7 +289,7 @@ $(document).on("click", ".search-terms", function(){
     var rcid = $("#rcid").val();
     var ccid = $("#ccid").val();
     var wbno = $("#wbno").val();
-    window.location = "{{ url('merch/sample-courier') }}?spid="+spid+"&rcid="+rcid+"&ccid="+ccid+"&wbno="+wbno;
+    window.location = "{{ url('merch/sample') }}?spid="+spid+"&rcid="+rcid+"&ccid="+ccid+"&wbno="+wbno;
 });
 
 $(document).on("click", ".courier-document-to-hod", function(){

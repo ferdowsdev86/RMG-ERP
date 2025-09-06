@@ -59,7 +59,6 @@ $global_balance = 0;
         $credit1 += $credit2;
     @endphp
     @endforeach
-    @if($debit1 > 0 || $credit1 > 0)
     @php 
     $grand_debit += $g_entry->op_balance > 0 ? $g_entry->op_balance : 0;
     $grand_credit += $g_entry->op_balance < 0 ? -$g_entry->op_balance : 0; 
@@ -74,7 +73,6 @@ $global_balance = 0;
         <td class="text-right">{{ $g_entry->op_balance < 0 ? systemMoneyFormat(-$g_entry->op_balance) : '' }}</td>
         <td></td>
     </tr>
-    @endif
 
     @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; $row_cl_balance = 0; $sl = 1; @endphp
     @foreach($g_entry->entries as $key2 => $entry)

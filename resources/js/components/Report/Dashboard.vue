@@ -909,10 +909,17 @@ export default {
         this.fields.unit = this.unitList.map(unit => Number(unit.id));
         if(typeof this.attributes.report_date !== 'undefined') {
             this.fields.report_date = this.attributes.report_date;
-
         } else {
             var now = moment(new Date());
-            this.fields.report_date = moment(now).subtract(1, 'day').format('YYYY-MM-DD');
+            var reportDate = moment(now).subtract(1, 'day');
+
+            // Check if the day is Friday
+            if (reportDate.format('ddd') === 'Fri') {
+              reportDate = reportDate.subtract(1, 'day');
+            }
+
+            this.fields.report_date = reportDate.format('YYYY-MM-DD');
+
         }
         this.fields.prod_end_date = this.fields.report_date;
         this.fields.prod_start_date = moment(this.fields.report_date).startOf('month').format('YYYY-MM-DD');

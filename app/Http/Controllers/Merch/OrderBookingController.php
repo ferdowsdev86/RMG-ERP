@@ -3788,6 +3788,40 @@ class OrderBookingController extends Controller
 
                     $ps->booking_qty = $ps->req_qty;
                     $ps->booking_max_qty = $ps->req_qty;
+                    if (isset($zipperBookingBreakDown[$bd->id])) {
+                        $groupKeBook = $zipperBookingBreakDown[$bd->id];
+                        // dd($groupKeBook);
+                        $sums = [];
+                        if ($bd->library_type == '1') {
+                            // Group and sum by po_clr_size
+                            foreach ($groupKeBook as $item) {
+                                $key = $item->po_clr_size;
+                                $sums[$key] = ($sums[$key] ?? 0) + ($item->booked_qty ?? 0);
+                            }
+                            $poClrSizeId = ($sg->po_id ?? 0) . '-' . ($cs->clr_id ?? 0) . '-' . ($sg->size_name ?? 0);
+                            if (isset($sums[$poClrSizeId])) {
+                                $sg->booked_qty = $sums[$poClrSizeId];
+                            }
+
+                        } elseif ($bd->library_type == '2') {
+                            // Group and sum by clr_size_id (composite key)
+                            foreach ($groupKeBook as $item) {
+                                $key = $item->clr_size;
+                                $sums[$key] = ($sums[$key] ?? 0) + ($item->booked_qty ?? 0);
+                            }
+
+                            $clrSizeId = ($cs->clr_id ?? 0) . '-' . ($sg->size_name ?? 0);
+
+                            if (isset($sums[$clrSizeId])) {
+                                $sg->booked_qty = $sums[$clrSizeId];
+                            }
+                        }
+                        // Final quantity calculation
+                        if (!empty($sg->booked_qty) && $sg->booked_qty > 0) {
+                            $sg->booking_max_qty = max(0, $sg->req_qty - $sg->booked_qty);
+                            $sg->booking_qty = max(0, $sg->booking_qty - $sg->booked_qty);
+                        }
+                    }
                     $ps->price_variation = 0;
                     $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
                     $ps->total_require_value = $ps->total_value;

@@ -225,7 +225,7 @@
                                         <td>{{ $cart['orders'] }}</td>
                                         <td>{{ $cart['po_nos'] }}</td>
                                         <td>{{ $cart['styles'] }}</td>
-                                        <td>{{ $cart['order_qty'] }}</td>
+                                        <td class="text-center">{{ $cart['order_qty'] }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -233,14 +233,14 @@
                         </div>
                     </div>
                     @endif
+                    @if (isset($cartsable_count) && $cartsable_count > 0)
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
                         <div class="col-lg-12 order-data {{ $info && $info->order_json_data ? '' : 'd-none' }}" id="main-order-data">
                             @if($info)<h4>PO List of <code>{{ $info->invoice_number }}</code></h4>@endif
                             <table class="table table-bordered">
                                 <thead>
-                                    <tr class="text-center bg-secondary">
-                                        @if (isset($cartsable_count) && $cartsable_count > 0)
+                                    <tr class="text-center bg-secondary">                                        
                                         <td style="width: 100px;">
                                             <input 
                                                 style="font-size: 22px"
@@ -248,7 +248,6 @@
                                                 id="check_all" 
                                                 value="1"> Check All
                                         </td>
-                                        @endif
                                         <td>Order Code</td>
                                         <td>PO No</td>
                                         <td>Style</td>
@@ -262,7 +261,7 @@
                                     @php $total_qty += $ojd->order_qty; @endphp
                                     <tr>
                                         @if(isset($ojd->checked))
-                                        <td style="width: 100px;">
+                                        <td class="text-center" style="width: 100px;">
                                                 <input 
                                                     style="font-size: 22px"
                                                     class="_carts-entryable"
@@ -273,6 +272,8 @@
                                                     @if($ojd->checked) checked @endif
                                                 >
                                         </td>
+                                        @else
+                                        <td></td>
                                         @endif
                                         <td class="text-center">{{ $ojd->order_code }}</td>
                                         <td>{{ $ojd->po_no }}</td>
@@ -296,6 +297,7 @@
                             </table>
                         </div>
                     </div>
+                    @endif
                     <div class="form-group row">
                         <div class="col-lg-12">
                             <div class="form-error"></div>                            
@@ -619,7 +621,7 @@ $(document).on("click", ".order-code-selection", function(){
         pono += po_no;
         cont += 
             '<tr>\
-                <td class="'+ (carts_count ? '' : 'd-none') +'"></td>\
+                <td class="'+ (parseFloat(carts_count) > 0 ? '' : 'd-none') +'"></td>\
                 <td class="text-center">'+ order_code +'</td>\
                 <td>'+ po_no +'</td>\
                 <td>'+ stl_no +'</td>\

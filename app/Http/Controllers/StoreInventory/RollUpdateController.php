@@ -1854,6 +1854,15 @@ class RollUpdateController extends Controller
                         'keyval' => $stId
                     ];
                 } else {
+                    // check already approve
+                    $checkInv = DB::table('mbm_store_inventory.st_inventory')
+                        ->where('roll', $row['roll_no'])
+                        ->exists();
+                    if($checkInv) {
+                        DB::rollback();
+                        $data['message'] = $row['roll_no'].' this roll already approved, please reload the page and try again';
+                        return response()->json($data);
+                    }
                     $p = [
                         'inspection_id' => $row['inspection_id'],
                         'roll' => $row['roll_no'],

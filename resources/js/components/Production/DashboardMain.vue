@@ -830,7 +830,7 @@
                                                                     <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
                                                                     <template v-for="head in sewing_data.hour_head">
                                                                         <td :class="[
-                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              head.label === 'Break' ? 'bg-indigo-border' : '',
                                                                               lData._hours?.[head.label]?.class || ''
                                                                             ]">
                                                                             {{ lData._hours?.[head.label]?.value || '' }}
@@ -853,7 +853,7 @@
                                                                     <td></td>
                                                                     <template v-for="head in sewing_data.hour_head">
                                                                         <td :class="[
-                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                              head.label === 'Break' ? 'bg-indigo-border' : ''
                                                                             ]">
                                                                             <b>{{ sewing_data.summary.hours[floorData.fKey][head.label] }}</b>
                                                                         </td>
@@ -875,9 +875,12 @@
                                                                 <td></td>
                                                                 <td></td>
                                                                 <template v-for="head in sewing_data.hour_head">
-                                                                    <td :class="[
-                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                    <!-- <td :class="[
+                                                                              head.label === 'Break' ? 'bg-indigo-border' : ''
                                                                             ]">
+                                                                        <b>{{ sewing_data.summary.total_hours[head.label] }}</b>
+                                                                    </td> -->
+                                                                    <td>
                                                                         <b>{{ sewing_data.summary.total_hours[head.label] }}</b>
                                                                     </td>
                                                                 </template>
@@ -935,7 +938,7 @@
                                                                     <td>{{ lData.current_target > 0?lData.current_target:0 }}</td>
                                                                     <template v-for="head in finishing_data.hour_head">
                                                                         <td :class="[
-                                                                              head.label === 'Break' ? 'table-warning' : '',
+                                                                              head.label === 'Break' ? 'bg-indigo-border' : '',
                                                                               lData._hours?.[head.label]?.class || ''
                                                                             ]">
                                                                             {{ lData._hours?.[head.label]?.value || '' }}
@@ -958,7 +961,7 @@
                                                                     <td></td>
                                                                     <template v-for="head in finishing_data.hour_head">
                                                                         <td :class="[
-                                                                              head.label === 'Break' ? 'table-warning' : ''
+                                                                              head.label === 'Break' ? 'bg-indigo-border' : ''
                                                                             ]">
                                                                             <b>{{ finishing_data.summary.hours[fKey][head.label] }}</b>
                                                                         </td>

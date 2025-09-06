@@ -138,7 +138,7 @@ class LedgerStatementController extends Controller{
             ->where('amount', '>', 0)
             ->when($opt, function($q) use($opt){
                 if($opt == 'Cash in Hand'){
-                    $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
+                    $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016,1115]);
                 }
 
                 if($opt == 'Cash at Bank'){

@@ -794,12 +794,12 @@ export default {
                                 }
                             }
                         },
-                        {
-                            label: "PO List",
-                            icon: "fa-list",
-                            action: this.poList,
-                            disabled: () => false
-                        },
+                        // {
+                        //     label: "PO List",
+                        //     icon: "fa-list",
+                        //     action: this.poList,
+                        //     disabled: () => false
+                        // },
                     ],
                 },
             ],

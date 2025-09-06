@@ -524,7 +524,7 @@
                                     <th scope="col" style="text-align: center;">Style No</th>
                                     <th scope="col" style="text-align: center;">Order No</th>
                                     <th scope="col" style="text-align: center;">Po No</th>
-                                    <th scope="col" style="text-align: center;">Country</th>
+                                    <!-- <th scope="col" style="text-align: center;">Country</th> -->
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
@@ -540,18 +540,18 @@
                                 </tr>
                                 <tr v-for="( order_item, index) in resultData.child_general_data" :key="index">
                                      <td class="text-center">{{ index + 1 }}</td>
-                                    <td class="text-center">{{ order_item.buyer ? order_item.buyer : order_item.b_name }}</td>
+                                    <td class="text-center">{{ order_item.buyer ? order_item.buyer_shortname : order_item.b_shortname }}</td>
                                     <td class="text-center">{{ order_item.stl_no }}</td>
                                     <td class="text-center">{{ order_item.order_code }}</td>
                                     <td class="text-center">{{ order_item.po_no }}</td>
-                                    <td class="text-center">{{ order_item.cnt_name }}</td>
+                                    <!-- <td class="text-center">{{ order_item.cnt_name }}</td> -->
                                     <td class="text-center">{{ order_item.clr_name }}</td>
                                     <td class="text-center">{{ order_item.po_qty }}</td>
                                     <td class="text-center">{{ order_item.shift_qty }}</td>
                                     <td class="text-center">{{ order_item.remarks }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="6">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                     <td></td>

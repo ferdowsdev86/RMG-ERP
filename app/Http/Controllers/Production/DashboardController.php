@@ -4779,7 +4779,7 @@ class DashboardController extends Controller
             ->get()
             ->keyBy('buyer_id');
 
-        $buyers = DB::table('mr_buyer')->whereIn('b_id',$poList->pluck('buyer_id')->unique()->filter()->toArray())->pluck('b_name','b_id')->toArray();
+        $buyers = DB::table('mr_buyer')->whereIn('b_id',$poList->pluck('buyer_id')->unique()->filter()->toArray())->pluck('b_shortname','b_id')->toArray();
         $buyerTargetQty = $poList->groupBy('buyer_id')->map(function($q){
             return $q->sum('po_qty');
         });

@@ -599,47 +599,49 @@
                     </div>
                 </div>
                 <!-- hourly prod -->
-                <div class="row" v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">
-                    <div class="col pl-2 pr-1">
-                        <div class="panel mb-1 mt-2">
-                            <div class="panel-heading nav-year-heading items-baseline gap-x-5 bg-primary text-center">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Hourly Production</h4>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col p-0 pr-1 mr-3" v-for="(unit, key) in prod_unit_list">
-                                            <a @click="unitChangeHourlyReport(unit.id)" :class="['nav-year', { 'nav-year-active': hourly_data.unit_id == unit.id }]" data-toggle="tooltip" data-placement="top" title="" :data-original-title="unit.name">
-                                               {{ unit.name }}
-                                            </a>
+                <div v-if="attributes.hourly_report">
+                    <div class="row" v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">
+                        <div class="col pl-2 pr-1">
+                            <div class="panel mb-1 mt-2">
+                                <div class="panel-heading nav-year-heading items-baseline gap-x-5 bg-primary text-center">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Hourly Production</h4>
                                         </div>
-                                    </div>
-                                    <div style="width: 170px; color: black;">
-                                        <div class="form-group form-group-select-option has-float-label select-search-group mb-0">
-                                            <v-select
-                                                v-model="hourly_data.shift"
-                                                label="value"
-                                                :reduce="shift => shift.key"
-                                                :filterable="false"
-                                                :options="shifts"
-                                                id="mobile_shift"
-                                                placeholder="Type to search shift..."
-                                                @input="hourlyProdData();"
-                                            ></v-select>
-                                            <label for="mobile_shift">Shift</label>
+                                        <div class="row">
+                                            <div class="col p-0 pr-1 mr-3" v-for="(unit, key) in prod_unit_list">
+                                                <a @click="unitChangeHourlyReport(unit.id)" :class="['nav-year', { 'nav-year-active': hourly_data.unit_id == unit.id }]" data-toggle="tooltip" data-placement="top" title="" :data-original-title="unit.name">
+                                                   {{ unit.name }}
+                                                </a>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div>
-                                        <input type="date" class="form-control bg-white" v-model="hourly_data.production_date" @change.prevent="hourlyProdData();" />
+                                        <div style="width: 170px; color: black;">
+                                            <div class="form-group form-group-select-option has-float-label select-search-group mb-0">
+                                                <v-select
+                                                    v-model="hourly_data.shift"
+                                                    label="value"
+                                                    :reduce="shift => shift.key"
+                                                    :filterable="false"
+                                                    :options="shifts"
+                                                    id="mobile_shift"
+                                                    placeholder="Type to search shift..."
+                                                    @input="hourlyProdData();"
+                                                ></v-select>
+                                                <label for="mobile_shift">Shift</label>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <input type="date" class="form-control bg-white" v-model="hourly_data.production_date" @change.prevent="hourlyProdData();" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="row" v-if="hourly_report_flag">
-                    <div v-for="h_report in hourly_reports" class="col-sm-12 sewing_section panel p-1">
-                        <HourlyProdReoprt :opr="h_report" :attributes="hourly_data" />
+                    <div class="row" v-if="hourly_report_flag">
+                        <div v-for="h_report in hourly_reports" class="col-sm-12 sewing_section panel p-1">
+                            <HourlyProdReoprt :opr="h_report" :attributes="hourly_data" />
+                        </div>
                     </div>
                 </div>
             </div>

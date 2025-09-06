@@ -676,6 +676,9 @@ table.table-head th {
 .text-yellow{
     color: #e08745 !important;
 }
+.bg-yellow{
+    background: #ffff49 !important;
+}
 .progress{
     height: 2rem;
     border-radius: 15px;

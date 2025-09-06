@@ -836,10 +836,17 @@ class HourlyProductionStatusController extends Controller
                             collect($lineQ['hours'])->map(function($hrs, $hk) use (&$main, $floorK, $lineK) {
                                 $main[$floorK][$lineK]['_hours'][$hk]['value'] = $hrs;
                                 $main[$floorK][$lineK]['_hours'][$hk]['class'] = $hrs;
-                                if ($main[$floorK][$lineK]['average_target'] < $hrs) {
-                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'table-success';
+                                /*if ($main[$floorK][$lineK]['average_target'] < $hrs) {
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-success';
                                 } else {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-warning font-weight-bold';
+                                }*/
+                                if ($hrs >= $main[$floorK][$lineK]['average_target']) {
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-success text-white font-weight-bold';
+                                } elseif ($hrs >= 0.8 * $main[$floorK][$lineK]['average_target']) {
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-yellow text-danger font-weight-bold';
+                                } else {
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-white font-weight-bold';
                                 }
                             });
                         });
@@ -916,7 +923,7 @@ class HourlyProductionStatusController extends Controller
                     // dd($e->getMessage());
                     Log::debug($e->getMessage());
         
-                    $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
+                    $data['message'] = "Something went wrong while generating report. Please try later. Thank you.";
                 }
                 
             }

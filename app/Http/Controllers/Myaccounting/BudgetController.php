@@ -47,6 +47,7 @@ class BudgetController extends Controller{
         })
         ->whereIn('ei.cost_centre_id', $cost_centers)
         ->whereIn('coa.account_group_id', $bank_n_hand_cash)
+        // ->where('coa.code', 'like', '50%')
         ->pluck('ei.entry_id')
         ->unique();
 
@@ -59,6 +60,7 @@ class BudgetController extends Controller{
                 'cc.id as cost_center_id',
                 'coa.id',
                 'coa.name as coa_name',
+                'coa.code as coa_code',
                 DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as credit")
             )
             ->havingRaw('credit > 0')
@@ -66,6 +68,7 @@ class BudgetController extends Controller{
             ->whereIn('ei.cost_centre_id', $cost_centers)
             // ->whereIn('coa.account_group_id', $bank_n_hand_cash)
             ->whereIn('ei.entry_id', $entry_ids)
+            ->where('coa.code', 'like', '50%')
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when($unit_id,function($q) use ($unit_id){
                 $q->where('ei.unit_id', $unit_id);
@@ -78,6 +81,7 @@ class BudgetController extends Controller{
         $report_data = $grouped->map(function ($items, $coa_name) use ($costCenters) {
             $row = [
                 'coa_name' => $coa_name,
+                'coa_code' => $items->first()->coa_code ?? '',
                 'total' => 0,
             ];
 

@@ -39,6 +39,11 @@ class GroupStatusController extends Controller
         }else {
             $unitList = [1,2,3,8];
         }
+        $data['request']['hourly_report'] = false;
+        if(isset($request->hourly_report) && $request->hourly_report == 'yes'){
+            $data['request']['hourly_report'] = true;
+        }
+        
         $query = DB::table('hr_unit')
             ->select(
                 'hr_unit_id as id', 
@@ -53,6 +58,7 @@ class GroupStatusController extends Controller
                 return redirect()->guest(route('login'));
             }
             $query->whereIn('hr_unit_id', auth()->user()->unit_permissions());
+            $data['request']['hourly_report'] = auth()->user()->can('Group Hourly Production');
         }
         $data['request']['unit_list'] = $query->get();
         return view('reports.index', $data);

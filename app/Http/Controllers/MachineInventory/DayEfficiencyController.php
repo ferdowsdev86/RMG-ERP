@@ -2,28 +2,31 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Http\Resources\MachineInventory\DayEfficiencyGeneratedResource;
-use Exception;
-use Carbon\Carbon;
-use App\Models\Hr\Line;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
+use App\Exceptions\UserDisplayableException;
+use App\Exports\MachineInventory\ExportDayEfficiency;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\File;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Resources\MachineInventory\DayEfficiencyGeneratedResource;
+use App\Http\Resources\MachineInventory\DayEfficiencySnapResource;
+use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
+use App\Models\MachineInventory\DayEfficiencySnap;
 use App\Models\Merch\FactoryCapacity;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Notifications\NotifyWithEmailReport;
+use App\User;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Symfony\Component\Process\Process;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use App\Exceptions\UserDisplayableException;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use App\Models\MachineInventory\DayEfficiencySnap;
-use App\Exports\MachineInventory\ExportDayEfficiency;
-use App\Http\Resources\MachineInventory\DayEfficiencySnapResource;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\Process\Process;
 
 class DayEfficiencyController extends Controller
 {
@@ -1878,6 +1881,12 @@ class DayEfficiencyController extends Controller
             ]);
 
             $snap->details()->createMany($request->details);
+            // 
+            if (DayEfficiencySnap::whereIn('unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
+                ->where('shift_id', DailyLineTarget::SHIFT_DAY)
+                ->where('report_date', $request->report_date)->count() == 3) {
+                $this->_reportMail($request->report_date);
+            }
 
             DB::commit();
 
@@ -1886,6 +1895,39 @@ class DayEfficiencyController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             return response()->json(["status" => "error", "message" => $e->getMessage()], 400);
+        }
+    }
+
+    private function _reportMail($date)
+    {
+        $reportDate = date('d F Y', strtotime($date));
+
+        $mail["subject"] = "Day performance report (Production, Efficiency, Attendance) for ".$reportDate;
+
+        $body = 'Date: '.$reportDate.'<br><br>';
+        $body .= '<strong>Dear Sir,</strong> <br>';
+        $body .= 'The system-generated daily performance report is attached for your reference.<br>';
+        $body .= 'Please access the report via the following ERP link: ';
+
+        $mail['body'] = $body;
+        $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'mehroz.jalil@mbm.group', 'saifur.rahman@mbm.group', 'wasim.rahman@mbm.group','chinthaka.kalum@cuttingedgebd.com', 'abdullah.mamun@mbmdhaka.com', 'ariful.islam@cuttingedgebd.com'];
+        // $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'];
+        // $userList = ['ali.zinnah@mbm.group'];
+        $users = User::whereIn('email',$userList)->get();
+        foreach ($users as $user) {
+            $permissions = explode(',', $user->unit_permissions);
+            // Define required permissions
+            $requiredPermissions = ['1', '2', '3', '8'];
+            $unitList = array_intersect($permissions, $requiredPermissions);
+            $mail['btn_link'] = "https://erp.mbm.group/production/overall-group-status?report_date=" . $date .'&unit='.implode(',', $unitList). '&source=mail';
+            if($user->can('Group Hourly Production')) {
+                $mail['btn_link'] = "https://erp.mbm.group/production/overall-group-status?report_date=" . $date .'&unit='.implode(',', $unitList). '&source=mail&hourly_report=yes';
+            }
+            $user->notify(
+                (new NotifyWithEmailReport($mail))->delay(
+                    now()->addSeconds(2)
+                )
+            );
         }
     }
 

@@ -142,7 +142,7 @@
                                                 <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                             </a>
                                             <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @open="fetchShades"
-                                                    @input="d.clr_id ? getShadeTexPreviousConsumption(singleBom,d,s) : getAdditionalShadeTexPreviousConsumption(singleBom, index,d,s)"
+                                                    @input="d.clr_id ? getShadeTexPreviousConsumption(singleBom,d,s, orderDeta.orderBom.booked_data) : getAdditionalShadeTexPreviousConsumption(singleBom, index,d,s)"
                                                     label="shade_name" :reduce="shade => shade.id"
                                                     placeholder="Choose Shade..." :id="`item-thread-shade-${singleBom.id}-${index}-${dIndx}`"
                                                     style="width:150px;background:white;">
@@ -178,7 +178,7 @@
                                                     :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                     data-backdrop="static" data-keyboard="false" tabindex="-1"
                                                     :aria-labelledby="`staticBackdropLabel-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`" aria-hidden="true">
-                                                    <div class="modal-dialog" style="min-width: 75%">
+                                                    <div class="modal-dialog" style="min-width: 85%">
                                                         <div class="modal-content">
                                                             <button hidden="" type="button" class="modal-close"
                                                                     data-dismiss="modal" aria-label="Close">x
@@ -209,6 +209,10 @@
                                                                                 <td class="text-center"
                                                                                     style="width:115px;">
                                                                                     Required Quantity (Cone)
+                                                                                </td>
+                                                                                <td class="text-center"
+                                                                                    style="width:100px;">
+                                                                                    Booked Quantity
                                                                                 </td>
                                                                                 <td class="text-center"
                                                                                     style="width:100px;">
@@ -271,6 +275,7 @@
                                                                                         class="form-control text-right bg-white"> -->
                                                                                         {{ t.booking_req_qty }}
                                                                                 </td>
+                                                                                <td class="text-right"> {{ t.booked_qty }}</td>
                                                                                 <td class="text-center">{{t.stock_qty}}</td>
                                                                                 <td class="text-center">{{ t.stock_data.length > 0 ? t.stock_data.map(st => st.order_code).join(', ') : null}}</td>
                                                                                 <td class="text-center">
@@ -995,6 +1000,7 @@ export default {
                 let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
                 t.booking_req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
                 t.req_qty = bk_qty > 0 && bk_qty < 1 ? 1 : Math.round(bk_qty);
+                t.req_qty = Math.max(0, parseFloat(t.req_qty || 0) - parseFloat(t.booked_qty || 0));
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
             }
 
@@ -1020,6 +1026,7 @@ export default {
                         qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
                     }
                     let bk_qty = (parseFloat(qty) * parseFloat(cons)) / parseFloat(len);
+                    t.req_qty = Math.max(0, parseFloat(bk_qty || 0) - parseFloat(t.booked_qty || 0));
                     t.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
 
@@ -1049,7 +1056,7 @@ export default {
             {
                 t.req_qty = 0;
             }else{
-                t.req_qty = parseFloat(t.booking_req_qty) - parseFloat(t.stock_booking_qty);
+                t.req_qty = parseFloat(t.booking_req_qty) - parseFloat(t.booked_qty || 0) - parseFloat(t.stock_booking_qty);
             }
             t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
         },
@@ -1265,7 +1272,7 @@ export default {
                 console.log('Not Matched');
             }
         },
-        getShadeTexPreviousConsumption(singleBom, d, s) {
+        getShadeTexPreviousConsumption(singleBom, d, s, booked_data) {
             if (d.clr_id) {
                 let texes = [];
                 axios.post('/merch/thread-consumption-data', {
@@ -1286,6 +1293,19 @@ export default {
                                     let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
                                     tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+                                    let bookedQty = 0;
+                                    if (
+                                        booked_data &&
+                                        booked_data[d.clr_id] &&
+                                        booked_data[d.clr_id][s.shade_id] &&
+                                        booked_data[d.clr_id][s.shade_id][texId]
+                                    ) {
+                                        bookedQty = parseFloat(booked_data[d.clr_id][s.shade_id][texId]) || 0;
+                                    }
+                                    tex.booked_qty = bookedQty;
+                                    if (bookedQty > 0) {
+                                        tex.req_qty = Math.max(0, tex.req_qty - bookedQty);
+                                    }
                                     tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 } else {
                                     tex.unit_consumption = 0;
@@ -1294,6 +1314,7 @@ export default {
                                     let bk_qty = 0;
                                     tex.booking_req_qty = 0;
                                     tex.req_qty = 0;
+                                    tex.booked_qty = 0;
                                     tex.total_value = 0;
                                 }
                             });
@@ -1306,6 +1327,7 @@ export default {
                                 let bk_qty = 0;
                                 tex.booking_req_qty = 0;
                                 tex.req_qty = 0;
+                                tex.booked_qty = 0;
                                 tex.total_value = 0;
                             });
                             $.notify(response.data.message, response.data.type);
@@ -1321,7 +1343,7 @@ export default {
             }
 
         },
-        getAdditionalShadeTexPreviousConsumption(singleBom, index, d, s) {
+        getAdditionalShadeTexPreviousConsumption(singleBom, index, d, s, booked_data) {
             if (this.fields.buyer_id === '68') {
                 let texes = [];
                 axios.post('/merch/thread-consumption-data', {
@@ -1343,6 +1365,19 @@ export default {
                                     let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
                                     tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+                                    let bookedQty = 0;
+                                    if (
+                                        booked_data &&
+                                        booked_data[0] &&
+                                        booked_data[0][s.shade_id] &&
+                                        booked_data[0][s.shade_id][texId]
+                                    ) {
+                                        bookedQty = parseFloat(booked_data[0][s.shade_id][texId]) || 0;
+                                    }
+                                    tex.booked_qty = bookedQty;
+                                    if (bookedQty > 0) {
+                                        tex.req_qty = Math.max(0, tex.req_qty - bookedQty);
+                                    }
                                     tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 } else {
                                     tex.unit_consumption = 0;
@@ -1351,6 +1386,7 @@ export default {
                                     let bk_qty = 0;
                                     tex.booking_req_qty = 0;
                                     tex.req_qty = 0;
+                                    tex.booked_qty = 0;
                                     tex.total_value = 0;
                                 }
                             });
@@ -1363,6 +1399,7 @@ export default {
                                 let bk_qty = 0;
                                 tex.booking_req_qty = 0;
                                 tex.req_qty = 0;
+                                tex.booked_qty = 0;
                                 tex.total_value = 0;
                             });
                             $.notify(response.data.message, response.data.type);

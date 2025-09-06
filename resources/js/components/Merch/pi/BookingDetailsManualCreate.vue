@@ -590,7 +590,7 @@
 <script>
 
     export default {
-        name: "BookingDetails",
+        name: "ManualBookingDetails",
         data() {
             return {
                 url: window.location.origin,

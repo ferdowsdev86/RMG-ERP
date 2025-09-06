@@ -408,10 +408,10 @@
                                             </tr>
                                             <tr>
                                                 <td>Strass Booking</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
+                                                <td class="text-center">{{ booking_history.wbm_created_at }}</td>
+                                                <td class="text-center">{{ booking_history.wbm_created_by ? 'Done' : 'Pending' }}</td>
+                                                <td class="text-center">Washing</td>
+                                                <td>{{ booking_history.wbm_created_by }}</td>
                                                 <td></td>
                                             </tr>
                                             <tr>

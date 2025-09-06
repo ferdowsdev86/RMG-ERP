@@ -3784,7 +3784,7 @@ class OrderBookingController extends Controller
                             $ps->booked_qty = ((int)$totalBooking ?? 0);
                             $ps->req_qty = $ps->req_qty - ((int)$totalBooking ?? 0);
                         }
-                    }
+                    }*/
 
                     $ps->booking_qty = $ps->req_qty;
                     $ps->booking_max_qty = $ps->req_qty;

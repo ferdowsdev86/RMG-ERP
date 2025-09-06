@@ -846,7 +846,7 @@ class HourlyProductionStatusController extends Controller
                                 } elseif ($hrs >= $main[$floorK][$lineK]['average_target']) {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-success text-white font-weight-bold';
                                 } elseif ($hrs >= 0.9 * $main[$floorK][$lineK]['average_target']) {
-                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-yellow text-danger font-weight-bold';
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-yellow text-black font-weight-bold';
                                 } else {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-white font-weight-bold';
                                 }

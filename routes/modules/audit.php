@@ -11,4 +11,5 @@ Route::prefix('/audit')->as('audit.')->group(function (){
     Route::get('/entries/{id}/edit', 'Audit\AuditController@journalEdit');
     Route::put('/update/{id}', 'Audit\AuditController@recordUpdate');
     Route::post('/entry-info', 'Audit\AuditController@getEntryInfo');
+    Route::get('/ledger-statement', 'Audit\AuditController@ledgerStatement');
 });

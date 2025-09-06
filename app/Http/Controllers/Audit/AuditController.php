@@ -34,12 +34,26 @@ class AuditController extends Controller{
     	return view('audit.index');
     }
 
+    public function ledgerStatement(Request $req){
+        return view('audit.ledger-statement');
+    }
+
     public function getData(){
+        $coa_ids = DB::table('pms.entry_items as ei')
+        ->join('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
+        ->select(
+            'coa.id',
+            DB::raw("CONCAT(coa.code, ' - ', coa.name) as name")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->orderBy('coa.code', 'asc')
+        ->get();
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
-            'entry_edit' => auth()->user()->can('Voucher Edit')
+            'entry_edit' => auth()->user()->can('Voucher Edit'),
+            'coa_ids' => $coa_ids
         ];
         return view('audit.get-data', $data);
     }

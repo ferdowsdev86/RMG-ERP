@@ -20,7 +20,7 @@ class OsDashboardController extends Controller
                     'o.order_qty', 'o.category', 'o.month_year',
                     'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
                     'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
-                    'oc.packing_qty', 'oc.ship_qty'
+                    'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 ->where('oc.status', 1)
@@ -36,20 +36,59 @@ class OsDashboardController extends Controller
             $orders = collect($ordQuery->get());
             
             $allMonYr = collect($orders)->pluck('month_year')->sort()->values();
+            // dd($allMonYr);
+            // $buyerMonData = $orders
+            //     ->groupBy('os_unit_id')  // Group by unit
+            //     ->map(function ($unitOrders) use ($allMonYr) {
+            //         // dd($unitOrders);
+            //         return $allMonYr->mapWithKeys(function ($monthYear) use ($unitOrders) {
+            //             // Filter orders by month_year
+            //             $monthOrders = $unitOrders->where('month_year', $monthYear);
+
+            //             // Optional: unique by order_id if needed
+            //             $sumQty = $monthOrders->unique('os_order_code')->sum('order_qty');
+
+            //             return [$monthYear => $sumQty];
+            //         });
+            //     });
+            // dd($buyerMonData);
+
+            // Buyer quantities by unit + month
             $buyerMonData = $orders
-                ->groupBy('os_unit_id')  // Group by unit
+                ->groupBy('os_unit_id') // Group by unit
                 ->map(function ($unitOrders) use ($allMonYr) {
                     return $allMonYr->mapWithKeys(function ($monthYear) use ($unitOrders) {
                         // Filter orders by month_year
                         $monthOrders = $unitOrders->where('month_year', $monthYear);
 
-                        // Optional: unique by order_id if needed
-                        $sumQty = $monthOrders->unique('os_order_code')->sum('order_qty');
+                        // Group by buyer
+                        $buyerData = $monthOrders
+                            ->groupBy('mr_buyer_id')
+                            ->map(function ($buyerOrders) {
+                                // Sum qty per buyer (unique by order_code if needed)
+                                return $buyerOrders->unique('os_order_code')->sum('order_qty');
+                            })
+                            ->map(function ($qty, $buyerId) {
+                                // Format as {buyerId: qty}
+                                return [$buyerId => $qty];
+                            })
+                            ->values(); // reset keys so it becomes array not object
 
-                        return [$monthYear => $sumQty];
+                        return [$monthYear => $buyerData];
                     });
                 });
-            // dd($buyerMonData);
+
+            // Unique buyers by month
+            $buyersByMonth = $allMonYr->mapWithKeys(function ($monthYear) use ($orders) {
+                $buyerIds = $orders
+                    ->where('month_year', $monthYear)
+                    ->pluck('mr_buyer_id')
+                    ->unique()
+                    ->values(); // reset index to [0,1,2...]
+
+                return [$monthYear => $buyerIds];
+            });
+
             // Overall summary
             $summary = $this->generateSummary($orders);
 
@@ -99,6 +138,7 @@ class OsDashboardController extends Controller
             ];
             $data['unit_name'] = $unitNames;
             $data['order_data'] = $buyerMonData;
+            $data['order_data_keys'] = $buyersByMonth;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
         }

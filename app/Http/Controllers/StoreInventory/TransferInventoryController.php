@@ -104,7 +104,8 @@ class TransferInventoryController extends Controller
             ->where('c.to_unit_id', '!=', 16)
             ->when(!empty(request()->search) && request()->search != 'null', function ($q) {
                 $q->where('c.challan_no', 'LIKE', '%'.request()->search.'%')->orWhere('g.challan_no', 'LIKE', '%'.request()->search.'%');
-            });
+            })
+            ->orderBy('c.id', 'desc');
 
         if (request()->has('action') && request()->action == 'excel') {
             if (request()->has('action') && request()->action == 'excel') {

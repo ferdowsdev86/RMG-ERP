@@ -686,7 +686,7 @@
                   </div>
                   <div class="modal-body">
                     <div class="modal-content-result" id="content-result">
-                        <iframe :src="url+'assets/files/manual/booking.pdf'" width="100%" height="100%" style="height: calc(98vh);"></iframe>
+                        <iframe src="/assets/files/manual/booking.pdf" width="100%" height="100%" style="height: calc(98vh);"></iframe>
                     </div>
 
                   </div>

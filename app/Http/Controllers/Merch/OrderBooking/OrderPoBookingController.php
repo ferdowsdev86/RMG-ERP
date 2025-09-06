@@ -1504,7 +1504,7 @@ class OrderPoBookingController extends Controller
                     $getDetails[$single_booking_info->id]['rowSpan'] = collect($getDetails[$single_booking_info->id]['items'])->sum("rowSpan");
                 }
                 $getDetails = collect($getDetails);
-               // dd($getDetails);
+            //    dd($getDetails);
             }
             else {
                 $query = DB::table("mr_booking_details as mbd")
@@ -1606,7 +1606,7 @@ class OrderPoBookingController extends Controller
                 break;
             case 'Thread':
                 $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'supply_send','orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
-                $reportDetailsSupllyer = view('merch.order_booking.order_po_booking.get_thread_report_for_supllyer', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
+                $reportDetailsSupllyer = view('merch.order_booking.order_po_booking.get_thread_report_for_supllyer', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty','supply_send'))->render();
                 break;
             default:
                 //Others
@@ -1713,6 +1713,7 @@ class OrderPoBookingController extends Controller
                 $greige_order_qty .
                 ".xlsx";
             $filename = str_replace("/", "-", $filename);
+
             return Excel::download(
                 new OrderPOBookingReportThreadExcel($excel_data),
                 $filename

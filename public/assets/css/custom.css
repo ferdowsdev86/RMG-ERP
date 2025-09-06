@@ -679,12 +679,17 @@ table.table-head th {
 .bg-yellow{
     background: #ffff49 !important;
 }
+.bg-blue{
+    background: #3fa7fd;
+}
 .bg-indigo{
     background: #7587e5 !important;
 }
 .bg-indigo-border {
-    background: #7587e5 !important;
-    border: 1px solid #7587e5 !important;
+    /*background: #7587e5 !important;
+    border: 1px solid #7587e5 !important;*/
+    background: #9fabe9 !important;
+    border: 1px solid #9fabe9 !important;
 }
 .progress{
     height: 2rem;

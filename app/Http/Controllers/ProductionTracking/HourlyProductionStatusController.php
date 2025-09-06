@@ -841,9 +841,11 @@ class HourlyProductionStatusController extends Controller
                                 } else {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-warning font-weight-bold';
                                 }*/
-                                if ($hrs >= $main[$floorK][$lineK]['average_target']) {
+                                if ($hrs >= 1.05 * $main[$floorK][$lineK]['average_target']) {
+                                    $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-blue text-white font-weight-bold';
+                                } elseif ($hrs >= $main[$floorK][$lineK]['average_target']) {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-success text-white font-weight-bold';
-                                } elseif ($hrs >= 0.8 * $main[$floorK][$lineK]['average_target']) {
+                                } elseif ($hrs >= 0.9 * $main[$floorK][$lineK]['average_target']) {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-yellow text-danger font-weight-bold';
                                 } else {
                                     $main[$floorK][$lineK]['_hours'][$hk]['class'] = 'bg-danger text-white font-weight-bold';

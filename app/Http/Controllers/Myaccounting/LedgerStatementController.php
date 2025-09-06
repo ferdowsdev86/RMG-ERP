@@ -396,7 +396,7 @@ class LedgerStatementController extends Controller{
         }
 
         if($coa_id || $coa_ids){
-            $get_all_units = $coa_id;            
+            $get_all_units = $coa_id;
             if($coa_id == ['all']){
                 $css = [];
                 foreach(get_cash_ledgers() as $unit){
@@ -437,7 +437,7 @@ class LedgerStatementController extends Controller{
                 $coass .= $coa_id[$ci].',';
                 $ci_coaid = $coa_id[$ci];
                 $cash_ledger_name = ChartOfAccount::find($coa_id[$ci]); //Unit::find($coa_id[$ci]);
-                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid)['opening_balance'];
+                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid, 1)['opening_balance'];
                 $entries = Entry::with([
                     'entryType',
                     'items.chartOfAccount.accountGroup.accountClass',

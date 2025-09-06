@@ -990,7 +990,7 @@ class FabricInitialInventoryController extends Controller
                             $lastIndex = array_key_last($orderData);
                             // dd($currentIndex,$lastIndex,$orderData);
                         }
-
+                        
                         $supplier_rolls[$color->id] = [];
                         $color_keys[] = $key;
                         $count_color++;
@@ -1500,21 +1500,23 @@ class FabricInitialInventoryController extends Controller
 
     public function processSelectItems($selectItem)  /// this block only for Used FOC
     {
-            $getPiIds = collect($selectItem)->pluck('gi_pi_id')->unique();
-            $getPi = DB::table('cm_pi_details')
-                ->select('id as pi_details_id','mr_cat_item_id','mr_order_bom_costing_booking_id', 'pi_qty', 'pi_value', 'pi_id','uom','mr_supplier_sup_id','foc_item_id','garments_qty')
-                ->whereIn('pi_id', $getPiIds)
-                ->get()
-                ->keyBy('pi_id');
+        $getPiIds = null_clean_array(collect($selectItem)->pluck('gi_pi_id')->unique()->toArray());
+        
+        $getPi = DB::table('cm_pi_details')
+            ->select('id as pi_details_id','mr_cat_item_id','mr_order_bom_costing_booking_id', 'pi_qty', 'pi_value', 'pi_id','uom','mr_supplier_sup_id','foc_item_id','garments_qty')
+            ->whereIn('pi_id', $getPiIds)
+            ->get()
+            ->keyBy('pi_id');
 
-            foreach ($selectItem as $key => $row) {
-                    $selectItem[$key]['cm_pi_details_id'] = $getPi[$row->gi_pi_id]->pi_details_id;
-                    $selectItem[$key]['uom_id'] = $getPi[$row->gi_pi_id]->uom;
-                    $selectItem[$key]['garments_qty'] = $getPi[$row->gi_pi_id]->garments_qty;
-                    $selectItem[$key]['item_id'] = $getPi[$row->gi_pi_id]->mr_cat_item_id;
-                    $selectItem[$key]['sup_id'] = $getPi[$row->gi_pi_id]->mr_supplier_sup_id;
-                    $selectItem[$key]['bom_id'] = $getPi[$row->gi_pi_id]->mr_order_bom_costing_booking_id;
-            }
+        foreach ($selectItem as $key => $row) {
+            $selectItem[$key]['cm_pi_details_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->pi_details_id : null;
+            $selectItem[$key]['uom_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->uom : null;
+            $selectItem[$key]['garments_qty'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->garments_qty : null;
+            $selectItem[$key]['item_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_cat_item_id : null;
+            $selectItem[$key]['sup_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_supplier_sup_id : null;
+            $selectItem[$key]['bom_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_order_bom_costing_booking_id : null;
+        }
+
         return $selectItem;
     }
 

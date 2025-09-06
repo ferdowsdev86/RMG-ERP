@@ -16,6 +16,47 @@ class BookingController extends Controller{
     }
 
     public function bookingHistory(Request $req){
+        try {
+            $maxPi = DB::table('cm_pi_details')
+                ->where('order_id', $req->order_id)
+                ->max('id');
+
+            $qry = DB::table('mr_order_entry as moe')
+                ->leftJoin('users as u', 'u.id', '=', 'moe.created_by')
+                ->leftJoin('wash.booking_details as wbd', 'wbd.order_id', '=', 'moe.order_id')                
+                ->leftJoin(DB::raw("wash.booking_masters as wbm"),
+                    DB::raw("CONVERT(wbm.booking_no USING utf8mb4) COLLATE utf8mb4_unicode_ci"),
+                    '=',
+                    DB::raw("CONVERT(wbd.booking_no USING utf8mb4) COLLATE utf8mb4_unicode_ci")
+                )
+                ->leftJoin('users as u4', 'u4.id', '=', 'wbm.created_by')
+                ->leftJoin('cm_pi_master as cpm', 'cpm.id', '=', 'wbm.cm_pi_master_id')
+                ->leftJoin('users as u2', 'u2.id', '=', 'cpm.created_by')
+                ->leftJoin('mbmcomm.btb_child_pi as cpi', 'cpi.cm_pi_master_id', '=', 'wbm.cm_pi_master_id')
+                ->leftJoin('mbmcomm.btb_master as bm', 'bm.id', '=', 'cpi.btb_master_id')
+                ->leftJoin('users as u3', 'u3.id', '=', 'bm.created_by')
+                ->where('moe.order_id', $req->order_id)
+                ->select(
+                    'u.name as order_created_by',
+                    'moe.created_at as order_created_at',
+
+                    'u2.name as pi_created_by',
+                    'cpm.created_at as pi_created_at',
+
+                    'u3.name as btb_created_by',
+                    'bm.created_at as btb_created_at',
+
+                    'u4.name as wbm_created_by',
+                    'wbm.created_at as wbm_created_at',
+                )
+                ->first();
+
+            return response()->json($qry);
+
+        } catch (\Exception $e) {
+            return response()->json($e->getMessage());
+        }
+
         // "id" => "25792"
         // "unit_price" => "4.5"
         // "order_code" => "25AWIND045"
@@ -32,7 +73,7 @@ class BookingController extends Controller{
         // "buyer" => "ITX"
         // "unit" => "CEIL"
         // "brand" => "Stradivarius"
-        
+
         $maxPi = DB::table('cm_pi_details')
         ->where('order_id', $req->order_id)
         ->max('id');
@@ -45,6 +86,11 @@ class BookingController extends Controller{
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'cpi.cm_pi_master_id', 'cpm.id')
         ->leftJoin('mbmcomm.btb_master as bm', 'bm.id', '=', 'cpi.btb_master_id')
         ->leftJoin('users as u3', 'u3.id', 'bm.created_by')
+
+        ->leftJoin('wash.booking_details as wbd', 'wbd.order_id', 'moe.order_id')
+        ->leftJoin('wash.booking_masters as wbm', 'wbm.booking_no', 'wbd.booking_no')
+        ->leftJoin('users as u4', 'u4.id', 'wbm.created_by')
+
         ->where('moe.order_id', $req->order_id)
         ->when($maxPi, function ($q) use ($maxPi) {
             $q->where('cpd.id', $maxPi);
@@ -55,7 +101,9 @@ class BookingController extends Controller{
             'u2.name as pi_created_by',
             'cpm.created_at as pi_created_at',
             'u3.name as btb_created_by',
-            'bm.created_at as btb_created_at'
+            'bm.created_at as btb_created_at',
+            'u4.name as wbm_created_by',
+            'wbm.created_at as wbm_created_at'
         )
         ->orderBy('cpd.pi_id', 'desc')
         ->first();

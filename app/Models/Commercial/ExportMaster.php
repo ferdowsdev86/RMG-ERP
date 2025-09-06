@@ -120,6 +120,7 @@ class ExportMaster extends Model
                 'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
                 'c.hr_unit_id',
                 'c.hr_unit_name',
+                'c.hr_unit_short_name',
                 'c.hr_unit_address',
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',

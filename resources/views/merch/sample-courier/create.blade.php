@@ -297,6 +297,31 @@
                             </table>
                         </div>
                     </div>
+                    @else
+                    <div class="form-group row">
+                        <div class="col-lg-12 pre-loader"></div>
+                        <div class="col-lg-12 order-data d-none" id="main-order-data">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="text-center bg-secondary">
+                                        <td>Order Code</td>
+                                        <td>PO No</td>
+                                        <td>Style</td>
+                                        <td>Qty</td>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="text-right">Total</td>
+                                        <td class="main-total-qty text-center"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
                     @endif
                     <div class="form-group row">
                         <div class="col-lg-12">

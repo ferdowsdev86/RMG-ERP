@@ -677,7 +677,15 @@ table.table-head th {
     color: #e08745 !important;
 }
 .bg-yellow{
-    background: #ffff49 !important;
+    /*background: #ffff49 !important;*/
+    color: #000;
+    background: #ffe600;
+    background: -moz-linear-gradient(left, #fff95b 0%, #ffe600 100%);
+    background: -webkit-gradient(left top, right top, color-stop(0%,#fff95b), color-stop(100%,#ffe600));
+    background: -webkit-linear-gradient(left, #fff95b 0%, #ffe600 100%);
+    background: -o-linear-gradient(left, #fff95b 0%, #ffe600 100%);
+    background: -ms-linear-gradient(left, #fff95b 0%, #ffe600 100%);
+    background: linear-gradient(to right, #fff95b 0%, #ffe600 100%);
 }
 .bg-blue{
     background: #3fa7fd;

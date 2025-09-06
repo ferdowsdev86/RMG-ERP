@@ -1,8 +1,9 @@
 <template>
     <div>
         <div class="card">
-            <div class="card-header">
+            <div class="card-header" style="position: relative;">
                 <h3 class="card-title mb-0 font-weight-bold">Sample Requisition</h3>
+                <a style="position: absolute; top: 12px; right: 15px;" data-toggle="tooltip" data-placement="top" title="" data-original-title="Sample Requisition Manual"  class="booking-manual btn btn-sm btn-success text-white" @click="sampleManual"><i class="las la-laptop-code"></i> Sample Requisition Guideline</a>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -206,6 +207,30 @@
             </div>
         </div>
 
+        <!-- guideline modal -->
+        <div class="modal right fade" id="guideline_modal" tabindex="-1" role="dialog" aria-labelledby="guideline_modal">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                <div class="modal-content">
+                    <div class="modal-header">
+                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center" id="guideline_modal_title"> &nbsp;Sample Requisition Guideline </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-content-result" id="content-result">
+                            <iframe src="/assets/files/manual/sample-courier-documentation.pdf" width="100%" height="100%" style="height: calc(98vh);"></iframe>
+                        </div>
+
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        <!-- end of guideline modal -->
     </div>
 </template>
 
@@ -256,6 +281,10 @@ export default {
         },
     },
     methods: {
+        sampleManual() {
+            $('#guideline_modal').modal('show');
+            $('#guideline_modal_title').html();
+        },
         newStyleBox(dt, flag) {
             dt.new_stl = flag === true;
         },

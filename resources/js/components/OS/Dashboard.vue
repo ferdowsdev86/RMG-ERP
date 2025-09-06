@@ -119,32 +119,65 @@
                         <div class="panel-heading"><h4>Monthly Orders</h4></div>
                         <div class="panel-body">
                             <div class="order-table table-responsive">
-                                <table class="table table-bordered table-hover table-head w-100">
-                                  <thead>
-                                    <tr class="bg-primary">
-                                      <th class="text-center bg-custom text-white">Unit</th>
-                                      <th class="empty-cell"
-                                            width="1%"
-                                        ></th>
-                                      <th class="text-center bg-custom text-white" v-for="month in months" :key="month">{{ formatMonth(month) }}</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    <tr v-for="(buyerData, uId) in orderData" :key="uId">
-                                      <td>{{ getUnitName(uId) }}</td>
-                                      <td class="empty-cell"></td>
-                                      <td v-for="month in months" :key="month">
-                                        {{ buyerData[month] || 0 }}
-                                      </td>
-                                    </tr>
-                                    <tr class="total-row table-active">
-                                      <td><strong>TOTAL</strong></td>
-                                      <td class="empty-cell"></td>
-                                      <td v-for="month in months" :key="'total-' + month">
-                                        <strong>{{ getTotalForMonth(month) }}</strong>
-                                      </td>
-                                    </tr>
-                                  </tbody>
+                                <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                        <th class="text-center bg-custom text-white">Unit</th>
+                                        <th class="empty-cell"
+                                                width="1%"
+                                            ></th>
+                                        <th :colspan="orderDataKeys[month].length" class="text-center bg-custom text-white" v-for="month in months" :key="month">{{ formatMonth(month) }}</th>
+                                        </tr>
+                                        <tr>
+                                            <th>Buyer ID <i class="las la-arrow-right"></i></th>
+                                            <th>&nbsp;</th>
+                                            <template v-for="month in months">
+                                                <th class="text-center" v-for="buyer in orderDataKeys[month]">{{ buyer }}</th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Unit rows -->
+                                        <tr v-for="(buyerData, uId) in orderData" :key="uId">
+                                            <!-- Unit name -->
+                                            <td>{{ getUnitName(uId) }}</td>
+                                            <td class="empty-cell"></td>
+
+                                            <!-- For each month -->
+                                            <template v-for="month in months">
+                                            <!-- For each buyer under that month -->
+                                            <td v-for="buyer in orderDataKeys[month]" :key="month + '-' + buyer"
+                                                :class="['text-center']">
+                                                {{ formatCell(getBuyerQty(buyerData[month], buyer)) }}
+                                            </td>
+                                            </template>
+                                        </tr>
+
+                                        <!-- Totals row (per buyer column) -->
+                                        <tr class="total-row table-active">
+                                            <td><strong>Total</strong></td>
+                                            <td class="empty-cell"></td>
+
+                                            <template v-for="month in months">
+                                            <td v-for="buyer in orderDataKeys[month]" :key="'total-' + month + '-' + buyer" class="text-center">
+                                                <strong>{{ getTotalForBuyerMonth(month, buyer) }}</strong>
+                                            </td>
+                                            </template>
+                                        </tr>
+
+                                        <!-- Month totals row (sum of all buyers per month) -->
+                                        <tr class="total-row table-active">
+                                            <td style="background-color: #9dd3da;"><strong>Month Total</strong></td>
+                                            <td style="background-color: #9dd3da;" class="empty-cell"></td>
+
+                                            <template v-for="month in months">
+                                            <td style="background-color: #9dd3da;" :colspan="orderDataKeys[month].length" class="text-center">
+                                                <strong>{{ getMonthTotal(month) }}</strong>
+                                            </td>
+                                            </template>
+                                        </tr>
+                                    </tbody>
+                                    
                                 </table>
                             </div>        
                         </div>
@@ -523,6 +556,7 @@ export default {
                 data:[],
             },
             orderData: {},
+            orderDataKeys: {},
             months: [],
             unit_name: [],
             modal_result:{
@@ -554,6 +588,7 @@ export default {
                 if(response.data.type === 'success'){
                     this.result = response.data.values;
                     this.orderData = response.data.order_data
+                    this.orderDataKeys = response.data.order_data_keys
                     this.unit_name = response.data.unit_name
                     this.extractMonths()
                     this.pageLoader = false;
@@ -632,6 +667,44 @@ export default {
           const [year, month] = monthStr.split('-');
           const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
           return `${monthNames[parseInt(month) - 1]}-${year}`;
+        },
+
+        getUnitName(uId) {
+            return this.unit_name[uId] || uId;
+        },
+        getBuyerQty(monthData, buyerId) {
+            if (!monthData) return null;
+            let found = monthData.find(obj => obj[buyerId] !== undefined);
+            return found ? found[buyerId] : null;
+        },
+        getTotalForBuyerMonth(month, buyerId) {
+            let total = 0;
+            Object.values(this.orderData).forEach(unitData => {
+            let monthData = unitData[month];
+            if (monthData) {
+                let found = monthData.find(obj => obj[buyerId] !== undefined);
+                if (found) {
+                total += found[buyerId];
+                }
+            }
+            });
+            return total || '-';
+        },
+        getMonthTotal(month) {
+            let total = 0;
+            Object.values(this.orderData).forEach(unitData => {
+            let monthData = unitData[month];
+            if (monthData) {
+                monthData.forEach(obj => {
+                let qty = Object.values(obj)[0];
+                total += qty;
+                });
+            }
+            });
+            return total || '-';
+        },
+        formatCell(value) {
+            return value ? value : '-';
         }
     },
 };

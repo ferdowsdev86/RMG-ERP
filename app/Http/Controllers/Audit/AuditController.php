@@ -27,6 +27,7 @@ use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Accounts\AuditEntryItem;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\SupplierLedgers;
 
 use DB, Auth, Schema;
 class AuditController extends Controller{
@@ -35,7 +36,212 @@ class AuditController extends Controller{
     }
 
     public function ledgerStatement(Request $req){
-        return view('audit.ledger-statement');
+        return view('audit.report.ledger-statement');
+    }
+
+    public function trialBalance(Request $req){
+        if(auth()->user()->canany(['trial-balance-audit'])) {
+            $data['units'] = Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->get();
+            $data['current_date'] = date('Y-m-d');
+            return view('audit.report.trial-balance', $data);
+        }else{
+            return $this->backWithError('Unauthorized');
+        }
+    }
+
+    public function trialBalanceData(Request $request){
+        $unit_id   = $request->unit_id;
+        $startDate = $request->from_date;
+        $endDate   = $request->to_date;
+        $openingDate = '2024-10-31';
+
+        $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
+        $leadger_heads = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
+            ->select(
+                'coa.id', 
+                'coa.name', 
+                'coa.code',
+                'coa.account_group_id',
+                'accg.name as group_name',
+                'accg.code as group_code',
+            )
+            ->whereNotNull('coa.code')
+            ->whereNotIn('coa.id', [1080])
+            ->orderBy('coa.code', 'asc')
+            ->get();
+
+        $account_groups = collect($leadger_heads)->whereIn('account_group_id',$upd)->groupBy('account_group_id')->map(function($group,$group_id){
+            $grpData = $group->first();
+            return (Object)[
+                'id' => $group_id,
+                'name' => $grpData->group_name,
+                'code' => $grpData->group_code,
+                "account_group_id" => $group_id,
+                "group_name" => $grpData->group_name,
+                "group_code" =>  $grpData->group_code,
+                'ledgers' => collect($group)->pluck('id')->all()
+            ];
+        })->values()->all();
+        $leadger_heads = collect($leadger_heads)->whereNotIn('account_group_id',$upd)->map(function($q){
+            $q->ledgers = [];
+            return $q;
+        })->all();
+        
+        $leadger_heads = array_merge($leadger_heads, $account_groups);
+        usort($leadger_heads, function($a1, $b1) {
+            return strcasecmp($a1->code, $b1->code);
+        });
+
+        $openingBalances = DB::table('pms.coa_opening_balances as cob')
+            ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
+            ->select(
+                'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
+                DB::raw("sum(case when cob.balance_type = 'D' then cob.amount else -cob.amount end) as op_bal")
+            )
+            ->when($unit_id, function ($q) use ($unit_id) {
+                $q->whereIn('cob.unit_id', $unit_id);
+            })
+            ->where('cob.amount', '>', 0)
+            ->groupBy('cob.coa_id')
+            ->get()
+            ->keyBy('id');
+        
+        $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
+            ->select('coa.id', 'coa.name', 'coa.code')
+            ->leftJoin('pms.audit_entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->leftJoin('pms.audit_entries as e','ei.entry_id', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->where('e.date', '<', $startDate)
+            ->where('e.date', '>', $openingDate)
+            ->whereNotNull('coa.code')
+            ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
+                $q->whereIn('e.unit_id', $unit_id);
+            })
+            ->selectRaw(
+                'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
+            )
+            ->groupBy('coa.id', 'coa.name', 'coa.code')
+            ->get()
+            ->keyBy('id');
+            
+        $opBals = [];
+        foreach($openingBalances as $op_ftc){
+            $opBals[$op_ftc->id] = [
+                'id' => $op_ftc->id,
+                'name' => $op_ftc->name,
+                'code' => $op_ftc->code,
+                'opening_balance' => isset($openingBalances2[$op_ftc->id]) ? $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
+            ];
+        }
+
+        // Fetch transactions within the period
+        $transactions = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.audit_entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
+            ->leftJoin('pms.audit_entries as e','ei.entry_id', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', 'cc.id')
+            ->select(
+                'coa.id', 
+                'coa.name', 
+                'coa.code',
+                DB::raw("SUM(case when ei.debit_credit = 'D' then ei.amount else 0 end) as debit"),
+                DB::raw("SUM(case when ei.debit_credit = 'C' then ei.amount else 0 end) as credit")
+            )
+            ->whereNotNull('coa.code')
+            ->whereBetween('e.date', [$startDate, $endDate])            
+            ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+                $q->whereIn('e.unit_id', $unit_id);
+            })
+            ->groupBy('coa.id', 'coa.name', 'coa.code')
+            ->get()
+            ->keyBy('id');
+        
+        $tpl = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 181)
+            ->where('date', '<', $startDate)
+            ->where('date', '>=', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+
+        $tpl1 = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 181)
+            ->where('date', '<', $startDate)
+            ->where('date', '>', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();       
+        
+        $tpl = collect($tpl)->sum('outstanding') + collect($tpl1)->sum('outstanding');
+
+        $tpp = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 182)
+            ->where('date', '<', $startDate)
+            ->where('date', '>=', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+
+        $tpp1 = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 182)
+            ->where('date', '<', $startDate)
+            ->where('date', '>', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+        $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');        
+        $units = "";
+        if(!in_array(-1, $unit_id)){
+            $uni = Unit::whereIn('hr_unit_id', $unit_id)->pluck('hr_unit_short_name');
+            for($ij = 0; $ij < count($uni); $ij++){
+                $units .= $uni[$ij].', ';
+            }
+        }
+        
+        // dd($opBals);
+        return response()->json([
+            'accounts' => $leadger_heads,
+            'openingBalances' => $opBals,
+            'transactions' => $transactions,
+            'unit_id'   => rtrim($units, ', '),
+            'start_date' => $request->from_date,
+            'end_date'   => $request->to_date,
+            'genrated_at' => date('d F, Y h:i: A'),
+            'trade_payable_local_balance' => $tpl ?? 0,
+            'trade_payable_project_balance' => $tpp ?? 0
+        ]);
     }
 
     public function getData(){

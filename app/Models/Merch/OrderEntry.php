@@ -27,6 +27,10 @@ class OrderEntry extends Model
     protected static $logName = 'order';
     protected static $logOnlyDirty = true;
 
+    protected $casts = [
+        'is_tba' => 'boolean',
+    ];
+
     const ORDER_TYPE_SMS = 5;
     const ORDER_TYPE_LIABILITY = 8;
 

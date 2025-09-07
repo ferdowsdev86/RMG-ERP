@@ -78,6 +78,7 @@ class sampleRequisitionController extends Controller
             if($req->with_new_order){
                 //create new order first
                 $orders = $req->new_orders;
+                // dd($orders);
                 $res_info = DB::table('mr_capacity_reservation')->where('b_id', $req['buyer_id'])->first();
                 $req_no = DB::table("mr_sample_requisition")->where('req_no', 'like', '%'.date('ym').'%')->count() + 1;
                 $code = date('ym');
@@ -102,9 +103,14 @@ class sampleRequisitionController extends Controller
                 }
 
                 foreach($orders as $k => $order){
-                    $brand_id = $se_id = $stl_id = $prd_type_id = $gmt_id = $stl_smv = $stl_no = "";
+                    $brand_id = $se_id = $prd_type_id = $gmt_id = $stl_smv = $stl_no = "";
+                    $stl_id = $order['style'];
+                    if($stl_id){
+                        $stlInfo = Style::where('stl_id', $stl_id)->first();
+                        $stl_no = $stlInfo ? $stlInfo->stl_no : '';
+                    }
 
-                    if(isset($order['new_style_no'])){
+                    if($order['new_stl'] == true && isset($order['new_style_no'])){
                         $new_stl = new Style;
                         $new_stl->stl_no = $order['new_style_no'];
                         $new_stl->mr_buyer_b_id = $req['buyer_id'];

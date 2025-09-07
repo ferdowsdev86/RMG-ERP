@@ -345,12 +345,13 @@ export default {
                             selected_orders: [],
                             new_orders: []
                         };
-                        // window.location = '/merch/sample/sample_requisition_list'; 
+                        window.location = '/merch/sample/sample_requisition_list'; 
                     }
                 });
             } catch (e) {
                 console.log(e);
                 this.btnLoader = false;
+                this.errorMsg = e.message;
             }
         },
         orderSelectionDone(){            

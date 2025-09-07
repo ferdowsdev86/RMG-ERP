@@ -376,17 +376,6 @@ class LedgerStatementController extends Controller{
             $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
             foreach($cunitscoas as $ftc){
                 $unit_wise_op_balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
-
-                // $tr_period = DB::table('pms.entries as e')
-                // ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                // ->select(
-                //     DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
-                //     DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
-                // )
-                // ->where('ei.amount', '>', 0)
-                // ->whereDate('e.date', '<', $fdt)
-                // ->where('ei.unit_id', $ftc['unit_id'])
-                // ->where('ei.chart_of_account_id', $ftc['coa_id']);
                 $cl_bal = $unit_wise_op_balance;
                 $unit_arr['data'][] = (object) [
                     'ledger' => $ftc['name'],

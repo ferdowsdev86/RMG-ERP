@@ -254,6 +254,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     // bundle statement
     Route::get('bundle-statement', 'BundleCutController@statement');
     Route::get('bundle-statement-data', 'BundleCutController@statementData');
+    Route::get('order-color-wise-statement-list', 'BundleCutController@orderColorWiseStList');
+    Route::post('multiple-statement-list-view', 'BundleCutController@multipleStView');
     Route::get('bundle-wise-statement-list/{id}', 'BundleCutController@bunStList');
     Route::get('bundle-statement-show', 'BundleCutController@stView');
 

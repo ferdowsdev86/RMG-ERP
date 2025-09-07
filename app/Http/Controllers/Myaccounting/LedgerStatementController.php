@@ -350,6 +350,7 @@ class LedgerStatementController extends Controller{
         $employee_id = request()->has('employee_id') ? request()->employee_id : '';
         $coa_id = request()->has('coa_id') ? request()->coa_id : '';
         $coa_ids = request()->has('coa_ids') ? request()->coa_ids : '';
+        $cpuws = request()->has('cash_point_unit_wise_summary') ? request()->cash_point_unit_wise_summary : '';
         $report_type = request()->has('report_type') ? request()->report_type : '';
         $empl_info = $employee_id ? User::find($employee_id) : '';
         $all_units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc');
@@ -357,6 +358,46 @@ class LedgerStatementController extends Controller{
         $g_entries = [];
         $coass = $pdf_link = "";
         $getCashPoints = [];
+
+        if($cpuws){
+            $cunitscoas = [];
+            foreach(get_cash_ledgers() as $unit){
+                $cps = $unit->coas;
+                foreach($cps as $coa){
+                    $cunitscoas[] = [
+                        'coa_id'    => $coa->id,
+                        'unit_id'   => $coa->unit_id,
+                        'name'      => $coa->name
+                    ];
+                }
+            }
+
+            $unit_arr['data'] = [];
+            $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
+            foreach($cunitscoas as $ftc){
+                $unit_wise_op_balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
+
+                // $tr_period = DB::table('pms.entries as e')
+                // ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                // ->select(
+                //     DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as dr"),
+                //     DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as cr")
+                // )
+                // ->where('ei.amount', '>', 0)
+                // ->whereDate('e.date', '<', $fdt)
+                // ->where('ei.unit_id', $ftc['unit_id'])
+                // ->where('ei.chart_of_account_id', $ftc['coa_id']);
+                $cl_bal = $unit_wise_op_balance;
+                $unit_arr['data'][] = (object) [
+                    'ledger' => $ftc['name'],
+                    'amount' => $cl_bal,
+                ];
+            }
+
+            $unit_arr['total'] = collect($unit_arr['data'])->sum('amount');
+
+            return view('accounting.backend.pages.reports.ledgerStatements.cash-point-unit-wise-summary', $unit_arr);
+        }
 
         if($report_type == 'emp_summary'){
             $acps = [];
@@ -587,14 +628,6 @@ class LedgerStatementController extends Controller{
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
         $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
         $supplier_name = request()->has('supplier_name') ? request()->get('supplier_name') : 0;
-        // $ledger_hit = request()->has('ledger_hit') ? request()->get('ledger_hit') : '';
-        // if($ledger_hit){
-        //     if($ledger_hit == 'yes'){
-        //         $ledger_hit = 1;
-        //     } else if($ledger_hit == 'no'){
-        //         $ledger_hit = 0;
-        //     }
-        // }
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $report_type = request()->has('report_type') ? request()->report_type : '';
@@ -760,10 +793,6 @@ class LedgerStatementController extends Controller{
                             'debit_items' => $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']',
                             'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
                         ];
-                        
-                        // if(in_array($ledger_hit, [0, 1])){
-                        //     $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
-                        // }
 
                         $sl++;
                     }

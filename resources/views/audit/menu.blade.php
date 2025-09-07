@@ -35,21 +35,21 @@ $segment4 = request()->segment(4);
                 </li>
             </ul>
         </li>
-        <li class="menu-level @if (in_array($segment2, ['ledger-statement', 'trial-balance'])) active @endif">
+        <li class="menu-level @if (in_array($segment2, ['report'])) active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="fa fa-cogs" aria-hidden="true"></i>
                 <span>Report</span>
                 <i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li class="{{ $segment2 == 'ledger-statement' ? 'active' : '' }}">
-                    <a href="{{ url('/audit/ledger-statement') }}" class="iq-waves-effect">
-                        <i class="fa fa-list"></i><span>Ledger Statement</span>
+                <li class="{{ $segment3 == 'ledger-statement' ? 'active' : '' }}">
+                    <a href="{{ url('audit/report/ledger-statement') }}" class="iq-waves-effect">
+                        <i class="fa fa-file-o"></i><span>Ledger Statement</span>
                     </a>
                 </li>
-                <li class="{{ $segment2 == 'trial-balance' ? 'active' : '' }}">
-                    <a href="{{ url('/audit/trial-balance') }}" class="iq-waves-effect">
-                        <i class="fa fa-list"></i><span>Trial Balance</span>
+                <li class="{{ $segment3 == 'trial-balance' ? 'active' : '' }}">
+                    <a href="{{ url('audit/report/trial-balance') }}" class="iq-waves-effect">
+                        <i class="fa fa-book"></i><span>Trial Balance</span>
                     </a>
                 </li>
             </ul>

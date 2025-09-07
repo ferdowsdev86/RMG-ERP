@@ -61,6 +61,8 @@
                                 Employee Summary Report
                             </a>
                             @endif
+
+                            <label class="ml-3 mt-2 text-primary"><input type="checkbox" name="cash_point_unit_wise_summary" class="cash_point_unit_wise_summary"> Cash Point Unit wise Summary</label>
                         </div>
 
                         @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))

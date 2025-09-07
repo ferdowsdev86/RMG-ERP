@@ -1,0 +1,22 @@
+@extends('audit.layout')
+@section('title', 'Audit')
+@section('main-content')
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Audit</a>
+                </li>
+                <li>
+                    <i class="ace-icon fa fa-book"></i>
+                    <a href="#">Report</a>
+                </li>
+                <li><a href="#">Ledger Statement</a></li>
+            </ul>
+        </div>
+    </div>
+    <ledger-statement />
+</div>
+@endsection

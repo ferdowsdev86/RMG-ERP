@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\OS;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use DB;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 
 class OsDashboardController extends Controller
 {
@@ -13,43 +13,124 @@ class OsDashboardController extends Controller
     {
         $data['type'] = 'error';
         try {
-            // as off
+            $months = collect();
+            $start = Carbon::now()->startOfMonth()->subMonth(); // start from previous month
+
+            for ($i = 0; $i < 6; $i++) {
+                $months->push($start->copy()->addMonths($i)->format('Y-m'));
+            }
+
+            $tbaOrders = DB::table('mr_order_entry')
+                ->select(
+                    DB::raw("CONCAT(order_year, '-', LPAD(order_month, 2, '0')) as month_year"),
+                    'mr_buyer_b_id',
+                    DB::raw("SUM(order_qty) as total_qty")
+                )
+                ->where('is_tba', true)
+                ->whereBetween(
+                    DB::raw("CONCAT(order_year, '-', LPAD(order_month, 2, '0'))"),
+                    [$months->first(), $months->last()]
+                )
+                ->whereNotNull('mr_buyer_b_id')
+                ->groupBy('order_year', 'order_month', 'mr_buyer_b_id')
+                ->get();
+
+            // Build buyer-wise month data
+            $tbaBuyerMonData = $months->mapWithKeys(function ($monthYear) use ($tbaOrders) {
+                $monthOrders = $tbaOrders->where('month_year', $monthYear);
+
+                $buyerData = $monthOrders
+                    ->groupBy('mr_buyer_b_id')
+                    ->map(function ($buyerOrders) {
+                        return $buyerOrders->sum('total_qty'); // sum for this buyer
+                    })
+                    ->map(function ($qty, $buyerId) {
+                        return [$buyerId => $qty];
+                    })
+                    ->values();
+
+                return [$monthYear => $buyerData];
+            });
+
+            // Query with fixed month_year formatting
             $ordQuery = DB::table('mbm_os.os_order_color as oc')
                 ->select(
                     'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
-                    'o.order_qty', 'o.category', 'o.month_year',
+                    'o.order_qty', 'o.category',
+                    DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"), // ✅ normalize format
                     'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
                     'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
-                    'oc.packing_qty', 'oc.ship_qty'
+                    'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 ->where('oc.status', 1)
                 ->where('o.category', 1)
                 ->where('o.status', 1)
-                ->where('o.order_qty', '>', 0);
-            // Optional month/year filter
+                ->where('o.order_qty', '>', 0)
+                ->whereBetween(
+                    DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                    [$months->first(), $months->last()] // ✅ restrict range
+                );
+
+            // Optional single month filter from request
             if (!empty($request->month_year)) {
-                $ordQuery->where('o.month_year', $request->month_year);
+                $ordQuery->where(
+                    DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                    $request->month_year
+                );
             }
 
             // Fetch data
             $orders = collect($ordQuery->get());
-            
-            $allMonYr = collect($orders)->pluck('month_year')->sort()->values();
+
+            $allMonYr = $months;
+
+            // Buyer quantities by unit + month
             $buyerMonData = $orders
-                ->groupBy('os_unit_id')  // Group by unit
+                ->groupBy('os_unit_id') // Group by unit
                 ->map(function ($unitOrders) use ($allMonYr) {
                     return $allMonYr->mapWithKeys(function ($monthYear) use ($unitOrders) {
                         // Filter orders by month_year
                         $monthOrders = $unitOrders->where('month_year', $monthYear);
 
-                        // Optional: unique by order_id if needed
-                        $sumQty = $monthOrders->unique('os_order_code')->sum('order_qty');
+                        // Group by buyer
+                        $buyerData = $monthOrders
+                            ->groupBy('mr_buyer_id')
+                            ->map(function ($buyerOrders) {
+                                // Sum qty per buyer (unique by order_code if needed)
+                                return $buyerOrders->unique('os_order_code')->sum('order_qty');
+                            })
+                            ->map(function ($qty, $buyerId) {
+                                // Format as {buyerId: qty}
+                                return [$buyerId => $qty];
+                            })
+                            ->values(); // reset keys so it becomes array not object
 
-                        return [$monthYear => $sumQty];
+                        return [$monthYear => $buyerData];
                     });
                 });
-            // dd($buyerMonData);
+
+            $buyerMonData = collect($buyerMonData)->put('TBA', $tbaBuyerMonData);
+            
+            // Unique buyers by month (from orders + TBA orders)
+            $buyersByMonth = $allMonYr->mapWithKeys(function ($monthYear) use ($orders, $tbaOrders) {
+                $buyerIdsFromOrders = $orders
+                    ->where('month_year', $monthYear)
+                    ->pluck('mr_buyer_id');
+
+                $buyerIdsFromTba = $tbaOrders
+                    ->where('month_year', $monthYear)
+                    ->pluck('mr_buyer_b_id'); // note: different column name
+
+                // Merge and make unique
+                $buyerIds = $buyerIdsFromOrders
+                    ->merge($buyerIdsFromTba)
+                    ->unique()
+                    ->values(); // reset index
+
+                return [$monthYear => $buyerIds];
+            });
+
             // Overall summary
             $summary = $this->generateSummary($orders);
 
@@ -83,15 +164,6 @@ class OsDashboardController extends Controller
                 ];
             })->values();
 
-            // dd($categoryWiseData);
-            // $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
-            //     return [$unitId => [
-            //         'name'    => $unitNames[$unitId] ?? null,
-            //         'unit_id' => $unitId,
-            //         'summary' => $this->generateSummary($unitOrders)
-            //     ]];
-            // })->values();
-
             $data['type'] = 'success';
             $data['values'] = [
                 'summary' => $summary,
@@ -99,6 +171,7 @@ class OsDashboardController extends Controller
             ];
             $data['unit_name'] = $unitNames;
             $data['order_data'] = $buyerMonData;
+            $data['order_data_keys'] = $buyersByMonth;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
         }

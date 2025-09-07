@@ -30,23 +30,23 @@
 
         <div class="card">
             <div class="card-header radius-top-5 d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }}</h3>
+                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ $title }} | <code>{{ $info ? $info->invoice_number : '' }}</code></h3>
                 <div class="card-tools">
-                    <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
+                    <!-- <a href="{{ url('merch/sample-courier/new-order') }}" class="btn btn-success border-0">
                         <i class="fa fa-plus-circle"></i> Create New Order
-                    </a>
-                    <a href="{{ url('merch/sample-courier') }}" class="btn btn-primary border-0">
-                        <i class="fa fa-list"></i> View Document List
+                    </a> -->
+                    <a href="{{ url('merch/sample') }}" class="btn btn-primary border-0">
+                        <i class="fa fa-list"></i> View Invoice List
                     </a>
                     @if($info)
-                    <a href="{{ url('merch/sample-courier/create') }}" class="btn btn-success border-0">
-                        <i class="fa fa-plus-circle"></i> Create New Document
+                    <a href="{{ url('merch/sample/create') }}" class="btn btn-success border-0">
+                        <i class="fa fa-plus-circle"></i> Create New Invoice
                     </a>
                     @endif
                 </div>
             </div>
             <div class="card-body py-4">
-                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample-courier/store') }}">
+                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample/store') }}">
                     <input type="hidden" name="id" value="{{ $info->id ?? '' }}">
                     <div class="form-group row mb-4">
                         <div class="col-lg-2">
@@ -199,18 +199,59 @@
                             </select>
                             <label class="custom-input-label">Payment Receive Bank Branch <span class="text-danger req-tgl d-none">*</span></label>
                         </div>
-                    </div>                    
-
+                    </div>           
+                    @if (!empty($carts) && count($carts) > 0)
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <h4>Carts Entries</h4>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="text-center bg-primary">
+                                        <td>Serial</td>
+                                        <td>Courier Invoice</td>
+                                        <td>Carts Invoice</td>
+                                        <td>Order Code</td>
+                                        <td>PO No</td>
+                                        <td>Style</td>
+                                        <td>Order Qty</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($carts as $key => $cart)
+                                    <tr>
+                                        <td>{{ $key + 1 }}</td>
+                                        <td>{{ $info->invoice_number }}</td>
+                                        <td>{{ $cart['invoice_no'] }}</td>
+                                        <td>{{ $cart['orders'] }}</td>
+                                        <td>{{ $cart['po_nos'] }}</td>
+                                        <td>{{ $cart['styles'] }}</td>
+                                        <td class="text-center">{{ $cart['order_qty'] }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    @endif
+                    @if (isset($cartsable_count) && $cartsable_count > 0)
                     <div class="form-group row">
                         <div class="col-lg-12 pre-loader"></div>
                         <div class="col-lg-12 order-data {{ $info && $info->order_json_data ? '' : 'd-none' }}" id="main-order-data">
+                            @if($info)<h4>PO List of <code>{{ $info->invoice_number }}</code></h4>@endif
                             <table class="table table-bordered">
                                 <thead>
-                                    <tr class="text-center bg-secondary">
+                                    <tr class="text-center bg-secondary">                                        
+                                        <td style="width: 100px;">
+                                            <input 
+                                                style="font-size: 22px"
+                                                type="checkbox" 
+                                                id="check_all" 
+                                                value="1"> Check All
+                                        </td>
                                         <td>Order Code</td>
-                                        <td class="po-no-2 {{ $info && $info->order_json_data ? '' : 'd-none' }}">PO No</td>
+                                        <td>PO No</td>
                                         <td>Style</td>
-                                        <td>Order Qty</td>
+                                        <td>Qty</td>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -219,8 +260,23 @@
                                     @foreach(json_decode($info->order_json_data) as $ojd)
                                     @php $total_qty += $ojd->order_qty; @endphp
                                     <tr>
+                                        @if(isset($ojd->checked))
+                                        <td class="text-center" style="width: 100px;">
+                                                <input 
+                                                    style="font-size: 22px"
+                                                    class="_carts-entryable"
+                                                    type="checkbox" 
+                                                    name="checked[]" 
+                                                    id="checked_{{ $ojd->order_code }}" 
+                                                    value="{{ json_encode($ojd) }}"
+                                                    @if($ojd->checked) checked @endif
+                                                >
+                                        </td>
+                                        @else
+                                        <td></td>
+                                        @endif
                                         <td class="text-center">{{ $ojd->order_code }}</td>
-                                        <td class="po-no-2 {{ $ojd->po_no ? '' : 'd-none' }}">{{ $ojd->po_no }}</td>
+                                        <td>{{ $ojd->po_no }}</td>
                                         <td>{{ $ojd->stl_no }}</td>
                                         <td class="text-center">{{ $ojd->order_qty }}</td>
                                     </tr>
@@ -229,8 +285,11 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
+                                        @if (isset($cartsable_count) && $cartsable_count > 0)
                                         <td></td>
-                                        <td class="po-no-2 {{ $info && $info->order_json_data ? '' : 'd-none' }}"></td>
+                                        @endif
+                                        <td></td>
+                                        <td></td>
                                         <td class="text-right">Total</td>
                                         <td class="main-total-qty text-center">{{ $total_qty }}</td>
                                     </tr>
@@ -238,21 +297,47 @@
                             </table>
                         </div>
                     </div>
-
+                    @else
+                    <div class="form-group row">
+                        <div class="col-lg-12 pre-loader"></div>
+                        <div class="col-lg-12 order-data d-none" id="main-order-data">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="text-center bg-secondary">
+                                        <td>Order Code</td>
+                                        <td>PO No</td>
+                                        <td>Style</td>
+                                        <td>Qty</td>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="text-right">Total</td>
+                                        <td class="main-total-qty text-center"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    @endif
                     <div class="form-group row">
                         <div class="col-lg-12">
                             <div class="form-error"></div>                            
                             <a href="javascript:" class="btn btn-success btn-sm add-order py-0">
                                 <i class="fa fa-plus-circle"></i> Add Order
                             </a>
-                            <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
+                            <!-- <a href="javascript:" class="btn btn-primary btn-sm py-0" onclick="getBuyerOrders(1)">
                                 <i class="fa fa-plus-circle"></i> Add Existing Orders
-                            </a>
+                            </a> -->
                             @if($info)
                             <button class="btn btn-primary submit-btn float-right">Update</button>
                             @else
                             <button class="btn btn-primary submit-btn float-right d-none">Save</button>
                             @endif
+                            <button id="carts-entry-btn" class="btn btn-success submit-btn float-right mr-5" style="display: none;">Carts Entry</button>
                         </div>
                     </div>
                 </form>
@@ -296,9 +381,9 @@
                     <tr class="text-center bg-secondary">
                         <td><input type="checkbox" class="check-all"></td>
                         <td>Order Code</td>
-                        <td class="po-no-0 d-none">PO No</td>
+                        <td>PO No</td>
                         <td>Style</td>
-                        <td>Order Qty</td>
+                        <td>Qty</td>
                     </tr>
                 </thead>
                 <tbody id="order-data"></tbody>
@@ -326,6 +411,43 @@
 $("button[type=reset]").click(function(){
     //$(this).parents('form').trigger('reset');
 });
+$("#check_all").click(function () {
+    const isChecked = $(this).is(":checked");
+
+    $("._carts-entryable").prop("checked", isChecked);
+
+    toggleCartButton();
+});
+$("._carts-entryable").click(function () {
+    // const checkedCount = $("._carts-entryable:checked").length;
+    // console.log("Total checked checkboxes:", checkedCount);
+    // if (checkedCount > 0) {
+    //     $("#carts-entry-btn").removeAttr("style")
+    // } else {
+    //     $("#carts-entry-btn").css("display", "none")
+    // }
+    if (!$(this).is(":checked")) {
+        $("#check_all").prop("checked", false);
+    } else {
+        // If all checkboxes are checked, check "Check All"
+        const total = $("._carts-entryable").length;
+        const checkedCount = $("._carts-entryable:checked").length;
+        if (checkedCount === total) {
+            $("#check_all").prop("checked", true);
+        }
+    }
+
+    toggleCartButton();
+});
+
+function toggleCartButton() {
+    const checkedCount = $("._carts-entryable:checked").length;
+    if (checkedCount > 0) {
+        $("#carts-entry-btn").removeAttr("style"); // Show
+    } else {
+        $("#carts-entry-btn").css("display", "none"); // Hide
+    }
+}
 
 // function printDiv2(){
 //     var divToPrint = $('#DivIdToPrint2').clone().html();
@@ -348,6 +470,7 @@ $(document).on("click", ".preview", function(){
     var total_qty = 0;
     var clone_data = 
         "<tr class='text-center bg-secondary'>\
+            <td>&nbsp;</td>\
             <td>Order Code</td>\
             <td>Style</td>\
             <td>Order Qty</td>\
@@ -512,6 +635,7 @@ $(document).on("click", ".order-code-selection", function(){
     var cont = '';
     var total_qty = 0;
     var pono = "";
+    let carts_count = "<?= $info && $cartsable_count ? $cartsable_count : '';?>";
     $('.single-order-code:checked').each(function(){
         var idn = $(this).parents('tr');
         var order_code = idn.find('.order_code').text();
@@ -522,8 +646,9 @@ $(document).on("click", ".order-code-selection", function(){
         pono += po_no;
         cont += 
             '<tr>\
-                <td>'+ order_code +'</td>\
-                <td class="po-no-2 d-none">'+ po_no +'</td>\
+                <td class="'+ (parseFloat(carts_count) > 0 ? '' : 'd-none') +'"></td>\
+                <td class="text-center">'+ order_code +'</td>\
+                <td>'+ po_no +'</td>\
                 <td>'+ stl_no +'</td>\
                 <td class="text-center">'+ order_qty +'\
                     <input type="hidden" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
@@ -539,7 +664,7 @@ $(document).on("click", ".order-code-selection", function(){
     });
 
     if(cont){
-        $(".order-data").removeClass('d-none').find('tbody').html(cont);
+        $(".order-data").removeClass('d-none').find('tbody').append(cont);
         $("button.submit-btn").removeClass("d-none");
         if(pono){
             $(".po-no-2").removeClass('d-none');
@@ -644,11 +769,13 @@ $(document).on("change", "#receiver_id", function(){
                         <input type="hidden" class="order_id" name="order_id[]">\
                         <input type="hidden" name="order_code[]" value="'+ this.order_code +'">\
                         <input type="hidden" name="stl_no[]" value="'+ this.stl_no +'">\
+                        <input type="hidden" name="po_id[]" class="po_id" value="'+ (this.po_id ?? '') +'">\
                     </td>\
                     <td class="text-center order_code">'+ this.order_code +'</td>\
+                    <td class="text-center po-nos">'+ (this.po_no ?? '') +'</td>\
                     <td class="stl_no">'+ this.stl_no +'</td>\
-                    <td class="text-center order_qty">'+ this.order_qty +'\
-                        <input type="hidden" value="'+ this.order_qty +'" class="single-qty" name="order_qty[]">\
+                    <td class="text-center order_qty">'+ (this.po_qty ?? this.order_qty) +'\
+                        <input type="hidden" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\
                     </td>\
                 </tr>';
             });
@@ -687,7 +814,7 @@ $("form").on("submit", function(e){
             //topNotification('warning', 'spin fa-spinner', 'Data Processing...');
             ts.find(".submit-btn").prop("disabled", true).html("<i class='fa fa-spin fa-spinner'></i>");
         },
-        success: function (rsp) {
+        success: function (rsp, textStatus, jqXHR) {
             console.log(rsp);
             if(rsp.error == false){
                 $(".form-error").html("<div class='alert alert-success align-items-center'><i class='fa fa-check'></i> "+ rsp.msg +"</div>");
@@ -702,6 +829,11 @@ $("form").on("submit", function(e){
                 $(".form-error").html("<div class='alert alert-danger align-items-center'><i class='fa fa-warning'></i> "+ rsp.msg +"</div>");
                 ts.find(".submit-btn").prop("disabled", false).html(btn_txt);
             }
+            // Reload only if status code is 201
+            if(jqXHR.status === 201){
+                setTimeout(() => location.reload(), 100);
+            }
+            
         },
         error: function(err, sts, txt){
             console.log(err);

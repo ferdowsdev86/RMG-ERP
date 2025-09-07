@@ -72,7 +72,7 @@
                 <th width="5%">Trade Term</th>
             </tr>
 
-            @if(count($getDetails) > 0)
+            <!-- @if(count($getDetails) > 0)
                 @foreach ($getDetails as $items )
                     @foreach ($items as $colorWise)
                         @foreach($colorWise->colors as $colors)
@@ -133,7 +133,66 @@
                     @endforeach
 
                 @endforeach
+            @endif -->
+            @if(count($getDetails) > 0)
+                @foreach ($getDetails as $items )
+                    @foreach ($items as $colorWise )
+                        @php
+                            $validColors = [];
+                            foreach ($colorWise->colors as $c) {
+                                $validShades = collect($c->shades)->where('qty', '>', 0)->values();
+                                if ($validShades->count() > 0) {
+                                    $c->shadeRowSpan = $validShades->count();
+                                    $c->shades = $validShades;
+                                    $validColors[] = $c;
+                                }
+                            }
+                            $colorWise->colors = $validColors;
+                            $colorWise->colorRowSpan = collect($validColors)->sum('shadeRowSpan');
+                            $firstRow = true; // for each colorWise
+                        @endphp
+                        @foreach($colorWise->colors as $colors)
+                            @foreach($colors->shades as $details)
+                                <tr class="text-center">
+                                    @if ($firstRow)
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">{{ $i++ }}</td>
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->item_name??''}}</td>
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">{{ $details->description??'' }}</td>
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">
+                                            @if (isset($details->crl_id))
+                                                @if (isset($color[$details->crl_id]) && !empty($color[$details->crl_id]->clr_addt_name))
+                                                    {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                                @else
+                                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                                @endif
+                                            @endif
+                                        </td>
+                                        @php $firstRow = false; @endphp
+                                    @endif
+                                    @if ($loop->index == 0)
+                                        <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
+                                    @endif
+                                    <td>{{ $details->remarks??'' }}</td>
+                                    <td>{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
+                                    <td>
+                                        {{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}
+                                        ({{ isset($details->tex_id) ? $getTex[$details->tex_id]->length.'M' : '' }})
+                                    </td>
+                                    <td>{{ $details->qty??0 }}</td>
+                                    @if ($loop->parent->index == 0 && $loop->index == 0)
+                                        <td rowspan="{{$colorWise->colorRowSpan}}">CONE</td>
+                                        {{-- <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td> --}}
+                                    @endif
+                                    <td>{{ $details->garment_qty??0 }}</td>
+                                    <td>{{ $booking->bom_term??'' }}</td>
+                                </tr>
+                            @endforeach
+                        @endforeach
+                    @endforeach
+                @endforeach
             @endif
+
 
             <tr class="font-bold text-center">
                 <td colspan="8" class="text-right">Total</td>

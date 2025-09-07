@@ -2,42 +2,15 @@
 @section('title', 'Sample List')
 @section('main-content')
     @push('css')
-        <style type="text/css">
-            .dataTables tr td:nth-child(2) {
-                display: block;
-                width: 75px !important;
-            }
-
-            .dataTables tr th:nth-child(3) input {
-                width: 80px !important;
-            }
-
-            .dataTables tr th:nth-child(6) input {
-                width: 70px !important;
-            }
-
-            .dataTables tr th:nth-child(7) input {
-                width: 80px !important;
-            }
-
-            .dataTables tr th:nth-child(8) select {
-                width: 80px !important;
-            }
-
-            .dataTables tr th:nth-child(9) select {
-                width: 100px !important;
-            }
-
-            .dropdown-menu {
-                min-width: 60px !important;
-            }
-
-            .dropdown-toggle::after {
-                display: none;
-                content: "none";
-            }
-
-        </style>
+    <style type="text/css">
+        .dropdown-menu {
+            min-width: 60px !important;
+        }
+        .dropdown-toggle::after {
+            display: none;
+            content: "none";
+        }
+    </style>
     @endpush
     <div class="main-content">
         <div class="main-content-inner">
@@ -68,18 +41,19 @@
                             <thead>
                                 <tr>
                                     <th>Sample</th>
+                                    <th>Order Code</th>
                                     <th>Buyer</th>
                                     <th>Product</th>
                                     <th>Description</th>
                                     <th>Color</th>
-                                    <th>Quantity</th>
-                                    <th>Requisition Date</th>
-                                    <th>Sample Delevery Date</th>
+                                    <th>Req. Qty</th>
+                                    <th>Req. Date</th>
+                                    <th>Delivery Qty</th>
+                                    <th>Delevery Date</th>
                                     <th>Style</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
-
                         </table>
                     </div>
                 </div>
@@ -313,6 +287,10 @@
                             name: 'smp_id'
                         },
                         {
+                            data: 'order_code',
+                            name: 'order_code'
+                        },
+                        {
                             data: 'buyer',
                             name: 'buyer'
                         },
@@ -354,8 +332,8 @@
 
                     ],
                     createdRow: (row, data, dataIndex, cells) => {
-                        $(cells[8]).addClass(data.status_color);
-                        $(cells[8]).addClass('text-center');
+                        $(cells[9]).addClass(data.status_color);
+                        $(cells[9]).addClass('text-center');
                     },
                 });
 

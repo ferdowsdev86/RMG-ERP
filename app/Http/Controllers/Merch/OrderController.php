@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Merch;
 
+use App\Exceptions\UserDisplayableException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Hr\Unit;
@@ -30,6 +31,7 @@ use App\Services\Merch\StyleService;
 use App\User;
 use Carbon\Carbon;
 use DB, Validator, TableActivityLog;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -1293,7 +1295,8 @@ class OrderController extends Controller
                 'moe.sales_contract_id',
                 'moe.order_ref_no',
                 'moe.product_no',
-                DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon")
+                DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon"),
+                'moe.is_tba'
             )
             // ->whereNoTNull('moe.order_delivery_date')
             ->whereNoTNull('ms.stl_no')
@@ -1404,6 +1407,44 @@ class OrderController extends Controller
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    public function markAsTba(OrderEntry $order)
+    {
+        try {
+            if ($order->is_tba) {
+                throw new UserDisplayableException("The order '$order->order_code' as already marked as TBA.");
+            }
+
+            $order->is_tba = true;
+            $order->tba_at = Carbon::now();
+            $order->tba_by = auth()->user()->id;
+
+            $order->save();
+
+            return response()->json(['status' => 'success', 'message' => "The order '$order->order_code' is marked as TBA successfully!"], 200);
+        } catch (Exception $ex) {
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
+    }
+
+    public function unmarkAsTba(OrderEntry $order)
+    {
+        try {
+            if (!$order->is_tba) {
+                throw new UserDisplayableException("The order '$order->order_code' as already unmarked as TBA.");
+            }
+
+            $order->is_tba = false;
+            $order->tba_at = Carbon::now();
+            $order->tba_by = auth()->user()->id;
+
+            $order->save();
+
+            return response()->json(['status' => 'success', 'message' => "The order '$order->order_code' is unmarked as TBA successfully!"], 200);
+        } catch (Exception $ex) {
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
     }
 
     private function exportToExcel($query)

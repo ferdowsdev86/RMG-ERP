@@ -12,9 +12,10 @@
                                 <div class="form-group has-float-label select-search-group">
                                     <v-select
                                         v-model="fields.unit_id"
-                                        :options="units" multiple
+                                        :options="units"
                                         label="hr_unit_short_name"
                                         :reduce="(unit) => unit.hr_unit_id"
+                                        @input="getUnitCostCenter"
                                         placeholder="Choose Unit..."
                                     ></v-select>
                                     <label for="unit"> Unit </label>
@@ -69,32 +70,45 @@
                                 </div>
                             </div>
                         </template>
-                        <div class="row" v-else>                            
+                        <div class="row" v-else-if="fields.unit_id">                            
                             <div class="col-lg-12">
-                                <table class="table table-bordered" id="report-section">
-                                    <thead>
-                                        <tr class="text-center bg-primary">
-                                            <th>Sl</th>
-                                            <th>Unit</th>
-                                            <th>Cost Center</th>
-                                            <th>COA</th>
-                                            <th>Value</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(dt, i) in report_data" :key="i">
-                                            <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">{{ dt.unit }}</td>
-                                            <td>{{ dt.cost_center }}</td>
-                                            <td>{{ dt.coa_name }}</td>
-                                            <td class="text-right">{{ numberFormat(dt.credit) }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="4" class="text-right font-weight-bold">Total</td>
-                                            <td class="text-right font-weight-bold">{{ numberFormat(get_total) }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                <h3>Cash Budget Report</h3>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="report-section">
+                                        <thead>
+                                            <tr class="text-center bg-primary">
+                                                <th>Sl</th>
+                                                <th>Head Name</th>
+                                                <template v-if="parseFloat(unit_cost_centers.length)">
+                                                    <th v-for="(dt, i) in unit_cost_centers" :key="i">{{ dt.name }}</th>
+                                                </template>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(dt, i) in report_data" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="font-weight-bold">{{ dt.coa_name }}</td>
+                                                <template v-if="parseFloat(unit_cost_centers.length)">
+                                                    <td v-for="(dt2, j) in unit_cost_centers" :key="j" class="text-right">
+                                                        {{ dt[dt2.id] ? parseFloat(dt[dt2.id]).toFixed(2) : '' }}
+                                                    </td>
+                                                </template>
+                                                <td class="text-right font-weight-bold">{{ parseFloat(dt.total).toFixed(2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <template v-if="parseFloat(unit_cost_centers.length)">
+                                                    <td v-for="(cc, i) in unit_cost_centers" :key="i" class="text-right font-weight-bold">
+                                                        <span class="double-underline">{{ parseFloat(cost_center_wise_total[cc.id] || 0).toFixed(2) }}</span>
+                                                    </td>
+                                                </template>
+                                                <td class="text-right font-weight-bold">{{ grand_total }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -112,18 +126,21 @@ export default {
     data() {
         return {
             data_loader:false,
-            report_data:{},
+            report_data: [],
+            unit_cost_centers: [],
             fields:{
                 unit_id: [],
                 from_date:'',
                 to_date:''
             },
+            filter: {
+                unit_id: ''
+            }
         };
     },
-    props: ['units'],
+    props: ['units', 'cost_centers'],
     created() {
         this.units.push({hr_unit_id:-1,hr_unit_name:'All Unit'});
-        this.getData();
     },
     computed:{
         get_total() {
@@ -134,9 +151,30 @@ export default {
             }
 
             return 0;
+        },
+
+        cost_center_wise_total() {
+            const totals = {};
+            this.unit_cost_centers.forEach(cc => {
+            totals[cc.id] = this.report_data.reduce((sum, row) => {
+                return sum + (parseFloat(row[cc.id]) || 0);
+            }, 0);
+            });
+            return totals;
+        },
+
+        // Grand total across all rows and all cost centers
+        grand_total() {
+            return this.report_data.reduce((sum, row) => {
+            return sum + (parseFloat(row.total) || 0);
+            }, 0).toFixed(2);
         }
     },
     methods: {
+        getUnitCostCenter(){
+            this.unit_cost_centers = this.cost_centers.filter(item => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id));
+            console.log(this.fields.unit_id, this.unit_cost_centers);
+        },
         async getData() {
             let flag = false;
             // if(!this.fields.unit_id){
@@ -146,17 +184,12 @@ export default {
 
             // if(!flag){
                 this.data_loader = true;
-                this.report_data = {};
-                // $("html, body").animate(
-                //     {
-                //         scrollTop: $("#report-section-container").offset().top,
-                //     },
-                //     2000
-                // );
+                this.report_data = [];
                 await axios.get('/accounting/cash-budget-data', {params: this.fields})
                 .then((res) => {
                     console.log(res);
-                    this.report_data = res.data;                    
+                    this.report_data = res.data;
+                    console.log(this.report_data);
                     this.data_loader = false;
                 })
                 .catch((err) => {
@@ -167,7 +200,7 @@ export default {
 
         refreshTable() {
             this.fields.unit_id = null;
-            this.report_data = {};
+            this.report_data = [];
         },
 
         dateFormat(date){
@@ -179,47 +212,61 @@ export default {
         printReport(){
             window.print();
         },
-        excelDownload(){
-            //Prepare the sheet data (2D array)
+        excelDownload() {
+            // Prepare the sheet data (2D array)
             const sheetData = [];
 
-            //Custom Title Row
+            // Title row
             sheetData.push(['Cash Budget Report']);
 
-            //Empty Row
+            // Empty row
             sheetData.push([]);
 
-            //Header Row (from object keys)
-            const headers = Object.keys(this.report_data[0]);
-            sheetData.push(headers);
+            // Header row
+            const headerRow = ['SL', 'Head Name', ...this.unit_cost_centers.map(cc => cc.name), 'Total'];
+            sheetData.push(headerRow);
 
-            //Data Rows
-            this.report_data.forEach(row => {
-                sheetData.push(Object.values(row));
+            // Data rows
+            this.report_data.forEach((row, index) => {
+                const rowData = [
+                    index + 1,
+                    row.coa_name,
+                    ...this.unit_cost_centers.map(cc => parseFloat(row[cc.id] || 0).toFixed(2)),
+                    parseFloat(row.total || 0).toFixed(2)
+                ];
+                sheetData.push(rowData);
             });
-            
-            sheetData.push(['', '', '', 'Total', this.get_total]);
-            
-            // 1. Convert JSON to worksheet
-            // const worksheet = XLSX.utils.json_to_sheet(this.report_data);
+
+            // Footer: Cost center-wise totals
+            const costCenterTotals = this.unit_cost_centers.map(cc => {
+                return parseFloat(this.cost_center_wise_total[cc.id] || 0).toFixed(2);
+            });
+
+            const totalFooterRow = [
+                '', 'Total',
+                ...costCenterTotals,
+                this.grand_total
+            ];
+            sheetData.push(totalFooterRow);
+
+            // Create worksheet
             const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
 
-            // 2. Create workbook
+            // Create workbook and append sheet
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
 
-            // 3. Generate Excel buffer
+            // Generate Excel buffer
             const excelBuffer = XLSX.write(workbook, {
                 bookType: 'xlsx',
                 type: 'array'
             });
 
-            // 4. Create Blob from buffer
+            // Create Blob and trigger download
             const blob = new Blob([excelBuffer], {
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             });
 
-            // 5. Create a temporary link to trigger download
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -227,9 +274,19 @@ export default {
             document.body.appendChild(link);
             link.click();
 
-            // 6. Clean up
+            // Clean up
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
+        },
+        getRowTotal(row) {
+            // Sum credits from unit_cost_centers that match cost_center_id
+            // (assuming one match per row in your current logic)
+            return this.unit_cost_centers.reduce((total, ucc) => {
+            if (ucc.id == row.cost_center_id) {
+                return total + parseFloat(row.credit || 0);
+            }
+            return total;
+            }, 0).toFixed(2);
         }
     }
 }
@@ -254,5 +311,8 @@ th, td{
 }
 .bg-azure{
     background: azure;
+}
+.double-underline {
+  border-bottom: 3px double #000; /* Adjust thickness and color as needed */
 }
 </style>

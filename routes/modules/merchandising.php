@@ -171,6 +171,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
+    Route::patch('orders/{order}/mark-as-tba', 'OrderController@markAsTba');
+    Route::patch('orders/{order}/unmark-as-tba', 'OrderController@unmarkAsTba');
     Route::get('orders-list-attributes', 'OrderController@listAttributes');
     Route::get('orders-create-attributes', 'OrderController@createAttributes');
     Route::get('orders-create', 'OrderController@create_old');
@@ -302,6 +304,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // Route::get('po-export/{id}', 'POController@bomSingleView');
     Route::get('po-order', 'POController@orderWise');
     Route::post('po-process-text', 'POController@process');
+    Route::post('import-sample-order-po-excel', 'POController@importSampleOrderPoExcel');
     // po data syn
     Route::get('po-price-log', 'POController@synIndex');
     Route::get('po-price-log-list', 'POController@synList');
@@ -1236,7 +1239,12 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
 
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
+    Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');
+    Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
+    Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
+    Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
+    Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');
     Route::get('/sample_requisition_list', 'sampleRequisitionController@list');
     Route::get('/sample_requisition_listcollect', 'sampleRequisitionController@listSelect');
@@ -1347,8 +1355,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('sample-courier/new-order', 'SampleCourierController@new_order');
     Route::post('sample-courier/order-create', 'SampleCourierController@order_create');
-    Route::resource('sample-courier', 'SampleCourierController');
-    Route::post('sample-courier/store', 'SampleCourierController@store');
+    Route::resource('sample', 'SampleCourierController');
+    Route::post('sample/store', 'SampleCourierController@store');
     Route::post('sample-courier-approval', 'SampleCourierController@sacr_approval');
     Route::post('courier-document-to-hod', 'SampleCourierController@courier_document_to_hod');
     Route::get('get-buyer-orders/{id}', 'SampleCourierController@get_buyer_orders');

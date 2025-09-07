@@ -1593,7 +1593,7 @@
                                                     <tbody>
                                                         <template v-if="orderLoader">
                                                             <tr>
-                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 9 : 12">
+                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 8 : 12">
                                                                     <i class="fa fa-spinner fa-spin text-primary fa-2x"></i> Loading...
                                                                 </td>
                                                             </tr>

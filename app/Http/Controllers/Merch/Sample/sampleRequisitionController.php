@@ -13,6 +13,7 @@ use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\Operation;
 use App\Models\Merch\Spmachine;
 use App\Models\Merch\GarmentsType;
+use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Season;
 use App\Models\Merch\SampleType;
 use App\Models\Merch\Style;
@@ -28,14 +29,241 @@ use App\Models\Merch\MrTeam;
 use App\User;
 use App\Notifications\Merch\SampleNotification;
 use DataTables;
-use BD, auth, Validator;
-use DB;
+use BD, auth, Validator, DB;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class sampleRequisitionController extends Controller
 {
+    public function getOrderCode(Request $req){
+        $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
+        $yearShort = date('y');
+        $monthShort = date('m');
+        $buyerName = substr($buyer->b_name, 0, 3);
+        $code = strtoupper($yearShort.$monthShort.$buyerName);
+        $orderNo = OrderEntry::getCheckLastOrderNumber($code);
+
+        $sl = 1;
+        if($orderNo != null){
+            $sl = $orderNo + 1;
+        }
+        $sl = str_pad(($sl), 3, "0", STR_PAD_LEFT);
+        return checkOrderNumber($code, $sl);
+    }
+
+    public function getBuyerStyles($buyer_id){
+        $qry = DB::table('mr_style')
+            ->where('mr_buyer_b_id', $buyer_id)
+            ->where('wash_recipe_status', 0)
+            ->select('stl_id', 'stl_no')
+            ->get();
+        return $qry;
+    }
+
+    public function updateStatus(Request $req){
+        // dd($req->all());
+        DB::table('mr_sample_requisition')->where('req_id', $req->req_id)->update([
+            'delivery_qty'          => $req->delivery_qty,
+            'sample_delevary_date'  => $req->delivery_date,
+            'tracking_status'       => $req->delivery_status,
+        ]);
+        return 1;
+    }
+
+    // Sample Requisition save
+    public function requisitionSave(Request $req){
+        $data['status'] = false;
+        // dd($req->all());
+        DB::beginTransaction();
+        try {
+            if($req->with_new_order){
+                //create new order first
+                $orders = $req->new_orders;
+                // dd($orders);
+                $res_info = DB::table('mr_capacity_reservation')->where('b_id', $req['buyer_id'])->first();
+                $req_no = DB::table("mr_sample_requisition")->where('req_no', 'like', '%'.date('ym').'%')->count() + 1;
+                $code = date('ym');
+                if($req_no < 100){
+                    $code = $code.'0'.$req_no;
+                } else if($req_no < 10){
+                    $code = $code.'00'.$req_no;
+                }
+
+                $buyer_info = DB::table('mr_buyer')->where('b_id', $req['buyer_id'])->first();
+                $od_code = date('ym').$buyer_info->b_shortname;
+                $buyer_order_count = DB::table('mr_order_entry')
+                ->where('mr_buyer_b_id', $req['buyer_id'])
+                ->where('order_code', 'like', '%'.$od_code.'%')
+                ->count() + 1;
+                if($buyer_order_count < 10){
+                    $od_code = $od_code.'000'.$buyer_order_count;
+                } else if($buyer_order_count < 100){
+                    $od_code = $od_code.'00'.$buyer_order_count;
+                } else if($buyer_order_count < 1000){
+                    $od_code = $od_code.'0'.$buyer_order_count;
+                }
+
+                foreach($orders as $k => $order){
+                    $brand_id = $se_id = $prd_type_id = $gmt_id = $stl_smv = $stl_no = "";
+                    $stl_id = $order['style'];
+                    if($stl_id){
+                        $stlInfo = Style::where('stl_id', $stl_id)->first();
+                        $stl_no = $stlInfo ? $stlInfo->stl_no : '';
+                    }
+
+                    if($order['new_stl'] == true && isset($order['new_style_no'])){
+                        $new_stl = new Style;
+                        $new_stl->stl_no = $order['new_style_no'];
+                        $new_stl->mr_buyer_b_id = $req['buyer_id'];
+                        $new_stl->stl_addedby = auth()->user()->id;
+                        $new_stl->save();
+                        $stl_id = $new_stl->stl_id;
+                        $stl_no = $order['new_style_no'];
+                    }
+
+                    $ex_ord_info = DB::table('mr_order_entry as moe')
+                        ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                        ->join('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+                        ->where('moe.order_code', $order['order_code'])
+                        ->select(
+                            'moe.*',
+                            'stl.stl_no',
+                            'stl.mr_brand_br_id as brand_id',
+                            'prod.prd_type_name as item',
+                            'stl.prd_type_id as prd_type_id',
+                            'stl.gmt_id as gmt_id',
+                            'stl.mr_season_se_id as se_id',
+                            'stl.stl_smv as stl_smv'
+                        )
+                        ->first();
+                    if($ex_ord_info){
+                        $brand_id = $ex_ord_info->brand_id;
+                        $se_id = $ex_ord_info->se_id;
+                        $stl_id = $ex_ord_info->mr_style_stl_id;
+                        $prd_type_id = $ex_ord_info->prd_type_id;
+                        $gmt_id = $ex_ord_info->gmt_id;
+                        $stl_smv = $ex_ord_info->stl_smv;
+                        $stl_no = $ex_ord_info->stl_no;
+                    }
+                    
+                    $orderData = [
+                        'order_code'        => $od_code.$k,
+                        'unit_id'           => $req['unit_id'],
+                        'mr_buyer_b_id'     => $req['buyer_id'],
+                        'order_qty'         => $order['qty'],
+                        'order_month'       => date('m'),
+                        'order_year'        => date('Y'),
+                        'res_id'            => $res_info ? $res_info->id : 0,
+                        'mr_brand_br_id'    => $brand_id,
+                        'mr_season_se_id'   => $se_id,
+                        'mr_style_stl_id'   => $stl_id,                        
+                        'order_status'      => 'Active',
+                        'product_no'        => 1,
+                        'order_type'        => 2,
+                        'parent_code'       => $order['order_code'],
+                        'created_by'        => auth()->user()->id
+                    ];
+                    $orderDataInsert = DB::table('mr_order_entry')->insert($orderData);
+                    if(!$orderDataInsert){
+                        DB::rollback();
+                        $data['message'] = 'Unable to create Order';
+                        return $data;
+                    }
+
+                    $orderData = [
+                        "order_code"        => $od_code.$k,
+                        "buyer"             => $req['buyer_id'],
+                        "style"             => $stl_id,
+                        "style_code"        => $stl_no,
+                        "brand"             => $brand_id,
+                        "product_type"      => $prd_type_id,
+                        "garment_type"      => $gmt_id,
+                        "season"            => $se_id,
+                        "quantity"          => $order['qty'],
+                        "requisition_date"  => date("Y-m-d"),
+                        "stl_smv"           => $stl_smv,
+                        "hr_unit_id"        => $req['unit_id'],
+                        "entry_user"        => auth()->user()->associate_id,
+                        "sample_types"      => 2,
+                        "tracking_status"   => 0,
+                        "req_no"            => 'SMP-'.$code,
+                        "parent_order_id"   => $order['ex_order_id'],
+                    ];
+                    $reqData = DB::table("mr_sample_requisition")->insert($orderData);
+                    if(!$reqData){
+                        DB::rollback();
+                        $data['message'] = 'Unable to create requisition';
+                        return $data;
+                    }
+                }
+            } else {
+                $orders = $req->selected_orders;
+                // dd($orders);
+                foreach($orders as $k => $order){
+                    $orderData = [
+                        "order_code"        => $order['order_code'],
+                        "buyer"             => $order['mr_buyer_b_id'],
+                        "style"             => $order['mr_style_stl_id'],
+                        "style_code"        => $order['stl_no'],
+                        "brand"             => $order['mr_brand_br_id'],
+                        "product_type"      => $order['prd_type_id'],
+                        "garment_type"      => $order['gmt_id'],
+                        "season"            => $order['se_id'],
+                        "quantity"          => $order['qty'],
+                        "requisition_date"  => date("Y-m-d"),
+                        "stl_smv"           => $order['smv'],
+                        "hr_unit_id"        => $req['unit_id'],
+                        "entry_user"        => auth()->user()->associate_id,
+                        "sample_types"      => $order['order_type'],
+                        "tracking_status"   => 0
+                    ];
+                    
+                    $reqData = DB::table("mr_sample_requisition")->insert($orderData);
+                    if(!$reqData){
+                        DB::rollback();
+                        $data['message'] = 'Unable to create requisition';
+                        return $data;
+                    }
+                }
+            }
+
+            DB::commit();
+            $data['message'] = "Requisition Successfully Saved";
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function getOrders(Request $req){
+        $orders = DB::table('mr_order_entry as moe')
+            ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
+            ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+            ->join('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+            ->where('moe.order_type', 2)
+            ->where('moe.unit_id', $req->unit_id)
+            ->where('moe.mr_buyer_b_id', $req->buyer_id)
+            ->where('moe.order_status', 'Active')
+            ->select(
+                'moe.*',
+                'stl.stl_no',
+                'prod.prd_type_name as item',
+                'stl.prd_type_id as prd_type_id',
+                'stl.gmt_id as gmt_id',
+                'stl.mr_season_se_id as se_id',
+                'stl.stl_smv as smv',
+                'br.b_shortname as buyer',
+            )
+            ->get();
+        return $orders;
+    }
     // all list of value
     public function insertForm()
     {
+        $data["units"] = unit_by_id();
+        $data["buyers"] = buyer_by_id();
+        return view("merch/sample/sample_requisition_new", compact('data'));
+
         $data["unit"] = collect(unit_by_id())
             ->pluck("hr_unit_name", "hr_unit_id")
             ->toArray();
@@ -91,7 +319,164 @@ class sampleRequisitionController extends Controller
         return view("merch/sample/sample_requisition", $data);
     }
 
-    // Sample Requisition save
+    // sample requisition list
+
+    public function list(){
+        $data["units"] = unit_by_id();
+        $data["buyers"] = buyer_by_id();
+        return view("merch.sample.sample_requisition_list_new", compact('data'));
+    }
+
+    //  sample requisition data table query
+
+    public function listSelect(Request $request)
+    {
+        $baseQry = DB::table("mr_sample_requisition as a")
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
+            ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
+            ->leftJoin("mr_style as c", "a.style", "c.stl_id")
+            ->select(
+                "a.*",
+                "u.hr_unit_short_name as unit",
+                "b.b_shortname as buyer",
+                "c.stl_no"
+            )
+            ->orderBy('req_id', 'desc');
+
+        if ($request->per_page == 'All') {
+            // clone the query for counting to avoid resetting builder
+            $count = (clone $baseQry)->count();
+            $per_page = $count > 0 ? $count : 1;
+        } else {
+            $per_page = $request->per_page ?? 100;
+        }
+
+        $qry = $baseQry->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($qry);
+
+        $sample_edit = auth()->user()->can("Sample Edit");
+        $view_sample = auth()->user()->can("View Sample");
+        $sample_delete = auth()->user()->can("Sample Delete");
+
+        if ($request->ajax()) {
+            $team = login_user_team();
+            $data = DB::table("mr_sample_requisition as a")
+                ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
+                ->leftJoin(
+                    "mr_sample_type as c",
+                    "a.sample_type",
+                    "c.sample_id"
+                )
+                ->leftJoin("mr_style as d", "a.style", "d.stl_id")
+                ->leftJoin(
+                    "mr_product_type as e",
+                    "a.product_type",
+                    "e.prd_type_id"
+                )
+                ->leftJoin("mr_garment_type as f", "a.garment_type", "f.gmt_id")
+                ->where("a.deleted_at", null)
+                ->whereIn(
+                    "a.buyer",
+                    auth()->user()->buyer_permissions()
+                );
+            // if (!login_user_team()->isEmpty()) {
+            //     $data->where(function ($q) {
+            //         $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
+            //             "d.mr_team_id",
+            //             null
+            //         );
+            //     });
+            // }
+
+            $data = $data
+                ->orderBy("a.req_id", "desc")
+                ->select(
+                    "b.b_name as buyer",
+                    "d.stl_no as style",
+                    "e.prd_type_name as product",
+                    "f.gmt_name as garment_description",
+                    "a.color as color",
+                    "a.quantity as quantity",
+                    "a.requisition_date as requisition_date",
+                    "a.send_date as sample_delevary_date",
+                    "a.req_id as req_id",
+                    "a.tracking_status as tracking_status",
+                    "a.order_code",
+                    "a.req_no as smp_id"
+                )
+                ->get();
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->editColumn("smp_id", function ($data) {
+                    $class = "spl_req_history";
+                    return '<a   class="text-dark ' .
+                        $class .
+                        '"
+                    data-splid="' .
+                        $data->req_id .
+                        '"
+
+                    >' .
+                        $data->smp_id .
+                        "</a>";
+                })
+                ->editColumn("style", function ($data) {
+                    $class = "splTrack";
+                    if ($data->tracking_status == 1) {
+                        $class = "tracking_status";
+                    }
+                    return '<a   class="text-dark ' .
+                        $class .
+                        '"
+                    data-spltrackingid="' .
+                        $data->req_id .
+                        '"
+
+                    >' .
+                        $data->style .
+                        "</a>";
+                })
+                ->editColumn("status_color", function ($data) {
+                    $backgroundColor = "bg-info";
+                    if ($data->tracking_status == 1) {
+                        $backgroundColor = "bg-success";
+                    }
+                    return $backgroundColor;
+                })
+       
+                ->addColumn("action", function ($data) use (
+                    $sample_edit,
+                    $view_sample,
+                    $sample_delete
+                ) {
+                    $return = " <center><div class='btn-group '>
+                                <a type='button'  data-toggle='dropdown' aria-haspopup='true' aria-expanded='true' title='Action'>
+                                <i class='las la-cog icon-action action-icon-group'></i>
+                                </a>
+                            <div class='dropdown-menu '>";
+                    $return .= "<a href=". url("production/raw-material/foc-requisitions/create?rq=".$data->req_id)." class='dropdown-item btn btn-xs btn-secondary add-new' data-toggle='tooltip' target='_blank'><i class='fa fa-reply'></i> Good Requisition</a>";
+
+                    if ($sample_edit) {
+                        $return .= "<a href=".url("merch/sample/sample_requisition_edit/".$data->req_id)." class='dropdown-item btn btn-xs btn-secondary add-new' data-toggle='tooltip' title='Edit'><i class='fa fa-edit'></i> Edit</a>";
+                    }
+
+                    if ($view_sample) {
+                        $return .= "<a href=".url("merch/sample/sample_requisition_view/".$data->req_id)." class='dropdown-item btn btn-xs btn-secondary add-new' data-toggle='tooltip' title='View'><i class='fa fa-eye'></i> View</a>";
+                    }
+                    if ($sample_delete) {
+                        $return .= "<a href=" .url("merch/sample/sample_requisition_delete/".$data->req_id) ." onclick='return confirm('Are you sure you want to delete this Sample?');' class='dropdown-item btn btn-xs btn-secondary add-new' data-toggle='tooltip' title='Delete'><i class='fa fa-trash'></i> Delete</a>";
+                    }
+
+                    $return .= "</div>
+                        </div></center>";
+                    return $return;
+                })
+                ->rawcolumns(["action", "style", "smp_id"])
+                ->make(true);
+        }
+    }
 
     public function savetData(Request $request)
     {
@@ -253,169 +638,6 @@ class sampleRequisitionController extends Controller
                 '<div class="row"><h4 class="center" style="padding: 15px;">No Wash Group Found</h4></div>';
         }
         return json_encode($data);
-    }
-
-    // sample requisition list
-
-    public function list()
-    {
-        return view("merch/sample/sample_requisition_list");
-    }
-
-    //  sample requisition data table query
-
-    public function listSelect(Request $request)
-    {
-        $sample_edit = auth()->user()->can("Sample Edit");
-        $view_sample = auth()->user()->can("View Sample");
-        $sample_delete = auth()->user()->can("Sample Delete");
-
-        if ($request->ajax()) {
-            $team = login_user_team();
-            $data = DB::table("mr_sample_requisition as a")
-                ->join("mr_buyer as b", "a.buyer", "b.b_id")
-                ->leftJoin(
-                    "mr_sample_type as c",
-                    "a.sample_type",
-                    "c.sample_id"
-                )
-                ->join("mr_style as d", "a.style", "d.stl_id")
-                ->join(
-                    "mr_product_type as e",
-                    "a.product_type",
-                    "e.prd_type_id"
-                )
-                ->join("mr_garment_type as f", "a.garment_type", "f.gmt_id")
-                ->where("a.deleted_at", null)
-                ->whereIn(
-                    "a.buyer",
-                    auth()
-                        ->user()
-                        ->buyer_permissions()
-                );
-            // if (!login_user_team()->isEmpty()) {
-            //     $data->where(function ($q) {
-            //         $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
-            //             "d.mr_team_id",
-            //             null
-            //         );
-            //     });
-            // }
-
-            $data = $data
-                ->orderBy("a.req_id", "desc")
-                ->select(
-                    "b.b_name as buyer",
-                    "d.stl_no as style",
-                    "e.prd_type_name as product",
-                    "f.gmt_name as garment_description",
-                    "a.color as color",
-                    "a.quantity as quantity",
-                    "a.requisition_date as requisition_date",
-                    "a.send_date as sample_delevary_date",
-                    "a.req_id as req_id",
-                    "a.tracking_status as tracking_status"
-                )
-                ->get();
-            $data = collect($data)->map(function ($q) {
-                $q->smp_id = "SMP-" . $q->req_id;
-                return $q;
-            });
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->editColumn("smp_id", function ($data) {
-                    $class = "spl_req_history";
-                    return '<a   class="text-dark ' .
-                        $class .
-                        '"
-                    data-splid="' .
-                        $data->req_id .
-                        '"
-
-                    >' .
-                        $data->smp_id .
-                        "</a>";
-                })
-                ->editColumn("style", function ($data) {
-                    $class = "splTrack";
-                    if ($data->tracking_status == 1) {
-                        $class = "tracking_status";
-                    }
-                    return '<a   class="text-dark ' .
-                        $class .
-                        '"
-                    data-spltrackingid="' .
-                        $data->req_id .
-                        '"
-
-                    >' .
-                        $data->style .
-                        "</a>";
-                })
-                ->editColumn("status_color", function ($data) {
-                    $backgroundColor = "bg-info";
-                    if ($data->tracking_status == 1) {
-                        $backgroundColor = "bg-success";
-                    }
-                    return $backgroundColor;
-                })
-       
-                ->addColumn("action", function ($data) use (
-                    $sample_edit,
-                    $view_sample,
-                    $sample_delete
-                ) {
-                    $return = " <center><div class=\"btn-group \">
-
-                                <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-                                <i class=\"las la-cog icon-action action-icon-group\"></i>
-                                </a>
-                            <div class=\"dropdown-menu \">";
-
-                    if ($sample_edit) {
-                        $return .=
-                            "<a href=" .
-                            url(
-                                "merch/sample/sample_requisition_edit/" .
-                                    $data->req_id
-                            ) .
-                            " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                                <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-                                </a>";
-                    }
-
-                    if ($view_sample) {
-                        $return .=
-                            "<a href=" .
-                            url(
-                                "merch/sample/sample_requisition_view/" .
-                                    $data->req_id
-                            ) .
-                            " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-                                <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-                                </a>";
-                    }
-                    if ($sample_delete) {
-                        $return .=
-                            "<a href=" .
-                            url(
-                                "merch/sample/sample_requisition_delete/" .
-                                    $data->req_id
-                            ) .
-                            " onclick=\"return confirm('Are you sure you want to delete this Sample?');\" class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-                                <center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-
-                                </a>";
-                    }
-
-                    $return .= "</div>
-                        </div></center>";
-                    return $return;
-                })
-                ->rawcolumns(["action", "style", "smp_id"])
-                ->make(true);
-        }
     }
 
     // Sample Requisition edit

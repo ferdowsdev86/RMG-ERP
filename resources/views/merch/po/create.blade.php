@@ -122,7 +122,7 @@
                 @if(auth()->user()->canany(['Manage Po']))
                 <div class="iq-accordion career-style mat-style  ">
                     @if($order->costing_status == 1 || in_array($order->order_type, [2,10]))
-                    @if(in_array($order->mr_buyer_b_id, $existBuyer))
+                    @if(in_array($order->mr_buyer_b_id, $existBuyer) || $is_sample)
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">
                           <div class="container-fluid">
@@ -133,6 +133,54 @@
                        </div>
                        <div class="accordion-details">
                             <hr>
+                            @if($is_sample)
+                            <div class="row">
+                                <div class="offset-sm-3 col-sm-6">
+                                    @if (auth()->user()->canany(['Sample PO Import']))
+                                    <form class="" id="excelProcess" method="post" enctype="multipart/form-data"> 
+                                        {{ csrf_field() }} 
+                                        <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">
+                                        <input type="hidden" name="order_qty" id="ord_qty" value="{{ $order->order_qty }}">
+                                        <input type="hidden" name="order_delivery_date" id="ord_delivery_date" value="{{ $order->order_delivery_date }}">
+                                        <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
+                                        <input type="hidden" name="style" id="style_name" value="{{ trim($order->style->stl_no) }}">
+                                        <input type="hidden" name="season_code" id="style_name" value="{{ $getSeason[$order->style->mr_season_se_id]->se_name??'' }}">
+                                        <input type="hidden" name="month_year" id="month_year" value="{{ $order->order_year.'-'.$order->order_month }}">
+                                        <div class="process w-100 mt-3" id="process-file">
+                                            <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                            <div id="differences-area" style="display:none;">
+                                                <div id="differences-table"></div>
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="text" name="diff_message" class="form-control" id="diff_size" placeholder="type comment ...">
+                                                    <label for="diff_size"> Comment </label> 
+                                                </div>
+                                                <br>
+                                            </div>
+                                            
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div class="form-group has-required file-zone">
+                                                        <label for="po_file"> Sample Order PO File Upload </label> 
+                                                        <input type="file" name="po_file" id="po_file" class="">
+                                                    </div>
+                                                    <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    @else 
+                                        <div class="alert alert-solid alert-danger d-flex align-items-center" role="alert">
+                                            <svg class="bi flex-shrink-0 me-2" width="24" height="24">
+                                                <use xlink:href="#exclamation-triangle-fill"></use>
+                                            </svg>
+                                            <div>
+                                                You don't have permission to import PO on Sample Order
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                            @else
                             <div class="row">
                                 <div class="offset-sm-3 col-sm-6">
                                     
@@ -200,6 +248,7 @@
                                 </form>
                                 </div>
                             </div>
+                            @endif
                        </div>
                     </div>
                     @endif
@@ -588,5 +637,58 @@
         
     </script>
     <script src="{{ asset('assets/js/po.js')}}"></script>
+
+    <script type="text/javascript">
+        $('#excelProcess').submit(function(e) {
+            e.preventDefault();
+            $("#alert-section").hide();
+            let formData = new FormData(this);
+            $(".app-loader").show();
+            $.ajax({
+                type:'POST',
+                url: url+"/merch/import-sample-order-po-excel",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: (response) => {
+                    // console.log(response)
+                    $(".app-loader").hide();
+                    if(response.type === 'success' || (response.stage !== undefined && response.stage === 1)){
+                        $.notify('Successfully PO Upload', 'success');
+                        location.reload();
+                    }else{
+                        $("#alert-message").html(response.message);
+                        $("#alert-section").show();
+                        if(response.diff_table !== undefined && response.diff_table !== ''){
+                            $("#differences-table").html(response.diff_table);
+                            $("#differences-area").show();
+                        }
+                    }
+                    
+                },
+                error: function (jqXHR, exception) {
+                    var msg = '';
+                    if (jqXHR.status === 0) {
+                        msg = 'Not connect.\n Verify Network.';
+                    } else if (jqXHR.status == 404) {
+                        msg = 'Requested page not found. [404]';
+                    } else if (jqXHR.status == 500) {
+                        msg = 'Internal Server Error [500].';
+                    } else if (exception === 'parsererror') {
+                        msg = 'Requested JSON parse failed.';
+                    } else if (exception === 'timeout') {
+                        msg = 'Time out error.';
+                    } else if (exception === 'abort') {
+                        msg = 'Ajax request aborted.';
+                    } else {
+                        msg = 'Uncaught Error.\n' + jqXHR.responseText;
+                    }
+                    $(".app-loader").hide();
+                    $("#alert-message").html(msg);
+                    $("#alert-section").show();
+                }
+            });
+        });
+    </script>
 @endpush
 @endsection

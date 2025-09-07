@@ -43,9 +43,8 @@ $global_balance = 0;
         <td width="30" class="text-right"><strong>Credit</strong></td>
         <td width="50" class="text-right"><strong>Closing Balance</strong></td>
     </tr>
-    @php $grand_debit = $grand_credit = 0; @endphp
+    @php $grand_debit = $grand_credit = $grand_debit_without_ob = $grand_credit_without_ob = 0; @endphp
     @foreach($g_entries as $g_entry)
-    @if($g_entry->entry_count > 0)
     @php $debit1 = 0; $credit1 = 0; @endphp
     @foreach($g_entry->entries as $entry2)
     @php
@@ -59,7 +58,10 @@ $global_balance = 0;
         $credit1 += $credit2;
     @endphp
     @endforeach
-    @if($debit1 > 0 || $credit1 > 0)
+    @php 
+    $grand_debit += $g_entry->op_balance > 0 ? $g_entry->op_balance : 0;
+    $grand_credit += $g_entry->op_balance < 0 ? -$g_entry->op_balance : 0; 
+    @endphp
     <tr class="bg-aliceblue">
         <td colspan="5">
             <h4 class="py-2 font-weight-bold">
@@ -70,7 +72,6 @@ $global_balance = 0;
         <td class="text-right">{{ $g_entry->op_balance < 0 ? systemMoneyFormat(-$g_entry->op_balance) : '' }}</td>
         <td></td>
     </tr>
-    @endif
 
     @php $total_debit = 0; $total_credit = 0; $closing_balance = 0; $row_cl_balance = 0; $sl = 1; @endphp
     @foreach($g_entry->entries as $key2 => $entry)
@@ -108,7 +109,7 @@ $global_balance = 0;
         </td>
         <td width="30" class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
         <td width="30" class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
-        <td width="50" class="text-right">{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</td>
+        <td width="50" class="text-right">{{ systemMoneyFormat($row_cl_balance) }}</td>
     </tr>
     @endif
     @endforeach
@@ -133,33 +134,39 @@ $global_balance = 0;
     @endforeach
 
     @if($debit4 > 0 || $credit4 > 0)
+    @php
+        $grand_debit_without_ob += $total_debit > 0 ? $total_debit : 0;
+        $grand_credit_without_ob += $total_credit > 0 ? $total_credit : 0;
+    @endphp
     <tr>
         <td colspan="5" class="text-right"><strong>Total: </strong></td>
         <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance > 0 ? $row_cl_balance : -$row_cl_balance) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance) }}</strong></td>
     </tr>
-    @endif
     @endif
     @endforeach
     @php
     $grand_closing = $grand_debit - $grand_credit;
     @endphp
     <tr>
-        <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
-        <td class="text-right"><strong>{{ $grand_debit > 0 ? systemMoneyFormat($grand_debit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ $grand_credit > 0 ? systemMoneyFormat($grand_credit) : '' }}</strong></td>
-        <td class="text-right"><strong>{{ systemMoneyFormat($grand_closing) }}</strong></td>
+        <td colspan="5" class="text-right"><strong>Grand Total (Without Opening Balance)</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_debit_without_ob) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_credit_without_ob) }}</strong></td>
+        <td class="text-right"></td>
     </tr>
-    <!-- @php
-    $grand_closing = $grand_debit - $grand_credit;
-    @endphp
+    <tr>
+        <td colspan="5" class="text-right"><strong>Grand Total (Including Opening Balance)</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_debit) }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($grand_credit) }}</strong></td>
+        <td class="text-right"></td>
+    </tr>
     <tr>
         <td colspan="5" class="text-right"><strong>Grand Closing Balance</strong></td>
         <td class="text-right"><strong>{{ $grand_closing > 0 ? systemMoneyFormat($grand_closing) : '' }}</strong></td>
         <td class="text-right"><strong>{{ $grand_closing < 0 ? systemMoneyFormat(-$grand_closing) : '' }}</strong></td>
         <td></td>
-    </tr> -->
+    </tr>
 </table>
 
 <span id="pdfLink" class="d-none">{{ $pdf_link }}</span>

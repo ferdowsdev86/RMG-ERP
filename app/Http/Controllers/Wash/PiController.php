@@ -162,7 +162,7 @@ class PiController extends Controller{
             $bmQry = BookingMaster::find($bookings[0]->bm_id);
             $bmQry->pi_qty              = $total_pi_qty;
             $bmQry->pi_value            = $total_pi_value;
-            $bmQry->pi_no               = trim($req['pi_no']);            
+            $bmQry->pi_no               = trim($req['pi_no']);
             $bmQry->unit_id             = $req['unit_id'];
             $bmQry->pi_date             = $req['pi_date'];
             $bmQry->supplier_id         = $req['supplier_id'];            
@@ -353,8 +353,8 @@ class PiController extends Controller{
 
             $mail_notification_data = $approval;
             $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
-            $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
-            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+            $mail_notification_data['mail_subject'] = $input['pi_no'].' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input['pi_no'].'"</b> is
             pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
 
             $notified_users = [];

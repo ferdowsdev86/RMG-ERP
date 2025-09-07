@@ -106,6 +106,23 @@ class RequisitionsController extends Controller
             $data['unit_id'] = '8';
         }
         $data['current_date'] = date('Y-m-d');
+        $data['req_rq'] = $rq = request()->has('rq') ? request()->rq : '';
+        $data['rq_order'] = "";
+        if($rq){
+            $rq_order = DB::table('mr_sample_requisition as msr')
+                ->join('mr_order_entry as moe', 'moe.order_id', 'msr.parent_order_id')
+                ->join('mr_style as stl', 'stl.stl_id', 'msr.style')
+                ->where('req_id', $rq)
+                ->select(
+                    'moe.*',
+                    'stl.stl_no as msr_stl_no', 
+                    'msr.quantity as msr_qty', 
+                    'msr.style as msr_style', 
+                    'msr.hr_unit_id as msr_unit_id'
+                )
+                ->first();
+            $data['rq_order'] = $rq_order ? $rq_order : '';
+        }
         return view('production.foc-requisition.create', compact("data"));
     }
 

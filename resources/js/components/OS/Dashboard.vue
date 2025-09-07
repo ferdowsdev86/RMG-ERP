@@ -140,13 +140,13 @@
                                         <!-- Unit rows -->
                                         <tr v-for="(buyerData, uId) in orderData" :key="uId">
                                             <!-- Unit name -->
-                                            <td>{{ getUnitName(uId) }}</td>
+                                            <td :style="getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700;' : ''">{{ getUnitName(uId) }}</td>
                                             <td class="empty-cell"></td>
 
                                             <!-- For each month -->
                                             <template v-for="month in months">
                                             <!-- For each buyer under that month -->
-                                            <td v-for="buyer in orderDataKeys[month]" :key="month + '-' + buyer"
+                                            <td :style="getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700;' : ''" v-for="buyer in orderDataKeys[month]" :key="month + '-' + buyer"
                                                 :class="['text-center']">
                                                 {{ formatCell(getBuyerQty(buyerData[month], buyer)) }}
                                             </td>

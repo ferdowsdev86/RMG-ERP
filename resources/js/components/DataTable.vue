@@ -82,7 +82,7 @@
             <div class="row mt-2">
                 <div class="col-sm-12 col-md-12">
                     <div class="table-container" ref="scrollableElement">
-                        <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu">
+                        <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu" ref="datatable">
                             <thead>
                                 <tr>
                                     <th class="text-center table-title pr-4" v-for="(column, index) in columns"
@@ -444,6 +444,11 @@ export default {
     },
     computed: {},
     methods: {
+        update(callback) {
+            if (typeof callback === "function") {
+                callback.call(this);
+            }
+        },
         emitAddNew() {
             console.log('emit');
 

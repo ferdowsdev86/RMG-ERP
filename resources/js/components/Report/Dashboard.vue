@@ -59,7 +59,7 @@
             <div class="month_selection">
                 <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" style="font-size: 18px; font-weight: bold;" />
             </div>
-            <div class="top_section mb-3">
+            <div class="top_section mb-3" id="full-dashboard">
                 <template v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">
                     <div class="row">
                         <div class="col pl-2 pr-1">
@@ -413,9 +413,9 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Budget</td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ load_data.summary.total_budget }}</td>
+                                                <td class="text-center">{{ load_data.summary.total_ot_budget }}</td>
+                                                <td class="text-center">{{ load_data.summary.total_non_ot_budget }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">OnRoll</td>
@@ -645,6 +645,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="modal fade apps-modal" id="dateRangeModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
                 <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content" style="height:auto;width: 380px;left: 15%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">

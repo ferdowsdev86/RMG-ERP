@@ -327,10 +327,10 @@ class GroupStatusController extends Controller
                 ->selectRaw('
                     llhpe.unit_id,
                     plan_date,
-                    SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) as total_ot_hour,
-                    SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) as total_man_power,
-                    SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) 
-                    / NULLIF(SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END), 0) AS avg_ot,
+                    SUM(CASE WHEN target_hour > 0 THEN ot_hour + IFNULL(night_ot_hour, 0) ELSE 0 END) AS total_ot_hour,
+                    SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) AS total_man_power,
+                    SUM(CASE WHEN target_hour > 0 THEN ot_hour + IFNULL(night_ot_hour, 0) ELSE 0 END)
+                        / NULLIF(SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END), 0) AS avg_ot,
                     CONCAT(llhpe.unit_id, "|", plan_date) AS unit_plan
                 ')
                 ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
@@ -338,7 +338,20 @@ class GroupStatusController extends Controller
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
                 ->groupBy('llhpe.unit_id', 'plan_date')
                 ->get();
-            // dd($getOtPlan);
+
+            $getBudget = DB::table('hr_budget_master as bm')
+                ->selectRaw('
+                    bm.unit_id,
+                    SUM(ot_emp) as total_ot_emp,
+                    SUM(non_ot_emp) as total_non_ot_emp,
+                    SUM(ot_emp+non_ot_emp) as total_emp
+                ')
+                ->leftJoin('hr_budget_details as bd', 'bm.id', 'bd.budget_id')
+                ->whereNull('bm.end_date')
+                ->whereIn('bm.unit_id', $params['unit'])
+                ->groupBy('bm.unit_id')
+                ->get()
+                ->keyBy('unit_id');
             $achieveLookup = [];
             $achieveSectionOt = [];
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
@@ -378,7 +391,7 @@ class GroupStatusController extends Controller
                     $plan = $groupPlan[$key] ?? null;
 
                     return (object)[
-                        'plan_avg_ot'    => $plan->avg_ot ?? 0,
+                        'plan_avg_ot'    => $plan->avg_ot ?? ($unitId == 8?3:0),
                         'achieve_avg_ot' => $achieve->avg_ot ?? 0,
                         'ot_emp'         => $achieve->ot_emp ?? 0,
                     ];
@@ -392,33 +405,6 @@ class GroupStatusController extends Controller
                     return ($unit->plan_avg_ot != 0 || $unit->achieve_avg_ot != 0);
                 });
             });
-
-            /*$getOtDateUnitWise1 = collect($getOtPlan)
-                ->groupBy('plan_date')
-                ->map(function ($unitsByDate, $date) use ($achieveLookup, $params) {
-                    $units = $unitsByDate->keyBy('unit_id');
-
-                    if (!isset($units[8]) && in_array(8, $params['unit'])) {
-                        $units[8] = (object)[
-                            'unit_id' => 8,
-                            'plan_date' => $date,
-                            'total_ot_hour' => 0,
-                            'total_man_power' => 0,
-                            'avg_ot' => 3,
-                        ];
-                    }
-                    return $units->map(function ($item, $unitId) use ($achieveLookup, $date) {
-                        $key = "$unitId|$date";
-                        $achieve = $achieveLookup[$key] ?? null;
-
-                        return (object)[
-                            'plan_avg_ot'    => $item->avg_ot ?? 0,
-                            'achieve_avg_ot' => $achieve->avg_ot ?? 0,
-                            'ot_emp'         => $achieve->ot_emp ?? 0,
-                        ];
-                    });
-                });*/
-                
             $getOtMtdUnitWise = collect();
 
             foreach ($params['unit'] as $unitId) {
@@ -451,7 +437,7 @@ class GroupStatusController extends Controller
                 $totalOtHour = collect($unitGroup)->sum('total_ot_hour');
 
                 $getOtMtdUnitWise[$unitId] = (object)[
-                    'avg_plan_avg_ot'      => ($totalPlanManPower > 0 && $totalOtHour > 0)?round($totalOtHour/$totalPlanManPower, 2):0,
+                    'avg_plan_avg_ot'      => ($totalPlanManPower > 0 && $totalOtHour > 0)?round($totalOtHour/$totalPlanManPower, 2):($unitId == 8?3:0),
                     // 'avg_plan_avg_ot'      => $avgPlanOtList->count()
                     //     ? round($avgPlanOtList->avg(), 2)
                     //     : 0,
@@ -542,7 +528,7 @@ class GroupStatusController extends Controller
             // Map over units
             $unitWiseData = collect($params['unit'])->map(function($uk) use (
                 $unitWiseEmpData, $getOtPlan, $params, $getOtDateUnitWise, 
-                $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections, $cewData
+                $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections, $cewData, $getBudget
             ) {
                 $q = $unitWiseEmpData[$uk] ?? [];
 
@@ -561,9 +547,12 @@ class GroupStatusController extends Controller
                 $opr = collect($operatorSubsections)->sum(function ($subId) use ($groupSub) {
                     return $groupSub[$subId] ?? 0;
                 });
-                
+                $budget = $getBudget[$uk] ?? null;
                 $data = [
                     'unit_id' => $uk,
+                    'total_budget'     => $budget->total_emp ?? 0,
+                    'total_ot_budget'  => $budget->total_ot_emp ?? 0,
+                    'total_non_ot_budget' => $budget->total_non_ot_emp ?? 0,
                     'total_onroll'     => count($q),
                     'worker_onroll'    => collect($q)->where('as_ot', 1)->count(),
                     'staff_onroll'     => collect($q)->where('as_ot', 0)->count(),

@@ -598,7 +598,7 @@
                                                     <th class="bg-primary sticky-head text-center">Style</th>
                                                     <th class="bg-primary sticky-head text-center">Order</th>
                                                     <th class="bg-primary sticky-head text-center">PO No.</th>
-                                                    <th class="bg-primary sticky-head text-center">Country</th>
+                                                    <!-- <th class="bg-primary sticky-head text-center">Country</th> -->
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
@@ -610,7 +610,7 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" colspan="8"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="7"><b>Total</b></td>
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
@@ -621,7 +621,7 @@
                                                         <td class="text-center">{{po.stl_no}}</td>
                                                         <td class="text-center">{{po.order_code}}</td>
                                                         <td class="text-center">{{po.po_no}}</td>
-                                                        <td class="text-center">{{po.cnt_name}}</td>
+                                                        <!-- <td class="text-center">{{po.cnt_name}}</td> -->
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.po_qty}}</td>
                                                         <td class="text-center">
@@ -638,7 +638,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 12 : 11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 11: 10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -1478,7 +1478,7 @@
                                                             <th class="text-center sticky-head" scope="col">PO NO</th>
                                                             <th class="text-center sticky-head" scope="col">Order Code</th>
                                                             <th class="text-center sticky-head" scope="col">Style No</th>
-                                                            <th class="text-center sticky-head" scope="col">Country</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">Country</th>
                                                             <th class="text-center sticky-head" scope="col">Ex-Fty</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Description</th>
                                                             <th class="text-center sticky-head" scope="col">Color</th>
@@ -1490,7 +1490,7 @@
                                                     <tbody>
                                                         <template v-if="orderLoader">
                                                             <tr>
-                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 9 : 12">
+                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 8 : 12">
                                                                     <i class="fa fa-spinner fa-spin text-primary fa-2x"></i> Loading...
                                                                 </td>
                                                             </tr>
@@ -1513,7 +1513,7 @@
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.po_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.cnt_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">{{ order_item.cnt_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>

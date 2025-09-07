@@ -1597,7 +1597,7 @@ class NewChallanController extends Controller
                 ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', 'byr.b_id')
                 ->leftJoin('mr_buyer as br', 'a.buyer_id', 'br.b_id')
                 ->where('a.pr_challan_master_id', $id)
-                ->select('a.*', DB::raw("COALESCE(a.item, b.item_name) as item_name"), 'byr.b_name','c.cnt_name','o.unit_id','br.b_name as buyer')
+                ->select('a.*', DB::raw("COALESCE(a.item, b.item_name) as item_name"), 'byr.b_name','byr.b_shortname','c.cnt_name','o.unit_id','br.b_name as buyer','br.b_shortname as buyer_shortname')
                 ->get();
 
             $data['shrinkage_group'] = $data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id == 16 ? collect($data['child_general_data'])->groupBy('shrinkage_group')->map(function($q,$sg){
@@ -2285,12 +2285,13 @@ class NewChallanController extends Controller
             {
                 $purchase_orders = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
-                ->join('mr_purchase_order as po', 'po.po_id', '=', 'oc.po_id')
+                // ->join('mr_purchase_order as po', 'po.po_id', '=', 'oc.po_id')
                 ->join('mr_material_color as mmc', 'mmc.clr_id', '=', 'oc.clr_id')
                 ->join('mr_buyer as b','b.b_id','o.buyer_id')
-                ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+                // ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
                 ->where('o.os_unit_id',$os_unit_id)
                 ->where('o.category', '1')
+                ->whereNotNull('oc.po_no')
                 ->when($order_code,function($q) use ($order_code){
                     $q->where('o.os_order_code','like',"%{$order_code}%");
                 })
@@ -2305,10 +2306,10 @@ class NewChallanController extends Controller
                     });
                 })
                 ->when($po_no,function($q) use ($po_no){
-                    $q->where('po.po_no','like',"%{$po_no}%");
+                    $q->where('oc.po_no','like',"%{$po_no}%");
                 })
-                ->select('po.po_id','po.po_no','oc.clr_qty as po_qty','o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_name',
-                'po.po_ex_fty','o.id as order_id',DB::raw('null as stl_id'),'oc.clr_id','po.po_delivery_country as cnt_id','c.cnt_name',
+                ->select('oc.po_id','oc.po_no','oc.clr_qty as po_qty','o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name',
+                'o.odd as po_ex_fty','o.id as order_id',DB::raw('null as stl_id'),'oc.clr_id',
                 DB::raw("'16' as hr_unit_id"),DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),
                 'mmc.clr_code','mmc.clr_addt_name',DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'))
                 ->get();

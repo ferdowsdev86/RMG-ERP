@@ -170,7 +170,68 @@
                                 </td>
                             </tr>
                         </table>
+<template v-if="resultData.wash_colors.length">
+                            <table class="table table-sm table-bordered table-hover mt-2" style="display: table" >
+                                <thead>
+                                    <tr style="background: aliceblue">
+                                        <th scope="col" style="text-align: center;">SL</th>
+                                        <th scope="col" style="text-align: center;">Buyer</th>
+                                        <th scope="col" style="text-align: center;">Order No</th>
+                                        <th scope="col" style="text-align: center;">Style No</th>
+                                        <th scope="col" style="text-align: center;">Color</th>
+                                        <th scope="col" style="text-align: center;">Qty</th>
+                                        <th scope="col" style="text-align: center;">Challan Qty</th>
+                                        <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
+                                        <th scope="col" style="text-align: center;">Received Qty <button class="btn btn-sm btn-warning" @click="copyShiftQty" title="Received All Challan Qty"><i class="fa fa-copy"></i></button></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="9" style="text-align: center"
+                                            v-if="resultData.wash_colors.length == 0">
+                                            No Po Found
+                                        </td>
+                                    </tr>
+                                    <tr v-for="(
+                                            order_item, index
+                                        ) in resultData.wash_colors" :key="index">
+                                        <td style="text-align: center;">{{ index + 1 }}</td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.b_name }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.order_code }}
+                                        </td>
+                                        <td style="text-align: center;">{{ order_item.stl_no }}</td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.clr_name }}
+                                        </td>
 
+
+                                        <td style="text-align: center;">
+                                            {{ order_item.clr_qty }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.shift_qty }}
+                                        </td>
+                                        <td style="text-align: center;"  v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">
+                                            {{ order_item.reject_qty || 0 }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                        <input type="text" v-model="order_item.received_qty" class="form-control text-center">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600 !important;text-align: right;" colspan="5">Total</td>
+                                        <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.clr_qty||0),0) }}</td>
+                                        <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                        <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
+                                        <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template v-else>
                         <table
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
@@ -242,6 +303,7 @@
                                 </tr>
                             </tbody>
                         </table>
+                        </template>
                        </div>
 
 
@@ -270,7 +332,7 @@ export default {
     },
     created() {
         axios
-            .get("/production/challan/list/" + this.challan_id)
+            .get("/production/newchallan/list/" + this.challan_id)
             .then((response) => {
                 if (response.data.type === "success") {
                     this.resultData = response.data.value;

@@ -10,10 +10,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Services\Finance\FinanceService;
+use App\Models\Production\DailyProduction;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
+use App\Models\Production\PrChallanWashColor;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Production\DailyProduction;
+use App\Models\Merch\OrderEntry;
 
 class ChallanReceiveController extends Controller
 {
@@ -115,6 +117,18 @@ class ChallanReceiveController extends Controller
             ->update(['receive_status'=>1,'received_by' => auth()->user()->id,
             'received_time'=>date('Y-m-d H:i:s')]);
             $challanMaster = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])->first();
+            if(count($request->wash_colors) > 0)
+            {
+                foreach ($request->wash_colors as $value) {
+                    $wc = PrChallanWashColor::findOrFail($value['id']);
+                    $wc->received_qty = $value['received_qty'];
+                    $wc->save();
+
+                    $order = OrderEntry::where('order_id',$wc->order_id)->first();
+                    $order->wash_receive_qty = ($order->wash_receive_qty ?? 0) + $value['received_qty'];
+                    $order->save();
+                }
+            }
             $line_target = DB::table('pt_sewing_daily_line_targets')->where([
                 'hr_unit_id' => $request->master_data['to_unit_id'],
                 'production_date' => $challanMaster->challan_date,
@@ -153,7 +167,7 @@ class ChallanReceiveController extends Controller
             $total_production_qty = 0;
 
             foreach ($request->child_general_data as $item) {
-                $total_challan_qty += $item['received_qty'] ?? 0;
+                $total_challan_qty += $item['shift_qty'] ?? 0;
                 // if($challanMaster->challan_type == 4)
                 // {
                 //     $dproduction = DailyProduction::where([
@@ -185,12 +199,12 @@ class ChallanReceiveController extends Controller
 
                 if($dproduction)
                 {
-                    $newProdQty = $dproduction->prod_qty + ($item['received_qty'] ?? 0);
-                    $newRewashQty = $challanMaster->challan_type == 4 ? (($dproduction->rewash_qty ?? 0) + ($item['received_qty'] ?? 0)) : ($dproduction->rewash_qty ?? 0);
+                    $newProdQty = $dproduction->prod_qty + ($item['shift_qty'] ?? 0);
+                    $newRewashQty = $challanMaster->challan_type == 4 ? (($dproduction->rewash_qty ?? 0) + ($item['shift_qty'] ?? 0)) : ($dproduction->rewash_qty ?? 0);
                     $result = $dproduction->update(['prod_qty' => $newProdQty,'rewash_qty' => $newRewashQty]);
                     if($result)
                     {
-                        $total_production_qty += $item['received_qty'] ?? 0;
+                        $total_production_qty += $item['shift_qty'] ?? 0;
                     }
                 }else{
                     $clr = explode(' | ',$item['clr_name']);
@@ -205,7 +219,7 @@ class ChallanReceiveController extends Controller
                         'po_id' => $item['po_id'],
                         'clr_id' => $item['clr_id'],
                         'clr_qty' => $item['po_qty'],
-                        'prod_qty' => $item['received_qty'],
+                        'prod_qty' => $item['shift_qty'],
                         'defect_qty' => 0,
                         'reject_qty' => 0,
                         'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
@@ -215,7 +229,7 @@ class ChallanReceiveController extends Controller
                         'prod_unit_id' => $request->master_data['to_unit_id'],
                         'total_plan_target' => 0,
                         'rewash_status' => $challanMaster->challan_type == 4 ? 1 : 0,
-                        'rewash_qty' => $challanMaster->challan_type == 4 ? $item['received_qty'] : 0,
+                        'rewash_qty' => $challanMaster->challan_type == 4 ? $item['shift_qty'] : 0,
                         'e_stl_no' => $item['stl_no'],
                         'e_order_code' => $item['order_code'],
                         'e_po_no' => $item['po_no'],
@@ -225,10 +239,10 @@ class ChallanReceiveController extends Controller
                     $result = DB::table('daily_productions')->insert($daily_production);
                     if($result)
                     {
-                        $total_production_qty += $item['received_qty'] ?? 0;
+                        $total_production_qty += $item['shift_qty'] ?? 0;
                     }
                 }
-                DB::table('mbm_production.pr_challan_child_general')->where('id',$item['id'])->update(['received_qty'=>$item['received_qty']]);
+                DB::table('mbm_production.pr_challan_child_general')->where('id',$item['id'])->update(['received_qty'=>$item['shift_qty']]);
             }
             if($total_challan_qty != $total_production_qty)
             {

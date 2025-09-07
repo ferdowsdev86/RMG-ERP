@@ -451,16 +451,15 @@
                             </tbody>
                         </table>
                         <table v-if="parseInt(resultData.master_data.challan_type) === 2" class="table table-sm table-bordered  mt-2" style="display: table"  >
-                            <thead>
+                            <template v-if="resultData.wash_colors.length">
+                                 <thead>
                                 <tr>
-                                    <th scope="col" style="text-align: center;">SL#</th>
+                                    <th scope="col" style="text-align: center;">SL</th>
                                     <th scope="col" style="text-align: center;">Buyer</th>
                                     <th scope="col" style="text-align: center;">Order No</th>
                                     <th scope="col" style="text-align: center;">Style No</th>
-                                    <th scope="col" style="text-align: center;">Po No</th>
-                                    <th scope="col" style="text-align: center;">Country</th>
                                     <th scope="col" style="text-align: center;">Color</th>
-                                    <th scope="col" style="text-align: center;">PO Qty</th>
+                                    <th scope="col" style="text-align: center;">Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
                                     <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
                                     <th scope="col" style="text-align: center;">Remarks</th>
@@ -469,7 +468,7 @@
                             <tbody>
                                 <tr>
                                     <td colspan="9" style="text-align: center"
-                                        v-if="resultData.child_general_data.length == 0">
+                                        v-if="resultData.wash_colors.length == 0">
                                         No Po Found
                                     </td>
                                 </tr>
@@ -514,6 +513,72 @@
                                     <td></td>
                                 </tr>
                             </tbody>
+                            </template>
+                            <template v-else>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" style="text-align: center;">SL#</th>
+                                        <th scope="col" style="text-align: center;">Buyer</th>
+                                        <th scope="col" style="text-align: center;">Order No</th>
+                                        <th scope="col" style="text-align: center;">Style No</th>
+                                        <th scope="col" style="text-align: center;">Po No</th>
+                                        <th scope="col" style="text-align: center;">Country</th>
+                                        <th scope="col" style="text-align: center;">Color</th>
+                                        <th scope="col" style="text-align: center;">PO Qty</th>
+                                        <th scope="col" style="text-align: center;">Shipped Qty</th>
+                                        <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
+                                        <th scope="col" style="text-align: center;">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="9" style="text-align: center"
+                                            v-if="resultData.child_general_data.length == 0">
+                                            No Po Found
+                                        </td>
+                                    </tr>
+                                    <tr v-for="(
+                                            order_item, index
+                                        ) in resultData.child_general_data" :key="index">
+                                        <td style="text-align: center;">{{ index + 1 }}</td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.b_name }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.order_code }}
+                                        </td>
+                                        <td style="text-align: center;">{{ order_item.stl_no }}</td>
+                                        <td style="text-align: center;">{{ order_item.po_no }}</td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.cnt_name }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.clr_name }}
+                                        </td>
+
+
+                                        <td style="text-align: center;">
+                                            {{ order_item.po_qty }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.shift_qty }}
+                                        </td>
+                                        <td style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">
+                                            {{ order_item.reject_qty }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ order_item.remarks }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                        <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
+                                        <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                        <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </template>
                         </table>
                         <table v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 2"
                             class="table table-sm table-bordered mt-2" style="display: table" >
@@ -524,7 +589,7 @@
                                     <th scope="col" style="text-align: center;">Style No</th>
                                     <th scope="col" style="text-align: center;">Order No</th>
                                     <th scope="col" style="text-align: center;">Po No</th>
-                                    <th scope="col" style="text-align: center;">Country</th>
+                                    <!-- <th scope="col" style="text-align: center;">Country</th> -->
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
@@ -540,18 +605,18 @@
                                 </tr>
                                 <tr v-for="( order_item, index) in resultData.child_general_data" :key="index">
                                      <td class="text-center">{{ index + 1 }}</td>
-                                    <td class="text-center">{{ order_item.buyer ? order_item.buyer : order_item.b_name }}</td>
+                                    <td class="text-center">{{ order_item.buyer ? order_item.buyer_shortname : order_item.b_shortname }}</td>
                                     <td class="text-center">{{ order_item.stl_no }}</td>
                                     <td class="text-center">{{ order_item.order_code }}</td>
                                     <td class="text-center">{{ order_item.po_no }}</td>
-                                    <td class="text-center">{{ order_item.cnt_name }}</td>
+                                    <!-- <td class="text-center">{{ order_item.cnt_name }}</td> -->
                                     <td class="text-center">{{ order_item.clr_name }}</td>
                                     <td class="text-center">{{ order_item.po_qty }}</td>
                                     <td class="text-center">{{ order_item.shift_qty }}</td>
                                     <td class="text-center">{{ order_item.remarks }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="6">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                     <td></td>

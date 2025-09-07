@@ -9,6 +9,10 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Audit</a>
                 </li>
+                <li>
+                    <i class="ace-icon fa fa-book"></i>
+                    <a href="#">Report</a>
+                </li>
                 <li><a href="#">Ledger Statement</a></li>
             </ul>
         </div>

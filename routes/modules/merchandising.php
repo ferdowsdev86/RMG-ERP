@@ -171,6 +171,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
+    Route::patch('orders/{order}/mark-as-tba', 'OrderController@markAsTba');
+    Route::patch('orders/{order}/unmark-as-tba', 'OrderController@unmarkAsTba');
     Route::get('orders-list-attributes', 'OrderController@listAttributes');
     Route::get('orders-create-attributes', 'OrderController@createAttributes');
     Route::get('orders-create', 'OrderController@create_old');

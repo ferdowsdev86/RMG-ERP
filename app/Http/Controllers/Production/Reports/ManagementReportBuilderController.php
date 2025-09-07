@@ -6,8 +6,10 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Production\Operation\DailyProduction;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\Hr\Line;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -727,12 +729,16 @@ class ManagementReportBuilderController extends Controller
                     END as status"),
 
                     DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
-                    DB::raw("EXISTS (
-                        SELECT 1
-                        FROM mbm_ie.day_efficiency_snap snp
-                        WHERE snp.report_date = dp.prod_date
-                          AND snp.unit_id = dp.prod_unit_id
-                    ) as is_edit_disable")
+                    DB::raw("CASE 
+                            WHEN dp.status = 'Out' AND dp.mr_operation_type_id = 2 
+                            THEN EXISTS (
+                                SELECT 1
+                                FROM mbm_ie.day_efficiency_snap snp
+                                WHERE snp.report_date = dp.prod_date
+                                AND snp.unit_id = dp.prod_unit_id
+                            )
+                            ELSE 0
+                        END as is_edit_disable")
                 )
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 // ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {
@@ -876,43 +882,45 @@ class ManagementReportBuilderController extends Controller
                     ->get()->pluck('report_date')->toArray();
 
                 foreach ($production['values'] as $key => $value) {
-                    if (!array_search($value['prod_date'], $snapShotDates)) {
-                        if($value['edit_category'] == 'new' && (int)$value['prod_qty'] > 0){
-                            $insert[] = [
-                                'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
-                                'hr_unit_id' => $request->data['unit_id'],
-                                'stl_id' => $request->data['stl_id'],
-                                'order_id' => $request->data['order_id'],
-                                'mr_operation_type_id' => $request->opr,
-                                'clr_id' => $request->data['clr_id'],
-                                'po_id' => $request->data['po_id'],
-                                'clr_qty' => $request->data['po_qty'],
+                    if (($request->opr == LINE::OPR_SEWING && $value['status'] == 'Out') && in_array($value['prod_date'], $snapShotDates)) {
+                        continue;
+                    }
+                    
+                    if($value['edit_category'] == 'new' && (int)$value['prod_qty'] > 0){
+                        $insert[] = [
+                            'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
+                            'hr_unit_id' => $request->data['unit_id'],
+                            'stl_id' => $request->data['stl_id'],
+                            'order_id' => $request->data['order_id'],
+                            'mr_operation_type_id' => $request->opr,
+                            'clr_id' => $request->data['clr_id'],
+                            'po_id' => $request->data['po_id'],
+                            'clr_qty' => $request->data['po_qty'],
+                            'prod_qty' => $value['prod_qty'],
+                            'status' => $value['status'],
+                            'prod_date' => $value['prod_date'],
+                            'prod_unit_id' => $request->prod_unit_id,
+                            'e_stl_no' => $request->data['stl_no'],
+                            'e_order_code' => $request->data['order_no'],
+                            'e_po_no' => $request->data['po_no'],
+                            'e_clr_name' => $request->data['full_clr_name'],
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ];
+                    }else if($value['existing_qty'] != $value['prod_qty']){
+                        $update[] = [
+                            'data' => [
                                 'prod_qty' => $value['prod_qty'],
-                                'status' => $value['status'],
-                                'prod_date' => $value['prod_date'],
-                                'prod_unit_id' => $request->prod_unit_id,
-                                'e_stl_no' => $request->data['stl_no'],
-                                'e_order_code' => $request->data['order_no'],
-                                'e_po_no' => $request->data['po_no'],
-                                'e_clr_name' => $request->data['full_clr_name'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s'),
-                            ];
-                        }else if($value['existing_qty'] != $value['prod_qty']){
-                            $update[] = [
-                                'data' => [
-                                    'prod_qty' => $value['prod_qty'],
-                                    'updated_by' => auth()->user()->id
-                                ],
-                                'keyval' => $value['id']
-                            ];
-                            $historyInsert[] = [
-                                'production_id' => $value['id'],
-                                'old_qty' => $value['existing_qty'],
-                                'new_qty' => $value['prod_qty'],
-                                'created_by' => auth()->user()->id,
-                            ];
-                        }
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $value['id']
+                        ];
+                        $historyInsert[] = [
+                            'production_id' => $value['id'],
+                            'old_qty' => $value['existing_qty'],
+                            'new_qty' => $value['prod_qty'],
+                            'created_by' => auth()->user()->id,
+                        ];
                     }
                 }
             }

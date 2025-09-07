@@ -136,7 +136,7 @@
                             @if($is_sample)
                             <div class="row">
                                 <div class="offset-sm-3 col-sm-6">
-                                    @if (auth()->user()->canany(['Sample PO Import ']))
+                                    @if (auth()->user()->canany(['Sample PO Import']))
                                     <form class="" id="excelProcess" method="post" enctype="multipart/form-data"> 
                                         {{ csrf_field() }} 
                                         <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">

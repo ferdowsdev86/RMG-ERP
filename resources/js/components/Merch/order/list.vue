@@ -1009,6 +1009,16 @@ export default {
                     render: this.renderPoStatus
                 },
                 {
+                    title: "TBA",
+                    type: "custom-html",
+                    key: "status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderTBAStatus
+                },
+                {
                     title: "Action",
                     type: "action",
                     key: "actions",
@@ -1101,6 +1111,30 @@ export default {
                                 }
                             }
                         },
+                        {
+                            label: "Mark as TBA",
+                            icon: "fa-lock",
+                            action: this.markAsTBA,
+                            disabled: row => {
+                                if (row.is_tba == 0) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
+                        {
+                            label: "UnMark as TBA",
+                            icon: "fa-lock",
+                            action: this.unmarkAsTBA,
+                            disabled: row => {
+                                if (row.is_tba == 1) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
                     ],
                 },
             ],
@@ -1115,7 +1149,7 @@ export default {
             top: '0px',
             left: '0px',
             lsa_type: ['LSA', 'NON LSA'],
-            loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
+            loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>',
         };
     },
     created() {
@@ -1123,7 +1157,7 @@ export default {
     },
     computed: {
         orderTypeMap() {
-            console.log(this.order_type);
+            // console.log(this.order_type);
             return this.order_type.reduce((map, item) => {
                 map[item.value] = item.key;
                 return map;
@@ -1131,11 +1165,68 @@ export default {
         }
     },
     methods: {
+        markAsTBA(row) {
+            // this.$refs.inside.closeOption();
+            this.$refs.inside.$refs.datatable.click();
+            if (confirm(`Are you sure you want to mark '${row.order_code}' as TBA?`)) {
+                axios.patch(`/merch/orders/${row.order_id}/mark-as-tba`)
+                    .then(res => {
+                        if (res.status == 200) {
+                            $.notify(res.data.message, res.data.status);
+                            let child = this.$refs.inside;
+                            child.update(() => {
+                                let idx = child.options.responseData.findIndex(i => i.order_id == row.order_id)
+                                if (idx !== -1) {
+                                    child.options.responseData[idx].is_tba = true; // or false for unmark
+                                }
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        console.log(err)
+                        if (err && err.response && err.response.data) {
+                            $.notify(err.response.data.message, err.response.data.status);
+                        } else {
+                            // fallback error message
+                            $.notify('Something went wrong', 'error');
+                            console.log('event fired');
+                        }
+                    });
+            }
+        },
+        unmarkAsTBA(row) {
+            // this.$refs.inside.closeOption();
+            this.$refs.inside.$refs.datatable.click();
+            if (confirm(`Are you sure you want to unmark '${row.order_code}' from TBA?`)) {
+                axios.patch(`/merch/orders/${row.order_id}/unmark-as-tba`)
+                    .then(res => {
+                        if (res.status === 200) {
+                            $.notify(res.data.message, res.data.status);
+                            let child = this.$refs.inside;
+                            child.update(() => {
+                                let idx = child.options.responseData.findIndex(i => i.order_id == row.order_id)
+                                if (idx !== -1) {
+                                    child.options.responseData[idx].is_tba = false; // or false for unmark
+                                }
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        console.log(err)
+                        if (err && err.response && err.response.data) {
+                            $.notify(err.response.data.message, err.response.data.status);
+                        } else {
+                            // fallback error message
+                            $.notify('Something went wrong', 'error');
+                        }
+                    });
+            }
+        },
         loadAttributes() {
             this.pageLoader = true;
             axios.get(`/merch/orders-list-attributes`)
             .then((response) => {
-                console.log(response.data)
+                // console.log(response.data)
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
                     this.loadHeaderItem();
@@ -1221,6 +1312,19 @@ export default {
                 ${costingStatus}
                 <span class="tooltip-text">${msg}</span>
             </a>`;
+        },
+        renderTBAStatus(row) {
+            if (row.is_tba == 0) {
+                return `<a class="tooltip-container" style="color: gray">
+                    <i class="las la-circle f-25"></i>
+                    <span class="tooltip-text">Not marked as TBA</span>
+                </a>`
+            } else {
+                return `<a class="tooltip-container">
+                    <i class="las la-dot-circle text-green f-25"></i>
+                    <span class="tooltip-text">Marked as TBA</span>
+                </a>`
+            }
         },
         renderPoStatus(row) {
             if (parseInt(row.po_qty) == 0) {
@@ -1420,7 +1524,7 @@ export default {
                     this.order_summary.commission = response.data.commission;
                     this.order_summary.loader = false;
                 }else{
-                    console.log(response.data.type);
+                    // console.log(response.data.type);
                 }
             })
             .finally(error => {
@@ -1839,7 +1943,7 @@ export default {
                     $('.app-loader').hide();
                 })
             }
-            console.log(this.set_bucket)
+            // console.log(this.set_bucket)
         },
         onChangeOrdQtyChange(ord){
             if(ord.order_qty < ord.liability_qty){

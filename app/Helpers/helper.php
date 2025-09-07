@@ -39,7 +39,7 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\Commercial\SalesContractAmend;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Http\Resources\EloquentBaseDataTableCollection;
-
+use App\Models\PmsModels\Accounts\CostCentre;
 
 if(!function_exists('check_permission')){
 
@@ -1097,9 +1097,23 @@ if(!function_exists('shift_by_code')){
     }
 }
 
+if(!function_exists('cost_center_by_id')){
+    function cost_center_by_id(){
+        return Cache::remember('cost_center', 10000000, function () {
+            return CostCentre::select(
+                'name', 
+                'id',
+                'hr_unit_id', 
+                'hr_department_id',
+            )
+            ->orderBy('name', 'asc')
+            ->get();
+        });
+    }
+}
+
 if(!function_exists('unit_by_id')){
-    function unit_by_id()
-    {
+    function unit_by_id(){
         $unit_permissions = auth()->user()->unit_permissions();
         $data = Cache::remember('unit', Carbon::now()->addHour(12), function () {
             return Unit::orderBy('hr_unit_name','asc')->get()->keyBy('hr_unit_id')->toArray();

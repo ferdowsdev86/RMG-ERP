@@ -437,7 +437,8 @@ class LedgerStatementController extends Controller{
                 $coass .= $coa_id[$ci].',';
                 $ci_coaid = $coa_id[$ci];
                 $cash_ledger_name = ChartOfAccount::find($coa_id[$ci]); //Unit::find($coa_id[$ci]);
-                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', date('Y-m-d', strtotime($from.' -1 days')), $ci_coaid, 1)['opening_balance'];
+                $fromDate = date('Y-m-d', strtotime($from));
+                $unit_wise_op_balance = unit_opening_balance($cash_ledger_name->unit_id, '', $fromDate, $ci_coaid, 1)['opening_balance'];
                 $entries = Entry::with([
                     'entryType',
                     'items.chartOfAccount.accountGroup.accountClass',
@@ -471,22 +472,19 @@ class LedgerStatementController extends Controller{
                 // dd($entries);
                 //return $entries;
                 $g_entries[] = (object) [
-                    'cash_ledger' => $cash_ledger_name->name, //->hr_unit_name,
+                    'cash_ledger' => $cash_ledger_name->name,
                     'op_balance' => $unit_wise_op_balance,
                     'entries' => $entries,
                     'entry_count' => count($entries),
                     'ci_coaid' => $ci_coaid
                 ];
             }
-
-           // return $g_entries;
-
+            
             if($coass){
                 $coass = rtrim($coass,',');
             }
             
             $pdf_link = url('accounting/cash-point-employee-ledger?report_type=pdf&employee_id='.$employee_id.'&coa_ids='.$coass.'&from='.$from.'&to='.$to);
-            //dd($pdf_link);
         }
 
         //return $getCashPoints;

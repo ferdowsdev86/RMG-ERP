@@ -45,7 +45,6 @@ $global_balance = 0;
     </tr>
     @php $grand_debit = $grand_credit = $grand_debit_without_ob = $grand_credit_without_ob = 0; @endphp
     @foreach($g_entries as $g_entry)
-    @if($g_entry->entry_count > 0)
     @php $debit1 = 0; $credit1 = 0; @endphp
     @foreach($g_entry->entries as $entry2)
     @php
@@ -145,7 +144,6 @@ $global_balance = 0;
         <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($row_cl_balance) }}</strong></td>
     </tr>
-    @endif
     @endif
     @endforeach
     @php

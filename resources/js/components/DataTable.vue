@@ -85,16 +85,7 @@
                 <p class="btn btn-transparent" v-show="daterange_filtered.value">{{ daterange_filtered.label }} From: {{
                     daterange.from }} To: {{ daterange.to }}</p>
             </div>
-            <div class="col-sm-12 col-md-4">
-                <button type="button" class="btn btn-primary btn-sm text-white" @click="emitMultipleBundleCut"><i
-                        class="las la-plus"></i> Multiple Bundle Statement</button>
-                <slot name="header_btn" :emitAddNew="emitAddNew"></slot>
-                <div class="form-group has-search" style="width: 300px; float: right;">
-                    <span class="fa fa-search form-control-feedback"></span>
-                    <input type="search" class="form-control border-primary search-input filter-input"
-                        @input.prevent="search($event.target.value)" autofocus placeholder="Type here to search..." />
-                </div>
-            </div>
+            
         </div>
         <template>
             <div class="row mt-2">

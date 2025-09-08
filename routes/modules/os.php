@@ -14,6 +14,7 @@ Route::get('os', function () {
 Route::group(['namespace' => 'OS'], function () {
     // Dashboard
     Route::get('os-dashboard-data', 'OsDashboardController@dashbardData');
+    Route::get('get-os-order-data', 'OsDashboardController@getOsOrderData');
     Route::get('os-prod-data', 'OsDashboardController@prodData');
     Route::get('os-dashboard-details-data', 'OsDashboardController@dashbardDetailsData');
     // order section

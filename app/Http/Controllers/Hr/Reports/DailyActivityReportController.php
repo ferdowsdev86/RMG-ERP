@@ -580,6 +580,13 @@ class DailyActivityReportController extends Controller
                 $attData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function ($join) use ($employeeData) {
                     $join->on('a.as_id', '=', 'emp.as_id')->addBinding($employeeData->getBindings());
                 });
+                if($input['report_type'] == 'ot' && isset($input['night_flag'])) {
+                    if($input['night_flag'] == 1) {
+                        $attData->where('night_flag', 1);
+                    }elseif($input['night_flag'] == 0) {
+                        $attData->where('night_flag', '!=', 1);
+                    }
+                }
             } elseif ($input['report_type'] == 'absent') {
                 $attData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function ($join) use ($employeeData) {
                     $join->on('a.associate_id', '=', 'emp.associate_id')->addBinding($employeeData->getBindings());

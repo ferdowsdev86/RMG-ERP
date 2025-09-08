@@ -2,18 +2,20 @@
     <div class="container-fluid panel py-2">
 
         <div class="row mb-4">
-            <div class="col-md-9 col-sm-12 col-xs-12 d-flex">
+            <div class="col-md-4 col-sm-12 col-xs-12 d-flex">
                 <h4 class="font-weight-bold">OT Analysis Dashboard </h4>
 
+                
+            </div>
+            <div class="col-md-8 col-sm-12 col-xs-12 text-right font-weight-bold d-flex justify-content-end">
                 <div class="d-flex" style="align-items: center;">
                     <div class="form-check" v-for="(unit,i) in units" :key="i">
                         <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="unit.hr_unit_id" @change="fetchAll()">
                         <label class="form-check-label mr-3" :for="`unit_${i}`"><b style="font-size: 15px;">{{ unit.hr_unit_short_name }}</b></label>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-3 col-sm-12 col-xs-12 text-right font-weight-bold d-flex justify-content-end">
-                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" style="width: 120px;" /> <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
+                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" style="width: 120px;" />
+                 <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
             </div>
         </div>
 
@@ -35,11 +37,11 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-2">
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.month_plan_ot_hrs) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.month_plan_ot_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.month_plan_ot_cost) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.month_plan_ot_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
                             </div>
@@ -51,15 +53,15 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-3">
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
+                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
                                 </div>
                             </div>
@@ -71,19 +73,19 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-4">
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_hrs) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_ot) ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_ot) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Achieve OT Hrs (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_hrs) ?? 0 }}</span></div>
+                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance Hrs (+/-) (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.avg_ot ?? 0 }}</span></div>
+                                    <div class="highlight border"><span>{{ dashboard.avg_ot ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Today Avg OT Hrs</div>
                                 </div>
                             </div>
@@ -627,9 +629,10 @@ export default {
     border-radius: 5px;
     box-sizing: border-box;
     text-decoration: none;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+    /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     background: linear-gradient(0deg, #ddd, #fff);
-    transition: .5s;
+    transition: .5s; */
 }
 .highlight:hover {
             transform: translateY(-2px);
@@ -641,7 +644,7 @@ export default {
     width: 100%;
     height:100%;
     display:block;
-    background: linear-gradient(0deg, #fff, #ddd);
+    /* background: linear-gradient(0deg, #fff, #ddd); */
     border-radius: 5px;
     line-height: calc(60px - 12px);
     transition: .5s;

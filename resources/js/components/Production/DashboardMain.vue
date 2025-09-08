@@ -177,7 +177,7 @@
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Worker</th>
-                                                        <td></td>
+                                                        <td>{{ load_data.summary.total_ot_budget }}</td>
                                                         <td>{{load_data.summary.worker_onroll }}</td>
                                                         <td>{{load_data.summary.worker_present }}</td>
                                                         <td>{{load_data.summary.worker_leave }}</td>
@@ -187,7 +187,7 @@
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Staff</th>
-                                                        <td></td>
+                                                        <td>{{ load_data.summary.total_non_ot_budget }}</td>
                                                         <td>{{load_data.summary.staff_onroll }}</td>
                                                         <td>{{load_data.summary.staff_present }}</td>
                                                         <td>{{load_data.summary.staff_leave }}</td>
@@ -197,7 +197,7 @@
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Total</th>
-                                                        <td></td>
+                                                        <td>{{ load_data.summary.total_budget }}</td>
                                                         <th>{{load_data.summary.total_onroll }}</th>
                                                         <th>{{load_data.summary.total_present }}</th>
                                                         <th>{{load_data.summary.total_leave }}</th>
@@ -606,9 +606,9 @@
                                                         <tbody>
                                                             <tr>
                                                                 <td class="text-center table-active">Budget</td>
-                                                                <td class="text-center"></td>
-                                                                <td class="text-center"></td>
-                                                                <td class="text-center"></td>
+                                                                <td class="text-center">{{ load_data.summary.total_budget }}</td>
+                                                                <td class="text-center">{{ load_data.summary.total_ot_budget }}</td>
+                                                                <td class="text-center">{{ load_data.summary.total_non_ot_budget }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <td class="text-center table-active">OnRoll</td>

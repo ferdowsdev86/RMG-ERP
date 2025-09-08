@@ -33,7 +33,7 @@
                             :class="['text-center']">
                             {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
                         </td>
-                        <td v-if="$parent.orderDataKeys[month].length > 0" :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700;' : 'background-color: #fce1d1; font-weight: 700;'" class="text-center">{{ $parent.formatCell(buyerData[month].total) }}</td>
+                        <td @click="$parent.getDetails(uId, month, null)" v-if="$parent.orderDataKeys[month].length > 0" :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'background-color: #fce1d1; font-weight: 700; cursor: pointer;'" class="text-center">{{ $parent.formatCell(buyerData[month].total) }}</td>
                         <td v-else class="text-center">-</td>
                     </template>
                 </tr>
@@ -44,10 +44,10 @@
                     <td class="empty-cell"></td>
 
                     <template v-for="month in $parent.months">
-                        <td v-for="buyer in $parent.orderDataKeys[month]" :key="'total-' + month + '-' + buyer" class="text-center">
+                        <td style="cursor: pointer;" @click="$parent.getDetails(null, month, buyer)" v-for="buyer in $parent.orderDataKeys[month]" :key="'total-' + month + '-' + buyer" class="text-center">
                             <strong>{{ $parent.getTotalForBuyerMonth(month, buyer) }}</strong>
                         </td>
-                        <td v-if="$parent.orderDataKeys[month].length > 0" class="text-center"><strong>{{ $parent.getMonthUnitTotal(month) }}</strong></td>
+                        <td style="cursor: pointer;" @click="$parent.getDetails(null, month, null)" v-if="$parent.orderDataKeys[month].length > 0" class="text-center"><strong>{{ $parent.getMonthUnitTotal(month) }}</strong></td>
                         <td v-else class="text-center">-</td>
                     </template>
                 </tr>
@@ -58,7 +58,7 @@
                     <td style="background-color: #9dd3da;" class="empty-cell"></td>
 
                     <template v-for="month in $parent.months">
-                    <td style="background-color: #9dd3da;" :colspan="$parent.orderDataKeys[month].length + 1" class="text-center">
+                    <td @click="$parent.getDetails(null, month, null)" style="background-color: #9dd3da; cursor: pointer;" :colspan="$parent.orderDataKeys[month].length + 1" class="text-center">
                         <strong>{{ $parent.getMonthTotal(month) }}</strong>
                     </td>
                     </template>

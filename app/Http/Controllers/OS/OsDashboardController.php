@@ -148,15 +148,14 @@ class OsDashboardController extends Controller
                 "ou.shortcode", 
                 "os.os_order_code",
                 "os.odd as delivery_date",
-                DB::raw("SUM(os.order_qty) as plan_qty"), 
-                DB::raw("COALESCE(SUM(os.order_qty) - SUM(odp.finish_qty + odp.packing_qty + odp.ship_qty), 0) as prod_qty"),
+                DB::raw("SUM(odp.clr_qty) as plan_qty"), 
+                DB::raw("COALESCE(SUM(odp.clr_qty) - SUM(odp.finish_qty + odp.packing_qty + odp.ship_qty), 0) as prod_qty"),
                 DB::raw("COALESCE(SUM(odp.finish_qty + odp.packing_qty), 0) as ready_to_ship_qty"),
                 DB::raw("COALESCE(SUM(odp.ship_qty), 0) as ship_qty"),
-                DB::raw("MIN(odp.prod_date) as first_prod_date"),
-                DB::raw("DATE_FORMAT(odp.prod_date, '%Y-%m') as prod_month_year")
+                DB::raw("DATE_FORMAT(STR_TO_DATE(os.month_year, '%Y-%m'), '%b-%y') as prod_month_year")
             )
             ->leftJoin("mbm_os.os_units as ou", "ou.id", "os.os_unit_id")
-            ->leftJoin("mbm_os.os_daily_productions as odp", "odp.os_order_id", "os.id")
+            ->leftJoin("mbm_os.os_order_color as odp", "odp.os_order_id", "os.id")
             ->leftJoin("mr_material_color as mmc", "mmc.clr_id", "odp.clr_id")
             ->when(!empty($request->os_unit_id), function ($q) use ($request) {
                 $q->where('os.os_unit_id', $request->os_unit_id);
@@ -187,7 +186,7 @@ class OsDashboardController extends Controller
         if ($osProductions->count() > 0) {
             $unitName = $osProductions->first()->unit_name;
         }
-        
+        // dd($osProductions);
         $osProductions = $osProductions
             ->groupBy(['prod_month_year', 'shortcode'])
             ->map(function ($items) {

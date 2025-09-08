@@ -712,6 +712,7 @@
                                                 <tbody class="xyz-body" v-if="osNTbaDetailsData != null">
                                                     <!-- Unit-level grand total -->
                                                     <tr v-if="Object.values(osNTbaDetailsData.details).length > 1">
+
                                                         <td style="background-color: #ffe2bb;" colspan="3">&nbsp;</td>
                                                         <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.plan_qty }}
@@ -731,6 +732,7 @@
                                                     <template v-for="(monthGrp, monthYear) in osNTbaDetailsData.details">
                                                         <!-- Month-level total -->
                                                         <tr class="fwb text-center" v-if="Object.values(monthGrp.details).length > 1">
+
                                                             <td style="background-color: #f8f0e5;" nowrap>{{ monthYear || 'N/A' }}</td>
                                                             <td style="background-color: #f8f0e5;" colspan="2">&nbsp;</td>
                                                             <td style="background-color: #f8f0e5;">{{ monthGrp.total.plan_qty }}</td>

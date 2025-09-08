@@ -18,6 +18,7 @@
                 <span type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport">
                   <i class="las la-print"></i> Print
                 </span>
+                <a target="_blank" class="btn btn-sm btn-danger ml-3" :href="pdfUrl"><i class="fa fa-file-pdf-o text-white"></i></a>
               </div>
             </div>
           </div>
@@ -38,16 +39,24 @@
 
 
             <div v-else>
+              <!-- Header row with title center + logo right -->
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="flex-grow-1 text-center">
+                  <h3 class="m-0" style="text-decoration: underline;">
+                    Cutting Statement
+                  </h3>
+                </div>
+                <div class="ml-3">
+                  <img v-if="statement.length && statement[0].hr_unit_logo" :src="statement[0].hr_unit_logo"
+                    :alt="statement[0].unit_name" style="max-width:120px; height:auto;">
+                  <h5 v-else>Unit - {{ statement[0]?.unit_name }}</h5>
+                </div>
+              </div>
               <!-- Loop through each statement -->
               <div v-for="(st, idx) in statement" :key="idx" class="mb-5 border p-3">
-                <h4 class="text-center mb-3" style="text-decoration: underline;">
-                  Cutting Statement (ST-{{ st.statement_id }})
+                <h4 class="mb-3" style="text-decoration: underline;">
+                  ST-{{ st.statement_id }}
                 </h4>
-
-                <div style="width:33%; float: left; text-align: right; ">
-                  <img v-if="st.hr_unit_logo" :src="st.hr_unit_logo" :alt="st.unit_name" style="width:80px;">
-                  <h5 v-else class="text-left">Unit-{{ st.unit_name }}</h5>
-                </div>
 
                 <!-- Summary -->
                 <table class="table table-bordered table-sm mb-3" style="width:100%;">
@@ -149,6 +158,12 @@ export default {
   data() {
     return {
       pageloader: false
+    }
+  },
+  computed: {
+      pdfUrl() {
+        const ids = this.statement.map(st => st.statement_id).join(",");
+        return `/production/bundle-cut/multiple-statement?ids=${ids}`;
     }
   },
   methods: {

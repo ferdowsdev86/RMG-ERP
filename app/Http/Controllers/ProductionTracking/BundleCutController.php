@@ -1560,6 +1560,157 @@ class BundleCutController extends Controller
         }
     }
 
+    public function show(Request $request)
+    {
+        try {
+        $idsParam = $request->query('ids');
+        if (empty($idsParam)) {
+            abort(400, 'No statement IDs provided');
+        }
+
+        $ids = explode(',', $idsParam);
+
+        // Validate that all IDs are numeric
+        foreach ($ids as $id) {
+            if (!is_numeric($id)) {
+                abort(400, 'Invalid statement ID detected');
+            }
+        }
+
+        $bundles = DB::table('mbm_production.bundle_statement as bs')
+            ->select(
+                'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'u.name as created_by',
+                'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 
+                'cpm.gsl_style', 'cpm.stl_description', 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 's.stl_no',
+                DB::raw("CONCAT('Line-',l.hr_line_name) as line_name"),
+                DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
+            )
+            ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
+            ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'bs.cpms_id', '=', 'cpms.id')
+            ->leftJoin('mbm_production.bundle_cut_master as bcm', 'bs.bcm_id', '=', 'bcm.id')
+            ->leftJoin('mr_style as s', 'cpm.stl_id', 's.stl_id')
+            ->leftJoin('hr_line as l', 'bs.line_id', 'l.hr_line_id')
+            ->leftJoin('users as u', 'bs.created_by', 'u.id')
+            ->whereIn('bs.id', $ids)
+            ->get();
+
+        if ($bundles->isEmpty()) {
+            abort(404, 'No statements found');
+        }
+
+        $finalBundles = [];
+        foreach ($bundles as $bundle) {
+            $units = collect(unit_by_id())->firstWhere('hr_unit_id', $bundle->unit_id);
+            $buyers = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+
+            $bundle->code = 'ST-' . $bundle->id;
+            $bundle->unit_name = $units['hr_unit_short_name'] ?? null;
+
+            if (!empty($units['hr_unit_logo'])) {
+                $logoPath = public_path($units['hr_unit_logo']);
+                if (file_exists($logoPath)) {
+                    $logoMime = mime_content_type($logoPath);
+                    $logoData = base64_encode(file_get_contents($logoPath));
+                    $bundle->unit_logo = "data:$logoMime;base64,$logoData";
+                } else {
+                    $bundle->unit_logo = null;
+                }
+            } else {
+                $bundle->unit_logo = null;
+            }
+
+            $bundle->buyer_name = $buyers[$bundle->b_id] ?? null;
+            $bundle->order_no = null;
+            $bundle->clr_name = null;
+            $bundle->garment_qty = 0;
+
+            if (!empty($bundle->order_data)) {
+                $ordData = json_decode($bundle->order_data, true);
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    $ordColumn = array_column($ordData, 'order_code');
+                    $bundle->order_no = implode(',', $ordColumn);
+
+                    $sltColumn = array_filter(array_column($ordData, 'stl_no'));
+                    if (count($sltColumn) > 0) {
+                        $bundle->stl_no = implode(',', $sltColumn);
+                    }
+
+                    $bundle->garment_qty = array_sum(array_column($ordData, 'order_qty'));
+                }
+            }
+
+            if (!empty($bundle->clr_data)) {
+                $clrData = json_decode($bundle->clr_data, true);
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    $clrCode = [];
+                    foreach ($clrData as $clr) {
+                        $clrCode[] = $clr['clr_name'] . '-' . $clr['clr_addt_name'];
+                    }
+                    $bundle->clr_name = implode(',', $clrCode);
+                }
+            }
+
+            unset($bundle->order_data, $bundle->clr_data);
+
+            $stData = DB::table('mbm_production.bundle_statement_details as bsd')
+                ->select(
+                    'bsd.size_no',
+                    'bsd.po_qty', 'po.ref_po_no', 'po.po_no as actual_po_no', 'po.po_id',
+                    DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
+                    DB::raw("CASE 
+                                WHEN po.ref_po_no != '' 
+                                    THEN CASE 
+                                        WHEN po.po_type = 'ppk' THEN CONCAT(po.ref_po_no, ' (PPK)') 
+                                        ELSE po.ref_po_no 
+                                    END 
+                                ELSE po.po_no 
+                            END AS ref_po_no"),
+                    DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
+                    'c.cnt_name AS country'
+                )
+                ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
+                ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->where('bsd.bs_id', $bundle->id)
+                ->get();
+
+            $sizes = $stData->groupBy('size_no')->map(function ($group, $size_no) {
+                return [
+                    'size_no' => $size_no,
+                    'size_qty' => $group->sum('po_qty'),
+                ];
+            });
+
+            $po_data = $stData->groupBy('po_id')->map(function ($group) {
+                $first = $group->first();
+                return (object) [
+                    'split_po_no' => ($first->ref_po_no != $first->po_no) ? $first->actual_po_no : null,
+                    'po_no' => $first->ref_po_no ?: $first->po_no,
+                    'delivery_dt' => $first->delivery_dt,
+                    'country' => $first->country,
+                    'size' => $group->groupBy('size_no')->map(fn($items) => $items->sum('po_qty')),
+                    'total_qty' => $group->sum('po_qty')
+                ];
+            })->values();
+
+            $finalBundles[] = [
+                'bundle' => $bundle,
+                'sizes' => $sizes,
+                'po_data' => $po_data,
+            ];
+        }
+
+        $pdf = Pdf::loadView('production_tracking.report.bundle-cut-multi-statement-pdf', compact('finalBundles'))
+            ->setPaper('A4', 'landscape');
+
+        return $pdf->download('cutting-multiple-statements.pdf');
+    } catch (\Exception $e) {
+        return response()->json([
+            'type' => 'error',
+            'message' => $e->getMessage(),
+        ]);
+    }
+    }
+
     public function getPoSizeRecords($id)
     {
         $data['type'] = 'error';

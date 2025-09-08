@@ -1,15 +1,180 @@
 <template>
     <div>
+        <!-- Multiple Bundle Cut -->
+        <div class="top-nav-btn top-nav-adjust">
+            <button type="button" class="btn btn-primary btn-sm text-white" @click="emitMultipleBundleCut"><i
+                    class="las la-plus"></i> Multiple Bundle Statement</button>
+        </div>
         <div class="panel">
             <div class="panel-body">
-                <DataTable
-                    :dataUrl="dataUrl"
-                    :columns="columns"
-                    ref="inside"
-                    :exports="exports"
-                />
+                <DataTable :dataUrl="dataUrl" :columns="columns" ref="inside" :exports="exports" />
             </div>
         </div>
+        
+        <template>
+
+            <div v-if="showMultipleBundleCutModal" id="right_modal_item" role="dialog"
+                aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true"
+                style="display: block">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+                    <div v-if="loader" class="modal-content">
+                        <div class="row">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Multiple Bundle Statement</h5>
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="showMultipleBundleCutModal = false">
+                                <i class="fa fa-times-circle"></i> Close
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="sampleModal">
+                                <div class="container-fluid">
+
+                                    <div class="row">
+                                        <div class="col-lg-2">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.unit_id" :options="units"
+                                                    label="name" :reduce="unit => unit.id" :id="'unit_id'"
+                                                    placeholder="Unit ..."></v-select>
+                                                <label :for="'unit_id'">Unit</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.order" :filterable="false"
+                                                    :options="orderList" label="order_code" :reduce="(order) => order"
+                                                    @search="onOrderSearch" @input="onChangeOrd"
+                                                    placeholder="Search order No. ...">
+                                                </v-select>
+                                                <label>Order No</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3" v-if="parseFloat(order_clr_list.length) > 0">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.clr_id" :options="order_clr_list"
+                                                    label="clr_name" :reduce="(clr) => clr" id="filter-clr-id"
+                                                    placeholder="Select Color ...">
+                                                    <template slot="no-options">
+                                                        Type to search color ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="filter-clr-id">PO Color </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3" v-if="parseFloat(style_clr_list.length) > 0">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.stl_clr_id" :options="style_clr_list"
+                                                    label="clr_name" :reduce="(clr) => clr" id="filter-stl-clr-id"
+                                                    placeholder="Select style Color ..." append-to-body>
+                                                    <template slot="no-options">
+                                                        Type to search style color ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="filter-stl-clr-id">Style Color </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <button type="button" class="btn btn-sm btn-primary"
+                                                @click.prevent="searchMultipleBundleCut">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                        <div class="col-lg-2 text-right">
+                                            <button type="button" class="btn btn-sm btn-success"
+                                                v-if="selectedIds.length > 0" @click.prevent="selectedView">
+                                                <i class="fa fa-eye"></i> View
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <hr class="mt-4 mb-6" />
+                                    <div class="row">
+                                        <div class="px-3 w-100 table-responsive"
+                                            style="max-height: calc(100vh - 345px); z-index: 99;">
+                                            <table class="table table-sm table-bordered table-hover"
+                                                style="display: table">
+                                                <thead>
+                                                    <tr class="sticky-top" style="background: aliceblue;">
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">SL.</th>
+                                                        <th scope="col">Code</th>
+                                                        <th scope="col">Unit</th>
+                                                        <th scope="col">Buyer</th>
+                                                        <th scope="col">Order</th>
+                                                        <th scope="col">Color</th>
+                                                        <th scope="col">Cut No</th>
+                                                        <th scope="col">Date</th>
+                                                        <th scope="col">Line</th>
+                                                        <th scope="col">Qty</th>
+                                                        <th scope="col">Created By</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(item, index) in dataList" :key="item.id">
+                                                        <td>
+                                                            <input type="checkbox"
+                                                                :value="{ statement_id: item.id, cpm_id: item.cpm_id, hr_unit_id: item.unit_id, unit_name: item.hr_unit_short_name, buyer_id: item.b_id, buyer_name: item.b_shortname, order_data: item.order_data, clr_data: item.clr_data, cut_no: item.cut_no, statement_date: item.statement_date, hr_line_name: item.hr_line_name, line_id: item.line_id, total_qty: item.total_qty, created_by: item.created_by, name: item.name, clr_qty: item.clr_qty, stl_id: item.stl_id, style_name: item.stl_no, excess_cut_prctg: item.excess_cut_prctg, stl_description: item.stl_description, order_qty: item.order_qty, hr_unit_logo: item.hr_unit_logo }"
+                                                                v-model="selectedIds">
+                                                        </td>
+                                                        <td>{{ index + 1 }}</td>
+                                                        <td>{{ `ST-${item.id}` }}</td>
+                                                        <td>{{ item.hr_unit_short_name }}</td>
+                                                        <td>{{ item.b_shortname }}</td>
+                                                        <td>
+                                                            <span v-for="(order, i) in JSON.parse(item.order_data)"
+                                                                :key="i">
+                                                                {{ order.order_code }}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span v-for="(clr, i) in JSON.parse(item.clr_data)"
+                                                                :key="i">
+                                                                {{ clr.clr_name }} - {{ clr.clr_addt_name }}
+                                                            </span>
+                                                        </td>
+                                                        <td>{{ item.cut_no }}</td>
+                                                        <td>{{ item.statement_date }}</td>
+                                                        <td>{{ item.hr_line_name }}</td>
+                                                        <td>{{ item.total_qty }}</td>
+                                                        <td>{{ item.name }}</td>
+                                                    </tr>
+                                                    <tr v-if="!dataList.length">
+                                                        <td colspan="12" class="text-center text-muted">No data found
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <MultipleStView v-if="multipleStModal" :statement="multiple_statement" @hideModal="multipleStModal = false" />
+        <!-- End Multiple Bundle Cut -->
         <StatementView v-if="statementModal" :statement="single_statement" @hideModal="statementModal = false" />
     </div>
 </template>
@@ -17,16 +182,34 @@
 <script>
 import StatementView from './StView.vue';
 import DataTable from '../../DataTable.vue';
+import MultipleStView from './MultipleStView.vue';
 export default {
-    name:'BundleStatement',
+    name: 'BundleStatement',
     components: {
-        StatementView,DataTable
+        StatementView, DataTable, MultipleStView
     },
     data() {
         return {
-            base_url:window.location.origin,
+            base_url: window.location.origin,
+            multipleStModal: false,
+            showMultipleBundleCutModal: false,
             statementModal: false,
+            unitList: [],
+            orderList: [],
+            order_clr_list: [],
+            style_clr_list: [],
+            dataList: [],
+            selectedIds: [],
             dataUrl: "/production/bundle-statement-data",
+            fields: {
+                unit_id: "",
+                order_id: "",
+                style_id: "",
+                clr_id: "",
+                stl_clr_id: "",
+                article_id: "",
+                order: {},
+            },
             columns: [
                 {
                     title: "SL",
@@ -165,7 +348,7 @@ export default {
                 print: true,
             },
             single_statement: {},
-            units:[]
+            multiple_statement: {}
         };
     },
     props: ['attributes'],
@@ -174,14 +357,14 @@ export default {
     },
     created() {
         this.loadHeaderItem();
-        this.units =  Object.entries(this.attributes.unit_list).map(([id, name]) => ({id:parseInt(id),name}));
+        this.units = Object.entries(this.attributes.unit_list).map(([id, name]) => ({ id: parseInt(id), name }));
     },
     watch: {
         // 
     },
 
     methods: {
-        loadHeaderItem(){
+        loadHeaderItem() {
             const unitOptions = Object.keys(this.attributes.unit_list).map(key => ({ value: key, label: this.attributes.unit_list[key] }));
             const unitColumn = this.columns.find(column => column.key === 'unit_id');
             if (unitColumn) {
@@ -196,12 +379,87 @@ export default {
         },
         st_view(row) {
             this.single_statement = row;
-            this.statementModal = true;   
+            this.statementModal = true;
+        },
+        emitMultipleBundleCut() {
+            this.showMultipleBundleCutModal = true;
+        },
+        onChangeOrd() {
+            //console.log(this.fields.order);
+            this.order_clr_list = [];
+            this.style_clr_list = [];
+            let stl_id = this.fields.order.mr_style_stl_id;
+            axios.get('/merch/search/style-wise-color-info/' + stl_id).then((rsp) => {
+                //console.log(rsp);
+                if (rsp.data.po_colors.length > 0) {
+                    this.order_clr_list = rsp.data.po_colors;
+                } else if (rsp.data.stl_colors.length > 0) {
+                    this.style_clr_list = rsp.data.stl_colors;
+                }
+            })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.orderList = [];
+                    axios.get(`/merch/search/buyer-order-info-list?search_text=${search}`)
+                        .then((rsp) => {
+                            this.orderList = rsp.data;
+                            console.log(this.orderList);
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        searchMultipleBundleCut(event) {
+            if (event) event.preventDefault();
+            this.showMultipleBundleCutModal = true;
+            console.log('searchMultipleBundleCut', this.fields);
+
+            axios.get(`/production/order-color-wise-statement-list?order_id=${this.fields.order.order_id}&color_id=${this.fields.clr_id.clr_id}&unit_id=${this.fields.unit_id}`)
+                .then((rsp) => {
+                    console.log(rsp);
+                    this.dataList = rsp.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+        selectedView() {
+            // `selectedIds` already contains all checked IDs
+            console.log('Selected IDs:', this.selectedIds);
+
+            axios.post('/production/multiple-statement-list-view', { selected: this.selectedIds }, {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => {
+                    console.log(res.data)
+                    this.multiple_statement = res.data.statements;
+                    this.multipleStModal = true;
+                })
+                .catch(err => console.error(err));
+        },
+        closeMultipleBundleCutModal() {
+            this.showMultipleBundleCutModal = false;
         }
     }
 }
 </script>
 
 <style scoped>
-
+    .top-nav-adjust {
+        margin-top: -56px;
+    }
 </style>

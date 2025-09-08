@@ -143,7 +143,7 @@ class OsDashboardController extends Controller
     //     dd($request->all());
         $osProductions = DB::table("mbm_os.os_orders as os")
             ->select(
-                "ou.unit_name",
+                DB::raw("'' as unit_name"),
                 "os.id as os_order_id",
                 "ou.shortcode", 
                 "os.os_order_code",

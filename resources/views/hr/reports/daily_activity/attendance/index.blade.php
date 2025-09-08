@@ -257,6 +257,19 @@
                                               </div>
                                             </div>       
                                         </div>
+                                        <div id="shift_section" style="display: none">
+                                            <div class="row">
+                                              <div class="col-12 pr-0">
+                                                <div class="form-group has-float-label select-search-group">
+                                                    <?php
+                                                        $shiftType = ['-1'=>'All', '0'=>'Day','1'=>'Night'];
+                                                    ?>
+                                                    {{ Form::select('night_flag', $shiftType, '-1', ['class'=>'form-control capitalize', 'id'=>'shift_flag']) }}
+                                                  <label for="shift_flag">Shift</label>
+                                                </div>
+                                              </div>
+                                            </div>       
+                                        </div>
                                         <div class="form-group">
                                           <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" ><i class="fa fa-save"></i> Generate</button>
                                         </div>
@@ -661,12 +674,14 @@ $(document).ready(function(){
     //Report type
     $('#reportType').on("change", function(){
       var type = $(this).val();
+      $("#shift_section").hide();
       // console.log(type);
       $('input[name="employee"]').val('');
       if(type == 'ot'){
         $('#reportGroupHead').append('<option value="ot_hour">OT Hour</option>');
         $('#reportGroupHead').val('ot_hour');
         $('#reportGroup').val('ot_hour').change();
+        $("#shift_section").show();
       }else{
         $("#reportGroupHead option[value='ot_hour']").remove();
         $('#reportGroupHead').val('as_department_id');

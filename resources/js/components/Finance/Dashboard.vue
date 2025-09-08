@@ -95,15 +95,15 @@
                                     <tbody>
                                         <tr>
                                             <td>Sept 25</td>
-                                            <td></td>
+                                            <td class="text-right">0</td>
                                         </tr>
                                         <tr>
                                             <td>Aug 25</td>
-                                            <td></td>
+                                            <td class="text-right">0</td>
                                         </tr>
                                         <tr>
                                             <td>Jul 25</td>
-                                            <td></td>
+                                            <td class="text-right">0</td>
                                         </tr>
                                     </tbody>
                                 </table>

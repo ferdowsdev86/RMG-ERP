@@ -48,27 +48,7 @@
                             <label class="text-dark">Monthly Cost</label>
                         </div>
                     </div>
-
-                    <div class="card pb-0 bg-white">
-                        <div class="form-group has-float-label mb-0">
-                            <div class="grid-row-3">
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
-                                </div>
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
-                                </div>
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
-                                </div>
-                            </div>
-                            <label class="text-dark">Cost MTD</label>
-                        </div>
-                    </div>
-
+                    
                     <div class="card pb-0 bg-white">
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-4">
@@ -92,6 +72,26 @@
                             <label class="text-dark">Hrs MTD</label>
                         </div>
                     </div>
+                    <div class="card pb-0 bg-white">
+                        <div class="form-group has-float-label mb-0">
+                            <div class="grid-row-3">
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
+                                </div>
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
+                                </div>
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
+                                </div>
+                            </div>
+                            <label class="text-dark">MTD Cost ({{ dateFormat(dashboard.from_date,'DD-MMM-YYYY')+' To '+dateFormat(dashboard.to_date,'DD-MMM-YYYY') }})</label>
+                        </div>
+                    </div>
+                    
                 </div>
                 <div class="metric-container pt-3">
                     <div class="card border" style="width: 24%;">
@@ -248,85 +248,64 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="col-8 table-responsive mt-3 px-3 d-flex">
-                        <div class="w-100 d-flex">
-
-                        
-                        <div class="col-md-8 d-flex justify-content-center">
-                            <table class="table table-bordered table-sm cost-table" style="width: auto;margin-right: 20px;">
-                                <tbody>
-                                    <tr>
-                                        <th class="bg-primary text-white" colspan="3">Monthly Recruitment ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
+                    <div class="col-8 table-responsive mt-3 px-3">
+                        <table class="table table-bordered table-sm cost-table" style="width: 28%;margin-right: 2%;float: left;">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="4">Recruitment</th>
+                                </tr>
+                                <tr class="text-center sticky-head2">
+                                    <th>Type</th>
+                                    <th>Total</th>
+                                    <th>Worker</th>
+                                    <th>Staff</th>
+                                </tr>
+                                <template v-if="Object.keys(recruitment_data).length">
+                                    <tr class="text-center">
+                                        <th>MTD</th>
+                                        <td>{{ recruitment_data.mtd_total_recruits }}</td>
+                                        <td>{{ recruitment_data.mtd_total_recruits_worker }}</td>
+                                        <td>{{ recruitment_data.mtd_total_recruits_staff }}</td>
                                     </tr>
-                                    <tr class="text-center sticky-head2">
-                                        <th>Total</th>
-                                        <th>Worker</th>
-                                        <th>Staff</th>
+                                    <tr class="text-center">
+                                        <th>Quaterly</th>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign }}</td>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign_worker }}</td>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign_staff }}</td>
                                     </tr>
-                                    <template v-if="Object.keys(recruitment_data).length">
-                                        <tr class="text-center">
-                                            <td>{{ recruitment_data.mtd_total_recruits }}</td>
-                                            <td>{{ recruitment_data.mtd_total_recruits_worker }}</td>
-                                            <td>{{ recruitment_data.mtd_total_recruits_staff }}</td>
-                                        </tr>
-                                    </template>
-                                    <tr><td colspan="3" style="height: 20px;border-left: 1px solid white;border-right: 1px solid white;"></td></tr>
-                                    <tr>
-                                        <th class="bg-primary text-white" colspan="3">Monthly Left/Resign ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
-                                    </tr>
-                                    <tr class="text-center sticky-head2">
-                                        <th>Total</th>
-                                        <th>Worker</th>
-                                        <th>Staff</th>
-                                    </tr>
-                                    <template v-if="Object.keys(recruitment_data).length">
-                                        <tr class="text-center">
-                                            <td>{{ recruitment_data.mtd_total_left_or_resign }}</td>
-                                            <td>{{ recruitment_data.mtd_total_left_or_resign_worker }}</td>
-                                            <td>{{ recruitment_data.mtd_total_left_or_resign_staff }}</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                            <table class="table table-bordered table-sm cost-table" style="width: auto;">
-                                <tbody>
-                                    <tr>
-                                        <th class="bg-primary text-white" colspan="3">Quaterly Recruitment ({{dateFormat(recruitment_data.quaterly_from_date,'DD-MMM-YYYY')+' To '+dateFormat(recruitment_data.quaterly_to_date,'DD-MMM-YYYY')}})</th>
-                                    </tr>
-                                    <tr class="text-center sticky-head2">
-                                        <th>Total</th>
-                                        <th>Worker</th>
-                                        <th>Staff</th>
-                                    </tr>
-                                    <template v-if="Object.keys(recruitment_data).length">
-                                        <tr class="text-center">
-                                            <td>{{ recruitment_data.qtd_total_recruits }}</td>
-                                            <td>{{ recruitment_data.qtd_total_recruits_worker }}</td>
-                                            <td>{{ recruitment_data.qtd_total_recruits_staff }}</td>
-                                        </tr>
-                                    </template>
-                                    <tr><td colspan="3" style="height: 20px;border-left: 1px solid white;border-right: 1px solid white;"></td></tr>
-                                    <tr>
-                                        <th class="bg-primary text-white" colspan="3">Quaterly Left/Resign ({{dateFormat(recruitment_data.quaterly_from_date,'DD-MMM-YYYY')+' To '+dateFormat(recruitment_data.quaterly_to_date,'DD-MMM-YYYY')}})</th>
-                                    </tr>
+                                </template>
                                 
-                                    <tr class="text-center sticky-head2">
-                                        <th>Total</th>
-                                        <th>Worker</th>
-                                        <th>Staff</th>
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered table-sm cost-table" style="width: 28%;margin-right: 2%;float: left;">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="4">Left / Resign</th>
+                                </tr>
+                                <tr class="text-center sticky-head2">
+                                        <th>Type</th>
+                                    <th>Total</th>
+                                    <th>Worker</th>
+                                    <th>Staff</th>
+                                </tr>
+                                <template v-if="Object.keys(recruitment_data).length">
+                                    <tr class="text-center">
+                                        <th>MTD</th>
+                                        <td>{{ recruitment_data.qtd_total_recruits }}</td>
+                                        <td>{{ recruitment_data.qtd_total_recruits_worker }}</td>
+                                        <td>{{ recruitment_data.qtd_total_recruits_staff }}</td>
                                     </tr>
-                                    <template v-if="Object.keys(recruitment_data).length">
-                                        <tr class="text-center">
-                                            <td>{{ recruitment_data.qtd_total_left_or_resign }}</td>
-                                            <td>{{ recruitment_data.qtd_total_left_or_resign_worker }}</td>
-                                            <td>{{ recruitment_data.qtd_total_left_or_resign_staff }}</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="col-md-4 px-0">
-                        <table class="table table-bordered table-sm cost-table" style="width: 100%;">
+                                    <tr class="text-center">
+                                        <th>Quaterly</th>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign }}</td>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign_worker }}</td>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign_staff }}</td>
+                                    </tr>
+                                </template>
+                                
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered table-sm cost-table" style="width: 40%;float: left;">
                             <tbody>
                                 <tr>
                                     <th class="bg-primary text-white" colspan="7">Active Employee ({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
@@ -340,7 +319,7 @@
                                     <th>Male</th>
                                     <th>Female</th>
                                 </tr>
-                                 <template v-if="Object.keys(active_emp_data).length">
+                                <template v-if="Object.keys(active_emp_data).length">
                                     <tr class="text-center">
                                         <th>Worker</th>
                                         <td>{{ active_emp_data.worker_onroll }}</td>
@@ -372,8 +351,6 @@
                                 
                             </tbody>
                         </table>
-                        </div>
-                        </div>
                     </div>
                 </div>
             </template>

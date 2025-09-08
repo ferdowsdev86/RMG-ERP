@@ -465,6 +465,94 @@
                 </div>
               </div>
             </div>
+
+            <div class="modal right fade" id="os-n-tba-details-production" tabindex="-1" role="dialog" aria-labelledby="os-n-tba-details-production">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order Details </h5>
+                            </div>
+                            <div class="col-4 p-0 text-center">
+                                
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                            <div class="modal-content-result" id="content-result-common">
+                                <div class="panel">
+                                    <div v-if="!modalLoading" class="panel-body pl-0 pr-0">
+                                        <h5 class="text-center font-weight-bold">Order Details Report</h5>
+                                        <h5 v-if="osNTbaDetailsData != null" class="text-center">Unit: <span class="font-weight-bold">{{ osNTbaDetailsData.unit_name }}</span> </h5>
+                                        
+                                        <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                        <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                            <thead>
+                                                <tr class="text-center sticky-top active">
+                                                    <th class="bg-custom text-white">Unit</th>
+                                                    <th class="bg-custom text-white">Order No</th>
+                                                    <th nowrap class="bg-custom text-white">Plan</th>
+                                                    <th class="bg-custom text-white">Production</th>
+                                                    <th class="bg-custom text-white">Ready to Ship</th>
+                                                    <th class="bg-custom text-white">Ship</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody class="xyz-body" v-if="osNTbaDetailsData != null">
+                                                <tr>
+                                                    <td style="background-color: #faebd7;">&nbsp;</td>
+                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.plan_qty }}</td>
+                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.prod_qty }}</td>
+                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.ready_to_ship_qty }}</td>
+                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.ship_qty }}</td>
+                                                </tr>
+                                                <template v-for="(monthGrp, monthYear) in osNTbaDetailsData.details">
+                                                    <tr class="fwb text-center">
+                                                        <td nowrap="">{{ monthYear }}</td>
+                                                        <td>{{ monthGrp.total.plan_qty }}</td>
+                                                        <td>{{ monthGrp.total.prod_qty }}</td>
+                                                        <td>{{ monthGrp.total.ready_to_ship_qty }}</td>
+                                                        <td>{{ monthGrp.total.ship_qty }}</td>
+                                                    </tr>
+                                                    <tr v-for="(item, f) in monthGrp.details" :key="`${monthYear}_${f}`" class="">
+                                                        <td nowrap class="bg-custom1">{{ item.shortcode }}</td>
+                                                        <td nowrap class="bg-custom1">{{ item.os_order_code }}</td>
+                                                        <td class="bg-custom1">{{ item.plan_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.prod_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.ready_to_ship_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.ship_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                                
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </div>
+                                    <div v-else class="panel-body pl-0 pr-0">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                        </div>    
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+              </div>
+            </div>
         </div>
     </div>
 </template>
@@ -472,10 +560,13 @@
 <script>
 import moment from 'moment'
 import OsNTbaOrder from './OsNTbaOrder.vue';
+import OsNTbaDetailsModal from './OsNTbaDetailsModal.vue';
+
 export default {
     name: "OsDashboard",
     components: {
-        OsNTbaOrder 
+        OsNTbaOrder,
+        OsNTbaDetailsModal
     },
     data() {
         return {
@@ -505,7 +596,8 @@ export default {
                 unit: '',
                 summary:{},
                 data:[]
-            }
+            },
+            osNTbaDetailsData: null
         };
     },
     created() {
@@ -614,17 +706,6 @@ export default {
         getUnitName(uId) {
             return this.unit_name[uId] || uId;
         },
-        // getBuyerQty(monthData, buyerId) {
-        //     if (!monthData) return null;
-        //     let found = monthData.find(obj => obj[buyerId] !== undefined);
-        //     return found ? found[buyerId] : null;
-        // },
-        // getBuyerQty(monthData, buyerId) {
-        //     console.log(monthData, buyerId);
-        //     if (!monthData || !Array.isArray(monthData.buyer)) return null;
-        //     let found = monthData.buyer.find(obj => obj[buyerId] !== undefined);
-        //     return found ? found[buyerId] : null;
-        // },
         getBuyerQty(monthData, buyerId) {
             if (!Array.isArray(monthData)) return null;
 
@@ -633,19 +714,6 @@ export default {
             const found = monthData.find(obj => Object.prototype.hasOwnProperty.call(obj, id));
             return found ? found[id] : null;
         },
-        // getTotalForBuyerMonth(month, buyerId) {
-        //     let total = 0;
-        //     Object.values(this.orderData).forEach(unitData => {
-        //     let monthData = unitData[month];
-        //     if (monthData) {
-        //         let found = monthData.find(obj => obj[buyerId] !== undefined);
-        //         if (found) {
-        //         total += found[buyerId];
-        //         }
-        //     }
-        //     });
-        //     return total || '-';
-        // },
         getTotalForBuyerMonth(month, buyerId) {
             let total = 0;
             Object.values(this.orderData).forEach(unitData => {
@@ -674,19 +742,6 @@ export default {
 
             return sum;
         },
-        // getMonthTotal(month) {
-        //     let total = 0;
-        //     Object.values(this.orderData).forEach(unitData => {
-        //     let monthData = unitData[month];
-        //     if (monthData) {
-        //         monthData.forEach(obj => {
-        //         let qty = Object.values(obj)[0];
-        //         total += qty;
-        //         });
-        //     }
-        //     });
-        //     return total || '-';
-        // },
         getMonthTotal(month) {
             let total = 0;
             Object.values(this.orderData).forEach(unitData => {
@@ -700,12 +755,27 @@ export default {
         formatCell(value) {
             return value ? value : '-';
         },
-        async getDetails(os, month, buyer) {
-            await axios.get(this.url + '/get-os-order-data', {params: {
-                'os_unit_id': os,
-                'month_year': month,
-                'buyer_id': buyer
-            }});
+        getDetails(os, month, buyer = null) {
+            if (os != 'TBA') {
+                $("#os-n-tba-details-production").modal('show');
+                this.modalLoading = true;
+
+                axios.get(this.url + '/get-os-order-data', {params: {
+                        'os_unit_id': os,
+                        'month_year': month,
+                        'buyer_id': buyer
+                    }})
+                    .then(res => {
+                        $.notify(res.data.message, res.data.status)
+                        this.osNTbaDetailsData = res.data.data
+                        this.modalLoading = false;
+                    })
+                    .catch(err => {
+                        $.notify("Something went wrong!", "error");
+                        console.log(err)
+                    });
+            }
+            
         }
     },
 };

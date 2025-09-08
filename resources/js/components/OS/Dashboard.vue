@@ -712,17 +712,17 @@
                                                 <tbody class="xyz-body" v-if="osNTbaDetailsData != null">
                                                     <!-- Unit-level grand total -->
                                                     <tr>
-                                                        <td style="background-color: #faebd7;" colspan="3">&nbsp;</td>
-                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                        <td style="background-color: #ffe2bb;" colspan="3">&nbsp;</td>
+                                                        <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.plan_qty }}
                                                         </td>
-                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                        <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.prod_qty }}
                                                         </td>
-                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                        <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.ready_to_ship_qty }}
                                                         </td>
-                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                        <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.ship_qty }}
                                                         </td>
                                                     </tr>
@@ -731,28 +731,27 @@
                                                     <template v-for="(monthGrp, monthYear) in osNTbaDetailsData.details">
                                                         <!-- Month-level total -->
                                                         <tr class="fwb text-center">
-                                                            <td nowrap>{{ monthYear || 'N/A' }}</td>
-                                                            <td colspan="2">&nbsp;</td>
-                                                            <td>{{ monthGrp.total.plan_qty }}</td>
-                                                            <td>{{ monthGrp.total.prod_qty }}</td>
-                                                            <td>{{ monthGrp.total.ready_to_ship_qty }}</td>
-                                                            <td>{{ monthGrp.total.ship_qty }}</td>
+                                                            <td style="background-color: #f8f0e5;" nowrap>{{ monthYear || 'N/A' }}</td>
+                                                            <td style="background-color: #f8f0e5;" colspan="2">&nbsp;</td>
+                                                            <td style="background-color: #f8f0e5;">{{ monthGrp.total.plan_qty }}</td>
+                                                            <td style="background-color: #f8f0e5;">{{ monthGrp.total.prod_qty }}</td>
+                                                            <td style="background-color: #f8f0e5;">{{ monthGrp.total.ready_to_ship_qty }}</td>
+                                                            <td style="background-color: #f8f0e5;">{{ monthGrp.total.ship_qty }}</td>
                                                         </tr>
 
                                                         <!-- Loop through shortcodes under the month -->
                                                         <template v-for="(shortcodeGrp, shortcode) in monthGrp.details">
                                                             <tr class="text-center">
-                                                                <td class="text-center" style="font-weight: 700;">{{ shortcode }}</td>
-                                                                <td colspan="2">&nbsp;</td>
-                                                                <td>{{ shortcodeGrp.total.plan_qty }}</td>
-                                                                <td>{{ shortcodeGrp.total.prod_qty }}</td>
-                                                                <td>{{ shortcodeGrp.total.ready_to_ship_qty }}</td>
-                                                                <td>{{ shortcodeGrp.total.ship_qty }}</td>
+                                                                <td class="text-center" style="font-weight: 700; background-color: #eaeaea;" :rowspan="shortcodeGrp.details.length + 1">{{ shortcode }}</td>
+                                                                <td style="background-color: #eaeaea;" colspan="2">&nbsp;</td>
+                                                                <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.plan_qty }}</td>
+                                                                <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.prod_qty }}</td>
+                                                                <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.ready_to_ship_qty }}</td>
+                                                                <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.ship_qty }}</td>
                                                             </tr>
 
                                                             <!-- Individual order rows under shortcode -->
                                                             <tr v-for="(item, i) in shortcodeGrp.details" :key="`${monthYear}_${shortcode}_${i}`" class="bg-custom1">
-                                                                <td nowrap>{{ item.unit_name }}</td>
                                                                 <td nowrap>{{ item.os_order_code }}</td>
                                                                 <td nowrap>{{ item.delivery_date || 'N/A' }}</td>
                                                                 <td>{{ item.plan_qty }}</td>

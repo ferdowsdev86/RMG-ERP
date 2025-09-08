@@ -234,7 +234,7 @@ class OsDashboardController extends Controller
     private function _osNTbaOrder(Request $request) 
     {
         $months = collect();
-        $start = Carbon::now()->startOfMonth()->subMonth(); // start from previous month
+        $start = Carbon::now()->startOfMonth(); // start from previous month
 
         for ($i = 0; $i < 6; $i++) {
             $months->push($start->copy()->addMonths($i)->format('Y-m'));
@@ -277,7 +277,37 @@ class OsDashboardController extends Controller
             ->select(
                 'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
                 'o.order_qty', 'o.category',
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"), // ✅ normalize format
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"),
+                'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
+                'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
+                'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
+            )
+            ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
+            ->where('o.category', 1)
+            ->where('o.order_qty', '>', 0);
+
+        // Optional single month filter from request
+        if (!empty($request->month_year)) {
+            $ordQuery->where(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                $request->month_year
+            );
+        } else {
+            $ordQuery->whereBetween(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                [$months->first(), $months->last()]
+            );
+        } 
+
+        // Fetch data
+        $orders = collect($ordQuery->get());
+
+        // previous months order list
+        $preOrdQuery = DB::table('mbm_os.os_order_color as oc')
+            ->select(
+                'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
+                'o.order_qty', 'o.category',
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"),
                 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
                 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
                 'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
@@ -287,24 +317,49 @@ class OsDashboardController extends Controller
             ->where('o.category', 1)
             ->where('o.status', 1)
             ->where('o.order_qty', '>', 0)
-            ->whereBetween(
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
-                [$months->first(), $months->last()] // ✅ restrict range
-            );
+            ->where('o.month_year', '<', date('Y-m'));
+            // ->where(
+            //     DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"), '<',$months->first()
+            // );
 
         // Optional single month filter from request
         if (!empty($request->month_year)) {
-            $ordQuery->where(
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
-                $request->month_year
+            $preOrdQuery->where(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"), '<',$request->month_year
             );
         }
 
         // Fetch data
-        $orders = collect($ordQuery->get());
+        $preOrders = collect($preOrdQuery->get());
+        // dd($preOrders);
+        // Unit names
+        $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
 
+        $preOrderData['data'] = collect($preOrders)->groupBy('os_unit_id')->map(function ($unitOrders, $unitId) use ($unitNames) {
+            $monthlyOrderQty = $unitOrders->groupBy('month_year')->map(function ($orders) {
+                return $orders->sum('clr_qty');
+            });
+
+            return [
+                'name'    => $unitNames[$unitId] ?? 'Unknown Unit',
+                'unit_id' => $unitId,
+                'data' => $unitOrders,
+                'summary' => $this->generateSummary($unitOrders),
+                'monthly_qty' => $monthlyOrderQty
+            ];
+        })->values();
+        $preOrderData['summary'] = $this->generateSummary($preOrders);
+        $preOrderData['month_list'] = $preOrders->pluck('month_year')
+            ->unique()
+            ->sort()
+            ->mapWithKeys(function ($month) {
+                return [
+                    $month => \Carbon\Carbon::createFromFormat('Y-m', $month)->format('M-y')
+                ];
+            });
+        $preOrderData['month_count'] = count($preOrderData['month_list'])+1;
         $allMonYr = $months;
-
+        // dd($preOrderData['data']);
         // Buyer quantities by unit + month
         $buyerMonData = $orders
             ->groupBy('os_unit_id') // Group by unit
@@ -363,9 +418,6 @@ class OsDashboardController extends Controller
         // Overall summary
         $summary = $this->generateSummary($orders);
 
-        // Unit names
-        $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
-
         // Prepare default categories
         $defaultCategories = collect([
             1 => 'UnOfficial',
@@ -399,6 +451,7 @@ class OsDashboardController extends Controller
             'data' => $categoryWiseData,
         ];
         $data['unit_name'] = $unitNames;
+        $data['pre_order_data'] = $preOrderData;
         $data['order_data'] = $buyerMonData;
         $data['order_data_keys'] = $buyersByMonth;
 
@@ -499,15 +552,23 @@ class OsDashboardController extends Controller
                     DB::raw("CONCAT(o.id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
                 )
                 ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
-                ->where('o.status', 1)
-                ->where('oc.status', 1)
                 ->where('o.category', $request->category);
 
             if (!empty($request->unit_id)) {
                 $ordQuery->where('o.os_unit_id', $request->unit_id);
             }
-            if (!empty($request->month_year)) {
+            if (!empty($request->month_year) && $request->type == 1) {
                 $ordQuery->where('o.month_year', $request->month_year);
+            }
+            if (!empty($request->month_year) && $request->type == 0) {
+                $ordQuery->where('o.month_year', '<', $request->month_year);
+            }
+            if($request->type == 1) {
+                $ordQuery->where('o.month_year', '>=', date('Y-m'));
+            } elseif($request->type == 0){
+                $ordQuery->where('o.month_year', '<', date('Y-m'))
+                    ->where('o.status', 1)
+                    ->where('oc.status', 1);
             }
 
             $orders = $ordQuery->get();
@@ -577,7 +638,7 @@ class OsDashboardController extends Controller
                         $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
                     }
                 }
-                $q->gsl_month_year = date('F, Y', strtotime($q->month_year.'-01'));
+                $q->gsl_month_year = date('M, y', strtotime($q->month_year.'-01'));
                 return $q;
             });
 

@@ -164,7 +164,8 @@ export default {
                 pdf: "",
                 print: true,
             },
-            single_statement: {}
+            single_statement: {},
+            units:[]
         };
     },
     props: ['attributes'],
@@ -173,6 +174,7 @@ export default {
     },
     created() {
         this.loadHeaderItem();
+        this.units =  Object.entries(this.attributes.unit_list).map(([id, name]) => ({id:parseInt(id),name}));
     },
     watch: {
         // 

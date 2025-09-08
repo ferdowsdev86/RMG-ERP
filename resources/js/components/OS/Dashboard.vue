@@ -693,49 +693,79 @@
                                 <div class="panel">
                                     <div v-if="!modalLoading" class="panel-body pl-0 pr-0">
                                         <h5 class="text-center font-weight-bold">Order Details Report</h5>
-                                        <h5 v-if="osNTbaDetailsData != null" class="text-center">Unit: <span class="font-weight-bold">{{ osNTbaDetailsData.unit_name }}</span> </h5>
+                                        <!-- <h5 v-if="osNTbaDetailsData != null" class="text-center">Unit: <span class="font-weight-bold">{{ osNTbaDetailsData.unit_name }}</span> </h5> -->
                                         
                                         <div class="table-responsive" style="max-height: calc(100vh - 190px)">
-                                        <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
-                                            <thead>
-                                                <tr class="text-center sticky-top active">
-                                                    <th class="bg-custom text-white">Unit</th>
-                                                    <th class="bg-custom text-white">Order No</th>
-                                                    <th nowrap class="bg-custom text-white">Plan</th>
-                                                    <th class="bg-custom text-white">Production</th>
-                                                    <th class="bg-custom text-white">Ready to Ship</th>
-                                                    <th class="bg-custom text-white">Ship</th>
-                                                </tr>
-                                            </thead>
+                                            <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style="width:100%">
+                                                <thead>
+                                                    <tr class="text-center sticky-top active">
+                                                        <th class="bg-custom text-white">Unit</th>
+                                                        <th class="bg-custom text-white">Order No</th>
+                                                        <th class="bg-custom text-white">Delivery Date</th>
+                                                        <th nowrap class="bg-custom text-white">Plan</th>
+                                                        <th class="bg-custom text-white">Production</th>
+                                                        <th class="bg-custom text-white">Ready to Ship</th>
+                                                        <th class="bg-custom text-white">Ship</th>
+                                                    </tr>
+                                                </thead>
 
-                                            <tbody class="xyz-body" v-if="osNTbaDetailsData != null">
-                                                <tr>
-                                                    <td style="background-color: #faebd7;">&nbsp;</td>
-                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.plan_qty }}</td>
-                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.prod_qty }}</td>
-                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.ready_to_ship_qty }}</td>
-                                                    <td class="text-center" style="background-color: #faebd7; font-weight: 700;">{{ osNTbaDetailsData.total.ship_qty }}</td>
-                                                </tr>
-                                                <template v-for="(monthGrp, monthYear) in osNTbaDetailsData.details">
-                                                    <tr class="fwb text-center">
-                                                        <td nowrap="">{{ monthYear }}</td>
-                                                        <td>{{ monthGrp.total.plan_qty }}</td>
-                                                        <td>{{ monthGrp.total.prod_qty }}</td>
-                                                        <td>{{ monthGrp.total.ready_to_ship_qty }}</td>
-                                                        <td>{{ monthGrp.total.ship_qty }}</td>
+                                                <tbody class="xyz-body" v-if="osNTbaDetailsData != null">
+                                                    <!-- Unit-level grand total -->
+                                                    <tr>
+                                                        <td style="background-color: #faebd7;" colspan="3">&nbsp;</td>
+                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                            {{ osNTbaDetailsData.total.plan_qty }}
+                                                        </td>
+                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                            {{ osNTbaDetailsData.total.prod_qty }}
+                                                        </td>
+                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                            {{ osNTbaDetailsData.total.ready_to_ship_qty }}
+                                                        </td>
+                                                        <td class="text-center" style="background-color: #faebd7; font-weight: 700;">
+                                                            {{ osNTbaDetailsData.total.ship_qty }}
+                                                        </td>
                                                     </tr>
-                                                    <tr v-for="(item, f) in monthGrp.details" :key="`${monthYear}_${f}`" class="">
-                                                        <td nowrap class="bg-custom1">{{ item.shortcode }}</td>
-                                                        <td nowrap class="bg-custom1">{{ item.os_order_code }}</td>
-                                                        <td class="bg-custom1">{{ item.plan_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.prod_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.ready_to_ship_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.ship_qty }}</td>
-                                                    </tr>
-                                                </template>
-                                                
-                                            </tbody>
-                                        </table>
+
+                                                    <!-- Loop through months -->
+                                                    <template v-for="(monthGrp, monthYear) in osNTbaDetailsData.details">
+                                                        <!-- Month-level total -->
+                                                        <tr class="fwb text-center">
+                                                            <td nowrap>{{ monthYear || 'N/A' }}</td>
+                                                            <td colspan="2">&nbsp;</td>
+                                                            <td>{{ monthGrp.total.plan_qty }}</td>
+                                                            <td>{{ monthGrp.total.prod_qty }}</td>
+                                                            <td>{{ monthGrp.total.ready_to_ship_qty }}</td>
+                                                            <td>{{ monthGrp.total.ship_qty }}</td>
+                                                        </tr>
+
+                                                        <!-- Loop through shortcodes under the month -->
+                                                        <template v-for="(shortcodeGrp, shortcode) in monthGrp.details">
+                                                            <tr class="text-center">
+                                                                <td class="text-center" style="font-weight: 700;">{{ shortcode }}</td>
+                                                                <td colspan="2">&nbsp;</td>
+                                                                <td>{{ shortcodeGrp.total.plan_qty }}</td>
+                                                                <td>{{ shortcodeGrp.total.prod_qty }}</td>
+                                                                <td>{{ shortcodeGrp.total.ready_to_ship_qty }}</td>
+                                                                <td>{{ shortcodeGrp.total.ship_qty }}</td>
+                                                            </tr>
+
+                                                            <!-- Individual order rows under shortcode -->
+                                                            <tr v-for="(item, i) in shortcodeGrp.details" :key="`${monthYear}_${shortcode}_${i}`" class="bg-custom1">
+                                                                <td nowrap>{{ item.unit_name }}</td>
+                                                                <td nowrap>{{ item.os_order_code }}</td>
+                                                                <td nowrap>{{ item.delivery_date || 'N/A' }}</td>
+                                                                <td>{{ item.plan_qty }}</td>
+                                                                <td>{{ item.prod_qty }}</td>
+                                                                <td>{{ item.ready_to_ship_qty }}</td>
+                                                                <td>{{ item.ship_qty }}</td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+
+
                                         </div>
                                     </div>
                                     <div v-else class="panel-body pl-0 pr-0">

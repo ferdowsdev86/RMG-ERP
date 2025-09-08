@@ -623,4 +623,31 @@ class AuditController extends Controller{
         ];
         return view('audit.data-transfer', $data);
     }
+
+    public function getAttributes(){
+        $data['units'] = unit_by_id();
+        $data['cost_centers'] = cost_center_by_id();
+        $data['groups'] = DB::table('pms.account_groups as master')
+            ->leftJoin('pms.account_groups as child_1', 'child_1.parent_id', 'master.id')
+            ->orderBy('master.name', 'asc')
+            ->select(
+                'master.name as master_name',
+                'master.code as master_code',
+                'child_1.name as child1_name',
+                'child_1.code as child1_code'
+            )
+            ->get();
+        $data['coas'] = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
+            ->select(
+                'ag.name as group',
+
+                'coa.code as coa_code',
+                'coa.name as coa_name',
+                'coa.id as coa_id'
+            )
+            ->orderBy('coa.name', 'asc')
+            ->get();
+        return $data;
+    }
 }

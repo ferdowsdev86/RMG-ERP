@@ -254,7 +254,7 @@
                                 <tr>
                                     <th class="bg-primary text-white" colspan="4">Recruitment</th>
                                 </tr>
-                                <tr class="text-center sticky-head2">
+                                <tr class="text-center">
                                     <th>Type</th>
                                     <th>Total</th>
                                     <th>Worker</th>
@@ -282,7 +282,7 @@
                                 <tr>
                                     <th class="bg-primary text-white" colspan="4">Left / Resign</th>
                                 </tr>
-                                <tr class="text-center sticky-head2">
+                                <tr class="text-center">
                                         <th>Type</th>
                                     <th>Total</th>
                                     <th>Worker</th>

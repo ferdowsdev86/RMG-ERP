@@ -435,7 +435,8 @@ class DashboardController extends Controller
 
         $data['month_plan_ot_hrs'] = $fullMonthOTHrs;
         $data['month_plan_ot_cost'] = round($fullMonthOTHrs * $rate);
-
+        $data['from_date'] = $from_date;
+        $data['to_date'] = $to_date;
         return response()->json($data);
 
     }

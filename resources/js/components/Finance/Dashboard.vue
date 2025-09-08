@@ -4,7 +4,117 @@
             <!-- <POShipmentDateFailed /> -->
             <!-- <PaymentOverDue /> -->
         <!-- </div> -->
+        <div class="form-group row"><div class="col-lg-12 text-center"><h2 class="font-weight-bold">Finance Dashboard</h2></div></div>
         <div class="form-group row">
+            <div class="col-lg-4">
+                <div class="form-group row text-center">
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold">Accounts Receivable</h4>
+                            </div>
+                            <div class="card-body py-3">
+                                <i class="fa fa-hand-o-left fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(acc_receivable) }}</h3> 
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold">Accounts Payable</h4>
+                            </div>
+                            <div class="card-body py-3">
+                                <i class="fa fa-hand-o-right fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(acc_payable) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="form-group row text-center">
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold">Cash Balance</h4>
+                            </div>
+                            <div class="card-body py-3">
+                                <i class="fa fa-money fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(cash_balance) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold">Bank Balance</h4>
+                            </div>
+                            <div class="card-body py-3">
+                                <i class="fa fa-university fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(cast_at_bank) }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="form-group row text-center">
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
+                            </div>
+                            <div class="card-body p-2">
+                                <table class="table table-bordered mb-0">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="py-1">Month</th>
+                                            <th class="py-1">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, i) in cash_budget" :key="i">
+                                            <td>{{ dt.month }}</td>
+                                            <td class="text-right">{{ dt.amount }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card border-1 radius-5">
+                            <div class="card-header">
+                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Accrual Budget</h4>
+                            </div>
+                            <div class="card-body p-2">
+                                <table class="table table-bordered mb-0">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <th class="py-1">Month</th>
+                                            <th class="py-1">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Sept 25</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Aug 25</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Jul 25</td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="form-group row">
             <div class="col-lg-4">
                 <div class="card flex-grow-1 border-0">
                     <div class="card-header bg-primary">
@@ -118,16 +228,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- <div class="card border flex-grow-1 m-2" style="max-width: 330px;">
-                    <div class="card-header bg-primary">
-                        <h5 class="font-weight-bold text-white">Monthly Budget Report</h5>
-                    </div>
-                    <div class="card-body" style="align-items: center;display: flex;justify-content: center;">
-                        
-                    </div>
-                </div> -->
-
             </div>
             <div class="col-lg-4">
                 <div class="card flex-grow-1 border-0">
@@ -174,7 +274,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <div class="modal fade show" id="supplier-aging-report-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" v-if="JournalModalView" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;">
             <div class="modal-dialog modal-xl" role="document">
@@ -395,6 +495,7 @@ export default {
         PaymentOverDue,
         CurrentMonthReceivedPaid
     },
+    props: ['attrs'],
     data() {
         return {
             from_date:null,
@@ -413,12 +514,26 @@ export default {
             journalModalTitleLabel: '',
             shortDetailsContent: '',
             employee_advance: 0,
-            iou_advances: []
+            iou_advances: [],
+
+            cash_balance: 0,
+            cast_at_bank: 0,
+            acc_receivable: 0,
+            acc_payable: 0,
+            cash_budget: []
         };
     },
-    props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'stls', 'total_stl', 'ltls', 'total_ltl'],
+    // props: ['banks', 'total_bank_dr', 'total_bank_cr', 'fdr', 'total_fdr_deposit', 'stls', 'total_stl', 'ltls', 'total_ltl'],
     computed: {
         
+    },
+    created() {
+        console.log(this.attrs);
+        this.cash_balance = this.attrs.cash_balance;
+        this.cast_at_bank = this.attrs.cast_at_bank;
+        this.acc_receivable = this.attrs.acc_receivable;
+        this.acc_payable = this.attrs.acc_payable;
+        this.cash_budget = this.attrs.cash_budget;
     },
     methods: {
         formattedNumber(nStr) {
@@ -526,6 +641,24 @@ export default {
 };
 </script>
 <style scoped>
+.radius-5{
+    border-radius: 5px;
+}
+.card-header{
+    background: rgb(238 241 241);
+}
+.mt-12p{
+    margin-top: 12px;
+}
+.card-body .fa{
+    border: 1px solid #089bab;
+    border-radius: 100%;
+    padding: 10px;
+    color: #089bab;
+}
+.card-body h3{
+    color: #089bab
+}
 .sticky-head{
     position: sticky;
     top: 0;

@@ -18,7 +18,7 @@ use \App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Services\Finance\LTLService;
 use App\Models\PmsModels\Accounts\LTL;
 use App\Models\PmsModels\Accounts\LTLInstallment;
-
+use Carbon\Carbon;
 use App,DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,95 +26,196 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // $fiscalYear = getActiveFiscalYear();
+        // $all = getAllGroupAndLedgers();
+        // $types = EntryType::all();
 
-        $title = 'Accounting Dashboard';
-        $fiscalYear = getActiveFiscalYear();
-        $all = getAllGroupAndLedgers();
-        $types = EntryType::all();
+        // $total_bank_dr = 0;
+        // $total_bank_cr = 0;
 
-        $total_bank_dr = 0;
-        $total_bank_cr = 0;
+        // $banks = DB::table('pms.bank_accounts as ba')
+        //     ->join('hr_unit as u', 'u.hr_unit_id', 'ba.unit_id')
+        //     ->join('bank as b', 'b.id', 'ba.bank_id')
+        //     ->join('pms.entry_items as ei', 'ei.chart_of_account_id', 'ba.chart_of_account_id')
+        //     ->select(                
+        //         'b.bank_name as name',
+        //         'ba.bank_name as bank_short_name',
+        //         'ba.number',
+        //         'ba.bank_id',
+        //         'ba.chart_of_account_id as coa_id',
+        //         'u.hr_unit_name as unit_fullname',
+        //         'u.hr_unit_short_name as unit',
+        //         'u.hr_unit_id as unit_id',
+        //         DB::raw("sum(CASE WHEN ei.debit_credit = 'D' THEN amount ELSE 0 END) as dr"),
+        //         DB::raw("sum(CASE WHEN ei.debit_credit = 'C' THEN amount ELSE 0 END) as cr")
+        //     )
+        //     ->whereIn('ba.bat_id', [1,3,4,6,7,11])
+        //     ->groupBy('ei.chart_of_account_id')
+        //     ->orderBy('u.hr_unit_short_name')
+        //     ->get();
+        // foreach($banks as $bank_i){
+        //     $total_bank_dr += $bank_i->dr - $bank_i->cr > 0 ? $bank_i->dr - $bank_i->cr : 0;
+        //     $total_bank_cr += $bank_i->dr - $bank_i->cr < 0 ? $bank_i->dr - $bank_i->cr : 0;
+        // }
 
-        $banks = DB::table('pms.bank_accounts as ba')
-            ->join('hr_unit as u', 'u.hr_unit_id', 'ba.unit_id')
-            ->join('bank as b', 'b.id', 'ba.bank_id')
-            ->join('pms.entry_items as ei', 'ei.chart_of_account_id', 'ba.chart_of_account_id')
-            ->select(                
-                'b.bank_name as name',
-                'ba.bank_name as bank_short_name',
-                'ba.number',
-                'ba.bank_id',
-                'ba.chart_of_account_id as coa_id',
-                'u.hr_unit_name as unit_fullname',
-                'u.hr_unit_short_name as unit',
-                'u.hr_unit_id as unit_id',
-                DB::raw("sum(CASE WHEN ei.debit_credit = 'D' THEN amount ELSE 0 END) as dr"),
-                DB::raw("sum(CASE WHEN ei.debit_credit = 'C' THEN amount ELSE 0 END) as cr")
-            )
-            ->whereIn('ba.bat_id', [1,3,4,6,7,11])
-            ->groupBy('ei.chart_of_account_id')
-            ->orderBy('u.hr_unit_short_name')
-            ->get();
-        foreach($banks as $bank_i){
-            $total_bank_dr += $bank_i->dr - $bank_i->cr > 0 ? $bank_i->dr - $bank_i->cr : 0;
-            $total_bank_cr += $bank_i->dr - $bank_i->cr < 0 ? $bank_i->dr - $bank_i->cr : 0;
-        }
+        // $ltls = DB::table('pms.ltl as ltl')
+        //     ->join('pms.bank_accounts as ba', 'ltl.bank_id', 'ba.id')
+        //     ->join('pms.ltl_draws as draw', 'draw.ltl_id', 'ltl.id')
+        //     ->leftJoin('pms.ltl_installments as payment', 'payment.ltl_id', 'ltl.id')
+        //     ->select(
+        //         'ba.bank_name',
+        //         DB::raw("sum(draw.draw_amount) as draw"),
+        //         DB::raw("sum(case when payment.principal_journal_master_id IS NOT NULL then payment.principal else 0 end) as paid")
+        //     )
+        //     ->groupBy('ba.bank_name')
+        //     ->get();
 
-        $ltls = DB::table('pms.ltl as ltl')
-            ->join('pms.bank_accounts as ba', 'ltl.bank_id', 'ba.id')
-            ->join('pms.ltl_draws as draw', 'draw.ltl_id', 'ltl.id')
-            ->leftJoin('pms.ltl_installments as payment', 'payment.ltl_id', 'ltl.id')
-            ->select(
-                'ba.bank_name',
-                DB::raw("sum(draw.draw_amount) as draw"),
-                DB::raw("sum(case when payment.principal_journal_master_id IS NOT NULL then payment.principal else 0 end) as paid")
-            )
-            ->groupBy('ba.bank_name')
-            ->get();
+        // $stls = DB::table('pms.loans as stl')
+        //     ->join('pms.bank_accounts as ba', 'stl.bank_account_id', 'ba.id')
+        //     ->select(
+        //         'ba.bank_name',
+        //         DB::raw("sum(stl.principal) as principal")
+        //     )
+        //     ->groupBy('ba.bank_name')
+        //     ->get();
 
-        $stls = DB::table('pms.loans as stl')
-            ->join('pms.bank_accounts as ba', 'stl.bank_account_id', 'ba.id')
-            ->select(
-                'ba.bank_name',
-                DB::raw("sum(stl.principal) as principal")
-            )
-            ->groupBy('ba.bank_name')
-            ->get();
-
-        $fdr = DB::table('pms.fdr')
-        ->join('pms.bank_accounts as ba', 'fdr.db_id', 'ba.id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'fdr.unit_id')
-        ->select(
-            'ba.bank_name',
-            'unit.hr_unit_short_name as unit',
-            DB::raw("sum(fdr.amount) as amount")
-        )
-        ->groupBy('fdr.db_id')
-        ->get();
+        // $fdr = DB::table('pms.fdr')
+        // ->join('pms.bank_accounts as ba', 'fdr.db_id', 'ba.id')
+        // ->join('hr_unit as unit', 'unit.hr_unit_id', 'fdr.unit_id')
+        // ->select(
+        //     'ba.bank_name',
+        //     'unit.hr_unit_short_name as unit',
+        //     DB::raw("sum(fdr.amount) as amount")
+        // )
+        // ->groupBy('fdr.db_id')
+        // ->get();
 
         try {
+            //cash budget - last 3 months
+            $bank_n_hand_cash = [156,157,220,221,222];
+            $startDate = Carbon::parse('first day of July')->startOfDay(); // 2025-07-01
+            $endDate = Carbon::now()->endOfDay();
+            $entry_ids = DB::table('pms.entry_items as ei')
+                ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
+                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+                ->where('ei.debit_credit', 'C')
+                ->whereBetween('e.date', [$startDate, $endDate])
+                ->whereIn('coa.account_group_id', $bank_n_hand_cash)
+                ->pluck('ei.entry_id')
+                ->unique();
+
+            $cash_budget = DB::table('pms.chart_of_accounts as coa')
+                ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
+                ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+                ->leftJoin('pms.cost_centres as cc', 'cc.id', '=', 'ei.cost_centre_id')
+                ->select([
+                    DB::raw("DATE_FORMAT(e.date, '%Y-%m') as month"), // group key: e.g., 2025-07
+                    DB::raw("SUM(CASE WHEN ei.debit_credit = 'D' THEN ei.amount ELSE 0 END) as credit")
+                ])
+                ->where('ei.debit_credit', 'D')
+                ->whereIn('ei.entry_id', $entry_ids)
+                ->where('coa.code', 'like', '50%')
+                ->whereBetween('e.date', [$startDate, $endDate])
+                ->groupBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
+                ->orderBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
+                ->get();
+            $cash_budget_arr = [];
+            foreach ($cash_budget as $row) {
+                $formattedMonth = Carbon::createFromFormat('Y-m', $row->month)->format('M y');
+                $cash_budget_arr[] = [
+                    'month' => $formattedMonth,
+                    'amount' => number_format($row->credit, 0)
+                ];
+            }
+
+            //account payable - 179,180,181,182
+            $coa_ids = [179,180,181,182];
+            $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+            $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
+            $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
+            $entries_dr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'D')
+            ->sum('ei.amount');
+            $entries_cr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'C')
+            ->sum('ei.amount');
+            $acc_payable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
+
+            //account receivable - 289, 931
+            $coa_ids = [289, 931];
+            $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+            $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
+            $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
+            $entries_dr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'D')
+            ->sum('ei.amount');
+            $entries_cr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'C')
+            ->sum('ei.amount');
+            $acc_receivable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
+
+            //cash at bank
+            $coa_ids = DB::table('pms.chart_of_accounts')->whereIn('account_group_id', [156, 157])->pluck('id');
+            $cash_bank_ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+            $bank_dr_ob = collect($cash_bank_ob)->where('balance_type', 'D')->sum('amount');
+            $bank_cr_ob = collect($cash_bank_ob)->where('balance_type', 'C')->sum('amount');
+            $bank_entries_dr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'D')
+            ->sum('ei.amount');
+            $bank_entries_cr = DB::table('pms.entries as e')
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->where('e.date', '>', '2024-10-31')
+            ->whereIn('ei.chart_of_account_id', $coa_ids)
+            ->where('ei.debit_credit', 'C')
+            ->sum('ei.amount');
+            $cast_at_bank = $bank_dr_ob + $bank_entries_dr - $bank_cr_ob - $bank_entries_cr;
+            //cash in hand
+            $cunitscoas = [];
+            foreach(get_cash_ledgers() as $unit){
+                $cps = $unit->coas;
+                foreach($cps as $coa){
+                    $cunitscoas[] = [
+                        'coa_id'    => $coa->id,
+                        'unit_id'   => $coa->unit_id
+                    ];
+                }
+            }
+
+            $unit_arr['data'] = [];
+            $from = date('Y-m-d');
+            $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
+            foreach($cunitscoas as $ftc){
+                $balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
+                $unit_arr['data'][] = (object) [
+                    'amount' => $balance,
+                ];
+            }
+
+            $cash_balance = collect($unit_arr['data'])->sum('amount');
+
             $data = [
-                'title' => $title,
-                'banks' => $banks,
-                'total_bank_dr' => number_format($total_bank_dr),
-                'total_bank_cr' => number_format(-$total_bank_cr),
-                'fdr' => $fdr,
-                'total_fdr_deposit' => $fdr->sum('amount'),
-                'stls' => $stls,
-                'total_stl' => $stls->sum('principal'),
-                'ltls' => $ltls,
-                'total_ltl' => $ltls->sum('draw - paid')
-                // 'typeWiseEntries' => [
-                //     'overall' => typeWiseEntries(false, false, $types),
-                //     'this-month' => typeWiseEntries(date('Y-m-01'), date('Y-m-t'), $types),
-                //     'current-fiscal-year' => typeWiseEntries(date('Y-m-d', strtotime($fiscalYear->start)), date('Y-m-d', strtotime($fiscalYear->end)), $types),
-                // ],
-                // 'entryTypes' => $types,
-                // 'incomes' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 3, $all),
-                // 'expenses' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 4, $all),
-                // 'balances' => balances($all),
+                'cash_balance' => $cash_balance,
+                'cast_at_bank' => $cast_at_bank,
+                'acc_receivable' => $acc_receivable,
+                'acc_payable' => $acc_payable,
+                'cash_budget' => $cash_budget_arr,
             ];
-            return view('accounting.backend.pages.dashboard', $data);
+            return view('accounting.backend.pages.dashboard', compact('data'));
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }

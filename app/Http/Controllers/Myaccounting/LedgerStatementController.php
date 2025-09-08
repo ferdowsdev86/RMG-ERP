@@ -375,11 +375,10 @@ class LedgerStatementController extends Controller{
             $unit_arr['data'] = [];
             $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
             foreach($cunitscoas as $ftc){
-                $unit_wise_op_balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
-                $cl_bal = $unit_wise_op_balance;
+                $balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
                 $unit_arr['data'][] = (object) [
                     'ledger' => $ftc['name'],
-                    'amount' => $cl_bal,
+                    'amount' => $balance,
                 ];
             }
 

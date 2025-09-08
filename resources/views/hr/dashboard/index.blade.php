@@ -3,7 +3,7 @@
 @section('main-content')
 
 @php $user = auth()->user(); @endphp
-    @include('hr.common.employee_count')
+    <!-- @include('hr.common.employee_count') -->
 
     <hr-dashboard :units="{{json_encode($units)}}" :default_unit="{{json_encode($default_unit)}}"/>
     <div class="row">

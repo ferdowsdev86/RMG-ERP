@@ -526,7 +526,7 @@ class OsProductionController extends Controller
                     foreach ($getData as $rowPo) {
                         $ordClrData[] = [
                             'ord_clr_id' => $rowPo['ord_clr_id'],
-                            'ord_clr' => $rowPo['ord_clr'],
+                            'ord_clr' => $value['os_order_id'].'-'.$value['clr_id'].'-'.$value['po_id'], //$rowPo['ord_clr'],
                             'order_code' => $rowPo['mr_order_code'],
                             'type' => $rowPo['type'],
                             'clr_name' => $colorList[$rowPo['clr_id']] ?? null,
@@ -557,7 +557,7 @@ class OsProductionController extends Controller
                 } else {
                     $ordClrData[] = [
                         'ord_clr_id' => $value['ord_clr_id'],
-                        'ord_clr' => $value['ord_clr'],
+                        'ord_clr' => $value['os_order_id'].'-'.$value['clr_id'].'-'.$value['po_id'],//$value['ord_clr'],
                         'order_code' => $value['mr_order_code'],
                         'type' => $value['type'],
                         'clr_name' => $colorList[$value['clr_id']] ?? null,
@@ -585,7 +585,7 @@ class OsProductionController extends Controller
                     }
                 }
             }
-            // dd($insertProd, $updateProd);
+            // dd($ordClrData, $insertProd, $updateProd);
             // Insert & Update Daily Production
             if (count($insertProd) > 0) {
                 DB::table('mbm_os.os_daily_productions')->insert($insertProd);
@@ -625,7 +625,7 @@ class OsProductionController extends Controller
                 $getOrdClr = $getOrdClr->merge($results);
             }
             $getOrdClr = $getOrdClr->keyBy('ord_clr');
-
+            // dd($getOrdClr, $ordClrData);
             foreach ($ordClrData as $value) {
                 $prodData = $getOrdClr[$value['ord_clr']] ?? null;
                 if (!$prodData) continue;
@@ -648,7 +648,7 @@ class OsProductionController extends Controller
                     'keyval' => $value['ord_clr_id'],
                 ];
             }
-
+            // dd($updateOrdClr);
             if (count($updateOrdClr) > 0) {
                 $chunkedOrdClr = array_chunk($updateOrdClr, 100);
                 foreach ($chunkedOrdClr as $update) {

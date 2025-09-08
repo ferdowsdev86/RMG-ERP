@@ -9,16 +9,232 @@ use App\Http\Controllers\Controller;
 
 class OsDashboardController extends Controller
 {
+    // public function getOsOrderData(Request $request)
+    // {
+    //     $osProductions = DB::table("mbm_os.os_orders as os")
+    //         ->select(
+    //             "ou.unit_name",
+    //             "os.id as os_order_id",
+    //             "ou.shortcode", 
+    //             "os.os_order_code", 
+    //             "os.mr_order_code", 
+    //             "os.odd as delivery_date",
+    //             "os.style", 
+    //             "os.mr_style", 
+    //             "os.season", 
+    //             "os.product_type",
+    //             "os.order_qty", 
+    //             "os.type",
+    //             "mmc.clr_name",
+    //             "mmc.clr_addt_name",
+    //             "os.product_type",
+    //             "os.cm", 
+    //             "os.order_fob",
+    //             // "odp.po_no",
+    //             DB::raw("GROUP_CONCAT(DISTINCT odp.po_no ORDER BY odp.po_no SEPARATOR ', ') as po_no"),
+    //             DB::raw("SUM(odp.clr_qty) as clr_qty"),
+    //             DB::raw("SUM(odp.cutting_qty) as cutting_qty"),
+    //             DB::raw("SUM(odp.sewing_qty) as sewing_qty"),
+    //             DB::raw("SUM(odp.wash_qty) as wash_qty"),
+    //             DB::raw("SUM(odp.wash_send) as wash_send"),
+    //             DB::raw("SUM(odp.finish_qty) as finish_qty"),
+    //             DB::raw("SUM(odp.packing_qty) as packing_qty"),
+    //             DB::raw("SUM(odp.ship_qty) as ship_qty"),
+
+    //             DB::raw("MIN(odp.prod_date) as first_prod_date"),
+    //             DB::raw("DATE_FORMAT(odp.prod_date, '%Y-%m') as prod_month_year")
+    //         )
+    //         ->leftJoin("mbm_os.os_units as ou", "ou.id", "os.os_unit_id")
+    //         ->leftJoin("mbm_os.os_daily_productions as odp", "odp.os_order_id", "os.id")
+    //         ->leftJoin("mr_material_color as mmc", "mmc.clr_id", "odp.clr_id")
+    //         ->where('os.os_unit_id', $request->os_unit_id)
+    //         ->where('os.mr_buyer_id', $request->buyer_id)
+    //         ->where("os.month_year", $request->month_year)
+    //         ->groupBy(
+    //             "prod_month_year",
+    //             "os.id", "ou.shortcode", "os.os_order_code"
+    //         )
+    //         ->havingRaw("(SUM(odp.clr_qty) + SUM(odp.cutting_qty) + SUM(odp.sewing_qty) + SUM(odp.wash_qty) + SUM(odp.wash_send) + SUM(odp.finish_qty) + SUM(odp.packing_qty) + SUM(odp.ship_qty)) > 0")
+    //         ->get();
+
+    //     if ($osProductions->count() == 0) {
+    //         return response()->json(['data' => [
+    //             'total' => 0,
+    //             'details' => [],
+    //         ], 'message' => 'No production found!', 'status' => "info"], 200);
+    //     }
+            
+    //     $unitName = '';
+    //     if ($osProductions->count() > 0) {
+    //         $unitName = $osProductions->first()->unit_name;
+    //     }
+        
+    //     $osProductions = $osProductions->groupBy("prod_month_year")->map(function ($items) {
+    //         return [
+    //             'details' => $items,
+    //             'total' => [
+    //                 'cm' => round($items->sum('cm'), 2),
+    //                 'order_fob' => round($items->sum('order_fob'), 2),
+    //                 'order_qty' => round($items->sum('order_qty'), 2),
+    //                 'clr_qty' => round($items->sum('clr_qty'), 2),
+    //                 'cutting_qty' => round($items->sum('cutting_qty'), 2),
+    //                 'sewing_qty' => round($items->sum('sewing_qty'), 2),
+    //                 'wash_qty' => round($items->sum('wash_qty'), 2),
+    //                 'wash_send' => round($items->sum('wash_send'), 2),
+    //                 'finish_qty' => round($items->sum('finish_qty'), 2),
+    //                 'packing_qty' => round($items->sum('packing_qty'), 2),
+    //                 'ship_qty' => round($items->sum('ship_qty'), 2),
+    //             ]
+    //         ];
+    //     });
+
+    //     $total = [
+    //         'cm' => 0,
+    //         "order_fob" => 0,
+    //         "order_qty" => 0,
+    //         "clr_qty" => 0,
+    //         "cutting_qty" => 0,
+    //         "sewing_qty" => 0,
+    //         "wash_qty" => 0,
+    //         "wash_send" => 0,
+    //         "finish_qty" => 0,
+    //         "packing_qty" => 0,
+    //         "ship_qty" => 0,
+    //     ];
+    //     $osProductions->map(function ($item) use (&$total) {
+    //         $total['cm'] += $item['total']['cm'];
+    //         $total['order_fob'] += $item['total']['order_fob'];
+    //         $total['order_qty'] += $item['total']['order_qty'];
+    //         $total['clr_qty'] += $item['total']['clr_qty'];
+    //         $total['cutting_qty'] += $item['total']['cutting_qty'];
+    //         $total['sewing_qty'] += $item['total']['sewing_qty'];
+    //         $total['wash_qty'] += $item['total']['wash_qty'];
+    //         $total['wash_send'] += $item['total']['wash_send'];
+    //         $total['finish_qty'] += $item['total']['finish_qty'];
+    //         $total['packing_qty'] += $item['total']['packing_qty'];
+    //         $total['ship_qty'] += $item['total']['ship_qty'];
+    //     });
+
+    //     $total['cm'] = round($total['cm'], 2);
+    //     $total['order_fob'] = round($total['order_fob'], 2);
+    //     $total['order_qty'] = round($total['order_qty'], 2);
+    //     $total['clr_qty'] = round($total['clr_qty'], 2);
+    //     $total['cutting_qty'] = round($total['cutting_qty'], 2);
+    //     $total['sewing_qty'] = round($total['sewing_qty'], 2);
+    //     $total['wash_qty'] = round($total['wash_qty'], 2);
+    //     $total['wash_send'] = round($total['wash_send'], 2);
+    //     $total['finish_qty'] = round($total['finish_qty'], 2);
+    //     $total['packing_qty'] = round($total['packing_qty'], 2);
+    //     $total['ship_qty'] = round($total['ship_qty'], 2);
+
+    //     $data = [
+    //         'unit_name' => $unitName,
+    //         'details' => $osProductions,
+    //         'total' => $total,
+    //     ];
+
+    //     return response()->json(['data' => $data, 'message' => 'Data retrive successful!', 'status' => "success"], 200);
+
+    //     // dd($osProductions);
+    // }
+
     public function getOsOrderData(Request $request)
     {
-        // dd($request->all());
-        // DB::table("");
+    //     dd($request->all());
+        $osProductions = DB::table("mbm_os.os_orders as os")
+            ->select(
+                "ou.unit_name",
+                "os.id as os_order_id",
+                "ou.shortcode", 
+                "os.os_order_code",
+                DB::raw("SUM(os.order_qty) as plan_qty"), 
+                DB::raw("SUM(os.order_qty) - SUM(odp.finish_qty + odp.packing_qty + odp.ship_qty) as prod_qty"),
+                DB::raw("SUM(odp.finish_qty + odp.packing_qty) as ready_to_ship_qty"),
+                DB::raw("SUM(odp.ship_qty) as ship_qty"),
+                DB::raw("MIN(odp.prod_date) as first_prod_date"),
+                DB::raw("DATE_FORMAT(odp.prod_date, '%Y-%m') as prod_month_year")
+            )
+            ->leftJoin("mbm_os.os_units as ou", "ou.id", "os.os_unit_id")
+            ->leftJoin("mbm_os.os_daily_productions as odp", "odp.os_order_id", "os.id")
+            ->leftJoin("mr_material_color as mmc", "mmc.clr_id", "odp.clr_id")
+            ->when(!empty($request->os_unit_id), function ($q) use ($request) {
+                $q->where('os.os_unit_id', $request->os_unit_id);
+            })
+            ->when(!empty($request->buyer_id), function ($q) use ($request) {
+                $q->where('os.mr_buyer_id', $request->buyer_id);
+            })
+            ->when(!empty($request->month_year), function ($q) use ($request) {
+                $q->where('os.month_year', $request->month_year);
+            })
+            ->groupBy(
+                "prod_month_year",
+                "ou.unit_name",
+                "os.id", "ou.shortcode", "os.os_order_code"
+            )
+            ->havingRaw("SUM(odp.cutting_qty) + SUM(odp.sewing_qty) + SUM(odp.wash_qty) + SUM(odp.wash_send) + SUM(odp.finish_qty) + SUM(odp.packing_qty) + SUM(odp.ship_qty) > 0")
+            ->get();
+
+        if ($osProductions->count() == 0) {
+            return response()->json(['data' => [
+                'total' => 0,
+                'details' => [],
+            ], 'message' => 'No production found!', 'status' => "info"], 200);
+        }
+            
+        $unitName = '';
+        if ($osProductions->count() > 0) {
+            $unitName = $osProductions->first()->unit_name;
+        }
+        
+        $osProductions = $osProductions->groupBy("prod_month_year")->map(function ($items) {
+            return [
+                'details' => $items,
+                'total' => [
+                    'order_qty' => round($items->sum('order_qty'), 2),
+                    'plan_qty' => round($items->sum('plan_qty'), 2),
+                    'prod_qty' => round($items->sum('prod_qty'), 2),
+                    'ready_to_ship_qty' => round($items->sum('ready_to_ship_qty'), 2),
+                    'ship_qty' => round($items->sum('ship_qty'), 2)
+                ]
+            ];
+        });
+
+        $total = [
+            "order_qty" => 0,
+            "plan_qty" => 0,
+            "prod_qty" => 0,
+            "ready_to_ship_qty" => 0,
+            "ship_qty" => 0
+        ];
+        $osProductions->map(function ($item) use (&$total) {
+            $total['order_qty'] += $item['total']['order_qty'];
+            $total['plan_qty'] += $item['total']['plan_qty'];
+            $total['prod_qty'] += $item['total']['prod_qty'];
+            $total['ready_to_ship_qty'] += $item['total']['ready_to_ship_qty'];
+            $total['ship_qty'] += $item['total']['ship_qty'];
+        });
+
+        $total['order_qty'] = round($total['order_qty'], 2);
+        $total['plan_qty'] = round($total['plan_qty'], 2);
+        $total['prod_qty'] = round($total['prod_qty'], 2);
+        $total['ready_to_ship_qty'] = round($total['ready_to_ship_qty'], 2);
+        $total['ship_qty'] = round($total['ship_qty'], 2);
+
+        $data = [
+            'unit_name' => $unitName,
+            'details' => $osProductions,
+            'total' => $total,
+        ];
+
+        return response()->json(['data' => $data, 'message' => 'Data retrive successful!', 'status' => "success"], 200);
+
+        // dd($osProductions);
     }
 
     private function _osNTbaOrder(Request $request) 
     {
         $months = collect();
-        $start = Carbon::now()->startOfMonth()->subMonth(); // start from previous month
+        $start = Carbon::now()->startOfMonth(); // start from previous month
 
         for ($i = 0; $i < 6; $i++) {
             $months->push($start->copy()->addMonths($i)->format('Y-m'));
@@ -61,7 +277,37 @@ class OsDashboardController extends Controller
             ->select(
                 'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
                 'o.order_qty', 'o.category',
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"), // ✅ normalize format
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"),
+                'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
+                'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
+                'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
+            )
+            ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
+            ->where('o.category', 1)
+            ->where('o.order_qty', '>', 0);
+
+        // Optional single month filter from request
+        if (!empty($request->month_year)) {
+            $ordQuery->where(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                $request->month_year
+            );
+        } else {
+            $ordQuery->whereBetween(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
+                [$months->first(), $months->last()]
+            );
+        } 
+
+        // Fetch data
+        $orders = collect($ordQuery->get());
+
+        // previous months order list
+        $preOrdQuery = DB::table('mbm_os.os_order_color as oc')
+            ->select(
+                'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
+                'o.order_qty', 'o.category',
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m') as month_year"),
                 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
                 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
                 'oc.packing_qty', 'oc.ship_qty', 'mr_buyer_id'
@@ -71,24 +317,49 @@ class OsDashboardController extends Controller
             ->where('o.category', 1)
             ->where('o.status', 1)
             ->where('o.order_qty', '>', 0)
-            ->whereBetween(
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
-                [$months->first(), $months->last()] // ✅ restrict range
-            );
+            ->where('o.month_year', '<', date('Y-m'));
+            // ->where(
+            //     DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"), '<',$months->first()
+            // );
 
         // Optional single month filter from request
         if (!empty($request->month_year)) {
-            $ordQuery->where(
-                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"),
-                $request->month_year
+            $preOrdQuery->where(
+                DB::raw("DATE_FORMAT(STR_TO_DATE(o.month_year, '%Y-%c'), '%Y-%m')"), '<',$request->month_year
             );
         }
 
         // Fetch data
-        $orders = collect($ordQuery->get());
+        $preOrders = collect($preOrdQuery->get());
+        // dd($preOrders);
+        // Unit names
+        $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
 
+        $preOrderData['data'] = collect($preOrders)->groupBy('os_unit_id')->map(function ($unitOrders, $unitId) use ($unitNames) {
+            $monthlyOrderQty = $unitOrders->groupBy('month_year')->map(function ($orders) {
+                return $orders->sum('clr_qty');
+            });
+
+            return [
+                'name'    => $unitNames[$unitId] ?? 'Unknown Unit',
+                'unit_id' => $unitId,
+                'data' => $unitOrders,
+                'summary' => $this->generateSummary($unitOrders),
+                'monthly_qty' => $monthlyOrderQty
+            ];
+        })->values();
+        $preOrderData['summary'] = $this->generateSummary($preOrders);
+        $preOrderData['month_list'] = $preOrders->pluck('month_year')
+            ->unique()
+            ->sort()
+            ->mapWithKeys(function ($month) {
+                return [
+                    $month => \Carbon\Carbon::createFromFormat('Y-m', $month)->format('M-y')
+                ];
+            });
+        $preOrderData['month_count'] = count($preOrderData['month_list'])+1;
         $allMonYr = $months;
-
+        // dd($preOrderData['data']);
         // Buyer quantities by unit + month
         $buyerMonData = $orders
             ->groupBy('os_unit_id') // Group by unit
@@ -147,9 +418,6 @@ class OsDashboardController extends Controller
         // Overall summary
         $summary = $this->generateSummary($orders);
 
-        // Unit names
-        $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
-
         // Prepare default categories
         $defaultCategories = collect([
             1 => 'UnOfficial',
@@ -183,6 +451,7 @@ class OsDashboardController extends Controller
             'data' => $categoryWiseData,
         ];
         $data['unit_name'] = $unitNames;
+        $data['pre_order_data'] = $preOrderData;
         $data['order_data'] = $buyerMonData;
         $data['order_data_keys'] = $buyersByMonth;
 
@@ -283,15 +552,23 @@ class OsDashboardController extends Controller
                     DB::raw("CONCAT(o.id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
                 )
                 ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
-                ->where('o.status', 1)
-                ->where('oc.status', 1)
                 ->where('o.category', $request->category);
 
             if (!empty($request->unit_id)) {
                 $ordQuery->where('o.os_unit_id', $request->unit_id);
             }
-            if (!empty($request->month_year)) {
+            if (!empty($request->month_year) && $request->type == 1) {
                 $ordQuery->where('o.month_year', $request->month_year);
+            }
+            if (!empty($request->month_year) && $request->type == 0) {
+                $ordQuery->where('o.month_year', '<', $request->month_year);
+            }
+            if($request->type == 1) {
+                $ordQuery->where('o.month_year', '>=', date('Y-m'));
+            } elseif($request->type == 0){
+                $ordQuery->where('o.month_year', '<', date('Y-m'))
+                    ->where('o.status', 1)
+                    ->where('oc.status', 1);
             }
 
             $orders = $ordQuery->get();
@@ -361,7 +638,7 @@ class OsDashboardController extends Controller
                         $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
                     }
                 }
-                $q->gsl_month_year = date('F, Y', strtotime($q->month_year.'-01'));
+                $q->gsl_month_year = date('M, y', strtotime($q->month_year.'-01'));
                 return $q;
             });
 

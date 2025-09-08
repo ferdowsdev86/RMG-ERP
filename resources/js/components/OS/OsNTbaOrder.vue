@@ -55,7 +55,7 @@
                 <!-- Month totals row (sum of all buyers per month) -->
                 <tr class="total-row table-active">
                     <td style="background-color: #9dd3da;"><strong>Month Total</strong></td>
-                    <td style="background-color: #9dd3da;" class="empty-cell"></td>
+                    <td class="empty-cell"></td>
 
                     <template v-for="month in $parent.months">
                     <td @click="$parent.getDetails(null, month, null)" style="background-color: #9dd3da; cursor: pointer;" :colspan="$parent.orderDataKeys[month].length + 1" class="text-center">
@@ -78,3 +78,11 @@
         // }
     }
 </script>
+
+<style scoped>
+    .empty-cell {
+        border: none;
+        background: white;
+        padding: 5px;
+    }
+</style>

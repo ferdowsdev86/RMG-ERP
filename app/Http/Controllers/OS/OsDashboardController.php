@@ -147,15 +147,15 @@ class OsDashboardController extends Controller
                 "os.id as os_order_id",
                 "ou.shortcode", 
                 "os.os_order_code",
-                DB::raw("SUM(os.order_qty) as plan_qty"), 
-                DB::raw("SUM(os.order_qty) - SUM(odp.finish_qty + odp.packing_qty + odp.ship_qty) as prod_qty"),
-                DB::raw("SUM(odp.finish_qty + odp.packing_qty) as ready_to_ship_qty"),
-                DB::raw("SUM(odp.ship_qty) as ship_qty"),
-                DB::raw("MIN(odp.prod_date) as first_prod_date"),
-                DB::raw("DATE_FORMAT(odp.prod_date, '%Y-%m') as prod_month_year")
+                "os.odd as delivery_date",
+                DB::raw("SUM(odp.clr_qty) as plan_qty"), 
+                DB::raw("COALESCE(SUM(odp.clr_qty) - SUM(odp.finish_qty + odp.packing_qty + odp.ship_qty), 0) as prod_qty"),
+                DB::raw("COALESCE(SUM(odp.finish_qty + odp.packing_qty), 0) as ready_to_ship_qty"),
+                DB::raw("COALESCE(SUM(odp.ship_qty), 0) as ship_qty"),
+                DB::raw("DATE_FORMAT(STR_TO_DATE(os.month_year, '%Y-%m'), '%b-%y') as prod_month_year")
             )
             ->leftJoin("mbm_os.os_units as ou", "ou.id", "os.os_unit_id")
-            ->leftJoin("mbm_os.os_daily_productions as odp", "odp.os_order_id", "os.id")
+            ->leftJoin("mbm_os.os_order_color as odp", "odp.os_order_id", "os.id")
             ->leftJoin("mr_material_color as mmc", "mmc.clr_id", "odp.clr_id")
             ->when(!empty($request->os_unit_id), function ($q) use ($request) {
                 $q->where('os.os_unit_id', $request->os_unit_id);
@@ -167,11 +167,12 @@ class OsDashboardController extends Controller
                 $q->where('os.month_year', $request->month_year);
             })
             ->groupBy(
+                "ou.shortcode",
                 "prod_month_year",
                 "ou.unit_name",
                 "os.id", "ou.shortcode", "os.os_order_code"
             )
-            ->havingRaw("SUM(odp.cutting_qty) + SUM(odp.sewing_qty) + SUM(odp.wash_qty) + SUM(odp.wash_send) + SUM(odp.finish_qty) + SUM(odp.packing_qty) + SUM(odp.ship_qty) > 0")
+            // ->havingRaw("SUM(odp.cutting_qty) + SUM(odp.sewing_qty) + SUM(odp.wash_qty) + SUM(odp.wash_send) + SUM(odp.finish_qty) + SUM(odp.packing_qty) + SUM(odp.ship_qty) > 0")
             ->get();
 
         if ($osProductions->count() == 0) {
@@ -185,36 +186,51 @@ class OsDashboardController extends Controller
         if ($osProductions->count() > 0) {
             $unitName = $osProductions->first()->unit_name;
         }
-        
-        $osProductions = $osProductions->groupBy("prod_month_year")->map(function ($items) {
-            return [
-                'details' => $items,
-                'total' => [
-                    'order_qty' => round($items->sum('order_qty'), 2),
-                    'plan_qty' => round($items->sum('plan_qty'), 2),
-                    'prod_qty' => round($items->sum('prod_qty'), 2),
-                    'ready_to_ship_qty' => round($items->sum('ready_to_ship_qty'), 2),
-                    'ship_qty' => round($items->sum('ship_qty'), 2)
-                ]
-            ];
-        });
+        // dd($osProductions);
+        $osProductions = $osProductions
+            ->groupBy(['prod_month_year', 'shortcode'])
+            ->map(function ($items) {
+                // First, map the details
+                $details = $items->map(function ($item) {
+                    // dd($item);
+                    return [
+                        'details' => $item,
+                        'total' => [
+                            'plan_qty' => round($item->sum('plan_qty'), 2),
+                            'prod_qty' => round($item->sum('prod_qty'), 2),
+                            'ready_to_ship_qty' => round($item->sum('ready_to_ship_qty'), 2),
+                            'ship_qty' => round($item->sum('ship_qty'), 2),
+                        ]
+                    ];
+                });
+
+                // Then calculate totals for the group
+                $totals = [
+                    'plan_qty' => round($details->sum(function($d) { return $d['total']['plan_qty']; }), 2),
+                    'prod_qty' => round($details->sum(function($d) { return $d['total']['prod_qty']; }), 2),
+                    'ready_to_ship_qty' => round($details->sum(function($d) { return $d['total']['ready_to_ship_qty']; }), 2),
+                    'ship_qty' => round($details->sum(function($d) { return $d['total']['ship_qty']; }), 2),
+                ];
+
+                return [
+                    'details' => $details,
+                    'total' => $totals
+                ];
+            });
 
         $total = [
-            "order_qty" => 0,
             "plan_qty" => 0,
             "prod_qty" => 0,
             "ready_to_ship_qty" => 0,
             "ship_qty" => 0
         ];
         $osProductions->map(function ($item) use (&$total) {
-            $total['order_qty'] += $item['total']['order_qty'];
             $total['plan_qty'] += $item['total']['plan_qty'];
             $total['prod_qty'] += $item['total']['prod_qty'];
             $total['ready_to_ship_qty'] += $item['total']['ready_to_ship_qty'];
             $total['ship_qty'] += $item['total']['ship_qty'];
         });
 
-        $total['order_qty'] = round($total['order_qty'], 2);
         $total['plan_qty'] = round($total['plan_qty'], 2);
         $total['prod_qty'] = round($total['prod_qty'], 2);
         $total['ready_to_ship_qty'] = round($total['ready_to_ship_qty'], 2);

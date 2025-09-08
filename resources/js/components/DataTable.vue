@@ -442,21 +442,6 @@ export default {
         return {
             baseUrl: window.location.origin,
             defaultOrder: "",
-            unitList: [],
-            orderList: [],
-            order_clr_list: [],
-            style_clr_list: [],
-            dataList: [],
-            selectedIds: [],
-            fields: {
-                unit_id: "",
-                order_id: "",
-                style_id: "",
-                clr_id: "",
-                stl_clr_id: "",
-                article_id: "",
-                order: {},
-            },
             daterange: {
                 from: "",
                 to: ""
@@ -518,9 +503,6 @@ export default {
     },
     created() {
         this.columns = this.columns;
-    },
-    computed: {
-
     },
     methods: {
         emitAddNew() {

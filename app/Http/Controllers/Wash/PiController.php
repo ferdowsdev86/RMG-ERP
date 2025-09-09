@@ -200,7 +200,7 @@ class PiController extends Controller{
                 $pim->save();
 
                 if($req['tt_status'] > 0){
-                    $this->ttApprovalProcess($pim, $req);
+                    $this->ttApprovalProcess($pim->id, $req);
                 }
 
                 $old_ids = DB::table('mr_file')->where('subject_id', $pim->id)->pluck('id');

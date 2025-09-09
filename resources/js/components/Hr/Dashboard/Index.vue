@@ -10,12 +10,12 @@
             <div class="col-md-8 col-sm-12 col-xs-12 text-right font-weight-bold d-flex justify-content-end">
                 <div class="d-flex" style="align-items: center;">
                     <div class="form-check" v-for="(unit,i) in units" :key="i">
-                        <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="unit.hr_unit_id" @change="fetchAll()">
+                        <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="unit.hr_unit_id" @change="fetchCombineData()">
                         <label class="form-check-label mr-3" :for="`unit_${i}`"><b style="font-size: 15px;">{{ unit.hr_unit_short_name }}</b></label>
                     </div>
                 </div>
-                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" style="width: 120px;" />
-                 <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
+                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchCombineData()" style="width: 120px;" />
+                 <button @click="fetchCombineData()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
             </div>
         </div>
 
@@ -48,27 +48,7 @@
                             <label class="text-dark">Monthly Cost</label>
                         </div>
                     </div>
-
-                    <div class="card pb-0 bg-white">
-                        <div class="form-group has-float-label mb-0">
-                            <div class="grid-row-3">
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
-                                </div>
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
-                                </div>
-                                <div class=" card-box pb-0">
-                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
-                                    <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
-                                </div>
-                            </div>
-                            <label class="text-dark">Cost MTD</label>
-                        </div>
-                    </div>
-
+                    
                     <div class="card pb-0 bg-white">
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-4">
@@ -92,6 +72,26 @@
                             <label class="text-dark">Hrs MTD</label>
                         </div>
                     </div>
+                    <div class="card pb-0 bg-white">
+                        <div class="form-group has-float-label mb-0">
+                            <div class="grid-row-3">
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
+                                </div>
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
+                                </div>
+                                <div class=" card-box pb-0">
+                                    <div class="highlight border text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
+                                    <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
+                                </div>
+                            </div>
+                            <label class="text-dark">MTD Cost ({{ dateFormat(dashboard.from_date,'DD-MMM-YYYY')+' To '+dateFormat(dashboard.to_date,'DD-MMM-YYYY') }})</label>
+                        </div>
+                    </div>
+                    
                 </div>
                 <div class="metric-container pt-3">
                     <div class="card border" style="width: 24%;">
@@ -127,125 +127,231 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 table-responsive mt-3 px-0">
-                    <table class="table table-bordered table-sm cost-table" style="width: 100%;">
-                        <thead>
-                            <tr>
-                                <th class="bg-primary text-white" colspan="9">Daily OT Status({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
-                                <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th class="bg-primary text-white" colspan="7">Monthly OT status ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
-                                <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th class="bg-primary text-white" colspan="4">Monthly OT Status Avg. Till Now</th>
-                            </tr>
+                <div class="row">
+                    <div class="col-12 table-responsive mt-3 px-0">
+                        <table class="table table-bordered table-sm cost-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="9">Daily OT Status({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
+                                    <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
+                                    <th class="bg-primary text-white" colspan="7">Monthly OT status ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
+                                    <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
+                                    <th class="bg-primary text-white" colspan="4">Monthly OT Status Avg. Till Now</th>
+                                </tr>
 
-                        </thead>
-                        <tbody>
-                            <tr class="text-center">
-                                <th>Floor</th>
-                                <th>Manpower</th>
-                                <th>Day Plan</th>
-                                <!-- <th>Daily Approval</th> -->
-                                <th>Plan OT Hrs</th>
-                                <th>Plan Cost</th>
-                                <th>Actual Hrs</th>
-                                <th>Actual Cost</th>
-                                <th>Variance Hrs</th>
-                                <th>Variance Cost</th>
-                                <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th>Budget Manpower</th>
-                                <th>Plan Hrs</th>
-                                <th>Plan Cost</th>
-                                <th>Actual OT</th>
-                                <th>Actual Cost</th>
-                                <th>Variance Hrs</th>
-                                <th>Variance Cost</th>
-                                <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th>Total OT</th>
-                                <th>Plan Hrs</th>
-                                <th>Achieve Hrs</th>
-                                <th>Var(+/-)</th>
-                            </tr>
-                            <template v-if="dashboard.floor_data.length">
-                                <tr class="text-center" v-for="(floor,i) in dashboard.floor_data" :key="i">
-                                    <td class="text-left">{{ floor.floor_name }}</td>
-                                    <td>{{ floor.given_date_man_power }}</td>
-                                    <td>{{ floor.given_date_day_plan }}</td>
-                                    <!-- <td>{{ floor.given_date_day_approval }}</td> -->
-                                    <td>{{ floor.given_date_plan_ot_hrs }}</td>
-                                    <td>{{ floor.given_date_plan_cost }}</td>
-                                    <td>{{ floor.given_date_actual_hrs }}</td>
-                                    <td>{{ floor.given_date_actual_cost }}</td>
-                                    <td>{{ floor.given_date_variance_hrs }}</td>
-                                    <td>{{ floor.given_date_variance_cost }}</td>
-                                    <td style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
-                                    <td>{{ floor.budget_manpower }}</td>
-                                    <td>{{ floor.plan_hrs }}</td>
-                                    <td>{{ floor.plan_cost }}</td>
-                                    <td>{{ floor.actual_ot }}</td>
-                                    <td>{{ floor.actual_cost }}</td>
-                                    <td>{{ floor.variance_hrs }}</td>
-                                    <td>{{ floor.variance_cost }}</td>
-                                    <td style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
-                                    <td>{{ floor.actual_ot }}</td>
-                                    <td>{{ floor.avg_plan_hrs }}</td>
-                                    <td>{{ floor.avg_achieve_hrs }}</td>
-                                    <td>{{ floor.avg_variance }}</td>
+                            </thead>
+                            <tbody>
+                                <tr class="text-center">
+                                    <th>Floor</th>
+                                    <th>Manpower</th>
+                                    <th>Day Plan</th>
+                                    <!-- <th>Daily Approval</th> -->
+                                    <th>Plan OT Hrs</th>
+                                    <th>Plan Cost</th>
+                                    <th>Actual Hrs</th>
+                                    <th>Actual Cost</th>
+                                    <th>Variance Hrs</th>
+                                    <th>Variance Cost</th>
+                                    <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
+                                    <th>Budget Manpower</th>
+                                    <th>Plan Hrs</th>
+                                    <th>Plan Cost</th>
+                                    <th>Actual OT</th>
+                                    <th>Actual Cost</th>
+                                    <th>Variance Hrs</th>
+                                    <th>Variance Cost</th>
+                                    <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
+                                    <th>Total OT</th>
+                                    <th>Plan Hrs</th>
+                                    <th>Achieve Hrs</th>
+                                    <th>Var(+/-)</th>
+                                </tr>
+                                <template v-if="dashboard.floor_data.length">
+                                    <tr class="text-center" v-for="(floor,i) in dashboard.floor_data" :key="i">
+                                        <td class="text-left">{{ floor.floor_name }}</td>
+                                        <td>{{ floor.given_date_man_power }}</td>
+                                        <td>{{ floor.given_date_day_plan }}</td>
+                                        <!-- <td>{{ floor.given_date_day_approval }}</td> -->
+                                        <td>{{ floor.given_date_plan_ot_hrs }}</td>
+                                        <td>{{ floor.given_date_plan_cost }}</td>
+                                        <td>{{ floor.given_date_actual_hrs }}</td>
+                                        <td>{{ floor.given_date_actual_cost }}</td>
+                                        <td>{{ floor.given_date_variance_hrs }}</td>
+                                        <td>{{ floor.given_date_variance_cost }}</td>
+                                        <td style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
+                                        <td>{{ floor.budget_manpower }}</td>
+                                        <td>{{ floor.plan_hrs }}</td>
+                                        <td>{{ floor.plan_cost }}</td>
+                                        <td>{{ floor.actual_ot }}</td>
+                                        <td>{{ floor.actual_cost }}</td>
+                                        <td>{{ floor.variance_hrs }}</td>
+                                        <td>{{ floor.variance_cost }}</td>
+                                        <td style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
+                                        <td>{{ floor.actual_ot }}</td>
+                                        <td>{{ floor.avg_plan_hrs }}</td>
+                                        <td>{{ floor.avg_achieve_hrs }}</td>
+                                        <td>{{ floor.avg_variance }}</td>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <td class="font-weight-bold">Total</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_man_power }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_day_plan }}</td>
+                                        <!-- <td class="font-weight-bold">{{ dashboard.total.given_date_day_approval }}</td> -->
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_plan_ot_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_plan_cost }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_actual_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_actual_cost }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_variance_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.given_date_variance_cost }}</td>
+                                        <td class="font-weight-bold" style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
+                                        <td class="font-weight-bold">{{ dashboard.total.budget_manpower }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.plan_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.plan_cost }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.actual_ot }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.actual_cost }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.variance_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.variance_cost }}</td>
+                                        <td class="font-weight-bold" style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
+                                        <td class="font-weight-bold">{{ dashboard.total.actual_ot }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.avg_plan_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.avg_achieve_hrs }}</td>
+                                        <td class="font-weight-bold">{{ dashboard.total.avg_variance }}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-4 table-responsive mt-3 px-0" style="max-height: 400px;overflow: scroll;">
+                        <table class="table table-bordered table-sm cost-table" style="width: 100%;">
+                            <thead>
+                                <tr class="sticky-head">
+                                    <th class="bg-primary text-white" colspan="5">Date wise OT ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="text-center sticky-head2">
+                                    <th>Date</th>
+                                    <th>OT Hrs</th>
+                                    <th>OT Employee</th>
+                                    <th>Average OT</th>
+                                    <th>Variance</th>
+                                </tr>
+                                <template v-if="dashboard.date_wise_data.length">
+                                    <tr v-for="(day,i) in dashboard.date_wise_data" :key="i"  class="text-center">
+                                        <td>{{ day.date }}</td>
+                                        <td>{{ day.ot_hrs }}</td>
+                                        <td>{{ day.ot_emp }}</td>
+                                        <td>{{ day.ot_avg }}</td>
+                                        <td>{{ day.variance }}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-8 table-responsive mt-3 px-3">
+                        <table class="table table-bordered table-sm cost-table" style="width: 28%;margin-right: 2%;float: left;">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="4">Recruitment</th>
                                 </tr>
                                 <tr class="text-center">
-                                    <td class="font-weight-bold">Total</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_man_power }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_day_plan }}</td>
-                                    <!-- <td class="font-weight-bold">{{ dashboard.total.given_date_day_approval }}</td> -->
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_plan_ot_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_plan_cost }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_actual_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_actual_cost }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_variance_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_variance_cost }}</td>
-                                    <td class="font-weight-bold" style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
-                                    <td class="font-weight-bold">{{ dashboard.total.budget_manpower }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.plan_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.plan_cost }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.actual_ot }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.actual_cost }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.variance_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.variance_cost }}</td>
-                                    <td class="font-weight-bold" style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></td>
-                                    <td class="font-weight-bold">{{ dashboard.total.actual_ot }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.avg_plan_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.avg_achieve_hrs }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.avg_variance }}</td>
+                                    <th>Type</th>
+                                    <th>Total</th>
+                                    <th>Worker</th>
+                                    <th>Staff</th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="col-4 table-responsive mt-3 px-0" style="max-height: 400px;overflow: scroll;">
-                    <table class="table table-bordered table-sm cost-table" style="width: 100%;">
-                        <thead>
-                            <tr class="sticky-head">
-                                <th class="bg-primary text-white" colspan="5">Date wise OT ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="text-center sticky-head2">
-                                <th>Date</th>
-                                <th>OT Hrs</th>
-                                <th>OT Employee</th>
-                                <th>Average OT</th>
-                                <th>Variance</th>
-                            </tr>
-                            <template v-if="dashboard.date_wise_data.length">
-                                <tr v-for="(day,i) in dashboard.date_wise_data" :key="i"  class="text-center">
-                                    <td>{{ day.date }}</td>
-                                    <td>{{ day.ot_hrs }}</td>
-                                    <td>{{ day.ot_emp }}</td>
-                                    <td>{{ day.ot_avg }}</td>
-                                    <td>{{ day.variance }}</td>
+                                <template v-if="Object.keys(recruitment_data).length">
+                                    <tr class="text-center">
+                                        <th>MTD</th>
+                                        <td>{{ recruitment_data.mtd_total_recruits }}</td>
+                                        <td>{{ recruitment_data.mtd_total_recruits_worker }}</td>
+                                        <td>{{ recruitment_data.mtd_total_recruits_staff }}</td>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Quaterly</th>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign }}</td>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign_worker }}</td>
+                                        <td>{{ recruitment_data.mtd_total_left_or_resign_staff }}</td>
+                                    </tr>
+                                </template>
+                                
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered table-sm cost-table" style="width: 28%;margin-right: 2%;float: left;">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="4">Left / Resign</th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                                <tr class="text-center">
+                                        <th>Type</th>
+                                    <th>Total</th>
+                                    <th>Worker</th>
+                                    <th>Staff</th>
+                                </tr>
+                                <template v-if="Object.keys(recruitment_data).length">
+                                    <tr class="text-center">
+                                        <th>MTD</th>
+                                        <td>{{ recruitment_data.qtd_total_recruits }}</td>
+                                        <td>{{ recruitment_data.qtd_total_recruits_worker }}</td>
+                                        <td>{{ recruitment_data.qtd_total_recruits_staff }}</td>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Quaterly</th>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign }}</td>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign_worker }}</td>
+                                        <td>{{ recruitment_data.qtd_total_left_or_resign_staff }}</td>
+                                    </tr>
+                                </template>
+                                
+                            </tbody>
+                        </table>
+                        <table class="table table-bordered table-sm cost-table" style="width: 40%;float: left;">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-primary text-white" colspan="7">Active Employee ({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
+                                </tr>
+                                <tr class="text-center">
+                                    <th>Type</th>
+                                    <th>Total</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>Leave</th>
+                                    <th>Male</th>
+                                    <th>Female</th>
+                                </tr>
+                                <template v-if="Object.keys(active_emp_data).length">
+                                    <tr class="text-center">
+                                        <th>Worker</th>
+                                        <td>{{ active_emp_data.worker_onroll }}</td>
+                                        <td>{{ active_emp_data.worker_present }}</td>
+                                        <td>{{ active_emp_data.worker_absent }}</td>
+                                        <td>{{ active_emp_data.worker_leave }}</td>
+                                        <td>{{ active_emp_data.worker_male }}</td>
+                                        <td>{{ active_emp_data.worker_female }}</td>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Staff</th>
+                                        <td>{{ active_emp_data.staff_onroll }}</td>
+                                        <td>{{ active_emp_data.staff_present }}</td>
+                                        <td>{{ active_emp_data.staff_absent }}</td>
+                                        <td>{{ active_emp_data.staff_leave }}</td>
+                                        <td>{{ active_emp_data.staff_male }}</td>
+                                        <td>{{ active_emp_data.staff_female }}</td>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Total</th>
+                                        <td>{{ active_emp_data.total_onroll }}</td>
+                                        <td>{{ active_emp_data.total_present }}</td>
+                                        <td>{{ active_emp_data.total_absent }}</td>
+                                        <td>{{ active_emp_data.total_leave }}</td>
+                                        <td>{{ active_emp_data.total_male }}</td>
+                                        <td>{{ active_emp_data.total_female }}</td>
+                                    </tr>
+                                </template>
+                                
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </template>
         </div>
@@ -291,7 +397,9 @@ export default {
                 { name: 'Achieve Hrs', value: 0 },
                 { name: 'Var (+/-)', value: 0 }
             ],
-            dailyAvgVarLineChartData:[]
+            dailyAvgVarLineChartData:[],
+            recruitment_data:{},
+            active_emp_data:{},
         }
     },
     created() {
@@ -300,7 +408,7 @@ export default {
         this.current_date = moment().format('YYYY-MM-DD');
     },
     mounted() {
-        this.fetchAll();
+        this.fetchCombineData()
 
         // window.addEventListener("resize", this.resizeChart);
     },
@@ -317,6 +425,44 @@ export default {
         }
     },
     methods: {
+        fetchCombineData()
+        {
+            this.recruitmentData();
+            this.activeEmployeeData();
+            this.fetchAll();
+        },
+        async recruitmentData()
+        {
+            this.recruitment_data = [];
+            await axios.get('/hr/dashboard-recruitment-data', {
+                params: {
+                    unit_id: this.fields.unit_id,
+                    date: this.fields.dailyDate
+                }
+            })
+            .then((response) => {
+                this.recruitment_data = response.data;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+            });
+        },
+        async activeEmployeeData()
+        {
+            this.active_emp_data = [];
+            await axios.get('/hr/dashboard-active-employee-data', {
+                params: {
+                    unit_id: this.fields.unit_id,
+                    date: this.fields.dailyDate
+                }
+            })
+            .then((response) => {
+                this.active_emp_data = response.data;
+            })
+            .catch(error => {
+                console.error('API error:', error);
+            });
+        },
         async fetchAll(){
             this.loader = true;
             await axios.get('/hr/dashboard-data', {
@@ -555,12 +701,12 @@ export default {
             this.avgVarLineChart.setOption(option);
             this.avgVarLineChart.resize();
         },
-        numberFormat(value)
-        {
-            return parseFloat(value) > 0 ? new Intl.NumberFormat('en-IN', {
-            style: 'decimal',
-            maximumFractionDigits: 0
-            }).format(value) : 0;
+        numberFormat(value) {
+            if (!value) return 0; // optional: handle null/undefined/0
+            return new Intl.NumberFormat('en-IN', {
+                style: 'decimal',
+                maximumFractionDigits: 0
+            }).format(value);
         }
         // resizeChart() {
         //     if (this.dayChart) {

@@ -388,7 +388,7 @@ class OsProductionController extends Controller
                 if ($isNew && !array_filter(array_intersect_key($value, array_flip($qtyKeys)))) {
                     continue;
                 }
-
+                // dd($value);
                 // PO-wise distribution logic
                 if ($value['row_type'] === 'clr' && (int)$value['total_po'] > 1) {
                     // Get all POs for this order/color
@@ -409,6 +409,7 @@ class OsProductionController extends Controller
                         )
                         ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
                         ->where('oc.os_order_id', $value['os_order_id'])
+                        ->where('oc.clr_id', $value['clr_id'])
                         ->where('o.order_status', 'Active')
                         ->where('oc.status', 1)
                         ->where('oc.clr_qty', '>', 0)
@@ -419,6 +420,7 @@ class OsProductionController extends Controller
                     // Get cumulative production excluding today
                     $prevProdGroup = DB::table('mbm_os.os_daily_productions')
                         ->where('os_order_id', $value['os_order_id'])
+                        ->where('clr_id', $value['clr_id'])
                         ->whereDate('prod_date', '!=', $input['production_date']) // exclude today
                         ->select([
                             DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr"),
@@ -501,7 +503,7 @@ class OsProductionController extends Controller
                                     // round down except last row
                                     $addQty = ($i === $lastIndex)
                                         ? $remainingQty - $allocatedTotal
-                                        : floor($share);
+                                        : round($share);
 
                                     $row[$step] = ($row[$step] ?? 0) + $addQty;
 
@@ -526,6 +528,7 @@ class OsProductionController extends Controller
                     foreach ($getData as $rowPo) {
                         $ordClrData[] = [
                             'ord_clr_id' => $rowPo['ord_clr_id'],
+                            // 'ord_clr' => $value['os_order_id'].'-'.$value['clr_id'].'-'.$value['po_id'], //$rowPo['ord_clr'],
                             'ord_clr' => $rowPo['ord_clr'],
                             'order_code' => $rowPo['mr_order_code'],
                             'type' => $rowPo['type'],
@@ -555,9 +558,11 @@ class OsProductionController extends Controller
                     }
 
                 } else {
+                    // dd($value);
                     $ordClrData[] = [
                         'ord_clr_id' => $value['ord_clr_id'],
-                        'ord_clr' => $value['ord_clr'],
+                        'ord_clr' => $value['os_order_id'].'-'.$value['clr_id'].'-'.$value['po_id'],//$value['ord_clr'],
+                        // 'ord_clr' => $value['ord_clr'],
                         'order_code' => $value['mr_order_code'],
                         'type' => $value['type'],
                         'clr_name' => $colorList[$value['clr_id']] ?? null,
@@ -605,6 +610,7 @@ class OsProductionController extends Controller
             // Update Order Color totals
             $getOrdClr = collect();
             $ordClrIds = collect($ordClrData)->pluck('ord_clr')->unique()->values();
+            // dd($ordClrData);
             foreach ($ordClrIds->chunk(100) as $chunk) {
                 $chunkArray = $chunk->toArray();
                 $results = DB::table('mbm_os.os_daily_productions')
@@ -625,7 +631,7 @@ class OsProductionController extends Controller
                 $getOrdClr = $getOrdClr->merge($results);
             }
             $getOrdClr = $getOrdClr->keyBy('ord_clr');
-
+            // dd($getOrdClr, $ordClrData);
             foreach ($ordClrData as $value) {
                 $prodData = $getOrdClr[$value['ord_clr']] ?? null;
                 if (!$prodData) continue;
@@ -648,7 +654,7 @@ class OsProductionController extends Controller
                     'keyval' => $value['ord_clr_id'],
                 ];
             }
-
+            // dd($updateOrdClr);
             if (count($updateOrdClr) > 0) {
                 $chunkedOrdClr = array_chunk($updateOrdClr, 100);
                 foreach ($chunkedOrdClr as $update) {

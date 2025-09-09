@@ -2,24 +2,32 @@
 
 namespace App\Http\Controllers\Hr;
 
-use App\Http\Controllers\Controller;
-use App\Models\Employee;
-use App\Models\Hr\AttAQL;
-use App\Models\Hr\AttCEIL;
-use App\Models\Hr\AttMBM;
-use App\Models\Hr\AttendanceUndeclared;
-use App\Models\Hr\HrMonthlySalary;
-use App\Models\Hr\Unit;
 use Cache, DB;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Hr\Unit;
+use App\Models\Employee;
+use App\Models\Hr\AttAQL;
+use App\Models\Hr\AttMBM;
+use App\Models\Hr\AttCEIL;
 use Illuminate\Http\Request;
+use App\Models\Hr\HrMonthlySalary;
+use App\Http\Controllers\Controller;
+use App\Models\Hr\AttendanceUndeclared;
+use Illuminate\Database\Eloquent\Builder;
+use App\Repository\Hr\AttendanceRepository;
 
 class DashboardController extends Controller
 {
+    protected $attendanceRepository;
     private const STATUS_PRESENT = 'P';
     private const STATUS_LEAVE = 'L';
     private const STATUS_ABSENT = 'A';
+
+    public function __construct(AttendanceRepository $attendanceRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->attendanceRepository = $attendanceRepository;
+    }
     public function index()
     {
         $permitted_associate = auth()->user()->permitted_associate()->toArray();
@@ -427,7 +435,8 @@ class DashboardController extends Controller
 
         $data['month_plan_ot_hrs'] = $fullMonthOTHrs;
         $data['month_plan_ot_cost'] = round($fullMonthOTHrs * $rate);
-
+        $data['from_date'] = $from_date;
+        $data['to_date'] = $to_date;
         return response()->json($data);
 
     }
@@ -640,6 +649,313 @@ class DashboardController extends Controller
             $startDate->addDay();
         }
         return $dateWiseData;
+    }
+
+    public function recruitmentData(Request $request)
+    {
+        $unit_id = $request->unit_id;
+        $month_from_date = date('Y-m-01', strtotime($request->date));
+        $month_to_date   = $request->date;
+
+        $quaterly_to_date   = $request->date;
+        $quaterly_from_date = date('Y-m-01', strtotime('-3 months', strtotime($request->date)));
+
+        $baseQuery = DB::table('hr_as_basic_info')
+            ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status')
+            ->where('as_unit_id',$unit_id);
+
+        // Recruits
+        $mtd_recruits = (clone $baseQuery)->whereBetween('as_doj', [$month_from_date, $month_to_date])->get();
+        $quaterly_recruits = (clone $baseQuery)->whereBetween('as_doj', [$quaterly_from_date, $quaterly_to_date])->get();
+
+        // Left/Resigned
+        $mtd_left_or_resign = (clone $baseQuery)->whereIn('as_status', [2,5])->whereBetween('as_status_date', [$month_from_date, $month_to_date])->get();
+        $quaterly_left_or_resign = (clone $baseQuery)->whereIn('as_status', [2,5])->whereBetween('as_status_date', [$quaterly_from_date, $quaterly_to_date])->get();
+
+        $data = (Object)[
+            // Recruits
+            'mtd_total_recruits' => $mtd_recruits->count(),
+            'mtd_total_recruits_worker' => $mtd_recruits->where('as_ot', 1)->count(),
+            'mtd_total_recruits_staff' => $mtd_recruits->where('as_ot', '<>', 1)->count(),
+
+            'qtd_total_recruits' => $quaterly_recruits->count(),
+            'qtd_total_recruits_worker' => $quaterly_recruits->where('as_ot', 1)->count(),
+            'qtd_total_recruits_staff' => $quaterly_recruits->where('as_ot', '<>', 1)->count(),
+
+            // Left/Resigned
+            'mtd_total_left_or_resign' => $mtd_left_or_resign->count(),
+            'mtd_total_left_or_resign_worker' => $mtd_left_or_resign->where('as_ot', 1)->count(),
+            'mtd_total_left_or_resign_staff' => $mtd_left_or_resign->where('as_ot', '<>', 1)->count(),
+
+            'qtd_total_left_or_resign' => $quaterly_left_or_resign->count(),
+            'qtd_total_left_or_resign_worker' => $quaterly_left_or_resign->where('as_ot', 1)->count(),
+            'qtd_total_left_or_resign_staff' => $quaterly_left_or_resign->where('as_ot', '<>', 1)->count(),
+            'quaterly_from_date' => $quaterly_from_date,
+            'quaterly_to_date' => $quaterly_to_date,
+        ];
+
+        return response()->json($data);
+    }
+
+    public function activeEmployee(Request $request)
+    {
+        $unit_id = $request->unit_id;
+        $date   = $request->date;
+        $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 
+                'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id','as_gender', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+                ->where('as_unit_id', $unit_id)
+                ->where('as_doj' , '<=', $date)
+                ->where(function($q) use ($date){
+                    $q->where(function($qa){
+                        $qa->where('as_status',1);
+                    });
+                    if($date != date('Y-m-d')){
+                        $q->orWhere(function($qa) use ($date){
+                            $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                            $qa->where('as_status_date' , '>', $date);
+                        });
+                    }
+                })
+                ->cursor();
+        $getEmp = collect($getEmp)->keyBy('as_id');
+        $unitWiseOtEmp = collect($getEmp)->where('as_ot', 1)->count();
+        $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
+        $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
+        // get leave by associate_id
+        $leave = $this->attendanceRepository->getLeave($date)->toArray();
+        $leaveWithKey = $leave;
+        if(count($leave) > 0) {
+            $leave = array_combine($leave, $leaveWithKey);
+        }
+        $attendance_table = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql'
+        ];
+        $attData = $this->getAttendanceData($attendance_table[$unit_id], $date, $date, $unit_id, $unitWiseOtEmp);
+        
+        $empData = collect($getEmp)->map(function($q)use($attData,$leave, $holidayOT){
+            $att_status = 'a';
+            if(!empty($attData['att'][$q->as_id])) {
+                $att_status = 'p';
+            }else if(!empty($leave[$q->associate_id])) {
+                $att_status = 'l';
+            }else if(!empty($holidayOT['ot'][$q->associate_id])) {
+                $att_status = 'h';
+            }else if(!empty($holidayOT['holiday'][$q->associate_id])) {
+                $att_status = 'h';
+            }
+             $q->att_status = $att_status;
+             return $q;
+
+        });
+        
+        $data = (Object)[
+            'total_onroll'     => count($empData),
+            'total_male'       => collect($empData)->where('as_gender','Male')->count(),
+            'total_female'     => collect($empData)->where('as_gender','Female')->count(),
+            'worker_male'      => collect($empData)->where('as_ot', 1)->where('as_gender','Male')->count(),
+            'worker_female'    => collect($empData)->where('as_ot', 1)->where('as_gender','Female')->count(),
+            'worker_onroll'    => collect($empData)->where('as_ot', 1)->count(),
+            'staff_male'     => collect($empData)->where('as_ot', 0)->where('as_gender','Male')->count(),
+            'staff_female'     => collect($empData)->where('as_ot', 0)->where('as_gender','Female')->count(),
+            'staff_onroll'     => collect($empData)->where('as_ot', 0)->count(),
+            'total_present'    => collect($empData)->where('att_status', 'p')->count(),
+            'worker_present'   => collect($empData)->where('att_status', 'p')->where('as_ot', 1)->count(),
+            'staff_present'    => collect($empData)->where('att_status', 'p')->where('as_ot', 0)->count(),
+            'total_absent'     => collect($empData)->where('att_status', 'a')->count(),
+            'worker_absent'    => collect($empData)->where('att_status', 'a')->where('as_ot', 1)->count(),
+            'staff_absent'     => collect($empData)->where('att_status', 'a')->where('as_ot', 0)->count(),
+            'total_leave'      => collect($empData)->where('att_status', 'l')->count(),
+            'worker_leave'     => collect($empData)->where('att_status', 'l')->where('as_ot', 1)->count(),
+            'staff_leave'      => collect($empData)->where('att_status', 'l')->where('as_ot', 0)->count(),
+        ];
+        return response()->json($data);
+    }
+
+    public function getDashHolidayRoaster($date, $associate)
+    {
+        return DB::table('holiday_roaster')
+            ->select('remarks', 'as_id')
+            ->where('date', $date)
+            ->whereIn('as_id', $associate)
+            ->get()
+            ->keyBy('as_id');
+    }
+
+    public function getDashHolidays($date, $employees, $associates)
+    {
+        // get holidays form holiday roaster
+        $roaster = $this->getDashHolidayRoaster($date, $associates);
+        $holiday = collect($roaster)
+            ->where('remarks', 'Holiday')
+            ->pluck('as_id');
+
+        $ot = collect($roaster)
+            ->where('remarks', 'OT')
+            ->pluck('as_id');
+
+        // check is there any global holiday
+        $holidayUnits = $this->attendanceRepository->getHolidayPlanner($date);
+        if (count($holidayUnits) > 0) {
+            $shiftEmployee = collect($employees)
+                ->where('shift_roaster_status', 0)
+                ->whereIn('as_unit_id', $holidayUnits)
+                ->pluck('associate_id', 'as_id');
+
+            $general = collect($roaster)
+                ->whereIn('as_id', $shiftEmployee)
+                ->where('remarks', 'General')
+                ->pluck('as_id');
+
+            $holiday = collect($holiday)
+                ->merge($shiftEmployee) // merge global holiday employees
+                ->diff($general) // remove general employees
+                ->diff($ot)
+                ->unique();
+        }
+        $holidayCopy = $holiday;
+        if(count($holiday) > 0) {
+            $holiday = array_combine($holiday->toArray(), $holidayCopy->toArray());
+        }
+
+        return [
+            'ot' => $ot,
+            'holiday' => $holiday
+        ];
+    }
+
+     public function getAttendanceData($tableName, $startDate, $date, $unitId, $otEmp = 0)
+    {
+        // 1. Get cumulative data (total hours, OT hours, OT amount)
+        $data = DB::table("$tableName as m")
+            ->selectRaw("
+                ROUND(SUM((TIMESTAMPDIFF(MINUTE, m.in_time, m.out_time) - m.break_minute) / 60), 2) as hours,
+                SUM(m.ot_hour) as ot_hour,
+                SUM(m.ot_hour * ((ben.ben_basic / 208) * 2)) as ot_amount
+            ")
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', '=', 'b.as_id')
+            ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
+            ->whereBetween('m.in_date', [$startDate, $date])
+            ->first();
+
+        // 2. Date-wise attendance data
+        $dateWiseAtt = DB::table($tableName.' as m')
+            ->selectRaw('in_date, 
+                ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, 
+                SUM(ot_hour) as ot_hour, 
+                AVG(ot_hour) as avg_ot, 
+                count(*) as ot_emp')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+            ->whereBetween('in_date', [$startDate, $date])
+            ->where('b.as_ot', 1)
+            ->groupBy('in_date')
+            ->get()
+            ->keyBy('in_date');
+
+        // 3. Get section data for OT calculations
+        $getSection = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
+
+        // 4. Section-wise OT (achieved and planned)
+        if($unitId == 8) {
+            $sectionWiseOt['WASHING'] = [
+                'name' => 'WASHING',
+                'plan_ot_hour' => 3,
+                'achive_ot_hour' => $dateWiseAtt[$date]->avg_ot ?? 0
+            ];
+        } else {
+            $resultSecOt = DB::table($tableName.' as m')
+                ->selectRaw('
+                    b.as_section_id, 
+                    SUM(ot_hour) as ot_hour,
+                    AVG(CASE WHEN b.as_ot = 1 THEN m.ot_hour END) as avg_ot,
+                    CASE 
+                        WHEN b.as_section_id IN (170,124) THEN 124
+                        WHEN b.as_section_id IN (126,168) THEN 126
+                        WHEN b.as_section_id IN (131,210,173) THEN 131
+                        WHEN b.as_section_id IN (230,143,169,147,144) THEN 147
+                        WHEN b.as_section_id IN (127,171) THEN 127
+                        ELSE 12
+                    END as section_id
+                ')
+                ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+                ->where('in_date', $date)
+                ->where('b.as_ot', 1)
+                ->groupBy(DB::raw("
+                    CASE 
+                        WHEN b.as_section_id IN (170,124) THEN 124
+                        WHEN b.as_section_id IN (126,168) THEN 126
+                        WHEN b.as_section_id IN (131,210,173) THEN 131
+                        WHEN b.as_section_id IN (230,143,169,147,144) THEN 147
+                        WHEN b.as_section_id IN (127,171) THEN 127
+                        ELSE 12
+                    END
+                "))
+                ->get();
+
+            $planSectionOt = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->selectRaw("
+                    SUM(llhte.ot_hour) as plan_ot_hour,
+                    SUM(llhte.ot_hour)/SUM(llhpe.man_power) as avg_ot_hour,
+                    CASE 
+                        WHEN llhpe.opr_id = 1 THEN 124
+                        WHEN llhpe.opr_id = 2 THEN 126
+                        WHEN llhpe.opr_id = 11 THEN 131
+                        WHEN llhpe.opr_id = 10 THEN 147
+                        WHEN llhpe.opr_id = 3 THEN 127
+                        ELSE 12
+                    END as section_id
+                ")
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->where('llhte.plan_date', $date)
+                ->where('llhpe.unit_id', $unitId)
+                ->groupBy(DB::raw("
+                    CASE 
+                        WHEN llhpe.opr_id = 1 THEN 124
+                        WHEN llhpe.opr_id = 2 THEN 126
+                        WHEN llhpe.opr_id = 11 THEN 131
+                        WHEN llhpe.opr_id = 10 THEN 147
+                        WHEN llhpe.opr_id = 3 THEN 127
+                        ELSE 12
+                    END
+                "))
+                ->pluck('avg_ot_hour', 'section_id');
+
+            $sectionWiseOt = $resultSecOt->groupBy('section_id')->mapWithKeys(function ($section, $sectionKey) use ($getSection, $planSectionOt) {
+                $sectionName = $getSection[$sectionKey] ?? 'Others';
+
+                return [
+                    $sectionName => [
+                        'name' => $sectionName,
+                        'achive_ot_hour' => $section->sum('avg_ot'),
+                        'plan_ot_hour' => floatval($planSectionOt[$sectionKey] ?? 0),
+                    ]
+                ];
+            })->sortByDesc('achive_ot_hour');
+        }
+
+        // 5. Final data to return
+        $cumulativeOt = $data->ot_hour??0;
+        $cumulativeWorking = $data->hours??0;
+        $cumulativeOtAmount = $data->ot_amount??0;
+
+        $att = DB::table($tableName.' as m')
+            ->select('m.as_id', 'ot_hour', 'b.as_subsection_id', 'b.as_department_id', 'b.as_location', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+            ->where('in_date', $date)
+            ->get()
+            ->keyBy('as_id');
+
+        return [
+            'cumulativeOt' => round($cumulativeOt),
+            'cumulativeOtAmount' => round($cumulativeOtAmount),
+            'cumulativeWorking' => $cumulativeWorking,
+            'date_wise_att' => $dateWiseAtt,
+            'att' => $att,
+            'section_ot' => $sectionWiseOt
+        ];
+
     }
 
 }

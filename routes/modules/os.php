@@ -17,6 +17,7 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('get-os-order-data', 'OsDashboardController@getOsOrderData');
     Route::get('os-prod-data', 'OsDashboardController@prodData');
     Route::get('os-dashboard-details-data', 'OsDashboardController@dashbardDetailsData');
+    Route::get('os-dashboard-production-date-filter', 'OsDashboardController@prodFilter');
     // order section
     Route::resource('os-orders', 'OsOrdersController');
     // transfer child

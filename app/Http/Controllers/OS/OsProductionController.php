@@ -895,10 +895,19 @@ class OsProductionController extends Controller
                 ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
                 // ->leftJoin('mr_purchase_order as po', 'prod.po_id', 'po.po_id')
                 ->select(
-                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty',
                     'prod.id', 'prod.clr_id', 'prod.po_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id','prod.po_no',
                     DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
                 )
+                ->where(DB::raw('
+                    COALESCE(prod.cutting_qty, 0) +
+                    COALESCE(prod.sewing_qty, 0) +
+                    COALESCE(prod.wash_send, 0) +
+                    COALESCE(prod.wash_qty, 0) +
+                    COALESCE(prod.finish_qty, 0) +
+                    COALESCE(prod.packing_qty, 0) +
+                    COALESCE(prod.ship_qty, 0)
+                 '), '>', 0)
                 ->orderBy('prod_date', 'asc')
                 ->get();    
 

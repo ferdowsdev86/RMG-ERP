@@ -107,6 +107,13 @@
                             @include('common.notification-icon')
                            @endif
                          </div>
+                         @php
+                               $employee = auth()->user()->employee;
+                           @endphp
+
+                           @if($employee && \Carbon\Carbon::parse($employee->as_dob)->isBirthday())
+                              <img src="{{ asset('assets/img/happy-birthday.png') }}" alt="Happy Birthday" style="width:40px;">
+                           @endif
                          <ul class="navbar-list">
                             <li>
                                <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">

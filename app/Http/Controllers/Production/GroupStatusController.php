@@ -81,6 +81,7 @@ class GroupStatusController extends Controller
                     $q->whereIn('as_unit_id', $params['unit']);
                 })
                 ->where('as_doj' , '<=', $date)
+                ->where('as_location', '!=', 12)
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);
@@ -268,6 +269,7 @@ class GroupStatusController extends Controller
                 ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
                 ->whereIn('as_unit_id', $params['unit'])
                 ->where('as_doj' , '<=', $date)
+                ->where('as_location', '!=', 12)
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);
@@ -722,7 +724,7 @@ class GroupStatusController extends Controller
         // Step 1: Load all employee data, grouped by unit
         $allEmployees = DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', array_keys($unitTables))
-            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status', 'as_location')
             ->whereNotIn('as_status', [0])
             ->get()
             ->groupBy('as_unit_id');
@@ -781,11 +783,18 @@ class GroupStatusController extends Controller
                 $employees = $allEmployees[$unitId] ?? collect();
 
                 // Filter valid employees once per date
+                // $valid = $employees->filter(function ($e) use ($d) {
+                //     return $e->as_doj <= $d && (
+                //         $e->as_status == 1 || 
+                //         (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
+                //     );
+                // })->values();
                 $valid = $employees->filter(function ($e) use ($d) {
-                    return $e->as_doj <= $d && (
-                        $e->as_status == 1 || 
-                        (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
-                    );
+                    return $e->as_location != 12 && 
+                           $e->as_doj <= $d && (
+                               $e->as_status == 1 || 
+                               (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
+                           );
                 })->values();
 
                 $total = $valid->count();

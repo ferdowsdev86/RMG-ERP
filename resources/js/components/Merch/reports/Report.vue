@@ -2254,6 +2254,7 @@
                                             <th style="white-space:nowrap;font-size:11px;">Total FOB</th>
                                             <th style="white-space:nowrap;font-size:11px;">Po Number</th>
                                             <th style="white-space:nowrap;font-size:11px;">Po Color</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Country</th>
                                             <th style="white-space:nowrap;font-size:11px;">Po Description</th>
                                             <th style="white-space:nowrap;font-size:11px;">Po Ex-Factory Date</th>
                                             <th style="white-space:nowrap;font-size:11px;">Po Quantity</th>
@@ -2265,7 +2266,7 @@
                                         </thead>
                                         <tbody>
                                             <tr v-if="resultData.length === 0">
-                                                <td colspan="20">
+                                                <td colspan="21">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -2274,7 +2275,7 @@
                                             <template v-else>
                                                 <template v-for="(buyer, bkey) in resultData">
                                                     <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2">
-                                                        <td colspan="30"><b>{{bkey}}</b></td>
+                                                        <td colspan="31"><b>{{bkey}}</b></td>
                                                     </tr>
                                                     <template v-for="(item, itemIndex) in buyer">
                                                         <template v-if="item.poList.length === 0">
@@ -2634,6 +2635,9 @@
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ po.clr_name }}
                                                                 </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ po.country }}
+                                                                </td>
                                                                 <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ po.item_description }}
                                                                 </td>
@@ -2676,7 +2680,7 @@
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{wsh_cm}) => parseFloat(total) + parseFloat(wsh_cm||0),0),2)}}</b></td>
                                                         <td></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></td>
-                                                        <td colspan="4"></td>
+                                                        <td colspan="5"></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{total_po}) => parseFloat(total) + parseFloat(total_po||0),0),0)}}</b></td>
                                                         <td></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{total_export_po}) => parseFloat(total) + parseFloat(total_export_po||0),0),0)}}</b></td>

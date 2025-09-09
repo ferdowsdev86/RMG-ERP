@@ -115,10 +115,10 @@ class StoreService extends BaseService
                     });
                 })
                 ->whereIn('fcr.roll_type', [1, 3])
-                // ->where("gi.challan_no", '2114633')
                 ->whereNotNull('fcr.created_at')
-                // ->whereNotNull('fcr.gi_order_id')
-                // ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
+                // ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                //     $q->whereIn('fcr.item_id', $input['items']);
+                // })
                 ->groupBy(
                     // 'ocu_key',
                         "gocu_key"
@@ -311,7 +311,7 @@ class StoreService extends BaseService
                 ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                     $q->whereIn('sad.unit_id', $input['unit']);
                 })
-                ->when(isset($input['buyers']) && count($input['bufcryers']), function ($q) use ($input) {
+                ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
                     $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
                 })
                 ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
@@ -322,6 +322,9 @@ class StoreService extends BaseService
                                     ->whereIn('sad.order_id', $input['orders']);
                             });
                     });
+                })
+                ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                    $q->whereIn('sad.mr_cat_item_id', $input['items']);
                 })
                 ->groupBy('ocu_key')
                 ->get();

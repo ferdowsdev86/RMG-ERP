@@ -503,7 +503,7 @@ class OsProductionController extends Controller
                                     // round down except last row
                                     $addQty = ($i === $lastIndex)
                                         ? $remainingQty - $allocatedTotal
-                                        : floor($share);
+                                        : round($share);
 
                                     $row[$step] = ($row[$step] ?? 0) + $addQty;
 
@@ -590,7 +590,7 @@ class OsProductionController extends Controller
                     }
                 }
             }
-            // dd($ordClrData);
+            // dd($insertProd, $updateProd);
             // Insert & Update Daily Production
             if (count($insertProd) > 0) {
                 DB::table('mbm_os.os_daily_productions')->insert($insertProd);

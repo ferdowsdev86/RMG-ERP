@@ -472,16 +472,17 @@ export default {
         }
     },
     created() {
+        this.fetchAllStockData();
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.bookingInfo.shipment_date = this.fields.shipment_date;
         this.bookingInfo.remarks = this.fields.remarks;
 
-        // this.totalGarmentsQty();
+        
         this.onLoadTotalCalculation();
         if (this.fields.buyer_id === '68') {
             this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index, true))
         }
-        this.fetchAllStockData();
+        
     },
     mounted() {
 
@@ -643,7 +644,7 @@ export default {
             if (this.fields.buyer_id === '68') {
                 if (oldValue) {
                     for (let inx = 0; inx < orderPos.length; inx++) {
-                        if (orderPos[inx].additional_shades && orderPos[inx].additional_shades[0].shade_id && orderPos[inx].checked) {
+                        if (orderPos[inx].additional_shades && orderPos[inx].additional_shades[0]?.shade_id && orderPos[inx].checked) {
                             orderPo = JSON.parse(JSON.stringify(orderPos[inx]));
                             break;
                         }

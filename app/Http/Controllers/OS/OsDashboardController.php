@@ -263,6 +263,7 @@ class OsDashboardController extends Controller
                 DB::raw("SUM(order_qty) as total_qty")
             )
             ->where('is_tba', true)
+            ->where('os_status', 0)
             ->whereBetween(
                 DB::raw("CONCAT(order_year, '-', LPAD(order_month, 2, '0'))"),
                 [$months->first(), $months->last()]

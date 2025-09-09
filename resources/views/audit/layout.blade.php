@@ -40,6 +40,14 @@
             font-family: verdana;
             z-index: 9;
          }
+
+         .select-search-group.has-float-label label{
+            color: #004a97 !important;
+         }
+         .form-control{
+            height: 34px !important;
+            border-radius: 5px !important;
+         }
          input::placeholder {
             -size: 13px;
          }

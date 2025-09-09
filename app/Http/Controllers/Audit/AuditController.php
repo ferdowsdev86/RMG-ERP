@@ -637,17 +637,31 @@ class AuditController extends Controller{
                 'child_1.code as child1_code'
             )
             ->get();
-        $data['coas'] = DB::table('pms.chart_of_accounts as coa')
+        $coas = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
             ->select(
                 'ag.name as group',
-
                 'coa.code as coa_code',
                 'coa.name as coa_name',
                 'coa.id as coa_id'
             )
             ->orderBy('coa.name', 'asc')
-            ->get();
+            ->get()
+            ->groupBy('group')
+            ->map(function ($items, $group) {
+                return [
+                    'header' => $group,
+                    'children' => $items->map(function ($item) {
+                        return [
+                            'id' => $item->coa_id,
+                            'name' => $item->coa_name,
+                            'code' => $item->coa_code,
+                        ];
+                    })->values()
+                ];
+            })
+            ->values();
+        $data['coas'] = $coas;
         return $data;
     }
 }

@@ -1,54 +1,91 @@
 <template>
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title mb-0">Supplier Ledger Statement</h3>
+        <div class="card-header py-1">
+            <h3 class="card-title mb-0">Ledger Statement</h3>
         </div>
-        <div class="card-body">
+        <div class="card-body pb-0">
             <div class="row">
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
                         <v-select v-model="filter.unit_ids" multiple :options="units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit..." @input="getCostCenter"></v-select>
-                        <label for="unit">Unit</label>
+                        <label for="unit"><strong>Unit</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
                         <v-select v-model="filter.cost_center" :options="unit_cost_centers" label="name" placeholder="Choose Cost Center..." @input="getSubCostCenter"></v-select>
-                        <label>Cost Center</label>
+                        <label><strong>Cost Center</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
                         <v-select v-model="filter.sub_cost_center" :options="unit_sub_cost_centers" label="name" placeholder="Choose Sub Cost Center..."></v-select>
-                        <label>Sub Cost Center</label>
+                        <label><strong>Sub Cost Center</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-3">
                     <div class="form-group has-float-label select-search-group">
-                        <v-select v-model="filter.coa_id" :options="coas" label="coa_name" placeholder="Choose Ledger..."></v-select>
-                        <label>Ledger</label>
+                        <v-select
+                             v-model="filter.coa_id"
+                            :items="coaOptions"
+                            item-text="name"
+                            item-value="id"
+                            label="Select COA"
+                            :menu-props="{ maxHeight: '400' }"
+                            dense
+                        >
+                            <template v-slot:selection="{ item }">
+                                {{ item.name }} ({{ item.code }})
+                            </template>
+
+                            <template v-slot:item="{ item, on, attrs }">
+                            <v-list-item
+                                v-if="item.header"
+                                :key="item.header"
+                                class="font-weight-bold"
+                            >{{ item.header }}</v-list-item>
+                            <v-list-item
+                                v-else
+                                v-bind="attrs"
+                                v-on="on"
+                                :key="item.id"
+                            >
+                                <v-list-item-content>
+                                <v-list-item-title>
+                                    {{ item.name }} ({{ item.code }})
+                                </v-list-item-title>
+                                </v-list-item-content>
+                            </v-list-item>
+                            </template>
+                        </v-select>
+                        <label><strong>Ledger</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-3">
-                    <div class="form-group" id="get_ledger_suppliers">
-                        <select class='form-control' name="supplier_id" id='supplier_id'></select>
-                        <label class="custom-input-label"><strong>Supplier</strong></label>
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select v-model="filter.supplier_id" :options="suppliers" label="name" placeholder="Choose Supplier..."></v-select>
+                        <label><strong>Supplier</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-2">
-                    <div class="form-group">
+                    <div class="form-group has-float-label select-search-group">
                         <input type="date" name="from" id="from" class="form-control">
-                        <label for="from" class="custom-input-label"><strong>Start Date</strong></label>
+                        <label><strong>Start Date</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-2">
-                    <div class="form-group">
+                    <div class="form-group has-float-label select-search-group">
                         <input type="date" name="to" id="to" class="form-control">
-                        <label for="to" class="custom-input-label"><strong>End Date</strong></label>
+                        <label><strong>End Date</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-5">
-                    
+                    <button class="btn btn-primary">
+                        <i class="fa fa-search"></i>
+                    </button>
+                    <button class="btn btn-danger">
+                        <i class="fa fa-refresh"></i>
+                    </button>
                 </div>
             </div>
         </div>
@@ -64,13 +101,15 @@ export default {
             cost_centers: [],
             unit_cost_centers: [],
             unit_sub_cost_centers: [],
+            suppliers: [],
             groups: [],
-            coas: [],
+            coaOptions: [],
             filter: {
                 unit_ids: [],
                 cost_center: {},
                 sub_cost_center: {},
-                coa_id: ''
+                coa_id: '',
+                supplier_id: ''
             }
         }
     },
@@ -82,7 +121,8 @@ export default {
             await axios.get("/audit/get-attributes")
             .then((rsp) => {
                 this.units          = Object.values(rsp.data.units);
-                this.coas           = Object.values(rsp.data.coas);
+                this.coaOptions     = Object.values(rsp.data.coas);
+                console.log(this.coaOptions);
                 this.groups         = Object.values(rsp.data.groups);
                 this.cost_centers   = Object.values(rsp.data.cost_centers);
             })

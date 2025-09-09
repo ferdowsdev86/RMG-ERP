@@ -19,7 +19,7 @@
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.unit_id" label="shortcode"
                                     :reduce="unit_name => unit_name.id"
-                                    :filterable="false" :options="attributes.unit_select_list" id="unit"
+                                    :filterable="true" :options="attributes.unit_select_list" id="unit"
                                     placeholder="Type to search unit ..." @input="onChangeOperation">
                                 </v-select>
                                 <label for="unit"> Unit</label>

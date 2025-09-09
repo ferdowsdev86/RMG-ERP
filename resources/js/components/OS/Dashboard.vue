@@ -322,9 +322,18 @@
             <div class="row">
                 <div v-if="result.data.length > 0" v-for="categoryData in today_result.data"  class="col p-1">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">
-                            <!-- {{ categoryData.name }}  -->
-                        Production Status Today({{ daily_prod_date }})</h4></div>
+                        <div class="panel-heading">
+                            <div class="row">
+                                <div class="col">
+                                    <h4 class="">
+                                        Production Status Today ({{ daily_prod_date }})
+                                    </h4>
+                                </div>
+                                <div class="col">
+                                       
+                                </div>
+                            </div>  
+                        </div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>
@@ -384,7 +393,7 @@
                 </div>
                 <div v-else class="col">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">Production Status Today({{ daily_prod_date }})</h4></div>
+                        <div class="panel-heading"><h4 class="">Production Status ({{ daily_prod_date }})</h4></div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>
@@ -416,9 +425,37 @@
             <div class="row">
                 <div v-if="result.data.length > 0" v-for="categoryData in result.data" class="col p-1">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">
-                        <!-- {{ categoryData.name }}  -->
-                        Production Status Previous</h4></div>
+                        <div class="panel-heading">
+                            <div class="row">
+                                <div class="col">
+                                    <h4 class="">
+                                        Production Status 
+                                        <template v-if="!fields.prod_month_search_flag">Previous</template>
+                                        <template v-else>({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})</template>
+                                    </h4>
+                                </div>
+                                <div class="col">
+                                    <div class="row">
+                                        <div class="col ml-auto mr-auto">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="date" class="form-control" id="start_date" v-model="fields.prod_start_date" autocomplete="off" />
+                                                <label for="start_date">Prod From Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col ml-auto mr-auto">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="date" class="form-control" id="end_date" v-model="fields.prod_end_date" autocomplete="off" />
+                                                <label for="end_date">To Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col ml-auto mr-auto">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" @click="onSearchProdDate"><i class="fa fa-search"></i> Search</button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" @click="resetProduction"><i class="fa fa-close"></i> Clear</button>
+                                        </div>
+                                    </div> 
+                                </div>
+                            </div>
+                        </div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>
@@ -444,12 +481,15 @@
                                 </thead>
 
                                 <tbody>
-                                    <template v-if="previous_orders.data.length > 0">
+                                    <template v-if="prod_search_loader">
+                                        <td colspan="13" class="text-center">Loading ...</td>
+                                    </template>
+                                    <template v-else-if="previous_orders.data.length > 0">
                                         <tr v-for="(item, index) in previous_orders.data" :key="index">
                                             <td data-label="SL" class="text-center">{{ ++index }}</td>
                                             <td data-label="Buyer" class="nowrap text-center">{{ item.name }}</td>
                                             <template v-for="(mnYr, key) in previous_orders.month_list">
-                                                <td>
+                                                <td class="text-center">
                                                     {{ item.monthly_qty[key] || 0 }}
                                                 </td>
                                             </template>
@@ -465,7 +505,12 @@
                                         </tr>
                                         <tr v-if="previous_orders.summary != 'undefined'">
                                             <td colspan="2" class="font-weight-bold">Total</td>
-                                            <td :colspan="previous_orders.month_count" data-label="Cutting" @click="onClickDetails(1,0)" class="text-center cursor-pointer text-primary font-weight-bold">{{ previous_orders.summary.total_clr_qty }}</td>
+                                            <template v-for="(mnYr, key) in previous_orders.month_list">
+                                                <td class="text-center font-weight-bold">
+                                                    {{ previous_orders.summary.monthly_qty[key] || 0 }}
+                                                </td>
+                                            </template>
+                                            <td data-label="Cutting" @click="onClickDetails(1,0)" class="text-center cursor-pointer text-primary font-weight-bold">{{ previous_orders.summary.total_clr_qty }}</td>
                                             <td data-label="Cutting" @click="onClickDetails(1,0)" class="text-center cursor-pointer text-primary font-weight-bold">{{ previous_orders.summary.total_clr_qty }}</td>
                                             <td data-label="Sewing" @click="onClickDetails(1,0)" class="text-center cursor-pointer text-primary font-weight-bold">{{ previous_orders.summary.total_cutting }}</td>
                                             <td data-label="Washing" @click="onClickDetails(1,0)" class="text-center cursor-pointer text-primary font-weight-bold">{{ previous_orders.summary.total_sewing }}</td>
@@ -802,9 +847,13 @@ export default {
             url: window.location.origin,
             modalLoading:false,
             pageLoader: false,
+            prod_search_loader: false,
             attributes:[],
             fields: {
                 month_year: '',
+                prod_start_date: '',
+                prod_end_date: '',
+                prod_month_search_flag: false,
             },
             result:{
                 loader:false,
@@ -845,6 +894,8 @@ export default {
     methods: {
         async loadData(){
             this.pageLoader = true;
+            this.fields.prod_start_date = null;
+            this.fields.prod_end_date = null;
             await axios.get(this.url+'/os-dashboard-data', {
                 params: this.fields
             })
@@ -891,6 +942,7 @@ export default {
                 type: type,
                 unit_id: unit_id,
                 month_year: this.fields.month_year,
+                fields: this.fields
             };
 
             await axios.get(this.url + '/os-dashboard-details-data', {
@@ -1008,6 +1060,43 @@ export default {
                     });
             }
             
+        },
+        async onSearchProdDate() {
+            const requiredFields = [
+              { key: 'prod_start_date', message: 'Production From Date Missing!' },
+              { key: 'prod_end_date', message: 'Production To Date Missing!' }
+            ];
+
+            const hasMissingField = requiredFields.some(({ key, message }) => {
+              if (!this.fields[key]) {
+                $.notify(message, 'error');
+                return true;
+              }
+              return false;
+            });
+
+            if (hasMissingField) return;
+
+            this.prod_search_loader = true;
+            this.fields.prod_month_search_flag = true;
+            await axios.get(this.url+'/os-dashboard-production-date-filter', {
+                params: this.fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.previous_orders = response.data.pre_order_data
+                    this.prod_search_loader = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .finally(error => {
+                $('.app-loader').hide(); 
+            })
+        },
+        resetProduction() {
+            this.fields.prod_month_search_flag = false;
+            this.loadData();
         }
     },
 };

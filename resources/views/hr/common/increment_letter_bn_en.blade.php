@@ -124,7 +124,7 @@
                             <p > <strong id="dearStatus2">
                                 {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
                             </strong></p>
-                            @if($inc->increment_type == 2 && date('Y-m', strtotime($inc->effective_date)) >= date('Y-m', strtotime('2024-12-01')))
+                            @if(in_array($inc->increment_type, [2]) && date('Y-m', strtotime($inc->effective_date)) >= date('Y-m', strtotime('2024-12-01')))
                             @php
                                 $incAmt = $inc->increment_amount??0;
                                 $preBase = $inc->current_salary-2450;
@@ -307,7 +307,7 @@
                             @endif
                             
                             <p><u>
-                                @if(in_array($inc->employee->as_unit_id, [2,3]) && $inc->employee->as_emp_type_id == 3)
+                                @if(in_array($inc->employee->as_unit_id, [2]) && $inc->employee->as_emp_type_id == 3)
                                 উপ-মহাব্যবস্থাপক
                                 @elseif(($inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
                                 উপ-সহকারী মহাব্যবস্থাপক
@@ -334,7 +334,7 @@
                                     <p>আমি অত্র পত্র পাঠ করিয়া ও অবগত হইয়া এই পত্রের ১ টি কপি গ্রহণ করিয়া স্বাক্ষর করিলাম।</p>
                                 </div>
                                 <div style="width:20%; float:left;text-align:center;">
-                                    ------------------------
+                                    -------------------
                                     <p style="text-align:center;">শ্রমিকের স্বাক্ষর</p>
                                 </div>
                             </div>

@@ -81,6 +81,7 @@ class GroupStatusController extends Controller
                     $q->whereIn('as_unit_id', $params['unit']);
                 })
                 ->where('as_doj' , '<=', $date)
+                ->where('as_location', '!=', 12)
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);
@@ -268,6 +269,7 @@ class GroupStatusController extends Controller
                 ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
                 ->whereIn('as_unit_id', $params['unit'])
                 ->where('as_doj' , '<=', $date)
+                ->where('as_location', '!=', 12)
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);

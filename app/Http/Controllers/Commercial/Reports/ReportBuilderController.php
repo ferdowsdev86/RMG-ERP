@@ -8642,7 +8642,9 @@ class ReportBuilderController extends Controller
 
         $sales_contact_info = collect(DB::table('cm_sales_contract_order as a')
         ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
-        ->select('a.mr_order_entry_order_id as order_id', 'a.cm_sales_contract_id','c.lc_contract_no','c.contract_issue_date')
+        ->select('a.mr_order_entry_order_id as order_id', 'a.cm_sales_contract_id',
+        DB::raw("COALESCE(c.ref_contract_no,c.lc_contract_no) as lc_contract_no"),
+        DB::raw("COALESCE(c.apparel_issue_date,c.contract_issue_date) as contract_issue_date"))
         ->whereIn('a.cm_sales_contract_amend_id', $sales_contracts_ammends)
         ->get())->groupBy('order_id')->map(function($q) {
             return $q->first();
@@ -8661,12 +8663,12 @@ class ReportBuilderController extends Controller
         ->select('mpi.order_id', 'pi.contract_id')
         ->distinct()
         ->get();
-
         $pi_data = $all_pi_data->first()??null;
+        $salesContract = $sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first();
         $data->total_po_qty = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id', $all_pi_data->pluck('order_id'))->distinct()->sum('po_qty')??null;
         $data->style = DB::table('mr_order_entry as a')->leftJoin('mr_style as b','a.mr_style_stl_id', 'b.stl_id')->whereIn('a.order_id',$all_pi_data->pluck('order_id'))->select('stl_garment_description')->distinct()->get();
-        $data->lc_contract_no = $sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->lc_contract_no??null;
-        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->contract_issue_date))??null;
+        $data->lc_contract_no = $salesContract->lc_contract_no??null;
+        $data->contract_issue_date = date('d-M-y',strtotime($salesContract->contract_issue_date))??null;
         $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
         $data->cm_unit = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first();

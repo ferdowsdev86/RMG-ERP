@@ -1502,7 +1502,8 @@ class StyleController extends Controller
             'bom_status',
             'costing_status',
             'stl_status','ie_status',
-            'thread_library_status'
+            'thread_library_status',
+            'techpack'
         )
         ->where('mr_season_se_id', '!=', 1)
         ->where('wash_recipe_status', 0)

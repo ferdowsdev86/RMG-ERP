@@ -1434,10 +1434,10 @@ class DayEfficiencyController extends Controller
             $item->line_serial = (int)$item->line_serial;
 
             // dump($item->number_worker);
-            $item->number_worker = $planEfficiencyWithManPower[$item->hr_line_id]->man_power;
+            $item->number_worker = isset($planEfficiencyWithManPower[$item->hr_line_id]) && isset($planEfficiencyWithManPower[$item->hr_line_id]->man_power) ? $planEfficiencyWithManPower[$item->hr_line_id]->man_power : 0;
             // dd($item->number_worker);
-            $item->hour = $planEfficiencyWithManPower[$item->hr_line_id]->target_hour;
-            $item->plan_man_w_h = $planEfficiencyWithManPower[$item->hr_line_id]->working_hour;
+            $item->hour = isset($planEfficiencyWithManPower[$item->hr_line_id]) && isset($planEfficiencyWithManPower[$item->hr_line_id]->target_hour) ? $planEfficiencyWithManPower[$item->hr_line_id]->target_hour : 0;
+            $item->plan_man_w_h = isset($planEfficiencyWithManPower[$item->hr_line_id]) && isset($planEfficiencyWithManPower[$item->hr_line_id]->working_hour) ? $planEfficiencyWithManPower[$item->hr_line_id]->working_hour : 0;
 
             if (!isset($lineManHrs[$item->hr_line_id])) {
                 $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;

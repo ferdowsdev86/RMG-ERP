@@ -3480,8 +3480,8 @@ class TopSheetController extends Controller
                 $item->d_prod_date = $item->production_date;
 
                 // Plan
-                $item->number_worker = $planEfficiencyWithManPower[$item->hr_line_id]->man_power;
-                $item->hour = $planEfficiencyWithManPower[$item->hr_line_id]->target_hour;
+                $item->number_worker = isset($planEfficiencyWithManPower[$item->hr_line_id]) && isset($planEfficiencyWithManPower[$item->hr_line_id]->man_power) ?  $planEfficiencyWithManPower[$item->hr_line_id]->man_power : 0;
+                $item->hour = isset($planEfficiencyWithManPower[$item->hr_line_id]) && isset($planEfficiencyWithManPower[$item->hr_line_id]->target_hour) ? $planEfficiencyWithManPower[$item->hr_line_id]->target_hour : 0;
                 $item->plan_target_efficiency = isset($planEfficiencyWithManPower[$item->hr_line_id]) ? round($planEfficiencyWithManPower[$item->hr_line_id]->plan_eff, 2) : 0;
                 $item->plan_sah = $item->plan_target_efficiency > 0 ? round(($item->plan_target_efficiency / 100) * ($item->number_worker * $item->hour), 2) : 0;
 

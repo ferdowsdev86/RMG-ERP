@@ -1995,8 +1995,8 @@ class DayEfficiencyController extends Controller
             ]);
 
             $snap->details()->createMany($request->details);
-            // 
-            if (DayEfficiencySnap::whereIn('unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
+            
+            if ($request->shift_id == DailyLineTarget::SHIFT_DAY && DayEfficiencySnap::whereIn('unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
                 ->where('shift_id', DailyLineTarget::SHIFT_DAY)
                 ->where('report_date', $request->report_date)->count() == 3) {
                 $this->_reportMail($request->report_date);

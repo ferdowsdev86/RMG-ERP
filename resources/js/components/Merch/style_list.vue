@@ -288,6 +288,21 @@ export default {
                             disabled: row => !this.attributes.style_unlock
                         },
                         {
+                            label: "Techpack File",
+                            icon: "fa-file-text-o",
+                            target: "_blank",
+                            url: row => {
+                                return row.techpack;
+                            },
+                            disabled: row => {
+                                if (row.techpack != null && this.attributes.style_profile) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
+                        {
                             label: "Send to IE for Thread Library Update",
                             icon: "fa-lock",
                             action: this.resendToIEToUpdateThreadLibrary,

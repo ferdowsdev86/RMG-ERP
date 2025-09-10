@@ -29,9 +29,14 @@
                     <!-- For each month -->
                     <template v-for="month in $parent.months">
                         <!-- For each buyer under that month -->
-                        <td @click="$parent.getDetails(uId, month, buyer)" :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'cursor: pointer;'" v-for="buyer in $parent.orderDataKeys[month]" :key="month + '-' + buyer"
+                        <td :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'cursor: pointer;'" v-for="buyer in $parent.orderDataKeys[month]" :key="month + '-' + buyer"
                             :class="['text-center']">
-                            {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
+                            <a :href="url+'/os/orders/create?buyer='+buyer+'&month_year='+month" target="_blank" v-if="$parent.getUnitName(uId) == 'TBA'" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Click for allocation" class="text-primary">
+                                {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
+                            </a>
+                            <a v-else @click="$parent.getDetails(uId, month, buyer)" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Click for details" class="text-primary">
+                                {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
+                            </a>
                         </td>
                         <td @click="$parent.getDetails(uId, month, null)" v-if="$parent.orderDataKeys[month].length > 0" :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'background-color: #fce1d1; font-weight: 700; cursor: pointer;'" class="text-center">{{ $parent.formatCell(buyerData[month].total) }}</td>
                         <td v-else class="text-center">-</td>
@@ -73,6 +78,11 @@
     export default {
         name: "OsNTbaOrder",
         // props: ['orderDataKeys', 'months', 'orderData'],
+        data() {
+            return {
+                url: window.location.origin,
+            };
+        },
         // methods: {
 
         // }

@@ -750,6 +750,9 @@ export default {
                 if (row.c_n_b_approval == '0') {
                     msg = 'C&B Pending';
                     icon = 'la-hourglass-half text-yellow';
+                } else if (row.audit_status == '0') {
+                    msg = 'Audit Approval Pending';
+                    icon = 'la-hourglass-half text-yellow';
                 }
             } else if (row.status == '2') {
                 if (row.c_n_b_approval == '2') {

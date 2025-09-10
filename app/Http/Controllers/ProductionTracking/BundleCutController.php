@@ -1716,7 +1716,7 @@ class BundleCutController extends Controller
         }
 
         $pdf = Pdf::loadView('production_tracking.report.bundle-cut-multi-statement-pdf', compact('finalBundles'))
-            ->setPaper('A4', 'landscape');
+            ->setPaper('A4', 'portrait');
 
         return $pdf->download('cutting-multiple-statements.pdf');
     } catch (\Exception $e) {

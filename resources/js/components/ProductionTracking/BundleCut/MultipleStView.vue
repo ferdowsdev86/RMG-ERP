@@ -225,7 +225,7 @@ export default {
     printReport() {
       const base_url = window.location.origin;
       const print = new SimplePrint({
-        styles: [base_url + "/assets/css/print/production/cut-plan.css"],
+        styles: [base_url + "/assets/css/print/production/multi-bundle-st.css"],
       });
       print.render(document.getElementById("printArea"));
     },

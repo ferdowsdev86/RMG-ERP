@@ -184,18 +184,11 @@ class PIController extends Controller
             ->get();
 
         $po_details = collect($piDetails)
-        ->pluck('po_details','id')
-        ->map(function ($item) {
-            if (empty($item)) {
-                return collect(); // skip blanks
-            }
-            return json_decode($item, true);
-        })
-        ->map(function ($item) {
-            // Remove empty inner arrays
-            return array_filter((array) $item, fn($v) => !empty($v));
-        })
-        ->filter() // remove outer entries that are now empty
+        ->pluck('po_details')
+        ->map(fn($item) => !empty($item) ? json_decode($item, true) : [])
+        ->map(fn($item) => array_filter((array) $item, fn($v) => !empty($v)))
+        ->filter()
+        ->mapWithKeys(fn($item) => $item) // preserve original keys like 19510
         ->toArray();
 
 
@@ -232,11 +225,11 @@ class PIController extends Controller
             ->select('zd.*', 'c.clr_name', 't.tape_color', 'mpo.remarks as pc_nine')
             ->where('zd.cm_pi_master_id', $id)
             ->get();
-        
+
         if(count($po_details)>0){
             $pi_zipper_details = $pi_zipper_details->map(function($q){
-                $q->clr_po = $q->clr_id.'_'.implode('_',collect(json_decode(json_decode($q->po_details,true)))->pluck('po_id')->toArray());
-                $q->po_no = implode(',',collect(json_decode(json_decode($q->po_details,true)))->pluck('po_no')->toArray());
+                $q->clr_po = $q->clr_id.''.implode('',collect(json_decode($q->po_details,true))->pluck('po_id')->toArray());
+                $q->po_no = implode(',',collect(json_decode($q->po_details,true))->pluck('po_no')->toArray());
                 return $q;
             })->groupBy('cm_pi_details_id', true)->map(function($q){
                 return $q->groupBy('clr_po', true)->values();

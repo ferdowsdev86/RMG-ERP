@@ -38,9 +38,9 @@ class LineWiseEfficiencyController extends Controller
     {
         $fields = json_decode($request->fields);
 
-        // if (!empty($fields->old)) {
-            // $data = $this->line_target_data($fields);
-        // }
+        if (!empty($fields->old)) {
+            $data = $this->line_target_data($fields);
+        }
         if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date), (int)$fields->shift_id)) {
             $data = $this->_line_target_data_from_snapshot($fields);
             $mode = 'snapshot';
@@ -368,7 +368,7 @@ class LineWiseEfficiencyController extends Controller
 
                 $d['actual_sah'] = $actualSah;
                 $d['efficiency_percentage'] = number_format($lineEfficiency, 2, '.', ',');
-// die;
+
                 $style_wise_item = $a->groupBy('stl_id');
                 $production_smv = 0;
                 // $d['efficiency_percentage'] = 0;
@@ -678,7 +678,7 @@ class LineWiseEfficiencyController extends Controller
                 ->get()->pluck('hr_line_id')->toArray();
         }
 
-        // introducing plan 
+        // only plan target is used from the following query
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
                                                 "p.line", 
@@ -704,6 +704,77 @@ class LineWiseEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
+        // plan manpower, plan hour, plan man hours and plan efficiencies are used from the folowing query
+        $planEfficiencyWithManPower = DB::table("line_loading_hour_plan_edge AS p")
+            ->select(
+                "p.line_id",
+                "t.plan_date",
+                DB::raw("
+                    CASE 
+                        WHEN {$fields->shift_id} = 1 THEN t.plan_efficiency
+                        ELSE t.night_plan_efficiency
+                    END as plan_eff
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields->shift_id} = 1 THEN 'day'
+                        WHEN {$fields->shift_id} = 2 THEN 'night'
+                        ELSE 'day'
+                    END as shift_type
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields->shift_id} = 1 THEN t.target_hour
+                        ELSE t.night_target_hour
+                    END as target_hour
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields->shift_id} = 1 THEN p.man_power
+                        ELSE p.night_man_power
+                    END as man_power
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields->shift_id} = 1 THEN t.working_hour
+                        ELSE t.night_working_hour
+                    END as working_hour
+                "),
+                DB::raw("
+                    (
+                        (CASE 
+                            WHEN {$fields->shift_id} = 1 THEN t.plan_efficiency
+                            ELSE t.night_plan_efficiency
+                        END) / 100.0
+                    ) * (
+                        (CASE 
+                            WHEN {$fields->shift_id} = 1 THEN p.man_power
+                            ELSE p.night_man_power
+                        END) *
+                        (CASE 
+                            WHEN {$fields->shift_id} = 1 THEN t.target_hour
+                            ELSE t.night_target_hour
+                        END)
+                    ) as plan_sah
+                ")
+            )
+            ->leftJoin("line_loading_hour_target_edge AS t", "t.line_loading_hour_plan_id", "p.id")
+            ->where("p.unit_id", $fields->unit_id)
+            ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
+            ->where("p.opr_id", Line::OPR_SEWING)
+            ->where("t.plan_date", $fields->production_date)
+            ->when($fields->shift_id == 1, function ($q) {
+                $q->where('t.plan_efficiency', '!=', 0);
+            })
+            ->when($fields->shift_id == 2, function ($q) {
+                $q->where('t.night_plan_efficiency', '!=', 0);
+            })
+            ->groupBy("p.line_id", "t.plan_date")
+            ->get()
+            ->keyBy('line_id');
+
+        // dd($planEfficiencyWithManPower);
+
         $unitFloors = DB::table('cuttingedgedb.hr_line as l')
             ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
             ->select('l.hr_line_id', 'f.hr_floor_id')
@@ -727,11 +798,6 @@ class LineWiseEfficiencyController extends Controller
         });
         $planTargetsTotal = $line_loading_plan->sum('plan_target');
 
-        // dump($line_loading_plan->avg('plan_eff'));
-
-        // $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
-        // $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
-        // $line_loading_plan_l_s = $line_loading_plan->groupBy(['line_id', 'style_no']);
         $costingSah = [];
         $lineSah = [];
         $lineManHrs = [];
@@ -741,15 +807,15 @@ class LineWiseEfficiencyController extends Controller
         {
            $productionData = $productionData->where('hr_floor_id',$fields->floor_id);
         }
-        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah, &$planEffByFloor, $line_loading_plan) {
+        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah, &$planEffByFloor, $line_loading_plan, $planEfficiencyWithManPower) {
             if (!isset($planEffByFloor[$item->hr_floor_id])) {
                 $planEffByFloor[$item->hr_floor_id] = [];
             }
 
             if (!isset($planEffByFloor[$item->hr_floor_id][$item->hr_line_id])) {
-                $planEffByFloor[$item->hr_floor_id][$item->hr_line_id] = !empty($line_loading_plan[$item->hr_line_id]) ? $line_loading_plan[$item->hr_line_id] : 0;
+                $planEffByFloor[$item->hr_floor_id][$item->hr_line_id] = !empty($planEfficiencyWithManPower[$item->hr_line_id]) ? $planEfficiencyWithManPower[$item->hr_line_id]->plan_eff : 0;
             }
-            
+
             // Working with line OUTPUT
             if (!isset($output[$item->hr_line_id])) {
                 $output[$item->hr_line_id] = 0;
@@ -790,19 +856,16 @@ class LineWiseEfficiencyController extends Controller
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
 
-        // dd($planEffByFloor);
         $planEffByFloor = collect($planEffByFloor)->map(function ($item) {
-            return round(collect($item)->avg('plan_eff'), 2);
+            return round(collect($item)->avg(), 2);
         })->toArray();
-        // dd());
 
         $returnableData = [];
 
-        
-        $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
+        $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $planEfficiencyWithManPower) {
 
             
-            $item->map(function ($_item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
+            $item->map(function ($_item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $planEfficiencyWithManPower) {
                 $x = $_item->first();
 
                 if (!isset($returnableData[$x->hr_floor_id])) {
@@ -810,20 +873,31 @@ class LineWiseEfficiencyController extends Controller
                 }
                 // dump($x);
 
+                $x->plan_eff = isset($planEfficiencyWithManPower[$x->hr_line_id]) ? 
+                                                                                    round($planEfficiencyWithManPower[$x->hr_line_id]->plan_eff, 2) : 
+                                                                                    0;
+
+                $x->number_worker = isset($planEfficiencyWithManPower[$x->hr_line_id]) ? $planEfficiencyWithManPower[$x->hr_line_id]->man_power : 0;
+                $x->plan_hour = isset($planEfficiencyWithManPower[$x->hr_line_id]) ? $planEfficiencyWithManPower[$x->hr_line_id]->target_hour : 0;
+
                 if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id])) {
                     
                     $returnableData[$x->hr_floor_id][$x->hr_line_id] = [
                         'hr_line_name' => $x->hr_line_name,
                         'hr_floor_name' => $x->hr_floor_name,
-                        'plan_man_hrs' => $x->plan_man_w_h,
+                        'plan_man_hrs' => $planEfficiencyWithManPower[$x->hr_line_id]->working_hour,
                         'total_man_hrs' => $x->total_man_hrs,
                         'plan_target' => $x->plan_target,
                     ];
 
-                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] = isset($line_loading_plan[$x->hr_line_id]) ? 
-                                                                                    round($line_loading_plan[$x->hr_line_id]->plan_eff, 2) : 
-                                                                                    0;
-                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_sah'] = $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] > 0 ? round(($returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] / 100) * ($x->number_worker * $x->plan_hour), 2) : 0;
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] = $x->plan_eff;
+
+                    // $x->number_worker = isset($planEfficiencyWithManPower[$x->hr_line_id]) ? $planEfficiencyWithManPower[$x->hr_line_id]->man_power : 0;
+                    // $x->plan_hour = isset($planEfficiencyWithManPower[$x->hr_line_id]) ? $planEfficiencyWithManPower[$x->hr_line_id]->target_hour : 0;
+
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_sah'] = $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] > 0 
+                        ? round(($returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] / 100) * ($x->number_worker * $x->plan_hour), 2) 
+                        : 0;
                 }
 
                 if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'])) {
@@ -852,45 +926,6 @@ class LineWiseEfficiencyController extends Controller
             })->values();
         })->values();
 
-        // return $returnableData;
-        // dd($returnableData);
-        // $productionData = $productionData->map(function ($item) use (&$returnableData, $productionByLine, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
-        //     if (!isset($lineSah[$item->hr_line_id])) {
-        //         $lineSah[$item->hr_line_id] = 0;
-        //     }
-        //     $lineSah[$item->hr_line_id] += $item->sah;
-
-        //     if (!isset($lineManHrs[$item->hr_line_id])) {
-        //         $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;
-        //     }
-
-        //     $item->out_d_p_prod_qty = $item->total_prod_qty;
-        //     $item->efficiency_percentage = $item->achieved_efficiency;
-
-        //     $item->hour = $item->plan_hour;
-        //     $item->day_working_hour = $item->total_man_power > 0 ? $item->total_man_hrs / $item->total_man_power : 0;
-        //     $item->day_working_hour_centicimal = $item->day_working_hour;
-
-        //     $item->d_prod_date = $item->production_date;
-
-        //     // Plan
-        //     $item->plan_target_efficiency = isset($line_loading_plan[$item->hr_line_id]) ? round($line_loading_plan[$item->hr_line_id]->plan_eff, 2) : 0;
-        //     $item->plan_sah = $item->plan_target_efficiency > 0 ? round(($item->plan_target_efficiency / 100) * ($item->number_worker * $item->hour), 2) : 0;
-
-        //     if (!isset($costingSah[$item->hr_line_id] )) {
-        //         $costingSah[$item->hr_line_id]  = 0;
-        //     }
-
-        //     $costingSah[$item->hr_line_id] += ($item->stl_smv * $item->total_prod_qty) > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
-
-        //     return $item;
-        // })->map(function ($item) use ($lineSah, $lineManHrs, $costingSah) {
-        //     $item->line_achieve_efficiency = $lineManHrs[$item->hr_line_id] > 0 ? round(($lineSah[$item->hr_line_id] / $lineManHrs[$item->hr_line_id]) * 100, 2) : 0;
-        //     $item->costing_sah = round($costingSah[$item->hr_line_id], 2);
-
-        //     return collect($item)->toArray();
-        // })->groupBy('hr_line_id');
-
         $unitName = '-';
         switch ($fields->unit_id) {
             case '1': 
@@ -909,7 +944,7 @@ class LineWiseEfficiencyController extends Controller
             'value' => $returnableData,
             'unit_name' => $unitName,
             'summary' => [
-                'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
+                'plan_efficiency' => round($planEfficiencyWithManPower->avg('plan_eff'), 2),
                 'plan_efficiency_by_floor' => collect($planEffByFloor),
                 'total_plan_target' => $planTargetsTotal,
                 'plan_target_by_line' => $planTargetsByLine,

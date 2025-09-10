@@ -2892,7 +2892,7 @@ class OrderBookingController extends Controller
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
-                                                dd($clr_id);
+                                                // dd($clr_id);
                                                 // if($cn->clr_id == 7593) {
                                                 //     dd($clr_id);
                                                 // }

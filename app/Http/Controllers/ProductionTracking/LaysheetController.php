@@ -281,11 +281,11 @@ class LaysheetController extends Controller
             }) : [];
             $order_data = (Object)[];
             $order_data->cpm_id = $q->id;
-            $order_data->order_info = implode(', ',collect($order)->pluck('order_code')->unique()->values()->all()).' | Buyer: '.$buyers[$q->b_id].' | Style: '.($q->gsl_style ? $q->gsl_style : $styles[$q->stl_id]->stl_no).' | Color: '.implode(', ',collect($color)->pluck('clr_text')->unique()->values()->all()).' | Qty: '.$q->clr_qty;
-            $order_data->clr_name = implode(', ',collect($color)->pluck('clr_name')->unique()->values()->all());
-            $order_data->order_ids = collect($order)->pluck('order_id')->unique()->values()->all();
-            $order_data->os_order_ids = collect($order)->pluck('os_order_id')->unique()->values()->all();
-            $order_data->clr_id = collect($color)->pluck('clr_id')->unique()->values()->all()[0];
+            $order_data->order_info = implode(', ',collect($order)->pluck('order_code')->unique()->values()->toArray()).' | Buyer: '.$buyers[$q->b_id].' | Style: '.($q->gsl_style ? $q->gsl_style : $styles[$q->stl_id]->stl_no).' | Color: '.implode(', ',collect($color)->pluck('clr_text')->unique()->values()->toArray()).' | Qty: '.$q->clr_qty;
+            $order_data->clr_name = implode(', ',collect($color)->pluck('clr_name')->unique()->values()->toArray());
+            $order_data->order_ids = collect($order)->pluck('order_id')->unique()->values()->toArray();
+            $order_data->os_order_ids = collect($order)->pluck('os_order_id')->unique()->values()->toArray();
+            $order_data->clr_id = collect($color)->pluck('clr_id')->unique()->values()->toArray();
             $order_data->clr_qty = $q->clr_qty;
             $order_data->consumption = $q->consumption;
             $order_data->cp_table_width = $q->cp_table_width;
@@ -456,9 +456,11 @@ class LaysheetController extends Controller
     }
 
     public function order_color_issued_rolls(Request $request){
-        $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
-        $fullClrName = trim($clr->clr_addt_name) ? "{$clr->clr_name} ({$clr->clr_addt_name})" : $clr->clr_name;
+
+        // $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
+        // $fullClrName = trim($clr->clr_addt_name) ? "{$clr->clr_name} ({$clr->clr_addt_name})" : $clr->clr_name;
         $order_ids = $request->order_ids;
+        $color_ids = $request->clr_id;
         $os_order_ids = array_filter($request->os_order_ids);
 
         $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
@@ -488,13 +490,14 @@ class LaysheetController extends Controller
         ->when(count($os_order_ids) == 0,function($q) use ($order_ids){
             $q->whereIn('s.ref_order_id', $order_ids);
         })
-        ->whereRaw("
-            CASE
-                WHEN c.clr_addt_name IS NOT NULL AND c.clr_addt_name != ''
-                THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
-                ELSE c.clr_name
-            END LIKE ?
-        ", ["%{$fullClrName}%"])
+        ->when(count($color_ids) > 0,fn($q) => $q->whereIn('sid.clr_id',$color_ids))
+        // ->whereRaw("
+        //     CASE
+        //         WHEN c.clr_addt_name IS NOT NULL AND c.clr_addt_name != ''
+        //         THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+        //         ELSE c.clr_name
+        //     END LIKE ?
+        // ", ["%{$fullClrName}%"])
         // ->where(function ($q) use ($clr) {
         //     $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
         //     ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")

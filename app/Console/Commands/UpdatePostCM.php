@@ -23,7 +23,7 @@ class UpdatePostCM extends Command
         ->join('mbmcomm.export_child_po_info as po', 'o.order_id', '=', 'po.mr_order_entry_order_id')
         ->join('mbmcomm.export_master as e', 'po.export_master_id', '=', 'e.id')
         ->join('mr_order_bom_other_costing as bom', 'o.order_id', '=', 'bom.mr_order_entry_order_id')
-        ->where('e.ex_factory_date', '>=', date('Y-m-01'))
+        ->where('e.ex_factory_date', '>=', date('Y-01-01'))
         ->where('o.unit_id', '<>', 8)
         ->where('o.order_qty', '>', 0)
         ->where('bom.post_cm', '<=', 0)

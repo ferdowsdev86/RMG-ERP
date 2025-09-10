@@ -228,7 +228,7 @@ class PIController extends Controller
 
         if(count($po_details)>0){
             $pi_zipper_details = $pi_zipper_details->map(function($q){
-                $q->clr_po = $q->clr_id.'_'.implode('_',collect(json_decode($q->po_details,true))->pluck('po_id')->toArray());
+                $q->clr_po = $q->clr_id.''.implode('',collect(json_decode($q->po_details,true))->pluck('po_id')->toArray());
                 $q->po_no = implode(',',collect(json_decode($q->po_details,true))->pluck('po_no')->toArray());
                 return $q;
             })->groupBy('cm_pi_details_id', true)->map(function($q){

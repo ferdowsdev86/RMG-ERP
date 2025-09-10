@@ -258,6 +258,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::post('multiple-statement-list-view', 'BundleCutController@multipleStView');
     Route::get('bundle-wise-statement-list/{id}', 'BundleCutController@bunStList');
     Route::get('bundle-statement-show', 'BundleCutController@stView');
+    Route::get('get-lines/{unitId}', 'BundleCutController@getLinesByUnit');
 
     Route::get('style-wise-order-list/{stl_id}','CutPlanStatementController@order_list');
     Route::get('cut-plan-data/{orderId}','CutPlanStatementController@data');

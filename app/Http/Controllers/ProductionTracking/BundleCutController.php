@@ -1018,10 +1018,21 @@ class BundleCutController extends Controller
         return response()->json($data);
     }
 
+    public function getLinesByUnit($unitId)
+    {
+        $lines = DB::table('hr_line')
+            ->select('hr_line_id as id', 'hr_line_name as name')
+            ->where('hr_line_unit_id', $unitId)
+            ->get();
+
+        return response()->json($lines);
+    }
+
     public function statement()
     {
         $data['unit_select_list'] = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
         $data['unit_list'] = collect($data['unit_select_list'])->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_short_name', 'hr_unit_id');
+
         return view('production.bundle-cut.statement', compact('data'));
     }
 
@@ -1138,14 +1149,17 @@ class BundleCutController extends Controller
         $unitId   = $request->unit_id;
         $orderIds = (array) $request->order_id;
         $clrIds   = (array) $request->color_id;
+        $lineId   = $request->line_id; 
 
         $query = DB::table('mbm_production.bundle_statement as bs')
             ->select(
                 'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 
                 'bs.line_id', 'l.hr_line_name', 'bs.created_by', 'u.name',
                 'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 
-                'cpm.b_id', 'b.b_shortname', 'stl.stl_id', 'cpm.excess_cut_prctg', 'stl.stl_description', 'stl.stl_no',
-                'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 'unit.hr_unit_short_name', 'unit.hr_unit_logo', 'moe.order_qty',
+                'cpm.b_id', 'b.b_shortname', 'stl.stl_id', 'cpm.excess_cut_prctg', 
+                'stl.stl_description', 'stl.stl_no',
+                'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 
+                'unit.hr_unit_short_name', 'unit.hr_unit_logo', 'moe.order_qty',
                 DB::raw('bcm.cut_no as cut_marke')
             )
             ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
@@ -1177,12 +1191,15 @@ class BundleCutController extends Controller
             });
         }
 
-        $results = $query->orderBy('bs.id', 'desc')->get();
+        if (!empty($lineId) && $lineId !== "null") {
+            $query->where('bs.line_id', $lineId);
+        }
 
-        // dd($results);
+        $results = $query->orderBy('bs.id', 'desc')->get();
 
         return $results;
     }
+
 
     public function bunStList($bundle_id)
     {
@@ -1433,7 +1450,6 @@ class BundleCutController extends Controller
 
         return response()->json($data);
     }
-
 
     public function statementPdfDownload($id)
     {

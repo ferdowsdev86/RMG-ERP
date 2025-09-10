@@ -678,7 +678,7 @@ class InitialInventoryController extends Controller
             $gateIn->update([
                 'package'     => $request->package,
                 'pkg_uom_id'     => $request->pkg_uom_id,
-                'packing_status' => $request->packing_status,
+                'packing_status' => $gateIn->bin_status == 2 ? 2 : $request->packing_status,
                 'updated_by'     => $userId
             ]);
            

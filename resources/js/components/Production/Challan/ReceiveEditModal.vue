@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button :disabled="resultData ? (resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) > 0 ? btnDisable : true) : false" type="button" class="btn btn-sm btn-primary" @click="save()" data-toggle="tooltip"
+                    <button :disabled="resultData ? (parseInt(totalReceivedQty) > 0 ? btnDisable : true) : false" type="button" class="btn btn-sm btn-primary" @click="save()" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save
                     </button>
@@ -149,10 +149,15 @@
 
                             </tr>
                             <tr>
-                                <td colspan="2">
+                                <td>
                                     Destination :
                                     {{ resultData.master_data.destination }}
                                 </td>
+                                <td>
+                                        <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
+                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        </template> 
+                                    </td>
                                 <td>
                                     Vechicle No :
                                     {{ resultData.master_data.vehicle_no }}
@@ -370,7 +375,16 @@ export default {
                 }
             });
     },
-    computed: {},
+    computed: {
+        totalReceivedQty()
+        {
+
+            const color_received_qty = this.resultData.wash_colors.reduce((total,{received_qty}) => parseInt(total) + parseInt(received_qty||0),0);
+            const po_received_qty = this.resultData.child_general_data.reduce((total,{received_qty}) => parseInt(total) + parseInt(received_qty||0),0);
+            
+            return color_received_qty || po_received_qty;
+        }
+    },
     methods: {
         copyShiftQty()
         {
@@ -387,7 +401,7 @@ export default {
             {
                 return;
             }
-            if(this.resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) > 0)
+            if(parseInt(this.totalReceivedQty) > 0)
             {
                 this.btnDisable=true;
                 this.btnLoader=true;
@@ -400,6 +414,10 @@ export default {
                         this.$parent.getListData();
                         this.$emit('hideModal');
                     }
+                }).catch((error) => {
+                    this.btnDisable=false;
+                    this.btnLoader=false;
+                    console.log(error);
                 });
             }
         },

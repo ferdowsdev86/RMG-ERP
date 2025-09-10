@@ -184,6 +184,9 @@
                                                             <template v-else-if="column.key === 'challan_type_name'">
                                                                 {{ challan_types.find(item => parseInt(item.value) === parseInt(row.challan_type))?.key }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'shift_qty'">
+                                                                {{  row.total_shift_qty ?? row.shift_qty }}
+                                                            </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>

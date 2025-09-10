@@ -160,17 +160,22 @@
 
                             </tr>
                             <tr>
-                                <td colspan="2">
+                                <td>
                                     Destination :
                                     {{ resultData.master_data.destination }}
                                 </td>
+                                <td>
+                                        <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
+                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        </template> 
+                                    </td>
                                 <td>
                                     Vechicle No :
                                     {{ resultData.master_data.vehicle_no }}
                                 </td>
                             </tr>
                         </table>
-<template v-if="resultData.wash_colors.length">
+                            <template v-if="resultData.wash_colors.length">
                             <table class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                                 <thead>
                                     <tr style="background: aliceblue">
@@ -182,7 +187,7 @@
                                         <th scope="col" style="text-align: center;">Qty</th>
                                         <th scope="col" style="text-align: center;">Challan Qty</th>
                                         <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
-                                        <th scope="col" style="text-align: center;">Received Qty <button class="btn btn-sm btn-warning" @click="copyShiftQty" title="Received All Challan Qty"><i class="fa fa-copy"></i></button></th>
+                                        <th scope="col" style="text-align: center;">Received Qty </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -218,7 +223,7 @@
                                             {{ order_item.reject_qty || 0 }}
                                         </td>
                                         <td style="text-align: center;">
-                                        <input type="text" v-model="order_item.received_qty" class="form-control text-center">
+                                        {{order_item.received_qty}}
                                         </td>
                                     </tr>
                                     <tr>

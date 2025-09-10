@@ -474,7 +474,7 @@
                                 </tr>
                                 <tr v-for="(
                                         order_item, index
-                                    ) in resultData.child_general_data" :key="index">
+                                    ) in resultData.wash_colors" :key="index">
                                     <td style="text-align: center;">{{ index + 1 }}</td>
                                     <td style="text-align: center;">
                                         {{ order_item.b_name }}
@@ -483,17 +483,11 @@
                                         {{ order_item.order_code }}
                                     </td>
                                     <td style="text-align: center;">{{ order_item.stl_no }}</td>
-                                    <td style="text-align: center;">{{ order_item.po_no }}</td>
-                                    <td style="text-align: center;">
-                                        {{ order_item.cnt_name }}
-                                    </td>
                                     <td style="text-align: center;">
                                         {{ order_item.clr_name }}
                                     </td>
-
-
                                     <td style="text-align: center;">
-                                        {{ order_item.po_qty }}
+                                        {{ order_item.clr_qty }}
                                     </td>
                                     <td style="text-align: center;">
                                         {{ order_item.shift_qty }}
@@ -506,10 +500,10 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
-                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
-                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
-                                    <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="5">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.clr_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
                                     <td></td>
                                 </tr>
                             </tbody>

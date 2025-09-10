@@ -323,10 +323,8 @@ class LineEfficiencyAnalysis extends Controller
         $planDateUnit = [];
 
         // gather snapshot data
-        // DB::enableQueryLog();
         $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange((int) $fields['unit_id'], [$startDate, $endDate], (int) $fields['shift_id'], $fields['line_id'])->keyBy('report_date');
-        // dd($snapshotData);
-        // dd(DB::getQueryLog());
+        
         // prepare the snapshot data
         $sData = [];
         $snapshotData->map(function ($item, $key) use (&$sData) {
@@ -359,8 +357,6 @@ class LineEfficiencyAnalysis extends Controller
                 
             });
         });
-
-        // dd($data);
 
         $productionData = DB::table('pt_sewing_daily_line_targets as a')
             ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
@@ -469,9 +465,6 @@ class LineEfficiencyAnalysis extends Controller
             ->orderBy("l.serial", "ASC")
             ->get();
 
-            // dd($productionData);
-            // dump($productionData);
-        // dd(collect($productionData)->sum('total_prod_qty'),collect($productionData)->where('status', 'Out')->pluck('total_prod_qty', 'dp_id'));
         $grpKeys = $productionData->pluck('grp_key')->toArray();
 
         $productionByLine = $productionData->groupBy("hr_line_id")->map(function ($item) {
@@ -493,7 +486,7 @@ class LineEfficiencyAnalysis extends Controller
                 return $item->keyBy('date');
             });
 
-        // introducing plan 
+        // only plan target is used from the following query
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
                                                 "p.line", 
@@ -519,13 +512,81 @@ class LineEfficiencyAnalysis extends Controller
                                 ->groupBy('plan_date', 'line_id')
                                 ->get()->keyBy('plan_date');
 
+        // plan manpower, plan hour, plan man hours and plan efficiencies are used from the folowing query
+        $planEfficiencyWithManPower = DB::table("line_loading_hour_plan_edge AS p")
+            ->select(
+                "p.line_id",
+                "t.plan_date",
+                DB::raw("
+                    CASE 
+                        WHEN {$fields['shift_id']} = 1 THEN t.plan_efficiency
+                        ELSE t.night_plan_efficiency
+                    END as plan_eff
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields['shift_id']} = 1 THEN 'day'
+                        WHEN {$fields['shift_id']} = 2 THEN 'night'
+                        ELSE 'day'
+                    END as shift_type
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields['shift_id']} = 1 THEN t.target_hour
+                        ELSE t.night_target_hour
+                    END as target_hour
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields['shift_id']} = 1 THEN p.man_power
+                        ELSE p.night_man_power
+                    END as man_power
+                "),
+                DB::raw("
+                    CASE 
+                        WHEN {$fields['shift_id']} = 1 THEN t.working_hour
+                        ELSE t.night_working_hour
+                    END as working_hour
+                "),
+                DB::raw("
+                    (
+                        (CASE 
+                            WHEN {$fields['shift_id']} = 1 THEN t.plan_efficiency
+                            ELSE t.night_plan_efficiency
+                        END) / 100.0
+                    ) * (
+                        (CASE 
+                            WHEN {$fields['shift_id']} = 1 THEN p.man_power
+                            ELSE p.night_man_power
+                        END) *
+                        (CASE 
+                            WHEN {$fields['shift_id']} = 1 THEN t.target_hour
+                            ELSE t.night_target_hour
+                        END)
+                    ) as plan_sah
+                ")
+            )
+            ->leftJoin("line_loading_hour_target_edge AS t", "t.line_loading_hour_plan_id", "p.id")
+            ->where("p.unit_id", $fields['unit_id'])
+            ->where("p.plan_month_year", Carbon::parse($startDate)->format('Y-m'))
+            ->where("p.opr_id", Line::OPR_SEWING)
+            ->whereBetween('t.plan_date', [$startDate, $endDate])
+            ->where("p.line_id", $fields['line_id'])
+            ->when($fields['shift_id'] == 1, function ($q) {
+                $q->where('t.plan_efficiency', '!=', 0);
+            })
+            ->when($fields['shift_id'] == 2, function ($q) {
+                $q->where('t.night_plan_efficiency', '!=', 0);
+            })
+            ->groupBy("t.plan_date","p.line_id")
+            ->get()
+            ->keyBy('plan_date');
+
         $costingSah = [];
         $lineSah = [];
         $lineManHrs = [];
         $output = [];
         $totalManHrs = [];
-
-        // dd($lineNDateWiseSMVs, $line_loading_plan, $productionData->groupBy('production_date'));
 
         $x = $productionData->groupBy('production_date')->map(function ($data) use (&$totalManHrs, &$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah) {
          
@@ -533,19 +594,13 @@ class LineEfficiencyAnalysis extends Controller
                 if (!isset($output[$item->production_date])) {
                     $output[$item->production_date] = 0;
                 }
-                // Working with line OUTPUT
-                // if (!isset($output[$item->hr_line_id])) {
-                //     $output[$item->hr_line_id] = 0;
-                // }
+                
                 $output[$item->production_date] += $item->total_prod_qty;
 
                 if (!isset($output[$item->production_date])) {
                     $output[$item->production_date] = [];
                 }
-                // Working with line OUTPUT
-                // if (!isset($output[$item->hr_line_id])) {
-                //     $output[$item->hr_line_id] = 0;
-                // }
+                
                 if (!isset($totalManHrs[$item->production_date][$item->hr_line_id])) {
                     $totalManHrs[$item->production_date] = $item->total_man_hrs;
                 }
@@ -591,39 +646,52 @@ class LineEfficiencyAnalysis extends Controller
         // dd($totalManHrs);
 
         $returnableData = [];
-        $x->map(function ($data, $dateAsKey) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $sData) {
+        $x->map(function ($data, $dateAsKey) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $sData, $planEfficiencyWithManPower) {
 
             if (!isset($sData[$dateAsKey])) {
-                $data->map(function ($item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey) {
-                    $item->map(function ($_item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey) {
+                $data->map(function ($item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey, $planEfficiencyWithManPower) {
+                    $item->map(function ($_item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey, $planEfficiencyWithManPower) {
                         $x = $_item->first();
 
-                        // if (!isset($returnableData[$dateAsKey][$x->hr_floor_id])) {
-                        //     $returnableData[$dateAsKey][$x->hr_floor_id] = [];
-                        // }
+                    
+                        $x->number_worker = isset($planEfficiencyWithManPower[$dateAsKey]) ? 
+                                                                                        $planEfficiencyWithManPower[$dateAsKey]->man_power : 
+                                                                                        0;
+                        $x->plan_hour = isset($planEfficiencyWithManPower[$dateAsKey]) ? 
+                                                                                        $planEfficiencyWithManPower[$dateAsKey]->target_hour : 
+                                                                                        0;
+
+                        $x->plan_eff = isset($planEfficiencyWithManPower[$dateAsKey]) ? 
+                                                                                        round($planEfficiencyWithManPower[$dateAsKey]->plan_eff, 2) : 
+                                                                                        0;
+
+                        $x->plan_man_hrs = $x->plan_hour * $x->number_worker;
 
                         if (!isset($returnableData[$dateAsKey])) {
                             
                             $returnableData[$dateAsKey] = [
                                 'hr_line_name' => $x->hr_line_name,
                                 'hr_floor_name' => $x->hr_floor_name,
-                                'plan_man_hrs' => $x->plan_man_w_h,
+                                'plan_man_hrs' => $x->plan_man_hrs,
                                 'total_man_hrs' => $totalManHrs[$x->production_date],
                                 'plan_target' => $x->plan_target,
                                 'production_date' => $x->production_date,
                                 'mode' => 'generated'
                             ];
 
-                            // dd($line_loading_plan[$dateAsKey]);
-
-                            $returnableData[$dateAsKey]['plan_eff'] = isset($line_loading_plan[$dateAsKey]) ? 
-                                                                                            round($line_loading_plan[$dateAsKey]->plan_eff, 2) : 
+                            $returnableData[$dateAsKey]['plan_eff'] = isset($planEfficiencyWithManPower[$dateAsKey]) ? 
+                                                                                            round($planEfficiencyWithManPower[$dateAsKey]->plan_eff, 2) : 
                                                                                             0;
+
                             $returnableData[$dateAsKey]['plan_sah'] = $returnableData[$dateAsKey]['plan_eff'] > 0 ? round(($returnableData[$dateAsKey]['plan_eff'] / 100) * ($x->number_worker * $x->plan_hour), 2) : 0;
                         }
 
                         if (!isset($returnableData[$dateAsKey]['sah'])) {
-                            $returnableData[$dateAsKey]['sah'] = round($lineSah[$x->production_date], 2);
+                            $returnableData[$dateAsKey]['sah'] = round(($x->plan_eff / 100) * ($x->number_worker * $x->plan_hour), 2);
+                        }
+
+                        if (!isset($returnableData[$dateAsKey]['plan_man_hrs'])) {
+                            $returnableData[$dateAsKey]['plan_man_hrs'] = $x->plan_man_hrs;
                         }
 
                         if (!isset($returnableData[$dateAsKey]['costing_sah'])) {
@@ -640,65 +708,12 @@ class LineEfficiencyAnalysis extends Controller
             } else {
                 $returnableData[$dateAsKey] = $sData[$dateAsKey];
             }
-
-            // if (!isset($returnableData[$dateAsKey])) {
-            //     $returnableData[$dateAsKey] = [];
-            // }
-            // $data->map(function ($item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey) {
-
-            
-            //     $item->map(function ($_item) use ($totalManHrs, &$returnableData, $line_loading_plan, $lineSah, $output, $costingSah, $dateAsKey) {
-            //         $x = $_item->first();
-
-            //         // if (!isset($returnableData[$dateAsKey][$x->hr_floor_id])) {
-            //         //     $returnableData[$dateAsKey][$x->hr_floor_id] = [];
-            //         // }
-
-            //         if (!isset($returnableData[$dateAsKey])) {
-                        
-            //             $returnableData[$dateAsKey] = [
-            //                 'hr_line_name' => $x->hr_line_name,
-            //                 'hr_floor_name' => $x->hr_floor_name,
-            //                 'plan_man_hrs' => $x->plan_man_w_h,
-            //                 'total_man_hrs' => $totalManHrs[$x->production_date],
-            //                 'plan_target' => $x->plan_target,
-            //                 'production_date' => $x->production_date,
-            //             ];
-
-            //             // dd($line_loading_plan[$dateAsKey]);
-
-            //             $returnableData[$dateAsKey]['plan_eff'] = isset($line_loading_plan[$dateAsKey]) ? 
-            //                                                                             round($line_loading_plan[$dateAsKey]->plan_eff, 2) : 
-            //                                                                             0;
-            //             $returnableData[$dateAsKey]['plan_sah'] = $returnableData[$dateAsKey]['plan_eff'] > 0 ? round(($returnableData[$dateAsKey]['plan_eff'] / 100) * ($x->number_worker * $x->plan_hour), 2) : 0;
-            //         }
-
-            //         if (!isset($returnableData[$dateAsKey]['sah'])) {
-            //             $returnableData[$dateAsKey]['sah'] = round($lineSah[$x->production_date], 2);
-            //         }
-
-            //         if (!isset($returnableData[$dateAsKey]['costing_sah'])) {
-            //             $returnableData[$dateAsKey]['costing_sah'] = round($costingSah[$x->production_date], 2);
-            //         }
-
-            //         // $returnableData['sah'] += $x->sah;
-                    
-            //         if (!isset($returnableData[$dateAsKey]['output_qty'])) {
-            //             $returnableData[$dateAsKey]['output_qty'] = $output[$x->production_date];
-            //         }
-                    
-            //     });
-            // });
         });
-        // dd($returnableData);
         
         $returnableData = collect($returnableData)->sortBy('production_date')->map(function ($item) {
-            // dd($item);
             $item['efficiency_percentage'] = (float) $item['total_man_hrs'] > 0 ? round(((float)$item['sah'] / (float) $item['total_man_hrs']) * 100, 2) : 0;
-            // return collect($item)->map(function($_item) {
-                // $item['efficiency_percentage'] = $item['output_qty'] > 0 ? round(($item['sah'] / $item['output_qty']) * 100, 2 ) : 0;
-                return collect($item);
-            // })->values();
+                
+            return collect($item);
         })->values();
 
         $unitName = '-';

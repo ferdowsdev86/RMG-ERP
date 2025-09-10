@@ -3682,6 +3682,11 @@ class GateIn2InventoryController extends Controller
             ? (json_decode($rawSearch) ?? null)
             : (is_array($rawSearch) ? $rawSearch : null);
             $search = collect($search);
+        $agingDate = !empty($search['aging']) ? $search['aging'] : null;
+        if (!is_null($agingDate)) {
+            $agingDate = Carbon::now()->subDays($agingDate);
+        }
+        // dd($agingDate);
         // dd(gettype($search));
         // dd($search['mill']);
 
@@ -3985,6 +3990,9 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
                             $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
+                        ->when(!is_null($agingDate), function ($q) use ($agingDate) {
+                            $q->where("gi.receive_date", '<', $agingDate);
                         })
                         // ->where('gi.challan_no', 39661)
                         ->where('gi.packing_status', 2)
@@ -4335,6 +4343,9 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
                             $q->where("mo.order_type", OrderEntry::ORDER_TYPE_SMS);
+                        })
+                        ->when(!is_null($agingDate), function ($q) use ($agingDate) {
+                            $q->where("gi.receive_date", '<', $agingDate);
                         })
                         // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
@@ -4761,6 +4772,10 @@ class GateIn2InventoryController extends Controller
         ];
 
         $data = $collectionOfGrpData->values();
+        // $data = $collectionOfGrpData->values()->sortBy(function ($item) {
+        //     return is_null($item['order_id']) ? 1 : 0;
+        // })->values();
+        // dd($data);
 
         if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());

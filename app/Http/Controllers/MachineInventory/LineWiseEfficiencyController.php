@@ -885,7 +885,7 @@ class LineWiseEfficiencyController extends Controller
                     $returnableData[$x->hr_floor_id][$x->hr_line_id] = [
                         'hr_line_name' => $x->hr_line_name,
                         'hr_floor_name' => $x->hr_floor_name,
-                        'plan_man_hrs' => $planEfficiencyWithManPower[$x->hr_line_id]->working_hour,
+                        'plan_man_hrs' => isset($planEfficiencyWithManPower[$x->hr_line_id]) && isset($planEfficiencyWithManPower[$x->hr_line_id]->working_hour) ? $planEfficiencyWithManPower[$x->hr_line_id]->working_hour : 0,
                         'total_man_hrs' => $x->total_man_hrs,
                         'plan_target' => $x->plan_target,
                     ];

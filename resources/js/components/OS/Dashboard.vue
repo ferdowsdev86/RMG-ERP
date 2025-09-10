@@ -1051,7 +1051,7 @@ export default {
                         'buyer_id': buyer
                     }})
                     .then(res => {
-                        $.notify(res.data.message, res.data.status)
+                        // $.notify(res.data.message, res.data.status)
                         this.osNTbaDetailsData = res.data.data
                         this.modalLoading = false;
                     })

@@ -121,7 +121,7 @@ class ChallanReceiveController extends Controller
             $challanMaster = PrChallanMaster::findOrFail($request->master_data['id']);
             $challanMaster->update(['receive_status'=>1,'received_by' => auth()->user()->id,
             'received_time'=>date('Y-m-d H:i:s')]);
-
+             $pr_challan_child_po = [];
             if(count($request->wash_colors) > 0)
             {
                 if($challanMaster->wash_type != 3){
@@ -339,7 +339,7 @@ class ChallanReceiveController extends Controller
                    
                 }
           
-                $pr_challan_child_po = [];
+               
                 if($challanMaster->wash_type != 3)
                 {
                     $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => (in_array($challanMaster->unit_id,[8,17]) ? $item->wash_delivery_qty : $item->wash_receive_qty) > 0)->values()->toArray();
@@ -551,6 +551,122 @@ class ChallanReceiveController extends Controller
                             $poData->save();
                         }
                     }
+                }
+            }else{
+                 $line_target = DB::table('pt_sewing_daily_line_targets')->where([
+                    'hr_unit_id' => $request->master_data['to_unit_id'],
+                    'production_date' => $challanMaster->challan_date,
+                    'opr_id' => 9 //9=Wash
+                ])->first();
+
+                if(!$line_target)
+                {
+                    $line_floor = unit_wise_wash_line_floor();
+                    $line_target_id = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                        'hr_unit_id' => $request->master_data['to_unit_id'],
+                        'hr_floor_id' => $line_floor[$request->master_data['to_unit_id']]['hr_line_floor_id'],
+                        'hr_line_id' => $line_floor[$request->master_data['to_unit_id']]['hr_line_id'],
+                        'production_date' => $challanMaster->challan_date,
+                        'hour' => 0,
+                        'target_qty' => 0,
+                        'number_worker' => 0,
+                        'plan_target' => 0,
+                        'monthly_target' => 0,
+                        'created_by' => auth()->user()->id,
+                        'updated_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'opr_id' => 9,
+                        'act_hour' => 0,
+                        'act_worker' => 0,
+                        'line_Style_smv' => 0,
+                        'allocated_qty' => 0,
+                        'temp_target_qty' => 0,
+                        'total_man_hrs' => 0,
+                    ]);
+                }else{
+                    $line_target_id = $line_target->id;
+                }
+                $total_challan_qty = 0;
+                $total_production_qty = 0;
+
+                foreach ($request->child_general_data as $item) {
+                    $total_challan_qty += $item['received_qty'] ?? 0;
+                    // if($challanMaster->challan_type == 4)
+                    // {
+                    //     $dproduction = DailyProduction::where([
+                    //         'pt_daily_line_target_id' => $line_target_id,
+                    //         'prod_unit_id' => $request->master_data['to_unit_id'],
+                    //         'stl_id' => $item['stl_id'],
+                    //         'order_id' => $item['order_id'],
+                    //         'mr_operation_type_id' => 9,
+                    //         'po_id' => $item['po_id'],
+                    //         'clr_id' => $item['clr_id'],
+                    //         'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
+                    //         'prod_date' => $challanMaster->challan_date,
+                    //         'rewash_status' => 1,
+                    //     ])->first();
+                    // }else{
+                        $dproduction = DailyProduction::where([
+                            'pt_daily_line_target_id' => $line_target_id,
+                            'prod_unit_id' => $request->master_data['to_unit_id'],
+                            'stl_id' => $item['stl_id'],
+                            'order_id' => $item['order_id'],
+                            'mr_operation_type_id' => 9,
+                            'po_id' => $item['po_id'],
+                            'clr_id' => $item['clr_id'],
+                            'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
+                            'prod_date' => $challanMaster->challan_date
+                        ])->first();
+                    // }
+
+
+                    if($dproduction)
+                    {
+                        $newProdQty = $dproduction->prod_qty + ($item['received_qty'] ?? 0);
+                        $newRewashQty = $challanMaster->challan_type == 4 ? (($dproduction->rewash_qty ?? 0) + ($item['received_qty'] ?? 0)) : ($dproduction->rewash_qty ?? 0);
+                        $result = $dproduction->update(['prod_qty' => $newProdQty,'rewash_qty' => $newRewashQty]);
+                        if($result)
+                        {
+                            $total_production_qty += $item['received_qty'] ?? 0;
+                        }
+                    }else{
+                        $clr = explode(' | ',$item['clr_name']);
+                        $clr_name = count($clr) > 0 ? $clr[0] : null;
+                        $daily_production = [
+                            'pt_daily_line_target_id' => $line_target_id,
+                            'hr_unit_id' => $item['unit_id'],
+                            'wash_send_unit_id' => $request->master_data['unit_id'],
+                            'stl_id' => $item['stl_id'],
+                            'order_id' => $item['order_id'],
+                            'mr_operation_type_id' => 9,
+                            'po_id' => $item['po_id'],
+                            'clr_id' => $item['clr_id'],
+                            'clr_qty' => $item['po_qty'],
+                            'prod_qty' => $item['received_qty'],
+                            'defect_qty' => 0,
+                            'reject_qty' => 0,
+                            'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'prod_date' => $challanMaster->challan_date,
+                            'prod_unit_id' => $request->master_data['to_unit_id'],
+                            'total_plan_target' => 0,
+                            'rewash_status' => $challanMaster->challan_type == 4 ? 1 : 0,
+                            'rewash_qty' => $challanMaster->challan_type == 4 ? $item['received_qty'] : 0,
+                            'e_stl_no' => $item['stl_no'],
+                            'e_order_code' => $item['order_code'],
+                            'e_po_no' => $item['po_no'],
+                            'e_clr_name' => $clr_name
+                        ];
+
+                        $result = DB::table('daily_productions')->insert($daily_production);
+                        if($result)
+                        {
+                            $total_production_qty += $item['received_qty'] ?? 0;
+                        }
+                    }
+                    DB::table('mbm_production.pr_challan_child_general')->where('id',$item['id'])->update(['received_qty'=>$item['received_qty']]);
                 }
             }
             if ($challanMaster->receive_status == 1) {

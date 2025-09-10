@@ -347,7 +347,7 @@
                                                 <tr>
                                                     <th style="border:0" class="modal-th">&nbsp; </th>
                                                     <td style="border:0">
-                                                        <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
+                                                        <button v-if="prod_entry.dirty" type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
                                                             <i class="fa fa-save"></i> Save
                                                         </button>
                                                     </td>

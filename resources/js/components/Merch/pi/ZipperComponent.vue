@@ -526,9 +526,9 @@ export default {
                 formData.append("files", files);
                 const config = {headers: {"Content-Type": "multipart/form-data"}};
                 this.inputs.pi_details = this.singleBoms;
-                this.inputs.total_pi_qty = this.totalPiQty
-                this.inputs.total_booking_require_qty = this.totalBookingRequireQty
-                this.inputs.total_pi_value = this.final_total_booking_value
+                this.inputs.total_pi_qty = this.totalPiQty;
+                this.inputs.total_booking_require_qty = this.totalBookingRequireQty;
+                // this.inputs.total_pi_value = this.final_total_pi_value;
                 this.inputs.booking_master = this.booking_master;
                 formData.append("inputs", JSON.stringify(this.inputs));
                 $('.app-loader').show();
@@ -695,16 +695,16 @@ export default {
         },
         totalPiValue: {
             get() {
-                return this.final_total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_pi_value), 0.00)).toFixed(2);
+                return this.inputs.total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_pi_value), 0.00)).toFixed(2);
             },
             set(newValue) {
                 const new_value = parseFloat(newValue);
                 const totalPiValue = parseFloat(this.totalPiValue);
                 if ((new_value <= (totalPiValue + 1.00)) && (new_value >= (Math.abs(totalPiValue - 1.00)))) {
-                    return this.final_total_pi_value = newValue;
+                    return this.inputs.total_pi_value = newValue;
                 } else {
                     $.notify("The booking value can't difference <> 1", 'error');
-                    return this.final_total_pi_value = this.totalPiValue;
+                    return this.inputs.total_pi_value = this.totalPiValue;
                 }
             }
         }

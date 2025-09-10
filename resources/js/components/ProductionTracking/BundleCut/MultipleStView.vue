@@ -41,21 +41,29 @@
 
             <div v-else>
               <!-- Header row with title center + logo right -->
-              <div class="d-flex justify-content-between align-items-start my-2">
-                <div style="flex:1; text-align:left;">
-                  <h1></h1>
-                </div>
-                <div cstyle="flex:1; text-align:center;">
-                  <h3 style="text-decoration: underline;">
+              <div class="d-flex justify-content-between align-items-center my-2">
+                <!-- Left side empty -->
+                <div style="flex:1;"></div>
+
+                <!-- Center Cutting Statement -->
+                <div style="flex:1; text-align:center;">
+                  <h3 style="text-decoration: underline; margin:0;">
                     Cutting Statement
                   </h3>
                 </div>
+
+                <!-- Right side logo or unit name -->
                 <div style="flex:1; text-align:right; margin-bottom:10px;">
-                  <img v-if="statement.length && statement[0].hr_unit_logo" :src="statement[0].hr_unit_logo"
-                    :alt="statement[0].unit_name" style="max-width:80px; height:auto;">
-                  <h5 v-else>Unit - {{ statement[0]?.unit_name }}</h5>
+                  <img v-if="statement.length && statement[0].hr_unit_logo"
+                      :src="statement[0].hr_unit_logo"
+                      :alt="statement[0].unit_name"
+                      style="max-width:100px; height:auto;">
+                  <h5 v-else style="margin:0;">
+                    Unit - {{ statement[0]?.unit_name }}
+                  </h5>
                 </div>
               </div>
+
               <!-- Loop through each statement -->
               <div v-for="(group, lineId) in groupedStatements" :key="lineId" class="mt-2 mb-2">
 
@@ -143,6 +151,8 @@
                     </tbody>
                   </table>
                 </div>
+
+                <br/>
               </div>
 
             </div>

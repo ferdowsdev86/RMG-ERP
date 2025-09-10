@@ -336,8 +336,9 @@ class OsOrdersController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function transferAttributes()
+    public function transferAttributes(Request $request)
     {
+        // dd($request->all());
         $result['type'] = 'error';
         try {
             $data['unit_select_list'] = DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->get();
@@ -358,6 +359,29 @@ class OsOrdersController extends Controller
             $data['product_type'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
             $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
             $data['all_stage'] = $this->all_stage();
+            $data['tba_flag'] = 0;
+            $data['getOrder'] = [];
+            $data['ordIds'] = [];
+
+            $buyer = $request->buyer ?? null;
+            $monthYear = $request->month_year ?? null;
+            if (!empty($buyer) && !empty($monthYear)) {
+                $getOrder = DB::table('mr_order_entry')
+                    ->select('order_id', 'order_code')
+                    ->where('mr_buyer_b_id', $buyer)
+                    ->where('is_tba', 1)
+                    ->whereRaw("CONCAT(order_year, '-', LPAD(order_month, 2, '0')) = ?", [$monthYear])
+                    ->get();
+
+                $ordIds = $getOrder->pluck('order_id')->unique();
+                if ($ordIds->isNotEmpty()) {
+                    $data['tba_flag'] = 1;
+                }
+
+                $data['getOrder'] = $getOrder;
+                $data['ordIds'] = $ordIds->values();
+            }
+
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
@@ -853,6 +877,20 @@ class OsOrdersController extends Controller
     {
         $data['type'] = 'error';
         // dd($request->all());
+        if (
+            empty($request->from_date) &&
+            empty($request->to_date) &&
+            empty($request->unit) &&
+            (empty($request->brand) || count($request->brand) === 0) &&
+            empty($request->stl_id) &&
+            empty($request->order_id) &&
+            empty($request->orders)
+        ) {
+            return response()->json([
+                'type' => 'error',
+                'message' => 'At least one filter (date/month/year/unit/buyer/brand/stl_id/order) is required.'
+            ]);
+        }
         try {
             $queryOrder = DB::table('mr_order_entry as o')
                 ->select('o.order_id', 'o.prod_unit', 'o.unit_id', 'o.order_code', 
@@ -899,6 +937,9 @@ class OsOrdersController extends Controller
             }
             if(!empty($request->order_id)){
                 $queryOrder->where('o.order_id', $request->order_id);
+            }
+            if(!empty($request->orders)){
+                $queryOrder->whereIn('o.order_id', $request->orders);
             }
             $orderData = $queryOrder->get();
             // dd($orderData);

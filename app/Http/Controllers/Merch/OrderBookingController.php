@@ -809,28 +809,28 @@ class OrderBookingController extends Controller
             $items = collect($orders)->merge($po_wise_orders)->sortBy('booking_id');
         }
        $bookingPoIds = collect($orders)
-    ->pluck('po_details')
-    ->map(function ($item) {
-        if (empty($item)) {
-            return collect(); // skip blanks
-        }
+            ->pluck('po_details')
+            ->map(function ($item) {
+                if (empty($item)) {
+                    return collect(); // skip blanks
+                }
 
-        $decoded = json_decode($item, true);
+                $decoded = json_decode($item, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
-            return collect(); // skip invalid JSON
-        }
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                    return collect(); // skip invalid JSON
+                }
 
-        // Flatten because top level is keyed by clr_id (like "7496")
-        return collect($decoded)
-            ->flatMap(fn($poList) => $poList) // merge all inner arrays
-            ->pluck('po_id');
-    })
-    ->flatten()
-    ->filter() // remove null/empty
-    ->unique()
-    ->values()
-    ->toArray();
+                // Flatten because top level is keyed by clr_id (like "7496")
+                return collect($decoded)
+                    ->flatMap(fn($poList) => $poList) // merge all inner arrays
+                    ->pluck('po_id');
+            })
+            ->flatten()
+            ->filter() // remove null/empty
+            ->unique()
+            ->values()
+            ->toArray();
 
 
         $booking_details = count($items) > 0 ? DB::table('mr_booking_details as mbd')
@@ -1129,6 +1129,7 @@ class OrderBookingController extends Controller
                                     $orderPo = collect($orderPo)->groupBy('color_name', true);
                                 }
                             }
+                            
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($booking_details, $zipper_details, $bd, $getTexCount, $booking_supplier_id, $bd_data, $b, $poSizeData, $size_measurements, $byrItems, $booking_buyer_id,$booking_master) {
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
@@ -2768,7 +2769,7 @@ class OrderBookingController extends Controller
                                     return $op;
                                 });
                             }
-                            // dd($orderPo);
+                          
                             if (in_array($bd->depends_on, [2, 3, 5, 6]) && count($getPo) > 0) {
                                 $poId = array_column($orderPo->toArray(), 'po_id');
                                 if($bd->zipper_type == '2'){
@@ -2803,7 +2804,7 @@ class OrderBookingController extends Controller
                                     $orderPo = collect($orderPo)->groupBy('color_name', true);
                                 } 
                             }
-
+                          
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use ($bd, $bookingBreakDown, $zipperBookingBreakDown, $ordStockQty, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems,
                                 $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades,
                                  $mr_costing_booking,$libraryType,$request,&$clr_addt_name_missing,&$clr_addt_name_missing_order,$style_supplier_thread_data) {
@@ -2873,7 +2874,7 @@ class OrderBookingController extends Controller
 
                                     if($libraryType == 1)
                                     {
-
+                                        
                                         if ($booking_buyer_id == 68) {
                                             $shades = isset($common_shades_library[$cs->clr_id]) ? $common_shades_library[$cs->clr_id] : [];
                                             $additional_shades = isset($additional_shades_library[$cs->clr_id]) ? $additional_shades_library[$cs->clr_id] : [];
@@ -2886,11 +2887,12 @@ class OrderBookingController extends Controller
                                                     ->orderBy('bd.id', 'asc')->pluck('bd.shade_id')->unique();
                                             }
                                         }
+                                       
                                         if ($booking_buyer_id == 68) {
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
-                                                
+                                                dd($clr_id);
                                                 // if($cn->clr_id == 7593) {
                                                 //     dd($clr_id);
                                                 // }
@@ -3130,6 +3132,7 @@ class OrderBookingController extends Controller
                                                 ];
                                             }
                                         } else {
+                                           
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
@@ -3206,6 +3209,7 @@ class OrderBookingController extends Controller
                                                     }
                                                 }
                                             } else {
+                                                $clr_id = $cs->clr_id;
                                                 $cs->shades[] = [
                                                     'shade_id' => '',
                                                     'remarks' => '',

@@ -758,7 +758,7 @@ class OsDashboardController extends Controller
             // order wise summary
             $summary = $this->generateSummary($collection);
             // dd($summary);
-            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
             
             $groupedData = $collection->groupBy('month_year', true)
                 ->map(function($mc, $k) {
@@ -841,7 +841,7 @@ class OsDashboardController extends Controller
             $summary = $this->generateSummary($collection);
             
             $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
             
             $groupedData = $collection->groupBy('buyer_id')->mapWithKeys(function ($buyerOrders, $buyerId) use ($buyerNames, $unitNames) {
                 $units = $buyerOrders->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {

@@ -2131,6 +2131,116 @@ class DayEfficiencyController extends Controller
             throw new ValidationException($validator);
         }
 
+        // check achieve manhour, manpower present
+        $targets = DB::table("pt_sewing_daily_line_targets as p")
+            ->select(
+                "p.hr_line_id",
+                "l.hr_line_name",
+                "p.total_man_hrs",
+                "p.man_hrs",
+                "p.mo",
+                "p.helper",
+                "p.iron_man"
+            )
+            ->leftJoin("daily_productions as d", "d.pt_daily_line_target_id", "p.id")
+            ->leftJoin("hr_line as l", "l.hr_line_id", "p.hr_line_id")
+            ->where("p.hr_unit_id", $request->unit_id)
+            ->where("p.production_date", $request->report_date)
+            ->where("p.shift", $request->shift_id)
+            ->where("p.opr_id", Line::OPR_SEWING)
+            ->where("d.prod_unit_id", $request->unit_id)
+            ->where("d.prod_date", $request->report_date)
+            ->where("d.prod_qty", ">", 0)
+            ->where("d.status", "Out")
+            ->where("d.mr_operation_type_id", Line::OPR_SEWING)
+            ->whereNotIn('l.hr_line_id', [406, 644, 645, 646])
+            ->get();
+
+        // // check achieve manhour, manpower present
+        // $allTargetedLineCounts = $targets->count();
+
+        // $allTargetedLineAfterManPowerNHour = $targets
+        //     ->where("total_man_hrs", ">", 0)
+        //     ->whereNotNull("man_hrs")
+        //     ->where("mo", ">", 0)
+        //     ->count();
+
+        $errors = [];
+
+        // if ($allTargetedLineCounts != $allTargetedLineAfterManPowerNHour) {
+        //     foreach ($targets as $t) {
+        //         if ($t->mo <= 0) {
+        //             $errors[] = "On Line {$t->hr_line_name} man power is missing";
+        //         }
+
+        //         if ($t->total_man_hrs <= 0 || is_null($t->man_hrs)) {
+        //             $errors[] = "On Line {$t->hr_line_name} man hour is missing";
+        //         }
+        //     }
+        // }
+
+        $productionsLines = $targets->pluck('hr_line_id')->toArray();
+        $lines = DB::table("line_loading_hour_plan_edge as p")
+            ->select(
+                "p.line_id",
+                "p.man_power",
+                "p.night_man_power",
+                "t.target_hour",
+                "t.working_hour",
+                "t.plan_efficiency",
+                "t.night_target_hour",
+                "t.night_working_hour",
+                "t.night_plan_efficiency",
+                "l.hr_line_name"
+            )
+            ->leftJoin("line_loading_hour_target_edge as t", "t.line_loading_hour_plan_id", "p.id")
+            ->leftJoin("hr_line as l", "l.hr_line_id", "p.line_id")
+            ->whereIn("p.line_id", $productionsLines)
+            ->where("p.opr_id", Line::OPR_SEWING)
+            ->where("t.plan_date", $request->report_date)
+            ->whereNotIn('l.hr_line_id', [406, 644, 645, 646])
+            ->get();
+
+        // $errors = [];
+
+        foreach ($lines as $line) {
+            if ($request->shift_id == 1) {
+                $checks = [
+                    "target_hour"      => $line->target_hour,
+                    "working_hour"     => $line->working_hour,
+                    "plan_efficiency"  => $line->plan_efficiency,
+                    "man_power"        => $line->man_power,
+                ];
+            } else {
+                $checks = [
+                    "night_target_hour"     => $line->night_target_hour,
+                    "night_working_hour"    => $line->night_working_hour,
+                    "night_plan_efficiency" => $line->night_plan_efficiency,
+                    "night_man_power"       => $line->night_man_power,
+                ];
+            }
+
+            foreach ($checks as $field => $value) {
+                if (is_null($value) || $value <= 0) {
+                    // readable field name
+                    $fieldName = str_replace("_", " ", $field);
+
+                    $errors[] = "On Line {$line->hr_line_name} {$fieldName} is missing";
+                }
+            }
+        }
+        // now $errors contains all the missing data info
+        if (!empty($errors)) {
+            // Convert array of error messages into a validator-like object
+            $validator = Validator::make([], []);
+
+            foreach ($errors as $error) {
+                $validator->errors()->add('line_check', $error);
+            }
+
+            throw new ValidationException($validator);
+        }
+
         $data = DayEfficiencySnap::withCount('details')
             ->where('unit_id', $request->unit_id)
             ->where('shift_id', $request->shift_id)

@@ -1198,6 +1198,11 @@
                     </v-card-title>
                     <v-card-text>
                         <v-container>
+                            <template v-if="validationErrors != null && validationErrors.line_check != undefined && validationErrors.line_check.length > 0">
+                                <ul>
+                                    <li class="text-danger" v-for="error in validationErrors.line_check">{{ error }}</li>
+                                </ul>
+                            </template>
                             <template v-if="requestingForSnapshotData == 2">
                                 <v-row v-if="insertableDataset != null && snapshotList.length == 0">
                                     <v-col><h6 style="font-size: 2em;">New data has been generated for Saveing. Are you wish to <button type="button" class="btn btn-sm btn-warning" @click="storeSnapShotData">Continue?</button> | <button type="button" class="btn btn-sm btn-danger" @click="insertableDataset = null">No</button></h6></v-col>
@@ -1500,7 +1505,11 @@
             <!-- Remarks Calculation modal -->
         </v-app>
 
-        <SavedDayEffiDisplayModal v-if="diaplaySavedDayEfficiencyDetailsDataModal" :result_data="snapshotList[0]" @hideModal="diaplaySavedDayEfficiencyDetailsDataModal = false"></SavedDayEffiDisplayModal>
+        <SavedDayEffiDisplayModal 
+            v-if="diaplaySavedDayEfficiencyDetailsDataModal" 
+            :result_data="snapshotList[0]"
+            @hideModal="diaplaySavedDayEfficiencyDetailsDataModal = false"
+            ></SavedDayEffiDisplayModal>
     </div>
 </template>
 
@@ -1648,6 +1657,7 @@ export default {
                 details: [],
             },
             loading: false,
+            validationErrors: null,
         };
     },
     components: { SavedDayEffiDisplayModal, SnapshotTable },
@@ -1758,6 +1768,7 @@ export default {
         },
 
         async getSnapshotData() {
+            this.validationErrors = null;
             this.requestingForSnapshotData = 1;
             await axios.get("/ind_eng/day_efficiency/snapshots", {
                     params: {
@@ -1771,6 +1782,12 @@ export default {
                         this.snapshotList = res.data
 
                         this.requestingForSnapshotData = 2;
+                    }
+                })
+                .catch(err => {
+                    if (err && err.response && err.response.status == 422) {
+                        this.validationErrors = err.response.data.errors
+                        $.notify(err.response.data.message, "error");
                     }
                 })
         },

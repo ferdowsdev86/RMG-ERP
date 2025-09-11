@@ -644,7 +644,7 @@ class InitialInventoryController extends Controller
                     ")->get();
                     if($all_accesories_details->contains(fn($row) => $row->bin_id > 0))
                     {
-                        $gateIn->update(['bin_status' => 2]);
+                        $gateIn->update(['packing_status' => 2,'bin_status' => 2]);
                         $this->inventory_and_stock_update($all_accesories_details,$gateIn,$userId,$date);
                     }
                     if($result)
@@ -855,7 +855,7 @@ class InitialInventoryController extends Controller
                 }
                 if($all_accesories_details->contains(fn($row) => $row->bin_id > 0))
                 {
-                   $gateIn->update(['bin_status' => 2]);
+                   $gateIn->update(['packing_status' => 2,'bin_status' => 2]);
                    $this->inventory_and_stock_update($all_accesories_details,$gateIn,$userId,$date);
                 }
                 $data['status']  = 'success';

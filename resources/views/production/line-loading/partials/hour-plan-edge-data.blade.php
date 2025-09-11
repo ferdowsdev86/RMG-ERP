@@ -41,6 +41,7 @@
                     $groupedData[$data->line] = [
                         'unit' => $unitNames[$data->unit_id] ?? $data->unit_id,
                         'man_power' => $data->man_power,
+                        'night_man_power' => $data->night_man_power,
                         'opr_id' => $data->opr_id,
                         'targets' => $dayWiseTargets,
                     ];
@@ -67,7 +68,11 @@
                     <td nowrap class="text-center">{{ ++$i }}</td>
                     <td nowrap class="text-center">{{ $data['unit'] }}</td>
                     <td nowrap class="text-center">{{ $line }}</td>
-                    <td nowrap class="text-center">{{ $data['man_power'] }}</td>
+                    @if($shift === 'night')
+                        <td nowrap class="text-center">{{ $data['night_man_power'] }}</td>
+                    @else
+                        <td nowrap class="text-center">{{ $data['man_power'] }}</td>
+                    @endif
                     <td nowrap class="text-center">{{ $data['opr_id'] }}</td>
                     @foreach($data['targets'] as $row)
                         @if($shift === 'night')

@@ -1893,15 +1893,19 @@ class GroupStatusController extends Controller
                     'ded.plan_target_efficiency as plan_eff', 
                     // 'ded.line_efficiency as achieve_eff', 
                     DB::raw("COALESCE(ROUND((SUM(day_sah)/NULLIF(SUM(total_day_man_hrs), 0))*100,2), 0) as achieve_eff"),
+                    DB::raw("SUM(ded.day_sah) as sah"),
+                    DB::raw("SUM(ded.total_day_man_hrs) as total_man_hrs"),
+                    DB::raw("ROUND(SUM(ded.total_day_man_hrs) / NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0), 2) as avg_w_h"),
+                    DB::raw("NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0) as actual_man_power"),
                     'ded.plan_sah',
-                    'ded.day_sah as sah',
+                    // 'ded.day_sah as sah',
                     'ded.plan_man_hour as plan_man_w_h',
-                    'ded.total_day_man_hrs as total_man_hrs',
-                    DB::raw("ded.total_day_man_hrs / NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as avg_w_h"),
+                    // 'ded.total_day_man_hrs as total_man_hrs',
+                    // DB::raw("ded.total_day_man_hrs / NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as avg_w_h"),
                     'ded.output_qty as total_prod_qty',
                     'ded.plan_target',
                     'ded.plan_manpower',
-                    DB::raw("NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as actual_man_power"),
+                    // DB::raw("NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as actual_man_power"),
                 )
                 ->leftJoin('mbm_ie.day_efficiency_details as ded', 'de.id', 'ded.des_id')
                 ->where('ded.type', 2)
@@ -1911,7 +1915,7 @@ class GroupStatusController extends Controller
                 // ->whereIn('de.unit_id', [2])
                 ->groupBy('de.unit_id', 'de.report_date')
                 ->get();
-                
+
             $planDateUnit = [];
             
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {

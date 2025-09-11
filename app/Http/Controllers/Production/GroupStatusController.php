@@ -1891,7 +1891,8 @@ class GroupStatusController extends Controller
                     'de.unit_id as prod_unit_id',
                     'de.report_date as production_date',
                     'ded.plan_target_efficiency as plan_eff', 
-                    'ded.line_efficiency as achieve_eff', 
+                    // 'ded.line_efficiency as achieve_eff', 
+                    DB::raw("COALESCE(ROUND((SUM(day_sah)/NULLIF(SUM(total_day_man_hrs), 0))*100,2), 0) as achieve_eff"),
                     'ded.plan_sah',
                     'ded.day_sah as sah',
                     'ded.plan_man_hour as plan_man_w_h',
@@ -1907,10 +1908,10 @@ class GroupStatusController extends Controller
                 ->whereIn('de.unit_id', $unitIds)
                 ->whereBetween('de.report_date', [$startDate, $endDate])
                 // ->whereDate('de.report_date', $endDate)
-                // ->whereIn('de.unit_id', [1])
+                // ->whereIn('de.unit_id', [2])
                 ->groupBy('de.unit_id', 'de.report_date')
                 ->get();
-            
+                
             $planDateUnit = [];
             
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {

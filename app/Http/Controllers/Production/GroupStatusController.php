@@ -1890,21 +1890,20 @@ class GroupStatusController extends Controller
                 ->select(
                     'de.unit_id as prod_unit_id',
                     'de.report_date as production_date',
-                    'ded.plan_target_efficiency as plan_eff', 
+                    // 'ded.plan_target_efficiency as plan_eff', 
+                    DB::raw("AVG(plan_target_efficiency) as plan_eff"),
+                    // DB::raw("ROUND((SUM(ded.plan_sah)/NULLIF(SUM(ded.plan_man_hour), 0))*100, 2) as plan_eff"),
                     // 'ded.line_efficiency as achieve_eff', 
                     DB::raw("COALESCE(ROUND((SUM(day_sah)/NULLIF(SUM(total_day_man_hrs), 0))*100,2), 0) as achieve_eff"),
                     DB::raw("SUM(ded.day_sah) as sah"),
                     DB::raw("SUM(ded.total_day_man_hrs) as total_man_hrs"),
                     DB::raw("ROUND(SUM(ded.total_day_man_hrs) / NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0), 2) as avg_w_h"),
                     DB::raw("NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0) as actual_man_power"),
-                    'ded.plan_sah',
-                    // 'ded.day_sah as sah',
-                    'ded.plan_man_hour as plan_man_w_h',
-                    // 'ded.total_day_man_hrs as total_man_hrs',
-                    // DB::raw("ded.total_day_man_hrs / NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as avg_w_h"),
-                    'ded.output_qty as total_prod_qty',
-                    'ded.plan_target',
-                    'ded.plan_manpower',
+                    DB::raw("SUM(ded.plan_sah) as plan_sah"),
+                    DB::raw("SUM(ded.plan_man_hour) as plan_man_w_h"),
+                    DB::raw("SUM(ded.output_qty) as total_prod_qty"),
+                    DB::raw("SUM(ded.plan_target) as plan_target"),
+                    DB::raw("SUM(ded.plan_manpower) as plan_manpower"),
                     // DB::raw("NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as actual_man_power"),
                 )
                 ->leftJoin('mbm_ie.day_efficiency_details as ded', 'de.id', 'ded.des_id')
@@ -1935,6 +1934,7 @@ class GroupStatusController extends Controller
                         'plan_sah'          => round($group->sum('plan_sah'), 2),
                         'plan_man_w_h'      => round($group->sum('plan_man_w_h'), 2),
                         'plan_eff'          => round($group->avg('plan_eff'), 2),
+                        // 'plan_eff'          => $group->sum('plan_man_w_h') > 0 ? round(($group->sum('plan_sah') / $group->sum('plan_man_w_h')) * 100, 2) : 0,
                         'plan_target'       => round($group->sum('plan_target'), 2),
                     ];
                 });

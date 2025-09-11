@@ -267,22 +267,25 @@
                                         <table class="table table-sm table-bordered w-100 mb-1">
                                             <thead class="table-dark">
                                                 <tr>
-                                                    <th class="text-center text-white"></th>
-                                                    <th class="text-center text-white">ManPower</th>
-                                                    <th nowrap class="text-center text-white">Avg W. H</th>
-                                                    <th nowrap class="text-center text-white">Plan</th>
-                                                    <th nowrap class="text-center text-white">Achieve</th>
-                                                    <th nowrap class="text-center text-white">Man Hours</th>
-                                                    <th nowrap class="text-center text-white">Achieve SAH</th>
-                                                    <!-- <th nowrap class="text-center text-white">Avg SMV</th>
-                                                    -->
+                                                    <th rowspan="2" class="text-center text-white vertical-align"></th>
+                                                    <th rowspan="2" class="text-center text-white vertical-align">ManPower</th>
+                                                    <th rowspan="2" nowrap class="text-center text-white vertical-align">Avg W. H</th>
+                                                    <th rowspan="2" nowrap class="text-center text-white vertical-align">Plan</th>
+                                                    <th rowspan="2" nowrap class="text-center text-white vertical-align">Achieve</th>
+                                                    <th rowspan="2" nowrap class="text-center text-white vertical-align">Man Hours</th>
+                                                    <th rowspan="2" nowrap class="text-center text-white vertical-align">Achieve SAH</th>
+                                                    <th colspan="3" nowrap class="text-center text-white vertical-align">Efficiency(%)</th>
+                                                </tr>
+                                                <tr>
                                                     <th nowrap class="text-center text-white">
-                                                        <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                        <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan</a>
                                                     </th>
                                                     <th nowrap class="text-center text-white">
-                                                        <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                        <a data-toggle="tooltip" data-placement="top" title="Costing Efficiency (%)" data-original-title="Costing Efficiency (%)">Costing</a>
                                                     </th>
-
+                                                    <th nowrap class="text-center text-white">
+                                                        <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Achieve</a>
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody v-if="load_prod.summary != null && typeof load_prod.summary !== 'undefined' && typeof load_prod.summary.sewing !== 'undefined'">
@@ -295,6 +298,7 @@
                                                     <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_costing_eff).toFixed(2) }}%</td>
                                                     <template v-if="parseFloat(eff_data.summary.daily_actual_eff) > 0">
                                                         <td class="text-center">
                                                             <strong class="text-primary link-text" style="cursor: pointer;"  @click="openTopSheetModal">
@@ -315,6 +319,7 @@
                                                     <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.mtd_costing_eff).toFixed(2) }}%</td>
                                                     <td class="text-center">
                                                         <strong>{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</strong>
                                                     </td>
@@ -373,9 +378,9 @@
                             </div>
                         </div>
                         <div class="col-sm-6 p-2">
-                            <div class="panel">
+                            <div class="panel mb-0">
                                 <div class="panel-body position-relative">
-                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 232px;"></div>
                                 </div>
                                 <div v-if="eff_data.loader" class="overlay"></div>
                             </div>
@@ -1550,6 +1555,12 @@ export default {
                 }
                 if(this.eff_data.summary.mtd_plan_eff > 0 && validUnits.length > 1) {
                     this.eff_data.summary.mtd_plan_eff = (this.eff_data.summary.mtd_plan_eff/validUnits.length);
+                }
+                if(this.eff_data.summary.daily_costing_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.daily_costing_eff = (this.eff_data.summary.daily_costing_eff/validUnits.length);
+                }
+                if(this.eff_data.summary.mtd_costing_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.mtd_costing_eff = (this.eff_data.summary.mtd_costing_eff/validUnits.length);
                 }
                 if(this.eff_data.summary.daily_actual_eff > 0 && validUnits.length > 1) {
                     this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/validUnits.length);

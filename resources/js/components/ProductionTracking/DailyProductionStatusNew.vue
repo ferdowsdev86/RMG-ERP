@@ -29,6 +29,22 @@
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select
+                                    v-model="fields.shift_id"
+                                    label="label"
+                                    :reduce="item => item.value"
+                                    :filterable="true"
+                                    :options="shifts"
+                                    id="shift"
+                                    placeholder="Please select a Shift"
+                                >
+                                </v-select>
+                                <label for="shift">Shift</label>
+                            </div>
+                        </div>
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
@@ -307,6 +323,7 @@
                 po_loading: false,
                 fields: {
                     unit_id: null,
+                    shift_id: null,
                     production_date: "",
                 },
                 summary:{},
@@ -322,6 +339,7 @@
                 totalShortQtySummary: 0,
 
                 isNoDataFound: false,
+                shifts: [{label: 'Day', value: 1}, {label: 'Night', value: 2}],
             };
         },
         computed: {
@@ -334,6 +352,8 @@
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
+                } else if (this.fields.shift_id === null) {
+                    $.notify("Please Select Shift", "error");
                 } else {
                     this.loading = true;
                     this.isNoDataFound = false;

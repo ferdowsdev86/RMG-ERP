@@ -422,6 +422,7 @@ class DailyProductionStatusController extends Controller
                                         ->where('dp.mr_operation_type_id', $sewingOpr)
                                         ->where('dp.status', 'Out')
                                         ->whereBetween('dp.prod_date', [$startOfTheMonth, $productionDate])
+                                        ->where('pt.shift', $request->shift_id)
                                         ->orderBy('l.hr_line_id')
                                         ->groupBy('l.hr_line_id')->get()->keyBy('hr_line_id')
                                         ->toArray();
@@ -430,6 +431,7 @@ class DailyProductionStatusController extends Controller
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'allocated_qty', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv', 'total_man_hrs')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', 2)
+                ->where('shift', $request->shift_id)
                 ->orderBy('id','asc')
                 ->get()
                 ->keyBy('id');
@@ -455,6 +457,7 @@ class DailyProductionStatusController extends Controller
                 ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
+                ->where('t.shift', $request->shift_id)
                 ->where('p.mr_operation_type_id', 2)
                 ->orderBy('b_shortname', 'ASC');
 
@@ -467,6 +470,7 @@ class DailyProductionStatusController extends Controller
                 ->select('pt.hr_line_id', 'po.po_id', 'po.po_no', 'dp.prod_date', 'dp.status')
                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                 ->join('mr_purchase_order as po', 'po.po_id', 'dp.po_id')
+                ->where('pt.shift', $request->shift_id)
                 ->whereIn('dp.po_id', $poIDs)
                 ->where('dp.mr_operation_type_id', $sewingOpr)
                 ->where('dp.prod_unit_id', $request->unit_id)->get()->toArray();
@@ -547,6 +551,7 @@ class DailyProductionStatusController extends Controller
                                                                 ->whereIn('t.hr_line_id', $linesHavingMissingProduction)
                                                                 // ->whereBetween('t.production_date', [$lastFifteenthDate, $request->production_date])
                                                                 ->where('p.mr_operation_type_id', $sewingOpr)
+                                                                ->where('t.shift', $request->shift_id)
                                                                 ->orderBy('t.production_date', 'DESC')->get()->groupBy('hr_line_id');
                     
                     $prevProductionOfMissingLineOnGivenDate = collect($prevProductionOfMissingLineOnGivenDate)->map(function($lineGrp) {

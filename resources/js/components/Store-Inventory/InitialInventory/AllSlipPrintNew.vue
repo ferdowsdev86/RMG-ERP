@@ -108,19 +108,19 @@
                         <td colspan="2" style="padding:2px; 5px;">
                             <table class="table table-bordered" style="padding:0px; margin:0px; border:1px solid #000;">
                                 <tr>
-                                    <th style="font-size:22px; font-weight:bold; text-align:center; padding:0px 2px;">SHADE</th>
-                                    <th style="font-size:22px; font-weight:bold; text-align:center; padding:0px 2px;">SG#</th>
-                                    <th style="font-size:22px; font-weight:bold; text-align:center; padding:0px 2px;">WIDTH</th>
+                                    <th style="font-size:18px; font-weight:bold; text-align:center; padding:0px 2px;">SHADE</th>
+                                    <th style="font-size:18px; font-weight:bold; text-align:center; padding:0px 2px;">SG#</th>
+                                    <th style="font-size:18px; font-weight:bold; text-align:center; padding:0px 2px;">WIDTH</th>
                                 </tr>
                                 <tr>
                                     <td style="text-align:center; padding:0px 1px;">
-                                        <b style="font-size:58px; text-align:center;">{{ roll.shade }}</b>
+                                        <b style="font-size:40px; text-align:center;">{{ roll.shade }}</b>
                                     </td>
                                     <td style="text-align:center;  padding:0px 1px;">
-                                        <b style="font-size:58px; text-align:center;">{{ roll.shrinkage_group }}</b>
+                                        <b style="font-size:40px; text-align:center;">{{ roll.shrinkage_group }}</b>
                                     </td>
                                     <td style="text-align:center;  padding:0px 1px;">
-                                        <b style="font-size:58px; text-align:center;">{{ roll.act_width }}</b>
+                                        <b style="font-size:40px; text-align:center;">{{ roll.act_width }}</b>
                                     </td>
                                 </tr>
                             </table>
@@ -149,14 +149,14 @@
                     <tr>
                         <td colspan="2" style="padding:2px; 5px;"> 
                             <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
-                                Composition: {{ roll.composition }}
+                                {{ roll.composition.length > 28 ? roll.composition.slice(0, 28) + '..' : roll.composition }}
                             </b>
                         </td>
                     </tr>
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b v-if="gate_in_data.inv_no != null">Invoice: {{ gate_in_data.inv_no }}</b>
-                            <b v-else>Challan: {{ gate_in_data.challan_no }}</b>
+                            <b v-if="gate_in_data.inv_no != null">Invoice: {{ gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0, 16) + '..' : gate_in_data.inv_no }}</b>
+                            <b v-else>Challan: {{ gate_in_data.challan_no.length > 16 ? gate_in_data.challan_no.slice(0, 16) + '..' : gate_in_data.challan_no }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
                             <b v-if="gate_in_data.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 2px">{{ gate_in_data.monthyear }} </b>
@@ -186,7 +186,7 @@
                     
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b>Art.: {{ roll.article }}</b>
+                            <b>Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
                             <b>Qty:

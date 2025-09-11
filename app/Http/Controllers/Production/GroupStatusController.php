@@ -1892,7 +1892,7 @@ class GroupStatusController extends Controller
                     'de.report_date as production_date',
                     // 'ded.plan_target_efficiency as plan_eff', 
                     DB::raw("AVG(plan_target_efficiency) as plan_eff"),
-                    // DB::raw("ROUND((SUM(ded.plan_sah)/NULLIF(SUM(ded.plan_man_hour), 0))*100, 2) as plan_eff"),
+                    DB::raw("ROUND((SUM(ded.costing_sah)/NULLIF(SUM(ded.total_day_man_hrs), 0))*100, 2) as costing_eff"),
                     // 'ded.line_efficiency as achieve_eff', 
                     DB::raw("COALESCE(ROUND((SUM(day_sah)/NULLIF(SUM(total_day_man_hrs), 0))*100,2), 0) as achieve_eff"),
                     DB::raw("SUM(ded.day_sah) as sah"),
@@ -1934,7 +1934,7 @@ class GroupStatusController extends Controller
                         'plan_sah'          => round($group->sum('plan_sah'), 2),
                         'plan_man_w_h'      => round($group->sum('plan_man_w_h'), 2),
                         'plan_eff'          => round($group->avg('plan_eff'), 2),
-                        // 'plan_eff'          => $group->sum('plan_man_w_h') > 0 ? round(($group->sum('plan_sah') / $group->sum('plan_man_w_h')) * 100, 2) : 0,
+                        'costing_eff'       => round($group->avg('costing_eff'), 2),
                         'plan_target'       => round($group->sum('plan_target'), 2),
                     ];
                 });
@@ -2008,6 +2008,8 @@ class GroupStatusController extends Controller
                     'mtd_actual_sah' => $mtd[$id]['sah'] ?? 0,
                     'daily_plan_eff' => $day[$id]['plan_eff'] ?? 0,
                     'mtd_plan_eff' => $mtd[$id]['plan_eff'] ?? 0,
+                    'daily_costing_eff' => $day[$id]['costing_eff'] ?? 0,
+                    'mtd_costing_eff' => $mtd[$id]['costing_eff'] ?? 0,
                     'daily_plan_target' => $day[$id]['plan_target'] ?? 0,
                     'mtd_plan_target' => $mtd[$id]['plan_target'] ?? 0,
                 ]

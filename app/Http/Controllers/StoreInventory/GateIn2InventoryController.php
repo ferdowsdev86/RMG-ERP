@@ -3486,6 +3486,7 @@ class GateIn2InventoryController extends Controller
                 DB::raw('GROUP_CONCAT(DISTINCT d.barcode SEPARATOR ", ") as barcode'),
                 'd.bin_id',
                 'bn.name',
+                'si.acc_code',
                 'cnt.cnt_name',
                 DB::raw('CONCAT(
                             d.order_id,"-",
@@ -3502,7 +3503,7 @@ class GateIn2InventoryController extends Controller
                             IFNULL(d.tex_id,0),"-",
                             IFNULL(d.brand,0)
                         ) as grp_key'),
-                DB::raw('SUM(d.qty) - SUM(si.qty) as initial_qty'),
+                DB::raw('SUM(d.qty) - SUM(IFNULL(si.qty, 0)) as initial_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty) ELSE 0 END) as inv_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty) ELSE 0 END) as stk_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty) ELSE 0 END) as lft_qty'),
@@ -3537,7 +3538,11 @@ class GateIn2InventoryController extends Controller
             ->leftJoin('cm_pi_details as pd', 'pd.id', 'd.cm_pi_details_id')
             ->leftJoin('cm_pi_master as pi', 'pi.id', 'pd.pi_id')
             ->where('g.mr_cat_id', GateIn::ACCESSORIES_GATE_IN)
-            ->where('g.bin_status', 2)   // keep this, since raw SQL had it
+            // ->where('g.bin_status', 2)
+            ->where(function ($query) {
+                $query->where('g.bin_status', 2)
+                    ->orWhere('g.packing_status', 1);
+            })
             ->where('d.unit_id', request()->unit)
             // SEARCH AREA START
             ->when(!is_null($buyerSearch), function ($q) use ($buyerSearch) {
@@ -3607,7 +3612,7 @@ class GateIn2InventoryController extends Controller
             ->groupBy('grp_key');
         // Clone the query before paginate
         $allData = $query->get();
-
+        // dd($allData);
         $totals = DB::table(DB::raw("({$query->toSql()}) as sub"))
             ->mergeBindings($query)
             ->selectRaw("

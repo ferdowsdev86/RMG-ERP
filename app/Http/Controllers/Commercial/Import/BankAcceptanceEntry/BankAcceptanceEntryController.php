@@ -91,7 +91,7 @@ class BankAcceptanceEntryController extends Controller
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('bnk.short_code', 'like', "%{$request->search}%")
                 ->orWhere('sup.sup_name', 'like', "%{$request->search}%")
-                ->orWhere('a.value', 'like', "%{$request->search}%");
+                ->orWhere('a.value', 'like', "%".(float) $request->search."%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

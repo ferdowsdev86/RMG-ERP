@@ -410,6 +410,7 @@ export default {
                 .then((response) => {
                     this.btnDisable=false;
                     this.btnLoader=false;
+                    $.notify(response.data.message,response.data.status);
                     if (response.data.status === "success") {
                         this.$parent.getListData();
                         this.$emit('hideModal');

@@ -83,15 +83,19 @@ class BankAcceptanceEntryController extends Controller
          a.discre_date,a.discre_acp_date,a.negotiation_date,a.days,a.bank_frd_receive,a.libor_rate_present,a.libor_rate,a.due_provided_by,a.mix_period,bill_ex_drawn_by")
         ->groupBy('a.id')
         ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where(function ($o) use ($request) {
-                $o->where('a.code', 'like', "%{$request->search}%")
-                ->orWhere('a.bank_bill_no', 'like', "%{$request->search}%")
-                ->orWhere('btb.lc_number', 'like', "%{$request->search}%")
-                ->orWhere('m.transp_doc_no1', 'like', "%{$request->search}%")
-                ->orWhere('f.file_no', 'like', "%{$request->search}%")
-                ->orWhere('bnk.short_code', 'like', "%{$request->search}%")
-                ->orWhere('sup.sup_name', 'like', "%{$request->search}%")
-                ->orWhere('a.value', 'like', "%".(float) $request->search."%");
+            $search = $request->search;
+            $q->where(function ($o) use ($search) {
+                $o->where('a.code', 'like', "%{$search}%")
+                ->orWhere('a.bank_bill_no', 'like', "%{$search}%")
+                ->orWhere('btb.lc_number', 'like', "%{$search}%")
+                ->orWhere('m.transp_doc_no1', 'like', "%{$search}%")
+                ->orWhere('f.file_no', 'like', "%{$search}%")
+                ->orWhere('bnk.short_code', 'like', "%{$search}%")
+                ->orWhere('sup.sup_name', 'like', "%{$search}%");
+                // only apply numeric cast if input is numeric
+                if (is_numeric($search)) {
+                    $o->orWhere('a.value', 'like', "%".(float)$search."%");
+                }
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

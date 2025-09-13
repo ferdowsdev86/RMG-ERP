@@ -481,57 +481,7 @@
                                         <div class="row">
 
                                             <div class="col-md-6 p-1">
-                                                <!-- <table class="table table-sm table-bordered w-100 mb-1">
-                                                    <thead>
-                                                        <tr class="text-center  bg-primary">
-                                                            <th></th>
-                                                            <th>ManPower</th>
-                                                            <th>Avg W. H</th>
-                                                            <th>Plan</th>
-                                                            <th>Achieve</th>
-                                                            <th>Man Hours</th>
-                                                            <th>Achieve SAH</th>
-                                                            <th>
-                                                                <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
-                                                            </th>
-                                                            <th>
-                                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
-                                                            </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <template  v-if="load_prod.loader || eff_data.loader">
-                                                            <tr>
-                                                                <td colspan="9" class="text-center">Loading...</td>
-                                                            </tr>
-                                                        </template>
-                                                        <template v-else>
-                                                            <tr>
-                                                                <td class="text-center"><b>Day</b></td>
-                                                                <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.daily_plan_target }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.daily_prod_qty }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td class="text-center"><b>MTD</b></td>
-                                                                <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_plan_target }}</td>
-                                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_prod_qty }}</td>
-                                                                <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
-                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
-                                                            </tr>
-                                                        </template>
-
-                                                    </tbody>
-                                                </table> -->
+                                                
                                                 <table class="table table-sm table-bordered w-100 mb-1">
                                                     <thead class="table-dark">
                                                         <tr>

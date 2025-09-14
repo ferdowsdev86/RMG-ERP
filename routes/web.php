@@ -18,7 +18,7 @@ use App\Http\Controllers\ProductionTracking\HourlyProductionStatusController;
 | contains the "web" middleware group. Now create something great!
 |
 */
-
+Route::get('store-inventory/download-aged-fabric/{days}', "\App\Http\Controllers\StoreInventory\AgedFabricController@download");
 
 Route::group(['middleware' => 'guest'], function(){
 	Route::get('/', 'HomeController@login');

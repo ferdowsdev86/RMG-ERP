@@ -14,28 +14,28 @@
     @php
         // group by line_id
         $grouped = [];
+        $grandTotal = 0;
+
         foreach ($finalBundles as $data) {
             $lineId = $data['bundle']->line_id;
             $grouped[$lineId][] = $data;
+
+            // accumulate grand total
+            $grandTotal += $data['bundle']->total_qty;
         }
         $grouped = array_values($grouped); // reset keys
     @endphp
 
-      <!-- Footer (only once at the very end) -->
-    @php
-        $first = $grouped[0][0]['bundle']; // pick first bundle overall
-    @endphp
-
     <!-- Header (once per line group) -->
     <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px;">
-        <div style="width:33%; float: left">
-        </div>
+        <div style="width:33%; float: left"></div>
         <div style="width:33%; float: left">
             <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size:16px;">
                 Cutting Statement
             </div>
         </div>
         <div style="width:33%; float: left; text-align: right;">
+            @php $first = $grouped[0][0]['bundle']; @endphp
             @if($first->unit_logo)
                 <img src="{{ $first->unit_logo }}" alt="{{ $first->unit_name }}" style="width:100px;">
             @else
@@ -45,9 +45,7 @@
     </div>
 
     @foreach($grouped as $lineIndex => $group)
-        @php
-            $first = $group[0]['bundle']; // use first bundle for header info
-        @endphp
+        @php $first = $group[0]['bundle']; @endphp
 
         <!-- Summary (once per line group) -->
         <table class="table-bordered">
@@ -77,7 +75,7 @@
             </tr>
         </table>
 
-        <!-- Multiple PO tables (one for each bundle in this line) -->
+        <!-- Multiple PO tables -->
         @foreach($group as $data)
             @php
                 $bundle   = $data['bundle'];
@@ -85,7 +83,7 @@
                 $po_data  = $data['po_data'];
             @endphp
 
-            <h4 style="text-align: left;">ST-{{ $bundle->id }}</h4>
+            <h4 style="text-align: left;">ST-{{ $bundle->id }} (Shrinkage - {{ $bundle->st_sg }})</h4>
 
             <table class="table-bordered">
                 <thead>
@@ -133,16 +131,15 @@
     @endforeach
 
     <!-- Footer (only once at the very end) -->
-    @php
-        $first = $grouped[0][0]['bundle']; // pick first bundle overall
-    @endphp
-    <div class="footer-content" style="margin-top:40px;">
+    <div class="footer-content" style="margin-top:40px; clear:both;">
         <div style="width:33%; float: left; text-align:center;">
             <div>{{ $first->created_by }}</div>
             <hr style="margin:1px;">
             <div>Issued</div>
         </div>
-        <div style="width:33%; float: left;">&nbsp;</div>
+        <div style="width:33%; float: left; text-align:center;">
+            <div>Grand Total Qty : <strong>{{ $grandTotal }}</strong></div>
+        </div>
         <div style="width:33%; float: left; text-align:center;">
             <div>&nbsp;</div>
             <hr style="margin:1px;">

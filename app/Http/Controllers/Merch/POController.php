@@ -264,7 +264,7 @@ class POController extends Controller
                 }
             });
 
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');

@@ -977,8 +977,8 @@
                                                         <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
                                                     </template>
                                                     <th>UOM</th>
-                                                    <th  v-if="parseInt(inputField.outside_receive_type) === 1">Transferred Qty</th>
-                                                    <th>Receive Qty</th>
+                                                    <th  v-if="parseInt(inputField.outside_receive_type) === 1">Received Qty</th>
+                                                    <th>Transfer Qty</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1220,8 +1220,8 @@
                                                     
                                                     <th class="bg-primary sticky-head text-center">Shade</th>
                                                     <th class="bg-primary sticky-head text-center">Pattern</th>
-                                                    <th class="bg-primary sticky-head text-center">Transferred Qty (Yds)</th>
-                                                    <th class="bg-primary sticky-head text-center">Receive Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center">Received Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -2474,7 +2474,8 @@ export default {
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                         this.orderLoader = true;
                         data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date } }
-                        axios.get(`/production/newchallan/wash-transfer-po-list/${this.inputField.unit}`, data)
+                        const unit_id = [8,17].includes(this.inputField.unit) ? this.inputField.to_unit : this.inputField.unit;
+                        axios.get(`/production/newchallan/wash-transfer-po-list/${unit_id}`, data)
                         .then((response) => {
                             this.order = response.data;
                             this.inputField.order.map(odr => {

@@ -108,7 +108,11 @@
                 <!-- PO + Sizes table for each statement inside the group -->
                 <div v-for="(st, idx) in group" :key="idx">
 
-                  <h4 class="my-2" style="text-decoration: underline;"> ST-{{ st.statement_id }} </h4>
+                  <h4 class="my-2">
+                    <span style="text-decoration: underline; font-weight: bold; font-size:15px;">ST-{{ st.statement_id }}</span>
+                    <span v-if="st.st_sg">(Shrinkage - {{ st.st_sg }})</span>
+                  </h4>
+
 
                   <table class="table table-bordered table-sm mt-2 mb-2" style="width:100%;">
                     <thead>
@@ -166,7 +170,10 @@
               </div>
 
               <!-- Spacer -->
-              <div style="width:33%; float:left;">&nbsp;</div>
+              <!-- <div style="width:33%; float:left;">&nbsp;</div> -->
+              <div style="width:33%; float:left; text-align:center;">
+                <div>Grand Total Qty : {{ grandTotal }}</div>
+              </div>
 
               <!-- Received -->
               <div style="width:33%; float:left; text-align:center;">
@@ -206,7 +213,7 @@ export default {
       const groups = {};
 
       this.statement.forEach(st => {
-        console.log("st", st);
+        // console.log("st", st);
         // check line_id same or not if same push in one array and not match anotehr array push
         if (groups[st.line_id]) {
           groups[st.line_id].push(st);
@@ -219,6 +226,22 @@ export default {
       console.log("groups1", Object.values(groups));
 
       return groups;
+    },
+     statementWithSum() {
+      return this.statement.map(st => {
+        const sumQty = st.po_data.reduce((sum, po) => sum + Number(po.total_qty || 0), 0);
+        return {
+          ...st,
+          po_total_qty: sumQty
+        };
+      });
+    },
+    // grand total of all po_data total_qty
+    grandTotal() {
+      return this.statement.reduce((grand, st) => {
+        const sumQty = st.po_data.reduce((sum, po) => sum + Number(po.total_qty || 0), 0);
+        return grand + sumQty;
+      }, 0);
     }
   },
   methods: {

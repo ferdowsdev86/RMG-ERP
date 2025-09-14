@@ -362,6 +362,7 @@ Route::get('/production/overall-target-achieve-data', 'Production\GroupStatusCon
 Route::get('/production/buyer-wise-po-list', 'Production\GroupStatusController@byrData');
 Route::get('/production/target-shipment-details', 'Production\GroupStatusController@targetShipDetails');
 Route::get('/production/production-report', 'Production\ProductionReportController@index');
+Route::get('global-hourly-production-status', 'ProductionTracking\HourlyProductionStatusController@getHourlyProductionData');
 
 Route::get('ind_eng/top_sheet_data', 'MachineInventory\TopSheetController@getTopSheetData');
 Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');

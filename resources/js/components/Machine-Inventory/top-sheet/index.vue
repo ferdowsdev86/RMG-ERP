@@ -270,8 +270,10 @@
                                         <th scope="col" class="t_head">MTD Hours</th>
                                         <th scope="col" class="t_head">Plan Day%</th>
                                         <th scope="col" class="t_head">Plan MTD %</th>
-                                        <th scope="col" class="t_head">Costing Day%</th>
-                                        <th scope="col" class="t_head">Costing MTD %</th>
+                                        <template v-if="input_field.costing_effi_displayable">
+                                            <th scope="col" class="t_head">Costing Day%</th>
+                                            <th scope="col" class="t_head">Costing MTD %</th>
+                                        </template>
                                         <th scope="col" class="t_head">Achieve Day%</th>
                                         <th scope="col" class="t_head">Achieve MTD %</th>
                                         <!-- <th scope="col" class="t_head">Earn MTD</th>
@@ -317,8 +319,10 @@
                                             <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                             <td style="background-color: #fffacc;">{{ item.plan_eff_day }}%</td>
                                             <td style="background-color: #fffacc;">{{ item.plan_eff_mtd }}%</td>
-                                            <td style="background-color: #ffeaea;" data-formula="COSTING SAH / DAY MAN HRS * 100" :data-calculation="`${item.costing_sah} / ${item.total_man_hrs} * 100`">{{ item.costing_eff_day??0 }}%</td>
-                                            <td style="background-color: #ffeaea;">{{ item.costing_eff_mtd??0 }}%</td>
+                                            <template v-if="input_field.costing_effi_displayable">
+                                                <td style="background-color: #ffeaea;" data-formula="COSTING SAH / DAY MAN HRS * 100" :data-calculation="`${item.costing_sah} / ${item.total_man_hrs} * 100`">{{ item.costing_eff_day??0 }}%</td>
+                                                <td style="background-color: #ffeaea;">{{ item.costing_eff_mtd??0 }}%</td>
+                                            </template>
                                             <td style="background-color: #c7eed8;">{{ item.eff_day }}%</td>
                                             <td style="background-color: #c7eed8;">{{ numberFormat(item.eff_mtd, 2, '.', ',') }}%</td>
                                             <!-- <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
@@ -380,8 +384,10 @@
                                         <!-- <td style="font-weight: 700;" v-text="`${input_field.total_day_avg_eff}%`"></td> -->         
                                         <td style="font-weight: 700; background-color:#fffacc;" v-text="`${input_field.total_plan_day_eff}%`"></td>
                                         <td style="font-weight: 700; background-color:#fffacc;" v-text="`${input_field.total_plan_month_eff}%`"></td>
-                                        <td style="font-weight: 700; background-color:#ffeaea;" data-formula="COSTING SAH / DAY MAN HRS * 100" :data-calculation="`${input_field.total_costing_sah} / ${snap_total.total_day_man_hrs ?? summary.total_day_man_hrs} * 100`" v-text="`${input_field.total_costing_day_eff??0}%`"></td>
-                                        <td style="font-weight: 700; background-color:#ffeaea;" data-formula="MTD COSTING SAH / MTD DAY MAN HRS * 100" :data-calculation="`${input_field.total_costing_sah_mtd} / ${totalMtdHrs(input_field.data)} * 100`" v-text="`${input_field.total_costing_month_eff??0}%`"></td>
+                                        <template v-if="input_field.costing_effi_displayable">
+                                            <td style="font-weight: 700; background-color:#ffeaea;" data-formula="COSTING SAH / DAY MAN HRS * 100" :data-calculation="`${input_field.total_costing_sah} / ${snap_total.total_day_man_hrs ?? summary.total_day_man_hrs} * 100`" v-text="`${input_field.total_costing_day_eff??0}%`"></td>
+                                            <td style="font-weight: 700; background-color:#ffeaea;" data-formula="MTD COSTING SAH / MTD DAY MAN HRS * 100" :data-calculation="`${input_field.total_costing_sah_mtd} / ${totalMtdHrs(input_field.data)} * 100`" v-text="`${input_field.total_costing_month_eff??0}%`"></td>
+                                        </template>
                                         <td style="font-weight: 700; background-color: #c7eed8;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : input_field.total_day_avg_eff}%`"></td>
                                         <td style="font-weight: 700; background-color: #c7eed8;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
                                         <!-- <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
@@ -436,6 +442,7 @@ export default {
                 total_costing_month_eff: 0,
                 total_costing_sah: 0,
                 total_costing_sah_mtd: 0,
+                costing_effi_displayable: false,
             },
             snap_total:{},
             width:100,
@@ -758,6 +765,7 @@ export default {
                         self.input_field.total_costing_month_eff = response.data.total_costing_month_eff;
                         self.input_field.total_costing_sah = response.data.total_costing_sah;
                         self.input_field.total_costing_sah_mtd = response.data.total_costing_sah_mtd;
+                        self.input_field.costing_effi_displayable = response.data.costing_effi_displayable;
                         self.loading = false;
                         // if(response.data.bar_chart.length > 0)
                         // {

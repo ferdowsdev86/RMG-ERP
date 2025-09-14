@@ -7,10 +7,12 @@ use Exception;
 use Validator;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
+use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Commercial\ExportMaster;
 use App\Models\StoreInventory\StStocks;
 use App\Services\Finance\FinanceService;
@@ -27,7 +29,6 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\TransferChallanRoll;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\MrPurchaseOrder;
 
 class NewChallanController extends Controller
 {
@@ -260,12 +261,12 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'General/Get Pass';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "2") {
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Wash';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 1 && $q->to_unit_id == 16) {
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
@@ -277,7 +278,7 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 2) {
                 $q->total_carton_qty = 0;
@@ -288,7 +289,7 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             }
 
@@ -581,6 +582,12 @@ class NewChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
+                    $orderData = OrderEntry::where('order_id',$order['order_id'])->first();
+                    if(in_array($request->unit,[8,17]))
+                    {
+                        $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) +  $order['transfer_qty'];
+                        $orderData->save();
+                    }
                 }
                 if (count($pr_challan_wash_colors) > 0) {
                     PrChallanWashColor::insert($pr_challan_wash_colors);

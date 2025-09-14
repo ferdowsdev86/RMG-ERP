@@ -182,7 +182,7 @@ export default {
                 shift: this.attributes.shift
             };
             axios
-            .post(this.url + "/production-tracking/hourly-production-status", data)
+            .get(this.url + "/global-hourly-production-status", data)
                 .then((response) => {
                     if(response.data.type == 'success') {
                         this.prod_data.hour_head = response.data.hour_head;

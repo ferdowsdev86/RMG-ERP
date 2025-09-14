@@ -260,12 +260,12 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'General/Get Pass';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "2") {
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Wash';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 1 && $q->to_unit_id == 16) {
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
@@ -277,7 +277,7 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 2) {
                 $q->total_carton_qty = 0;
@@ -288,7 +288,7 @@ class NewChallanController extends Controller
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
-                $q->po_numbers = $pr_challan_child_general[$q->id]->reference_nos ?? [];
+                $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             }
 

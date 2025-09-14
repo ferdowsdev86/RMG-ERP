@@ -140,7 +140,7 @@ class ChallanReceiveController extends Controller
                         ->whereIn('o.order_id',$order_ids)
                         ->whereIn('mmc.clr_id',$clr_ids)
                         ->selectRaw("po.po_id,po.po_qty,(po.po_qty-IFNULL(po.wash_receive_qty,0)) as clr_wash_received_qty,
-                        (IFNULL(po.wash_receive_qty,0)-IFNULL(po.wash_delivery_qty,0)) as clr_wash_delivery_qty,
+                       GREATEST(IFNULL(po.wash_receive_qty,0) - IFNULL(po.wash_delivery_qty,0), 0) as clr_wash_delivery_qty,
                         po.wash_reject_qty,po.po_no,o.order_id,
                         o.order_code,po.po_ex_fty,o.unit_id,
                         s.stl_id,s.stl_no,mmc.clr_id,mmc.clr_name,CONCAT_WS('_',s.stl_id,o.order_id,mmc.clr_id) as group_key")
@@ -690,6 +690,7 @@ class ChallanReceiveController extends Controller
             }else{
                 $data['message'] = "Failed to receive";
             }
+         
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

@@ -54,8 +54,8 @@ class ChallanReceiveController extends Controller
             ->when($request->filled('to_unit'), function ($q) use ($request) {
                 $q->where('pcm.to_unit_id', $request->to_unit);
             })
-            ->when($request->filled('challan_type_name'), function ($q) use ($request) {
-                $q->where('pcm.challan_type', $request->challan_type_name);
+            ->when(isset($request->wash_type) && !empty($request->wash_type), function ($q) use ($request) {
+                $q->where('pcm.wash_type', $request->wash_type);
             })
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
@@ -73,7 +73,8 @@ class ChallanReceiveController extends Controller
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderByDesc('id');
             })
-            ->whereIn('pcm.challan_type',[2,4,5])
+            ->where('pcm.challan_type',2)
+            ->whereIn('pcm.wash_type',[1,2,3])
             ->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
 
         if($request->excel == true || $request->csv == true){
@@ -89,7 +90,7 @@ class ChallanReceiveController extends Controller
                     'From Unit' => $row->from_name,
                     'To Unit' => $row->to_unit,
                     'Total Qty' => $row->shift_qty,
-                    'Challan Type' => $row->challan_type == 2 ? 'Wash' : ($row->challan_type == 4 ? 'Rewash' : 'GSL Production'),
+                    'Challan Type' => $row->wash_type == 2 ? 'Wash' : ($row->wash_type == 2 ? 'Rewash' : 'Reinstone'),
                     'Send By' => $row->sender,
 
                 ];

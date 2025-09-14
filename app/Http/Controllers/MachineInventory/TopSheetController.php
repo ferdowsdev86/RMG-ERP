@@ -2173,7 +2173,7 @@ class TopSheetController extends Controller
             $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange((int) $fields->unit_id, [$startDate, $endDate], $fields->shift_id)->keyBy('report_date');
         }
 
-        // dd($snapshotData);
+        $costingEfficiencyDisplayable = isset($snapshotData[$fields->production_date]) ? true : false;
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -3690,6 +3690,7 @@ class TopSheetController extends Controller
         // dd(collect($costingSah)->map(function ($item) { return array_sum($item); })->sum(), collect($floorWiseData)->pluck('total_man_hrs')->sum());
         // dd($currentDateSanpshotTotal);
         // $data['snapshot_total'] = $currentDateSanpshotTotal;
+        $data['costing_effi_displayable'] = $costingEfficiencyDisplayable;
         $data['snapshot_total'] = ['total_day_man_hrs' => $totalDayManHrs, 'day_sah' => round($totalDaySah, 2), 'line_efficiency' => $totalDayManHrs > 0 ? round(($totalDaySah / $totalDayManHrs) * 100, 2) : 0];
         $data['unit_name'] = $unitName;
         $data['unit_id'] = $fields->unit_id;

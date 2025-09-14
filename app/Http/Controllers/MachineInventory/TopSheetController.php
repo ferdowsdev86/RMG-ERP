@@ -3405,8 +3405,8 @@ class TopSheetController extends Controller
                 $item->d_prod_date = $item->production_date;
 
                 // Plan
-                $item->number_worker = $planEfficiencyWithManPower[$item->hr_line_id]->man_power;
-                $item->hour = $planEfficiencyWithManPower[$item->hr_line_id]->target_hour;
+                $item->number_worker = isset($planEfficiencyWithManPower[$item->hr_line_id]) ? $planEfficiencyWithManPower[$item->hr_line_id]->man_power : 0;
+                $item->hour = isset($planEfficiencyWithManPower[$item->hr_line_id]) ? $planEfficiencyWithManPower[$item->hr_line_id]->target_hour : 0;
                 $item->plan_target_efficiency = isset($planEfficiencyWithManPower[$item->hr_line_id]) ? round($planEfficiencyWithManPower[$item->hr_line_id]->plan_eff, 2) : 0;
                 $item->plan_sah = $item->plan_target_efficiency > 0 ? round(($item->plan_target_efficiency / 100) * ($item->number_worker * $item->hour), 2) : 0;
 
@@ -3418,7 +3418,7 @@ class TopSheetController extends Controller
                 }
 
                 // if ($snapshotOfSepcificLineFirst->costing_sah)
-                $costingSah[$item->hr_floor_id][$item->hr_line_id] = $snapshotOfSepcificLineFirst->costing_sah;
+                $costingSah[$item->hr_floor_id][$item->hr_line_id] = isset($snapshotOfSepcificLineFirst->costing_sah) ? $snapshotOfSepcificLineFirst->costing_sah : 0;
                 // $costingSah[$item->hr_line_id] += ($item->stl_smv * $item->total_prod_qty) > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
             } else {
                 $initialProductionSMV = $item->production_smv;
@@ -3537,7 +3537,7 @@ class TopSheetController extends Controller
                 // dump($item->first()->first()['hr_floor_name'] . ' = '.$snapshotSah);
 
                 $currentSnapshotByLine = $currentDateSanpshot->groupBy('line_id');
-                $snapshotDayWorkingHrs = $currentSnapshotByLine[$line_id]->avg('day_working_hour');
+                $snapshotDayWorkingHrs = isset($currentSnapshotByLine[$line_id]) ? $currentSnapshotByLine[$line_id]->avg('day_working_hour') : 0;
             }
 
             // $totalManHrsFromSnapshot[$floor_id];

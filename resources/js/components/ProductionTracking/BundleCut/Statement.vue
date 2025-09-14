@@ -474,7 +474,7 @@ export default {
         },
         selectedView() {
             // `selectedIds` already contains all checked IDs
-            console.log('Selected IDs:', this.selectedIds);
+            // console.log('Selected IDs:', this.selectedIds);
             $('.app-loader').show();
 
             axios.post('/production/multiple-statement-list-view', { selected: this.selectedIds }, {
@@ -526,7 +526,8 @@ export default {
                 excess_cut_prctg: item.excess_cut_prctg,
                 stl_description: item.stl_description,
                 order_qty: item.order_qty,
-                hr_unit_logo: item.hr_unit_logo
+                hr_unit_logo: item.hr_unit_logo,
+                st_sg: item.st_sg
             };
         },
         toggleSelectAll() {

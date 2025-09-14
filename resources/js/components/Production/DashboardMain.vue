@@ -4441,6 +4441,9 @@ export default {
 };
 </script>
 <style scoped>
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 1px;
+}
 div#floor-wise-modal {
     z-index: 111;
 }

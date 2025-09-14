@@ -345,12 +345,10 @@ class ChallanReceiveController extends Controller
         
                     if($challanMaster->wash_type != 3)
                     {
-                        // dd($po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => isset($item->wash_delivery_qty)));
-                        // $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => (in_array($challanMaster->unit_id,[8,17]) ? $item->wash_delivery_qty : $item->wash_receive_qty) > 0)->values()->toArray();
                         if (in_array($challanMaster->unit_id, [8, 17])) {
-                           $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => isset($item->wash_delivery_qty))->values()->toArray();
+                           $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => isset($item->wash_delivery_qty) && $item->wash_delivery_qty > 0)->values()->toArray();
                         }else{
-                            $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => isset($item->wash_receive_qty))->values()->toArray();
+                            $production_po_list = $po_list->values()->flatMap(fn($item) => $item)->filter(fn($item) => isset($item->wash_receive_qty) && $item->wash_receive_qty >= 0)->values()->toArray();
                         }
 
                         $line_floor = unit_wise_wash_line_floor();
@@ -691,7 +689,6 @@ class ChallanReceiveController extends Controller
             }else{
                 $data['message'] = "Failed to receive";
             }
- 
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

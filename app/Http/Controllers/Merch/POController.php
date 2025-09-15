@@ -81,7 +81,7 @@ class POController extends Controller
             $data['po_costing'] = auth()->user()->can("PO Costing");
             $data['po_details_costing'] = auth()->user()->can("PO Details Costing");
             $data['po_syn'] = auth()->user()->can("PO Data Syn");
-            $data['unit_list'] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['unit_list'] = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $data['buyer_permission'] = auth()->user()->buyer_permissions();
             $data['countries'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');

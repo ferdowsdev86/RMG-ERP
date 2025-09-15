@@ -406,6 +406,7 @@
                                         <td v-if="column.key === 'buyer_id' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
                                             {{ order_item.buyer ? order_item.buyer : order_item.b_name }}
                                         </td>
+                                        <td v-if="column.key === 'br_id' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">{{ order_item.br_name }}</td>
                                         <td v-if="column.key === 'stl_no' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">{{ order_item.stl_no }}</td>
                                         <td v-if="column.key === 'order_code' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
                                             {{ order_item.order_code }}
@@ -815,6 +816,7 @@ export default {
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true,textAlign:'left' },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false,textAlign:'left' },
+                { key: 'br_id', title: 'Brand', isVisible: false,textAlign:'left' },
                 { key: 'stl_no', title: 'Style', isVisible: false,textAlign:'left' },
                 { key: 'order_code', title: 'Order Code', isVisible: false,textAlign:'center' },
                 { key: 'po_no', title: 'PO No', isVisible: false,textAlign:'center' },
@@ -849,6 +851,7 @@ export default {
                                 item: value.mr_cat_item_id,
                                 item_name: value.item_name,
                                 b_name: value.b_name ? value.b_name : null,
+                                br_name: value.br_name ? value.br_name : null,
                                 buyer: value.buyer ? value.buyer : null,
                                 po_no: value.po_no,
                                 order_code: value.order_code,

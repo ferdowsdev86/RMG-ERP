@@ -506,6 +506,16 @@
                                                                 placeholder="Select Buyer..."></v-select>
                                                         </td>
 
+                                                        <td class="p-1" v-if="column.key === 'br_id' && column.isVisible" :key="index+'_'+i">
+                                                            <v-select style="width: 120px" class="select-data"
+                                                                v-model="order_item.brand"
+                                                                :options="Object.values($parent.attributes.brand).filter((brand) => Number(brand.b_id) === Number(order_item.buyer_id))"
+                                                                label="br_name"
+                                                                :reduce="(brand) => brand.br_id"
+                                                                placeholder="Select Brand..." :disabled="!order_item.buyer_id">
+                                                            </v-select>
+
+                                                        </td>
 
                                                         <td class="p-1" v-if="column.key === 'stl_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`stl_no_${index}_${i}`" v-model="order_item.stl_no
@@ -595,6 +605,7 @@
                                                 <tr class="sticky-top">
                                                     <th class="bg-primary sticky-head text-center">Sl</th>
                                                     <th class="bg-primary sticky-head text-center">Buyer</th>
+                                                    <th class="bg-primary sticky-head text-center">Brand</th>
                                                     <th class="bg-primary sticky-head text-center">Style</th>
                                                     <th class="bg-primary sticky-head text-center">Order</th>
                                                     <th class="bg-primary sticky-head text-center">Color</th>
@@ -1736,6 +1747,7 @@ export default {
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },
@@ -2330,6 +2342,7 @@ export default {
             this.challan_table_columns = [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },

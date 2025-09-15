@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use App\Notifications\NotifyWithEmailReport;
 
-class ProcessNumberCommand extends Command
+class AgedFabricMail extends Command
 {
     /**
      * The name and signature of the console command.
@@ -34,86 +34,94 @@ class ProcessNumberCommand extends Command
         // ✅ Arguments are only available here
         $dayCount = (int) $this->argument('number');
 
-        // Get summary data
-        $summary = $this->_agedFabric($dayCount);
-
         // Build mail
         $mail["subject"] = "Aged Fabric More than {$dayCount} Days";
 
-        $body = '
-            <div style="font-family: Arial, Helvetica, sans-serif; font-size:14px; color:#333;">
-                <p>Date: ' . Carbon::now()->format('Y-m-d') . '</p>
-                
-                <p><strong>Dear Sir,</strong></p>
-                <p>
-                    The system-generated <strong>"Aged Fabric Report"</strong> is attached for your reference.
-                </p>';
-
-        if (count($summary) > 0) {
-            $body .= '
-                <table style="border-collapse:collapse; width:60%; margin:20px 0; font-size:13px;">
-                    <thead>
-                        <tr style="background-color:#004080; color:#ffffff; text-align:left;">
-                            <th style="padding:8px; border:1px solid #ddd;">Unit</th>
-                            <th style="padding:8px; border:1px solid #ddd;">Total Yds.</th>
-                        </tr>
-                    </thead>
-                    <tbody>';
-
-            foreach ($summary as $key => $data) {
-                // ✅ No match expression in PHP 7.4 → use if/else
-                if ($key == 1) {
-                    $unit = 'MBM';
-                } elseif ($key == 2) {
-                    $unit = 'CEIL';
-                } elseif ($key == 3) {
-                    $unit = 'AQL';
-                } else {
-                    $unit = 'Unknown';
-                }
-
-                $rowColor = ($key % 2 == 0) ? "#f9f9f9" : "#ffffff";
-
-                $body .= "
-                    <tr style='background-color:{$rowColor};'>
-                        <td style='padding:8px; border:1px solid #ddd;'>{$unit}</td>
-                        <td style='padding:8px; border:1px solid #ddd;'>{$data}</td>
-                    </tr>";
-            }
-
-            $body .= '
-                    </tbody>
-                </table>';
-        }
-
-        $body .= '
-                <p>
-                    Please download the full report via the following ERP link: 
-                    <a href="https://erp.mbm.group/store-inventory/download-aged-fabric/' . $dayCount . '" 
-                    style="display:inline-block; margin-top:10px; padding:8px 15px; 
-                            background-color:#004080; color:#ffffff; text-decoration:none; 
-                            border-radius:4px; font-size:13px;">
-                    Download Report
-                    </a>
-                </p>
-
-                <br>
-                <p>Best regards,<br><strong>ERP System</strong></p>
-            </div>';
-
-        $mail['body'] = $body;
-        $mail['btn_link'] = "https://erp.mbm.group/store-inventory/download-aged-fabric/{$dayCount}";
+       
+        
+        // $mail['btn_link'] = "https://erp.mbm.group/store-inventory/download-aged-fabric/{$dayCount}";
 
         // Recipients
-        $userList = ['ferdows.alam@mbm.group', 'ali.zinnah@mbm.group', 'sabbir.ahmed@mbm.group']; // test first
+        $userList = ['ferdows.alam@mbm.group', 'ali.zinnah@mbm.group', 'sabbir.ahmed@mbm.group', 'salahuddin@mbmdhaka.com', 'islam.mamun@mbmdhaka.com', 'abdullah.mamun@mbmdhaka.com']; // test first
         $users = User::whereIn('email', $userList)->get();
 
         foreach ($users as $user) {
             $permissions = explode(',', $user->unit_permissions);
             $requiredPermissions = ['1', '2', '3', '8'];
             $unitList = array_intersect($permissions, $requiredPermissions);
+            
+            $mail['btn_link'] = "https://erp.mbm.group/store-inventory/download-aged-fabric/{$dayCount}?unit_id=".implode(',', $unitList);
+            
+            // Get summary data
+            $summary = $this->_agedFabric($dayCount, $unitList);
 
+            if (count($summary) > 0) {
+                 $body = '
+                    <div style="font-family: Arial, Helvetica, sans-serif; font-size:14px; color:#333;">
+                        <p>Date: ' . Carbon::now()->format('Y-m-d') . '</p>
+                        
+                        <p><strong>Dear Sir,</strong></p>
+                        <p>
+                            The system-generated <strong>"Aged Fabric Report"</strong> is attached for your reference.
+                        </p>';
+
+                $body .= '
+                    <table style="border-collapse:collapse; width:60%; margin:20px 0; font-size:13px;">
+                        <thead>
+                            <tr style="background-color:#004080; color:#ffffff; text-align:left;">
+                                <th style="padding:8px; border:1px solid #ddd;">Unit</th>
+                                <th style="padding:8px; border:1px solid #ddd;">Total Yds.</th>
+                            </tr>
+                        </thead>
+                        <tbody>';
+
+                foreach ($summary as $key => $data) {
+                    // ✅ No match expression in PHP 7.4 → use if/else
+                    if ($key == 1) {
+                        $unit = 'MBM';
+                    } elseif ($key == 2) {
+                        $unit = 'CEIL';
+                    } elseif ($key == 3) {
+                        $unit = 'AQL';
+                    } else {
+                        $unit = 'Unknown';
+                    }
+
+                    $rowColor = ($key % 2 == 0) ? "#f9f9f9" : "#ffffff";
+
+                    $body .= "
+                        <tr style='background-color:{$rowColor};'>
+                            <td style='padding:8px; border:1px solid #ddd;'>{$unit}</td>
+                            <td style='padding:8px; border:1px solid #ddd;'>{$data}</td>
+                        </tr>";
+                }
+
+                $body .= '
+                        </tbody>
+                    </table>';
+            }
+
+            $body .= '
+                    <p>
+                        Please download the full report via the following ERP link: 
+                        <a href="https://erp.mbm.group/store-inventory/download-aged-fabric/' . $dayCount . '?unit_id=' . implode(',', $unitList) . ' 
+                        style="display:inline-block; margin-top:10px; padding:8px 15px; 
+                                background-color:#004080; color:#ffffff; text-decoration:none; 
+                                border-radius:4px; font-size:13px;">
+                        Download Report
+                        </a>
+                    </p>
+
+                    <br>
+                    <p>Best regards,<br><strong>ERP System</strong></p>
+                </div>';
+
+            $mail['body'] = $body;
+
+            // dd($mail);
+            
             $user->notify(
+                // new NotifyWithEmailReport($mail)
                 (new NotifyWithEmailReport($mail))
                     ->delay(now()->addSeconds(2))
             );
@@ -124,7 +132,7 @@ class ProcessNumberCommand extends Command
         return 0; // Command::SUCCESS not available in Laravel 7
     }
 
-    private function _agedFabric(int $days)
+    private function _agedFabric(int $days, $units)
     {
         $serial = 0;
 
@@ -241,7 +249,8 @@ class ProcessNumberCommand extends Command
                     })
                     // ->where('gi.challan_no', 39661)
                     ->where('gi.packing_status', 2)
-                    ->where('f.inv_yds', '>', 0);
+                    ->where('f.inv_yds', '>', 0)
+                    ->whereIn('f.unit_id', $units);
 
         $data = $data->groupBy(
                         "unit_id",

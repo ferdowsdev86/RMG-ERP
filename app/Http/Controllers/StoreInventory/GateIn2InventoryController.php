@@ -41,6 +41,7 @@ class GateIn2InventoryController extends Controller
     const REPORT_TYPE_RETURN = 7;
     const REPORT_TYPE_SAMPLE = 4;
     const REPORT_TYPE_SMS = 8; // when found in request, check order type sms which is 5
+    const REPROT_TYPE_EXCESS = 9;
 
     /**
      * Display a listing of the resource.
@@ -196,9 +197,10 @@ class GateIn2InventoryController extends Controller
                     // ['label' => 'Replenishment', 'value' => 3],
                     ['label' => 'Liability', 'value' => self::REPORT_TYPE_LIABILITY],
                     ['label' => 'Claim', 'value' => self::REPORT_TYPE_CLAIM],
-                    // ['label' => 'Return', 'value' => self::REPORT_TYPE_RETURN],
+                    ['label' => 'Return', 'value' => self::REPORT_TYPE_RETURN],
                     ['label' => 'Sample', 'value' => self::REPORT_TYPE_SAMPLE],
                     ['label' => 'SMS', 'value' => self::REPORT_TYPE_SMS],
+                    ['label' => 'Excess', 'value' => self::REPROT_TYPE_EXCESS],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
                 'buyers' => $buyers,
@@ -3828,7 +3830,7 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
+        if (request()->report_type != self::REPROT_TYPE_EXCESS && ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true'))) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
@@ -3995,6 +3997,14 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
                             $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
+                        ->when(request()->report_type == self::REPORT_TYPE_RETURN, function ($q) {
+                            $q->join('mbm_store_inventory.st_return_roll as rr', 'f.roll_no', '=', 'rr.roll_no')
+                            ->whereExists(function ($subQuery) {
+                                $subQuery->select(DB::raw(1))
+                                        ->from('mbm_store_inventory.st_return_roll')
+                                        ->whereColumn('mbm_store_inventory.st_return_roll.roll_no', 'f.roll_no');
+                            });
                         })
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
@@ -4348,6 +4358,17 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
                             $q->where("mo.order_type", OrderEntry::ORDER_TYPE_SMS);
+                        })
+                        ->when(request()->report_type == self::REPORT_TYPE_RETURN, function ($q) {
+                            $q->join('mbm_store_inventory.st_return_roll as rr', 'f.roll_no', '=', 'rr.roll_no')
+                            ->whereExists(function ($subQuery) {
+                                $subQuery->select(DB::raw(1))
+                                        ->from('mbm_store_inventory.st_return_roll')
+                                        ->whereColumn('mbm_store_inventory.st_return_roll.roll_no', 'f.roll_no');
+                            });
+                        })
+                        ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
+                            $q->where("inv.roll_stage", StInventory::ROLL_STAGE_EXCESS);
                         })
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);

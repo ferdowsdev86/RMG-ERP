@@ -154,6 +154,27 @@
     @if(count($getDetails) > 0)
         @foreach ($getDetails as $items)
             @foreach ($items as $colorWise)
+                @php
+                    $validColors = [];
+                    foreach ($colorWise->colors as $c) {
+                        if ($supply_send == 1) {
+                            // Only include shades with qty > 0
+                            $validShades = collect($c->shades)->where('qty', '>', 0)->values();
+                        } else {
+                            // Keep all shades
+                            $validShades = collect($c->shades)->values();
+                        }
+
+                        if ($validShades->count() > 0) {
+                            $c->shadeRowSpan = $validShades->count();
+                            $c->shades = $validShades;
+                            $validColors[] = $c;
+                        }
+                    }
+                    $colorWise->colors = $validColors;
+                    $colorWise->colorRowSpan = collect($validColors)->sum('shadeRowSpan');
+                    $firstRow = true; // for each colorWise
+                @endphp
                 @foreach($colorWise->colors as $colors)
                     @foreach ($colors->shades as $details)
                         <tr class="text-center">

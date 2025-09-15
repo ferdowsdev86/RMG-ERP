@@ -614,7 +614,7 @@ class InitialInventoryController extends Controller
                                             'stl_id' => $pi_details['stl_id'], 
                                             'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
                                             'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
-                                            'unit_id' => $gateIn->unit_id,
+                                            'unit_id' => $gateIn->receiver_unit_id,
                                             'receiver_unit_id' => $gateIn->receiver_unit_id,
                                             'bin_id' => $pi_details['bin_id'],
                                         ];
@@ -636,7 +636,7 @@ class InitialInventoryController extends Controller
                     ->selectRaw("sa.id,sa.gate_in_id, sa.gate_in_details_id, sa.cm_pi_details_id, sa.clr_id, sa.pi_uom_id as uom_id,
                     sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
                     sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,sa.cnt_id,
-                    sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
+                    sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.receiver_unit_id as unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
                     CONCAT(sa.gi_order_id,'',sa.garments_qty,'',sa.consumption,'',sa.art_id,'',sa.po_id,'',sa.cnt_id,'',sa.clr_id,
                     '',sa.size_id,'',sa.tape_id,'',sa.size,'',sa.size_length,'',sa.shade_id,'',sa.tex_id,'',sa.brand,'',sa.bin_id,'_',gid.mr_order_bom_costing_booking_id) as group_key,
                     CONCAT(sa.gate_in_details_id,'',IFNULL(sa.po_id,0),'',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
@@ -811,7 +811,7 @@ class InitialInventoryController extends Controller
                                                 'stl_id' => $pi_details['stl_id'], 
                                                 'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
                                                 'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
-                                                'unit_id' => $gateIn->unit_id,
+                                                'unit_id' => $gateIn->receiver_unit_id,
                                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
                                                 'bin_id' => $pi_details['bin_id'], 
                                             ];
@@ -833,7 +833,7 @@ class InitialInventoryController extends Controller
                 ->selectRaw("sa.id,sa.gate_in_id, sa.gate_in_details_id, sa.cm_pi_details_id, sa.clr_id, sa.pi_uom_id as uom_id,
                  sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
                  sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,sa.cnt_id,
-                 sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
+                 sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.receiver_unit_id as unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
                  CONCAT(sa.order_id,'_',IFNULL(sa.garments_qty,0),'_',IFNULL(sa.consumption,0),'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
                  '_',IFNULL(sa.size_id,0),'_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.size,0),'_',IFNULL(sa.size_length,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(sa.tex_id,0),'_',IFNULL(sa.brand,0),'_',
                  IFNULL(sa.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,
@@ -919,7 +919,7 @@ class InitialInventoryController extends Controller
                 'tape_id' => $data->tape_id,
                 'shade_id' => $data->shade_id,
                 'po_id' => $data->po_id,
-                'unit_id' => $gateIn->unit_id,
+                'unit_id' => $gateIn->receiver_unit_id,
                 'receiver_unit_id' => $gateIn->receiver_unit_id,
                 'received_qty' => $q->sum('receive_qty')
             ];

@@ -12,6 +12,11 @@ class AgedFabricController extends Controller
 {
     public function download($days)
     {
+        if (!request()->has('unit_id')) {
+            abort(403);
+        }
+
+        $units = explode(',', request()->unit_id);
         $serial = 0;
 
         $agingDate = $days;
@@ -19,7 +24,7 @@ class AgedFabricController extends Controller
             $agingDate = Carbon::now()->subDays($agingDate);
         }
 
-        DB::enableQueryLog();
+        // DB::enableQueryLog();
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
                         "f.unit_id",
@@ -127,7 +132,8 @@ class AgedFabricController extends Controller
                     })
                     // ->where('gi.challan_no', 39661)
                     ->where('gi.packing_status', 2)
-                    ->where('f.inv_yds', '>', 0);
+                    ->where('f.inv_yds', '>', 0)
+                    ->whereIn('f.unit_id', $units);
 
         $data = $data->groupBy(
                         "unit_id",

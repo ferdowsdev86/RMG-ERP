@@ -74,6 +74,7 @@ class NewChallanController extends Controller
         $data['ship_mode']  = shipping_mode_4_select();
         $data['req_type']   = request()->has('type') ? request()->type : '';
         $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
+        $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
 
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
@@ -601,6 +602,7 @@ class NewChallanController extends Controller
                         'item' => $order['item'] ?? null,
                         'po_no' => $order['po_no'] ?? null,
                         'buyer_id' => $order['buyer_id'] ?? null,
+                        'brand_id' => $order['brand'] ?? null,
                         'order_code' => $order['order_code'] ?? null,
                         'stl_no' => $order['stl_no'] ?? null,
                         'stl_description' => $order['stl_description'] ?? null,
@@ -629,6 +631,7 @@ class NewChallanController extends Controller
                         'stl_id' => $order['stl_id'] ?? null,
                         'clr_id' => $order['clr_id'] ?? null,
                         'buyer_id' => $order['buyer_id'] ?? null,
+                        'brand_id' => $order['brand_id'] ?? null,
                         'po_qty' => $order['po_qty'] ?? null,
                         'shift_qty' => $order['transfer_qty'] ?? null,
                         'po_no' => $order['po_no'] ?? null,
@@ -1502,8 +1505,9 @@ class NewChallanController extends Controller
                 ->leftJoin('mr_order_entry as o', 'a.order_id', 'o.order_id')
                 ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', 'byr.b_id')
                 ->leftJoin('mr_buyer as br', 'a.buyer_id', 'br.b_id')
+                ->leftJoin('mr_brand as bd', 'a.brand_id', 'bd.br_id')
                 ->where('a.pr_challan_master_id', $id)
-                ->select('a.*', DB::raw("COALESCE(a.item, b.item_name) as item_name"), 'byr.b_name','byr.b_shortname','c.cnt_name','o.unit_id','br.b_name as buyer','br.b_shortname as buyer_shortname')
+                ->select('a.*', DB::raw("COALESCE(a.item, b.item_name) as item_name"), 'byr.b_name','byr.b_shortname','c.cnt_name','o.unit_id','br.b_name as buyer','br.b_shortname as buyer_shortname', 'bd.br_name')
                 ->get();
 
             $data['shrinkage_group'] = $data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id == 16 ? collect($data['child_general_data'])->groupBy('shrinkage_group')->map(function($q,$sg){
@@ -1651,6 +1655,8 @@ class NewChallanController extends Controller
                 return $x;
             }) ?? null;
 
+            // dd($data);
+
             // $data['value'] = $data;
             $data['type'] = 'success';
 
@@ -1667,6 +1673,7 @@ class NewChallanController extends Controller
 
     public function update(Request $request, $id)
     {
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
@@ -1752,6 +1759,8 @@ class NewChallanController extends Controller
                             ['pr_challan_master_id' => $id, 'id' => $challan_info['id']],
                             [
                                 'item' => $challan_info['item'] ?? null,
+                                'buyer_id' => $challan_info['buyer_id'] ?? null,
+                                'brand_id' => $challan_info['brand_id'] ?? null,
                                 'po_no' => $challan_info['po_no'] ?? null,
                                 'order_code' => $challan_info['order_code'] ?? null,
                                 'stl_no' => $challan_info['stl_no'] ?? null,

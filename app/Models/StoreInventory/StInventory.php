@@ -23,6 +23,7 @@ class StInventory extends Model
     const ROLL_STAGE_STOCK = 2;
     const ROLL_STAGE_LEFTOVER = 3;
     const ROLL_STAGE_REJECT = 4;
+    const ROLL_STAGE_EXCESS = 7;
 
     protected static function boot() {
         parent::boot();

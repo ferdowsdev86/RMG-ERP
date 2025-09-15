@@ -64,7 +64,7 @@ class Kernel extends ConsoleKernel
         Commands\DispatchNptElectricianHeadMailJob::class,
         Commands\DispatchNptFactoryHeadMailJob::class,
 
-       \App\Console\Commands\ProcessNumberCommand::class,
+       \App\Console\Commands\AgedFabricMail::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,

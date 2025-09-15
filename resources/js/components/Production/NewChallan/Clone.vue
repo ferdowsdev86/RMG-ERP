@@ -398,6 +398,13 @@
                                                                 placeholder="Select Buyer..."></v-select>
                                                         </td>
 
+                                                        <td class="p-1" v-if="column.key === 'br_id' && column.isVisible" :key="index+'_'+i">
+                                                                <v-select :id="`br_id_${index}_${i}`" class="select-data w-100" v-model="order_item.brand"
+                                                                :options="Object.values($parent.attributes.brand).filter((brand) => parseInt(brand.b_id) === parseInt(order_item.buyer_id))
+                                                                    " label="br_name" :reduce="(brand) => brand.br_id"
+                                                                placeholder="Select Brand..." :disabled="!order_item.buyer_id"></v-select>
+                                                        </td>
+
 
                                                         <td class="p-1" v-if="column.key === 'stl_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`stl_no_${index}_${i}`" v-model="order_item.stl_no
@@ -618,6 +625,7 @@ export default {
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },
@@ -686,6 +694,7 @@ export default {
                                     id: value.id,
                                     item: value.item,
                                     buyer_id: value.buyer_id,
+                                    brand: value.brand_id,
                                     po_no: value.po_no,
                                     order_code: value.order_code,
                                     stl_no: value.stl_no,
@@ -704,7 +713,7 @@ export default {
 
                         const keyFieldMap = {
                             // item: 'item_name',
-                            buyer_id: 'buyer_id',
+                            // buyer_id: 'buyer_id',
                             stl_no: 'stl_no',
                             order_code: 'order_code',
                             po_no: 'po_no',
@@ -789,6 +798,7 @@ export default {
             this.challan_table_columns = [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },

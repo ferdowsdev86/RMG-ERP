@@ -2663,11 +2663,12 @@ class OrderController extends Controller
                     if($q['item_name'] == 'Thread' && (int)$q['size'] > 0 && $q['uom'] == 'Cone') {
                         $q['precost_req_qty'] = $q['precost_req_qty']/$q['size'];
                         $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
+                        $q['total_price'] = number_format((float)(($unit_consumption/$q['size']) * $q['precost_unit_price']), 4, '.', '');
                     }
                     return $q;
                 });
             }
-            
+            // dd($poBomNCosting);
             $orderBomCost = collect($poBomNCosting)->groupBy("mcat_name", true);
 
             $poCatMcatFabs = $poBomNCosting->where("mr_material_category_mcat_id", 1);

@@ -49,6 +49,7 @@ class LineLoadingHourPlanEdgeController extends Controller
                 llhp.created_at,
                 llhp.updated_at,
                 llhp.man_power,
+                llhp.night_man_power,
                 llhp.opr_id,
                 JSON_ARRAYAGG(
                     JSON_OBJECT(
@@ -67,7 +68,7 @@ class LineLoadingHourPlanEdgeController extends Controller
             GROUP BY 
                 llhp.id, llhp.unit_id, llhp.line_id, llhp.line, 
                 llhp.plan_month_year, llhp.created_at, llhp.updated_at, 
-                llhp.man_power, llhp.opr_id
+                llhp.man_power, llhp.opr_id, llhp.night_man_power
         ", [$request->unit, $request->month]);
 
         // dd($planData);
@@ -279,9 +280,17 @@ class LineLoadingHourPlanEdgeController extends Controller
             ->where('unit_id', $request->unit)
             ->where('plan_month_year', $currMonYr);
         if($request->type == 'hour') {
-            $queryExistsPlan->where('hour_status', 1);
+            if($shiftType == 'day') {
+                $queryExistsPlan->where('hour_status', 1);
+            }else{
+                $queryExistsPlan->where('hour_night_status', 1);
+            }
         } else {
-            $queryExistsPlan->where('eff_status', 1);
+            if($shiftType == 'day') {
+                $queryExistsPlan->where('eff_status', 1);
+            }else{
+                $queryExistsPlan->where('eff_night_status', 1);
+            }
         }
         $checkExistsPlan = $queryExistsPlan->exists();
 
@@ -305,10 +314,32 @@ class LineLoadingHourPlanEdgeController extends Controller
                 $date = $fileDates[$colIndex] ?? null;
                 if (!$date || $value === null || $value === '') continue;
 
-                $details[] = $request->type === 'hour'
-                    ? ['plan_date' => $date, 'target_hour' => $value]
-                    : ['plan_date' => $date, 'plan_efficiency' => $value];
+                // $details[] = $request->type === 'hour'
+                //     ? ['plan_date' => $date, 'target_hour' => $value]
+                //     : ['plan_date' => $date, 'plan_efficiency' => $value];
+
+                if ($request->type == "hour") {
+                    if ($shiftType == "day") {
+                        $details[] = [
+                            'plan_date' => $date,
+                            'target_hour' => $value,
+                        ];
+                    } else {
+                        $details[] = [
+                            'plan_date' => $date,
+                            'night_target_hour' => $value,
+                        ];
+                    }
+                } else {
+                    $details[] = [
+                        'plan_date' => $date,
+                        'plan_efficiency' => $value,
+                    ];
+                }
+
             }
+
+            // dd($details);
 
             if (empty($details)) continue;
 
@@ -328,10 +359,20 @@ class LineLoadingHourPlanEdgeController extends Controller
             // Update master
             $updateData = ['opr_id' => $oprId];
             if ($request->type === 'hour') {
-                $updateData['man_power'] = $manpower;
-                $updateData['hour_status'] = 1;
+                if($shiftType === 'day') {
+                    $updateData['man_power'] = $manpower;
+                    $updateData['hour_status'] = 1;
+                }else {
+                    $updateData['night_man_power'] = $manpower;
+                    $updateData['hour_night_status'] = 1;
+                }
+                
             } else {
-                $updateData['eff_status'] = 1;
+                if($shiftType === 'day') {
+                    $updateData['eff_status'] = 1;
+                }else {
+                    $updateData['eff_night_status'] = 1;
+                }
             }
             $plan->update($updateData);
 
@@ -345,22 +386,26 @@ class LineLoadingHourPlanEdgeController extends Controller
                 ];
 
                 if ($request->type == 'hour') {
-                    $targetHour  = $detail['target_hour'];
-                    $otHour      = $targetHour > 8 ? ($targetHour - 8) * $manpower : 0;
-                    $workingHour = $manpower * $targetHour;
-
                     // Map to day or night fields
                     if ($shiftType === 'day') {
+                        $targetHour  = $detail['target_hour'];
+                        $otHour      = $targetHour > 8 ? ($targetHour - 8) * $manpower : 0;
+                        $workingHour = $manpower * $targetHour;
+
                         $update = [
                             'target_hour'  => $targetHour,
                             'ot_hour'      => $otHour,
                             'working_hour' => $workingHour,
                         ];
                     } else { // night
+                        $nightTargetHour  = $detail['night_target_hour'];
+                        $nightOtHour      = $nightTargetHour > 8 ? ($nightTargetHour - 8) * $manpower : 0;
+                        $nightWorkingHour = $manpower * $nightTargetHour;
+
                         $update = [
-                            'night_target_hour'  => $targetHour,
-                            'night_ot_hour'      => $otHour,
-                            'night_working_hour' => $workingHour,
+                            'night_target_hour'  => $nightTargetHour,
+                            'night_ot_hour'      => $nightOtHour,
+                            'night_working_hour' => $nightWorkingHour,
                         ];
                     }
                 } else {
@@ -403,6 +448,7 @@ class LineLoadingHourPlanEdgeController extends Controller
             // process both sheets
             $this->processSheet($sheetDay, $request, 'day');
             $this->processSheet($sheetNight, $request, 'night');
+            
 
             DB::commit();
 

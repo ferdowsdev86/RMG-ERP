@@ -19,6 +19,7 @@ use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\ShortLeadTimeOrder;
 use App\Console\Commands\DailyProdTargetCreate;
 use App\Console\Commands\DailyStoreReceiveReport;
+use Illuminate\Console\Command;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -62,6 +63,8 @@ class Kernel extends ConsoleKernel
         Commands\AssetDepreciation::class,
         Commands\DispatchNptElectricianHeadMailJob::class,
         Commands\DispatchNptFactoryHeadMailJob::class,
+
+       \App\Console\Commands\AgedFabricMail::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -145,6 +148,8 @@ class Kernel extends ConsoleKernel
 
         // $schedule->command('email:order-tna')
         // ->dailyAt('8:00');
+        $schedule->command('email:aged-fabric ' . env('AGED_FABRIC_DAYS', 7))
+         ->dailyAt('6:00');
         $schedule->command('email:stock-report')->dailyAt('8:00');
         $schedule->command('command:order-log')->dailyAt('7:55');
         $schedule->command('stl:smv-null')->dailyAt('7:00');

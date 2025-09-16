@@ -402,6 +402,7 @@ class PoService
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
         // dd($dataFormat);
+
         // order wise bom & costing info
         if($resquestType != null){
             return [
@@ -1230,7 +1231,7 @@ class PoService
                         }
 
                         $rawData = [];
-                        // dd($reFirstS);
+                        // dd($pcFlag, $reFirstS);
                         foreach ($reFirstS as $key => $rawD) {
                             $checkRaw = $ship_mode.' '.$inco_term;
                             if($pcFlag == 1){
@@ -1243,6 +1244,12 @@ class PoService
                                     array_pop($valueExp);
                                     $line = end($valueExp);
                                     array_pop($valueExp);
+                                    
+                                    if (count($valueExp) > 1) {
+                                        $valueExp = array_values(array_filter(array_map(function($value) {
+                                            return preg_replace("/[^a-zA-Z0-9]/", "", $value);
+                                        }, $valueExp)));
+                                    }
                                     if (count($valueExp) > 1) {
                                         if(is_numeric($valueExp[0]) && is_numeric($valueExp[1])){
                                             $sizeQty[$valueExp[0] . 'x' . $valueExp[1]] = $qty;

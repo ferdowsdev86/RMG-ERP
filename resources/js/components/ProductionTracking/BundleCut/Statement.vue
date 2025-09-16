@@ -10,7 +10,7 @@
                 <DataTable :dataUrl="dataUrl" :columns="columns" ref="inside" :exports="exports" />
             </div>
         </div>
-        
+
         <template>
 
             <div v-if="showMultipleBundleCutModal" id="right_modal_item" role="dialog"
@@ -54,9 +54,9 @@
                                     <div class="row">
                                         <div class="col-lg-2">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.unit_id" :options="units"
-                                                    label="name" :reduce="unit => unit.id" :id="'unit_id'"
-                                                    placeholder="Unit ..."></v-select>
+                                                <v-select v-model="fields.unit_id" :options="units" label="name"
+                                                    :reduce="unit => unit.id" :id="'unit_id'"
+                                                    placeholder="Unit ..." :disabled="selectedIds.length > 0"></v-select>
                                                 <label :for="'unit_id'">Unit</label>
                                             </div>
                                         </div>
@@ -65,16 +65,16 @@
                                                 <v-select v-model="fields.order" :filterable="false"
                                                     :options="orderList" label="order_code" :reduce="(order) => order"
                                                     @search="onOrderSearch" @input="onChangeOrd"
-                                                    placeholder="Search order No. ...">
+                                                    placeholder="Search order No. ..." :disabled="selectedIds.length > 0">
                                                 </v-select>
                                                 <label>Order No</label>
                                             </div>
                                         </div>
                                         <div class="col-lg-3" v-if="parseFloat(order_clr_list.length) > 0">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.clr_id" :options="order_clr_list"
                                                     label="clr_name" :reduce="(clr) => clr" id="filter-clr-id"
-                                                    placeholder="Select Color ...">
+                                                    placeholder="Select Color ..." :disabled="selectedIds.length > 0">
                                                     <template slot="no-options">
                                                         Type to search color ...
                                                     </template>
@@ -82,7 +82,7 @@
                                                 <label for="filter-clr-id">PO Color </label>
                                             </div>
                                         </div>
-                                        <div class="col-lg-3" v-if="parseFloat(style_clr_list.length) > 0">
+                                        <!-- <div class="col-lg-2" v-if="parseFloat(style_clr_list.length) > 0">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.stl_clr_id" :options="style_clr_list"
                                                     label="clr_name" :reduce="(clr) => clr" id="filter-stl-clr-id"
@@ -93,10 +93,22 @@
                                                 </v-select>
                                                 <label for="filter-stl-clr-id">Style Color </label>
                                             </div>
-                                        </div>
+                                        </div> -->
                                         <div class="col-lg-2">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.line_id" :options="lineList" label="name"
+                                                    :reduce="line => line.id" id="filter-line-id"
+                                                    placeholder="Select Line Name" :disabled="selectedIds.length > 0">
+                                                    <template #no-options>
+                                                        Type to search Line Name ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="filter-line-id">Line Name</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-1">
                                             <button type="button" class="btn btn-sm btn-primary"
-                                                @click.prevent="searchMultipleBundleCut">
+                                                @click.prevent="searchMultipleBundleCut" :disabled="selectedIds.length > 0">
                                                 <i class="fa fa-search"></i>
                                             </button>
                                         </div>
@@ -115,7 +127,15 @@
                                                 style="display: table">
                                                 <thead>
                                                     <tr class="sticky-top" style="background: aliceblue;">
-                                                        <th scope="col">#</th>
+                                                        <th scope="col" style="width:40px; text-align:center;">
+                                                            <div class="d-flex justify-content-center align-items-center">
+                                                                <input 
+                                                                type="checkbox" 
+                                                                v-model="selectAll"
+                                                                @change="toggleSelectAll"
+                                                                />
+                                                            </div>
+                                                        </th>
                                                         <th scope="col">SL.</th>
                                                         <th scope="col">Code</th>
                                                         <th scope="col">Unit</th>
@@ -131,10 +151,12 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr v-for="(item, index) in dataList" :key="item.id">
-                                                        <td>
-                                                            <input type="checkbox"
-                                                                :value="{ statement_id: item.id, cpm_id: item.cpm_id, hr_unit_id: item.unit_id, unit_name: item.hr_unit_short_name, buyer_id: item.b_id, buyer_name: item.b_shortname, order_data: item.order_data, clr_data: item.clr_data, cut_no: item.cut_no, statement_date: item.statement_date, hr_line_name: item.hr_line_name, line_id: item.line_id, total_qty: item.total_qty, created_by: item.created_by, name: item.name, clr_qty: item.clr_qty, stl_id: item.stl_id, style_name: item.stl_no, excess_cut_prctg: item.excess_cut_prctg, stl_description: item.stl_description, order_qty: item.order_qty, hr_unit_logo: item.hr_unit_logo }"
-                                                                v-model="selectedIds">
+                                                        <td style="width:40px; text-align:center;">
+                                                            <input 
+                                                                type="checkbox"
+                                                                :value="formatItem(item)"
+                                                                v-model="selectedIds"
+                                                            />
                                                         </td>
                                                         <td>{{ index + 1 }}</td>
                                                         <td>{{ `ST-${item.id}` }}</td>
@@ -194,11 +216,13 @@ export default {
             multipleStModal: false,
             showMultipleBundleCutModal: false,
             statementModal: false,
+            selectAll: false,
             unitList: [],
             orderList: [],
             order_clr_list: [],
             style_clr_list: [],
             dataList: [],
+            lineList: [],
             selectedIds: [],
             dataUrl: "/production/bundle-statement-data",
             fields: {
@@ -208,6 +232,7 @@ export default {
                 clr_id: "",
                 stl_clr_id: "",
                 article_id: "",
+                line_id: "",
                 order: {},
             },
             columns: [
@@ -360,7 +385,17 @@ export default {
         this.units = Object.entries(this.attributes.unit_list).map(([id, name]) => ({ id: parseInt(id), name }));
     },
     watch: {
-        // 
+        // get line
+        'fields.unit_id'(newUnitId) {
+            if (newUnitId) {
+                this.fetchLinesByUnit(newUnitId);
+            } else {
+                this.lineList = [];
+            }
+        },
+        selectedIds(newVal) {
+            this.selectAll = newVal.length === this.dataList.length && this.dataList.length > 0;
+        }
     },
 
     methods: {
@@ -410,7 +445,7 @@ export default {
                     axios.get(`/merch/search/buyer-order-info-list?search_text=${search}`)
                         .then((rsp) => {
                             this.orderList = rsp.data;
-                            console.log(this.orderList);
+                            // console.log(this.orderList);
                         })
                         .catch((error) => {
                             console.log(error);
@@ -424,12 +459,14 @@ export default {
         searchMultipleBundleCut(event) {
             if (event) event.preventDefault();
             this.showMultipleBundleCutModal = true;
-            console.log('searchMultipleBundleCut', this.fields);
+            // console.log('searchMultipleBundleCut', this.fields);
+            $('.app-loader').show();
 
-            axios.get(`/production/order-color-wise-statement-list?order_id=${this.fields.order.order_id}&color_id=${this.fields.clr_id.clr_id}&unit_id=${this.fields.unit_id}`)
+            axios.get(`/production/order-color-wise-statement-list?order_id=${this.fields.order.order_id}&color_id=${this.fields.clr_id.clr_id}&unit_id=${this.fields.unit_id}&line_id=${this.fields.line_id}`)
                 .then((rsp) => {
-                    console.log(rsp);
+                    // console.log(rsp);
                     this.dataList = rsp.data;
+                    $('.app-loader').hide();
                 })
                 .catch((error) => {
                     console.log(error);
@@ -437,7 +474,8 @@ export default {
         },
         selectedView() {
             // `selectedIds` already contains all checked IDs
-            console.log('Selected IDs:', this.selectedIds);
+            // console.log('Selected IDs:', this.selectedIds);
+            $('.app-loader').show();
 
             axios.post('/production/multiple-statement-list-view', { selected: this.selectedIds }, {
                 headers: {
@@ -445,21 +483,88 @@ export default {
                 }
             })
                 .then(res => {
-                    console.log(res.data)
+                    // console.log(res.data)
                     this.multiple_statement = res.data.statements;
                     this.multipleStModal = true;
+                     $('.app-loader').hide();
                 })
                 .catch(err => console.error(err));
         },
         closeMultipleBundleCutModal() {
             this.showMultipleBundleCutModal = false;
+        },
+        fetchLinesByUnit(unitId) {
+            axios.get(`/production/get-lines/${unitId}`)
+                .then(res => {
+                    // console.log(res.data);
+                    this.lineList = res.data; // each has {id, name}
+                })
+                .catch(err => {
+                    console.error("Error fetching lines:", err);
+                });
+        },
+        formatItem(item) {
+            return {
+                statement_id: item.id,
+                cpm_id: item.cpm_id,
+                hr_unit_id: item.unit_id,
+                unit_name: item.hr_unit_short_name,
+                buyer_id: item.b_id,
+                buyer_name: item.b_shortname,
+                order_data: item.order_data,
+                clr_data: item.clr_data,
+                cut_no: item.cut_no,
+                statement_date: item.statement_date,
+                hr_line_name: item.hr_line_name,
+                line_id: item.line_id,
+                total_qty: item.total_qty,
+                created_by: item.created_by,
+                name: item.name,
+                clr_qty: item.clr_qty,
+                stl_id: item.stl_id,
+                style_name: item.stl_no,
+                excess_cut_prctg: item.excess_cut_prctg,
+                stl_description: item.stl_description,
+                order_qty: item.order_qty,
+                hr_unit_logo: item.hr_unit_logo,
+                st_sg: item.st_sg
+            };
+        },
+        toggleSelectAll() {
+            if (this.selectAll) {
+            this.selectedIds = this.dataList.map(item => this.formatItem(item));
+            } else {
+            this.selectedIds = [];
+            }
         }
     }
 }
 </script>
 
 <style scoped>
-    .top-nav-adjust {
-        margin-top: -56px;
-    }
+.top-nav-adjust {
+    margin-top: -56px;
+}
+.table th,
+.table td {
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap; /* prevents wrapping */
+  padding: 6px 8px;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: aliceblue;
+  z-index: 10;
+  height: 40px; /* fixed height */
+}
+
+.table th:first-child,
+.table td:first-child {
+  width: 40px;   /* checkbox column */
+  min-width: 40px;
+  max-width: 40px;
+}
 </style>

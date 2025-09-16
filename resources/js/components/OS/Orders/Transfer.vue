@@ -256,7 +256,8 @@
                                         <div class="form-group has-float-label select-search-group" >
                                             <v-select
                                                 @search="onSearchOrder"
-                                                v-model="search_params.order_id"
+                                                v-model="search_params.orders"
+                                                multiple
                                                 :options="ordersList"
                                                 label="order_code"
                                                 :reduce="(order) => order.order_id"
@@ -624,6 +625,7 @@ export default {
                 brand: [],
                 stl_id: '',
                 order_id: '',
+                orders:[],
                 date_type: "range",
                 month: "",
                 year: "",
@@ -711,11 +713,18 @@ export default {
     methods: {
         loadAttributes() {
             this.pageLoader = true;
-            axios.get(`/os-orders-transfer-attributes`)
+            axios.get(`/os-orders-transfer-attributes`, {
+                params: this.$route.query
+            })
             .then((response) => {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
                     this.pageLoader = false;
+                    if(this.attributes.tba_flag == 1) {
+                        this.ordersList = this.attributes.getOrder;
+                        this.search_params.orders = this.attributes.ordIds;
+                        this.filter();
+                    }
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }

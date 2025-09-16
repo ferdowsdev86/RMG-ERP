@@ -506,6 +506,16 @@
                                                                 placeholder="Select Buyer..."></v-select>
                                                         </td>
 
+                                                        <td class="p-1" v-if="column.key === 'br_id' && column.isVisible" :key="index+'_'+i">
+                                                            <v-select style="width: 120px" class="select-data"
+                                                                v-model="order_item.brand"
+                                                                :options="Object.values($parent.attributes.brand).filter((brand) => Number(brand.b_id) === Number(order_item.buyer_id))"
+                                                                label="br_name"
+                                                                :reduce="(brand) => brand.br_id"
+                                                                placeholder="Select Brand..." :disabled="!order_item.buyer_id">
+                                                            </v-select>
+
+                                                        </td>
 
                                                         <td class="p-1" v-if="column.key === 'stl_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`stl_no_${index}_${i}`" v-model="order_item.stl_no
@@ -581,7 +591,68 @@
                                     </div>
                                 </div>
                             </template>
-                            <template v-else-if="parseInt(inputField.challan_type) === 2 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2)">
+                            <template v-else-if="parseInt(inputField.challan_type) === 2">
+                                <div class="col-md-12 text-right p-0 mb-4">
+                                    <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
+                                        <i class="las la-plus-circle"></i> Add Order
+                                    </a>
+                                </div>
+                                <div class="col-md-12 p-0">
+                                    <div class="w-100 table-responsive"
+                                        style="max-height: calc(100vh - 220px); z-index: 99;">
+                                        <table class="table table-sm table-bordered table-hover">
+                                            <thead>
+                                                <tr class="sticky-top">
+                                                    <th class="bg-primary sticky-head text-center">Sl</th>
+                                                    <th class="bg-primary sticky-head text-center">Buyer</th>
+                                                    <th class="bg-primary sticky-head text-center">Brand</th>
+                                                    <th class="bg-primary sticky-head text-center">Style</th>
+                                                    <th class="bg-primary sticky-head text-center">Order</th>
+                                                    <th class="bg-primary sticky-head text-center">Color</th>
+                                                    <th class="bg-primary sticky-head text-center">Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Transfer Qty</th>
+                                                    <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Remarks</th>
+                                                    <th class="bg-primary sticky-head text-center"><button type="button" class="btn btn-xs btn-danger" @click="removeAll"><i class="fa fa-trash"></i></button></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="inputField.order.length > 0">
+                                                    <tr>
+                                                        <td class="sticky-head2 text-right" colspan="6"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
+                                                        <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
+                                                        <td class="sticky-head2" colspan="2"></td>
+                                                    </tr>
+                                                    <tr v-for="(po,i) in inputField.order" :key="i">
+                                                        <td class="text-center">{{i+1}}</td>
+                                                        <td class="text-center">{{po.b_name}}</td>
+                                                        <td class="text-center">{{po.stl_no}}</td>
+                                                        <td class="text-center">{{po.order_code}}</td>
+                                                        <td class="text-center">{{po.clr_name}}</td>
+                                                        <td class="text-center">{{po.clr_qty}}</td>
+                                                        <td class="text-center">
+                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
+                                                        </td>
+                                                        <td class="text-center" v-if="[8,17].includes(inputField.unit)">
+                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
+                                                        </td>
+                                                        <td class="text-center"><button type="button" class="btn btn-xs btn-danger"  @click="inputField.order.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                                    </tr>
+
+                                                </template>
+                                                <template v-else>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 10 : 9" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </template>
+                            <template v-else-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2">
                                 <div class="col-md-12 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                         <i class="las la-plus-circle"></i> Add Order
@@ -638,7 +709,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 11: 10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 11 : 10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -855,6 +926,49 @@
                                                     <label for="order_id">Order No.</label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-5 text-right">
+                                                <div class="btn-group column-hide-show bg-white" role="group">
+                                                    <button id="per-page-dropdown" type="button"
+                                                        class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
+                                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
+                                                        <i class="lar la-eye-slash"></i> Column
+                                                    </button>
+                                                    <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
+                                                        style="padding: 25px">
+                                                        <div class="dropdown-item">
+                                                            <h6 class="bold">
+                                                                You can show or hide your specific column
+                                                            </h6>
+                                                        </div>
+                                                        <hr>
+                                                        <div class="dropdown-item scroll">
+                                                            <div class="row pt-2">
+                                                            <div class="col-12 d-flex justify-content-between"
+                                                                        v-for="(column, column_index) in accessories_columns"
+                                                                        :key="column_index"
+                                                                        style="padding-bottom: 0px; padding-top: 3px">
+
+                                                                    <h6>{{ column.value }}</h6>
+
+                                                                    <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                                        <input type="checkbox"
+                                                                            class="custom-control-input bg-primary float-right"
+                                                                            :id="`${column.key+'_'+column_index}`"
+                                                                            v-model="column.visible">
+                                                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <hr>
+                                                        <div class="dropdown-item">
+                                                            <button class="btn btn-sm btn-default float-right" type="button"
+                                                                @click="resetAccColumnHide()">Clear
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </template>
                                     </div>
                                      <div class="px-0 w-100" :style="{overflow: inputField.custom_data === 2 ? 'scroll' : 'visible'}">
@@ -874,8 +988,8 @@
                                                         <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
                                                     </template>
                                                     <th>UOM</th>
-                                                    <th  v-if="parseInt(inputField.outside_receive_type) === 1">Transfer Qty</th>
-                                                    <th>Receive Qty</th>
+                                                    <th  v-if="parseInt(inputField.outside_receive_type) === 1">Received Qty</th>
+                                                    <th>Transfer Qty</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -918,7 +1032,7 @@
                                                             <td  class="text-center" v-else>
                                                                 <v-select v-model="acc.uom_id" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                             </td>
-                                                            <td class="text-center">{{acc.sent_qty}}</td>
+                                                            <td class="text-center"  v-if="parseInt(inputField.outside_receive_type) === 1">{{acc.sent_qty}}</td>
                                                             <td>
                                                                 <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
                                                             </td>
@@ -1117,8 +1231,8 @@
                                                     
                                                     <th class="bg-primary sticky-head text-center">Shade</th>
                                                     <th class="bg-primary sticky-head text-center">Pattern</th>
-                                                    <th class="bg-primary sticky-head text-center">Sent Qty (Yds)</th>
-                                                    <th class="bg-primary sticky-head text-center">Receive Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center">Received Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1167,7 +1281,7 @@
                                     
                                     <h4 class="modal-title text-primary" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
                                     <h4 class="modal-title text-primary" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessries Information</h4>
-                                    <h4 class="modal-title text-primary" v-else>PO Information</h4>
+                                    <h4 class="modal-title text-primary" v-else>{{ parseInt(inputField.challan_type) !== 2 ? 'PO Information' : 'Color Information' }}</h4>
                                 </div>
                                 <div class="col-md-7">
                                     <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && (parseInt(inputField.material_type) === 1 || parseInt(inputField.material_type) === 2))">
@@ -1325,7 +1439,7 @@
                                                         placeholder="Search Color...">
 
                                                 </div>
-                                                <div class="col-md-3" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
+                                                <div class="col-md-3" v-if="parseInt(inputField.challan_type) !== 2" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
                                                     <input type="text"
                                                         v-model="search_po_no"
                                                         @keyup.enter="addOrder"
@@ -1475,14 +1589,14 @@
                                                             </th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Unit</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">Buyer</th>
-                                                            <th class="text-center sticky-head" scope="col">PO NO</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="parseInt(inputField.challan_type) !== 2">PO NO</th>
                                                             <th class="text-center sticky-head" scope="col">Order Code</th>
                                                             <th class="text-center sticky-head" scope="col">Style No</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">Country</th>
-                                                            <th class="text-center sticky-head" scope="col">Ex-Fty</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="parseInt(inputField.challan_type) !== 2">Ex-Fty</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Description</th>
                                                             <th class="text-center sticky-head" scope="col">Color</th>
-                                                            <th class="text-center sticky-head" scope="col">Po Qty</th>
+                                                            <th class="text-center sticky-head" scope="col">{{ parseInt(inputField.challan_type) === 2 ? 'Color Qty' : 'Po Qty' }}</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice No</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
                                                         </tr>
@@ -1510,14 +1624,14 @@
                                                             </td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.po_no }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2">{{ order_item.po_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">{{ order_item.cnt_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2">{{ dateFormat(order_item.po_ex_fty) }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.po_qty }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ parseInt(inputField.challan_type) === 2 ? order_item.clr_qty : order_item.po_qty }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
                                                         </tr>
@@ -1633,6 +1747,7 @@ export default {
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },
@@ -2124,6 +2239,18 @@ export default {
                     axios.get(`/production/newchallan/buyer-order-list/${this.buyer_id}?order_no=${search}&unit_id=${this.inputField.to_unit}&order_type='stock'`)
                         .then((response) => {
                             this.stock_order_list = response.data;
+                            this.accessories_columns = [
+                                { primary_key:'art_id',key: 'art_name', value: 'Article', visible: false },
+                                { primary_key:'po_id',key: 'po_no', value: 'PO No.', visible: false },
+                                { primary_key:'cnt_id',key: 'cnt_name', value: 'Country', visible: false },
+                                { primary_key:'clr_id',key: 'clr_name', value: 'Color', visible: false },
+                                { primary_key:'size_id',key: 'size_no', value: 'Size', visible: false }, 
+                                { primary_key:'tape_id',key: 'tape_color', value: 'Tape Color', visible: false },
+                                { primary_key:'size_length',key: 'size_length', value: 'Measurement', visible: false },
+                                { primary_key:'shade_id',key: 'shade_name', value: 'Shade', visible: false },
+                                { primary_key:'tex_id',key: 'tex_name', value: 'Tex', visible: false },
+                                { primary_key:'thread_brand_id',key: 'brand_name', value: 'Brand', visible: false },
+                            ];
                         })
                         .catch((error) => {
                             console.log(error);
@@ -2215,6 +2342,7 @@ export default {
             this.challan_table_columns = [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'br_id', title: 'Brand', isVisible: false },
                 { key: 'stl_no', title: 'Style', isVisible: false },
                 { key: 'order_code', title: 'Order Code', isVisible: false },
                 { key: 'po_no', title: 'PO No', isVisible: false },
@@ -2359,7 +2487,8 @@ export default {
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                         this.orderLoader = true;
                         data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date } }
-                        axios.get(`/production/newchallan/wash-transfer-po-list/${this.inputField.unit}`, data)
+                        const unit_id = [8,17].includes(this.inputField.unit) ? this.inputField.to_unit : this.inputField.unit;
+                        axios.get(`/production/newchallan/wash-transfer-po-list/${unit_id}`, data)
                         .then((response) => {
                             this.order = response.data;
                             this.inputField.order.map(odr => {
@@ -2494,8 +2623,6 @@ export default {
         {
             this.inputField.custom_data = this.inputField.custom_data === 2 ? 1 : 2;
             this.inputField.accessories = [];
-            console.log(this.accessories_columns.length);
-            
             if(this.accessories_columns.length === 0)
             {
                 this.accessories_columns = [

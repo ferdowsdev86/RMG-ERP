@@ -480,29 +480,36 @@
 
                                         <div class="row">
 
-                                            <div class="col-md-6">
+                                            <div class="col-md-6 p-1">
+                                                
                                                 <table class="table table-sm table-bordered w-100 mb-1">
-                                                    <thead>
-                                                        <tr class="text-center  bg-primary">
-                                                            <th></th>
-                                                            <th>ManPower</th>
-                                                            <th>Avg W. H</th>
-                                                            <th>Plan</th>
-                                                            <th>Achieve</th>
-                                                            <th>Man Hours</th>
-                                                            <th>Achieve SAH</th>
-                                                            <th>
-                                                                <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                    <thead class="table-dark">
+                                                        <tr>
+                                                            <th rowspan="2" class="text-center text-white vertical-align"></th>
+                                                            <th rowspan="2" class="text-center text-white vertical-align">ManPower</th>
+                                                            <th rowspan="2" nowrap class="text-center text-white vertical-align">Avg W. H</th>
+                                                            <th rowspan="2" nowrap class="text-center text-white vertical-align">Plan</th>
+                                                            <th rowspan="2" nowrap class="text-center text-white vertical-align">Achieve</th>
+                                                            <th rowspan="2" nowrap class="text-center text-white vertical-align">Man Hours</th>
+                                                            <th rowspan="2" nowrap class="text-center text-white vertical-align">Achieve SAH</th>
+                                                            <th colspan="3" nowrap class="text-center text-white vertical-align">Efficiency(%)</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th nowrap class="text-center text-white">
+                                                                <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan</a>
                                                             </th>
-                                                            <th>
-                                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                            <th nowrap class="text-center text-white">
+                                                                <a data-toggle="tooltip" data-placement="top" title="Costing Efficiency (%)" data-original-title="Costing Efficiency (%)">Costing</a>
+                                                            </th>
+                                                            <th nowrap class="text-center text-white">
+                                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Achieve</a>
                                                             </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         <template  v-if="load_prod.loader || eff_data.loader">
                                                             <tr>
-                                                                <td colspan="9" class="text-center">Loading...</td>
+                                                                <td colspan="10" class="text-center">Loading...</td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
@@ -515,6 +522,7 @@
                                                                 <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_costing_eff).toFixed(2) }}%</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                                             </tr>
                                                             <tr>
@@ -526,6 +534,7 @@
                                                                 <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_costing_eff).toFixed(2) }}%</td>
                                                                 <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                                             </tr>
                                                         </template>
@@ -561,8 +570,8 @@
                                                     </div>
                                                     </div>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="panel-body border">
+                                            <div class="col-md-6 p-1">
+                                                <div class="panel-body border p-1">
                                                     <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
                                                 </div>
                                             </div>
@@ -4432,6 +4441,9 @@ export default {
 };
 </script>
 <style scoped>
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 1px;
+}
 div#floor-wise-modal {
     z-index: 111;
 }

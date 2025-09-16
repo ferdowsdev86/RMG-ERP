@@ -2498,3 +2498,24 @@ if (!function_exists('get_closest_previous_value')) {
         return $result;
     }
 }
+
+/**
+ * Safely Division
+ *
+ * @author MBM Group
+ * @date 2025-09-10
+ * @purpose To get the closest key element, which is smaller than intended date, 
+ * this function can be use to skip division by 0 error
+ */
+if (!function_exists('safely_division')) {
+    function safely_division($operandOne, $operandTwo) 
+    {
+        // Convert both operands to float to ensure proper division
+        $operandOne = (float) $operandOne;
+        $operandTwo = (float) $operandTwo;
+
+        // Prevent division by zero (or near zero to be extra safe)
+        return $operandTwo != 0.0 ? $operandOne / $operandTwo : 0.0;
+    }
+}
+

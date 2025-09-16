@@ -41,6 +41,7 @@ class GateIn2InventoryController extends Controller
     const REPORT_TYPE_RETURN = 7;
     const REPORT_TYPE_SAMPLE = 4;
     const REPORT_TYPE_SMS = 8; // when found in request, check order type sms which is 5
+    const REPROT_TYPE_EXCESS = 9;
 
     /**
      * Display a listing of the resource.
@@ -196,9 +197,10 @@ class GateIn2InventoryController extends Controller
                     // ['label' => 'Replenishment', 'value' => 3],
                     ['label' => 'Liability', 'value' => self::REPORT_TYPE_LIABILITY],
                     ['label' => 'Claim', 'value' => self::REPORT_TYPE_CLAIM],
-                    // ['label' => 'Return', 'value' => self::REPORT_TYPE_RETURN],
+                    ['label' => 'Return', 'value' => self::REPORT_TYPE_RETURN],
                     ['label' => 'Sample', 'value' => self::REPORT_TYPE_SAMPLE],
                     ['label' => 'SMS', 'value' => self::REPORT_TYPE_SMS],
+                    ['label' => 'Excess', 'value' => self::REPROT_TYPE_EXCESS],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
                 'buyers' => $buyers,
@@ -3486,6 +3488,7 @@ class GateIn2InventoryController extends Controller
                 DB::raw('GROUP_CONCAT(DISTINCT d.barcode SEPARATOR ", ") as barcode'),
                 'd.bin_id',
                 'bn.name',
+                'si.acc_code',
                 'cnt.cnt_name',
                 DB::raw('CONCAT(
                             d.order_id,"-",
@@ -3502,7 +3505,7 @@ class GateIn2InventoryController extends Controller
                             IFNULL(d.tex_id,0),"-",
                             IFNULL(d.brand,0)
                         ) as grp_key'),
-                DB::raw('SUM(d.qty) - SUM(si.qty) as initial_qty'),
+                DB::raw('SUM(d.qty) - SUM(IFNULL(si.qty, 0)) as initial_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty) ELSE 0 END) as inv_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty) ELSE 0 END) as stk_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty) ELSE 0 END) as lft_qty'),
@@ -3537,7 +3540,11 @@ class GateIn2InventoryController extends Controller
             ->leftJoin('cm_pi_details as pd', 'pd.id', 'd.cm_pi_details_id')
             ->leftJoin('cm_pi_master as pi', 'pi.id', 'pd.pi_id')
             ->where('g.mr_cat_id', GateIn::ACCESSORIES_GATE_IN)
-            ->where('g.bin_status', 2)   // keep this, since raw SQL had it
+            // ->where('g.bin_status', 2)
+            ->where(function ($query) {
+                $query->where('g.bin_status', 2)
+                    ->orWhere('g.packing_status', 1);
+            })
             ->where('d.unit_id', request()->unit)
             // SEARCH AREA START
             ->when(!is_null($buyerSearch), function ($q) use ($buyerSearch) {
@@ -3607,7 +3614,7 @@ class GateIn2InventoryController extends Controller
             ->groupBy('grp_key');
         // Clone the query before paginate
         $allData = $query->get();
-
+        // dd($allData);
         $totals = DB::table(DB::raw("({$query->toSql()}) as sub"))
             ->mergeBindings($query)
             ->selectRaw("
@@ -3682,6 +3689,11 @@ class GateIn2InventoryController extends Controller
             ? (json_decode($rawSearch) ?? null)
             : (is_array($rawSearch) ? $rawSearch : null);
             $search = collect($search);
+        $agingDate = !empty($search['aging']) ? $search['aging'] : null;
+        if (!is_null($agingDate)) {
+            $agingDate = Carbon::now()->subDays($agingDate);
+        }
+        // dd($agingDate);
         // dd(gettype($search));
         // dd($search['mill']);
 
@@ -3818,7 +3830,7 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
+        if (request()->report_type != self::REPROT_TYPE_EXCESS && ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true'))) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
@@ -3985,6 +3997,17 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
                             $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
+                        ->when(request()->report_type == self::REPORT_TYPE_RETURN, function ($q) {
+                            $q->join('mbm_store_inventory.st_return_roll as rr', 'f.roll_no', '=', 'rr.roll_no')
+                            ->whereExists(function ($subQuery) {
+                                $subQuery->select(DB::raw(1))
+                                        ->from('mbm_store_inventory.st_return_roll')
+                                        ->whereColumn('mbm_store_inventory.st_return_roll.roll_no', 'f.roll_no');
+                            });
+                        })
+                        ->when(!is_null($agingDate), function ($q) use ($agingDate) {
+                            $q->where("gi.receive_date", '<', $agingDate);
                         })
                         // ->where('gi.challan_no', 39661)
                         ->where('gi.packing_status', 2)
@@ -4335,6 +4358,20 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
                             $q->where("mo.order_type", OrderEntry::ORDER_TYPE_SMS);
+                        })
+                        ->when(request()->report_type == self::REPORT_TYPE_RETURN, function ($q) {
+                            $q->join('mbm_store_inventory.st_return_roll as rr', 'f.roll_no', '=', 'rr.roll_no')
+                            ->whereExists(function ($subQuery) {
+                                $subQuery->select(DB::raw(1))
+                                        ->from('mbm_store_inventory.st_return_roll')
+                                        ->whereColumn('mbm_store_inventory.st_return_roll.roll_no', 'f.roll_no');
+                            });
+                        })
+                        ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
+                            $q->where("inv.roll_stage", StInventory::ROLL_STAGE_EXCESS);
+                        })
+                        ->when(!is_null($agingDate), function ($q) use ($agingDate) {
+                            $q->where("gi.receive_date", '<', $agingDate);
                         })
                         // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
@@ -4761,6 +4798,10 @@ class GateIn2InventoryController extends Controller
         ];
 
         $data = $collectionOfGrpData->values();
+        // $data = $collectionOfGrpData->values()->sortBy(function ($item) {
+        //     return is_null($item['order_id']) ? 1 : 0;
+        // })->values();
+        // dd($data);
 
         if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());

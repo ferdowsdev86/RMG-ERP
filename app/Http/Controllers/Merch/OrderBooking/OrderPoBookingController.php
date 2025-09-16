@@ -1592,26 +1592,95 @@ class OrderPoBookingController extends Controller
         )->render();
         $reportDetailsSupllyer = '';
         // dd($bookingMaster);
+        // dd($getDetails);
+        // switch ($reportType) {
+        //     case 'Fabric':
+        //         $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no', 'season', 'order_ref_no', 'po_no', 'garment_exfactory_date', 'bookingMaster', 'booking_category', 'styleWash', 'userName', 'item_name', 'greige_date', 'buyer_id', 'booking_date', 'product_no'))->render();
+        //         $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty','mr_booking_garment_qty'))->render();
+        //         break;
+        //     case 'Zipper':
+        //         // if($request->export == 'pdf'){
+        //         //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+        //         // }else{
+        //         $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom', 'bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'export', 'greige_order_qty','mr_booking_garment_qty', 'po_numbers','bookingMaster'))->render();
+        //         // }
+        //         break;
+        //     case 'Thread':
+        //         $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'supply_send','orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
+        //         $reportDetailsSupllyer = view('merch.order_booking.order_po_booking.get_thread_report_for_supllyer', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty','supply_send'))->render();
+        //         break;
+        //     default:
+        //         //Others
+        //         $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'depends_on', 'carton_type','uom','mr_booking_garment_qty'))->render();
+        // }
+
+        // helper (optional)
+        function deep_copy($value) {
+            return unserialize(serialize($value));
+        }
+
         switch ($reportType) {
             case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no', 'season', 'order_ref_no', 'po_no', 'garment_exfactory_date', 'bookingMaster', 'booking_category', 'styleWash', 'userName', 'item_name', 'greige_date', 'buyer_id', 'booking_date', 'product_no'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty','mr_booking_garment_qty'))->render();
+                $reportDetails = view(
+                    "merch.order_booking.order_po_booking.get_fabric_booking_master_information",
+                    array_merge(
+                        compact('stl_no', 'season', 'order_ref_no', 'po_no', 'garment_exfactory_date', 'bookingMaster', 'booking_category', 'styleWash', 'userName', 'item_name', 'greige_date', 'buyer_id', 'booking_date', 'product_no'),
+                        ['getDetails' => deep_copy($getDetails)]
+                    )
+                )->render();
+
+                $reportDetails = view(
+                    'merch.order_booking.order_po_booking.get_fabric_report',
+                    array_merge(
+                        compact('bookingDetails', 'uniqueBooking', 'orderQty', 'size', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty','mr_booking_garment_qty'),
+                        ['getDetails' => deep_copy($getDetails)]
+                    )
+                )->render();
                 break;
+
             case 'Zipper':
-                // if($request->export == 'pdf'){
-                //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
-                // }else{
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom', 'bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'export', 'greige_order_qty','mr_booking_garment_qty', 'po_numbers','bookingMaster'))->render();
-                // }
+                $reportDetails = view(
+                    'merch.order_booking.order_po_booking.get_zipper_report',
+                    array_merge(
+                        compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','mr_booking_garment_qty','po_numbers','bookingMaster'),
+                        ['getDetails' => deep_copy($getDetails)]
+                    )
+                )->render();
                 break;
+
             case 'Thread':
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'supply_send','orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'))->render();
-                $reportDetailsSupllyer = view('merch.order_booking.order_po_booking.get_thread_report_for_supllyer', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty','supply_send'))->render();
+                // make *separate* deep copies for each view (each view might mutate)
+                $getDetailsCopy1 = deep_copy($getDetails);
+                $reportDetails = view(
+                    'merch.order_booking.order_po_booking.get_thread_report',
+                    array_merge(
+                        compact('bookingDetails', 'uniqueBooking', 'supply_send','orderQty', 'size', 'getTex', 'getShade', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'total_booking_qty_master', 'thread_brand','mr_booking_garment_qty'),
+                        ['getDetails' => $getDetailsCopy1]
+                    )
+                )->render();
+
+                $getDetailsCopy2 = deep_copy($getDetails);
+                $reportDetailsSupllyer = view(
+                    'merch.order_booking.order_po_booking.get_thread_report_for_supllyer',
+                    array_merge(
+                        compact('bookingDetails', 'uniqueBooking','orderQty','size','getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master','thread_brand','mr_booking_garment_qty','supply_send'),
+                        ['getDetails' => $getDetailsCopy2]
+                    )
+                )->render();
                 break;
+
             default:
-                //Others
-                $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'depends_on', 'carton_type','uom','mr_booking_garment_qty'))->render();
+                $reportDetails = view(
+                    'merch.order_booking.order_po_booking.get_others_report',
+                    array_merge(
+                        compact('bookingDetails','uniqueBooking','orderQty','size','getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','depends_on','carton_type','uom','mr_booking_garment_qty'),
+                        ['getDetails' => deep_copy($getDetails)]
+                    )
+                )->render();
         }
+
+
+        // dd($getDetails);
 
 
         if ($request->export == 'pdf') {
@@ -1701,6 +1770,8 @@ class OrderPoBookingController extends Controller
             $excel_data["total_booking_qty_master"] = $total_booking_qty_master;
             $excel_data["greige_order_qty"] = $greige_order_qty;
             $excel_data["supply_send"] = $supply_send;
+
+            // dd($excel_data["reportDetails"]);
             $filename =
                 $item_name .
                 "_" .

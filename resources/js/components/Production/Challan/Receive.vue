@@ -155,10 +155,10 @@
 
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 6">
-                                                            <v-select v-model="options.filter.challan_type_name"
+                                                            <v-select v-model="options.filter.wash_type"
                                                                 :options="challan_types"
                                                                 label="key"
-                                                                :reduce="(ct) => ct.value" id="challan_type_name"
+                                                                :reduce="(ct) => ct.value" id="wash_type"
                                                                 placeholder="Select Challan Type"
                                                                 style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
                                                             </v-select>
@@ -181,8 +181,11 @@
                                                             <template v-if="column.key === 'challan_no'">
                                                                 <span :style="attributes.edit && parseInt(row.receive_status) !== 1 ? 'cursor:pointer;' : ''" :class="attributes.edit && parseInt(row.receive_status) !== 1 ? 'text-primary' : ''" @click="attributes.edit && parseInt(row.receive_status) !== 1 ? edit(row.id) : null">{{ row[column.key] }}</span>
                                                             </template>
-                                                            <template v-else-if="column.key === 'challan_type_name'">
-                                                                {{ challan_types.find(item => parseInt(item.value) === parseInt(row.challan_type))?.key }}
+                                                            <template v-else-if="column.key === 'wash_type'">
+                                                                {{ challan_types.find(item => parseInt(item.value) === parseInt(row.wash_type))?.key }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'shift_qty'">
+                                                                {{  row.total_shift_qty ?? row.shift_qty }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -297,8 +300,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Wash',value:2},{key:'Rewash',value:4},{key:'GSL production',value:5}
-            ],
+                challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",
 
@@ -358,7 +360,7 @@
                         {
                             title: "Challan Type",
                             type: "text",
-                            key: "challan_type_name",
+                            key: "wash_type",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -401,7 +403,7 @@
                         to_date: "",
                         from_unit: "",
                         to_unit: "",
-                        challan_type_name:""
+                        wash_type:""
                     },
                 },
                 tableData: [],
@@ -435,7 +437,7 @@
             "options.filter.to_unit": function () {
                 this.getListData();
             },
-            "options.filter.challan_type_name": function () {
+            "options.filter.wash_type": function () {
                 this.getListData();
             }
         },

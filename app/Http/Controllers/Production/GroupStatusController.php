@@ -81,6 +81,7 @@ class GroupStatusController extends Controller
                     $q->whereIn('as_unit_id', $params['unit']);
                 })
                 ->where('as_doj' , '<=', $date)
+                ->whereNotIn('as_location', [12,13])
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);
@@ -268,6 +269,7 @@ class GroupStatusController extends Controller
                 ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
                 ->whereIn('as_unit_id', $params['unit'])
                 ->where('as_doj' , '<=', $date)
+                ->whereNotIn('as_location', [12,13])
                 ->where(function($q) use ($date){
                     $q->where(function($qa){
                         $qa->where('as_status',1);
@@ -722,7 +724,7 @@ class GroupStatusController extends Controller
         // Step 1: Load all employee data, grouped by unit
         $allEmployees = DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', array_keys($unitTables))
-            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status', 'as_location')
             ->whereNotIn('as_status', [0])
             ->get()
             ->groupBy('as_unit_id');
@@ -781,11 +783,18 @@ class GroupStatusController extends Controller
                 $employees = $allEmployees[$unitId] ?? collect();
 
                 // Filter valid employees once per date
+                // $valid = $employees->filter(function ($e) use ($d) {
+                //     return $e->as_doj <= $d && (
+                //         $e->as_status == 1 || 
+                //         (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
+                //     );
+                // })->values();
                 $valid = $employees->filter(function ($e) use ($d) {
-                    return $e->as_doj <= $d && (
-                        $e->as_status == 1 || 
-                        (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
-                    );
+                    return !in_array($e->as_location, [12,13]) && 
+                           $e->as_doj <= $d && (
+                               $e->as_status == 1 || 
+                               (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
+                           );
                 })->values();
 
                 $total = $valid->count();
@@ -1881,27 +1890,31 @@ class GroupStatusController extends Controller
                 ->select(
                     'de.unit_id as prod_unit_id',
                     'de.report_date as production_date',
-                    'ded.plan_target_efficiency as plan_eff', 
-                    'ded.line_efficiency as achieve_eff', 
-                    'ded.plan_sah',
-                    'ded.day_sah as sah',
-                    'ded.plan_man_hour as plan_man_w_h',
-                    'ded.total_day_man_hrs as total_man_hrs',
-                    DB::raw("ded.total_day_man_hrs / NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as avg_w_h"),
-                    'ded.output_qty as total_prod_qty',
-                    'ded.plan_target',
-                    'ded.plan_manpower',
-                    DB::raw("NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as actual_man_power"),
+                    // 'ded.plan_target_efficiency as plan_eff', 
+                    DB::raw("AVG(plan_target_efficiency) as plan_eff"),
+                    DB::raw("ROUND((SUM(ded.costing_sah)/NULLIF(SUM(ded.total_day_man_hrs), 0))*100, 2) as costing_eff"),
+                    // 'ded.line_efficiency as achieve_eff', 
+                    DB::raw("COALESCE(ROUND((SUM(day_sah)/NULLIF(SUM(total_day_man_hrs), 0))*100,2), 0) as achieve_eff"),
+                    DB::raw("SUM(ded.day_sah) as sah"),
+                    DB::raw("SUM(ded.total_day_man_hrs) as total_man_hrs"),
+                    DB::raw("ROUND(SUM(ded.total_day_man_hrs) / NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0), 2) as avg_w_h"),
+                    DB::raw("NULLIF(SUM(ded.manpower + ded.helper + ded.iron_man), 0) as actual_man_power"),
+                    DB::raw("SUM(ded.plan_sah) as plan_sah"),
+                    DB::raw("SUM(ded.plan_man_hour) as plan_man_w_h"),
+                    DB::raw("SUM(ded.output_qty) as total_prod_qty"),
+                    DB::raw("SUM(ded.plan_target) as plan_target"),
+                    DB::raw("SUM(ded.plan_manpower) as plan_manpower"),
+                    // DB::raw("NULLIF(ded.manpower+ded.helper+ded.iron_man, 0) as actual_man_power"),
                 )
                 ->leftJoin('mbm_ie.day_efficiency_details as ded', 'de.id', 'ded.des_id')
                 ->where('ded.type', 2)
                 ->whereIn('de.unit_id', $unitIds)
                 ->whereBetween('de.report_date', [$startDate, $endDate])
                 // ->whereDate('de.report_date', $endDate)
-                // ->whereIn('de.unit_id', [1])
+                // ->whereIn('de.unit_id', [2])
                 ->groupBy('de.unit_id', 'de.report_date')
                 ->get();
-            
+
             $planDateUnit = [];
             
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
@@ -1921,6 +1934,7 @@ class GroupStatusController extends Controller
                         'plan_sah'          => round($group->sum('plan_sah'), 2),
                         'plan_man_w_h'      => round($group->sum('plan_man_w_h'), 2),
                         'plan_eff'          => round($group->avg('plan_eff'), 2),
+                        'costing_eff'       => round($group->avg('costing_eff'), 2),
                         'plan_target'       => round($group->sum('plan_target'), 2),
                     ];
                 });
@@ -1994,6 +2008,8 @@ class GroupStatusController extends Controller
                     'mtd_actual_sah' => $mtd[$id]['sah'] ?? 0,
                     'daily_plan_eff' => $day[$id]['plan_eff'] ?? 0,
                     'mtd_plan_eff' => $mtd[$id]['plan_eff'] ?? 0,
+                    'daily_costing_eff' => $day[$id]['costing_eff'] ?? 0,
+                    'mtd_costing_eff' => $mtd[$id]['costing_eff'] ?? 0,
                     'daily_plan_target' => $day[$id]['plan_target'] ?? 0,
                     'mtd_plan_target' => $mtd[$id]['plan_target'] ?? 0,
                 ]

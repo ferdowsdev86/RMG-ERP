@@ -1427,7 +1427,7 @@ class InitialInventoryController extends Controller
         ->get();
 
         $this->items = $pi_data->pluck('item_name')->unique()->filter()->toArray();
-        $this->styles = $pi_data->pluck('mr_style_stl_id')->unique()->filter()->toArray();
+        $this->styles = $pi_data->pluck('stl_id')->unique()->filter()->toArray();
         $this->orders = $pi_data->pluck('order_id')->unique()->filter()->toArray();
 
         // $visibilityConditions = [

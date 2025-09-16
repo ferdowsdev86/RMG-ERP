@@ -680,6 +680,30 @@
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                     Inventory
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;">
+                                                                                <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
+                                                                                <label for="qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">QC</span></label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;margin-right: 15px;">
+                                                                                <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
+                                                                                <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <!-- <div class="d-flex gap-3 flex-wrap">
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.qc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="qc" checked="">
+                                                                            <label class="form-check-label text-white" for="qc"> QC</label>
+                                                                        </div>
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.nonQc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="non-qc" checked="">
+                                                                            <label class="form-check-label text-white" for="non-qc">Not QC</label>
+                                                                        </div>
+                                                                    </div> -->
                                                                 </th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible ||(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
                                                                 <!-- <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">Liability</th> -->
@@ -692,7 +716,7 @@
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
                                                                 <th style="width: 110px; color: #ffffff;" class="vertical-align no-wrap" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
                                                                     Inventory<br />
-                                                                    <div class="d-flex gap-3 flex-wrap">
+                                                                    <!-- <div class="d-flex gap-3 flex-wrap">
                                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
                                                                             <input v-model="fields.qc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="qc" checked="">
                                                                             <label class="form-check-label text-white" for="qc"> QC</label>
@@ -701,7 +725,9 @@
                                                                             <input v-model="fields.nonQc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="non-qc" checked="">
                                                                             <label class="form-check-label text-white" for="non-qc">Not QC</label>
                                                                         </div>
-                                                                    </div>
+                                                                    </div> -->
+
+                                                                    
                                                                 </th>
                                                                 <!-- <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible">Booking</th> -->
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">Stock</th>

@@ -59,7 +59,7 @@
                                 <input class="form-control" placeholder="To Date" type="date" v-model.lazy="options.filter.to_date">
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group has-float-label">
                                 <v-select multiple :options="attributes.coa_ids"
                                     label="name" placeholder="Select Please"
@@ -69,8 +69,13 @@
                                 <label for="coa_id">Ledger</label>
                             </div>
                         </div>
-                        <div class="col-md-2">
-                            <button class="btn btn-sm btn-primary btn-block" @click="getEntryIds" v-if="parseFloat(this.approvalData.ids.length) > 0" :disabled="saveBtnDisable">
+                        <div class="col-md-3" v-if="parseFloat(this.approvalData.ids.length) > 0">
+                            <div class="form-group has-float-label w-50 float-left">
+                                <input class="form-control w-75" type="number" v-model="fields.inc_dec">
+                                <label>Reduce by %</label>
+                            </div>
+                            
+                            <button class="btn btn-primary w-50" @click="getEntryIds" :disabled="saveBtnDisable">
                                 <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
                                 <i class="fa fa-save" v-else></i> Transfer
                             </button>
@@ -112,26 +117,28 @@
                                     </tr>    
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center" v-if="dataLoading">
+                                    <tr v-if="dataLoading" class="text-center">
                                         <th colspan="10">Data Loading. Please wait...</th>
                                     </tr>
-                                    <tr v-else v-for="(dt, i) in entryData" :key="i">
-                                        <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">
-                                            <div class="custom-control custom-checkbox" v-if="parseFloat(dt.tr_to_audit) === 0">
-                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${dt.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="dt.id">
-                                                <label class="custom-control-label" :for="`select_all_${dt.id}`"></label>
-                                            </div>
-                                        </td>
-                                        <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
-                                        <td class="text-center">{{ dt.date }}</td>
-                                        <td class="text-center">{{ dt.code }}</td>
-                                        <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'D') }}</a></td>
-                                        <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'C') }}</a></td>
-                                        <td>{{ dt.notes }}</td>
-                                        <td class="text-right">{{ dt.debit }}</td>
-                                        <td class="text-right">{{ dt.credit }}</td>
-                                    </tr>
+                                    <template v-else>
+                                        <tr v-for="(dt, i) in entryData" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox" v-if="parseFloat(dt.tr_to_audit) === 0">
+                                                    <input type="checkbox" class="custom-control-input" :id="`select_all_${dt.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="dt.id">
+                                                    <label class="custom-control-label" :for="`select_all_${dt.id}`"></label>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
+                                            <td class="text-center">{{ dt.date }}</td>
+                                            <td class="text-center">{{ dt.code }}</td>
+                                            <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'D') }}</a></td>
+                                            <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'C') }}</a></td>
+                                            <td>{{ dt.notes }}</td>
+                                            <td class="text-right">{{ fields.inc_dec && (approvalData.ids).includes(dt.id) ? dt.debit - (dt.debit * (fields.inc_dec/100)) : dt.debit }}</td>
+                                            <td class="text-right">{{ fields.inc_dec && (approvalData.ids).includes(dt.id) ? dt.credit - (dt.credit * (fields.inc_dec/100)) : dt.credit }}</td>
+                                        </tr>
+                                    </template>                                    
                                 </tbody>
                             </table>
                         </div>
@@ -193,6 +200,9 @@ export default {
             selectAll:false,
             approvalData:{
                 ids:[]
+            },
+            fields: {
+                inc_dec: 0
             },
             checkPerPage: "",
             showPerPage: [10, 20, 30, 50, 100, "All"],

@@ -57,6 +57,7 @@
                                                     <td style="width: 10%;border-top: none !important;font-weight:bold;">Date:</td>
                                                     <td style="width: 15%;border-top: none !important;font-weight:bold;">Unit:</td>
                                                     <td style="width: 30%;border-top: none !important;font-weight:bold;">Fiscal Year:</td>
+                                                    <td style="width: 30%;border-top: none !important;font-weight:bold;"></td>
                                                 </tr>
                                                 <tr>
                                                     <td style="width: 15%;border-top: none !important;">{{ entry.code }}</td>
@@ -64,6 +65,9 @@
                                                     <td style="width: 15%;border-top: none !important;">{{ entry.unit.hr_unit_name }}</td>
                                                     <td style="width: 30%;border-top: none !important;">
                                                     {{ entry.fiscal_year.title ? entry.fiscal_year.title : '' }}&nbsp;|&nbsp;{{ dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end) }}
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-primary" @click="updateAuditEntry">Update</button>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -89,11 +93,16 @@
                                                             </a>
                                                             <br>{{entry_item.narration}}
                                                         </td>
-                                                        <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
-                                                        <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
+                                                        <td class="text-right" style="text-align:right;">
+                                                            <input type="number" class="form-control" v-if="entry_item.debit_credit == 'D'" v-model="entry_item.amount">
+                                                            <!-- {{ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }} -->
+                                                        </td>
+                                                        <td class="text-right" style="text-align:right;">
+                                                            <input type="number" class="form-control" v-if="entry_item.debit_credit == 'C'" v-model="entry_item.amount">
+                                                            <!-- {{ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }} -->
+                                                        </td>
                                                     </tr>
                                                 </template>
-
                                             </tbody>
                                             <tfoot>
                                                 <tr>
@@ -199,18 +208,23 @@ export default {
             entries:[],
             jsonData: [],
             jsonDataModal:false,
-            types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' }
+            types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' },
+            inputField: {
+                total_dr: 0,
+                total_cr: 0
+            }
         };
     },
     props: ["item","vat_tax","entry_ids"],
     created() {
         this.loader = true;
         this.getJournal();
-        console.log(this.entry_ids);
     },
     methods: {
-        showJsonData(data)
-        {
+        updateAuditEntry(){
+            console.log(this.entries);
+        },
+        showJsonData(data){
             this.jsonDataModal = true;
             this.jsonData = data;
         },

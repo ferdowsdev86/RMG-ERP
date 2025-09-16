@@ -4215,7 +4215,7 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
-                            DB::raw("SUM(inv.qty) as receive"),
+                            DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
@@ -4527,8 +4527,8 @@ class GateIn2InventoryController extends Controller
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
-                        // 'issue'                 => $row->issue,
-                        'issue'                 => (float) 0,
+                        'issue'                 => $row->issue,
+                        // 'issue'                 => (float) 0,
                         'issue_rolls'           => (int) 0,
                     ];
                 }
@@ -4810,7 +4810,7 @@ class GateIn2InventoryController extends Controller
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
         ];
 
-        $data = $collectionOfGrpData->values();
+        $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
         // $data = $collectionOfGrpData->values()->sortBy(function ($item) {
         //     return is_null($item['order_id']) ? 1 : 0;
         // })->values();

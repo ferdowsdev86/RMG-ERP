@@ -1520,7 +1520,7 @@ class BankAdviceController extends Controller
                     $journalInfo['item_details'][] = ['key'=> 'STL AMOUNT','value'=>'USD '. $value['stl_amount']];
                 }else{
                     $data['type'] = 'error';
-                    $data['message'] = 'DAD Account Missing';
+                    $data['message'] = 'STL Account Missing';
                     return $data;
                 }
             }

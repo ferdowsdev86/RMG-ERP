@@ -1583,8 +1583,9 @@ class NewChallanController extends Controller
                 $data['wash_colors'] = DB::table('mbm_production.pr_challan_wash_colors as wc')
                 ->join('mr_order_entry as o','wc.order_id','o.order_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+                ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
                 ->where('wc.pr_challan_master_id',$id)
-                ->selectRaw("wc.*,b.b_name")
+                ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name")
                 ->get()
                 ->toArray();
             }
@@ -1860,7 +1861,7 @@ class NewChallanController extends Controller
                     'd.clr_name',
                     'b.prod_unit as unit_id',
                     'b.mr_buyer_b_id','em.invoice_no as invoice','epo.inv_qty','em.id as export_master_id','epo.id as export_child_id',
-                    'e.cnt_name','u.hr_unit_short_name as prod_unit'
+                    'e.cnt_name','u.hr_unit_short_name as prod_unit','b.mr_brand_br_id'
                 )->get();
 
             // $exp_data = DB::table('mbmcomm.export_child_po_info as a')
@@ -2138,6 +2139,7 @@ class NewChallanController extends Controller
                 ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+                ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
                 ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
                     $q->where('o.prod_unit',$unit_id);
                 })
@@ -2162,7 +2164,7 @@ class NewChallanController extends Controller
                 ->groupBy(['o.mr_style_stl_id','po.mr_order_entry_order_id','po.clr_id'])
                 ->select(DB::raw("SUM(po.po_qty) as clr_qty"),'o.order_code','s.stl_no','b.b_id','b.b_name',
                 'po.po_ex_fty','o.order_id','s.stl_id','po.clr_id',
-                'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name')
+                'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'mbr.br_id', 'mbr.br_name')
                 ->get();
         }
 
@@ -2174,9 +2176,11 @@ class NewChallanController extends Controller
                 'clr_id' => $q->clr_id,
                 'hr_unit_id' => $q->hr_unit_id,
                 'b_id' => $q->b_id,
+                'br_id' => $q->br_id,
                 'order_code' => $q->order_code,
                 'stl_no' => $q->stl_no,
                 'b_name' => $q->b_name,
+                'br_name' => $q->br_name,
                 'clr_name' => $clr,
                 'color' => $q->clr_name,
                 'clr_qty' => $q->clr_qty,

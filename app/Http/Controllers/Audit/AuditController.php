@@ -28,6 +28,9 @@ use App\Models\PmsModels\Accounts\AuditEntryItem;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\SupplierLedgers;
+use \App\Models\PmsModels\Accounts\ChartOfAccount;
+use \App\Models\PmsModels\Accounts\Entry;
+use \App\Models\PmsModels\Accounts\EntryItem;
 
 use DB, Auth, Schema;
 class AuditController extends Controller{
@@ -35,8 +38,218 @@ class AuditController extends Controller{
     	return view('audit.index');
     }
 
-    public function ledgerStatement(Request $req){
+    public function ledgerStatement(){
         return view('audit.report.ledger-statement');
+    }
+
+    public function getLedgerData(Request $req){
+        $unit_ids       = $req->unit_ids;
+        $cost_center    = $req->cost_center ? json_decode($req->cost_center) : '';
+        $cost_center    = $cost_center && isset($cost_center->id) ? $cost_center->id : '';
+        $sub_cost_cnt   = $req->sub_cost_center ? json_decode($req->sub_cost_center) : '';
+        // $sub_cost_cnt    = $sub_cost_cnt ? $sub_cost_cnt->id : '';
+        $coa_id         = $req->coa_id ?? $req->coa_id['id'];
+        $supplier_id    = $req->supplier_id ?? $req->supplier_id;
+        $from           = $req->start_date ?? $req->start_date;
+        $to             = $req->end_date ?? $req->end_date;
+        
+        $unit_ids2 = '';
+        // dd($unit_ids, $cost_center, $sub_cost_cnt, $coa_id, $from, $to);
+        if($coa_id){
+            $cost_centres = [];
+            if(count($unit_ids) > 0){
+                for($i = 0; $i < count($unit_ids); $i++){
+                    $unit_ids2 .= $unit_ids[$i].',';
+                    if($cost_center){
+                        $cost_centres[] = DB::table('pms.cost_centres')->where('hr_unit_id', $unit_ids[$i])->where('name', $cost_center)->first()->id;
+                    }
+                }
+            }
+
+            $hr_unit_id = $unit_ids == ['all'] ? Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id') : $unit_ids;
+            $opBalances = DB::table('hr_unit as u')
+            ->join('pms.audit_entries as e','e.unit_id', 'u.hr_unit_id')
+            ->join('pms.audit_entry_items as ei','ei.entry_id', 'e.id')
+            ->select('u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_full_name', 'u.hr_unit_id as unit_id')
+            ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
+            ->where('e.date', '<=', $from)
+            ->where('e.date', '>=', '2024-11-01')
+            ->whereIn('e.unit_id', $hr_unit_id)
+            ->groupBy('e.unit_id')
+            ->get();
+            $opBalanceUnitIds = collect($opBalances)->pluck('unit_id', 'unit_id')->unique();
+            // dd($opBalanceUnitIds);
+            $unitList = DB::table('hr_unit')->whereIn('hr_unit_id', $hr_unit_id)->pluck('hr_unit_short_name', 'hr_unit_id')??[];
+            foreach ($hr_unit_id as $u) {
+                if(!isset($opBalanceUnitIds[$u])){
+                    $opBalances[] = (object)[
+                        'unit' => $unitList[$u]??null,
+                        'unit_id' => $u,
+                        'unit_full_name' => $unitList[$u] ?? null,
+                        'opening_balance' => 0
+                    ];
+                }
+            }
+            
+            //dd($opBalances);
+            if($from <= '2024-11-01'){
+                $from = '2024-11-01';
+            }
+
+            $entries1 = AuditEntry::with([
+                'entryType',
+                'items.chartOfAccount.accountGroup.accountClass',
+                'items.costCentre',
+                'items.costCentre.unit',
+                'supplierLedgers',
+                // 'billReceive'
+            ])
+            ->whereBetween('date', [$from, $to])
+            ->whereHas('items', function($query) use($coa_id, $cost_centres, $supplier_id){
+                $query->where('amount', '>', 0)
+                ->where('chart_of_account_id', $coa_id);
+                if($cost_centres){
+                    $query->whereIn('cost_centre_id', $cost_centres)
+                    ->orWhereIn('sub_cost_center_id', $cost_centres);
+                }
+            })
+            // ->when($supplier_id, function ($q) use ($supplier_id, $supplier_name) {
+            //     $q->where(function ($p) use ($supplier_name) {
+            //         $p->where('json_details', 'like', '%' . $supplier_name . '%')
+            //         ->orWhere('notes', 'like', '%' . $supplier_name . '%')
+            //         ->orWhereHas('items', function ($query) use ($supplier_name) {
+            //             $query->where('narration', 'like', '%' . $supplier_name . '%');
+            //         });
+            //     });
+            // })
+            ->whereIn('unit_id', $hr_unit_id)
+            ->orderBy('date','asc')
+            ->get();
+            // return $entries1;
+
+            $entries = [];
+            foreach($opBalances as $k => $opBalance){
+                $unit_entries = [];
+                $unit_closing_balance = 0;
+                $sl = 0;
+                $total_debit = $total_credit = 0;
+                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $coa_id, 1)['opening_balance'];
+                foreach($entries1 as $kk => $entry){
+                    //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
+                    if($entry->unit_id == $opBalance->unit_id) {
+                        $debit = $credit = 0;
+                        $cost_center = $cost_center_code = "";
+                        if($entry->items->where('chart_of_account_id', $coa_id)->count() > 0){
+                            $coa_collects = collect($entry->items);
+                            foreach($coa_collects->where('chart_of_account_id', $coa_id) as $key => $item){
+                                $cost_center = $item->costCentre->name;
+                                $cost_center_code = $item->costCentre->code;
+                                $debit += ($item->debit_credit == "D" ? $item->amount : 0);
+                                $credit += ($item->debit_credit == "C" ? $item->amount : 0);
+                            }
+                        }
+
+                        if($sl == 0){
+                            //$unit_closing_balance = $opBalance->opening_balance + $debit - $credit;
+                            $unit_closing_balance = $op_bal + $debit - $credit;
+                        } else {
+                            $unit_closing_balance = $unit_closing_balance + $debit - $credit;
+                        }
+
+                        $total_debit += $debit;
+                        $total_credit += $credit;
+
+                        $entry_notes = $entry->notes;
+                        if($entry->purchaseOrder){
+                            $entry_notes .= ucwords(str_replace('-', ' ', $entry->purchaseOrder->type));
+                        } else if($entry->items->first() && $entry->items->first()->narration){
+                            $entry_notes .= $entry->items->first()->narration;
+                        }
+
+                        $supplier_hit = 1;
+                        $ep = [
+                            //service bill (subject type)
+                            'Bill Payable', 
+                            'Bill Settlement', 
+                            'Bill Vat & Tax', 
+                            'courier-bill-payment', 
+                            'service-bill-supplier-payment', 
+
+                            //po bill (subject type)
+                            'po-bill', 
+                            'supplier-payment', 
+                            'supplier_payment_loan_creation', 
+                            'tt_rtgs_payment', 
+                            'supplier-advance-adjustment', 
+                            'bill_vat_tax'
+                        ];
+
+                        if(in_array($entry->subject_type, $ep)){
+                            if(isset($entry->supplierLedgers) && count($entry->supplierLedgers) == 0){
+                                $supplier_hit = 0;
+                            }
+                        }
+                        
+                        $unit_entries[] = (object) [
+                            'id' => $entry->id,
+                            'date' => $entry->date,
+                            'number' => $entry->number,
+                            'code' => $entry->code,
+                            'notes' => $entry_notes,
+                            'entry_type' => $entry->entryType->name,
+                            'cost_center' => $cost_center,
+                            'cost_center_code' => $cost_center_code,
+                            'supplier_info' => getEntryVendor($entry),
+                            'supplier_hit' => $supplier_hit,
+                            'debit' => $debit,
+                            'credit' => $credit,
+                            'unit_closing_balance' => $unit_closing_balance,
+                            'debit_items' => $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']',
+                            'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
+                        ];
+
+                        $sl++;
+                    }
+                }
+                
+                //return $unit_entries;
+                $sl = 0;                
+                $entries[] = (object) [
+                    'unit' => $opBalance->unit,
+                    'unit_id' => $opBalance->unit_id,
+                    'op_balance' => $opBalance->opening_balance,
+                    'unit_full_name' => $opBalance->unit_full_name,
+                    'op_bal' => $op_bal,
+                    'entries' => $unit_entries,
+                    'total_debit' => $total_debit,
+                    'total_credit' => $total_credit,
+                    'unit_clb' => $op_bal + $total_debit - $total_credit
+                ];
+            }
+
+            $grob = collect($entries)->sum('op_bal');
+            $grdr = collect($entries)->sum('total_debit');
+            $grcr = collect($entries)->sum('total_credit');
+            $grcb = collect($entries)->sum('unit_clb');
+
+            $data = [
+                'chart_of_account_id' => $coa_id,
+                'from' => $from,
+                'to' => $to,
+                'grand_ob' => $grob,
+                'grand_dr' => $grdr,
+                'grand_cr' => $grcr,
+                'grand_cb' => $grcb,
+                'entries' => $entries,
+                'unit_ids' => $hr_unit_id,
+                'cost_center_id' => $cost_center,
+                'openingBalances' => $opBalances,
+                'units' => Unit::select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->orderBy('hr_unit_short_name', 'asc')->get(),
+                // 'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_cnt.'&currency_id=1&chart_of_account_id='.$coa_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids2, ','))
+            ];
+
+            return $data;
+        }
     }
 
     public function trialBalance(Request $req){
@@ -637,7 +850,7 @@ class AuditController extends Controller{
                 'child_1.code as child1_code'
             )
             ->get();
-        $coas = DB::table('pms.chart_of_accounts as coa')
+        $grouped = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
             ->select(
                 'ag.name as group',
@@ -645,13 +858,14 @@ class AuditController extends Controller{
                 'coa.name as coa_name',
                 'coa.id as coa_id'
             )
-            ->orderBy('coa.name', 'asc')
+            ->orderBy('ag.name')
+            ->orderBy('coa.name')
             ->get()
             ->groupBy('group')
             ->map(function ($items, $group) {
                 return [
-                    'header' => $group,
-                    'children' => $items->map(function ($item) {
+                    'group' => $group,
+                    'items' => $items->map(function ($item) {
                         return [
                             'id' => $item->coa_id,
                             'name' => $item->coa_name,
@@ -661,7 +875,7 @@ class AuditController extends Controller{
                 ];
             })
             ->values();
-        $data['coas'] = $coas;
+        $data['coas'] = $grouped;
         return $data;
     }
 }

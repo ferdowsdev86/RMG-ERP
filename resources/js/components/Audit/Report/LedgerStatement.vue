@@ -4,7 +4,7 @@
             <h3 class="card-title mb-0">Ledger Statement</h3>
         </div>
         <div class="card-body pb-0">
-            <div class="row">
+            <div class="form-group row">
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
                         <v-select v-model="filter.unit_ids" multiple :options="units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit..." @input="getCostCenter"></v-select>
@@ -25,40 +25,12 @@
                 </div>
                 <div class="col-lg-3">
                     <div class="form-group has-float-label select-search-group">
-                        <v-select
-                             v-model="filter.coa_id"
-                            :items="coaOptions"
-                            item-text="name"
-                            item-value="id"
-                            label="Select COA"
-                            :menu-props="{ maxHeight: '400' }"
-                            dense
-                        >
-                            <template v-slot:selection="{ item }">
-                                {{ item.name }} ({{ item.code }})
-                            </template>
-
-                            <template v-slot:item="{ item, on, attrs }">
-                            <v-list-item
-                                v-if="item.header"
-                                :key="item.header"
-                                class="font-weight-bold"
-                            >{{ item.header }}</v-list-item>
-                            <v-list-item
-                                v-else
-                                v-bind="attrs"
-                                v-on="on"
-                                :key="item.id"
-                            >
-                                <v-list-item-content>
-                                <v-list-item-title>
-                                    {{ item.name }} ({{ item.code }})
-                                </v-list-item-title>
-                                </v-list-item-content>
-                            </v-list-item>
-                            </template>
+                        <v-select v-model="filter.coa_id"
+                            :options="ledgers" id="coa_id" label="value"
+                            :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                            placeholder="Select Please...">
                         </v-select>
-                        <label><strong>Ledger</strong></label>
+                        <label for="coa_id"><strong>Ledger Head</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-3">
@@ -69,23 +41,120 @@
                 </div>
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
-                        <input type="date" name="from" id="from" class="form-control">
+                        <input type="date" v-model="filter.start_date" id="from" class="form-control">
                         <label><strong>Start Date</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-2">
                     <div class="form-group has-float-label select-search-group">
-                        <input type="date" name="to" id="to" class="form-control">
+                        <input type="date" v-model="filter.end_date" id="to" class="form-control">
                         <label><strong>End Date</strong></label>
                     </div>
                 </div>
                 <div class="col-lg-5">
-                    <button class="btn btn-primary">
+                    <button class="btn btn-primary" @click="getData">
                         <i class="fa fa-search"></i>
                     </button>
                     <button class="btn btn-danger">
                         <i class="fa fa-refresh"></i>
                     </button>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-lg-12">
+                    <div class="row" v-if="loader">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <table v-else class="table table-bordered export-table" id="export_data_excel" border="1">
+                        <thead>
+                            <tr class="text-center bg-primary">
+                                <th width="50"><strong>Sl</strong></th>
+                                <td width="100"><strong>Date</strong></td>
+                                <td width="200"><strong>Cost Center</strong></td>
+                                <td width="140"><strong>Reference</strong></td>
+                                <td width="300"><strong>Ledger</strong></td>
+                                <td style="white-space: normal;"><strong>Narration</strong></td>
+                                <td class="text-right" width="130"><strong>Debit</strong></td>
+                                <td class="text-right" width="130"><strong>Credit</strong></td>
+                                <td class="text-right" width="170"><strong>Balance</strong></td>
+                            </tr>
+                            <tr class="bg-lightgreen">   
+                                <td colspan="6">
+                                    <h4 class="py-2 font-weight-bold">
+                                        <label class="float-right font-weight-bold">Grand Opening</label>
+                                    </h4>
+                                </td>
+                                <td class="text-right" width="150">{{ grand_ob > 0 ? grand_ob : 0 }}</td>
+                                <td class="text-right" width="150">{{ grand_ob < 0 ? -grand_ob : 0 }}</td>
+                                <td width="150"></td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template v-for="(unit, u) in rspData.entries">
+                                <tr class="bg-aliceblue" :key="u">   
+                                    <td colspan="4"><strong>{{ unit.unit_full_name }}</strong></td>
+                                    <td colspan="2" class="text-right">Opening Balance ({{ unit.unit }})</td>
+                                    <td class="text-right">{{ unit.op_bal > 0 ? unit.op_bal : 0 }}</td>
+                                    <td class="text-right">{{ unit.op_bal < 0 ? -unit.op_bal : 0 }}</td>
+                                    <td></td>
+                                </tr>
+                                <tr v-for="(dt, i) in unit.entries" :key="i">
+                                    <td class="text-center">{{ i+1 }}</td>
+                                    <td class="text-center">{{ dt.date }}</td>
+                                    <td>{{ dt.cost_center }}</td>
+                                    <td class="text-center">{{ dt.code }}</td>
+                                    <td>
+                                        <a class="text-primary" @click="getShortDetails(dt)">
+                                            <p>Debit: {{ dt.debit_items }}</p>
+                                            <p>Credit: {{ dt.credit_items }}</p>
+                                        </a>
+                                    </td>
+                                    <td>{{ dt.notes }}</td>
+                                    <td class="text-right">{{ dt.debit > 0 ? dt.debit : 0 }}</td>
+                                    <td class="text-right">{{ dt.credit > 0 ? dt.credit : 0 }}</td>
+                                    <td class="text-right">{{ dt.unit_closing_balance }}</td>
+                                </tr>
+                                <tr :key="u">
+                                    <td colspan="6" class="text-right"><strong>Closing Balance - [{{ unit.unit }}]</strong></td>
+                                    <td class="text-right"><strong>{{ unit.total_debit }}</strong></td>
+                                    <td class="text-right"><strong>{{ unit.total_credit }}</strong></td>
+                                    <td class="text-right"><strong>{{ unit.unit_clb }}</strong></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
+                                <td class="text-right"><strong>{{ this.rspData.grand_dr }}</strong></td>
+                                <td class="text-right"><strong>{{ this.rspData.grand_cr }}</strong></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" class="text-right"><strong>Total Closing Balance</strong></td>
+                                <td class="text-right"><strong>{{ this.rspData.grand_cb > 0 ? this.rspData.grand_cb : 0 }}</strong></td>
+                                <td class="text-right"><strong>{{ this.rspData.grand_cb < 0 ? -this.rspData.grand_cb : 0 }}</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             </div>
         </div>
@@ -103,26 +172,46 @@ export default {
             unit_sub_cost_centers: [],
             suppliers: [],
             groups: [],
-            coaOptions: [],
-            filter: {
+            selectedCoa: null,
+            ledgers:[],
+            rspData: [],
+            grand_ob: 0,
+            filter: {                
                 unit_ids: [],
                 cost_center: {},
                 sub_cost_center: {},
                 coa_id: '',
-                supplier_id: ''
+                supplier_id: '',
+                start_date: '',
+                end_date: ''
             }
         }
     },
     created() {
         this.loadAttributes();
+        this.ledgerList();
     },
     methods: {
+        async getData(){
+            this.rspData = [];
+            this.loader = true;
+            await axios.get("/audit/report/get-ledger-data", {
+                params: this.filter
+            })
+            .then((rsp) => {
+                console.log(rsp);
+                this.rspData = rsp.data;
+                this.grand_ob = rsp.data.grand_ob;
+                this.loader = false;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
         async loadAttributes(){
             await axios.get("/audit/get-attributes")
             .then((rsp) => {
                 this.units          = Object.values(rsp.data.units);
-                this.coaOptions     = Object.values(rsp.data.coas);
-                console.log(this.coaOptions);
                 this.groups         = Object.values(rsp.data.groups);
                 this.cost_centers   = Object.values(rsp.data.cost_centers);
             })
@@ -139,10 +228,23 @@ export default {
             );
         },
         getSubCostCenter(){
+            this.filter.cost_center_id = this.filter.cost_center.id;
             this.unit_sub_cost_centers = this.unit_cost_centers.filter(item =>
                 this.filter.cost_center.name == 'COMMON' && item.name != 'COMMON'
             );
-        }
+        },
+        async ledgerList(){
+            this.ledgers = [];            
+            await axios
+                .get('/accounting/ledger-report-coa-list')
+                .then((res) => {
+                    this.ledgers = Object.values(res.data);
+                    console.log(this.ledgers);
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
     }
 }
 </script>

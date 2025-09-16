@@ -4360,6 +4360,9 @@ class GateIn2InventoryController extends Controller
                         // ->when(count($orderIds) > 0, function ($q) use ($orderIds) {
                         //     $q->whereIn('mo.order_id', $orderIds);
                         // })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
+                            $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY, function ($q) {
                             $q->where("mo.order_type", OrderEntry::ORDER_TYPE_LIABILITY);
                         })

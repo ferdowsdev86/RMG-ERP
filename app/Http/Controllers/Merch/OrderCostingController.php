@@ -175,12 +175,11 @@ class OrderCostingController extends Controller
                             // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
                             // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
                             $q->required_qty = ceil(($q->garments_qty * $q->unit_consumption) / (float)$size);
+                            $q->total_value = number_format((float)($q->precost_unit_price * $q->required_qty), 4, '.', '');
                         }
                         if($size > 0){
                             $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / (float)$size), 4, '.', '');
                         }
-                        
-                        // $q->total_value = number_format((float)($q->precost_unit_price * $q->garments_qty), 4, '.', '');
                     }
                     return $q;
                 });

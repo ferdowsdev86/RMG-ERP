@@ -709,6 +709,11 @@
                                         <td style="text-align: center;text-transform: uppercase;">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
                                         <td></td>
                                     </tr>
+                                    <tr>
+                                        <td colspan="3" style="text-align: right;"><b>Total</b></td>
+                                        <td style="text-align: right;"></td>><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
+                                        <td colspan="2">/td>
+                                    </tr>
                                 </template>
                             </tbody>
                         </table>

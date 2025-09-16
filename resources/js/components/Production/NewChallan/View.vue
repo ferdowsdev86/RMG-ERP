@@ -457,6 +457,7 @@
                                 <tr>
                                     <th scope="col" style="text-align: center;">SL</th>
                                     <th scope="col" style="text-align: center;">Buyer</th>
+                                    <th scopr="col" style="text-align: center;">Brand</th>
                                     <th scope="col" style="text-align: center;">Order No</th>
                                     <th scope="col" style="text-align: center;">Style No</th>
                                     <th scope="col" style="text-align: center;">Color</th>
@@ -481,6 +482,9 @@
                                         {{ order_item.b_name }}
                                     </td>
                                     <td style="text-align: center;">
+                                        {{ order_item.br_name }}
+                                    </td>
+                                    <td style="text-align: center;">
                                         {{ order_item.order_code }}
                                     </td>
                                     <td style="text-align: center;">{{ order_item.stl_no }}</td>
@@ -501,7 +505,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="font-weight: 600 !important;text-align: right;" colspan="5">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="6">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.clr_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
@@ -711,8 +715,8 @@
                                     </tr>
                                     <tr>
                                         <td colspan="3" style="text-align: right;"><b>Total</b></td>
-                                        <td style="text-align: right;"></td>><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
-                                        <td colspan="2">/td>
+                                        <td style="text-align: right;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
+                                        <td colspan="2"></td>
                                     </tr>
                                 </template>
                             </tbody>

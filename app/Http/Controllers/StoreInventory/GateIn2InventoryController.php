@@ -3889,8 +3889,11 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("SUM(CASE WHEN f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as receive"),
 
+                            // Liability order fabric count
+                            DB::raw("SUM(CASE WHEN mo.order_type = 8 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as liability_qty"),
+
                             // Inprocess qty
-                            DB::raw("SUM(CASE WHEN f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
+                            DB::raw("SUM(CASE WHEN mo.order_type != 8 AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
                             DB::raw("COUNT(CASE WHEN f.roll_type IN (1, 2, 3) THEN 1 END) as inprocess_rolls"),
 
                             // Claimed qty and roll count
@@ -4121,7 +4124,8 @@ class GateIn2InventoryController extends Controller
                     'pi'                        => $row->pi,
                     'pi_id'                     => $row->pi_id,
                     'pi_no'                     => $row->pi_no,
-                    'store_in_hand'             => round((float) $row->inprocess_qty,  2),
+                    'liability_qty'             => $row->liability_qty,
+                    'store_in_hand'             => round((float) $row->inprocess_qty + $row->liability_qty,  2),
                     'checked_rolls'             => (int) $row->checked_rolls,
                     'incomplete_stock_qty'      => round((float) $row->inprocess_qty, 2),
                     'inprocess_rolls'           => (int) $row->inprocess_rolls,
@@ -4211,22 +4215,25 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
-                            DB::raw("SUM(inv.qty) as receive"),
+                            DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
                             DB::raw("COUNT(CASE WHEN f.roll_type = 2 THEN 1 END) as claimed_rolls"),
+                            
+                            // Liability order fabric count
+                            DB::raw("SUM(CASE WHEN mo.order_type = 8 THEN inv.remaining_qty ELSE 0 END) as liability_qty"),
 
                             // Inprocess qty
-                            DB::raw("SUM(CASE WHEN inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
+                            DB::raw("SUM(CASE WHEN mo.order_type != 8 AND inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
                             DB::raw("COUNT(CASE WHEN inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
 
                             // Claimed qty and roll count
-                            DB::raw("SUM(CASE WHEN inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
+                            DB::raw("SUM(CASE WHEN mo.order_type != 8 AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
                             DB::raw("COUNT(CASE WHEN inv.roll_stage = 2 THEN 1 END) as stock_rolls"),
 
                             // Deleted qty and roll count
-                            DB::raw("SUM(CASE WHEN inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
+                            DB::raw("SUM(CASE WHEN mo.order_type != 8 AND inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
                             DB::raw("COUNT(CASE WHEN inv.roll_stage = 3 THEN 1 END) as leftover_rolls"),
 
                             // issued qty and roll count
@@ -4353,6 +4360,9 @@ class GateIn2InventoryController extends Controller
                         // ->when(count($orderIds) > 0, function ($q) use ($orderIds) {
                         //     $q->whereIn('mo.order_id', $orderIds);
                         // })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
+                            $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY, function ($q) {
                             $q->where("mo.order_type", OrderEntry::ORDER_TYPE_LIABILITY);
                         })
@@ -4510,6 +4520,7 @@ class GateIn2InventoryController extends Controller
                         'pi'                    => $row->pi,
                         'pi_id'                 => $row->pi_id,
                         'pi_no'                 => $row->pi_no,
+                        'liability_qty'         => $row->liability_qty,
                         'store_in_hand'         => (float) 0,
                         'checked_rolls'         => $row->checked_rolls,
                         'incomplete_stock_qty'  => (float) 0,
@@ -4519,24 +4530,26 @@ class GateIn2InventoryController extends Controller
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
-                        // 'issue'                 => $row->issue,
-                        'issue'                 => (float) 0,
+                        'issue'                 => $row->issue,
+                        // 'issue'                 => (float) 0,
                         'issue_rolls'           => (int) 0,
                     ];
                 }
 
                 if (isset($groupedData[$key])) {
+                    $groupedData[$key]['liability_qty']         = round((float)$row->liability_qty, 2);
                     $groupedData[$key]['inventory_qty']         = round((float)$row->inventory_qty, 2);
                     $groupedData[$key]['inventory_rolls']       = (int)$row->inventory_rolls;
                     $groupedData[$key]['stock_qty']             = round((float)$row->stock_qty, 2);
                     $groupedData[$key]['stock_rolls']           = (int)$row->stock_rolls;
                     $groupedData[$key]['leftover']              = round((float)$row->leftover, 2);
                     $groupedData[$key]['leftover_rolls']        = (int)$row->leftover_rolls;
-                    $groupedData[$key]['receive']               = $groupedData[$key]['receive'] + (float)$row->receive;
+                    $groupedData[$key]['receive']               = (float)$groupedData[$key]['receive'] + (float)$row->receive;
                     $groupedData[$key]['store_in_hand']         = $groupedData[$key]['store_in_hand'] 
                                                                     + (float)$groupedData[$key]['inventory_qty'] 
                                                                     + $groupedData[$key]['stock_qty'] 
-                                                                    + $groupedData[$key]['leftover'];
+                                                                    + $groupedData[$key]['leftover']
+                                                                    + $groupedData[$key]['liability_qty'];
 
                     $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
                     $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
@@ -4761,6 +4774,8 @@ class GateIn2InventoryController extends Controller
                 $selected_quantities[] = 'leftover';
             }
 
+            $selected_quantities[] = 'liability_qty';
+
             $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {
                 return empty($selected_quantities) || collect($selected_quantities)->contains(function ($qty) use ($item) {
                     return isset($item[$qty]) && $item[$qty] > 0;
@@ -4780,6 +4795,7 @@ class GateIn2InventoryController extends Controller
         $summary = [
             'serial'                => '-1',
             'order_qty'             => number_format($collectionOfGrpData->sum('order_qty'), 2, '.', ','),
+            'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
             'store_in_hand'         => $collectionOfGrpData->sum('store_in_hand'),
             'checked_rolls'         => number_format($collectionOfGrpData->sum('checked_rolls'), 2, '.', ','),
             'incomplete_stock_qty'  => number_format($collectionOfGrpData->sum('incomplete_stock_qty'), 2, '.', ','),
@@ -4797,7 +4813,7 @@ class GateIn2InventoryController extends Controller
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
         ];
 
-        $data = $collectionOfGrpData->values();
+        $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
         // $data = $collectionOfGrpData->values()->sortBy(function ($item) {
         //     return is_null($item['order_id']) ? 1 : 0;
         // })->values();

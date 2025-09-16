@@ -15,6 +15,7 @@ Route::prefix('audit')->as('audit.')->group(function (){
 
     Route::prefix('report')->as('report.')->group(function (){
         Route::get('ledger-statement', 'Audit\AuditController@ledgerStatement');
+        Route::get('get-ledger-data', 'Audit\AuditController@getLedgerData');
         Route::get('trial-balance', 'Audit\AuditController@trialBalance');
         Route::post('trial-balance-data','Audit\AuditController@trialBalanceData')->middleware('permission:trial-balance');
     });

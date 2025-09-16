@@ -3830,7 +3830,7 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        if (request()->report_type != self::REPROT_TYPE_EXCESS && ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true'))) {
+        if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
@@ -4008,6 +4008,9 @@ class GateIn2InventoryController extends Controller
                                         ->from('mbm_store_inventory.st_return_roll')
                                         ->whereColumn('mbm_store_inventory.st_return_roll.roll_no', 'f.roll_no');
                             });
+                        })
+                        ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
+                            $q->where("f.is_excess", true);
                         })
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
@@ -4378,7 +4381,30 @@ class GateIn2InventoryController extends Controller
                             });
                         })
                         ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
-                            $q->where("inv.roll_stage", StInventory::ROLL_STAGE_EXCESS);
+                            $q->where("f.is_excess", true);
+                        })
+                        // ->when(request()->has('with_qc') && request()->with_qc == true && request()->has('with_non_qc') && request()->with_non_qc == true, function ($q) {
+                        //     // nothing happen
+                        // })
+                        // ->when(!request()->has('with_qc') && !request()->has('with_non_qc'), function ($q) {
+                        //     // nothing happen
+                        // })
+                        // ->when((request()->has('with_qc') && request()->with_qc == true) && (!request()->has('with_non_qc') || (request()->has('with_non_qc') && request()->with_non_qc == false)), function ($q) {
+                        //     $q->whereNotNull('shrinkage_group')->whereNotNull('shade');
+                        // })
+                        // ->when((request()->has('with_non_qc') && request()->with_non_qc == true) && (!request()->has('with_qc') || (request()->has('with_qc') && request()->with_qc == false)), function ($q) {
+                        //     $q->whereIsNull('shrinkage_group')->whereIsNull('shade');
+                        // })
+
+                        ->when(request()->boolean('with_qc') && !request()->boolean('with_non_qc'), function ($q) {
+                            // Only QC
+                            $q->whereNotNull('shrinkage_group')
+                            ->whereNotNull('shade');
+                        })
+                        ->when(request()->boolean('with_non_qc') && !request()->boolean('with_qc'), function ($q) {
+                            // Only Non-QC
+                            $q->whereNull('shrinkage_group')
+                            ->whereNull('shade');
                         })
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);

@@ -59,7 +59,7 @@
                                 <input class="form-control" placeholder="To Date" type="date" v-model.lazy="options.filter.to_date">
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group has-float-label">
                                 <v-select multiple :options="attributes.coa_ids"
                                     label="name" placeholder="Select Please"
@@ -69,8 +69,8 @@
                                 <label for="coa_id">Ledger</label>
                             </div>
                         </div>
-                        <div class="col-md-2">
-                            <button class="btn btn-sm btn-primary btn-block" @click="getEntryIds" v-if="parseFloat(this.approvalData.ids.length) > 0" :disabled="saveBtnDisable">
+                        <div class="col-md-3">
+                            <button class="btn btn-primary" @click="getEntryIds" v-if="parseFloat(this.approvalData.ids.length) > 0" :disabled="saveBtnDisable">
                                 <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
                                 <i class="fa fa-save" v-else></i> Transfer
                             </button>
@@ -110,22 +110,24 @@
                                     <tr class="text-center" v-if="dataLoading">
                                         <th colspan="10">Data Loading. Please wait...</th>
                                     </tr>
-                                    <tr v-else v-for="(dt, i) in entryData" :key="i">
-                                        <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">
-                                            <a v-if="attributes.entry_edit" :href="`/audit/entries/${dt.id}/edit`" class="btn btn-sm btn-outline-primary">
-                                                <i class="fa fa-edit"></i>
-                                            </a>
-                                        </td>
-                                        <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
-                                        <td class="text-center">{{ dt.date }}</td>
-                                        <td class="text-center">{{ dt.code }}</td>
-                                        <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'D') }}</a></td>
-                                        <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'C') }}</a></td>
-                                        <td>{{ dt.notes }}</td>
-                                        <td class="text-right">{{ dt.debit }}</td>
-                                        <td class="text-right">{{ dt.credit }}</td>
-                                    </tr>
+                                    <template v-else>
+                                        <tr v-for="(dt, i) in entryData" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <a v-if="attributes.entry_edit" :href="`/audit/entries/${dt.id}/edit`" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                            </td>
+                                            <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
+                                            <td class="text-center">{{ dt.date }}</td>
+                                            <td class="text-center">{{ dt.code }}</td>
+                                            <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'D') }}</a></td>
+                                            <td><a class="text-primary" @click="journalView(dt.id)">{{ getCodes(dt.items, 'C') }}</a></td>
+                                            <td>{{ dt.notes }}</td>
+                                            <td class="text-right">{{ dt.debit }}</td>
+                                            <td class="text-right">{{ dt.credit }}</td>
+                                        </tr>    
+                                    </template>
                                 </tbody>
                             </table>
                         </div>

@@ -397,8 +397,8 @@
                                                                     Description
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM')).isVisible">UOM</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible">
-                                                                    <input type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 50px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible">
+                                                                    <input style="width: 50px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
@@ -672,24 +672,66 @@
                                                                     <input v-else type="text" v-model="search.item_name" style="width: 69px;" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">UOM</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible">
-                                                                    <input type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible">
+                                                                    <input style="width: 70px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
+                                                                <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
-                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
-                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
+                                                                    Inventory
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;">
+                                                                                <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
+                                                                                <label for="qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">QC</span></label>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 pl-0">
+                                                                            <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;margin-right: 15px;">
+                                                                                <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
+                                                                                <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <!-- <div class="d-flex gap-3 flex-wrap">
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.qc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="qc" checked="">
+                                                                            <label class="form-check-label text-white" for="qc"> QC</label>
+                                                                        </div>
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.nonQc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="non-qc" checked="">
+                                                                            <label class="form-check-label text-white" for="non-qc">Not QC</label>
+                                                                        </div>
+                                                                    </div> -->
+                                                                </th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible ||(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
+                                                                <!-- <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">Liability</th> -->
+                                                                <th rowspan="2" class="text-center vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">Issue</th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">Store In Hand</th>
-                                                                <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">Receive</th>
-                                                                <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">Issue</th>
-                                                                <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">Receive Date</th>
+                                                                <th rowspan="2" class="text-center vertical-align nowrap" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">Receive Date</th>
                                                                 <th colspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
                                                             </tr>
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
-                                                                <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">Inventory</th>
+                                                                <th style="width: 110px; color: #ffffff;" class="vertical-align no-wrap" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
+                                                                    Inventory<br />
+                                                                    <!-- <div class="d-flex gap-3 flex-wrap">
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.qc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="qc" checked="">
+                                                                            <label class="form-check-label text-white" for="qc"> QC</label>
+                                                                        </div>
+                                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline p-0 form-group">
+                                                                            <input v-model="fields.nonQc" type="checkbox" class="form-check-input bg-primary me-1 border-0" id="non-qc" checked="">
+                                                                            <label class="form-check-label text-white" for="non-qc">Not QC</label>
+                                                                        </div>
+                                                                    </div> -->
+
+                                                                    
+                                                                </th>
                                                                 <!-- <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible">Booking</th> -->
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">Stock</th>
+                                                                <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">Liability</th>
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">Leftover</th>
                                                                 <th class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible">Claimed Yds.</th>
                                                                 <th class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count'))?.isVisible">Claimed Roll Count</th>
@@ -715,6 +757,7 @@
                                                                                 ((availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible ||
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)">
                                                                     <tr>
                                                                         <td :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Serial'))?.isVisible) +
@@ -738,6 +781,9 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible)">&nbsp;</td>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
+                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_incomplete == 'true'" :data-inprocess-rolls-count="summary.inprocess_rolls" :data-checked-rolls-count="summary.checked_rolls">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
@@ -750,17 +796,17 @@
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
+                                                                            <template>{{ numberFormat(summary.liability_qty, 0, '.', ',') }}</template>
+                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
-                                                                            <template>{{ numberFormat(summary.store_in_hand, 0, '.', ',') }}</template>
-                                                                        </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
-                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
-                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_issue == 'true'">{{ numberFormat(summary.issue, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
+                                                                            <template>{{ numberFormat(summary.store_in_hand, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th>&nbsp;</th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible">
@@ -810,6 +856,9 @@
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.item_name">{{ _data.item_name }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ _data.uom ?? 'Yard' }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" :data-max-date="_data.receive_date??'-'" :title="`Gate In Receive Date: ${_data.receive_date}`??'-'" ref="tooltipButton">{{ _data.aging }}</td>
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
+                                                                                    {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                                </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
                                                                                         {{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}
@@ -829,6 +878,9 @@
                                                                                         {{ numberFormat(_data.stock_qty, 2, '.', ',') }}
                                                                                     </p>
                                                                                 </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
+                                                                                    {{ numberFormat(_data.liability_qty, 2, '.', ',') }}
+                                                                                </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
                                                                                     <a @click="getRollInfo(_data, '3', 'leftover')" v-if="parseFloat(_data.leftover) > 0" class="hover-text-primary" :style="_data.has_rejected ? 'color: red' : ''">
                                                                                         {{ numberFormat(_data.leftover, 2, '.', ',') }}
@@ -837,14 +889,11 @@
                                                                                         {{ numberFormat(_data.leftover, 2, '.', ',') }}
                                                                                     </p>
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
-                                                                                    {{ numberFormat(_data.store_in_hand, 2, '.', ',') }}
-                                                                                </td>
-                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
-                                                                                    {{ numberFormat(_data.receive, 2, '.', ',') }}
-                                                                                </td>
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
                                                                                     {{ numberFormat(data.issued_qty, 2, '.', ',') }}
+                                                                                </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
+                                                                                    {{ numberFormat(_data.store_in_hand, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">{{ _data.receive_date }}</td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible">
@@ -892,6 +941,9 @@
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.item_name">{{ _data.item_name }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ _data.uom ?? 'Yard' }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" :data-max-date="_data.receive_date??'-'" :title="`Gate In Receive Date: ${_data.receive_date}`??'-'" ref="tooltipButton">{{ _data.aging }}</td>
+                                                                                <!-- <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
+                                                                                    {{ numberFormat(_data.receive, 2, '.', ',') }}
+                                                                                </td> -->
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
                                                                                         {{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}
@@ -910,6 +962,9 @@
                                                                                     <p v-else>
                                                                                         {{ numberFormat(_data.stock_qty, 2, '.', ',') }}
                                                                                     </p>
+                                                                                </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
+                                                                                    {{ numberFormat(_data.liability_qty, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
                                                                                     <a @click="getRollInfo(_data, '3', 'leftover')" v-if="parseFloat(_data.leftover) > 0" class="hover-text-primary" :style="_data.has_rejected ? 'color: red' : ''">
@@ -1367,6 +1422,7 @@
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                             <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
                                                                             <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
+                                                                            <button v-if="canAny(['Roll Mark as Libility'])" class="btn btn-xs btn-danger btn-action" @click="(async ()=>{ await markAsLiability() })"><i class="las la-ban f-16"></i> Mark As Liability</button>
                                                                             <button class="btn btn-xs btn-primary btn-action" @click="changeOrder">
                                                                                 <i class="ace-icon fa fa-exchange f-16"></i> Change Order
                                                                             </button>
@@ -1394,6 +1450,7 @@
                                                                     <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.roll">
                                                                     <p v-else>
                                                                         {{ roll.roll }} 
+                                                                        <span v-if="parseInt(roll.is_liability) == 1" class="mt-2 badge bg-danger">Liability</span>
                                                                         <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
                                                                         <!-- <template v-if="tab_active == 'claim'">
                                                                             <span v-if="parseInt(roll.is_inventory) == 1" class="mt-2 badge bg-success">Inventory</span>
@@ -1408,7 +1465,7 @@
                                                                 <td>
                                                                     <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.sup_roll_no">
                                                                     <p v-else>
-                                                                        {{ roll.sup_roll_no }}
+                                                                        {{ roll.sup_roll_no }} 
                                                                     </p>
                                                                 </td>
                                                                 <td>
@@ -1836,9 +1893,11 @@
                     has_stock: true,
                     has_leftover: true,
                     has_receive: true,
-                    has_issue: false,
+                    has_issue: true,
                     has_booking: true,
                     with_remaining: false,
+                    qc: true,
+                    nonQc: true,
                 },
                 w_fields: {
                     warehouse_id: null,
@@ -1963,7 +2022,7 @@
                         { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
                         { sl: 25, name: "Store In Hand", isVisible: false, isDisabled: false },
                         { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                        { sl: 27, name: "Issue", isVisible: false, isDisabled: false },
+                        { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
                         { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
                         { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
@@ -1971,6 +2030,7 @@
                         { sl: 32, name: "PO", isVisible: false, isDisabled: false },
                         { sl: 33, name: "Shade", isVisible: false, isDisabled: false },
                         { sl: 34, name: "Tex", isVisible: false, isDisabled: false },
+                        { sl: 35, name: "Liability", isVisible: true, isDisabled: true },
                     ],
 
                     'accessories': [
@@ -2009,6 +2069,7 @@
                         { sl: 33, name: "Claimed Yds.", isVisible: false, isDisabled: true },
                         { sl: 34, name: "Claimed Roll Count", isVisible: false, isDisabled: true },
                         { sl: 35, name: "Booking", isVisible: false, isDisabled: true },
+                        { sl: 35, name: "Liability", isVisible: true, isDisabled: true },
                     ]
                 },
                 inprocessingRolls: {},
@@ -2479,6 +2540,29 @@
             getPaginate(page) {
                 this.getReport('web');
             },
+            async getFabricSummaryDetails(type) {
+                let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                    //console.log(data);
+                data.type = type
+                data.page = this.page;
+                data.search = this.search;
+                data.has_incomplete = this.fields.has_incomplete;
+                data.has_inventory = this.fields.has_inventory;
+                data.has_stock = this.fields.has_stock;
+                data.has_leftover = this.fields.has_leftover;
+                data.has_receive = this.fields.has_receive;
+                data.has_issue = this.fields.has_issue;
+                data.with_remaining = this.fields.with_remaining;
+                data.with_qc = this.fields.qc;
+                data.with_non_qc = this.fields.nonQc;
+
+                await http.get("/store_inventory/gate-fabric-summary-details", {
+                                params: data
+                            })
+                            .then(res => {
+                                console.log(res.data)
+                            })
+            },
             async getReport(action, page = false, c) {
                 this.stockReportData = false;
                 this.fields.has_inventory_summary = '';
@@ -2513,6 +2597,9 @@
                     data.has_receive = this.fields.has_receive;
                     data.has_issue = this.fields.has_issue;
                     data.with_remaining = this.fields.with_remaining;
+                    data.with_qc = this.fields.qc;
+                    data.with_non_qc = this.fields.nonQc;
+
                     if (this.fields.category == 1) {
                         data.new_response = 1;
                     }
@@ -2977,6 +3064,25 @@
 
                 // console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
+            },
+            markAsLiability() {
+                if (confirm("Are you sure you want to marks as liability for these selected rolls?")) {
+                    let rollInfos = Object.assign({}, this.area_check[this.tab_active].data);
+
+                    http.post('/store_inventory/mark-as-liability', {
+                            params: rollInfos
+                        })
+                        .then(res => {
+                            // console.log(res)
+                            $.notify(res.data.message, res.data.status);
+                            $("#right_modal_common").modal('hide');
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
             },
             markAsReject() {
                 if (confirm("Are you sure you want to reject the selected rolls?")) {

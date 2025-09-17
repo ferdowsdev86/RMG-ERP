@@ -2660,6 +2660,11 @@ class OrderController extends Controller
                     if($q['receive_qty'] > 0) {
                         $q['pi_bg_color'] = 'success';
                     }
+                    if($q['item_name'] == 'Thread' && (int)$q['size'] > 0 && $q['uom'] == 'Cone') {
+                        $q['precost_req_qty'] = $q['precost_req_qty']/$q['size'];
+                        $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
+                        $q['total_price'] = number_format((float)(($unit_consumption/$q['size']) * $q['precost_unit_price']), 4, '.', '');
+                    }
                     return $q;
                 });
             }

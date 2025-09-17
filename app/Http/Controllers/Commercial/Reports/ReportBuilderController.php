@@ -2730,6 +2730,22 @@ class ReportBuilderController extends Controller
     }
     public function import_history_report($input)
     {
+        $exchange_rates = [];
+        if(isset($input['import_date_type']) && !empty($input['import_date_type']) && !empty($input['from_date']) && !empty($input['to_date']))
+        {
+            $exchange_rates = DB::table("pms.exchange_rates")->whereBetween('datetime',[$input['from_date'].' 00:00:01',$input['to_date'].' 23:59:59'])
+            ->selectRaw("DATE_FORMAT(datetime,'%Y-%m-%d') as date,currency_id,rates")->get()->groupBy('date')->map(function($q){
+                $data =  $q->first();
+                return [
+                    'currency_id' => $data->currency_id,
+                    'date' => $data->date,
+                    'rates' => $data->rates ? collect(json_decode($data->rates,true))->map(function($r){
+                        return  isset($r['rate']) ? $r['rate'] : (isset($r['buying_rate']) ? $r['buying_rate'] : 0);
+                    }) : [],
+                ];
+            });
+        }
+
         $imports = DB::table('mbmcomm.import_master as im')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
@@ -2744,7 +2760,7 @@ class ReportBuilderController extends Controller
         ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','cnt.cnt_name as country',
         'u.hr_unit_short_name as unit','btb.lc_period as applicant_payment_term_at_bank',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
-        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben','btb.lc_currency',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank','c.currency_name as currency','im.delivery as delivery_date',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
@@ -2765,7 +2781,7 @@ class ReportBuilderController extends Controller
         ->when(isset($input['unit_id']) && !empty($input['unit_id']),function($q) use ($input){
             $q->whereIn('f.hr_unit',$input['unit_id']);
         })
-        ->when(isset($input['import_date_type']) && !empty($input['import_date_type']) && !empty($input['from_date']) && !empty('to_data'),function($q) use ($input){
+        ->when(isset($input['import_date_type']) && !empty($input['import_date_type']) && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
             if($input['import_date_type'] == 1)
             {
                 $q->whereBetween('im.transp_doc_date',[$input['from_date'],$input['to_date']]);
@@ -2775,7 +2791,11 @@ class ReportBuilderController extends Controller
             }
         })
         ->orderBy('im.id')
-        ->get();
+        ->get()->map(function($q) use ($exchange_rates){
+            $q->exc_rate = $q->lc_currency &&  $q->lc_currency == 1 ? ($exchange_rates[$q->bl_date]['rates'][2] ?? 0) : ($exchange_rates[$q->bl_date]['rates'][$q->lc_currency] ?? 0);
+            $q->bdt_value = number_format($q->exc_rate * $q->value,2,'.','');
+            return $q;
+        });
 
         return [
             'imports' => $imports,

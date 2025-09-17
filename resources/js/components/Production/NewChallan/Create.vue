@@ -627,6 +627,7 @@
                                                     <tr v-for="(po,i) in inputField.order" :key="i">
                                                         <td class="text-center">{{i+1}}</td>
                                                         <td class="text-center">{{po.b_name}}</td>
+                                                        <td class="text-center">{{po.br_name}}</td>
                                                         <td class="text-center">{{po.stl_no}}</td>
                                                         <td class="text-center">{{po.order_code}}</td>
                                                         <td class="text-center">{{po.clr_name}}</td>
@@ -1589,6 +1590,7 @@
                                                             </th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Unit</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">Buyer</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">Brand</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="parseInt(inputField.challan_type) !== 2">PO NO</th>
                                                             <th class="text-center sticky-head" scope="col">Order Code</th>
                                                             <th class="text-center sticky-head" scope="col">Style No</th>
@@ -1624,6 +1626,7 @@
                                                             </td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.br_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2">{{ order_item.po_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>

@@ -30,18 +30,17 @@
                         <a href="{{route('pms.acl.accounting-menu.create')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add New Menu"> <i class="las la-plus"></i>Add Menu</a>
                     </li>
                 </ul><!-- /.breadcrumb -->
-
             </div>
 
             <div class="page-content">
                 <div class="">
                     <div class="panel panel-info">
                         <div class="panel-body table-responsive">
-
                             <table class="table table-striped table-hover table-bordered center_table" id="my_table">
                                 <thead>
                                 <tr class="bg-dark text-white">
-                                    <th>SL</th>
+                                    <th>Sl</th>
+                                    <th>Sort</th>
                                     <th>Name</th>
                                     <th>URL</th>
                                     <th>Menu For</th>
@@ -52,41 +51,34 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <?php $i=1; ?>
+                                @php $i=1; @endphp
                                 @forelse($allData as $data)
                                     <tr>
-                                        <td>{{$data->serial_num}}</td>
+                                        <td class="text-center">{{ $i++ }}</td>
+                                        <td class="text-center">{{ $data->serial_num }}</td>
                                         <td><a href="{{route('pms.acl.accounting-menu.edit',$data->id)}}"><i class="{{$data->icon_class}}"></i> {{$data->name}}</a></td>
                                         <td><a href="{{URL::to($data->url)}}" target="_blank">{{URL::to($data->url)}}</a></td>
-
-                                        <td>
-
+                                        <td class="text-center">
                                             <span class="text-success">{{$data->menu_for}}</span>
-
                                         </td>
-
-                                        <td><a href="{{route('pms.acl.accounting-sub-menu.show',$data->id)}}" class="btn btn-primary btn-sm" style="color: #fff;">Sub Menu ({{$data->subMenu->count('id')}})</a></td>
-
-                                        <td><i class="{{($data->status==App\Models\PmsModels\Accounts\Menu\AccountsMenu::ACTIVE)? 'fa fa-check-circle text-success' : 'fa fa-times-circle'}}"></i></td>
-
-                                        <td>{{$data->created_at}}</td>
-                                        <td>
+                                        <td class="text-center"><a href="{{route('pms.acl.accounting-sub-menu.show',$data->id)}}" class="btn btn-primary btn-sm" style="color: #fff;">Sub Menu ({{$data->subMenu->count('id')}})</a></td>
+                                        <td class="text-center"><i class="{{($data->status==App\Models\PmsModels\Accounts\Menu\AccountsMenu::ACTIVE)? 'fa fa-check-circle text-success' : 'fa fa-times-circle'}}"></i></td>
+                                        <td class="text-center">{{$data->created_at}}</td>
+                                        <td class="text-center">
                                             {!! Form::open(array('route' => ['pms.acl.accounting-menu.destroy',$data->id],'method'=>'DELETE','id'=>"deleteForm$data->id")) !!}
                                             <a href="{{route('pms.acl.accounting-menu.edit',$data->id)}}" class="btn btn-success btn-sm"><i class="la la-pencil-square"></i> </a>
                                             <button type="button" class="btn btn-danger btn-sm" onclick='return deleteConfirm("deleteForm{{$data->id}}")'><i class="la la-trash"></i></button>
                                             {!! Form::close() !!}
                                         </td>
-
                                     </tr>
                                 @empty
-
                                     <tr>
-                                        <td colspan="8" class="text-center"> No Menu Data ! </td>
+                                        <td colspan="9" class="text-center"> No Menu Data ! </td>
                                     </tr>
                                 @endforelse
-
                                 </tbody>
                             </table>
+                            {{ $allData->links() }}
                         </div>
                     </div>
                 </div>

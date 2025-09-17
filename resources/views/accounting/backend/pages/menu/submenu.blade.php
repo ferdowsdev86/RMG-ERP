@@ -133,75 +133,62 @@
                                         @endif
                                     </div>
                                 </div>
-
-                            <div class="row">
-                                <div class="col-2">
+                                <div class="row">
+                                    <div class="col-2"></div>
+                                    <div class="col-10">
+                                        <button type="submit" class="btn btn-success">Submit</button>
+                                    </div>
                                 </div>
-                                <div class="col-10">
-                                    <button type="submit" class="btn btn-success">Submit</button>
-                                </div>
-                            </div>
-
                             {!! Form::close() !!}
-
                             <hr>
 
                         <!-- Table view -->
                             <div class="row justify-content-md-center justify-content-lg-center">
                                 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-
                                     <table class="table table-striped table-hover table-bordered center_table" id="my_table">
                                         <thead>
-                                        <tr class="bg-dark text-white">
-                                            <th>SL</th>
-                                            <th>Menu</th>
-                                            <th>Sub Menu</th>
-                                            <th>URL</th>
-                                            <th>Sub Menu For</th>
-                                            {{--<th>Sub Sub Menu</th>--}}
-                                            <th>Status</th>
-                                            <th>Created At</th>
-                                            <th>Action</th>
-                                        </tr>
+                                            <tr class="bg-dark text-white">
+                                                <th>SL</th>
+                                                <th>Index</th>
+                                                <th>Menu</th>
+                                                <th>Sub Menu</th>
+                                                <th>URL</th>
+                                                <th>Sub Menu For</th>
+                                                {{--<th>Sub Sub Menu</th>--}}
+                                                <th>Status</th>
+                                                <th>Created At</th>
+                                                <th>Action</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
-                                        <?php $i=1; ?>
+                                        @php $i=1; @endphp
                                         @forelse($allData as $data)
                                             <tr>
-                                                <td>{{$data->serial_num}}</td>
+                                                <td class="text-center">{{ $i++ }}</td>
+                                                <td class="text-center">{{$data->serial_num}}</td>
                                                 <td>{{$menu->name}}</td>
                                                 <td><a href="#" data-toggle="modal" data-target="#subMenuModal{{$data->id}}"><i class="{{$data->icon_class}}"></i> {{$data->name}}</a></td>
                                                 <td><a href="{{URL::to($data->url)}}" target="_blank">{{URL::to($data->url)}}</a></td>
-
-                                                <td><span class="text-success">{{$data->menu_for}}</span></td>
-
+                                                <td class="text-center"><span class="text-success">{{$data->menu_for}}</span></td>
                                                 {{--<td><a href="{{URL::to('admin/sub-sub-menu',$data->id)}}" class="btn btn-primary btn-sm" style="color: #fff;">Sub Sub Menu ( {{$data->subSubMenu->count('id')}})</a></td>--}}
-
-                                                <td><i class="{{($data->status==App\Models\PmsModels\Accounts\Menu\AccountsSubMenu::ACTIVE)? 'fa fa-check-circle text-success' : 'fa fa-times-circle'}}"></i></td>
-
-                                                <td>{{$data->created_at}}</td>
-                                                <td>
+                                                <td class="text-center"><i class="{{($data->status==App\Models\PmsModels\Accounts\Menu\AccountsSubMenu::ACTIVE)? 'fa fa-check-circle text-success' : 'fa fa-times-circle'}}"></i></td>
+                                                <td class="text-center">{{$data->created_at}}</td>
+                                                <td class="text-center">
                                                     {!! Form::open(array('route' => ['pms.acl.accounting-sub-menu.destroy',$data->id],'method'=>'DELETE','id'=>"deleteForm$data->id")) !!}
                                                     <a href="{{route('pms.acl.accounting-sub-menu.edit',$data->id)}}" class="btn btn-success btn-sm"><i class="la la-pencil-square"></i> </a>
                                                     <button type="button" class="btn btn-danger btn-sm" onclick='return deleteConfirm("deleteForm{{$data->id}}")'><i class="la la-trash"></i></button>
                                                     {!! Form::close() !!}
                                                 </td>
-
                                             </tr>
-
                                         @empty
-
                                             <tr>
-                                                <td colspan="8" class="text-center"> No Menu Data ! </td>
+                                                <td colspan="9" class="text-center"> No Menu Data ! </td>
                                             </tr>
                                         @endforelse
-
                                         </tbody>
                                     </table>
-
                                 </div>
                             </div> <!--end Table view -->
-
                         </div><!-- end body -->
                     </div>
                 </div>

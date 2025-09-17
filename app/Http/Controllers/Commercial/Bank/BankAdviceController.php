@@ -1272,7 +1272,7 @@ class BankAdviceController extends Controller
             
             $discount_loan_coa_id = $bank_accounts ? $bank_accounts->discount_acc_id : null;//Discount Loan
             $discount_int_coa_id = $bank_accounts ? $bank_accounts->discount_int_acc_id : null;//Discount Loan
-            $stl_coa_id = $bank_accounts ? $bank_accounts->stl_acc_id : null;//Discount Loan
+            $stl_coa_id = $bank_accounts ? $bank_accounts->cash_security_acc_id : null;//Discount Loan
             $bce_coa_id = $default_coa['bce_acc_id'];//Discount Loan
             $discount_item = [];
             $discount_total_debit = $discount_total_credit = 0;
@@ -1520,7 +1520,7 @@ class BankAdviceController extends Controller
                     $journalInfo['item_details'][] = ['key'=> 'STL AMOUNT','value'=>'USD '. $value['stl_amount']];
                 }else{
                     $data['type'] = 'error';
-                    $data['message'] = 'DAD Account Missing';
+                    $data['message'] = 'STL Account Missing';
                     return $data;
                 }
             }

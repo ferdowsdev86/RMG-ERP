@@ -81,5 +81,9 @@
             background: #fff5f4;
             transition: 1s;
         }
+        .alert{
+            border-radius: 5px;
+            background-color: #fff5f4 !important;
+        }
     </style>
 </head>

@@ -812,6 +812,8 @@
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Pkg</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Value</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Exc. Rate</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Amount (BDT)</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Fabric Qty</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Shipping Company</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bill Of Entry</b></td>
@@ -832,6 +834,8 @@
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_date }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.pkg }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.value }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.exc_rate }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bdt_value }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.fabric_qty }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.company }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.ben }}</td>

@@ -207,6 +207,18 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'fabric_delivery_report') {
+                $data = $this->fabric_delivery_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'updated_roll_details') {
                 $data = $this->updated_roll_details_report($input);
                 $result['data']     = $data;
@@ -709,6 +721,109 @@ class ReportBuilderController extends Controller
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;
         });
+
+        // $report_name = '';
+        $report_name = 'FABRIC & ACCESSORIES ITEMS';
+        if (isset($input['category'])) {
+            $report_name = $input['category'] == 1 ? 'FABRIC ITEMS' : ($input['category'] == 2 ? 'ACCESSORIES ITEMS' : 'FABRIC & ACCESSORIES ITEMS');
+        }
+        return [
+            'values' => $data,
+            'category' => $input['category']??null,
+            'report_name' => $report_name,
+            'total_qty' => collect($data)->sum('qty') ?? 0,
+        ];
+
+    }
+
+    public function fabric_delivery_report($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date']: '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date']: '';
+
+        $query = DB::table('mbm_store_inventory.st_issue_details as sid')
+            ->leftJoin('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
+            ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+                return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
+            })
+            ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+            ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
+            ->selectRaw(
+                "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
+                si.issue_date as issueDate,
+                DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
+                CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
+                CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date,
+                si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
+                si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id, sr.requisition_date, sr.delivery_status, sr.created_by as sr_created_by, sr.status"
+            )
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('si.unit_id', $input['unit']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn('si.buyer_id', $input['buyers']);
+            })
+            ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                $q->whereIn('o.mr_style_stl_id', $input['styles']);
+            })
+            ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                $q->whereIn('sid.order_id', $input['orders']);
+            })
+            ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                $q->whereIn('sid.item_id', $input['items']);
+            });
+
+            // Check for valid date range input
+            // if (!empty($from_date) && !empty($to_date)) {
+            //     // Ensure the dates are in the correct format (Y-m-d)
+            //     $from_date1 = date('Y-m-d', strtotime($from_date));  // Convert to Y-m-d format
+            //     $to_date1= date('Y-m-d', strtotime($to_date));
+            //     $query->where('si.issue_date', '>=',$from_date1)->where('si.issue_date', '<=',$to_date1) ;
+            //     // $query->whereBetween('si.issue_date', [$from_date, $to_date]);
+            // }
+
+            // Then apply the category filter conditionally based on the `category` input.
+            if(!empty($input['category'])) {
+                if ($input['category'] == 1) {
+                    $query->where('si.type', 1); // FABRIC
+                } elseif($input['category'] == 2) {
+                    $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
+                }
+            }
+            
+
+        // Order by `sid.id` and fetch the results.
+        $query = $query->orderBy('sid.id', 'asc')
+            ->get();
+        // dd($query);
+        $getUserId = collect($query)->pluck('created_by')->unique();
+        $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
+        $getCreateReq = collect($query)->pluck('sr_created_by')->unique();
+        $reqUsers = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getCreateReq)->get()->keyBy('id');
+        $getColor = material_color_by_id();
+        $getUnit = unit_by_id();
+        $getUom = uom_by_id();
+        $getItem = item_by_id();
+        $getBuyer = buyer_by_id();
+
+        $data = collect($query)->map(function ($q) use ($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer, $reqUsers) {
+            $q->issue_by = $users[$q->created_by]->name ?? '';
+            $q->associate_id = $users[$q->created_by]->associate_id ?? '';
+            $q->req_by = $reqUsers[$q->sr_created_by]->name ?? '';
+            $q->req_associate_id = $reqUsers[$q->sr_created_by]->associate_id ?? '';
+            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name'] ?? '';
+            $q->b_name = $getBuyer[$q->buyer_id]->b_name ?? '';
+            $q->uom = $getUom[$q->uom_id]->measurement_short_name ?? '';
+            $q->item_name = $getItem[$q->item_id]->item_name ?? '';
+            $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
+            $q->qty = ($q->qty + $q->stock);
+            unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
+            return $q;
+        });
+
+        // dd($data);
 
         // $report_name = '';
         $report_name = 'FABRIC & ACCESSORIES ITEMS';

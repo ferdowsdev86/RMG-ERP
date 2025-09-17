@@ -87,17 +87,19 @@
                                                 <td class="text-center">{{ i+1 }}</td>
                                                 <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                                                 <td class="text-center">{{ dt.cost_center?.name }}</td>
-                                                <td class="text-center">{{ dt.month }}</td>
+                                                <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
                                                 <td class="text-right">{{ dt.budget_amount }}</td>
                                                 <td class="text-right">{{ dt.approved_amount }}</td>
                                                 <td>{{ dt.created_by?.name }} ({{ dt.created_by?.associate_id }})</td>
-                                                <td>{{ dt.created_at }}</td>
+                                                <td class="text-center">{{ formatDate(dt.created_at) }}</td>
                                                 <td>{{ dt.budget_approved_by?.name }} ({{ dt.budget_approved_by?.associate_id }})</td>
-                                                <td>{{ dt.budget_approved_at }}</td>
+                                                <td class="text-center">{{ formatDate(dt.budget_approved_at) }}</td>
                                                 <td class="text-center">
-                                                    <button class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
-                                                        <i v-if="parseInt(dt.status) === 1" class="fa fa-eye"></i>
-                                                        <i v-else class="fa fa-edit"></i>
+                                                    <button v-if="parseInt(dt.status) === 1" class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-eye"></i>
+                                                    </button>
+                                                    <button v-else class="btn btn-sm btn-info" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-edit"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -458,6 +460,26 @@ export default {
             }
             return total;
             }, 0).toFixed(2);
+        },
+        formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = {
+                month: 'short',    // "Sep"
+                day: 'numeric',    // "17"
+                year: 'numeric',   // "2025"
+                hour: '2-digit',   // "06"
+                minute: '2-digit', // "51"
+                hour12: true       // "PM"
+            };
+
+            // Format and remove comma between date and time
+            return date.toLocaleString('en-US', options).replace(',', '');
+        },
+        formatMonthYear(ymString) {
+            const [year, month] = ymString.split('-');
+            const date = new Date(year, parseInt(month) - 1); // month is 0-based
+            const options = { month: 'short', year: 'numeric' };
+            return date.toLocaleString('en-US', options); // e.g., "November 2025"
         }
     }
 }

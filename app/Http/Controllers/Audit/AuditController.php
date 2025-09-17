@@ -113,15 +113,6 @@ class AuditController extends Controller{
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
                 }
             })
-            // ->when($supplier_id, function ($q) use ($supplier_id, $supplier_name) {
-            //     $q->where(function ($p) use ($supplier_name) {
-            //         $p->where('json_details', 'like', '%' . $supplier_name . '%')
-            //         ->orWhere('notes', 'like', '%' . $supplier_name . '%')
-            //         ->orWhereHas('items', function ($query) use ($supplier_name) {
-            //             $query->where('narration', 'like', '%' . $supplier_name . '%');
-            //         });
-            //     });
-            // })
             ->whereIn('unit_id', $hr_unit_id)
             ->orderBy('date','asc')
             ->get();
@@ -133,7 +124,7 @@ class AuditController extends Controller{
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
-                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $coa_id, 1)['opening_balance'];
+                $op_bal = audit_unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $coa_id, 1)['opening_balance'];
                 foreach($entries1 as $kk => $entry){
                     //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                     if($entry->unit_id == $opBalance->unit_id) {
@@ -487,6 +478,45 @@ class AuditController extends Controller{
     public function getEntryInfo(Request $request){
         return AuditEntry::with(['preparedBy','updatedBy','unit','items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
         ->whereIn('id',$request->entry_ids)->get();
+    }
+
+    public function entryUpdate(Request $req){
+        $data['success'] = false;
+        DB::beginTransaction();
+        try{
+            foreach($req->toArray() as $ent){
+                $entry = AuditEntry::find($ent['id']);
+                $entry->debit = collect($ent['items'])->where('debit_credit', 'D')->sum('amount');
+                $entry->credit = collect($ent['items'])->where('debit_credit', 'C')->sum('amount');
+                if($entry->save()){
+                    foreach($ent['items'] as $ftc){
+                        $entry_item = AuditEntryItem::find($ftc['id']);
+                        $entry_item->amount = $ftc['amount'];
+                        if($entry_item->save()){
+
+                        } else {
+                            DB::rollback();
+                            $data['message'] = 'Unable to update item data';
+                            return $data;
+                        }
+                    } 
+                    
+                    DB::commit();
+                    session()->flash('alert-type', 'success');
+                    session()->flash('message', 'Entry Successfully Updated');
+                    $data['success'] = true;
+                    $data['message'] = 'Entry Successfully Updated';
+                } else {
+                    DB::rollback();
+                    $data['message'] = 'Unable to update voucher data';
+                }    
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
     }
 
     public function recordUpdate(Request $request, $id){

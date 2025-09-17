@@ -18,7 +18,7 @@
                                         :options="units"
                                         label="hr_unit_short_name"
                                         :reduce="(unit) => unit.hr_unit_id"
-                                        @input="getUnitCostCenter"
+                                        @input="getUnitCostCenter(1)"
                                         placeholder="Choose Unit..."
                                     ></v-select>
                                     <label for="unit"> Unit </label>
@@ -85,13 +85,15 @@
                                                 <td class="text-center">{{ i+1 }}</td>
                                                 <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                                                 <td class="text-center">{{ dt.cost_center?.name }}</td>
-                                                <td class="text-center">{{ dt.month }}</td>
+                                                <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
                                                 <td>{{ dt.created_by?.name }} ({{ dt.created_by?.associate_id }})</td>
-                                                <td>{{ dt.created_at }}</td>
+                                                <td class="text-center">{{ formatDate(dt.created_at) }}</td>
                                                 <td class="text-center">
-                                                    <button class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
-                                                        <i v-if="parseInt(dt.status) === 1" class="fa fa-eye"></i>
-                                                        <i v-else class="fa fa-edit"></i>
+                                                    <button v-if="parseInt(dt.status) === 1" class="btn btn-sm btn-info" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-eye"></i>
+                                                    </button>
+                                                    <button v-else class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-edit"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -124,7 +126,7 @@
                                         :options="units"
                                         label="hr_unit_short_name"
                                         :reduce="(unit) => unit.hr_unit_id"
-                                        @input="getUnitCostCenter"
+                                        @input="getUnitCostCenter(2)"
                                         placeholder="Choose Unit..."
                                     ></v-select>
                                     <label for="unit"> Unit </label>
@@ -401,8 +403,10 @@ export default {
             console.log(this.ledgers);
             this.selectAll = this.fields.selected_rows.length === this.ledgers.length ? true : false;
         },
-        getUnitCostCenter(){
-            this.unit_cost_centers = this.attrs.cost_centers.filter(item => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id));
+        getUnitCostCenter(type = null){
+            this.unit_cost_centers = this.attrs.cost_centers.filter(item => 
+                parseInt(item.hr_unit_id) === parseInt(type == 1 ? this.filter.unit_id : this.fields.unit_id)
+            );
             // console.log(this.fields.unit_id, this.unit_cost_centers);
         },
         // async getData() {
@@ -548,6 +552,26 @@ export default {
             }
             return total;
             }, 0).toFixed(2);
+        },
+        formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = {
+                month: 'short',    // "Sep"
+                day: 'numeric',    // "17"
+                year: 'numeric',   // "2025"
+                hour: '2-digit',   // "06"
+                minute: '2-digit', // "51"
+                hour12: true       // "PM"
+            };
+
+            // Format and remove comma between date and time
+            return date.toLocaleString('en-US', options).replace(',', '');
+        },
+        formatMonthYear(ymString) {
+            const [year, month] = ymString.split('-');
+            const date = new Date(year, parseInt(month) - 1); // month is 0-based
+            const options = { month: 'short', year: 'numeric' };
+            return date.toLocaleString('en-US', options); // e.g., "November 2025"
         }
     }
 }

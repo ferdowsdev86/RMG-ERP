@@ -101,6 +101,7 @@
                                                                         <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id]?.code+'] '+attributes.coa[row.cf_acc_id]?.name : '' }}</li>
                                                                         <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id]?.code+'] '+attributes.coa[row.fcc_acc_id]?.name : '' }}</li>
                                                                         <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id]?.code+'] '+attributes.coa[row.epp_acc_id]?.name : '' }}</li>
+                                                                        <li><b>Cash Security:</b>{{ row.cash_security_acc_id ? '['+attributes.coa[row.cash_security_acc_id]?.code+'] '+attributes.coa[row.cash_security_acc_id]?.name : '' }}</li>
                                                                     </ul>
                                                                 </div>
                                                             </template>
@@ -470,6 +471,16 @@
                                                                     placeholder="Select Account...">
                                                                 </v-select>
                                                                 <label for="fdr_ait_acc_id">EPP</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.cash_security_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="cash_security_acc_id">Cash Security (STL)</label>
                                                             </div>
                                                         </div>
                                                     </div>

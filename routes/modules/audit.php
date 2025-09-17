@@ -10,6 +10,7 @@ Route::prefix('audit')->as('audit.')->group(function (){
     Route::get('get-audit-data', 'Audit\AuditController@getAuditData');
     Route::get('entries/{id}/edit', 'Audit\AuditController@journalEdit');
     Route::put('update/{id}', 'Audit\AuditController@recordUpdate');
+    Route::post('entry-update', 'Audit\AuditController@entryUpdate');
     Route::post('entry-info', 'Audit\AuditController@getEntryInfo');
     Route::get('get-attributes', 'Audit\AuditController@getAttributes');
 

@@ -67,7 +67,9 @@
                                                     {{ entry.fiscal_year.title ? entry.fiscal_year.title : '' }}&nbsp;|&nbsp;{{ dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end) }}
                                                     </td>
                                                     <td>
-                                                        <button type="button" class="btn btn-primary" @click="updateAuditEntry">Update</button>
+                                                        <button type="button" class="btn btn-primary" @click="updateAuditEntry" :disabled="updateBtnLoader">
+                                                            <i class="fa fa-spin fa-spinner" v-if="updateBtnLoader"></i>    Update
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -94,11 +96,11 @@
                                                             <br>{{entry_item.narration}}
                                                         </td>
                                                         <td class="text-right" style="text-align:right;">
-                                                            <input type="number" class="form-control" v-if="entry_item.debit_credit == 'D'" v-model="entry_item.amount">
+                                                            <input type="number" class="form-control text-right" v-if="entry_item.debit_credit == 'D'" v-model="entry_item.amount">
                                                             <!-- {{ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }} -->
                                                         </td>
                                                         <td class="text-right" style="text-align:right;">
-                                                            <input type="number" class="form-control" v-if="entry_item.debit_credit == 'C'" v-model="entry_item.amount">
+                                                            <input type="number" class="form-control text-right" v-if="entry_item.debit_credit == 'C'" v-model="entry_item.amount">
                                                             <!-- {{ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }} -->
                                                         </td>
                                                     </tr>
@@ -205,9 +207,11 @@ export default {
     data() {
         return {
             loader:false,
+            updateBtnLoader: false,
             entries:[],
             jsonData: [],
             jsonDataModal:false,
+            diff_amount: 0,
             types:{ 3: 'Receipt', 4: 'Payment', 5: 'Journal' },
             inputField: {
                 total_dr: 0,
@@ -221,8 +225,26 @@ export default {
         this.getJournal();
     },
     methods: {
-        updateAuditEntry(){
-            console.log(this.entries);
+        async updateAuditEntry(){
+            if(parseFloat(this.diff_amount) != 0){
+                alert('Debit and Credit Amount Not Same! Mismatch amount is: '+this.diff_amount);
+                return;
+            }
+
+            this.updateBtnLoader = true;
+            await axios
+            .post(`/audit/entry-update`, this.entries)
+            .then(rsp => {
+                console.log(rsp);
+                this.$emit('hideModal');
+                this.updateBtnLoader = false;
+                this.$parent.getEntryList();
+            })
+            .catch(error => {
+                console.log(error)
+                this.errors = true;
+                this.updateBtnLoader = false;
+            });
         },
         showJsonData(data){
             this.jsonDataModal = true;
@@ -266,10 +288,11 @@ export default {
         {
             const debit = entry.items.filter(item => item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
             const credit = entry.items.filter(item => item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
+            this.diff_amount = parseFloat(debit) - parseFloat(credit);
             if(parseFloat(debit).toFixed(2) !== parseFloat(credit).toFixed(2))
-            {
+            {                
                 return true;
-            }
+            }            
             return false;
         },
         diffAmount(entry,type)

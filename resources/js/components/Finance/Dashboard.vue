@@ -67,60 +67,29 @@
                 </div>
             </div>
             <div class="col-lg-4">
-                <div class="form-group row text-center">
-                    <div class="col-lg-6">
-                        <div class="card border-1 radius-5">
-                            <div class="card-header">
-                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
-                            </div>
-                            <div class="card-body p-2">
-                                <table class="table table-bordered mb-0">
-                                    <thead>
-                                        <tr class="bg-primary">
-                                            <th class="py-1">Month</th>
-                                            <th class="py-1">Amount</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(dt, i) in cash_budget" :key="i">
-                                            <td>{{ dt.month }}</td>
-                                            <td class="text-right">{{ dt.amount }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                <div class="card border-1 radius-5">
+                    <div class="card-header">
+                        <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
                     </div>
-                    <div class="col-lg-6">
-                        <div class="card border-1 radius-5">
-                            <div class="card-header">
-                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Accrual Budget</h4>
-                            </div>
-                            <div class="card-body p-2">
-                                <table class="table table-bordered mb-0">
-                                    <thead>
-                                        <tr class="bg-primary">
-                                            <th class="py-1">Month</th>
-                                            <th class="py-1">Amount</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>Sept 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Aug 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Jul 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="card-body p-2">
+                        <table class="table table-bordered mb-0">
+                            <thead>
+                                <tr class="bg-primary text-center">
+                                    <th class="py-1">Month</th>
+                                    <th class="py-1">Budget</th>
+                                    <th class="py-1">Expense</th>
+                                    <th class="py-1">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(dt, i) in cash_budget" :key="i">
+                                    <td>{{ dt.month }}</td>
+                                    <td class="text-right">{{ 0 }}</td>
+                                    <td class="text-right">{{ 0 }}</td>
+                                    <td class="text-right">{{ dt.amount }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

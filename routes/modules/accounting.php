@@ -6,8 +6,15 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //bill submitted but not yet audited
     Route::get('bill-submitted-but-not-audited', 'BillTracking\BillTrackingController@billSubmittedButNotAudited');
     //budget
+    Route::get('budget/transfer', 'Myaccounting\BudgetController@budgetTransfer');
+    Route::get('budget/transfer-data', 'Myaccounting\BudgetController@budgetTransferData');
+    Route::get('budget/input', 'Myaccounting\BudgetController@budgetInput');
+    Route::get('budget/input-data', 'Myaccounting\BudgetController@budgetInputData');
+    Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
     Route::get('cash-budget', 'Myaccounting\BudgetController@index');
     Route::get('cash-budget-data', 'Myaccounting\BudgetController@getData');
+    Route::post('cash-budget/data-transfer', 'Myaccounting\BudgetController@dataTransfer');
+    Route::post('cash-budget/data-input', 'Myaccounting\BudgetController@dataInput');
     //banking information
     Route::get('bank-fund-flow-summary', 'Myaccounting\BankingInformationController@bankFundFlowSummary');
     Route::get('bank-fund-flow-summary-data', 'Myaccounting\BankingInformationController@bankFundFlowSummaryData');

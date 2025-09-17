@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Myaccounting;
 use DateTime;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
+// use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\AccountGroup;
+use App\Models\PmsModels\Accounts\CashBudgetTransfer;
+use App\Models\PmsModels\Accounts\CashBudgetTransferChild;
 
 class BudgetController extends Controller{
     public function __construct(){
@@ -21,6 +25,210 @@ class BudgetController extends Controller{
             $data['units'] = Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get();
             $data['cost_centers'] = CostCentre::get();
             return view('accounting.backend.pages.reports.cash-budget.index', $data);
+        }else{
+            return $this->backWithError('Unauthorized');
+        }
+    }
+
+    public function dataInput(Request $req){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $rows = $req->input_data;
+            // dd($rows);
+            $master = CashBudgetTransfer::find($req->master_id);
+            if($req->action == 'approve'){
+                $master->approved_amount = collect($rows)->sum('approved_amount');
+                $master->budget_approved_by = auth()->user()->id;
+                $master->budget_approved_at = now();
+                $master->status = 1;
+            } else if($req->action == 'input'){
+                $master->budget_amount = collect($rows)->sum('budget_amount');
+                $master->budget_input_by = auth()->user()->id;    
+            }
+            
+            if($master->save()){
+                foreach($rows as $ftc){
+                    $child = CashBudgetTransferChild::find($ftc['id']);
+                    if($req->action == 'approve'){
+                        $child->approved_amount = $ftc['approved_amount'];
+                        $child->budget_approved_by = auth()->user()->id;
+                        $child->budget_approved_at = now();
+                        $child->status = 1;
+                    } else if($req->action == 'input'){
+                        $child->budget_amount = $ftc['budget_amount'];
+                        $child->budget_input_by = auth()->user()->id;
+                    }
+                    if($child->save()){
+                        DB::commit();
+                        $data['status'] = 'success';
+                    } else {
+                        DB::rollBack();
+                        $data['message'] = 'Unable to save data';
+                        return $data;
+                    }
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+            } else {
+                DB::rollBack();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Exception $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+
+        return $data;
+    }
+
+    public function dataTransfer(Request $req){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $master_id = $req->master_id;
+            if($master_id){
+                $exist = CashBudgetTransfer::find($master_id);
+                if(in_array($exist->status, [1, 2])){
+                    $data['message'] = 'This budget already '. ($exist->status == 1 ? 'approved' : 'rejected') .' you cannot modify it.';
+                    return $data;
+                }
+            }
+
+            $budget_month = date('Y-m', strtotime($req->budget_month));
+            $duplicate_check = CashBudgetTransfer::where('unit_id', $req->unit_id)
+                ->where('cost_center_id', $req->cost_center_id)
+                ->where('month', $budget_month)
+                ->when($master_id, function($q) use ($master_id){
+                    $q->where('id', '<>', $master_id);
+                })
+                ->exists();
+            // dd($duplicate_check);
+            if($duplicate_check){
+                $data['message'] = 'Budget already generated for selected Unit, Cost Center & Month';
+                return $data;
+            }
+
+            $master                 = $master_id ? CashBudgetTransfer::find($master_id) : new CashBudgetTransfer;
+            $master->unit_id        = $req->unit_id;
+            $master->cost_center_id = $req->cost_center_id;
+            $master->account_group_id = $req->account_group_id;
+            $master->month          = $budget_month;
+            $master->created_by     = auth()->user()->id;
+            if($master->save()){
+                $rows = $req->selected_rows;
+                $old_ids = '';
+                if($master_id){
+                    $old_ids = CashBudgetTransferChild::where('cash_budget_transfer_id', $master_id)->pluck('id');
+                }
+                for($i = 0; $i < count($rows); $i++){
+                    $child                          = new CashBudgetTransferChild;
+                    $child->coa_id                  = $rows[$i];
+                    $child->account_group_id        = $req->account_group_id;
+                    $child->created_by              = auth()->user()->id;
+                    $child->cash_budget_transfer_id = $master->id;
+                    if($child->save()){
+                        DB::commit();
+                        $data['status'] = 'success';
+                    } else {
+                        DB::rollBack();
+                        $data['message'] = 'Unable to save data';
+                        return $data;
+                    }
+                }
+
+                if($old_ids){
+                    CashBudgetTransferChild::whereIn('id', $old_ids)->delete();
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+            } else {
+                DB::rollBack();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Exception $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+
+        return $data;
+    }
+
+    public function budgetTransfer(){
+        if(auth()->user()->canany(["Budget Transfer","Budget"])) {
+            $data = [
+                'title' => 'Budget Transfer',
+                'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
+                'cost_centers' => CostCentre::get(),
+                'account_groups' => AccountGroup::get(),
+            ];
+            return view('accounting.backend.pages.reports.cash-budget.transfer', compact('data'));
+        }else{
+            return $this->backWithError('Unauthorized');
+        }
+    }
+
+    public function budgetTransferData(Request $req){
+        $budgetData = CashBudgetTransfer::with(['childs.coa','unit','cost_center','created_by'])
+        ->when($req->unit_id, function($q) use($req){
+            $q->where('unit_id', $req->unit_id);
+        })
+        ->when($req->cost_center_id, function($q) use($req){
+            $q->where('cost_center_id', $req->cost_center_id);
+        })
+        ->when($req->budget_month, function($q) use($req){
+            $q->where('month', $req->budget_month);
+        })
+        ->orderBy('month', 'desc')
+        ->get();
+
+        $data = [
+            'budget_data' => $budgetData
+        ];
+        return $data;
+    }
+
+    public function budgetInputData(Request $req){
+        $info = auth()->user()->employee;
+        $user_unit_id = $info->as_unit_id;
+        $user_dept_id = $info->as_department_id;
+        $cost_center = CostCentre::where('hr_unit_id', $user_unit_id)->where('hr_department_id', $user_dept_id)->first();
+        $budgetData = [];
+        if($cost_center){
+            $budgetData = CashBudgetTransfer::with(['childs.coa','unit','cost_center','created_by','budget_approved_by'])
+            ->where('unit_id', $user_unit_id)
+            ->where('cost_center_id', $cost_center->id)
+            ->when($req->unit_id, function($q) use($req){
+                $q->where('unit_id', $req->unit_id);
+            })
+            ->when($req->cost_center_id, function($q) use($req){
+                $q->where('cost_center_id', $req->cost_center_id);
+            })
+            ->when($req->budget_month, function($q) use($req){
+                $q->where('month', $req->budget_month);
+            })
+            ->orderBy('month', 'desc')
+            ->get();
+        }
+        $data = [
+            'budget_data' => $budgetData
+        ];
+        return $data;
+    }
+
+    public function budgetInput(){
+        if(auth()->user()->canany(["Budget Input","Budget"])) {
+            $action = request()->segment(3);
+            $data = [
+                'title' => 'Budget Transfer',
+                'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
+                'cost_centers' => CostCentre::get(),
+                'account_groups' => AccountGroup::get(),
+                'action' => $action
+            ];
+            return view('accounting.backend.pages.reports.cash-budget.input', compact('data'));
         }else{
             return $this->backWithError('Unauthorized');
         }

@@ -228,7 +228,7 @@ class AccountGroupWiseLedgerController extends Controller
 
     public function account_group_list()
     {
-        $account_groups = DB::table('pms.account_groups')->selectRaw("id,CONCAT(CONCAT(name,' [',code),']') as name,parent_id")->orderBy('code','asc')->get()->keyBy('id');
+        $account_groups = DB::table('pms.account_groups')->selectRaw("id,code,CONCAT(CONCAT(name,' [',code),']') as name,parent_id")->orderBy('code','asc')->get()->keyBy('id');
         $accountGropList = $this->generateAccountGroupOptions($account_groups,0);
         return response()->json($accountGropList);
     }
@@ -240,6 +240,7 @@ class AccountGroupWiseLedgerController extends Controller
             if ($item->parent_id == $parent_id) {
                 $data[] = [
                     'id' => $item->id,
+                    'code' => $item->code,
                     'selectable' => true,
                     'value' => str_repeat(' - ', $level) . $item->name,
                     'parent_id' => $item->parent_id

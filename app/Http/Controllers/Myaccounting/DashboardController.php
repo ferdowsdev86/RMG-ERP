@@ -91,134 +91,138 @@ class DashboardController extends Controller
         // ->get();
 
         try {
-            //cash budget - last 3 months
-            $bank_n_hand_cash = [156,157,220,221,222];
-            $startDate = Carbon::parse('first day of July')->startOfDay(); // 2025-07-01
-            $endDate = Carbon::now()->endOfDay();
-            $entry_ids = DB::table('pms.entry_items as ei')
-                ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
-                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-                ->where('ei.debit_credit', 'C')
-                ->whereBetween('e.date', [$startDate, $endDate])
-                ->whereIn('coa.account_group_id', $bank_n_hand_cash)
-                ->pluck('ei.entry_id')
-                ->unique();
-
-            $cash_budget = DB::table('pms.chart_of_accounts as coa')
-                ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
-                ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-                ->leftJoin('pms.cost_centres as cc', 'cc.id', '=', 'ei.cost_centre_id')
-                ->select([
-                    DB::raw("DATE_FORMAT(e.date, '%Y-%m') as month"), // group key: e.g., 2025-07
-                    DB::raw("SUM(CASE WHEN ei.debit_credit = 'D' THEN ei.amount ELSE 0 END) as credit")
-                ])
-                ->where('ei.debit_credit', 'D')
-                ->whereIn('ei.entry_id', $entry_ids)
-                ->where('coa.code', 'like', '50%')
-                ->whereBetween('e.date', [$startDate, $endDate])
-                ->groupBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
-                ->orderBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
-                ->get();
-            $cash_budget_arr = [];
-            foreach ($cash_budget as $row) {
-                $formattedMonth = Carbon::createFromFormat('Y-m', $row->month)->format('M y');
-                $cash_budget_arr[] = [
-                    'month' => $formattedMonth,
-                    'amount' => number_format($row->credit, 0)
-                ];
-            }
-
-            //account payable - 179,180,181,182
-            $coa_ids = [179,180,181,182];
-            $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
-            $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
-            $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
-            $entries_dr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'D')
-            ->sum('ei.amount');
-            $entries_cr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'C')
-            ->sum('ei.amount');
-            $acc_payable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
-
-            //account receivable - 289, 931
-            $coa_ids = [289, 931];
-            $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
-            $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
-            $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
-            $entries_dr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'D')
-            ->sum('ei.amount');
-            $entries_cr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'C')
-            ->sum('ei.amount');
-            $acc_receivable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
-
-            //cash at bank
-            $coa_ids = DB::table('pms.chart_of_accounts')->whereIn('account_group_id', [156, 157])->pluck('id');
-            $cash_bank_ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
-            $bank_dr_ob = collect($cash_bank_ob)->where('balance_type', 'D')->sum('amount');
-            $bank_cr_ob = collect($cash_bank_ob)->where('balance_type', 'C')->sum('amount');
-            $bank_entries_dr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'D')
-            ->sum('ei.amount');
-            $bank_entries_cr = DB::table('pms.entries as e')
-            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-            ->where('e.date', '>', '2024-10-31')
-            ->whereIn('ei.chart_of_account_id', $coa_ids)
-            ->where('ei.debit_credit', 'C')
-            ->sum('ei.amount');
-            $cast_at_bank = $bank_dr_ob + $bank_entries_dr - $bank_cr_ob - $bank_entries_cr;
-            //cash in hand
-            $cunitscoas = [];
-            foreach(get_cash_ledgers() as $unit){
-                $cps = $unit->coas;
-                foreach($cps as $coa){
-                    $cunitscoas[] = [
-                        'coa_id'    => $coa->id,
-                        'unit_id'   => $coa->unit_id
-                    ];
-                }
-            }
-
-            $unit_arr['data'] = [];
-            $from = date('Y-m-d');
-            $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
-            foreach($cunitscoas as $ftc){
-                $balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
-                $unit_arr['data'][] = (object) [
-                    'amount' => $balance,
-                ];
-            }
-
-            $cash_balance = collect($unit_arr['data'])->sum('amount');
-
-            $data = [
-                'cash_balance' => $cash_balance,
-                'cast_at_bank' => $cast_at_bank,
-                'acc_receivable' => $acc_receivable,
-                'acc_payable' => $acc_payable,
-                'cash_budget' => $cash_budget_arr,
-            ];
-            return view('accounting.backend.pages.dashboard', compact('data'));
+            return view('accounting.backend.pages.dashboard');
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function getFinanceSummary(){
+        //cash budget - last 3 months
+        $bank_n_hand_cash = [156,157,220,221,222];
+        $startDate = Carbon::parse('first day of July')->startOfDay(); // 2025-07-01
+        $endDate = Carbon::now()->endOfDay();
+        $entry_ids = DB::table('pms.entry_items as ei')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->where('ei.debit_credit', 'C')
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->whereIn('coa.account_group_id', $bank_n_hand_cash)
+            ->pluck('ei.entry_id')
+            ->unique();
+
+        $cash_budget = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'cc.id', '=', 'ei.cost_centre_id')
+            ->select([
+                DB::raw("DATE_FORMAT(e.date, '%Y-%m') as month"), // group key: e.g., 2025-07
+                DB::raw("SUM(CASE WHEN ei.debit_credit = 'D' THEN ei.amount ELSE 0 END) as credit")
+            ])
+            ->where('ei.debit_credit', 'D')
+            ->whereIn('ei.entry_id', $entry_ids)
+            ->where('coa.code', 'like', '50%')
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->groupBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
+            ->orderBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
+            ->get();
+        $cash_budget_arr = [];
+        foreach ($cash_budget as $row) {
+            $formattedMonth = Carbon::createFromFormat('Y-m', $row->month)->format('M y');
+            $cash_budget_arr[] = [
+                'month' => $formattedMonth,
+                'amount' => number_format($row->credit, 0)
+            ];
+        }
+
+        //account payable - 179,180,181,182
+        $coa_ids = [179,180,181,182];
+        $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+        $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
+        $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
+        $entries_dr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'D')
+        ->sum('ei.amount');
+        $entries_cr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'C')
+        ->sum('ei.amount');
+        $acc_payable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
+
+        //account receivable - 289, 931
+        $coa_ids = [289, 931];
+        $ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+        $dr_ob = collect($ob)->where('balance_type', 'D')->sum('amount');
+        $cr_ob = collect($ob)->where('balance_type', 'C')->sum('amount');
+        $entries_dr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'D')
+        ->sum('ei.amount');
+        $entries_cr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'C')
+        ->sum('ei.amount');
+        $acc_receivable = $dr_ob + $entries_dr - $cr_ob - $entries_cr;
+
+        //cash at bank
+        $coa_ids = DB::table('pms.chart_of_accounts')->whereIn('account_group_id', [156, 157])->pluck('id');
+        $cash_bank_ob = DB::table('pms.coa_opening_balances')->whereIn('coa_id', $coa_ids)->get();
+        $bank_dr_ob = collect($cash_bank_ob)->where('balance_type', 'D')->sum('amount');
+        $bank_cr_ob = collect($cash_bank_ob)->where('balance_type', 'C')->sum('amount');
+        $bank_entries_dr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'D')
+        ->sum('ei.amount');
+        $bank_entries_cr = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->where('e.date', '>', '2024-10-31')
+        ->whereIn('ei.chart_of_account_id', $coa_ids)
+        ->where('ei.debit_credit', 'C')
+        ->sum('ei.amount');
+        $cast_at_bank = $bank_dr_ob + $bank_entries_dr - $bank_cr_ob - $bank_entries_cr;
+        //cash in hand
+        $cunitscoas = [];
+        foreach(get_cash_ledgers() as $unit){
+            $cps = $unit->coas;
+            foreach($cps as $coa){
+                $cunitscoas[] = [
+                    'coa_id'    => $coa->id,
+                    'unit_id'   => $coa->unit_id
+                ];
+            }
+        }
+
+        $unit_arr['data'] = [];
+        $from = date('Y-m-d');
+        $fromDate = date('Y-m-d', strtotime($from.' +1 days'));
+        foreach($cunitscoas as $ftc){
+            $balance = unit_opening_balance($ftc['unit_id'], '', $fromDate, $ftc['coa_id'], 1)['opening_balance'];
+            $unit_arr['data'][] = (object) [
+                'amount' => $balance,
+            ];
+        }
+
+        $cash_balance = collect($unit_arr['data'])->sum('amount');
+
+        $data = [
+            'cash_balance' => $cash_balance,
+            'cast_at_bank' => $cast_at_bank,
+            'acc_receivable' => $acc_receivable,
+            'acc_payable' => $acc_payable,
+            'cash_budget' => $cash_budget_arr,
+        ];
+        return $data;
     }
 
     public function getChequeNumber($bank_account_id)

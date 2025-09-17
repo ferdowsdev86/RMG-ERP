@@ -95,7 +95,6 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Sl</th>
-                                        <th></th>
                                         <th>Unit</th>
                                         <th>Date</th>
                                         <th>Code</th>
@@ -113,11 +112,6 @@
                                     <template v-else>
                                         <tr v-for="(dt, i) in entryData" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">
-                                                <a v-if="attributes.entry_edit" :href="`/audit/entries/${dt.id}/edit`" class="btn btn-sm btn-outline-primary">
-                                                    <i class="fa fa-edit"></i>
-                                                </a>
-                                            </td>
                                             <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                                             <td class="text-center">{{ dt.date }}</td>
                                             <td class="text-center">{{ dt.code }}</td>

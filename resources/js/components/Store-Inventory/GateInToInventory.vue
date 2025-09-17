@@ -397,8 +397,8 @@
                                                                     Description
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM')).isVisible">UOM</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible">
-                                                                    <input type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 50px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible">
+                                                                    <input style="width: 50px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
@@ -672,8 +672,8 @@
                                                                     <input v-else type="text" v-model="search.item_name" style="width: 69px;" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">UOM</th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible">
-                                                                    <input type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
+                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible">
+                                                                    <input style="width: 70px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
@@ -1422,6 +1422,7 @@
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                             <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
                                                                             <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
+                                                                            <button v-if="canAny(['Roll Mark as Libility'])" class="btn btn-xs btn-danger btn-action" @click="(async ()=>{ await markAsLiability() })"><i class="las la-ban f-16"></i> Mark As Liability</button>
                                                                             <button class="btn btn-xs btn-primary btn-action" @click="changeOrder">
                                                                                 <i class="ace-icon fa fa-exchange f-16"></i> Change Order
                                                                             </button>
@@ -1449,6 +1450,7 @@
                                                                     <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.roll">
                                                                     <p v-else>
                                                                         {{ roll.roll }} 
+                                                                        <span v-if="parseInt(roll.is_liability) == 1" class="mt-2 badge bg-danger">Liability</span>
                                                                         <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
                                                                         <!-- <template v-if="tab_active == 'claim'">
                                                                             <span v-if="parseInt(roll.is_inventory) == 1" class="mt-2 badge bg-success">Inventory</span>
@@ -1463,7 +1465,7 @@
                                                                 <td>
                                                                     <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.sup_roll_no">
                                                                     <p v-else>
-                                                                        {{ roll.sup_roll_no }}
+                                                                        {{ roll.sup_roll_no }} 
                                                                     </p>
                                                                 </td>
                                                                 <td>
@@ -2538,6 +2540,29 @@
             getPaginate(page) {
                 this.getReport('web');
             },
+            async getFabricSummaryDetails(type) {
+                let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                    //console.log(data);
+                data.type = type
+                data.page = this.page;
+                data.search = this.search;
+                data.has_incomplete = this.fields.has_incomplete;
+                data.has_inventory = this.fields.has_inventory;
+                data.has_stock = this.fields.has_stock;
+                data.has_leftover = this.fields.has_leftover;
+                data.has_receive = this.fields.has_receive;
+                data.has_issue = this.fields.has_issue;
+                data.with_remaining = this.fields.with_remaining;
+                data.with_qc = this.fields.qc;
+                data.with_non_qc = this.fields.nonQc;
+
+                await http.get("/store_inventory/gate-fabric-summary-details", {
+                                params: data
+                            })
+                            .then(res => {
+                                console.log(res.data)
+                            })
+            },
             async getReport(action, page = false, c) {
                 this.stockReportData = false;
                 this.fields.has_inventory_summary = '';
@@ -3039,6 +3064,25 @@
 
                 // console.log(self.roll_info.data[stage])
                 $('.app-loader').hide();
+            },
+            markAsLiability() {
+                if (confirm("Are you sure you want to marks as liability for these selected rolls?")) {
+                    let rollInfos = Object.assign({}, this.area_check[this.tab_active].data);
+
+                    http.post('/store_inventory/mark-as-liability', {
+                            params: rollInfos
+                        })
+                        .then(res => {
+                            // console.log(res)
+                            $.notify(res.data.message, res.data.status);
+                            $("#right_modal_common").modal('hide');
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
             },
             markAsReject() {
                 if (confirm("Are you sure you want to reject the selected rolls?")) {

@@ -452,6 +452,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('delete-rolls', 'GateIn2InventoryController@deleteRolls');
 
     Route::post('mark-as-reject', 'GateIn2InventoryController@markAsReject');
+    Route::post('mark-as-liability', 'GateIn2InventoryController@markAsLiability');
 
     Route::group(['middleware' => ['can:Fabric Transfer From Inprocess']], function () {
         Route::post('transfer-from-gate-in-to-inventory', 'GateIn2InventoryController@transferFromGateInToInventory');
@@ -472,6 +473,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // disposal
     Route::get('order-disposal-list', 'GateIn2InventoryController@getOrdDisposal');
     Route::post('order-disposal-save', 'GateIn2InventoryController@saveOrdDisposal');
+
+    Route::get('gate-fabric-summary-details', 'GateIn2InventoryController@getFabricSummaryDetails');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

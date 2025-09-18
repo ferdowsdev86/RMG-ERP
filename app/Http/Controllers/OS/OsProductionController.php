@@ -827,7 +827,7 @@ class OsProductionController extends Controller
             ['packing', 'ship']
         ];
 
-        $steps = ($value['type'] === 'F2P') 
+        $steps = ($value['type'] === 'F2P' || $value['type'] === 'F') 
             ? $baseSteps
             : array_merge([
                 ['cutting', 'sewing'],

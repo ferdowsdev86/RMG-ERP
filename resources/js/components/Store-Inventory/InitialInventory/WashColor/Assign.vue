@@ -746,7 +746,7 @@
                     // User is checking all items
                     this.isCheckAll = true;
                     this.result.rolls.forEach((item) => {
-                        if (item.is_bin === 'No' && !item.checked) {
+                        if (!item.checked) {
                             item.checked = true;
                             if (!this.roll_ids.includes(item.roll_no)) {
                                 this.roll_ids.push(item.roll_no);

@@ -276,6 +276,7 @@ class ReportBuilderController extends Controller
                 $data = $this->fabric_return($input);
                 $result['data']     = $data;
                 $result['total_qty']     = number_format(collect($data)->sum('return_qty'),2,'.','');
+                $result['mtr_qty']     = number_format(collect($data)->sum('inv_mtr'),2,'.','');
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
                 $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
@@ -3398,9 +3399,15 @@ class ReportBuilderController extends Controller
         ->join('mr_order_entry as o','srd.order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_material_color as c','srd.clr_id','c.clr_id')
+        ->join('users as usr','usr.id','sr.created_by')
+        ->leftJoin('mbm_store_inventory.st_return_roll as rtr', 'rtr.return_id', 'sr.id')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'rtr.roll_no')
+        ->leftJoin('mr_article as a', 'fcr.art_id', 'a.id')
+        ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.roll', 'rtr.roll_no')
+        ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'si.gate_in_id')        
         ->selectRaw("sr.issue_no as return_code,sr.issue_date as return_date,srd.req_qty as return_qty,o.order_code,s.stl_no,
         (CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name,
-        o.mr_buyer_b_id as buyer_id,sr.unit_id,srd.qty_seg")
+        o.mr_buyer_b_id as buyer_id,sr.unit_id,srd.qty_seg,usr.name as inputBy, a.art_name, gi.package, si.roll_stage, fcr.sup_roll_no as sp_roll, fcr.inv_mtr")
          ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
             return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
         })

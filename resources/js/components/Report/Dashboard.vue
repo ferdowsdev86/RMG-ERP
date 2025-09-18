@@ -58,7 +58,7 @@
         <div v-else>
             <div class="col p-0 pr-1 mr-3" style="position: absolute; top: 20px; left: 50%;">
                 <a href="/store_inventory/gate-in-to-inventory" class="btn btn-sm btn-info mr-2" target="_blank">
-                    <i class="las la-boxes"></i> Stock Reprot
+                    <i class="las la-boxes"></i> Stock Report
                 </a>
                 <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success" target="_blank">
                     <i class="las la-file-invoice"></i> Cutting Reconciliation Report

@@ -2,8 +2,9 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card card-info">
-                <div class="card-header">
-                    <h4 class="font-weight-bold">Audit Items</h4>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="font-weight-bold">Voucher List</h4>
+                    <button class="btn btn-primary" @click="newVoucherCreate"><i class="fa fa-plus"></i></button>
                 </div>
                 <div class="card-body">
                     <div class="row filter-form-custom-container">
@@ -70,9 +71,9 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <button class="btn btn-primary" @click="getEntryIds" v-if="parseFloat(this.approvalData.ids.length) > 0" :disabled="saveBtnDisable">
+                            <button class="btn btn-danger" @click="getEntryIds" v-if="parseFloat(this.approvalData.ids.length) > 0" :disabled="saveBtnDisable">
                                 <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
-                                <i class="fa fa-save" v-else></i> Transfer
+                                <i class="fa fa-save" v-else></i> Delete
                             </button>
                         </div>
                         <div class="col-md-2 text-right">
@@ -95,6 +96,12 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Sl</th>
+                                        <th>
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                <label class="custom-control-label font-weight-bold" for="select_all"></label>
+                                            </div>
+                                        </th>
                                         <th>Unit</th>
                                         <th>Date</th>
                                         <th>Code</th>
@@ -112,6 +119,12 @@
                                     <template v-else>
                                         <tr v-for="(dt, i) in entryData" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" class="custom-control-input" :id="`select_all_${dt.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="dt.id">
+                                                    <label class="custom-control-label" :for="`select_all_${dt.id}`"></label>
+                                                </div>
+                                            </td>
                                             <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                                             <td class="text-center">{{ dt.date }}</td>
                                             <td class="text-center">{{ dt.code }}</td>
@@ -164,6 +177,139 @@
                 </div>
             </div>
         </div>
+
+        <div v-if="createVoucherModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header align-items-center">
+                        <h5 class="modal-title capitalize" id="modal-title-right"><i class="fa fa-edit"></i> Create Voucher</h5>
+                        <a @click="createVoucherModal = false">
+                            <i class="fa fa-times-circle text-danger fa-2x"></i>
+                        </a>                        
+                    </div>
+                    <div class="modal-body pt-0">
+                        <div class="modal-content-result content-result" id="body_result_section">
+                            <div class="row" v-if="createVoucherModalLoader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <template v-else>
+                                <div class="row mt-4">
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select :options="journalTypes"
+                                                label="label" placeholder="Select Please" :reduce="(dt) => dt.value"
+                                                v-model="fields.journal_type"
+                                            ></v-select>
+                                            <label>Type</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select :options="attributes.units"
+                                                label="hr_unit_short_name" placeholder="Select Please"
+                                                id="fields_unit_id" :reduce="(unit) => unit.hr_unit_id"
+                                                @input="getUnitCostCenter"
+                                                v-model="fields.unit_id"
+                                            ></v-select>
+                                            <label for="fields_unit_id">Unit</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <label>Date</label>
+                                            <input class="form-control" :max="fields.date" placeholder="Date" type="date" v-model="fields.date">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label">
+                                            <label>Narration</label>
+                                            <input class="form-control" placeholder="Narration" type="text" v-model="fields.notes">
+                                        </div>
+                                    </div>
+                                </div>
+                                <template v-if="parseFloat(fields.entries.length)> 0">
+                                    <fieldset class="border-1 p-4">
+                                        <div class="form-group row align-items-center" v-for="(row, i) in fields.entries" :key="i">
+                                            <div class="col-lg-1 text-center">
+                                                <a @click="removeEntryItem(i)">
+                                                    <i class="fa fa-times-circle fa-2x text-danger"></i>
+                                                </a>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <div class="form-group has-float-label select-search-group mb-0">
+                                                    <v-select v-model="row.cost_center_id" placeholder="Choose Cost Center..."
+                                                    :options="unit_cost_centers" label="name" :reduce="(cc) => cc.id"></v-select>
+                                                    <label>Cost Center</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <v-select :options="attributes.coa_ids" label="name" placeholder="Select Please" :reduce="(coa) => coa.id" v-model="row.coa_id"></v-select>
+                                                    <label for="coa_id">Ledger</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <input v-model="row.debit" type="number" class="form-control text-right">
+                                                    <label>Debit</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-2">
+                                                <div class="form-group has-float-label mb-0">
+                                                    <input v-model="row.credit" type="number" class="form-control text-right">
+                                                    <label>Credit</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row align-items-center">
+                                            <div class="col-lg-1 text-center">
+                                                <a @click="addMoreEntryItem">
+                                                    <i class="fa fa-plus-circle fa-2x text-primary"></i>
+                                                </a>
+                                            </div>
+                                            <div class="col-lg-2"></div>
+                                            <div class="col-md-3 font-weight-bold text-right">Total</div>
+                                            <div class="col-lg-2">
+                                                <input v-model="totalDebit" readonly disabled class="form-control font-weight-bold text-right">
+                                            </div>
+                                            <div class="col-lg-2 font-weight-bold text-right">
+                                                <input v-model="totalCredit" readonly disabled class="form-control font-weight-bold text-right">
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                    <div class="row pt-2 align-items-center">
+                                        <div class="col-md-1"></div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-primary btn-sm btn-block" :disabled="dataSubmitLoader" @click="dataSubmit">
+                                                <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i> Submit
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <AuditEntryView v-if="journalModal" :item="journal_data" :entry_ids="entry_ids" :vat_tax="vat_tax_journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
@@ -174,15 +320,32 @@ export default {
     name: "AuditDataTransfer",
     components:{AuditEntryView},
     data() {
+        const today = new Date().toISOString().split('T')[0];
         return {
             saveBtnLoader: false,
             saveBtnDisable: false,
+            createVoucherModal: false,
+            createVoucherModalLoader: false,
+            dataSubmitLoader: false,
             journalModal:false,
             dataLoading: false,
             entryData: [],
+            unit_cost_centers: [],
+            journalTypes: [
+                {label: 'Journal', value: 5},
+                {label: 'Payment', value: 4},
+                {label: 'Receipt', value: 3},
+            ],
             selectAll:false,
             approvalData:{
                 ids:[]
+            },
+            fields: {
+                unit_id: '',
+                notes: '',
+                journal_type: '',
+                date: today,
+                entries: [{label: 'test-1'},{label: 'test-2'}]
             },
             checkPerPage: "",
             showPerPage: [10, 20, 30, 50, 100, "All"],
@@ -242,7 +405,77 @@ export default {
             this.getEntryList();
         },
     },
+    computed:{
+        totalDebit() {
+            return this.fields.entries.reduce((sum, row) => {
+                return sum + (parseFloat(row.debit) || 0);
+            }, 0).toFixed(2);
+        },
+
+        // Grand total across all rows and all cost centers
+        totalCredit() {
+            return this.fields.entries.reduce((sum, row) => {
+                return sum + (parseFloat(row.credit) || 0);
+            }, 0).toFixed(2);
+        }
+    },
     methods: {
+        async newVoucherCreate(){
+            this.createVoucherModal = true;
+        },
+        async dataSubmit(){
+            let flag = 0;
+            if(this.fields.journal_type == ''){
+                return $.notify("Voucher Type is required", "error");
+            }
+            if(this.fields.unit_id == ''){
+                return $.notify("Unit is required", "error");
+            }
+            if(this.fields.date == ''){
+                return $.notify("Date is required", "error");
+            }
+            if(this.totalDebit == 0){
+                return $.notify("Debit value must be greater than 0", "error");
+            }
+            if(this.totalCredit == 0){
+                return $.notify("Credit value must be greater than 0", "error");
+            }
+            if(this.totalDebit > 0 && this.totalCredit > 0 && this.totalDebit != this.totalCredit){
+                return $.notify("Debit and Credit value not same", "error");
+            }
+            this.dataSubmitLoader = true;
+            await axios.post('/audit/entry-save', this.fields)
+            .then((rsp) => {
+                console.log(rsp);
+                if(rsp.data.status === 'success'){
+                    this.dataSubmitLoader = this.createVoucherModal = false;
+                    this.getEntryList();
+                    this.fields = {
+                        unit_id: '',
+                        notes: '',
+                        journal_type: '',
+                        date: this.today,
+                        entries: [{label: 'test-1'},{label: 'test-2'}]
+                    }
+                } else {
+                    $.notify(rsp.data.message, "error");
+                    this.dataSubmitLoader = false; 
+                }
+            })
+            .catch((err) => {
+                this.dataSubmitLoader = false; 
+                console.log(err)
+            });
+        },
+        addMoreEntryItem(){
+            this.fields.entries.push({label: 'test'});
+        },
+        removeEntryItem(index){
+            this.fields.entries.splice(index, 1);
+        },
+        getUnitCostCenter(){
+            this.unit_cost_centers = this.attributes.cost_centers.filter(item => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id));
+        },
         async getEntryList(url){
             this.dataLoading = true;
             this.entryData = [];
@@ -292,23 +525,27 @@ export default {
         select_all(){
             this.selectAll = !this.selectAll;
             this.approvalData.ids = [];
-            if(this.selectAll && this.entryData.length > 0)
-            {
-                this.approvalData.ids = this.entryData.map(item => (item.tr_to_audit == 0 ? item.id : null));
+            if(this.selectAll && this.entryData.length > 0){
+                this.approvalData.ids = this.entryData.map(item => item.id);
             }
         },
         select_single_item(){
             this.selectAll = this.approvalData.ids.length === this.entryData.length ? true : false;
         },
         async getEntryIds(){
+            let conf = confirm('Are you sure to delete selected vouchers? It cannot redo.');
+            if(conf === false){
+                return;
+            }
             console.log(this.approvalData.ids);
             this.saveBtnLoader = this.saveBtnDisable = true;
-            await axios.post(('/audit/data-transfer'), { params: Object.assign(this.approvalData.ids) })
+            await axios.post(('/audit/data-delete'), { params: Object.assign(this.approvalData.ids) })
             .then((rsp) => {
                 console.log(rsp);
                 this.saveBtnLoader = this.saveBtnDisable = false;
                 this.getEntryList();
                 this.approvalData.ids = [];
+                $.notify("Records successfully deleted", "error");
             });
         }
     }

@@ -84,9 +84,9 @@
                             <tbody>
                                 <tr v-for="(dt, i) in cash_budget" :key="i">
                                     <td>{{ dt.month }}</td>
-                                    <td class="text-right">{{ 0 }}</td>
-                                    <td class="text-right">{{ 0 }}</td>
+                                    <td class="text-right">{{ dt.budget }}</td>
                                     <td class="text-right">{{ dt.amount }}</td>
+                                    <td class="text-right">{{ dt.balance }}</td>
                                 </tr>
                             </tbody>
                         </table>

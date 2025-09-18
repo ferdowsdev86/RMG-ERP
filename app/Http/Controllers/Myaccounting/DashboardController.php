@@ -125,13 +125,30 @@ class DashboardController extends Controller
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
             ->orderBy(DB::raw("DATE_FORMAT(e.date, '%Y-%m')"))
-            ->get();
+            ->get()
+            ->keyBy('month');
+
+        $budget_transfer = DB::table('pms.cash_budget_transfer')
+            ->select(
+                DB::raw("sum(approved_amount) as amount"),
+                DB::raw("month")
+            )
+            ->groupBy('month')
+            ->get()
+            ->keyBy('month');
+
         $cash_budget_arr = [];
-        foreach ($cash_budget as $row) {
+        foreach ($cash_budget as $k => $row) {
             $formattedMonth = Carbon::createFromFormat('Y-m', $row->month)->format('M y');
+            $budget = 0;
+            if(isset($budget_transfer[$k])){
+                $budget = $budget_transfer[$k]->amount;
+            }
             $cash_budget_arr[] = [
                 'month' => $formattedMonth,
-                'amount' => number_format($row->credit, 0)
+                'budget' => number_format($budget, 0),                
+                'amount' => number_format($row->credit, 0),
+                'balance' => number_format($budget - $row->credit, 0)
             ];
         }
 

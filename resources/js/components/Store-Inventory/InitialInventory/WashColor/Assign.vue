@@ -271,10 +271,10 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                            <tr :class="roll.order_id == 'Yes'?'table-success':''">
+                                            <tr :class="roll.order_id != null?'table-success':''">
                                                 <td class="text-center">
                                                      <!--  -->
-                                                    <input v-if="roll.order_id == null" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                 </td>
                                                 <td>{{ roll.sup_roll_no }}</td>
                                                 <td>{{ roll.roll_no }}</td>
@@ -746,7 +746,7 @@
                     // User is checking all items
                     this.isCheckAll = true;
                     this.result.rolls.forEach((item) => {
-                        if (item.is_bin === 'No' && !item.checked) {
+                        if (!item.checked) {
                             item.checked = true;
                             if (!this.roll_ids.includes(item.roll_no)) {
                                 this.roll_ids.push(item.roll_no);

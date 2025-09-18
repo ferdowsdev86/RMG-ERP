@@ -27,8 +27,8 @@
                         $headers = [
                             'Serial', 'Stock', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Other Year',
                             'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No',
-                            'Package', 'Item', 'UOM', 'Aging (days)', 'Incomplete Stock', 'Inventory Qty.', 'Stock Qty.',
-                            'Leftover Qty.', 'Receive Qty.', 'Issue Qty.', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
+                            'Package', 'Item', 'UOM', 'Aging (days)', 'Receive Qty.', 'Inprocess', 'Non QC Inv', 'QC Inv', 'Total Inv', 'Stock Qty.', 'Liability',
+                            'Leftover Qty.', 'Issue Qty.', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
                             'Pre Cost Unit Price'
                         ];
                     @endphp
@@ -66,11 +66,14 @@
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">Yard</td>
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->receive, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inv_total_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->liability_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->issue, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
@@ -100,11 +103,14 @@
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">Yard</td>
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inv_total_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->liability_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
@@ -121,16 +127,25 @@
                                     : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->non_qc_inv, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->inventory_qty, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->inv_total_qty, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_stock'] == 'true' && $row->stock_qty ? number_format($row->stock_qty, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
-                                {{ $attrs['prev_request']['has_leftover'] == 'true' && $row->leftover ? number_format($row->leftover, 0, '.', ',') : '' }}
+                                {{ $row->liability_qty ? number_format($row->liability_qty, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
-                                {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}
+                                {{ $attrs['prev_request']['has_leftover'] == 'true' && $row->leftover ? number_format($row->leftover, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_issue'] == 'true' && $row->issue ? number_format($row->issue, 0, '.', ',') : '' }}

@@ -3686,13 +3686,14 @@ class GateIn2InventoryController extends Controller
         $destination = request()->to;
         DB::beginTransaction();
         try {
-
+            $operationId = Str::uuid();
             // ------------------------------
             // INPROCESS <-> LIABILITY
             // ------------------------------
 
             if ($source === 'inprocess' && $destination === 'liability') {
-                $ids = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                // dd('here');
+                $initialQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "=", "f.roll_no")
                     ->whereNull("i.roll")
                     ->whereIn("f.gi_id", $data['gi_ids'])
@@ -3710,18 +3711,22 @@ class GateIn2InventoryController extends Controller
                     ->where("f.art_id", $data['article_id'])
                     ->where("f.item_id", $data['item_id'])
                     ->where("f.unit_id", $data['unit_id'])
-                    ->pluck("f.id");
+                    ->select("f.*") // explicitly select
+                    ->get();
+
+                $ids = $initialQuery->pluck("id");
+
+                // dd($ids);
 
                 if ($ids->isNotEmpty()) {
                     DB::table("mbm_store_inventory.fabric_color_rolls")
                         ->whereIn("id", $ids)
                         ->update(['is_liability' => true]);
                 }
-            }
 
-            if ($source === 'liability' && $destination === 'inprocess') {
-                
-                DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                $mutateQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "=", "f.roll_no")
+                    ->whereNull("i.roll")
                     ->whereIn("f.gi_id", $data['gi_ids'])
                     ->where(function ($q) use ($data) {
                         $q->where(function ($q2) use ($data) {
@@ -3737,8 +3742,32 @@ class GateIn2InventoryController extends Controller
                     ->where("f.art_id", $data['article_id'])
                     ->where("f.item_id", $data['item_id'])
                     ->where("f.unit_id", $data['unit_id'])
-                    ->update(['is_liability' => false]);
+                    ->select("f.*") // explicitly select
+                    ->get();
+
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateQuery->keyBy('id'), $initialQuery->keyBy('id'), 'roll_no', ['description' => 'Inprocess rolls marked as liability.']);
             }
+
+            // if ($source === 'liability' && $destination === 'inprocess') {
+                
+            //     DB::table("mbm_store_inventory.fabric_color_rolls as f")
+            //         ->whereIn("f.gi_id", $data['gi_ids'])
+            //         ->where(function ($q) use ($data) {
+            //             $q->where(function ($q2) use ($data) {
+            //                 $q2->whereNotNull("f.order_id")
+            //                 ->where("f.order_id", $data['order_id']);
+            //             })
+            //             ->orWhere(function ($q2) use ($data) {
+            //                 $q2->whereNull("f.order_id")
+            //                 ->where("f.gi_order_id", $data['order_id']);
+            //             });
+            //         })
+            //         ->where("f.aw_clr_id", $data['clr_id'])
+            //         ->where("f.art_id", $data['article_id'])
+            //         ->where("f.item_id", $data['item_id'])
+            //         ->where("f.unit_id", $data['unit_id'])
+            //         ->update(['is_liability' => false]);
+            // }
 
             // ------------------------------
             // INVENTORY / STOCK / LEFTOVER -> LIABILITY
@@ -3761,21 +3790,23 @@ class GateIn2InventoryController extends Controller
                     ->when($source == 'leftover', function ($q) {
                         $q->where("i.roll_stage", 3);
                     })
-                    ->pluck("i.roll"); // ✅ ensures flat array
+                    ->pluck("i.roll");
 
-                // dd($rolls);
+                $initialQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")->whereIn("roll_no", $rolls)
+                ->select("f.*")
+                ->get();
 
                 if ($rolls->isNotEmpty()) {
                     DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->whereIn("f.roll_no", $rolls)
-                        // ->whereIn("f.gi_id", $data['gi_ids'])
-                        // ->where("f.order_id", $data['order_id'])
-                        // ->where("f.aw_clr_id", $data['clr_id'])
-                        // ->where("f.art_id", $data['article_id'])
-                        // ->where("f.item_id", $data['item_id'])
-                        // ->where("f.unit_id", $data['unit_id'])
                         ->update(['is_liability' => true]);
                 }
+
+                $mutateQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")->whereIn("roll_no", $rolls)
+                ->select("f.*")
+                ->get();
+
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateQuery->keyBy('id'), $initialQuery->keyBy('id'), 'roll_no', ['description' => $source . ' rolls marked as liability.']);
             }
 
             // Define allowed transitions and the resulting roll_stage
@@ -3795,94 +3826,72 @@ class GateIn2InventoryController extends Controller
                 $currentStage = $stageMap[$source];       // numeric current stage
                 $newRollStage = $transitions[$source][$destination]; // numeric target stage
 
-                DB::table("mbm_store_inventory.st_inventory as i")
+                $initialQuery = DB::table("mbm_store_inventory.st_inventory as i")
                     ->whereIn("i.gate_in_id", $data['gi_ids'])
                     ->where("i.order_id", $data['order_id'])
                     ->where("i.clr_id", $data['clr_id'])
                     ->where("i.art_id", $data['article_id'])
                     ->where("i.item_id", $data['item_id'])
                     ->where("i.unit_id", $data['unit_id'])
-                    ->where("roll_stage", $currentStage)  // use numeric stage
-                    ->update(['roll_stage' => $newRollStage]);
+                    ->where("roll_stage", $currentStage)
+                    ->select("i.*")
+                    ->get();
+
+                $rolls = $initialQuery->pluck("roll");
+
+                // STOCK TABLE
+                $initialStocks = DB::table("mbm_store_inventory.st_stocks as s")
+                    ->where("s.order_id", $data['order_id'])
+                    ->where("s.clr_id", $data['clr_id'])
+                    ->where("s.art_id", $data['article_id'])
+                    ->where("s.item_id", $data['item_id'])
+                    ->where("s.unit_id", $data['unit_id'])
+                    ->select("s.id", "s.qty", "s.leftover_qty", "s.stock")
+                    ->get();
+                
+                $incrementDecrementAmount = $initialQuery->sum('remaining_qty');
+
+                // map roll_stage to stock columns
+                $stageColumns = [
+                    1 => 'qty',
+                    2 => 'stock',
+                    3 => 'leftover_qty',
+                ];
+
+                $decrementColumn = $stageColumns[$currentStage];
+                $incrementColumn = $stageColumns[$newRollStage];
+
+                // UPDATE THE STOCK TABLE
+                $stockRow = $initialStocks->first();
+                DB::table("mbm_store_inventory.st_stocks as s")->where("s.id", $stockRow->id)->update([
+                    $decrementColumn => $stockRow->{$decrementColumn} - $incrementDecrementAmount,
+                    $incrementColumn => $stockRow->{$incrementColumn} + $incrementDecrementAmount
+                ]);
+
+                $mutateStocks = DB::table("mbm_store_inventory.st_stocks as s")
+                    ->where("s.order_id", $data['order_id'])
+                    ->where("s.clr_id", $data['clr_id'])
+                    ->where("s.art_id", $data['article_id'])
+                    ->where("s.item_id", $data['item_id'])
+                    ->where("s.unit_id", $data['unit_id'])
+                    ->select("s.id", "s.qty", "s.leftover_qty", "s.stock")
+                    ->get();
+
+                if ($rolls->isNotEmpty()) {
+                    DB::table("mbm_store_inventory.st_inventory as i")
+                        ->whereIn("i.roll", $rolls)
+                        ->update(['roll_stage' => $newRollStage]);
+                }
+
+                $mutateQuery = DB::table("mbm_store_inventory.st_inventory as i")
+                        ->whereIn("i.roll", $rolls)
+                        ->select("i.*")
+                        ->get();
+
+                TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateQuery->keyBy('id'), $initialQuery->keyBy('id'), 'roll', ['description' => $source . ' rolls marked as ' . $destination . '.']);
+
+                TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, 'id', ['description' => 'Stock updated due to ' . $source . ' rolls marked as ' . $destination . '.']);
             }
-
-            // // INVENTORY TO STOCK
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 1)
-            //         ->update(['roll_stage' => 2]);
-            // }
-
-            // // INVENTORY TO LEFTOVER
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 1)
-            //         ->update(['roll_stage' => 3]);
-            // }
-
-            // // STOCK TO INVENTORY
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 2)
-            //         ->update(['roll_stage' => 1]);
-            // }
-
-            // // STOCK TO LEFTOVER
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 1)
-            //         ->update(['roll_stage' => 3]);
-            // }
-
-            // // LEFTOVER TO INVENTORY
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 3)
-            //         ->update(['roll_stage' => 1]);
-            // }
-
-            // // LEFTOVER TO STOCK
-            // if ($source === 'inventory' && $destination === 'stock') {
-            //     DB::table("mbm_store_inventory.st_inventory as i")
-            //         ->whereIn("i.gate_in_id", $data['gi_ids'])
-            //         ->where("i.order_id", $data['order_id'])
-            //         ->where("i.clr_id", $data['clr_id'])
-            //         ->where("i.art_id", $data['article_id'])
-            //         ->where("i.item_id", $data['item_id'])
-            //         ->where("i.unit_id", $data['unit_id'])
-            //         ->where("roll_stage", 3)
-            //         ->update(['roll_stage' => 2]);
-            // }
 
             // ------------------------------
             // INVENTORY / STOCK / LEFTOVER -> INPROCESS
@@ -3912,14 +3921,79 @@ class GateIn2InventoryController extends Controller
             // ------------------------------
 
             if ($source === 'liability' && $destination === 'usable') {
-                DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                
+                $initialQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "=", "f.roll_no")
+                    // ->whereNull("i.roll")
                     ->whereIn("f.gi_id", $data['gi_ids'])
-                    ->where("f.order_id", $data['order_id'])
+                    ->where(function ($q) use ($data) {
+                        $q->where(function ($q2) use ($data) {
+                            $q2->whereNotNull("f.order_id")
+                            ->where("f.order_id", $data['order_id']);
+                        })
+                        ->orWhere(function ($q2) use ($data) {
+                            $q2->whereNull("f.order_id")
+                            ->where("f.gi_order_id", $data['order_id']);
+                        });
+                    })
                     ->where("f.aw_clr_id", $data['clr_id'])
                     ->where("f.art_id", $data['article_id'])
                     ->where("f.item_id", $data['item_id'])
                     ->where("f.unit_id", $data['unit_id'])
-                    ->update(['is_liability' => false]);
+                    ->select("f.*") // explicitly select
+                    ->get();
+
+                // dd($initialQuery);
+
+                $ids = $initialQuery->pluck("id");
+
+                if ($ids->isNotEmpty()) {
+                    DB::table("mbm_store_inventory.fabric_color_rolls")
+                        ->whereIn("id", $ids)
+                        ->where('is_liability', true)
+                        ->update(['is_liability' => false]);
+                }
+
+                $mutateQuery = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "=", "f.roll_no")
+                    // ->whereNull("i.roll")
+                    ->whereIn("f.gi_id", $data['gi_ids'])
+                    ->where(function ($q) use ($data) {
+                        $q->where(function ($q2) use ($data) {
+                            $q2->whereNotNull("f.order_id")
+                            ->where("f.order_id", $data['order_id']);
+                        })
+                        ->orWhere(function ($q2) use ($data) {
+                            $q2->whereNull("f.order_id")
+                            ->where("f.gi_order_id", $data['order_id']);
+                        });
+                    })
+                    ->where("f.aw_clr_id", $data['clr_id'])
+                    ->where("f.art_id", $data['article_id'])
+                    ->where("f.item_id", $data['item_id'])
+                    ->where("f.unit_id", $data['unit_id'])
+                    ->select("f.*") // explicitly select
+                    ->get();
+
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateQuery->keyBy('id'), $initialQuery->keyBy('id'), 'roll_no', ['description' => 'Liability rolls marked as usable.']);
+
+                // DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                //     ->whereIn("f.gi_id", $data['gi_ids'])
+                //     ->where(function ($q) use ($data) {
+                //         $q->where(function ($q2) use ($data) {
+                //             $q2->whereNotNull("f.order_id")
+                //             ->where("f.order_id", $data['order_id']);
+                //         })
+                //         ->orWhere(function ($q2) use ($data) {
+                //             $q2->whereNull("f.order_id")
+                //             ->where("f.gi_order_id", $data['order_id']);
+                //         });
+                //     })
+                //     ->where("f.aw_clr_id", $data['clr_id'])
+                //     ->where("f.art_id", $data['article_id'])
+                //     ->where("f.item_id", $data['item_id'])
+                //     ->where("f.unit_id", $data['unit_id'])
+                //     ->update(['is_liability' => false]);
 
                 // // Insert into inventory/stock/leftover
                 // $rolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")

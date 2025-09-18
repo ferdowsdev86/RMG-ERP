@@ -83,7 +83,9 @@
                 $po_data  = $data['po_data'];
             @endphp
 
-            <h4 style="text-align: left;">ST-{{ $bundle->id }} (Shrinkage - {{ $bundle->st_sg }})</h4>
+            <h4 style="text-align: left;">ST-{{ $bundle->id }}</h4>
+
+            <!-- (Shrinkage - {{ $bundle->st_sg }}) -->
 
             <table class="table-bordered">
                 <thead>

@@ -8601,7 +8601,13 @@ class ReportBuilderController extends Controller
     {
         $data = DB::table('mbmcomm.btb_master as b')
         ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period', 'b.lc_date','b.supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company','icn.branch_name as insurance_branch_name', 'icn.address as insurance_company_address', 'icn.email as insurance_email', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
-            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"),
+            WHEN b.mr_cat_id = '1' THEN 'FABRIC' 
+            WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' 
+            WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' 
+            WHEN b.mr_cat_id = '4' THEN 'MACHINE'
+            WHEN b.mr_cat_id = '5' THEN 'CHEMICAL'
+            WHEN b.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+            ELSE 'FABRIC & ACCESSORIES' END AS btb_item"),
              'slt.lc_type_name', 'sfd.name as from_date_name', 'bnk_br.swift_code as sup_swift_code', 'bnk.bank_name as sup_bank_name','bnk_br.address as sup_bnk_br_address',
              'sup.sup_name','b.from_port_id','b.to_port_id')
         ->leftJoin('cm_file as f', 'b.file_id', 'f.id')

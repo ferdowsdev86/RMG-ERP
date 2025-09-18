@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Audit;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\EntryType;
-use App\Models\PmsModels\Accounts\AuditEntry;
 use App\Models\PmsModels\Accounts\Tag;
 use App\Models\Hr\Unit;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -24,18 +23,97 @@ use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\MrBuyer;
+use App\Models\PmsModels\Accounts\AuditEntry;
 use App\Models\PmsModels\Accounts\AuditEntryItem;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\SupplierLedgers;
-use \App\Models\PmsModels\Accounts\ChartOfAccount;
-use \App\Models\PmsModels\Accounts\Entry;
-use \App\Models\PmsModels\Accounts\EntryItem;
 
 use DB, Auth, Schema;
 class AuditController extends Controller{
     public function index(){
     	return view('audit.index');
+    }
+
+    public function entrySave(Request $req){
+        // $req->validate([
+        //     'unit_id' => 'required',
+        //     'journal_type' => 'required',
+        // ]);
+
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try{
+            $dr_amount = collect($req->entries)->sum('debit');
+            $cr_amount = collect($req->entries)->sum('credit');
+            if($dr_amount <> $cr_amount){
+                $data['message'] = 'Debit and Credit Balance Mismatch!';
+                return $data;
+            }
+
+            $prefix = 'JNL';
+            if($req->journal_type == 4){
+                $prefix = 'PAY';
+            } else if($req->journal_type == 3){
+                $prefix = 'RPT';
+            }
+
+            $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.audit_entries', 'code');
+            if(DB::table('pms.audit_entries')->where('code',$code )->exists()){
+                $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.audit_entries', 'code');
+            }
+
+            $entry = new AuditEntry;
+            $entry->unit_id = $req->unit_id;
+            $entry->debit = $dr_amount;
+            $entry->credit = $cr_amount;
+            $entry->code = $code;
+            $entry->number = $code;
+            $entry->entry_type_id = $req->journal_type;
+            $entry->notes = $req->notes;
+            $entry->tag_id = 1;
+            $entry->date = $req->date;
+            $entry->time = date('H:i:s');
+            $entry->created_by = auth()->user()->id;
+            $entry->prepared_by = auth()->user()->id;
+            $entry->reviewed_by = auth()->user()->id;
+            $entry->assessed_by = auth()->user()->id;
+            $entry->approved_by = auth()->user()->id;
+            $entry->is_manual = 1;
+            $entry->fiscal_year_id = 7;
+            if($entry->save()){
+                $items = $req->entries;
+                // dd($items);
+                foreach($items as $ftc){
+                    if(isset($ftc['cost_center_id']) && isset($ftc['coa_id'])){
+                        $item = new AuditEntryItem;
+                        $item->unit_id = $req->unit_id;
+                        $item->cost_centre_id = $ftc['cost_center_id'];
+                        $item->entry_id = $entry->id;
+                        $item->chart_of_account_id = $ftc['coa_id'];
+                        $item->amount = isset($ftc['debit']) && $ftc['debit'] > 0 ? $ftc['debit'] : $ftc['credit'];
+                        $item->debit_credit = isset($ftc['debit']) && $ftc['debit'] > 0 ? 'D' : 'C';
+                        $item->save();    
+                    } else {
+                        DB::rollback();
+                        $data['message'] = 'Please check Cost Center and Chart of Account is available in every row';
+                        return $data;
+                    }
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data Successfully Saved';
+            } else {
+                DB::rollback();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return $data;
     }
 
     public function ledgerStatement(){
@@ -113,15 +191,6 @@ class AuditController extends Controller{
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
                 }
             })
-            // ->when($supplier_id, function ($q) use ($supplier_id, $supplier_name) {
-            //     $q->where(function ($p) use ($supplier_name) {
-            //         $p->where('json_details', 'like', '%' . $supplier_name . '%')
-            //         ->orWhere('notes', 'like', '%' . $supplier_name . '%')
-            //         ->orWhereHas('items', function ($query) use ($supplier_name) {
-            //             $query->where('narration', 'like', '%' . $supplier_name . '%');
-            //         });
-            //     });
-            // })
             ->whereIn('unit_id', $hr_unit_id)
             ->orderBy('date','asc')
             ->get();
@@ -133,7 +202,7 @@ class AuditController extends Controller{
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
-                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $coa_id, 1)['opening_balance'];
+                $op_bal = audit_unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $coa_id, 1)['opening_balance'];
                 foreach($entries1 as $kk => $entry){
                     //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                     if($entry->unit_id == $opBalance->unit_id) {
@@ -306,7 +375,7 @@ class AuditController extends Controller{
             return strcasecmp($a1->code, $b1->code);
         });
 
-        $openingBalances = DB::table('pms.coa_opening_balances as cob')
+        $openingBalances = DB::table('pms.audit_coa_opening_balances as cob')
             ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
             ->select(
                 'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
@@ -452,8 +521,8 @@ class AuditController extends Controller{
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
             'genrated_at' => date('d F, Y h:i: A'),
-            'trade_payable_local_balance' => $tpl ?? 0,
-            'trade_payable_project_balance' => $tpp ?? 0
+            'trade_payable_local_balance' => 0, //$tpl ?? 0,
+            'trade_payable_project_balance' => 0, //$tpp ?? 0
         ]);
     }
 
@@ -471,6 +540,7 @@ class AuditController extends Controller{
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+            'cost_centers' => CostCentre::orderBy('name', 'asc')->get(),
             'entry_edit' => auth()->user()->can('Voucher Edit'),
             'coa_ids' => $coa_ids
         ];
@@ -487,6 +557,45 @@ class AuditController extends Controller{
     public function getEntryInfo(Request $request){
         return AuditEntry::with(['preparedBy','updatedBy','unit','items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
         ->whereIn('id',$request->entry_ids)->get();
+    }
+
+    public function entryUpdate(Request $req){
+        $data['success'] = false;
+        DB::beginTransaction();
+        try{
+            foreach($req->toArray() as $ent){
+                $entry = AuditEntry::find($ent['id']);
+                $entry->debit = collect($ent['items'])->where('debit_credit', 'D')->sum('amount');
+                $entry->credit = collect($ent['items'])->where('debit_credit', 'C')->sum('amount');
+                if($entry->save()){
+                    foreach($ent['items'] as $ftc){
+                        $entry_item = AuditEntryItem::find($ftc['id']);
+                        $entry_item->amount = $ftc['amount'];
+                        if($entry_item->save()){
+
+                        } else {
+                            DB::rollback();
+                            $data['message'] = 'Unable to update item data';
+                            return $data;
+                        }
+                    } 
+                    
+                    DB::commit();
+                    session()->flash('alert-type', 'success');
+                    session()->flash('message', 'Entry Successfully Updated');
+                    $data['success'] = true;
+                    $data['message'] = 'Entry Successfully Updated';
+                } else {
+                    DB::rollback();
+                    $data['message'] = 'Unable to update voucher data';
+                }    
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
     }
 
     public function recordUpdate(Request $request, $id){
@@ -780,6 +889,12 @@ class AuditController extends Controller{
         $qry = $qry->paginate($per_page);
         
         return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function dataDelete(Request $req){
+        $ids = $req->params;
+        AuditEntry::whereIn('id', $ids)->delete();
+        AuditEntryItem::whereIn('entry_id', $ids)->delete();
     }
 
     public function dataTransferStore(Request $req){

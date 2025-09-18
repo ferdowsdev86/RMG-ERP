@@ -6,10 +6,13 @@ Route::prefix('audit')->as('audit.')->group(function (){
     Route::get('/', 'Audit\AuditController@index');
     Route::get('data-transfer', 'Audit\AuditController@dataTransfer');
     Route::post('data-transfer', 'Audit\AuditController@dataTransferStore');
+    Route::post('data-delete', 'Audit\AuditController@dataDelete');
     Route::get('get-data', 'Audit\AuditController@getData');
     Route::get('get-audit-data', 'Audit\AuditController@getAuditData');
     Route::get('entries/{id}/edit', 'Audit\AuditController@journalEdit');
     Route::put('update/{id}', 'Audit\AuditController@recordUpdate');
+    Route::post('entry-save', 'Audit\AuditController@entrySave');
+    Route::post('entry-update', 'Audit\AuditController@entryUpdate');
     Route::post('entry-info', 'Audit\AuditController@getEntryInfo');
     Route::get('get-attributes', 'Audit\AuditController@getAttributes');
 

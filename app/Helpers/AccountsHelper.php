@@ -5,6 +5,7 @@ use App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use \App\Models\PmsModels\Accounts\AuditEntryItem;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\AccountGroup;
@@ -18,6 +19,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use App\Models\PmsModels\CoaOb;
+use App\Models\PmsModels\CoaObAudit;
 
 function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
@@ -781,9 +783,6 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     ->whereHas('entry', function($query) use($date_up_to){
         return $query->whereDate('date', '<', $date_up_to)->whereDate('date', '>', '2024-10-31');
     });
-    // ->whereHas('costCentre', function($query) use($unit_id){
-    //     return $query->where('hr_unit_id', $unit_id); //1, 2 and so on
-    // })
 
     if($unit_id){
         $qry = $qry->where('unit_id', $unit_id);
@@ -800,14 +799,6 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     $qry = $qry->select(
         DB::raw('(sum(CASE WHEN debit_credit = "D" THEN amount ELSE 0 END) - sum(CASE WHEN debit_credit = "C" THEN amount ELSE 0 END)) as op_balance')
     )->first();
-
-    //$qry = $qry->sum('amount');
-
-    // $qry = DB::table('entries as e')->join('entry_items as ei', 'ei.entry_id', 'e.id')
-    //     ->where('ei.cost_centre_id', $cost_center_id)
-    //     ->where('ei.chart_of_account_id', $chart_of_account_id)
-    //     ->whereDate('date', '<=', $date_up_to)
-    //     ->get();
 
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
     
@@ -829,27 +820,50 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     return [
         'opening_balance' => ($ob ? $ob->opening_balance : 0) + $qry->op_balance
     ];
+}
+function audit_unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id, $ledgerStatement = null){
+    $cost_center_id = $cost_center;
+    $qry = AuditEntryItem::with(['entry', 'costCentre.unit'])
+    ->whereHas('entry', function($query) use($date_up_to){
+        return $query->whereDate('date', '<', $date_up_to)->whereDate('date', '>', '2024-10-31');
+    });
+
+    if($unit_id){
+        $qry = $qry->where('unit_id', $unit_id);
+    }
     
+    $qry = $qry->where('chart_of_account_id', $chart_of_account_id);
 
-    // $opening_balance = 0;
-    // $debit = 0;
-    // $credit = 0;
-    // if(isset($account->id)){
-    //     $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, 0, $carryForwarded);
+    if($cost_center){
+        //ict = 22
+        $cost_center_id = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->where('name', $cost_center)->first()->id;
+        $qry = $qry->where('cost_centre_id', $cost_center_id);
+    }
 
-    //    $opening_debit = ledgerBalance($group, $account, 'D', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-    //     $opening_credit = ledgerBalance($group, $account, 'C', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+    $qry = $qry->select(
+        DB::raw('(sum(CASE WHEN debit_credit = "D" THEN amount ELSE 0 END) - sum(CASE WHEN debit_credit = "C" THEN amount ELSE 0 END)) as op_balance')
+    )->first();
 
-    //     $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-    //     $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-    // }
+    $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);
+    
+    if($ledgerStatement){
+        $CoaOb = CoaObAudit::where('unit_id', $unit_id)->where('coa_id', $chart_of_account_id)->first();
+        $op_balance = $qry->op_balance;
+        if($CoaOb){
+            if($CoaOb->balance_type == 'D'){
+                $op_balance += $CoaOb->amount;
+            } else if($CoaOb->balance_type == 'C'){
+                $op_balance -= $CoaOb->amount;
+            }
+        }
+        return [
+            'opening_balance' => $op_balance
+        ];    
+    }
 
-    // return [
-    //     'opening_balance' => $opening_balance+$opening_debit+$opening_credit,
-    //     'debit' => $debit,
-    //     'credit' => $credit,
-    //     'balance' => $debit+$credit+($opening_balance+$opening_debit+$opening_credit),
-    // ];
+    return [
+        'opening_balance' => ($ob ? $ob->opening_balance : 0) + $qry->op_balance
+    ];
 }
 
 function getGroupAmount($group, $accounts, $type, $currency_id, $exchangeRates = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){

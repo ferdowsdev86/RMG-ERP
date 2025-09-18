@@ -18,7 +18,7 @@
                                         :options="units"
                                         label="hr_unit_short_name"
                                         :reduce="(unit) => unit.hr_unit_id"
-                                        @input="getUnitCostCenter"
+                                        @input="getUnitCostCenter(1)"
                                         placeholder="Choose Unit..."
                                     ></v-select>
                                     <label for="unit"> Unit </label>
@@ -85,13 +85,15 @@
                                                 <td class="text-center">{{ i+1 }}</td>
                                                 <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                                                 <td class="text-center">{{ dt.cost_center?.name }}</td>
-                                                <td class="text-center">{{ dt.month }}</td>
+                                                <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
                                                 <td>{{ dt.created_by?.name }} ({{ dt.created_by?.associate_id }})</td>
-                                                <td>{{ dt.created_at }}</td>
+                                                <td class="text-center">{{ formatDate(dt.created_at) }}</td>
                                                 <td class="text-center">
-                                                    <button class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
-                                                        <i v-if="parseInt(dt.status) === 1" class="fa fa-eye"></i>
-                                                        <i v-else class="fa fa-edit"></i>
+                                                    <button v-if="parseInt(dt.status) === 1" class="btn btn-sm btn-info" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-eye"></i>
+                                                    </button>
+                                                    <button v-else class="btn btn-sm btn-primary" @click="getBudgetData(dt)">
+                                                        <i class="fa fa-edit"></i>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -116,7 +118,7 @@
                         </a>                        
                     </div>
                     <div class="modal-body">
-                        <div class="row">
+                        <div class="row" v-if="master_status == ''">
                             <div class="col-md-2">
                                 <div class="form-group has-float-label select-search-group">
                                     <v-select
@@ -124,7 +126,7 @@
                                         :options="units"
                                         label="hr_unit_short_name"
                                         :reduce="(unit) => unit.hr_unit_id"
-                                        @input="getUnitCostCenter"
+                                        @input="getUnitCostCenter(2)"
                                         placeholder="Choose Unit..."
                                     ></v-select>
                                     <label for="unit"> Unit </label>
@@ -194,7 +196,7 @@
                                                 <tr class="text-center bg-primary">
                                                     <th>Sl</th>
                                                     <th>
-                                                        <div class="custom-control custom-checkbox">
+                                                        <div v-if="master_status == ''" class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
                                                             <label class="custom-control-label font-weight-bold" for="select_all"></label>
                                                         </div>
@@ -203,22 +205,29 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(dt, i) in ledgers" :key="i">
-                                                    <td class="text-center">{{ i+1 }}</td>
-                                                    <td class="text-center">
-                                                        <div class="custom-control custom-checkbox" v-if="dt.selectable">
-                                                            <input type="checkbox" class="custom-control-input" :id="`select_all_${dt.id}`" @change="select_single_item()" v-model="fields.selected_rows" :value="dt.id">
-                                                            <label class="custom-control-label" :for="`select_all_${dt.id}`"></label>
-                                                        </div>
-                                                    </td>
-                                                    <td>{{ dt.value }}</td>
-                                                </tr>
+                                                <template v-for="(dt, i) in ledgers">
+                                                    <tr v-if="master_status == 1 && fields.selected_rows_disabled.includes(dt.id)" :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center"><i class="fa fa-check text-success"></i></td>
+                                                        <td>{{ dt.value }}</td>
+                                                    </tr>
+                                                    <tr v-else-if="master_status == ''" :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center">
+                                                            <div class="custom-control custom-checkbox" v-if="dt.selectable">
+                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${dt.id}`" @change="select_single_item()" v-model="fields.selected_rows" :value="dt.id">
+                                                                <label class="custom-control-label" :for="`select_all_${dt.id}`"></label>
+                                                            </div>
+                                                        </td>
+                                                        <td>{{ dt.value }}</td>
+                                                    </tr>
+                                                </template>
                                             </tbody>
                                         </table>    
                                     </div>
                                 </div>
                             </div>
-                            <div class="row mt-3">
+                            <div class="row mt-3" v-if="master_status == ''">
                                 <div class="col-lg-12">
                                     <button class="btn btn-primary" :disabled="dataSubmitLoader" @click="dataSubmit">
                                         <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i> Submit
@@ -252,6 +261,7 @@ export default {
             account_groups: [],
             ledgers: [],
             budget_data: [],
+            master_status: '',
             selectAll:false,
             fields:{
                 master_id: '',
@@ -259,7 +269,8 @@ export default {
                 cost_center_id: '',
                 account_group_id: '',
                 budget_month:'',
-                selected_rows: []
+                selected_rows: [],
+                selected_rows_disabled: [],
             },
             filter: {
                 unit_id: '',
@@ -302,7 +313,8 @@ export default {
                 cost_center_id: '',
                 account_group_id: '',
                 budget_month: '',
-                selected_rows: []
+                selected_rows: [],
+                selected_rows_disabled: []
             },
 
             this.unit_cost_centers = [];
@@ -312,6 +324,8 @@ export default {
         },
         getBudgetData(row){
             this.errorMsg = this.successMsg = '';
+            this.master_status = row.status == 0 ? '' : row.status;
+            console.log(this.master_status);
             const coaIds = row.childs.map(item => parseInt(item.coa_id));
             this.fields = {
                 master_id: row.id,
@@ -319,7 +333,8 @@ export default {
                 cost_center_id: parseInt(row.cost_center_id),
                 account_group_id: row.account_group_id,
                 budget_month: row.month,
-                selected_rows: coaIds
+                selected_rows: coaIds,
+                selected_rows_disabled: coaIds
             },
             this.getUnitCostCenter();
             this.accountGroupWiseLedgerList();
@@ -377,7 +392,8 @@ export default {
                         cost_center_id: '',
                         account_group_id: '',
                         budget_month:'',
-                        selected_rows: []
+                        selected_rows: [],
+                        selected_rows_disabled: []
                     };
                     this.getData();
                     this.budgetInputModal = false;
@@ -401,8 +417,10 @@ export default {
             console.log(this.ledgers);
             this.selectAll = this.fields.selected_rows.length === this.ledgers.length ? true : false;
         },
-        getUnitCostCenter(){
-            this.unit_cost_centers = this.attrs.cost_centers.filter(item => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id));
+        getUnitCostCenter(type = null){
+            this.unit_cost_centers = this.attrs.cost_centers.filter(item => 
+                parseInt(item.hr_unit_id) === parseInt(type == 1 ? this.filter.unit_id : this.fields.unit_id)
+            );
             // console.log(this.fields.unit_id, this.unit_cost_centers);
         },
         // async getData() {
@@ -548,6 +566,26 @@ export default {
             }
             return total;
             }, 0).toFixed(2);
+        },
+        formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = {
+                month: 'short',    // "Sep"
+                day: 'numeric',    // "17"
+                year: 'numeric',   // "2025"
+                hour: '2-digit',   // "06"
+                minute: '2-digit', // "51"
+                hour12: true       // "PM"
+            };
+
+            // Format and remove comma between date and time
+            return date.toLocaleString('en-US', options).replace(',', '');
+        },
+        formatMonthYear(ymString) {
+            const [year, month] = ymString.split('-');
+            const date = new Date(year, parseInt(month) - 1); // month is 0-based
+            const options = { month: 'short', year: 'numeric' };
+            return date.toLocaleString('en-US', options); // e.g., "November 2025"
         }
     }
 }

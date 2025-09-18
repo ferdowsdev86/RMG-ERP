@@ -35,6 +35,20 @@ $segment4 = request()->segment(4);
                 </li>
             </ul>
         </li>
+        <li class="menu-level @if (in_array($segment2, ['settings'])) active @endif">
+            <a href="#settings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="fa fa-wrench" aria-hidden="true"></i>
+                <span>Settings</span>
+                <i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="settings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="{{ $segment3 == 'coa' ? 'active' : '' }}">
+                    <a href="{{ url('/audit/coa') }}" class="iq-waves-effect">
+                        <i class="fa fa-list"></i><span>Chart of Account</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
         <li class="menu-level @if (in_array($segment2, ['report'])) active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="fa fa-cogs" aria-hidden="true"></i>

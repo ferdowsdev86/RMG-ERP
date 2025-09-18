@@ -5572,7 +5572,9 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
+        $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc'];
+
+        if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
@@ -5888,11 +5890,17 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        if ((request()->has('has_inventory') && request()->has_inventory == 'true') ||
-                (request()->has('has_stock') && request()->has_stock == 'true') ||
-                (request()->has('has_leftover') && request()->has_leftover == 'true') ||
-                (request()->has('has_receive') && request()->has_receive == 'true')
-            ) {
+        // dd(collect($groupedData)->sum('non_qc_inv'));
+
+        $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc'];
+
+        if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
+
+        // if ((request()->has('has_inventory') && request()->has_inventory == 'true') ||
+        //         (request()->has('has_stock') && request()->has_stock == 'true') ||
+        //         (request()->has('has_leftover') && request()->has_leftover == 'true') ||
+        //         (request()->has('has_receive') && request()->has_receive == 'true')
+        //     ) {
             // performing inventory
             $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
                         ->select(
@@ -6303,6 +6311,12 @@ class GateIn2InventoryController extends Controller
                     ];
                 }
 
+                if (!request()->has('with_qc') || (request()->has('with_qc') && request()->with_qc == "false")) {
+                    // dd('hi');
+                    $row->inventory_qty = 0;
+                    $row->inventory_rolls = 0;
+                }
+
                 if (isset($groupedData[$key])) {
                     $groupedData[$key]['liability_qty']         = round((float)$row->liability_qty, 2);
                     $groupedData[$key]['inventory_qty']         = round((float)$row->inventory_qty, 2);
@@ -6358,6 +6372,9 @@ class GateIn2InventoryController extends Controller
 
             $selected_quantities[] = 'liability_qty';
 
+            if (request()->has('with_non_qc') && request()->with_non_qc == 'true') {
+                $selected_quantities[] = 'non_qc_inv';
+            }
             $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {
                 return empty($selected_quantities) || collect($selected_quantities)->contains(function ($qty) use ($item) {
                     return isset($item[$qty]) && $item[$qty] > 0;

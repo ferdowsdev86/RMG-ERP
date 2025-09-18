@@ -471,6 +471,15 @@ class WashColorAssignController extends Controller
                 return response()->json($data);
             }
 
+            $getInv = DB::table('mbm_store_inventory.st_inventory')
+                ->whereIn('roll', $getRolls)
+                ->pluck('roll')
+                ->toArray();
+            if(count($getInv) > 0) {
+                $data['message'] = 'These selected rolls already passed QC Check: ' . implode(', ', $getInv);
+                return response()->json($data);
+            }
+
             $getFab = DB::table('mbm_store_inventory.fabric_color_rolls')
                 ->whereIn('roll_no', $getRolls)
                 ->where('unit_id', $input['unit_id'])

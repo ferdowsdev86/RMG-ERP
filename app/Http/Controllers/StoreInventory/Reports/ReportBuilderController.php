@@ -752,7 +752,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
             ->selectRaw(
-                "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
+                "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock, sid.req_qty,
                 si.issue_date as issueDate,
                 DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
                 CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
@@ -820,6 +820,7 @@ class ReportBuilderController extends Controller
             $q->item_name = $getItem[$q->item_id]->item_name ?? '';
             $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
             $q->qty = ($q->qty + $q->stock);
+            $q->del_short = ($q->req_qty - ($q->qty + $q->stock));
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;
         });
@@ -836,6 +837,8 @@ class ReportBuilderController extends Controller
             'category' => $input['category']??null,
             'report_name' => $report_name,
             'total_qty' => collect($data)->sum('qty') ?? 0,
+            'total_req_qty' => collect($data)->sum('req_qty') ?? 0,
+            'total_del_qty' => collect($data)->sum('del_short') ?? 0
         ];
 
     }

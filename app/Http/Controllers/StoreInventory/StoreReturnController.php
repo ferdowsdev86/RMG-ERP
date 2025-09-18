@@ -1082,7 +1082,7 @@ class StoreReturnController extends Controller
         $color = material_color_by_id();
         $unitPermissions = auth()->user()->unit_permissions();
         $query = DB::table('mbm_store_inventory.st_inventory as si')
-            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id', 'a.art_name', 'usr.name as inputBy')
+            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id', 'a.art_name')
             ->whereIn('si.unit_id', $unitPermissions)
             ->where('si.laysheet_remaining_qty', '>', 0)
             ->where('si.roll_stage', 99)
@@ -1090,10 +1090,7 @@ class StoreReturnController extends Controller
                 $join->on('si.order_id', '=', 'cut.order_id')
                     ->on('si.clr_id', '=', 'cut.clr_id');
             })
-
-            ->leftJoin('users as usr', 'usr.id', 'si.created_by')
             ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
-
             ->groupBy('si.unit_id', 'si.order_id', 'si.clr_id')
             ->when($request->has('search') && strlen($request->search) > 0, function ($q) use ($request) {
                 return $q->whereIn('si.order_id', function ($subquery) use ($request) {
@@ -1189,12 +1186,16 @@ class StoreReturnController extends Controller
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
                 ->select('si.id as inv_id', 'si.item_id', 'fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 's.stl_no', 'a.art_name',
                     DB::raw("CONCAT_WS(' ', c.clr_name, c.clr_addt_name) as clr_name"),
+                    'usr.name as inputBy',
+                    'gi.package'
                 )
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'si.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
                 ->leftJoin('mr_material_color as c', 'si.clr_id', 'c.clr_id')
+                ->leftJoin('users as usr', 'usr.id', 'fcr.created_by')
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'si.gate_in_id')
                 ->where('si.laysheet_remaining_qty', '>', 0)
                 ->where('si.unit_id', $request->unit_id)
                 ->where('si.order_id', $request->order_id)

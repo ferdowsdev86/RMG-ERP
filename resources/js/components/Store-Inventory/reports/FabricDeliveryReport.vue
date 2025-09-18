@@ -37,11 +37,19 @@
                         <h6 style=" font-weight: bold; text-align: center;" v-if="fields.from_date">
                             From {{ fields.from_date }} to {{ fields.to_date }}
                         </h6>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                        <!-- <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
-                        </h6>
-                        <div class="report-gsp-fixed" id="printArea">
+                        </h6> -->
+                        <div class="report-gsp-fixed mt-3" id="printArea">
                             <table class="table table-bordered table-sm" border="1">
+                                <thead>
+                                    <th colspan="9"></th>
+                                    <th class="text-center">{{ new Intl.NumberFormat('en-IN').format(data.total_req_qty) }}</th>
+                                    <th colspan="1"></th>
+                                    <th class="text-center">{{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}</th>
+                                    <th class="text-center">{{ new Intl.NumberFormat('en-IN').format(data.total_del_qty) }}</th>
+                                    <th colspan="4"></th>
+                                </thead>    
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
@@ -49,6 +57,7 @@
                                         <th>Buyer</th>
                                         <th>Unit</th>
                                         <th>Style</th>
+                                        <th>Color</th>
                                         <th>Category</th>
                                         <th>Req.&nbsp;Date</th>
                                         <th>Req.&nbsp;No</th>
@@ -73,22 +82,23 @@
                                             <td class="text-center">{{ item.b_name }}</td>
                                             <td class="text-center">{{ item.unit_name }}</td>
                                             <td class="text-center">{{ item.stl_no }}</td>
+                                            <td class="text-center">{{ item.clr_name }}</td>
                                             <td class="text-center">{{ item.category }}</td>
                                             <td class="text-center">{{ item.requisition_date }}</td>
                                             <td class="text-center">
                                                 <a target="_blank" :href="base_url+'/store_inventory/requisition/requisition-operation/'+item.requisition_id+'?send=requisition'">{{ item.requisition_no }}</a>
                                             </td>
                                             <td class="text-center">
+                                                {{ item.req_qty }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.issueDate }}
+                                            </td>
+                                            <td class="text-center">
                                                 {{ item.qty }}
                                             </td>
                                             <td class="text-center">
-                                                
-                                            </td>
-                                            <td class="text-center">
-                                                
-                                            </td>
-                                            <td class="text-center">
-                                                -{{ item.qty }}
+                                                {{ item.del_short }}
                                             </td>
                                             <td class="text-center">
                                                 <a target="_blank" :href="base_url+'/hr/recruitment/employee/show/'+item.req_associate_id">{{ item.req_by }}</a>

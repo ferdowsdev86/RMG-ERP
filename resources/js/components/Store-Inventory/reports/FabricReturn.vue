@@ -63,12 +63,12 @@
                                         <th class="bg-primary text-white">Buyer</th>
                                         <th class="bg-primary text-white">Factory Roll No</th>
                                         <th class="bg-primary text-white">Sup Roll No</th>
-                                        <th class="bg-primary text-white">PKG</th>
+                                        <!-- <th class="bg-primary text-white">PKG</th> -->
                                         <th class="bg-primary text-white">Style</th>
                                         <th class="bg-primary text-white">Order</th>
                                         <th class="bg-primary text-white">Color</th>
-                                        <th class="bg-primary text-white">Article</th>
-                                        <th class="bg-primary text-white">Stage</th>
+                                        <!-- <th class="bg-primary text-white">Article</th>
+                                        <th class="bg-primary text-white">Stage</th> -->
                                         <th class="bg-primary text-white">Qty (Yds)</th>
                                         <th class="bg-primary text-white">Qty (Mtr)</th>
                                         <th class="bg-primary text-white">Created By</th>
@@ -80,7 +80,7 @@
                                     </template>
                                     <template v-else>
                                         <tr style="background: #d5ffd6;" class="sticky-head2">
-                                            <td colspan="13" style="text-align: right;"><b>Total</b></td>
+                                            <td colspan="10" style="text-align: right;"><b>Total</b></td>
                                             <td style="text-align: center;"><b>{{ item.total_qty }}</b></td>
                                             <td style="text-align: center;"><b>{{ item.mtr_qty }}</b></td>
                                             <td></td>
@@ -94,22 +94,22 @@
                                             {{ $parent.attributes.buyers.find(b => parseInt(b.b_id) === parseInt(row.ord.buyer_id))?.b_name }}
                                             </td>                                            
                                             <td style="text-align: center;">{{ row.roll.roll_no }}</td>
-                                            <td style="text-align: center;">{{ row.ord.sp_roll }}</td>
-                                            <td style="text-align: center;">{{ row.ord.package }}</td>
+                                            <td style="text-align: center;">{{ row.roll.sup_roll_no }}</td>
+                                            <!-- <td style="text-align: center;">{{ row.ord.package }}</td> -->
                                             <td style="text-align: center;">{{ row.ord.stl_no }}</td>
                                             <td style="text-align: center;">{{ row.ord.order_code }}</td>
                                             <td style="text-align: center;">{{ row.ord.clr_name }}</td>
-                                            <td style="text-align: center;">{{ row.ord.art_name }}</td>
+                                            <!-- <td style="text-align: center;">{{ row.ord.art_name }}</td>
                                             <td style="text-align: center;">
                                                 <span v-if="row.ord.roll_stage == 0">In Process</span>
                                                 <span v-else-if="row.ord.roll_stage == 1">Inventory</span>
                                                 <span v-else-if="row.ord.roll_stage == 2">Stock</span>
                                                 <span v-else-if="row.ord.roll_stage == 3">Leftover</span>
                                                 <span v-else-if="row.ord.roll_stage == 99">Issued</span>
-                                            </td>
+                                            </td> -->
 
                                             <td style="text-align: center;">{{ row.roll.qty }}</td>
-                                            <td style="text-align: center;">{{ row.ord.inv_mtr }}</td>
+                                            <td style="text-align: center;">{{ row.roll.inv_mtr }}</td>
                                             <td style="text-align: center;">{{ row.ord.inputBy }}</td>
                                         </tr>
                                     </template>

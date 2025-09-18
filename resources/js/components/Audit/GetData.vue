@@ -302,7 +302,6 @@
                                                 <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i> Submit
                                             </button>
                                         </div>
-                                        <div class="col-md-9 text-danger font-weight-bold" v-html="rspMsg"></div>
                                     </div>
                                 </template>
                             </template>                            
@@ -327,7 +326,6 @@ export default {
             saveBtnDisable: false,
             createVoucherModal: false,
             createVoucherModalLoader: false,
-            rspMsg: '',            
             dataSubmitLoader: false,
             journalModal:false,
             dataLoading: false,
@@ -428,30 +426,23 @@ export default {
         async dataSubmit(){
             let flag = 0;
             if(this.fields.journal_type == ''){
-                this.rspMsg = 'Voucher Type is required';
-                return;
+                return $.notify("Voucher Type is required", "error");
             }
             if(this.fields.unit_id == ''){
-                this.rspMsg = 'Unit is required';
-                return;
+                return $.notify("Unit is required", "error");
             }
             if(this.fields.date == ''){
-                this.rspMsg = 'Date is required';
-                return;
+                return $.notify("Date is required", "error");
             }
             if(this.totalDebit == 0){
-                this.rspMsg = 'Debit value must be greater than 0';
-                return;
+                return $.notify("Debit value must be greater than 0", "error");
             }
             if(this.totalCredit == 0){
-                this.rspMsg = 'Credit value must be greater than 0';
-                return;
+                return $.notify("Credit value must be greater than 0", "error");
             }
             if(this.totalDebit > 0 && this.totalCredit > 0 && this.totalDebit != this.totalCredit){
-                this.rspMsg = 'Debit and Credit value not same';
-                return;
+                return $.notify("Debit and Credit value not same", "error");
             }
-            this.rspMsg = '';
             this.dataSubmitLoader = true;
             await axios.post('/audit/entry-save', this.fields)
             .then((rsp) => {
@@ -467,7 +458,7 @@ export default {
                         entries: [{label: 'test-1'},{label: 'test-2'}]
                     }
                 } else {
-                    this.rspMsg = rsp.data.message;
+                    $.notify(rsp.data.message, "error");
                     this.dataSubmitLoader = false; 
                 }
             })
@@ -554,6 +545,7 @@ export default {
                 this.saveBtnLoader = this.saveBtnDisable = false;
                 this.getEntryList();
                 this.approvalData.ids = [];
+                $.notify("Records successfully deleted", "error");
             });
         }
     }

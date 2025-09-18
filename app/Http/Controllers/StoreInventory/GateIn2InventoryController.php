@@ -5549,17 +5549,17 @@ class GateIn2InventoryController extends Controller
         if (!empty($search['item_id'])) {
             $itemId = (int) $search['item_id'];
 
-            if ($itemId == 23) {
-                $itemId = [23, 227, 739];
-            } else if ($itemId == 58) {
-                $itemId = [58, 620, 175];
-            }  else if ($itemId == 24) {
-                $itemId = [24, 67, 94, 95];
-            } else {
+            if ($itemId == 23) { // Fabric
+                $itemId = [23, 29, 31, 227, 739, 960, 961];
+            } else if ($itemId == 58) { // Interlining
+                $itemId = [36, 58, 620, 175, 1126];
+            }  else if ($itemId == 24) { // Pocketing
+                $itemId = [24, 67, 94, 95, 182, 183];
+            } else { // others
                 $itemId = [$itemId];
             }
         }
-        $itemIdNotIn = [227, 739, 620, 175, 67, 94, 95];
+        $itemIdNotIn = [29, 31, 227, 739, 960, 961, 36, 620, 175, 1126, 67, 94, 95, 182, 183];
         $searchablePis = null;
         if (!empty($search['pi'])) {
             $search['pi'] = trim($search['pi']);
@@ -5569,23 +5569,6 @@ class GateIn2InventoryController extends Controller
                 $searchablePis = null;
             }
         }
-
-        $reportType = '';
-        $orderIds = [];
-        // if (request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY) {
-        //     $orderIds = null_clean_array(DB::table("mr_order_entry as o")
-        //         ->select("o.order_id")
-        //         ->where("o.order_type", OrderEntry::ORDER_TYPE_LIABILITY)
-        //         ->get()->pluck('order_id')->unique()->toArray());
-        // }
-
-        // if (request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS) {
-        //     $orderIds = null_clean_array(DB::table("mr_order_entry as o")
-        //         ->select("o.order_id")
-        //         ->where("o.order_type", OrderEntry::ORDER_TYPE_SMS)
-        //         ->get()->pluck('order_id')->unique()->toArray());
-        // }
-        // dd($reportType, $orderIds);
 
         $grpKey = [];
 
@@ -5904,9 +5887,6 @@ class GateIn2InventoryController extends Controller
                 ];
             }
         }
-
-        // dump("inprocess count: " . count($groupedData));
-        // $groupedData = [];
 
         if ((request()->has('has_inventory') && request()->has_inventory == 'true') ||
                 (request()->has('has_stock') && request()->has_stock == 'true') ||
@@ -6385,14 +6365,23 @@ class GateIn2InventoryController extends Controller
             });
         }
 
-        $itemIds = $collectionOfGrpData->whereNotIn("item_id", $itemIdNotIn)->pluck('item_id')->unique()->values()->toArray();
+        $itemIds = $collectionOfGrpData
+            ->whereNotIn("item_id", $itemIdNotIn)
+            ->pluck('item_id')->unique()->values()->toArray();
+        // dd($itemIds);
+        if (!in_array(23, $itemIds)) {
+            $itemIds[] = 23;
+        }
+        if (!in_array(58, $itemIds)) {
+            $itemIds[] = 58;
+        }
+        if (!in_array(24, $itemIds)) {
+            $itemIds[] = 24;
+        }
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
 
         $orderTypes = null_clean_array($collectionOfGrpData->pluck('order_type_id')->unique()->values()->toArray());
         $orderTypesAttributes = $this->_getOrderTypeAttributes($orderTypes);
-        // dd($orderTypesAttributes);
-        // dd($items);
-        // dd($unitsFromGrpData);
 
         $summary = [
             'serial'                => '-1',
@@ -6419,10 +6408,6 @@ class GateIn2InventoryController extends Controller
         ];
 
         $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
-        // $data = $collectionOfGrpData->values()->sortBy(function ($item) {
-        //     return is_null($item['order_id']) ? 1 : 0;
-        // })->values();
-        // dd($data);
 
         if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
@@ -6479,7 +6464,6 @@ class GateIn2InventoryController extends Controller
 
         if ((request()->has('new_response') && request()->new_response == 1) && (request()->has('action') && request()->action == 'excel')) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
-            // dump($collectionOfGrpData);
 
             $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
                 ->select('order_id', 'mr_cat_item_id', 'precost_unit_price')
@@ -6490,7 +6474,6 @@ class GateIn2InventoryController extends Controller
                 ->map(function ($items) {
                     return $items->first()->precost_unit_price;
                 });
-            // dd($preCostUnitPrice);
 
             $data = $data->map(function ($_data) use ($preCostUnitPrice) {
                 $_data = (object) $_data;

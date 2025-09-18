@@ -679,7 +679,7 @@
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th rowspan="3" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
-                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) + 1" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) + (availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible ? 3 : 0" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                     Inventory
                                                                     <!-- <div class="row">
                                                                         <div class="col-md-6 pl-0">
@@ -704,9 +704,24 @@
                                                                 <th colspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
                                                             </tr>
                                                             <tr class="bg-primary">
-                                                                <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>Non QC</th>
-                                                                <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>QC</th>
-                                                                <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>Total</th>
+                                                                <template v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
+                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
+                                                                        Non QC
+                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;margin-right: 15px;">
+                                                                            <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
+                                                                            <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
+                                                                        </div> -->
+                                                                    </th>
+                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
+                                                                        QC
+                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;">
+                                                                            <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
+                                                                            <label for="qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">QC</span></label>
+                                                                        </div> -->
+                                                                    </th>
+                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>Total</th>
+
+                                                                </template>
                                                                 <!-- <th colspan="3" style="width: 110px; color: #ffffff;" class="vertical-align no-wrap" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
                                                                     Inventory<br />
                                                                 </th> -->
@@ -1015,7 +1030,7 @@
                                                                     </template>
                                                                 </template>
                                                                 <tr v-else>
-                                                                    <td colspan="24" class="text-center">
+                                                                    <td colspan="28" class="text-center">
                                                                         <div class="alert alert-primary" role="alert">
                                                                             <div class="iq-alert-text">{{ fallbackMessge }} </div>
                                                                         </div>

@@ -191,6 +191,7 @@
                                                                     </th>
                                                                     <th nowrap class="vertical-align" width="120">Roll </th>
                                                                     <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                                    <th nowrap class="vertical-align" width="80">Package</th>
                                                                     <th nowrap class="vertical-align" width="80">Style</th>
                                                                     <th nowrap class="vertical-align" width="80">Order</th>
                                                                     <th nowrap class="vertical-align" width="80">Color</th>
@@ -200,6 +201,7 @@
                                                                     <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
                                                                     <th nowrap class="vertical-align" width="80">A/Width</th>
                                                                     <th nowrap class="vertical-align" width="50">Yds</th>
+                                                                    <th nowrap class="vertical-align" width="120">Created By</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody class="xyz-body">
@@ -210,6 +212,7 @@
                                                                         </td>
                                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.package }}</td>
                                                                         <td class="text-center">{{ roll.stl_no }}</td>
                                                                         <td class="text-center">{{ roll.order_code }}</td>
                                                                         <td class="text-center">{{ roll.clr_name }}</td>
@@ -218,11 +221,12 @@
                                                                         <td class="text-center">{{ roll.shade }}</td>
                                                                         <td class="text-center">{{ roll.act_width }}</td>
                                                                         <td class="text-center">{{ roll.qty }}</td>
+                                                                        <td class="text-center">{{ roll.inputBy }}</td>
                                                                     </tr>
                                                                 </template>
                                                                 <template v-else>
                                                                     <tr>
-                                                                        <td colspan="10" class="text-center">No data found!</td>
+                                                                        <td colspan="11" class="text-center">No data found!</td>
                                                                     </tr>
                                                                 </template>
                                                             </tbody>
@@ -344,8 +348,9 @@
                                                             <th nowrap class="capitalize cursor-pointer text-center" width="50">
                                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                                             </th>
-                                                            <th nowrap class="vertical-align" width="120">Roll </th>
+                                                            <th nowrap class="vertical-align" width="120">Roll</th>
                                                             <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                            <th nowrap class="vertical-align" width="80">Package</th>
                                                             <th nowrap class="vertical-align" width="80">Style</th>
                                                             <th nowrap class="vertical-align" width="80">Order</th>
                                                             <th nowrap class="vertical-align" width="80">Color</th>
@@ -355,6 +360,7 @@
                                                             <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
                                                             <th nowrap class="vertical-align" width="80">A/Width</th>
                                                             <th nowrap class="vertical-align" width="50">Yds</th>
+                                                            <th nowrap class="vertical-align" width="120">Created By</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody class="xyz-body">
@@ -365,6 +371,7 @@
                                                                 </td>
                                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                <td class="text-center">{{ roll.package }}</td>
                                                                 <td class="text-center">{{ roll.stl_no }}</td>
                                                                 <td class="text-center">{{ roll.order_code }}</td>
                                                                 <td class="text-center">{{ roll.clr_name }}</td>
@@ -373,6 +380,7 @@
                                                                 <td class="text-center">{{ roll.shade }}</td>
                                                                 <td class="text-center">{{ roll.act_width }}</td>
                                                                 <td class="text-center">{{ roll.qty }}</td>
+                                                                <td class="text-center">{{ roll.inputBy }}</td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
@@ -545,15 +553,6 @@ export default {
                     title: "Cutting Qty",
                     type: "text",
                     key: "cutting_prod",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                },
-                {
-                    title: "Created By",
-                    type: "text",
-                    key: "inputBy",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,

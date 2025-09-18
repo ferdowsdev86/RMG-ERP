@@ -224,7 +224,8 @@ class WashColorAssignController extends Controller
                     'fcr.lot_no',
                     'fcr.group_name',
                     DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name"),
-                    'fcr.wash_challan_id'
+                    'fcr.wash_challan_id',
+                    'fcr.is_headcut as head_cut_status',
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
@@ -266,6 +267,7 @@ class WashColorAssignController extends Controller
                     $roll->order_no = '';
                     $roll->order_filter = '(Blank)';
                 }
+                $roll->head_cut_status = $roll->head_cut_status == 1?'Yes':'No';
                 $roll->color_filter = $roll->aw_clr_name ?? '(Blank)';
                 $roll->act_width_filter = $roll->act_width ?? '(Blank)';
                 $roll->inv_width_filter = $roll->inv_width ?? '(Blank)';
@@ -310,6 +312,7 @@ class WashColorAssignController extends Controller
             $result['cutableWidthList'] = collect($rolls)->pluck('cutable_width_filter')->unique()->values()->toArray();
             $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
             $result['supRollList'] = collect($rolls)->pluck('sup_roll_no')->unique()->values()->toArray();
+            $result['headCutStatusList'] = collect($rolls)->pluck('head_cut_status')->unique()->values()->toArray();
             $result['rolls'] = $rolls;
 
             $data['type'] = 'success';
@@ -422,6 +425,10 @@ class WashColorAssignController extends Controller
                 $rolls = collect($rolls)->whereIn('cutable_width_filter', $filter['cutable_widths']);
                 $flag = 1;
             }
+            if (isset($filter['head_cut_status']) && $filter['head_cut_status'] != null && count($filter['head_cut_status']) > 0) {
+                $rolls = collect($rolls)->whereIn('head_cut_status', $filter['head_cut_status']);
+                $flag = 1;
+            }
 
             $rolls = collect($rolls)->map(function ($q) use ($selectedRolls) {
                 if (in_array($q['roll_no'], $selectedRolls)) {
@@ -439,7 +446,7 @@ class WashColorAssignController extends Controller
             $result['cutableWidthList'] = collect($result['rolls'])->pluck('cutable_width_filter')->unique()->values()->toArray();
             $result['rollList'] = collect($result['rolls'])->pluck('roll_no')->unique()->values()->toArray();
             $result['supRollList'] = collect($result['rolls'])->pluck('sup_roll_no')->unique()->values()->toArray();
-
+            $result['headCutStatusList'] = collect($result['rolls'])->pluck('head_cut_status')->unique()->values()->toArray();
 
             $data['type'] = 'success';
             $data['values'] = $result;
@@ -473,11 +480,11 @@ class WashColorAssignController extends Controller
             $getColor = material_color_by_id();
             $clr = $getColor[$input['clr_id']] ?? '';
 
-            if ($clr == '') {
+            /*if ($clr == '') {
                 $data['message'] = 'Selected color not found!, please contract with IT/Data entry';
                 return response()->json($data);
-            }
-            if ($input['clr_id'] != null && $input['clr_id'] != '') {
+            }*/
+            /*if ($input['clr_id'] != null && $input['clr_id'] != '') {
                 foreach ($requestRolls as $key => $roll) {
                     $p = [];
                     $p['aw_clr_id'] = $input['clr_id'];
@@ -495,6 +502,29 @@ class WashColorAssignController extends Controller
                             'keyval' => $fabId,
                         ];
                     }
+                }
+            }*/
+            foreach ($requestRolls as $key => $roll) {
+                $p = [];
+                if ($input['clr_id'] != null && $input['clr_id'] != '') {
+                    $p['aw_clr_id'] = $input['clr_id'];
+                    $p['aw_clr_name'] = $clr->clr_name;
+                    $p['aw_clr_addt_name'] = $clr->clr_addt_name ?? null;
+                }
+                if ($input['bin_id'] != null && $input['bin_id'] != '') {
+                    $p['bin_id'] = $request->fields['bin_id'];
+                }
+                $p['is_headcut'] = true;
+                $p['checked'] = true;
+                $p['checked_by'] = auth()->user()->id;
+                $p['checked_at'] = Carbon::now();
+                $fabId = $getFab[$roll['roll_no']] ?? '';
+                // update/create fabric
+                if ($fabId != '') {
+                    $updateFab[] = [
+                        'data' => $p,
+                        'keyval' => $fabId,
+                    ];
                 }
             }
 
@@ -518,7 +548,7 @@ class WashColorAssignController extends Controller
             $mutateRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $getRolls)->get()->keyBy('roll_no');
 
             // LOG STOCK CHANGE
-            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfos, $initialRollInfos, 'roll_no', ['description' => 'Change color by Wash Color Assign operation']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRollInfos, $initialRollInfos, 'roll_no', ['description' => 'Change color by Wash Color Assign/Head Cut operation']);
 
             DB::commit();
             $data['type'] = 'success';

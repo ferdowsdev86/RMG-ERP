@@ -545,7 +545,7 @@ export default {
                 this.saveBtnLoader = this.saveBtnDisable = false;
                 this.getEntryList();
                 this.approvalData.ids = [];
-                $.notify("Records successfully deleted", "error");
+                $.notify("Records successfully deleted", "success");
             });
         }
     }

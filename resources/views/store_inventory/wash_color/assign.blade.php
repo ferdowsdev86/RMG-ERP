@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Wash Color assign')
+@section('title', 'HeadCut')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
@@ -9,7 +9,7 @@
                         <i class="ace-icon fa fa-home home-icon"></i>
                         <a href="#">Store Inventory</a>
                     </li>
-                    <li class="active">Wash Color assign</li>
+                    <li class="active">HeadCut</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             <wash-color />

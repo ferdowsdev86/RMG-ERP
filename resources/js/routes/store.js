@@ -116,7 +116,7 @@ const router = new VueRouter({
             name: 'wash_color_assign',
             component: () => import('../components/Store-Inventory/InitialInventory/WashColor/Assign'),
             meta: {
-                title: 'Wash Color Assign',
+                title: 'HeadCut',
             },
             props: true
         },

@@ -5,7 +5,19 @@
             <!-- <PaymentOverDue /> -->
         <!-- </div> -->
         <div class="form-group row"><div class="col-lg-12 text-center"><h2 class="font-weight-bold">Finance Dashboard</h2></div></div>
-        <div class="form-group row">
+        <div v-if="summaryLoader" class="modal-content-loader">
+            <div class="animationLoading">
+                <div id="container-loader">
+                    <div id="one"></div>
+                    <div id="two"></div>
+                    <div id="three"></div>
+                </div>
+                <div id="four"></div>
+                <div id="five"></div>
+                <div id="six"></div>
+            </div>
+        </div>
+        <div v-else class="form-group row">
             <div class="col-lg-4">
                 <div class="form-group row text-center">
                     <div class="col-lg-6">
@@ -55,60 +67,29 @@
                 </div>
             </div>
             <div class="col-lg-4">
-                <div class="form-group row text-center">
-                    <div class="col-lg-6">
-                        <div class="card border-1 radius-5">
-                            <div class="card-header">
-                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
-                            </div>
-                            <div class="card-body p-2">
-                                <table class="table table-bordered mb-0">
-                                    <thead>
-                                        <tr class="bg-primary">
-                                            <th class="py-1">Month</th>
-                                            <th class="py-1">Amount</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(dt, i) in cash_budget" :key="i">
-                                            <td>{{ dt.month }}</td>
-                                            <td class="text-right">{{ dt.amount }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                <div class="card border-1 radius-5">
+                    <div class="card-header">
+                        <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
                     </div>
-                    <div class="col-lg-6">
-                        <div class="card border-1 radius-5">
-                            <div class="card-header">
-                                <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Accrual Budget</h4>
-                            </div>
-                            <div class="card-body p-2">
-                                <table class="table table-bordered mb-0">
-                                    <thead>
-                                        <tr class="bg-primary">
-                                            <th class="py-1">Month</th>
-                                            <th class="py-1">Amount</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>Sept 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Aug 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Jul 25</td>
-                                            <td class="text-right">0</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="card-body p-2">
+                        <table class="table table-bordered mb-0">
+                            <thead>
+                                <tr class="bg-primary text-center">
+                                    <th class="py-1">Month</th>
+                                    <th class="py-1">Budget</th>
+                                    <th class="py-1">Expense</th>
+                                    <th class="py-1">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(dt, i) in cash_budget" :key="i">
+                                    <td>{{ dt.month }}</td>
+                                    <td class="text-right">{{ dt.budget }}</td>
+                                    <td class="text-right">{{ dt.amount }}</td>
+                                    <td class="text-right">{{ dt.balance }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -500,6 +481,7 @@ export default {
         return {
             from_date:null,
             to_date:null,
+            summaryLoader: false,
             modalView: false,
             JournalModalView: false,
             iouAdavnceModalView: false,
@@ -529,11 +511,15 @@ export default {
     },
     created() {
         console.log(this.attrs);
-        this.cash_balance = this.attrs.cash_balance;
-        this.cast_at_bank = this.attrs.cast_at_bank;
-        this.acc_receivable = this.attrs.acc_receivable;
-        this.acc_payable = this.attrs.acc_payable;
-        this.cash_budget = this.attrs.cash_budget;
+        this.get_finance_summary();
+        // this.cash_balance = this.attrs.cash_balance;
+        // this.cast_at_bank = this.attrs.cast_at_bank;
+        // this.acc_receivable = this.attrs.acc_receivable;
+        // this.acc_payable = this.attrs.acc_payable;
+        // this.cash_budget = this.attrs.cash_budget;
+    },
+    mounted() {
+        this.get_employee_advance();
     },
     methods: {
         formattedNumber(nStr) {
@@ -563,6 +549,22 @@ export default {
             })
             .catch((error) => {
                 console.log(error);
+            });
+        },
+        get_finance_summary(){
+            this.summaryLoader = true;
+            axios.get('/accounting/get-finance-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.summaryLoader = false;
+                this.cash_balance = rsp.data.cash_balance;
+                this.cast_at_bank = rsp.data.cast_at_bank;
+                this.acc_receivable = rsp.data.acc_receivable;
+                this.acc_payable = rsp.data.acc_payable;
+                this.cash_budget = rsp.data.cash_budget;
+            })
+            .catch((err) => {
+                console.log(err);
             });
         },
 
@@ -634,9 +636,6 @@ export default {
                 maximumFractionDigits: 0
             }).format(parseFloat(value));
         },
-    },
-    mounted() {
-        this.get_employee_advance();
     }
 };
 </script>

@@ -120,12 +120,10 @@
                                     <td class="text-center">{{ i+1 }}</td>
                                     <td class="text-center">{{ dt.date }}</td>
                                     <td>{{ dt.cost_center }}</td>
-                                    <td class="text-center">{{ dt.code }}</td>
+                                    <td class="text-center"><a class="text-primary" @click="journalView(dt.id)">{{ dt.code }}</a></td>
                                     <td>
-                                        <a class="text-primary" @click="getShortDetails(dt)">
-                                            <p>Debit: {{ dt.debit_items }}</p>
-                                            <p>Credit: {{ dt.credit_items }}</p>
-                                        </a>
+                                        <p>Debit: {{ dt.debit_items }}</p>
+                                        <p>Credit: {{ dt.credit_items }}</p>
                                     </td>
                                     <td>{{ dt.notes }}</td>
                                     <td class="text-right">{{ dt.debit > 0 ? dt.debit : 0 }}</td>
@@ -158,14 +156,18 @@
                 </div>
             </div>
         </div>
+        <PaymentJournal v-if="journalModal" :item="journal_data" :entry_ids="entry_ids" :vat_tax="vat_tax_journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
 <script>
+import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
 export default {
     name: "AuditLedgerStatement",
+    components:{PaymentJournal},
     data() {
         return {
             loader: false,
+            journalModal:false,
             units: [],
             cost_centers: [],
             unit_cost_centers: [],
@@ -192,6 +194,12 @@ export default {
         this.ledgerList();
     },
     methods: {
+        journalView(data){
+            this.entry_ids = [data];
+            this.vat_tax_journal_data = 0;
+            this.journalModal = true;
+            this.journal_data = data;
+        },
         async getData(){
             this.rspData = [];
             this.loader = true;
@@ -248,3 +256,8 @@ export default {
     }
 }
 </script>
+<style>
+.iq-top-navbar{
+    z-index: 0 !important;
+}
+</style>

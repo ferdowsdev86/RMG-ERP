@@ -26,8 +26,8 @@ class AccountsMenuController extends Controller
      */
     public function index()
     {
-        $title='Accounts Menu';
-        $allData=AccountsMenu::orderBy('serial_num','DESC')->paginate(30);
+        $title = 'Accounts Menu';
+        $allData = AccountsMenu::orderBy('serial_num','DESC')->paginate(100);
 
         return view('accounting.backend.pages.menu.index',compact('title','allData'));
     }

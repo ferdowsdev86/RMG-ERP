@@ -110,7 +110,7 @@
 
                   <h4 class="my-2">
                     <span style="text-decoration: underline; font-weight: bold; font-size:15px;">ST-{{ st.statement_id }}</span>
-                    <span v-if="st.st_sg">(Shrinkage - {{ st.st_sg }})</span>
+                    <!-- <span v-if="st.st_sg">(Shrinkage - {{ st.st_sg }})</span> -->
                   </h4>
 
 

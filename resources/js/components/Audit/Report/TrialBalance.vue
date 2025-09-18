@@ -352,13 +352,13 @@ export default {
               let opening_balance = 0;
               let unit_op_bal = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
-                if (account.id == 181) {
-                  opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
-                } else if (account.id == 182) {
-                  opening_balance = Math.round(
-                    this.report_data.tradePayableProjectBalance
-                  );
-                } else {
+                // if (account.id == 181) {
+                //   opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
+                // } else if (account.id == 182) {
+                //   opening_balance = Math.round(
+                //     this.report_data.tradePayableProjectBalance
+                //   );
+                // } else {
                   if (account.ledgers.length > 0) {
                     opening_balance =
                       Math.round(
@@ -376,7 +376,7 @@ export default {
                         this.report_data.openingBalances[account.id]?.opening_balance || 0
                       );
                   }
-                }
+                // }
               }
               let debit = 0;
               if (account.ledgers.length > 0) {

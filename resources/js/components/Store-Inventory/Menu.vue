@@ -41,6 +41,10 @@
                     </router-link>
                 </ul>
             </li>
+            <li v-if="canAny(['Store Inventory Initial Inventory'])" :class="{ active: isActive('wash-color-assign') }">
+                <router-link :to="{ name: 'wash_color_assign' }" class="iq-waves-effect"><i class="las la-palette"></i><span>Head Cut</span></router-link>
+            </li>
+            
             <li v-if="canAny(['Transfer Inventory'])" :class="{ active: isActive('transfer-inventory') }">
                 <router-link :to="{ name: 'transfer_inventory' }" class="iq-waves-effect"><i class="fa fa-exchange"></i><span>Transfer Fabric</span></router-link>
             </li>
@@ -79,10 +83,6 @@
                             <i class="lab la-leanpub"></i>Report Four Point Inspection
                         </router-link>
                     </li>
-                    <router-link v-if="canAny(['Store Inventory Fabric Inspection'])" tag="li" :to="{ name: 'wash_color_assign' }" :class="{ active: isActive('wash-color-assign') }">
-                        <a class="iq-waves-effect"><i class="las la-palette"></i>Wash Color Assign</a>
-                    </router-link>
-                    
                     <li v-if="canAny(['Fabric Defect Instruction Point'])" :class="{ active: isActive('fabric-defect-instruction-point') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/inspection/fabric-defect-instruction-point`">
                             <i class="lab la-leanpub"></i>Fabric Defect Instruction Point

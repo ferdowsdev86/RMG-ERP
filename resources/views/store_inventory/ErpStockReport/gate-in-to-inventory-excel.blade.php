@@ -105,7 +105,6 @@
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">Yard</td>
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
@@ -115,6 +114,7 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand_rolls, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
@@ -124,7 +124,7 @@
                         @endforeach
                     @else
                         <tr>
-                            <td colspan="21" style="{{ $tdStyle }} font-weight:bold;">Total</td>
+                            <td colspan="20" style="{{ $tdStyle }} font-weight:bold;">Total</td>
                             
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}

@@ -25,10 +25,10 @@
                 <tr class="text-center">
                     @php
                         $headers = [
-                            'Serial', 'Stock', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Other Year',
+                            'Serial', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Other Year',
                             'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No',
                             'Package', 'Item', 'UOM', 'Aging (days)', 'Receive Qty.', 'Inprocess', 'Non QC Inv', 'QC Inv', 'Total Inv', 'Stock Qty.', 'Liability',
-                            'Leftover Qty.', 'Issue Qty.', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
+                            'Leftover Qty.', 'Issue Qty.', 'Store in Hand', 'Store in Hand Rolls (Count)', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
                             'Pre Cost Unit Price'
                         ];
                     @endphp
@@ -40,13 +40,13 @@
             </thead>
 
             <tbody>
+                @php $serial = 1; @endphp
                 @foreach ($data as $key => $row)
                     @if (isset($row->details))
                         @foreach ($row->details as $_key => $_data)
                             @if ($_key == 0)
                                 <tr data-key="{{ $key }}_{{ $_key }}">
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->serial ?? '' }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->stock_id ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $serial }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->buyer ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->sup_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->unit ?? '' }}</td>
@@ -75,15 +75,17 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->liability_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->issue, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
                                 </tr>
+                                @php $serial++; @endphp
                             @else
                                 <tr data-key="{{ $key }}_{{ $_key }}">
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->serial ?? '' }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->stock_id ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $serial }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->buyer ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->sup_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: left;">{{ $_data->unit ?? '' }}</td>
@@ -111,23 +113,27 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->liability_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
                                 </tr>
+                                @php $serial++; @endphp
                             @endif
                         @endforeach
                     @else
                         <tr>
                             <td colspan="21" style="{{ $tdStyle }} font-weight:bold;">Total</td>
+                            
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}
+                            </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_incomplete'] == 'true' 
                                 && $row->incomplete_stock_qty 
                                     ? number_format($row->incomplete_stock_qty, 0, '.', ',') 
                                     : '' }}
-                            </th>
-                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
-                                {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->non_qc_inv, 0, '.', ',') : '' }}
@@ -150,6 +156,8 @@
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ $attrs['prev_request']['has_issue'] == 'true' && $row->issue ? number_format($row->issue, 0, '.', ',') : '' }}
                             </th>
+                            <td style="{{ $tdStyle }} text-align: right; font-weight:bold;">{{ number_format($row->store_in_hand, 2, '.', ',') }}</td>
+                            <td style="{{ $tdStyle }} text-align: right; font-weight:bold;">{{ number_format($row->store_in_hand_rolls, 0, '.', ',') }}</td>
                             <th style="{{ $tdStyle }}">&nbsp;</th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
                                 {{ number_format($row->claimed_yds, 2, '.', ',') }}

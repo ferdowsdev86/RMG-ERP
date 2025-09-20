@@ -256,7 +256,7 @@
 							@if($key == 1) OT @else NonOT @endif
 						</td> -->
 						<td><b>Total</b></td>
-						<td class="center">{{$ot->t}}</td>
+						<td class="center text-primary cursor-pointer" onclick="fetchEmployeeList(null,null,{{$key}})">{{$ot->t}}</td>
 						<td class="center">{{$ctot}}</td>
 						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  present employees" onclick="fetchEmployeeByStatus('P',{{$key}})">{{$ot->p}}</td>
 						<td class="center cursor-pointer text-primary fwb" data-toggle="tooltip" data-placement="top" title="Preview  absent  employees" onclick="fetchEmployeeByStatus('A',{{$key}})">{{$ot->a}}</td>

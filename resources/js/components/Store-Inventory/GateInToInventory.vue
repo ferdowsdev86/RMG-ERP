@@ -706,18 +706,18 @@
                                                             <tr class="bg-primary">
                                                                 <template v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
-                                                                        Non QC
-                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;margin-right: 15px;">
+                                                                        <!-- Non QC -->
+                                                                        <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;margin-right: 15px;">
                                                                             <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
                                                                             <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
-                                                                        </div> -->
+                                                                        </div>
                                                                     </th>
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
-                                                                        QC
-                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;">
+                                                                        <!-- QC -->
+                                                                        <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;">
                                                                             <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
                                                                             <label for="qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">QC</span></label>
-                                                                        </div> -->
+                                                                        </div>
                                                                     </th>
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>Total</th>
 

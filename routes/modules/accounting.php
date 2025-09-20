@@ -62,7 +62,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('/','Myaccounting\DashboardController');
     Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
-    Route::get('get-finance-summary', 'Myaccounting\DashboardController@getFinanceSummary');
+    Route::get('get-cash-budget-summary', 'Myaccounting\DashboardController@getCashBudgetSummary');
+    Route::get('get-receivable-summary', 'Myaccounting\DashboardController@getReceivableSummary');
+    Route::get('get-payable-summary', 'Myaccounting\DashboardController@getPayableSummary');
+    Route::get('get-cash-balance-summary', 'Myaccounting\DashboardController@getCashBalanceSummary');
+    Route::get('get-bank-balance-summary', 'Myaccounting\DashboardController@getBankBalanceSummary');
     Route::post('approval','Myaccounting\DashboardController@approval');
 
     Route::resource('po-closing-activities','Myaccounting\POClosingActivitiesController');//->middleware('permission:po-closing-activities');

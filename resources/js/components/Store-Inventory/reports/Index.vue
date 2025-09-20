@@ -152,9 +152,9 @@
 
                             <div v-if="['order_status', 'challan_monitoring','fabric_return'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize" :class="fields.report_type !== 'fabric_return' ? 'has-required' : ''">
                                 <v-select v-model="fields.order_id"
-                                    :options="order_list"
+                                    :options="orderList"
                                     :filterable="false"
-                                    @search="onSearchOrder"
+                                    @search="onOrderSearch"
                                     label="order_code"
                                     :reduce="(order) => order.order_id"
                                     placeholder="Type To Search Order No. ...">
@@ -188,13 +188,12 @@
                                 v-if="['erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
                             >
 
-                                <v-select
-                                    v-model="fields.orders"
-                                    :options="orders"
-                                    label="order_code"
-                                    :reduce="(order) => order.order_id" multiple
-                                    placeholder="Choose Order..."
-                                ></v-select>
+                                
+                                <v-select v-model="fields.orders" :filterable="false"
+                                                    :options="orderList" label="order_code" :reduce="(order) => order.order_id" multiple
+                                                    @search="onOrderSearch"
+                                                    placeholder="Search order No. ...">
+                                                </v-select>
                                 <label for="order">Order</label>
                             </div>
                             <div
@@ -522,6 +521,7 @@ export default {
         return {
             base_url: window.location.origin,
             attributes:[],
+            orderList: [],
             pageLoader: true,
             errors: [],
             reportShow:false,
@@ -757,6 +757,8 @@ export default {
             let flag = true;
             let message = '';
 
+            console.log(this.fields);
+
             // console.log(this.fields.report_type, this.fields.unit.length)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
@@ -951,6 +953,26 @@ export default {
                 .finally(() => {
                     loading(false);
                 });
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.orderList = [];
+                    axios.get(`/merch/search/buyer-order-info-list?search_text=${search}`)
+                        .then((rsp) => {
+                            this.orderList = rsp.data;
+                            // console.log(this.orderList);
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
         },
         // onSearchInvoice2(search, loading) {
         //     loading(true);

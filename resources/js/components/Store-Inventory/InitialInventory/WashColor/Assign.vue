@@ -36,7 +36,7 @@
                             <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
                         </div>
                         <div class="col-sm-4 pl-0 pb-0 text-right">
-                            <template v-if="!washChallan">
+                            <!-- <template v-if="!washChallan">
                                 <button type="button" class="btn btn-outline-primary btn-sm" @click="washChallan = !washChallan"><i class="fa fa-plus-square"></i> Create Wash Challan</button>
                             </template>
                             <template v-else>
@@ -44,7 +44,7 @@
                                     <i v-if="loaderWashChallanBtn" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Generate Wash Challan
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-sm" @click="washChallan = !washChallan" :disabled="disableWashChallanBtn"><i class="fa fa-times-circle"></i> Cancel</button>
-                            </template>
+                            </template> -->
 
                         </div>
                     </div>
@@ -227,7 +227,7 @@
                                 Details
                             </div>
                             <div class="col text-center" v-if="roll_ids.length > 0">
-                                <b>Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
+                                <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
                             <div class="col text-right pa-7">
                                 <!-- <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button> -->
@@ -259,6 +259,9 @@
                                             <th class="vertical-align" width="90">
                                                 <v-select v-model="search.act_widths" @input="onChangeSearch()" multiple :options="result.actWidthList" :reduce="item=>item" id="act_widths" placeholder="Act Width"></v-select>
                                             </th>
+                                            <th nowrap class="vertical-align nowrap" width="90">
+                                                <v-select v-model="search.head_cut_status" @input="onChangeSearch()" :options="result.headCutStatusList" :reduce="item=>item" id="head_cut_status" placeholder="Head Cut"></v-select>
+                                            </th>
                                             <th class="vertical-align" width="120">
                                                 <v-select v-model="search.colors" @input="onChangeSearch()" multiple :options="result.colorList" :reduce="item=>item" id="colors" placeholder="Color"></v-select>
                                             </th>
@@ -268,10 +271,10 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                            <tr :class="roll.order_id == 'Yes'?'table-success':''">
+                                            <tr :class="roll.order_id != null?'table-success':''">
                                                 <td class="text-center">
                                                      <!--  -->
-                                                    <input v-if="roll.order_id == null" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                 </td>
                                                 <td>{{ roll.sup_roll_no }}</td>
                                                 <td>{{ roll.roll_no }}</td>
@@ -279,13 +282,14 @@
                                                 <td>{{ roll.inv_width }}</td>
                                                 <td>{{ roll.cutable_width }}</td>
                                                 <td>{{ roll.act_width }}</td>
+                                                <td>{{ roll.head_cut_status }}</td>
                                                 <td>{{ roll.color_name }}</td>
                                                 <td>{{ roll.art_name }}</td>
                                             </tr>
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="9" class="text-center">No data found!</td>
+                                                <td colspan="10" class="text-center">No data found!</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -412,6 +416,7 @@
                     act_widths: null,
                     inv_widths: null,
                     cutable_widths: null,
+                    head_cut_status: null,
                 },
                 roll_ids: [],
                 colors: [],
@@ -589,6 +594,7 @@
                 this.resultFlag = false;
                 this.itemLoading = true;
                 this.disableGetRollBtn = true;
+                this.resetFilter();
                 // this.base_result = [];
                 // this.result = [];
                 await axios.get(this.url+'/store_inventory/wash-color-roll', {
@@ -615,7 +621,6 @@
                     })
             },
             async onChangeSearch(){
-                console.log('h')
                 let flag = 0;
                 if(this.search.colors != null){
                     flag = 1;
@@ -628,6 +633,8 @@
                 }else if(this.search.remarks != null){
                     flag = 1;
                 }else if(this.search.rolls != null){
+                    flag = 1;
+                }else if(this.search.head_cut_status != null){
                     flag = 1;
                 }
                 if (flag === 1) {
@@ -693,6 +700,7 @@
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type == 'success'){
                             this.getAllRolls();
+                            this.resetFilter();
                         }
                     })
                     .finally(error => {
@@ -738,7 +746,7 @@
                     // User is checking all items
                     this.isCheckAll = true;
                     this.result.rolls.forEach((item) => {
-                        if (item.is_bin === 'No' && !item.checked) {
+                        if (!item.checked) {
                             item.checked = true;
                             if (!this.roll_ids.includes(item.roll_no)) {
                                 this.roll_ids.push(item.roll_no);
@@ -761,7 +769,10 @@
             },
             checkStatus(){
                 this.isCheckAll = this.result.rolls.every(item => item.checked);
-            }
+            },
+            resetFilter(){
+                this.roll_ids = [];
+            },
 
         },
     };

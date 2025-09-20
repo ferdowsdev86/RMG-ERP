@@ -288,6 +288,7 @@ class ReportBuilderController extends Controller
                 $data = $this->fabric_return($input);
                 $result['data']     = $data;
                 $result['total_qty']     = number_format(collect($data)->sum('return_qty'),2,'.','');
+                $result['mtr_qty']     = number_format(collect($data)->sum('inv_mtr'),2,'.','');
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
                 $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
@@ -751,7 +752,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
             ->selectRaw(
-                "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
+                "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock, sid.req_qty,
                 si.issue_date as issueDate,
                 DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
                 CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
@@ -819,6 +820,7 @@ class ReportBuilderController extends Controller
             $q->item_name = $getItem[$q->item_id]->item_name ?? '';
             $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
             $q->qty = ($q->qty + $q->stock);
+            $q->del_short = ($q->req_qty - ($q->qty + $q->stock));
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;
         });
@@ -835,6 +837,8 @@ class ReportBuilderController extends Controller
             'category' => $input['category']??null,
             'report_name' => $report_name,
             'total_qty' => collect($data)->sum('qty') ?? 0,
+            'total_req_qty' => collect($data)->sum('req_qty') ?? 0,
+            'total_del_qty' => collect($data)->sum('del_short') ?? 0
         ];
 
     }
@@ -1765,7 +1769,7 @@ class ReportBuilderController extends Controller
     private function _initialQuery($input, $options = [])
     {
         $query = DB::table('mbm_store_inventory.gate_in as g')
-            ->select('f.unit_id', 'g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.order_id', 'o.order_code as order', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
+            ->select('f.unit_id', 'g.challan_no', 'g.inv_no', 'g.package', 'f.roll_no', 'f.sup_roll_no', 'f.order_id', 'o.order_code as order', 'f.aw_clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.art_id', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', DB::raw("CONCAT_WS('-', g.id, f.order_id, f.aw_clr_id, f.art_id) as goca"), DB::raw("CONCAT_WS('-', f.order_id, f.aw_clr_id, f.art_id) as oca"))
             ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.gi_id', 'g.id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
 
@@ -2187,7 +2191,7 @@ class ReportBuilderController extends Controller
             if ($items->mr_cat_id == '1') {
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.fabric_color_rolls as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_details_id as gid_id', 'sif.gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.inv_mtr as inv_mtr', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_details_id as gid_id', 'sif.gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'sif.gi_details_id')
                     ->leftJoin('mr_article as a', 'a.id', 'sif.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')
@@ -3481,8 +3485,8 @@ class ReportBuilderController extends Controller
                     ->whereColumn('sinv.roll', 'fcr.roll_no');
             })
             ->whereIn('fcr.roll_no',$rolls)
-            ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,
-            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as qty,
+            ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,fcr.sup_roll_no,
+            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as qty, fcr.inv_mtr,
             b.warehouse_id,b.name as bin_name,'0' as roll_stage")
             ->get();
         $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
@@ -3495,7 +3499,7 @@ class ReportBuilderController extends Controller
             ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
                 $q->where("fcr.checked",1);
             })
-             ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,
+             ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,fcr.sup_roll_no,
             o.mr_buyer_b_id as buyer_id,b.warehouse_id,sinv.remaining_qty as qty,b.name as bin_name,sinv.roll_stage")
             ->get();
         $data = collect($fabricRolls)->merge($stInventoryRolls)->values()->sortBy('roll_no');
@@ -3513,9 +3517,16 @@ class ReportBuilderController extends Controller
         ->join('mr_order_entry as o','srd.order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_material_color as c','srd.clr_id','c.clr_id')
+        ->join('users as usr','usr.id','sr.created_by')
+        // ->leftJoin('mbm_store_inventory.st_return_roll as rtr', 'rtr.return_id', 'sr.id')
+        // ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'rtr.roll_no')
+        // ->leftJoin('mr_article as a', 'fcr.art_id', 'a.id')
+        // ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.roll', 'rtr.roll_no')
+        // ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'si.gate_in_id')
         ->selectRaw("sr.issue_no as return_code,sr.issue_date as return_date,srd.req_qty as return_qty,o.order_code,s.stl_no,
         (CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name,
-        o.mr_buyer_b_id as buyer_id,sr.unit_id,srd.qty_seg")
+        o.mr_buyer_b_id as buyer_id,sr.unit_id,srd.qty_seg, usr.name as inputBy")
+        //, a.art_name, gi.package, si.roll_stage, fcr.sup_roll_no as sp_roll, fcr.inv_mtr
          ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
             return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
         })

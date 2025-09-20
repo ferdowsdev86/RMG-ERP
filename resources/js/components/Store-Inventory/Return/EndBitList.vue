@@ -201,7 +201,7 @@
                                                                     <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
                                                                     <th nowrap class="vertical-align" width="80">A/Width</th>
                                                                     <th nowrap class="vertical-align" width="50">Yds</th>
-                                                                    <th nowrap class="vertical-align" width="120">Created By</th>
+                                                                    <!-- <th nowrap class="vertical-align" width="120">Created By</th> -->
                                                                 </tr>
                                                             </thead>
                                                             <tbody class="xyz-body">
@@ -221,7 +221,7 @@
                                                                         <td class="text-center">{{ roll.shade }}</td>
                                                                         <td class="text-center">{{ roll.act_width }}</td>
                                                                         <td class="text-center">{{ roll.qty }}</td>
-                                                                        <td class="text-center">{{ roll.inputBy }}</td>
+                                                                        <!-- <td class="text-center">{{ roll.inputBy }}</td> -->
                                                                     </tr>
                                                                 </template>
                                                                 <template v-else>
@@ -360,7 +360,7 @@
                                                             <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
                                                             <th nowrap class="vertical-align" width="80">A/Width</th>
                                                             <th nowrap class="vertical-align" width="50">Yds</th>
-                                                            <th nowrap class="vertical-align" width="120">Created By</th>
+                                                            <!-- <th nowrap class="vertical-align" width="120">Created By</th> -->
                                                         </tr>
                                                     </thead>
                                                     <tbody class="xyz-body">
@@ -380,7 +380,7 @@
                                                                 <td class="text-center">{{ roll.shade }}</td>
                                                                 <td class="text-center">{{ roll.act_width }}</td>
                                                                 <td class="text-center">{{ roll.qty }}</td>
-                                                                <td class="text-center">{{ roll.inputBy }}</td>
+                                                                <!-- <td class="text-center">{{ roll.inputBy }}</td> -->
                                                             </tr>
                                                         </template>
                                                         <template v-else>

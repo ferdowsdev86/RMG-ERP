@@ -479,6 +479,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('get-information-for-merchendiser-action', 'GateIn2InventoryController@getInformationForMerchendiserAction');
     Route::get('merch-roll-moves', 'GateIn2InventoryController@merchRollMoves');
 
+    Route::get('get-non-qc-rolls', 'GateIn2InventoryController@getNonQcRolls');
+
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');

@@ -43,6 +43,10 @@ class GateIn2InventoryController extends Controller
     const REPORT_TYPE_SMS = 8; // when found in request, check order type sms which is 5
     const REPROT_TYPE_EXCESS = 9;
 
+    public function __construct()
+    {
+        ini_set('max_execution_time', 1000);
+    }
     /**
      * Display a listing of the resource.
      *
@@ -6472,13 +6476,18 @@ class GateIn2InventoryController extends Controller
                 'serial'                => '-1',
                 'order_qty'             => $collectionOfGrpData->sum('order_qty'),
                 'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
+                'liability_rolls'         => $collectionOfGrpData->sum('liability_rolls'),
                 'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
+                'inprocess_rolls'  => $collectionOfGrpData->sum('inprocess_rolls'),
                 'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
                 'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
                 'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
                 'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
                 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
+                // 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
+                'non_qc_inv_rolls'         => $collectionOfGrpData->sum('non_qc_inv_rolls'),
                 'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
+                'inventory_rolls'         => $collectionOfGrpData->sum('inventory_rolls'),
                 'inv_total_qty'         => $collectionOfGrpData->sum('inv_total_qty'),
                 'stock_qty'             => $collectionOfGrpData->sum('stock_qty'),
                 'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),

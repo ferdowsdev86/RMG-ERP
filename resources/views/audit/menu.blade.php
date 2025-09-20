@@ -16,6 +16,7 @@ $segment4 = request()->segment(4);
                 <i class="fa fa-dashboard"></i><span>Audit Dashboard</span>
             </a>
         </li>
+        {{-- 'audit-transfer','audit-data-delete','audit-journal-entry','audit-journal-modify','audit-coa-ob' --}}
         <li class="menu-level @if (in_array($segment2, ['data-transfer', 'get-data'])) active @endif">
             <a href="#voucher" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="fa fa-list" aria-hidden="true"></i>
@@ -23,11 +24,13 @@ $segment4 = request()->segment(4);
                 <i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="voucher" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if(auth()->user()->can('audit-transfer'))
                 <li class="{{ $segment2 == 'data-transfer' ? 'active' : '' }}">
                     <a href="{{ url('/audit/data-transfer') }}" class="iq-waves-effect">
                         <i class="fa fa-exchange"></i><span>Transfer</span>
                     </a>
                 </li>
+                @endif                
                 <li class="{{ $segment2 == 'get-data' ? 'active' : '' }}">
                     <a href="{{ url('/audit/get-data') }}" class="iq-waves-effect">
                         <i class="fa fa-list"></i><span>View List</span>

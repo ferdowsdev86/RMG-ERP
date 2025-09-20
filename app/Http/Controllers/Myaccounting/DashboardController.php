@@ -206,6 +206,10 @@ class DashboardController extends Controller
     public function getCashBudgetSummary(){
         //cash budget - last 3 months
         $bank_n_hand_cash = [156,157,220,221,222];
+        $budget_months = DB::table('pms.cash_budget_transfer')
+            ->groupBy('month')
+            ->orderBy('month', 'asc')
+            ->get();
         $startDate = Carbon::parse('first day of July')->startOfDay(); // 2025-07-01
         $endDate = Carbon::now()->endOfDay();
         $entry_ids = DB::table('pms.entry_items as ei')

@@ -104,8 +104,8 @@
                                 <tr class="bg-primary text-center">
                                     <th class="py-1">Month</th>
                                     <th class="py-1">Budget</th>
-                                    <th class="py-1">Expense</th>
-                                    <th class="py-1">Amount</th>
+                                    <th class="py-1">Actual</th>
+                                    <th class="py-1">Balance</th>
                                 </tr>
                             </thead>
                             <tbody>

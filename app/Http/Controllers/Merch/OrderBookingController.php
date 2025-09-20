@@ -295,53 +295,81 @@ class OrderBookingController extends Controller
                                                 });
 
                                                 foreach ($texes as $key => $value) {
-
+                                                 
                                                     if (!empty($value['req_qty']) || $value['stock_booking_qty'] > 0) {
 
                                                         $poids[] = $po['po_id'];
                                                         $stockData = [];
                                                         if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
                                                         {
+                                                            // dd($value['stock_data']);
                                                             $stockBookingQty = $value['stock_booking_qty'];
-                                                            // $store_stock_data = StStocks::whereIn('id',collect($value['stock_data'])->pluck('id')->all())->where('stock','>',0)->get()->toArray();
                                                             $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')
                                                              ->join('mbm_store_inventory.st_inventory as si',function($join){
-                                                                $join->on('ss.order_id','=','si.order_id')->on('ss.shade_id','=','si.shade_id')->on('ss.tex_id','=','si.tex_id')->on('ss.thread_brand','=','si.thread_brand');
+                                                                $join->on('ss.order_id','=','si.order_id')
+                                                                ->on('ss.shade_id','=','si.shade_id')
+                                                                ->on('ss.tex_id','=','si.tex_id')
+                                                                ->on('ss.thread_brand','=','si.thread_brand')
+                                                                ->where('si.remaining_qty','>',0);
                                                             })
                                                             ->join('mr_order_entry as o','ss.order_id','o.order_id')
-                                                            ->whereIn('ss.id',collect($value['stock_data'])->pluck('id')->all())->where('ss.stock','>',0)
-                                                            ->select('ss.id','ss.stock','ss.booking_qty','o.order_code','si.id as sinv_id')
-                                                            ->get()
-                                                            ->map(function ($item) {
-                                                                return (array) $item;  // Convert each object to an associative array
-                                                            })
-                                                            ->toArray();
-                                                            if(count($store_stock_data) > 0)
-                                                            {
-                                                                foreach ($store_stock_data as $key => $stock) {
-                                                                    if($stockBookingQty > 0)
-                                                                    {
-                                                                        if($stockBookingQty > $stock['stock'])
-                                                                        {
-                                                                            // $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                            // DB::rollback();
-                                                                            // return response()->json($result);
-                                                                            $stockBookingQty = $stockBookingQty - $stock['stock'];
-                                                                            $stock['booking_qty'] = $stockBookingQty - $stock['stock'];
-                                                                            // echo $stockBookingQty.' > '.$stock['stock'].' == '. $stock['booking_qty'].'<br>';
-                                                                        }else{
-                                                                            $stock['booking_qty'] = $stockBookingQty;
-                                                                            // echo $stockBookingQty.' < '.$stock['stock'].' == '. $stock['booking_qty'].'<br>';
-                                                                            $stockBookingQty = 0;
-                                                                        }
-                                                                        $stockData[] = $stock;
-                                                                    }
-                                                                }
-                                                            }else{
-                                                                DB::rollback();
-                                                                $result['message'] = 'Stock qty not available!';
+                                                            ->whereIn('ss.id',collect($value['stock_data'])->pluck('id')->all())
+                                                            ->where('ss.stock','>',0)
+                                                            ->selectRaw("ss.id,ss.stock,ss.booking_qty,o.order_code,si.id as sinv_id,si.remaining_qty")
+                                                            ->get()->groupBy('id')->map(function($q){
+                                                                $stock = $q->first();
+                                                                return (Object)[
+                                                                    'id' => $stock->id,
+                                                                    'stock' => $stock->stock,
+                                                                    'booking_qty' => $stock->booking_qty,
+                                                                    'inventories' => $q->map(function($s){
+                                                                        return (Object)[
+                                                                            'sinv_id' => $s->sinv_id,
+                                                                            'remaining_qty' => $s->remaining_qty
+                                                                        ];
+                                                                    })->values()
+                                                                ];
+                                                            })->values();
+                                                          
+                                                            $totalStock = $store_stock_data->sum('stock');
+
+                                                            if ($stockBookingQty > $totalStock) {
+                                                                 DB::rollback();
+                                                                $result['message'] = $value['tex_name']." booking quantity ($stockBookingQty) is greater than available stock ($totalStock).";
                                                                 return response()->json($result);
                                                             }
+
+                                                            foreach ($store_stock_data as $row) {
+                                                                if ($stockBookingQty <= 0) break;
+
+                                                                // allocate qty at stock level
+                                                                $allocate = min($stockBookingQty, $row->stock);
+
+                                                                // distribute this allocation among inventories
+                                                                $invAllocations = [];
+                                                                $remainingAlloc = $allocate;
+
+                                                                foreach ($row->inventories as $inv) {
+                                                                    if ($remainingAlloc <= 0) break;
+
+                                                                    $invAllocate = min($remainingAlloc, $inv->remaining_qty);
+                                                                    $invAllocations[] = [
+                                                                        'sinv_id'        => $inv->sinv_id,
+                                                                        'allocated_qty'  => $invAllocate,
+                                                                    ];
+
+                                                                    $remainingAlloc -= $invAllocate;
+                                                                }
+
+                                                                $stockData[] = [
+                                                                    'stock_id'    => $row->id,
+                                                                    'allocated'   => $allocate,
+                                                                    'inventories' => $invAllocations,
+                                                                ];
+
+                                                                $stockBookingQty -= $allocate;
+                                                            }
+
                                                         }
                                                         // dd('ok');
                                                         $booking_details = MrBookingDetail::create([
@@ -366,48 +394,49 @@ class OrderBookingController extends Controller
                                                         if(count($stockData) > 0)
                                                         {
                                                             foreach ($stockData as $stData) {
-                                                                StockBooking::create([
-                                                                    'st_stock_id' => $stData['id'],
-                                                                    'sinv_id' => $stData['sinv_id'],
-                                                                    'order_id' => $bookingdetail['order_id'],
-                                                                    'bom_id' => $bookingdetail['id'],
-                                                                    'booking_type' => $bookingdetail['booking_type'],
-                                                                    'subject_id' => $booking_details->id,
-                                                                    'subject_type' => 'App\Models\Merch\MrBookingDetail',
-                                                                    'booking_qty' => $stData['booking_qty'],
-                                                                    'created_by' => auth()->user()->id
-                                                                ]);
-
-                                                                $stockUpdate = StStocks::where('id', $stData['id'])->lockForUpdate()->firstOrFail();
-                                                                if($stockUpdate)
+                                                                if($stData['allocated'] > 0)
                                                                 {
-                                                                    if($stockUpdate->stock - $stData['booking_qty'] >= 0)
+                                                                    $stockUpdate = StStocks::where('id', $stData['stock_id'])->lockForUpdate()->firstOrFail();
+                                                                    if($stockUpdate)
                                                                     {
-                                                                        $stockUpdate->stock = $stockUpdate->stock - $stData['booking_qty'];
-                                                                        $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['booking_qty'];
-                                                                        $stockUpdate->save();
-                                                                    }else{
-                                                                        $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                        DB::rollback();
-                                                                        return response()->json($result);
+                                                                        if($stockUpdate->stock >= $stData['allocated'])
+                                                                        {
+                                                                            $stockUpdate->stock = $stockUpdate->stock - $stData['allocated'];
+                                                                            $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['allocated'];
+                                                                            $stockUpdate->save();
+                                                                        }else{
+                                                                            DB::rollback();
+                                                                            $result['message'] = $value['tex_name']." booking quantity (".$stData['allocated'].") is greater than available stock (".$stockUpdate->stock.").";
+                                                                            return response()->json($result);
+                                                                        }
+                                                                        
                                                                     }
-
                                                                 }
-                                                                $stInventoryUpdate = StInventory::where('id', $stData['sinv_id'])->lockForUpdate()->firstOrFail();
-                                                                if($stInventoryUpdate)
-                                                                {
-                                                                    if($stInventoryUpdate->remaining_qty - $stData['booking_qty'] >= 0)
+                                                                foreach ($stData['inventories'] as $key => $inv) {
+                                                                    if($inv['allocated_qty'] > 0)
                                                                     {
-                                                                        $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $stData['booking_qty'];
-                                                                        $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $stData['booking_qty'];
-                                                                        $stInventoryUpdate->save();
-                                                                    }else{
-                                                                        $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                        DB::rollback();
-                                                                        return response()->json($result);
+                                                                        StockBooking::create([
+                                                                            'st_stock_id' => $stData['stock_id'],
+                                                                            'sinv_id' => $inv['sinv_id'],
+                                                                            'order_id' => $bookingdetail['order_id'],
+                                                                            'bom_id' => $bookingdetail['id'],
+                                                                            'booking_type' => $bookingdetail['booking_type'],
+                                                                            'subject_id' => $booking_details->id,
+                                                                            'subject_type' => MrBookingDetail::class,
+                                                                            'booking_qty' => $inv['allocated_qty'],
+                                                                            'created_by' => auth()->user()->id
+                                                                        ]);
+                                                                        
+                                                                        $stInventoryUpdate = StInventory::where('id', $inv['sinv_id'])->lockForUpdate()->firstOrFail();
+                                                                        if($stInventoryUpdate)
+                                                                        {
+                                                                            $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->save();
+                                                                        }
                                                                     }
-
                                                                 }
+                                                                
                                                             }
 
                                                         }
@@ -741,12 +770,10 @@ class OrderBookingController extends Controller
         }
     }
 
-
     public function show($id)
     {
         //
     }
-
 
     public function edit($id)
     {
@@ -5493,24 +5520,33 @@ class OrderBookingController extends Controller
             ->join('mr_booking as mb','bd.booking_id','mb.id')
             ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
             ->where('bm.id',$request->booking_master['id'])
-            ->selectRaw("sb.id,sb.st_stock_id,SUM(sb.booking_qty) as booking_qty,sb.sinv_id")
-            ->groupBy('sb.st_stock_id')
+            ->selectRaw("sb.id,sb.st_stock_id,sb.booking_qty,sb.sinv_id")
             ->get();
-            if(!$threadStockBooking->isEmpty())
-            {
-                foreach ($threadStockBooking as $key => $stData) {
-                    $stockReUpdate = StStocks::where('id', $stData->st_stock_id)->lockForUpdate()->firstOrFail();
-                    $stockReUpdate->stock = $stockReUpdate->stock+$stData->booking_qty;
-                    $stockReUpdate->booking_qty = $stockReUpdate->booking_qty-$stData->booking_qty;
-                    $stockReUpdate->save();
-                    $stInventoryReUpdate = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->firstOrFail();
-                    $stInventoryReUpdate->remaining_qty = $stInventoryReUpdate->remaining_qty+$stData->booking_qty;
-                    $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
-                    $stInventoryReUpdate->save();
+            if(!$threadStockBooking->isEmpty()){
+                $stockData =  $threadStockBooking->groupBy('st_stock_id')->map(function($q,$stock_id){
+                    return (Object)[
+                        'stock_id' => $stock_id,
+                        'booking_qty' => $q->sum('booking_qty'),
+                        'inventories' => $q
+                    ];
+                })->values();
+                if(count($stockData) > 0)
+                {
+                    foreach ($stockData as $stData) {
+                        $stockReUpdate = StStocks::where('id', $stData->stock_id)->lockForUpdate()->firstOrFail();
+                        $stockReUpdate->stock = $stockReUpdate->stock+$stData->booking_qty;
+                        $stockReUpdate->booking_qty = $stockReUpdate->booking_qty-$stData->booking_qty;
+                        $stockReUpdate->save();
+                        foreach ($stData->inventories as $inv) {
+                            $stInventoryReUpdate = StInventory::where('id', $inv->sinv_id)->lockForUpdate()->firstOrFail();
+                            $stInventoryReUpdate->remaining_qty = $stInventoryReUpdate->remaining_qty+$inv->booking_qty;
+                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$inv->booking_qty;
+                            $stInventoryReUpdate->save();
+                        }
+                    
+                    }
+                    StockBooking::whereIn('id',collect($threadStockBooking)->pluck('id')->all())->delete();
                 }
-                StockBooking::whereIn('id',collect($threadStockBooking)->pluck('id')->all())->update([
-                    'booking_qty' => 0
-                ]);
             }
             foreach ($request->data as $bookingdetails) {
 
@@ -5604,42 +5640,74 @@ class OrderBookingController extends Controller
                                                         $updated_details_id[] = $value['details_id'];
                                                         $bookingDetails = MrBookingDetail::findOrFail($value['details_id']);
 
-                                                        $oldStockData =  !empty($bookingDetails->stock_data) ? json_decode($bookingDetails->stock_data)  : $bookingDetails->stock_data;
                                                         $stockData = [];
                                                         if($value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
 
                                                             $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')
-                                                            ->join('mbm_store_inventory.st_inventory as si',function($join){
-                                                                $join->on('ss.order_id','=','si.order_id')->on('ss.shade_id','=','si.shade_id')->on('ss.tex_id','=','si.tex_id')->on('ss.thread_brand','=','si.thread_brand');
+                                                             ->join('mbm_store_inventory.st_inventory as si',function($join){
+                                                                $join->on('ss.order_id','=','si.order_id')
+                                                                ->on('ss.shade_id','=','si.shade_id')
+                                                                ->on('ss.tex_id','=','si.tex_id')
+                                                                ->on('ss.thread_brand','=','si.thread_brand')
+                                                                ->where('si.remaining_qty','>',0);
                                                             })
                                                             ->join('mr_order_entry as o','ss.order_id','o.order_id')
                                                             ->whereIn('ss.id',collect($value['stock_data'])->pluck('id')->all())
-                                                            ->select('ss.id','ss.stock','ss.booking_qty','o.order_code','si.id as sinv_id')
-                                                            ->get()
-                                                            ->map(function ($item) {
-                                                                return (array) $item;  // Convert each object to an associative array
-                                                            })
-                                                            ->toArray();
+                                                            ->where('ss.stock','>',0)
+                                                            ->selectRaw("ss.id,ss.stock,ss.booking_qty,o.order_code,si.id as sinv_id,si.remaining_qty")
+                                                            ->get()->groupBy('id')->map(function($q){
+                                                                $stock = $q->first();
+                                                                return (Object)[
+                                                                    'id' => $stock->id,
+                                                                    'stock' => $stock->stock,
+                                                                    'booking_qty' => $stock->booking_qty,
+                                                                    'inventories' => $q->map(function($s){
+                                                                        return (Object)[
+                                                                            'sinv_id' => $s->sinv_id,
+                                                                            'remaining_qty' => $s->remaining_qty
+                                                                        ];
+                                                                    })->values()
+                                                                ];
+                                                            })->values();
+                                                          
+                                                            $totalStock = $store_stock_data->sum('stock');
 
-                                                            if(count($store_stock_data) > 0)
-                                                            {
-                                                                foreach ($store_stock_data as $key => $stock) {
+                                                            if ($stockBookingQty > $totalStock) {
+                                                                 DB::rollback();
+                                                                $result['message'] = $value['tex_name']." booking quantity ($stockBookingQty) is greater than available stock ($totalStock).";
+                                                                return response()->json($result);
+                                                            }
+                                                            foreach ($store_stock_data as $row) {
+                                                                if ($stockBookingQty <= 0) break;
 
-                                                                    if($stockBookingQty > 0)
-                                                                    {
-                                                                        if($stockBookingQty > $stock['stock'])
-                                                                        {
-                                                                            $stockBookingQty = $stockBookingQty - $stock['stock'];
-                                                                            $stock['booking_qty'] = $stockBookingQty - $stock['stock'];
-                                                                        }else{
-                                                                            $stock['booking_qty'] = $stockBookingQty;
-                                                                            $stockBookingQty = 0;
-                                                                        }
-                                                                        $stockData[] = $stock;
-                                                                    }
+                                                                // allocate qty at stock level
+                                                                $allocate = min($stockBookingQty, $row->stock);
+
+                                                                // distribute this allocation among inventories
+                                                                $invAllocations = [];
+                                                                $remainingAlloc = $allocate;
+
+                                                                foreach ($row->inventories as $inv) {
+                                                                    if ($remainingAlloc <= 0) break;
+
+                                                                    $invAllocate = min($remainingAlloc, $inv->remaining_qty);
+                                                                    $invAllocations[] = [
+                                                                        'sinv_id'        => $inv->sinv_id,
+                                                                        'allocated_qty'  => $invAllocate,
+                                                                    ];
+
+                                                                    $remainingAlloc -= $invAllocate;
                                                                 }
+
+                                                                $stockData[] = [
+                                                                    'stock_id'    => $row->id,
+                                                                    'allocated'   => $allocate,
+                                                                    'inventories' => $invAllocations,
+                                                                ];
+
+                                                                $stockBookingQty -= $allocate;
                                                             }
                                                         }
 
@@ -5661,99 +5729,196 @@ class OrderBookingController extends Controller
                                                             'stock_booking_qty' => $value['stock_booking_qty'],
                                                         ]);
 
-                                                        if(count($stockData) > 0)
+                                                         if(count($stockData) > 0)
                                                         {
                                                             foreach ($stockData as $stData) {
-                                                                // StockBooking::where(['subject_id' => $bookingDetails->id,
-                                                                // 'subject_type' => 'App\Models\Merch\MrBookingDetail',
-                                                                // 'st_stock_id' => $stData['id']])->updateOrCreate([
-                                                                //     'order_id' => $bookingdetail['order_id'],
-                                                                //     'bom_id' => $bookingdetail['id'],
-                                                                //     'booking_type' => $bookingdetail['booking_type'],
-                                                                //     'booking_qty' => $stData['booking_qty'],
-                                                                //     'created_by' => auth()->user()->id
-                                                                // ]);
-                                                                $stockBookingUpdate =  StockBooking::where(['subject_id' => $bookingDetails->id,
-                                                                'subject_type' => 'App\Models\Merch\MrBookingDetail',
-                                                                'st_stock_id' => $stData['id']])->first();
-                                                                if($stockBookingUpdate)
+                                                                if($stData['allocated'] > 0)
                                                                 {
-                                                                    $stockBookingUpdate->update([
-                                                                        'order_id' => $bookingdetail['order_id'],
-                                                                        'bom_id' => $bookingdetail['id'],
-                                                                        'booking_type' => $bookingdetail['booking_type'],
-                                                                        'booking_qty' => $stData['booking_qty'],
-                                                                        'updated_by' => auth()->user()->id
-                                                                    ]);
-                                                                }else{
-
-                                                                    StockBooking::create([
-                                                                        'st_stock_id' => $stData['id'],
-                                                                        'sinv_id' => $stData['sinv_id'],
-                                                                        'order_id' => $bookingdetail['order_id'],
-                                                                        'bom_id' => $bookingdetail['id'],
-                                                                        'booking_type' => $bookingdetail['booking_type'],
-                                                                        'subject_id' => $bookingDetails->id,
-                                                                        'subject_type' => 'App\Models\Merch\MrBookingDetail',
-                                                                        'booking_qty' => $stData['booking_qty'],
-                                                                        'created_by' => auth()->user()->id
-                                                                    ]);
-                                                                }
-
-                                                                $stockUpdate = StStocks::where('id', $stData['id'])->lockForUpdate()->firstOrFail();
-                                                                if($stockUpdate)
-                                                                {
-                                                                    if($stockUpdate->stock - $stData['booking_qty'] >= 0)
+                                                                    $stockUpdate = StStocks::where('id', $stData['stock_id'])->lockForUpdate()->firstOrFail();
+                                                                    if($stockUpdate)
                                                                     {
-                                                                        $stockUpdate->stock = $stockUpdate->stock - $stData['booking_qty'];
-                                                                        $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['booking_qty'];
-                                                                        $stockUpdate->save();
-                                                                    }else{
-                                                                        $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                        DB::rollback();
-                                                                        return response()->json($result);
+                                                                        if($stockUpdate->stock >= $stData['allocated'])
+                                                                        {
+                                                                            $stockUpdate->stock = $stockUpdate->stock - $stData['allocated'];
+                                                                            $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['allocated'];
+                                                                            $stockUpdate->save();
+                                                                        }else{
+                                                                            DB::rollback();
+                                                                            $result['message'] = $value['tex_name']." booking quantity (".$stData['allocated'].") is greater than available stock (".$stockUpdate->stock.").";
+                                                                            return response()->json($result);
+                                                                        }
+                                                                        
                                                                     }
                                                                 }
-                                                                $stInventoryUpdate = StInventory::where('id', $stData['sinv_id'])->lockForUpdate()->firstOrFail();
-                                                                if($stInventoryUpdate)
-                                                                {
-                                                                    if($stInventoryUpdate->remaining_qty - $stData['booking_qty'] >= 0)
+                                                                foreach ($stData['inventories'] as $key => $inv) {
+                                                                    if($inv['allocated_qty'] > 0)
                                                                     {
-                                                                        $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $stData['booking_qty'];
-                                                                        $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $stData['booking_qty'];
-                                                                        $stInventoryUpdate->save();
-                                                                    }else{
-                                                                        $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                        DB::rollback();
-                                                                        return response()->json($result);
+                                                                        StockBooking::create([
+                                                                            'st_stock_id' => $stData['stock_id'],
+                                                                            'sinv_id' => $inv['sinv_id'],
+                                                                             'order_id' => $bookingdetail['order_id'],
+                                                                            'bom_id' => $bookingdetail['id'],
+                                                                            'booking_type' => $bookingdetail['booking_type'],
+                                                                            'subject_id' => $bookingDetails->id,
+                                                                            'subject_type' => MrBookingDetail::class,
+                                                                            'booking_qty' => $inv['allocated_qty'],
+                                                                            'created_by' => auth()->user()->id
+                                                                        ]);
+                                                                        
+                                                                        $stInventoryUpdate = StInventory::where('id', $inv['sinv_id'])->lockForUpdate()->firstOrFail();
+                                                                        if($stInventoryUpdate)
+                                                                        {
+                                                                            $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->save();
+                                                                        }
                                                                     }
-
                                                                 }
+                                                                
                                                             }
 
                                                         }
+
+                                                        // if(count($stockData) > 0)
+                                                        // {
+                                                        //     foreach ($stockData as $stData) {
+                                                        //         // StockBooking::where(['subject_id' => $bookingDetails->id,
+                                                        //         // 'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                                        //         // 'st_stock_id' => $stData['id']])->updateOrCreate([
+                                                        //         //     'order_id' => $bookingdetail['order_id'],
+                                                        //         //     'bom_id' => $bookingdetail['id'],
+                                                        //         //     'booking_type' => $bookingdetail['booking_type'],
+                                                        //         //     'booking_qty' => $stData['booking_qty'],
+                                                        //         //     'created_by' => auth()->user()->id
+                                                        //         // ]);
+                                                        //         $stockBookingUpdate =  StockBooking::where(['subject_id' => $bookingDetails->id,
+                                                        //         'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                                        //         'st_stock_id' => $stData['id']])->first();
+                                                        //         if($stockBookingUpdate)
+                                                        //         {
+                                                        //             $stockBookingUpdate->update([
+                                                        //                 'order_id' => $bookingdetail['order_id'],
+                                                        //                 'bom_id' => $bookingdetail['id'],
+                                                        //                 'booking_type' => $bookingdetail['booking_type'],
+                                                        //                 'booking_qty' => $stData['booking_qty'],
+                                                        //                 'updated_by' => auth()->user()->id
+                                                        //             ]);
+                                                        //         }else{
+
+                                                        //             StockBooking::create([
+                                                        //                 'st_stock_id' => $stData['id'],
+                                                        //                 'sinv_id' => $stData['sinv_id'],
+                                                        //                 'order_id' => $bookingdetail['order_id'],
+                                                        //                 'bom_id' => $bookingdetail['id'],
+                                                        //                 'booking_type' => $bookingdetail['booking_type'],
+                                                        //                 'subject_id' => $bookingDetails->id,
+                                                        //                 'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                                        //                 'booking_qty' => $stData['booking_qty'],
+                                                        //                 'created_by' => auth()->user()->id
+                                                        //             ]);
+                                                        //         }
+
+                                                        //         $stockUpdate = StStocks::where('id', $stData['id'])->lockForUpdate()->firstOrFail();
+                                                        //         if($stockUpdate)
+                                                        //         {
+                                                        //             if($stockUpdate->stock - $stData['booking_qty'] >= 0)
+                                                        //             {
+                                                        //                 $stockUpdate->stock = $stockUpdate->stock - $stData['booking_qty'];
+                                                        //                 $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['booking_qty'];
+                                                        //                 $stockUpdate->save();
+                                                        //             }else{
+                                                        //                 $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
+                                                        //                 DB::rollback();
+                                                        //                 return response()->json($result);
+                                                        //             }
+                                                        //         }
+                                                        //         $stInventoryUpdate = StInventory::where('id', $stData['sinv_id'])->lockForUpdate()->firstOrFail();
+                                                        //         if($stInventoryUpdate)
+                                                        //         {
+                                                        //             if($stInventoryUpdate->remaining_qty - $stData['booking_qty'] >= 0)
+                                                        //             {
+                                                        //                 $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $stData['booking_qty'];
+                                                        //                 $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $stData['booking_qty'];
+                                                        //                 $stInventoryUpdate->save();
+                                                        //             }else{
+                                                        //                 $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
+                                                        //                 DB::rollback();
+                                                        //                 return response()->json($result);
+                                                        //             }
+
+                                                        //         }
+                                                        //     }
+
+                                                        // }
                                                     } else {
-                                                        $stockData = [];
-                                                        if(isset($value['stock_data']) && count($value['stock_data']) > 0 && $value['stock_booking_qty'] > 0)
+                                                         $stockData = [];
+                                                        if($value['stock_booking_qty'] > 0)
                                                         {
                                                             $stockBookingQty = $value['stock_booking_qty'];
-                                                            $store_stock_data = StStocks::whereIn('id',collect($value['stock_data'])->pluck('id')->all())->where('stock','>',0)->get()->toArray();
-                                                            if(count($store_stock_data) > 0)
-                                                            {
-                                                                foreach ($store_stock_data as $key => $stock) {
-                                                                    if($stockBookingQty > 0)
-                                                                    {
-                                                                        if($stockBookingQty > $stock['stock'])
-                                                                        {
-                                                                            $stockBookingQty = $stockBookingQty - $stock['stock'];
-                                                                            $stock['booking_qty'] = $stockBookingQty - $stock['stock'];
-                                                                        }else{
-                                                                            $stock['booking_qty'] = $stockBookingQty;
-                                                                            $stockBookingQty = 0;
-                                                                        }
-                                                                        $stockData[] = $stock;
-                                                                    }
+
+                                                            $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')
+                                                             ->join('mbm_store_inventory.st_inventory as si',function($join){
+                                                                $join->on('ss.order_id','=','si.order_id')
+                                                                ->on('ss.shade_id','=','si.shade_id')
+                                                                ->on('ss.tex_id','=','si.tex_id')
+                                                                ->on('ss.thread_brand','=','si.thread_brand')
+                                                                ->where('si.remaining_qty','>',0);
+                                                            })
+                                                            ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                                                            ->whereIn('ss.id',collect($value['stock_data'])->pluck('id')->all())
+                                                            ->where('ss.stock','>',0)
+                                                            ->selectRaw("ss.id,ss.stock,ss.booking_qty,o.order_code,si.id as sinv_id,si.remaining_qty")
+                                                            ->get()->groupBy('id')->map(function($q){
+                                                                $stock = $q->first();
+                                                                return (Object)[
+                                                                    'id' => $stock->id,
+                                                                    'stock' => $stock->stock,
+                                                                    'booking_qty' => $stock->booking_qty,
+                                                                    'inventories' => $q->map(function($s){
+                                                                        return (Object)[
+                                                                            'sinv_id' => $s->sinv_id,
+                                                                            'remaining_qty' => $s->remaining_qty
+                                                                        ];
+                                                                    })->values()
+                                                                ];
+                                                            })->values();
+                                                          
+                                                            $totalStock = $store_stock_data->sum('stock');
+
+                                                            if ($stockBookingQty > $totalStock) {
+                                                                 DB::rollback();
+                                                                $result['message'] = $value['tex_name']." booking quantity ($stockBookingQty) is greater than available stock ($totalStock).";
+                                                                return response()->json($result);
+                                                            }
+                                                            foreach ($store_stock_data as $row) {
+                                                                if ($stockBookingQty <= 0) break;
+
+                                                                // allocate qty at stock level
+                                                                $allocate = min($stockBookingQty, $row->stock);
+
+                                                                // distribute this allocation among inventories
+                                                                $invAllocations = [];
+                                                                $remainingAlloc = $allocate;
+
+                                                                foreach ($row->inventories as $inv) {
+                                                                    if ($remainingAlloc <= 0) break;
+
+                                                                    $invAllocate = min($remainingAlloc, $inv->remaining_qty);
+                                                                    $invAllocations[] = [
+                                                                        'sinv_id'        => $inv->sinv_id,
+                                                                        'allocated_qty'  => $invAllocate,
+                                                                    ];
+
+                                                                    $remainingAlloc -= $invAllocate;
                                                                 }
+
+                                                                $stockData[] = [
+                                                                    'stock_id'    => $row->id,
+                                                                    'allocated'   => $allocate,
+                                                                    'inventories' => $invAllocations,
+                                                                ];
+
+                                                                $stockBookingQty -= $allocate;
                                                             }
                                                         }
                                                         $bookingDetails = MrBookingDetail::create([
@@ -5772,37 +5937,86 @@ class OrderBookingController extends Controller
                                                            'stock_data' => json_encode($stockData),
                                                             'stock_booking_qty' => $value['stock_booking_qty'],
                                                         ]);
-                                                        if(count($stockData) > 0)
+                                                         if(count($stockData) > 0)
                                                         {
                                                             foreach ($stockData as $stData) {
-                                                                StockBooking::create([
-                                                                    'st_stock_id' => $stData['id'],
-                                                                    'order_id' => $bookingdetail['order_id'],
-                                                                    'bom_id' => $bookingdetail['id'],
-                                                                    'booking_type' => $bookingdetail['booking_type'],
-                                                                    'subject_id' => $booking_details->id,
-                                                                    'subject_type' => 'App\Models\Merch\MrBookingDetail',
-                                                                    'booking_qty' => $stData['booking_qty'],
-                                                                    'created_by' => auth()->user()->id
-                                                                ]);
-
-                                                                $stockUpdate = StStocks::where('id', $stData['id'])->lockForUpdate()->firstOrFail();
-                                                                if($stockUpdate)
+                                                                if($stData['allocated'] > 0)
                                                                 {
-                                                                    if($stockUpdate->stock - $stData['booking_qty'] >= 0)
+                                                                    $stockUpdate = StStocks::where('id', $stData['stock_id'])->lockForUpdate()->firstOrFail();
+                                                                    if($stockUpdate)
                                                                     {
-                                                                        $stockUpdate->stock = $stockUpdate->stock - $stData['booking_qty'];
-                                                                        $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['booking_qty'];
-                                                                        $stockUpdate->save();
-                                                                    }else{
-                                                                        $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
-                                                                        DB::rollback();
-                                                                        return response()->json($result);
+                                                                        if($stockUpdate->stock >= $stData['allocated'])
+                                                                        {
+                                                                            $stockUpdate->stock = $stockUpdate->stock - $stData['allocated'];
+                                                                            $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['allocated'];
+                                                                            $stockUpdate->save();
+                                                                        }else{
+                                                                            DB::rollback();
+                                                                            $result['message'] = $value['tex_name']." booking quantity (".$stData['allocated'].") is greater than available stock (".$stockUpdate->stock.").";
+                                                                            return response()->json($result);
+                                                                        }
+                                                                        
                                                                     }
                                                                 }
+                                                                foreach ($stData['inventories'] as $key => $inv) {
+                                                                    if($inv['allocated_qty'] > 0)
+                                                                    {
+                                                                        StockBooking::create([
+                                                                            'st_stock_id' => $stData['stock_id'],
+                                                                            'sinv_id' => $inv['sinv_id'],
+                                                                            'order_id' => $bookingdetail['order_id'],
+                                                                            'bom_id' => $bookingdetail['id'],
+                                                                            'booking_type' => $bookingdetail['booking_type'],
+                                                                            'subject_id' => $booking_details->id,
+                                                                            'subject_type' => MrBookingDetail::class,
+                                                                            'booking_qty' => $inv['allocated_qty'],
+                                                                            'created_by' => auth()->user()->id
+                                                                        ]);
+                                                                        
+                                                                        $stInventoryUpdate = StInventory::where('id', $inv['sinv_id'])->lockForUpdate()->firstOrFail();
+                                                                        if($stInventoryUpdate)
+                                                                        {
+                                                                            $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->save();
+                                                                        }
+                                                                    }
+                                                                }
+                                                                
                                                             }
 
                                                         }
+                                                        // if(count($stockData) > 0)
+                                                        // {
+                                                        //     foreach ($stockData as $stData) {
+                                                        //         StockBooking::create([
+                                                        //             'st_stock_id' => $stData['id'],
+                                                        //             'order_id' => $bookingdetail['order_id'],
+                                                        //             'bom_id' => $bookingdetail['id'],
+                                                        //             'booking_type' => $bookingdetail['booking_type'],
+                                                        //             'subject_id' => $booking_details->id,
+                                                        //             'subject_type' => 'App\Models\Merch\MrBookingDetail',
+                                                        //             'booking_qty' => $stData['booking_qty'],
+                                                        //             'created_by' => auth()->user()->id
+                                                        //         ]);
+
+                                                        //         $stockUpdate = StStocks::where('id', $stData['id'])->lockForUpdate()->firstOrFail();
+                                                        //         if($stockUpdate)
+                                                        //         {
+                                                        //             if($stockUpdate->stock - $stData['booking_qty'] >= 0)
+                                                        //             {
+                                                        //                 $stockUpdate->stock = $stockUpdate->stock - $stData['booking_qty'];
+                                                        //                 $stockUpdate->booking_qty = ($stockUpdate->booking_qty??0) + $stData['booking_qty'];
+                                                        //                 $stockUpdate->save();
+                                                        //             }else{
+                                                        //                 $result['message'] = "The total available stock quantity for ".$value['tex_name']." is less than the requested stock booking quantity";
+                                                        //                 DB::rollback();
+                                                        //                 return response()->json($result);
+                                                        //             }
+                                                        //         }
+                                                        //     }
+
+                                                        // }
                                                     }
                                                 }
 
@@ -8163,7 +8377,7 @@ class OrderBookingController extends Controller
         ->join('mr_supplier_shades as s','ss.shade_id','s.id')
         ->where([
             'ss.unit_id' => $request->unit_id,
-            'o.mr_buyer_b_id' => $request->buyer_id,
+            // 'o.mr_buyer_b_id' => $request->buyer_id,
             's.supplier_id' => $request->booking_supplier_id,
         ])
         ->where('ss.stock','>',0)

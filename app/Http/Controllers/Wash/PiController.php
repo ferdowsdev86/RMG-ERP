@@ -200,7 +200,8 @@ class PiController extends Controller{
                 $pim->save();
 
                 if($req['tt_status'] > 0){
-                    $this->ttApprovalProcess($pim->id, $req);
+                    $tt_value = $pim->total_pi_value + $pim->freight_charge;
+                    $this->ttApprovalProcess($pim->id, $req, $tt_value);
                 }
 
                 $old_ids = DB::table('mr_file')->where('subject_id', $pim->id)->pluck('id');
@@ -318,14 +319,19 @@ class PiController extends Controller{
         }
     }
 
-    public function ttApprovalProcess($pi_master_id, $input){
+    public function ttApprovalProcess($pi_master_id, $input, $tt_value){
         $getProcess = CmPiMaster::getTTProcess();
         $flag = 1;
         if($getProcess != null && count($getProcess->active_process) > 0){
-            $firstStage = $getProcess->active_process[0];
+            if($tt_value > 10000){
+                $firstStage = $getProcess->active_process[1];
+            } else {
+                $firstStage = $getProcess->active_process[0];
+            }
+
             $users = User::permission($firstStage->permission)->get();
             $userIds = array_column($users->toArray(), 'id');
-            // dd($userIds);
+            $userIds = array_values(array_diff($userIds, [110]));
             if(count($users) == 0 || in_array(auth()->user()->id, $userIds)){
                 if(isset($getProcess->active_process[1])){
                     $firstStage = $getProcess->active_process[1];

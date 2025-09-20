@@ -36,23 +36,26 @@
             <a href="{{ url('/wash') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Wash</span></a>
          </li>
          @endif
-
+         @if(auth()->user()->module_permission('Audit'))
+         <li>
+            <a href="{{ url('/audit') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Audit</span></a>
+         </li>
+         @endif
          @if(auth()->user()->module_permission('Commercial'))
          <li>
             <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="las la-ship"></i><span>Commercial</span></a>
          </li>
          @endif
-
-        @if(auth()->user()->module_permission('Store-Inventory'))
+         @if(auth()->user()->module_permission('Store-Inventory'))
             <li>
                 <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Store</span></a>
             </li>
-        @endif
-        @if(auth()->user()->module_permission('Finance'))
+         @endif
+         @if(auth()->user()->module_permission('Finance'))
             <li>
                 <a href="{{ url('/accounting') }}" class="iq-waves-effect"><i class="las la-money-check-alt"></i><span>Finance</span></a>
             </li>
-        @endif
+         @endif
 
          @if(auth()->user()->module_permission('Store'))
          <li>
@@ -140,13 +143,6 @@
             <a href="https://erpreport.fcltdbd.com/needle/dashboard/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'/assets/images/user/09.jpg' }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
          </li>
          @endif
-
-         @if($user->hasRole('Super Admin'))
-         <li>
-            <a href="{{ url('/audit') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Audit</span></a>
-         </li>
-         @endif
-
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup'))
          <li class="menu-level @if(in_array($segment1,['bank_account','bank-interest','psf','bf-dad','others-withdraw','uom_convertion','bank-coa','monthly-expense'])) active @endif">

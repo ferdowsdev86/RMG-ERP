@@ -128,8 +128,8 @@
                     </tr>
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b style="display:block; font-size:16px; line-height:16px;">{{ roll.roll_no }}</b>
-                            <b style="display:block; font-size:9px; line-height:16px;">S.Roll: {{ roll.sup_roll_no }}, Pkg: {{ gate_in_data.package }}</b>
+                            <b style="display:block; font-size:11px; line-height:11px;">{{ roll.roll_no }}</b>
+                            <b style="display:block; font-size:7px; line-height:16px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ gate_in_data.package }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
                             <barcode :value="roll.roll_no" tag="svg" :options="{
@@ -165,7 +165,7 @@
                     <tr>
                         <td colspan="2" style="padding: 2px 5px;">
                             <b style="display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2;">
-                            Style/Color: {{ roll.stl_no }}<span v-if="roll.stl_no && roll.color"> / </span>{{ roll.color }}
+                            Style/Color{{ roll.stl_no }}<span v-if="roll.stl_no && roll.color">/</span>{{ roll.color }}
                             <span v-if="roll.aw_clr_name">
                                 (
                                 {{ roll.aw_clr_name }}

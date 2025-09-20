@@ -21,6 +21,7 @@ use App\Models\Merch\MrBookingMaster;
 use App\Models\StoreInventory\StStocks;
 use Illuminate\Support\Facades\Session;
 use App\Repository\Merch\PoBomRepository;
+use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StockBooking;
 use App\Exports\Merch\OrderPOBookingReportExcel;
 use App\Exports\Merch\OrderPOBookingReportOtherExcel;
@@ -2178,7 +2179,46 @@ class OrderPoBookingController extends Controller
                 }
             }
 
-            MrBookingMaster::where("mr_booking_id", $mr_booking_id)->delete();
+            $bookingMaster = MrBookingMaster::where("mr_booking_id", $mr_booking_id)->first();
+            $bookingMasterId = $bookingMaster->id;
+
+
+            $threadStockBooking = DB::table('mr_booking_details as bd')
+                ->join('mbm_store_inventory.stock_bookings as sb',function($join){
+                    $join->on('sb.subject_id','=','bd.id')->where('sb.subject_type',MrBookingDetail::class);
+                })
+                ->join('mr_booking as mb','bd.booking_id','mb.id')
+                ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
+                ->where('bm.id', $bookingMasterId)
+                ->selectRaw("sb.id,sb.st_stock_id,sb.booking_qty,sb.sinv_id")
+                ->get();
+           if(!$threadStockBooking->isEmpty()){
+                $stockData =  $threadStockBooking->groupBy('st_stock_id')->map(function($q,$stock_id){
+                    return (Object)[
+                        'stock_id' => $stock_id,
+                        'booking_qty' => $q->sum('booking_qty'),
+                        'inventories' => $q
+                    ];
+                })->values();
+                if(count($stockData) > 0)
+                {
+                    foreach ($stockData as $stData) {
+                        $stockReUpdate = StStocks::where('id', $stData->stock_id)->lockForUpdate()->firstOrFail();
+                        $stockReUpdate->stock = $stockReUpdate->stock+$stData->booking_qty;
+                        $stockReUpdate->booking_qty = $stockReUpdate->booking_qty-$stData->booking_qty;
+                        $stockReUpdate->save();
+                        foreach ($stData->inventories as $inv) {
+                            $stInventoryReUpdate = StInventory::where('id', $inv->sinv_id)->lockForUpdate()->firstOrFail();
+                            $stInventoryReUpdate->remaining_qty = $stInventoryReUpdate->remaining_qty+$inv->booking_qty;
+                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$inv->booking_qty;
+                            $stInventoryReUpdate->save();
+                        }
+                    
+                    }
+                    StockBooking::whereIn('id',collect($threadStockBooking)->pluck('id')->all())->delete();
+                }
+            }
+            $bookingMaster->delete();
             MrBooking::where("mr_booking_id", $mr_booking_id)->delete();
 
             if (count($booking_id) > 0) {
@@ -2189,17 +2229,7 @@ class OrderPoBookingController extends Controller
                         ])
                         ->get();
                     $removeIds = collect($bookingDetails)->pluck('id')->all();
-                    $stockBookings = StockBooking::whereIn('subject_id',$removeIds)->where('subject_type','App\Models\Merch\MrBookingDetail')->get();
-                    foreach ($stockBookings as $key => $value) {
-                        $stockUpdate = StStocks::findOrFail($value->st_stock_id);
-                        if($stockUpdate)
-                        {
-                            $stockUpdate->stock = $stockUpdate->stock + $value->booking_qty;
-                            $stockUpdate->booking_qty = $stockUpdate->booking_qty - $value->booking_qty;
-                            $stockUpdate->update();
-                        }
-                    }
-                    StockBooking::whereIn('id',collect($stockBookings)->pluck('id')->all())->delete();
+                    
                     MrBookingDetail::whereIn('id', $removeIds)->delete();
                 }
 
@@ -2211,8 +2241,11 @@ class OrderPoBookingController extends Controller
                         ->delete();
                 }
             }
+           
+           
 
             $this->logFileWrite("Merch-> Booking Deleted", $mr_booking_id);
+       
             DB::commit();
             $data["status"] = "success";
             $data["message"] = "Successfully delete record";

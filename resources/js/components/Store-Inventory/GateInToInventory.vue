@@ -706,18 +706,18 @@
                                                             <tr class="bg-primary">
                                                                 <template v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
-                                                                        Non QC
-                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;margin-right: 15px;">
+                                                                        <!-- Non QC -->
+                                                                        <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;margin-right: 15px;">
                                                                             <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
                                                                             <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
-                                                                        </div> -->
+                                                                        </div>
                                                                     </th>
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
-                                                                        QC
-                                                                        <!-- <div class=" custom-checkbox custom-checkbox-color-check text-center" style=" margin-bottom: 11px;">
+                                                                        <!-- QC -->
+                                                                        <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;">
                                                                             <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
                                                                             <label for="qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">QC</span></label>
-                                                                        </div> -->
+                                                                        </div>
                                                                     </th>
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>Total</th>
 
@@ -880,12 +880,23 @@
                                                                                     <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(_data)">{{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    {{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}
+                                                                                    <template v-if="_data.non_qc_inv > 0">
+                                                                                        <a @click="openNonQcModal(_data)" class="hover-text-primary">
+                                                                                            {{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}
+                                                                                        </a>
+                                                                                    </template>
+                                                                                    <template v-else>{{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}</template>
+                                                                                    
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
+                                                                                    <template v-if="_data.inventory_qty > 0">
+                                                                                        <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
+                                                                                            {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
+                                                                                        </a>
+                                                                                    </template>
+                                                                                    <template v-else>
                                                                                         {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
-                                                                                    </a>
+                                                                                    </template>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     {{ numberFormat(_data.inv_total_qty, 2, '.', ',') }}
@@ -983,12 +994,28 @@
                                                                                     <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(_data)">{{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    {{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}
+                                                                                    <template v-if="_data.non_qc_inv > 0">
+                                                                                        <a @click="openNonQcModal(_data)" class="hover-text-primary">
+                                                                                            {{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}
+                                                                                        </a>
+                                                                                    </template>
+                                                                                    <template v-else>{{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}</template>
+                                                                                    
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
+                                                                                <!-- <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
                                                                                         {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
                                                                                     </a>
+                                                                                </td> -->
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
+                                                                                    <template v-if="_data.inventory_qty > 0">
+                                                                                        <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
+                                                                                            {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
+                                                                                        </a>
+                                                                                    </template>
+                                                                                    <template v-else>
+                                                                                        {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
+                                                                                    </template>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     {{ numberFormat(_data.inv_total_qty, 2, '.', ',') }}
@@ -1933,6 +1960,133 @@
                 </div>
             </div>
             <!-- End of Merchendizing modal -->
+
+            <!-- Non QC modal -->
+            <div class="modal right fade" id="non_qc_modal" tabindex="-1" role="dialog" aria-labelledby="non_qc_modal" data-backdrop="false" aria-hidden="true">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="row w-100">
+                                <div class="col-md-4 d-flex">
+                                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                    <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                                    Non QC Rolls
+                                    </h5>
+                                    <button type="button" class="btn btn-success btn-sm" @click="exportNonQcRolls">
+                                        <i class="las la-file-csv"></i>
+                                    </button>
+                                </div>
+                                <div class="col-4 p-0 text-center">
+                                </div>
+                                <div class="col-md-4 d-flex justify-content-end">
+                                    <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <div class="h-min-400">
+                                <div class="modal-content-result" id="content-result-common">
+                                    <div v-if="merchendizing_informations.loading" class="animationLoading">
+                                    <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                                    </div>
+                                    <div v-else class="item_section">
+                                        <div class="panel">
+                                            <div class="panel-body pl-0 pr-0 pt-1" style="position: relative;">
+                                                
+                                                <div class="table-responsive">
+                                                    <div class="cost_making">
+                                                        <!-- <div v-if="non_qc_informations.summary != null">
+                                                            <table class="table table-borderless">
+                                                                <tr>
+                                                                    <th>Challan :</th>
+                                                                    <td>{{ non_qc_informations.summary.challan }}</td>
+
+                                                                    <th>Order :</th>
+                                                                    <td>{{ non_qc_informations.summary.order }}</td>
+
+                                                                    <th>Article :</th>
+                                                                    <td>{{ non_qc_informations.summary.article }}</td>
+
+                                                                    <th>Item :</th>
+                                                                    <td>{{ non_qc_informations.summary.item }}</td>
+
+                                                                    <th>Unit :</th>
+                                                                    <td>{{ non_qc_informations.summary.unit }}</td>
+                                                                </tr>
+                                                            </table>
+                                                        </div> -->
+                                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1" ref="nonQcTable">
+                                                            <thead>
+                                                                <tr v-if="non_qc_informations.summary != null">
+                                                                    <th>Challan :</th>
+                                                                    <td>{{ non_qc_informations.summary.challan }}</td>
+
+                                                                    <th>Order :</th>
+                                                                    <td>{{ non_qc_informations.summary.order }}</td>
+
+                                                                    <th>Article :</th>
+                                                                    <td>{{ non_qc_informations.summary.article }}</td>
+
+                                                                    <th>Item :</th>
+                                                                    <td>{{ non_qc_informations.summary.item }}</td>
+
+                                                                    <th>Unit :</th>
+                                                                    <td>{{ non_qc_informations.summary.unit }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <!-- <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">
+                                                                        <input type="checkbox" v-model="allSelectedNonQcRolls" @change="toggleAllNonQcRolls">
+                                                                    </th> -->
+                                                                    <th colspan="2" nowrap class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">ERP Roll No</th>
+                                                                    <th colspan="2" class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Sup Roll No</th>
+                                                                    <th colspan="2" class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Yds</th>
+                                                                    <th colspan="2" class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Shade</th>
+                                                                    <th colspan="2" nowrap class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Shrinkage</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <!-- <tr v-if="true">
+                                                                    <td>&nbsp;</td>
+                                                                    <td colspan="5">
+                                                                        <button @click="nonQcRollMove(non_qc_informations.data, 'stock')" data-destination="stock" style="margin-top: 15px; margin-right: 5px;" type="button" class="btn btn-sm btn-outline-success mb-3">Move to Stock</button>
+                                                                        <button @click="nonQcRollMove(non_qc_informations.data, 'leftover')" data-destination="leftover" style="margin-top: 15px; margin-right: 5px;" type="button" class="btn btn-sm btn-outline-warning mb-3">Move to Leftover</button>
+                                                                        <button @click="nonQcRollMove(non_qc_informations.data, 'liability')" data-destination="liability" style="margin-top: 15px; margin-right: 5px;" type="button" class="btn btn-sm btn-outline-danger mb-3">Move to Liability</button>
+                                                                    </td>
+                                                                </tr> -->
+                                                                <template v-for="(row, r) in non_qc_informations.data">
+                                                                    <tr :key="`row_${r}`">
+                                                                        <!-- <td>
+                                                                            <input type="checkbox" >
+                                                                        </td> -->
+                                                                        <td colspan="2" class="text-center">{{ row.roll_no }}</td>
+                                                                        <td colspan="2" class="text-center" nowrap="">{{ row.sup_roll_no }}</td>
+                                                                        <td colspan="2" class="text-center">{{ row.inv_yds }}</td>
+                                                                        <td colspan="2" class="text-center">{{ row.shade }}</td>
+                                                                        <td colspan="2" class="text-center">{{ row.shrinkage_group }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of non qc modal -->
         </div>
     </div>
     <!-- /.page-content -->
@@ -1976,6 +2130,20 @@
                     loading: false,
                     data:[],
                 },
+                non_qc_informations:{
+                    loading: false,
+                    data:[],
+                    summary: {
+                        'order': null,
+                        'color': null,
+                        'article': null,
+                        'item': null,
+                        'challan': null,
+                        'package': null,
+                        'unit': null
+                    },
+                },
+                allSelectedNonQcRolls: false,
                 roll_info:{
                     loading: false,
                     fields:{},
@@ -2087,40 +2255,6 @@
                     width: '',
                     challan_no: '',
                 },
-                // availableColumn: [
-                //     { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
-                //     { sl: 2, name: "Buyer", isVisible: true, isDisabled: false },
-                //     { sl: 3, name: "Mill", isVisible: true, isDisabled: false },
-                //     { sl: 4, name: "Order Unit", isVisible: true, isDisabled: false },
-                //     { sl: 5, name: "Order Code", isVisible: true, isDisabled: false },
-                //     { sl: 6, name: "Garment Ex-Factory", isVisible: true, isDisabled: false },
-                //     { sl: 7, name: "PCD", isVisible: false, isDisabled: false },
-                //     { sl: 8, name: "Order Qty.", isVisible: true, isDisabled: false },
-                //     { sl: 9, name: "Order Type", isVisible: true, isDisabled: false },
-                //     { sl: 10, name: "Color", isVisible: true, isDisabled: false },
-                //     { sl: 11, name: "Style", isVisible: true, isDisabled: false },
-                //     { sl: 32, name: "Season", isVisible: true, isDisabled: false },
-                //     { sl: 12, name: "Article", isVisible: true, isDisabled: false },
-                //     { sl: 13, name: "Composition", isVisible: false, isDisabled: false },
-                //     { sl: 14, name: "PI", isVisible: false, isDisabled: false },
-                //     { sl: 15, name: "Gate In", isVisible: false, isDisabled: false },
-                //     { sl: 16, name: "Challan", isVisible: false, isDisabled: false },
-                //     { sl: 17, name: "Package", isVisible: true, isDisabled: false },
-                //     { sl: 18, name: "Item", isVisible: true, isDisabled: false },
-                //     { sl: 19, name: "UOM", isVisible: true, isDisabled: false },
-                //     { sl: 20, name: "Aging", isVisible: true, isDisabled: false },
-                //     { sl: 21, name: "In Process", isVisible: true, isDisabled: false },
-                //     { sl: 22, name: "Inventory", isVisible: true, isDisabled: false },
-                //     { sl: 23, name: "Stock", isVisible: true, isDisabled: false },
-                //     { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
-                //     { sl: 25, name: "Store In Hand", isVisible: false, isDisabled: false },
-                //     { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                //     { sl: 27, name: "Issue", isVisible: false, isDisabled: false },
-                //     { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
-                //     { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
-                //     { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
-                //     { sl: 31, name: "Booking", isVisible: true, isDisabled: false },
-                // ],
                 availableColumn: {
                     'fabric': [
                         { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
@@ -2338,6 +2472,84 @@
             },
         },
         methods: {
+            tableToCsv(table) {
+                const rows = Array.from(table.querySelectorAll("tr"));
+                return rows
+                    .map(row => {
+                    const cells = Array.from(row.querySelectorAll("th,td"));
+                    return cells
+                        .map(cell => {
+                        let text = cell.innerText.replace(/"/g, '""');
+                        return /[",\n\r]/.test(text) ? `"${text}"` : text;
+                        })
+                        .join(",");
+                    })
+                    .join("\r\n");
+            },
+            exportNonQcRolls() {
+                const table = this.$refs.nonQcTable;
+                if (!table) return;
+
+                const csv = this.tableToCsv(table);
+
+                // Add BOM for UTF-8 so Excel handles special characters correctly
+                const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "non-qc-rolls.csv"; // Excel will still open CSV properly
+                a.click();
+                URL.revokeObjectURL(url);
+            },
+            toggleAllNonQcRolls() {
+                let self = this;
+                // if (this.allSelectedNonQcRolls) {
+                    this.non_qc_informations.data = this.non_qc_informations.data.map(item => {
+                        item.selected = self.allSelectedNonQcRolls;
+
+                        return item;
+                    })
+                // }
+            },
+            async nonQcRollMove(data, destination) {
+
+            },
+
+            async openNonQcModal(data) {
+                $("#non_qc_modal").modal('show');
+
+                this.non_qc_informations.loading = true;
+
+                let formData = {
+                    order_id: data.order_id,
+                    clr_id: data.aw_clr_id,
+                    art_id: data.art_id,
+                    item_id: data.item_id,
+                    unit_id: data.unit_id,
+                    gi_ids: data.gi_ids,
+                }
+                await http.get('/store_inventory/get-non-qc-rolls', {
+                        params: formData
+                    })
+                    .then(res => {
+                        this.non_qc_informations.loading = false;
+                        this.non_qc_informations.data = res.data;
+                        this.non_qc_informations.summary = {
+                            'order': data.order_code,
+                            'color': data.color,
+                            'article': data.art_name,
+                            'item': data.item_name,
+                            'challan': data.challan_no,
+                            'package': data.package,
+                            'unit': data.unit
+                        };
+                    })
+                    .catch(err => {
+                        this.non_qc_informations.loading = false;
+                    });
+            },
+
             async merchRollMove(data, from, to) {
                 // console.log(data, from, to);
 

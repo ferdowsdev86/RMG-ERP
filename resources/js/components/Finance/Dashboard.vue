@@ -26,7 +26,13 @@
                                 <h4 class="font-weight-bold">Accounts Receivable</h4>
                             </div>
                             <div class="card-body py-3">
-                                <i class="fa fa-hand-o-left fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(acc_receivable) }}</h3> 
+                                <template v-if="acc_receivable_loader">
+                                    <i class="fa fa-spin fa-spinner"></i> Loading...
+                                </template>
+                                <template v-else>
+                                    <i class="fa fa-hand-o-left fa-3x cfa"></i><br>
+                                    <h3 class="mt-12p">{{ formattedNumber(acc_receivable) }}</h3>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -36,7 +42,13 @@
                                 <h4 class="font-weight-bold">Accounts Payable</h4>
                             </div>
                             <div class="card-body py-3">
-                                <i class="fa fa-hand-o-right fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(acc_payable) }}</h3>
+                                <template v-if="acc_payable_loader">
+                                    <i class="fa fa-spin fa-spinner"></i> Loading...
+                                </template>
+                                <template v-else>
+                                    <i class="fa fa-hand-o-right fa-3x cfa"></i><br>
+                                    <h3 class="mt-12p">{{ formattedNumber(acc_payable) }}</h3>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -50,7 +62,13 @@
                                 <h4 class="font-weight-bold">Cash Balance</h4>
                             </div>
                             <div class="card-body py-3">
-                                <i class="fa fa-money fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(cash_balance) }}</h3>
+                                <template v-if="cash_balance_loader">
+                                    <i class="fa fa-spin fa-spinner"></i> Loading...
+                                </template>
+                                <template v-else>
+                                    <i class="fa fa-money fa-3x cfa"></i><br>
+                                    <h3 class="mt-12p">{{ formattedNumber(cash_balance) }}</h3>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -60,7 +78,13 @@
                                 <h4 class="font-weight-bold">Bank Balance</h4>
                             </div>
                             <div class="card-body py-3">
-                                <i class="fa fa-university fa-3x"></i><br><h3 class="mt-12p">{{ formattedNumber(cast_at_bank) }}</h3>
+                                <template v-if="bank_balance_loader">
+                                    <i class="fa fa-spin fa-spinner"></i> Loading...
+                                </template>
+                                <template v-else>
+                                    <i class="fa fa-university fa-3x cfa"></i><br>
+                                    <h3 class="mt-12p">{{ formattedNumber(bank_balance) }}</h3>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -72,13 +96,16 @@
                         <h4 class="font-weight-bold"><i class="fa fa-suitcase"></i> Cash Budget</h4>
                     </div>
                     <div class="card-body p-2">
-                        <table class="table table-bordered mb-0">
+                        <template v-if="cash_budget_loader">
+                            <h3 class="text-center"><i class="fa fa-spin fa-spinner"></i> Loading...</h3>
+                        </template>
+                        <table v-else class="table table-bordered mb-0">
                             <thead>
                                 <tr class="bg-primary text-center">
                                     <th class="py-1">Month</th>
                                     <th class="py-1">Budget</th>
-                                    <th class="py-1">Expense</th>
-                                    <th class="py-1">Amount</th>
+                                    <th class="py-1">Actual</th>
+                                    <th class="py-1">Balance</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -498,10 +525,15 @@ export default {
             employee_advance: 0,
             iou_advances: [],
 
+            cash_balance_loader: false,
             cash_balance: 0,
-            cast_at_bank: 0,
+            bank_balance_loader: false,
+            bank_balance: 0,
+            acc_receivable_loader: false,
             acc_receivable: 0,
+            acc_payable_loader: false,
             acc_payable: 0,
+            cash_budget_loader: false,
             cash_budget: []
         };
     },
@@ -510,18 +542,84 @@ export default {
         
     },
     created() {
-        console.log(this.attrs);
-        this.get_finance_summary();
-        // this.cash_balance = this.attrs.cash_balance;
-        // this.cast_at_bank = this.attrs.cast_at_bank;
-        // this.acc_receivable = this.attrs.acc_receivable;
-        // this.acc_payable = this.attrs.acc_payable;
-        // this.cash_budget = this.attrs.cash_budget;
+
     },
     mounted() {
-        this.get_employee_advance();
+        // this.get_employee_advance();
+        this.get_cash_budget_summary();
+        this.acc_receivable_summary();
+        this.acc_payable_summary();
+        let ts = this;
+        setTimeout(function(){
+            ts.cash_balance_summary();
+        }, 2000);
+
+        setTimeout(function(){
+            ts.bank_balance_summary();
+        }, 3000);
     },
     methods: {
+        get_cash_budget_summary(){
+            this.cash_budget_loader = true;
+            axios.get('/accounting/get-cash-budget-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.cash_budget_loader = false;
+                this.cash_budget = rsp.data.cash_budget;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        acc_receivable_summary(){
+            this.acc_receivable_loader = true;
+            axios.get('/accounting/get-receivable-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.acc_receivable_loader = false;
+                this.acc_receivable = rsp.data.acc_receivable;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        acc_payable_summary(){
+            this.acc_payable_loader = true;
+            axios.get('/accounting/get-payable-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.acc_payable_loader = false;
+                this.acc_payable = rsp.data.acc_payable;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        cash_balance_summary(){
+            this.cash_balance_loader = true;
+            axios.get('/accounting/get-cash-balance-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.cash_balance_loader = false;
+                this.cash_balance = rsp.data.cash_balance;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+        bank_balance_summary(){
+            this.bank_balance_loader = true;
+            axios.get('/accounting/get-bank-balance-summary')
+            .then((rsp) => {
+                console.log(rsp);
+                this.bank_balance_loader = false;
+                this.bank_balance = rsp.data.bank_balance;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
+
         formattedNumber(nStr) {
             nStr = parseFloat(nStr).toFixed(0);
             nStr += '';
@@ -535,78 +633,62 @@ export default {
             return x1 + x2;
         },
 
-        get_employee_advance(){
-            this.iou_advance_summary_loader = true;
-            axios.get('/pms/iou-monitoring-data', {
-                params: {
-                    get_summary: 1
-                }
-            })
-            .then((rsp) => {
-                this.iou_advance_summary_loader = false;
-                this.employee_advance = parseFloat(rsp.data).toFixed(0);
-                console.log(rsp);
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-        },
-        get_finance_summary(){
-            this.summaryLoader = true;
-            axios.get('/accounting/get-finance-summary')
-            .then((rsp) => {
-                console.log(rsp);
-                this.summaryLoader = false;
-                this.cash_balance = rsp.data.cash_balance;
-                this.cast_at_bank = rsp.data.cast_at_bank;
-                this.acc_receivable = rsp.data.acc_receivable;
-                this.acc_payable = rsp.data.acc_payable;
-                this.cash_budget = rsp.data.cash_budget;
-            })
-            .catch((err) => {
-                console.log(err);
-            });
-        },
+        // get_employee_advance(){
+        //     this.iou_advance_summary_loader = true;
+        //     axios.get('/pms/iou-monitoring-data', {
+        //         params: {
+        //             get_summary: 1
+        //         }
+        //     })
+        //     .then((rsp) => {
+        //         this.iou_advance_summary_loader = false;
+        //         this.employee_advance = parseFloat(rsp.data).toFixed(0);
+        //         console.log(rsp);
+        //     })
+        //     .catch((error) => {
+        //         console.log(error);
+        //     });
+        // },
 
-        get_iou_advance(){
-            this.iouAdavnceModalView = true;
-            this.iouAdavnceModalLoader = true;
-            this.iou_advances = [];
-            axios.get('/pms/iou-monitoring-data')
-            .then((rsp) => {
-                console.log(rsp.data);
-                this.iouAdavnceModalLoader = false;
-                this.iou_advances = rsp.data;                
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-        },
+        // get_iou_advance(){
+        //     this.iouAdavnceModalView = true;
+        //     this.iouAdavnceModalLoader = true;
+        //     this.iou_advances = [];
+        //     axios.get('/pms/iou-monitoring-data')
+        //     .then((rsp) => {
+        //         console.log(rsp.data);
+        //         this.iouAdavnceModalLoader = false;
+        //         this.iou_advances = rsp.data;                
+        //     })
+        //     .catch((error) => {
+        //         console.log(error);
+        //     });
+        // },
 
-        bank_transactions(bank){
-            console.log(bank);
-            this.loader = true;
-            this.modalView = true;
-            const coa_id = bank.coa_id;
-            this.bankData = [];
-            this.modalTitleLabel = 'Loading...';
-            axios.get('/accounting/get-bank-transactions', {
-                params: {
-                    coa_id: coa_id
-                }
-            })
-            .then((rsp) => {
-                console.log(rsp.data);
-                this.bankData = rsp.data.data;
-                this.loader = false;
-                this.totalBankDr = rsp.data.total_dr;
-                this.totalBankCr = rsp.data.total_cr;
-                this.modalTitleLabel = '<i class="fa fa-book"></i> Bank: '+ bank.name +' ('+ bank.number +'), Unit: '+ bank.unit_fullname;
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-        },
+        // bank_transactions(bank){
+        //     console.log(bank);
+        //     this.loader = true;
+        //     this.modalView = true;
+        //     const coa_id = bank.coa_id;
+        //     this.bankData = [];
+        //     this.modalTitleLabel = 'Loading...';
+        //     axios.get('/accounting/get-bank-transactions', {
+        //         params: {
+        //             coa_id: coa_id
+        //         }
+        //     })
+        //     .then((rsp) => {
+        //         console.log(rsp.data);
+        //         this.bankData = rsp.data.data;
+        //         this.loader = false;
+        //         this.totalBankDr = rsp.data.total_dr;
+        //         this.totalBankCr = rsp.data.total_cr;
+        //         this.modalTitleLabel = '<i class="fa fa-book"></i> Bank: '+ bank.name +' ('+ bank.number +'), Unit: '+ bank.unit_fullname;
+        //     })
+        //     .catch((error) => {
+        //         console.log(error);
+        //     });
+        // },
 
         async getShortDetails(type, code, id) {
             this.JournalModalView = true;
@@ -649,7 +731,7 @@ export default {
 .mt-12p{
     margin-top: 12px;
 }
-.card-body .fa{
+.card-body .cfa{
     border: 1px solid #089bab;
     border-radius: 100%;
     padding: 10px;

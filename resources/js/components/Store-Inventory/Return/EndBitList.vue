@@ -364,8 +364,8 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody class="xyz-body">
-                                                        <template v-if="result.rolls && result.rolls.length > 0">
-                                                            <tr v-for="(roll, r) in result.rolls" :key="r">
+                                                        <template v-if="result.rolls && Object.values(result.rolls).length > 0">
+                                                            <tr v-for="(roll, r) in Object.values(result.rolls)" :key="r">
                                                                 <td class="text-center">
                                                                     <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                                 </td>
@@ -621,14 +621,14 @@ export default {
           ];
         },
         total_selected_yds() {
-            return this.result.rolls.reduce((yds, val) => {
+            const rollsArray = Object.values(this.result.rolls || {});
+            return rollsArray.reduce((yds, val) => {
                 if (this.roll_ids.includes(val.roll_no)) {
-                    yds += parseFloat(val.qty);
+                    yds += parseFloat(val.qty) || 0;
                 }
                 return yds;
             }, 0).toFixed(2);
-
-        },
+        }
     },
     created() {
         // this.fields.unit_id = this.attributes.unit_id;

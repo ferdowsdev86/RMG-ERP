@@ -5370,26 +5370,26 @@ class GateIn2InventoryController extends Controller
         }
     }
 
-    // public function getNonQcRolls()
-    // {
-    //     $rolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-    //                 ->leftJoin('mr_order_entry as o', function ($join) {
-    //                     $join->on(function ($query) {
-    //                         $query->whereRaw('f.order_id IS NOT NULL AND f.order_id = o.order_id')
-    //                             ->orWhereRaw('f.order_id IS NULL AND f.gi_order_id = o.order_id');
-    //                     });
-    //                 })
-    //                 ->where('o.order_id', request()->order_id)
-    //                 ->where('f.aw_clr_id', request()->clr_id)
-    //                 ->where('f.art_id', request()->art_id)
-    //                 ->where('f.item_id', request()->item_id)
-    //                 ->where('f.unit_id', request()->unit_id)
-    //                 ->where('f.is_headcut', true)
-    //                 ->select("f.roll_no", "f.sup_roll_no", "f.inv_yds", "f.shade", "f.shrinkage_group", DB::raw("false as selected"))
-    //                 ->get()->toArray();
+    public function getNonQcRolls()
+    {
+        $rolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->leftJoin('mr_order_entry as o', function ($join) {
+                        $join->on(function ($query) {
+                            $query->whereRaw('f.order_id IS NOT NULL AND f.order_id = o.order_id')
+                                ->orWhereRaw('f.order_id IS NULL AND f.gi_order_id = o.order_id');
+                        });
+                    })
+                    ->where('o.order_id', request()->order_id)
+                    ->where('f.aw_clr_id', request()->clr_id)
+                    ->where('f.art_id', request()->art_id)
+                    ->where('f.item_id', request()->item_id)
+                    ->where('f.unit_id', request()->unit_id)
+                    ->where('f.is_headcut', true)
+                    ->select("f.roll_no", "f.sup_roll_no", "f.inv_yds", "f.shade", "f.shrinkage_group", DB::raw("false as selected"))
+                    ->get()->toArray();
 
-    //     return response()->json($rolls, 200);
-    // }
+        return response()->json($rolls, 200);
+    }
 
     public function getReportOptimized()
     {

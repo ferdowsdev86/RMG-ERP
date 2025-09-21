@@ -152,7 +152,7 @@
                         </table>
                         <div id="excelArea">
 
-                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1,3].includes(parseInt(resultData.master_data.challan_type))">{{parseInt(resultData.master_data.receive_challan) === 1 ? 'Receive Challan' : 'Delivery Challan'}}</p>
+                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1,3].includes(parseInt(resultData.master_data.challan_type))">{{parseInt(resultData.master_data.receive_challan) === 1 ? 'Delivery Challan' : 'Delivery Challan'}}</p>
                         <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 2 || parseInt(resultData.master_data.challan_type) === 5">Wash Delivery Challan</p>
 
                         <table class="border-none" style="display: table;" :border="view_type=='excel' ? 1 : 0 " :style="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16  || resultData.master_data.os_unit_id) ? 'width: 75%;float: left;' : 'width:100%;'">
@@ -765,15 +765,19 @@
                                 ">
                                 <tr>
                                     <template v-if="parseInt(resultData.master_data.receive_challan) === 1">
-                                        <td width="33%" style="text-align: center;">
+                                        <td width="25%" style="text-align: center;">
                                             <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
+                                        </td>
+                                        <td width="25%" style="text-align: center;">
+                                            <p style="margin: 0 auto;height: 45px;"></p>
                                             <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
                                         </td>
-                                         <td width="34%" style="text-align: center;">
+                                         <td width="25%" style="text-align: center;">
                                             <p style="margin: 0 auto;height: 45px;"></p>
                                             <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
                                         </td>
-                                        <td width="33%" style="text-align: center;">
+                                        <td width="25%" style="text-align: center;">
                                             <p style="margin: 0 auto;height: 45px;"></p>
                                             <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
                                         </td>   

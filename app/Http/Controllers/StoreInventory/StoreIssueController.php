@@ -2045,6 +2045,7 @@ class StoreIssueController extends Controller
                     ->whereIn('inv.item_id', $getItems)
                     ->where('inv.unit_id', $request->unit_id)
                     ->where('inv.remaining_qty', '>', 0)
+                    ->where('inv.is_shade_approve', true)
                     ->get()
                     ->groupBy('item_clr', true);
                     // dd($getInventory);

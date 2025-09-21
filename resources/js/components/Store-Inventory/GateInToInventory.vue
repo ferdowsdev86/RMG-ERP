@@ -325,9 +325,9 @@
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code')).isVisible">
                                                                     <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
                                                                 </th>
-                                                                <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory')).isVisible">
+                                                                <th nowrap class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory')).isVisible">
                                                                     <input type="date" v-model="search.ex_fty_date" class="form-control" id="ex_fty_date-date">
-                                                                    Garment Ex-factory
+                                                                    GMT Ex-factory
                                                                 </th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PCD')).isVisible">PCD</th>
@@ -616,20 +616,21 @@
                                                                     Mill
                                                                 </th> -->
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Unit'))?.isVisible">Prod Unit</th>
-                                                                <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible">
+                                                                <th nowrap class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible">
                                                                     <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" />
                                                                     <!-- <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" v-if="search.order_code && search.order_code.length > 0" @click="search.order_code = null; getReport('web', 1, true)" class="las la-times-circle"></i> -->
+                                                                    Order Code
                                                                 </th>
-                                                                <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory'))?.isVisible">
+                                                                <th nowrap class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory'))?.isVisible">
                                                                     <input type="date" v-model="search.ex_fty_date" class="form-control" id="ex_fty_date-date">
-                                                                    Garment Ex-factory
+                                                                    GMT Ex-factory
                                                                 </th>
 
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PCD'))?.isVisible">PCD</th>
 
-                                                                <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Qty.'))?.isVisible">
+                                                                <th nowrap class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Qty.'))?.isVisible">
                                                                     <input type="text" v-model="search.odr_qty" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="order qty" />
-                                                                    Order Qty.
+                                                                    Order Qty
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Qty.'))?.isVisible">
                                                                     <v-select
@@ -726,14 +727,14 @@
                                                             </tr>
                                                             <tr class="bg-primary">
                                                                 <template v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
-                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
+                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff; padding-top: 0px;" nowrap>
                                                                         <!-- Non QC -->
                                                                         <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;margin-right: 15px;">
                                                                             <input type="checkbox" id="non_qc" class="custom-control-input bg-primary unit" v-model="fields.nonQc">
                                                                             <label for="non_qc" class="custom-control-label text-white"><span style="position: absolute; top: 0.30rem;">Non QC</span></label>
                                                                         </div>
                                                                     </th>
-                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff;" nowrap>
+                                                                    <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff; padding-top: 0px;" nowrap>
                                                                         <!-- QC -->
                                                                         <div class=" custom-checkbox custom-checkbox-color-check text-center" style="width: 80px; margin-bottom: 11px;">
                                                                             <input type="checkbox" id="qc" class="custom-control-input bg-primary unit" v-model="fields.qc">
@@ -2760,7 +2761,7 @@
             async onCategoryChange(event, data) {
                 // Perform any action based on the selected category
                 this.item_lists = [];
-                this.fields.items = null;
+                this.fields.item_ids = null;
                 if(data != null && data != '') {
                     axios.get(`/store_inventory/gate-in-to-inventory-items?category=${data}`)
                     .then((response) => {

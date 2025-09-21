@@ -3696,7 +3696,7 @@ class GateIn2InventoryController extends Controller
         }
         
         // Items & Order Types metadata
-        $itemIds = $data->pluck('item_id')->unique()->values()->all();
+        $itemIds = $allData->pluck('item_id')->unique()->values()->all();
         $itemsList = DB::table('mr_cat_item')
                     ->select('id as value', 'item_name as label')
                     ->whereIn('id', $itemIds)

@@ -305,11 +305,11 @@ class LaysheetController extends Controller
     public function cutPlanMarkerList($cpm_id)
     {
         $data['status'] = 'error';
-        $laysheetNotApproved = Laysheet::where('cpm_id',$cpm_id)->whereNotIn('status',[1,2,3])->selectRaw("CONCAT('LS-',id) as laysheet_no")->get();
-        if(count($laysheetNotApproved) > 0)
-        {
-            $data['message'] = "এই অর্ডার এর পূর্ববর্তী লেশীটগুলো (".implode(', ',$laysheetNotApproved->pluck("laysheet_no")->toArray()).") অনুমোদনের জন্য পাঠান তারপর নতুন লেশীট করতে পারবেন";
-        }else{
+        // $laysheetNotApproved = Laysheet::where('cpm_id',$cpm_id)->whereNotIn('status',[1,2,3])->selectRaw("CONCAT('LS-',id) as laysheet_no")->get();
+        // if(count($laysheetNotApproved) > 0)
+        // {
+        //     $data['message'] = "এই অর্ডার এর পূর্ববর্তী লেশীটগুলো (".implode(', ',$laysheetNotApproved->pluck("laysheet_no")->toArray()).") অনুমোদনের জন্য পাঠান তারপর নতুন লেশীট করতে পারবেন";
+        // }else{
             $data['status'] = 'success';
             $data['markers'] = DB::table('mbm_production.cut_plan_marker_statement as cpms')
             ->leftJoin('mbm_production.cut_plan_marker as cpm','cpms.cp_marker_id','cpm.id')
@@ -320,7 +320,7 @@ class LaysheetController extends Controller
             ->where([['cpms.laysheet_status','<>',1],['cpms.cpm_id',$cpm_id]])
             ->orderBy('cpms.id','asc')
             ->get();
-        }
+        // }
         
         return response()->json($data);
     }

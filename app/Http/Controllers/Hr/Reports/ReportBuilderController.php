@@ -487,9 +487,9 @@ class ReportBuilderController extends Controller
                     if(isset($getLeave[$associate]) && in_array($date, $getLeave[$associate])){
                         $attData['status'] = 'leave';
                     }else if(isset($getAtt[$asId]) && in_array($date, array_keys($getAtt[$asId]))){
-                        if($input['report_type'] == 'management_late'){
-                            $getAtt[$asId][$date]->late_status = '1';
-                        }
+                        // if($input['report_type'] == 'management_late'){
+                        //     $getAtt[$asId][$date]->late_status = '1';
+                        // }
                         $attData['status'] = 'present';
                         $attData['info'] = $getAtt[$asId][$date];
                     }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
@@ -714,30 +714,31 @@ class ReportBuilderController extends Controller
         }
         $getUnitTable = array_unique($getUnitTable);
         $getAtt = [];
+        
         foreach ($getUnitTable as $table) {
             $attQuery = DB::table($table)
                 ->select('as_id', 'in_date', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
                 ->whereBetween('in_date', [$startDate, $endDate]);
             if($input['report_type'] == 'management_late'){
-                $attQuery->addSelect(DB::raw("
-                    CASE
-                        WHEN in_time = null THEN 1
-                        WHEN remarks = 'DSI' THEN 1
-                        ELSE late_status
-                    END AS late_status
-                "));
-                if($input['default_late'] != ''){
-                    $attQuery->where(function ($query) use ($input) {
-                       $query->whereTime('in_time', '>', $input['default_late'])
-                            ->orWhereNull('in_time')
-                             ->orWhere('remarks', 'DSI');
-                    });
-                }else{
-                    $attQuery->where(function ($query) use ($input) {
-                       $query->where('late_status', 1)
-                            ->orWhereNull('in_time')
-                             ->orWhere('remarks', 'DSI');
-                    });
+                if (!empty($input['default_late'])) {
+                    $defaultLate = date('H:i:s', strtotime($input['default_late']));
+                    $attQuery->addSelect(DB::raw("
+                        CASE
+                            WHEN in_time IS NULL THEN 1
+                            WHEN remarks = 'DSI' THEN 1
+                            WHEN TIME(in_time) < '$defaultLate' THEN 0
+                            WHEN TIME(in_time) > '$defaultLate' THEN 1
+                            ELSE late_status
+                        END AS late_status
+                    "));
+                } else {
+                    $attQuery->addSelect(DB::raw("
+                        CASE
+                            WHEN in_time IS NULL THEN 1
+                            WHEN remarks = 'DSI' THEN 1
+                            ELSE late_status
+                        END AS late_status
+                    "));
                 }
             }else{
                 $attQuery->addSelect('late_status');
@@ -745,7 +746,6 @@ class ReportBuilderController extends Controller
             $att = $attQuery->orderBy('in_date')
                 ->get()
                 ->groupBy('as_id', true);
-            // dd($att[18240]);
             $attKey = collect($att)->map(function($q){
                 return collect($q)->keyBy('in_date');
             })->toArray();
@@ -756,6 +756,7 @@ class ReportBuilderController extends Controller
                 $getAtt = $attKey;
             }
         }
+
         return $getAtt;
     }
 

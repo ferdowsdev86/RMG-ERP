@@ -1230,7 +1230,7 @@ class RollUpdateController extends Controller
             $stInventory = [];
             if (count($getOrdIds) > 0) {
                 $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
-                    ->select('si.id as inv_id', 'si.roll', 'bin_id')
+                    ->select('si.id as inv_id', 'si.roll', 'bin_id', 'is_shade_approve')
                     ->whereIn('si.order_id', $getOrdIds)
                     ->whereNotNull('si.roll')
                     ->get()
@@ -1251,6 +1251,14 @@ class RollUpdateController extends Controller
             // dd($orderPoData);
 
             $rolls = $rolls->map(function ($roll) use ($stInventory, $getOrder, $getArticle, $b_id, $orderPoData, $getGiChildPi, $gate_info, $rollWiseFiles) {
+                $roll->is_shade_approve = $stInventory[$roll->roll_no]->is_shade_approve ?? null;
+                $roll->shade_approve = null;
+                if ($roll->is_shade_approve == 1) {
+                    $roll->shade_approve = 'Yes';
+                }
+                if ($roll->is_shade_approve == 0) {
+                    $roll->shade_approve = 'No';
+                }
                 $roll->is_bin = isset($stInventory[$roll->roll_no]) ? 'Yes' : 'No';
                 $roll->inv_id = $stInventory[$roll->roll_no]->inv_id ?? null;
                 $roll->sup_id = $gate_info[$roll->gate_in_id] ? $gate_info[$roll->gate_in_id]['sup_id'] : null;
@@ -1864,6 +1872,7 @@ class RollUpdateController extends Controller
                         return response()->json($data);
                     }
                     $p = [
+                        'is_shade_approve' => $request->shade_approval,
                         'inspection_id' => $row['inspection_id'],
                         'roll' => $row['roll_no'],
                         'item_inspection_id' => $row['fab_id'],

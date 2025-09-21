@@ -60,7 +60,7 @@
                                         </div>
                                     </div>
                                     <div class="panel-body">
-                                        <div class="row mb-1">
+                                        <div class="row mb-0">
                                             <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
@@ -77,17 +77,49 @@
                                                     <label for="unit">Unit</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 7.666667%;">
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 13.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
-                                                   
                                                     <v-select
-                                                                    v-model="fields.buyer"
-                                                                    :options="attributes.buyers"
-                                                                    label="label"
-                                                                    :reduce="buyer => buyer.value"
-                                                                    id="Buyer"
-                                                                    placeholder="Select Buyer"
-                                                                ></v-select>
+                                                        v-model="fields.category"
+                                                        label="label"
+                                                        :reduce="category => category.value"
+                                                        :filterable="false"
+                                                        :options="attributes.categories"
+                                                        id="category"
+                                                        placeholder="Category"
+                                                        @input="onCategoryChange($event, fields.category)"
+
+                                                    >
+                                                    </v-select>
+                                                    <label for="category">Category</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 pb-0 pr-0 pl-1">
+                                                <div class="form-group has-float-label select-search-group">
+                                                    <v-select
+                                                        multiple
+                                                        v-model="fields.item_ids"
+                                                        label="item_name"
+                                                        :reduce="items => items.id"
+                                                        :filterable="true"
+                                                        :options="item_lists"
+                                                        id="item"
+                                                        placeholder="Items"
+                                                    >
+                                                    </v-select>
+                                                    <label for="item">Items</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 12.666667%;">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <v-select
+                                                        v-model="fields.buyer"
+                                                        :options="attributes.buyers"
+                                                        label="label"
+                                                        :reduce="buyer => buyer.value"
+                                                        id="Buyer"
+                                                        placeholder="Select Buyer"
+                                                    ></v-select>
 
                                                     <label for="Buyer">Buyer</label>
                                                 </div>
@@ -109,72 +141,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <v-select
-                                                        v-model="fields.category"
-                                                        label="label"
-                                                        :reduce="category => category.value"
-                                                        :filterable="false"
-                                                        :options="attributes.categories"
-                                                        id="category"
-                                                        placeholder="Category"
-                                                        @change="onCategoryChange($event, fields.category)"
-
-                                                    >
-                                                    </v-select>
-                                                    <label for="category">Category</label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
-                                                    <label for="has_incomplete" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">In&nbsp;process</span></label>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
-                                                    <label for="has_inventory" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Inventory</span></label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" @change="stockToggle()" value="1">
-                                                    <label for="has_stock" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Stock</span></label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-1" v-if="isFabric">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
-                                                    <label for="has_leftover" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Leftover</span></label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-1">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_receive" class="custom-control-input bg-primary unit" v-model="fields.has_receive" @change="receiveToggle()" value="1" :checked="isAccessories">
-                                                    <label for="has_receive" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Receive</span></label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-1" v-if="isFabric">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="issueToggle()" value="1">
-                                                    <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Issue</span></label>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-1" v-if="isFabric">
-                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
-                                                    <input type="checkbox" id="with_remaining" class="custom-control-input bg-primary unit" v-model="fields.with_remaining" value="1">
-                                                    <label for="with_remaining" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">With Zero Remaining</span></label>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-2 pb-0" style="flex: 1 0 21.66666667%; max-width: 24.666667%; margin: 0px 0px; padding: 8px 0px;">
+                                            <div class="col-md-2 pb-0" style="flex: 1 0 21.66666667%; max-width: 17.666667%; margin: 0px 0px; padding: 8px 0px;">
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
@@ -194,73 +161,125 @@
                                             </div>
 
                                         </div>
-                                        <div class="row mb-1" style="margin-top: 1px;">
-                                            <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
-                                                <!-- Buyer wise Summary -->
-                                                <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
-                                            </button>
+                                        <div class="row mb-1 mt-0" style="">
+                                            <div class="col-sm-4 pr-0 pt-0">
+                                                <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                                </button>
 
-                                            <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
-                                                <!-- Buyer wise Summary -->
-                                                <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
-                                            </button>
+                                                <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                                </button>
 
-
-                                            <transition name="fade">
-                                                <div v-if="isCollapsed" class="mt-3">
-                                                    <div class="card card-body">
-                                                        <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer </th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">In process</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Inventory</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Stock</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Leftover</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Receive</th>
-                                                                    <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Issue</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
-                                                                <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
-                                                                    <div id="container-loader">
-                                                                        <div id="one"></div>
-                                                                        <div id="two"></div>
-                                                                        <div id="three"></div>
+                                                <transition name="fade">
+                                                    <div v-if="isCollapsed" class="mt-3">
+                                                        <div class="card card-body">
+                                                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer </th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">In process</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Inventory</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Stock</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Leftover</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Receive</th>
+                                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Issue</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
+                                                                    <div class="animationLoading" id="report" style="width: 100%;position: absolute;">
+                                                                        <div id="container-loader">
+                                                                            <div id="one"></div>
+                                                                            <div id="two"></div>
+                                                                            <div id="three"></div>
+                                                                        </div>
+                                                                        <div id="four"></div>
+                                                                        <div id="five"></div>
+                                                                        <div id="six"></div>
+                                                                        <div id="seven"></div>
                                                                     </div>
-                                                                    <div id="four"></div>
-                                                                    <div id="five"></div>
-                                                                    <div id="six"></div>
-                                                                    <div id="seven"></div>
-                                                                </div>
-                                                            </tbody>
-                                                            <tbody v-else style="position: relative;">
-                                                                <tr  v-for="(row, key) in summary_by_buyer" :key="key">
-                                                                    <td class="text-left">{{ key+1 }}</td>
-                                                                    <td class="text-left">{{  row.name }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.in_process, 2, '.', ',') }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.inventory, 2, '.', ',') }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.stock, 2, '.', ',') }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.leftover, 2, '.', ',') }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.receive, 2, '.', ',') }}</td>
-                                                                    <td class="text-right">{{ numberFormat(row.issue, 2, '.', ',') }}</td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <th colspan="2" class="text-right">Total</th>
-                                                                    <th class="text-right">{{ numberFormat(totalInProcess(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                    <th class="text-right">{{ numberFormat(totalInventory(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                    <th class="text-right">{{ numberFormat(totalStock(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                    <th class="text-right">{{ numberFormat(totalLeftover(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                    <th class="text-right">{{ numberFormat(totalReceive(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                    <th class="text-right">{{ numberFormat(totalIssue(summary_by_buyer), 2, '.', ',') }}</th>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    <!-- This is some collapsible content. -->
+                                                                </tbody>
+                                                                <tbody v-else style="position: relative;">
+                                                                    <tr  v-for="(row, key) in summary_by_buyer" :key="key">
+                                                                        <td class="text-left">{{ key+1 }}</td>
+                                                                        <td class="text-left">{{  row.name }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.in_process, 2, '.', ',') }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.inventory, 2, '.', ',') }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.stock, 2, '.', ',') }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.leftover, 2, '.', ',') }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.receive, 2, '.', ',') }}</td>
+                                                                        <td class="text-right">{{ numberFormat(row.issue, 2, '.', ',') }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th colspan="2" class="text-right">Total</th>
+                                                                        <th class="text-right">{{ numberFormat(totalInProcess(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                        <th class="text-right">{{ numberFormat(totalInventory(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                        <th class="text-right">{{ numberFormat(totalStock(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                        <th class="text-right">{{ numberFormat(totalLeftover(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                        <th class="text-right">{{ numberFormat(totalReceive(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                        <th class="text-right">{{ numberFormat(totalIssue(summary_by_buyer), 2, '.', ',') }}</th>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        <!-- This is some collapsible content. -->
+                                                        </div>
+                                                    </div>
+                                                </transition>
+                                            </div>
+                                            
+                                            <div class="col-sm-7 pr-0 pt-0">
+                                                <div class="row">
+                                                    <div class="col-2 pr-0 pl-0 pt-0">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
+                                                            <label for="has_incomplete" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">In&nbsp;process</span></label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-2 pr-0 pl-0 pt-0">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
+                                                            <label for="has_inventory" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Inventory</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-1 pr-0 pl-0 pt-0">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" @change="stockToggle()" value="1">
+                                                            <label for="has_stock" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Stock</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-2 pr-0 pt-0" v-if="isFabric">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
+                                                            <label for="has_leftover" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Leftover</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-2 pr-0 pt-0">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_receive" class="custom-control-input bg-primary unit" v-model="fields.has_receive" @change="receiveToggle()" value="1" :checked="isAccessories">
+                                                            <label for="has_receive" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Receive</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-1 pr-0 pt-0" v-if="isFabric">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="issueToggle()" value="1">
+                                                            <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Issue</span></label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-2 pr-0 pt-0" v-if="isFabric">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="with_remaining" class="custom-control-input bg-primary unit" v-model="fields.with_remaining" value="1">
+                                                            <label for="with_remaining" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">With Zero Remaining</span></label>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </transition>
+                                            </div>
                                         </div>
 
                                         <div class="row mt-2">
@@ -401,10 +420,11 @@
                                                                     <input style="width: 50px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
+                                                                <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">Receive</th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">Stock</th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand')).isVisible">Store In Hand</th>
-                                                                <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">Receive</th>
+                                                                
                                                                 <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue')).isVisible">Issue</th>
                                                                 <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
                                                             </tr>
@@ -461,6 +481,9 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible)">
                                                                                     &nbsp;
                                                                                     </td>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
+                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
@@ -475,9 +498,7 @@
                                                                             <template>{{ numberFormat(summary.store_in_hand, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">
-                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
-                                                                        </th>
+                                                                        
                                                                         <th></th>
                                                                         <!-- <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_issue == 'true'">{{ numberFormat(summary.issue, 0, '.', ',') }}</template>
@@ -1793,7 +1814,7 @@
               </div>
             </div>
 
-            <!-- Merchendizing modal -->
+            <!-- Merchandising modal -->
             <div class="modal right fade" id="merchendising_modal" tabindex="-1" role="dialog" aria-labelledby="merchendising_modal" data-backdrop="false" aria-hidden="true">
                 <div class="modal-dialog modal-lg right-modal-width" role="document">
                     <div class="modal-content">
@@ -1804,7 +1825,7 @@
                                     <i class="las la-chevron-left"></i>
                                     </a>
                                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
-                                    Fabric Informations
+                                    Fabric Information's
                                     </h5>
                                 </div>
                                 <div class="col-4 p-0 text-center">
@@ -1959,7 +1980,7 @@
                     </div>
                 </div>
             </div>
-            <!-- End of Merchendizing modal -->
+            <!-- End of Merchandising modal -->
 
             <!-- Non QC modal -->
             <div class="modal right fade" id="non_qc_modal" tabindex="-1" role="dialog" aria-labelledby="non_qc_modal" data-backdrop="false" aria-hidden="true">
@@ -2195,6 +2216,7 @@
                     with_remaining: false,
                     qc: true,
                     nonQc: true,
+                    item_ids: null,
                 },
                 w_fields: {
                     warehouse_id: null,
@@ -2361,7 +2383,8 @@
                 style_clr_list: [],
                 selectedData: "",
                 selectedType: "",
-                selectedCategory: ""
+                selectedCategory: "",
+                item_lists: [],
                 // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
@@ -2734,10 +2757,19 @@
             },
 
 
-            onCategoryChange(event, data) {
-                // alert('s');
-                // console.log("Selected Category:", selectedValue);
-            // Perform any action based on the selected category
+            async onCategoryChange(event, data) {
+                // Perform any action based on the selected category
+                this.item_lists = [];
+                this.fields.items = null;
+                if(data != null && data != '') {
+                    axios.get(`/store_inventory/gate-in-to-inventory-items?category=${data}`)
+                    .then((response) => {
+                        this.item_lists = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    })
+                }
             },
 
             loadAttributes() {
@@ -3001,7 +3033,7 @@
                         data.new_response = 1;
                     }
 
-                   // data.has_booking = this.fields.has_booking;
+                   data.item_ids = this.fields.item_ids;
 
                     if (action != 'web') {
                         const query = decodeURI($.param(data));
@@ -3048,10 +3080,8 @@
                                                 
                                         //     }
                                         // }
-                                        if (this.items == null) {
-                                            if (res.data.items && res.data.items.length > 0) {
-                                                this.items = res.data.items;
-                                            }
+                                        if (res.data.items && res.data.items.length > 0) {
+                                            this.items = res.data.items;
                                         }
 
                                         if (this.order_types == null) {

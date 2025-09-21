@@ -287,7 +287,8 @@
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
                             <div class="col-2 pa-7 text-right">
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate"> <i class="fa fa-check"></i> Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Shade & QC Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
                             </div>
                         </div>
                     </div>
@@ -368,8 +369,16 @@
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
                                                 <b :class="search.approved != null && search.approved.length > 0?'text-success':'text-default'" class="nowrap">
-                                                    Approved
+                                                    QC Approved
                                                     <i @click="toggleFilterModal('approved', result.approvalList, $event)" class="las la-filter f-16"></i>
+                                                </b>
+                                            </th>
+                                            <th nowrap class="vertical-align nowrap" width="100">
+                                                <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
+                                                
+                                                <b :class="search.shadeApprove != null && search.shadeApprove.length > 0?'text-success':'text-default'" class="nowrap">
+                                                    Shade Approved
+                                                    <!-- <i @click="toggleFilterModal('shadeApprove', result.approvalList, $event)" class="las la-filter f-16"></i> -->
                                                 </b>
                                             </th>
                                             <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
@@ -414,6 +423,7 @@
                                                 <td class="text-center">{{ roll.art_name }}</td>
                                                 <td class="text-center">{{ roll.group_name }}</td>
                                                 <td class="text-center">{{ roll.is_bin }}</td>
+                                                <td class="text-center">{{ roll.shade_approve }}</td>
                                                 <td class="text-center">{{ roll.avg_shrinkage_length }}</td>
                                                 <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
                                                 <td class="text-center">{{ roll.remarks }}</td>
@@ -633,6 +643,7 @@
                     orders: null,
                     rolls: null,
                     approved: null,
+                    shadeApprove: null,
                     articles: null,
                     groups: null,
                     widths: null,
@@ -835,6 +846,8 @@
                     flag = 1;
                 }else if(this.search.approved != null){
                     flag = 1;
+                }else if(this.search.shadeApproved != null){
+                    flag = 1;
                 }else if(this.search.orders != null){
                     flag = 1;
                 }else if(this.search.shrinkages != null){
@@ -882,6 +895,9 @@
                             if(this.search.approved == null || this.search.approved.length == 0){
                                 this.result.approvalList = response.data.values.approvalList
                             }
+                            if(this.search.shadeApprove == null || this.search.shadeApprove.length == 0){
+                                this.result.approvalList = response.data.values.approvalList
+                            }
                             if(this.search.rolls == null || this.search.rolls.length == 0){
                                 this.result.rollList = response.data.values.rollList
                             }
@@ -918,7 +934,7 @@
                 }
                 
             },
-            async approvedUpdate(){
+            async approvedUpdate(shadeApprove = false){
                 let concent = confirm("Are you sure you want to approve the order roll?");
                 if (concent) {
                     $('.app-loader').show();
@@ -926,7 +942,8 @@
                         selected_roll_ids: this.roll_ids,
                         rolls: this.base_result.rolls,
                         fields: this.fields,
-                        order_clr_data: this.order_clr_info
+                        order_clr_data: this.order_clr_info,
+                        shade_approval: shadeApprove,
                     };
                     await http.post('store_inventory/challan-roll-approved', data)
                     .then(response => {

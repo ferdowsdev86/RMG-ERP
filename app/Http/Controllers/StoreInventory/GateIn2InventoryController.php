@@ -237,6 +237,75 @@ class GateIn2InventoryController extends Controller
         return response()->json($result);
     }
 
+    public function threadIds()
+    {
+        return [
+            38, 39, 167, 190, 191, 222, 223, 224, 706, 744, 954, 1984, 1985, 1986, 1988, 1989, 2002, 2035, 2065, 2067, 2071, 2072, 2095, 2098, 2101, 2110, 2184, 2290, 2333, 2343, 2372
+        ];
+    }
+
+    public function zipperIds()
+    {
+        return [
+            26, 69, 88, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 168, 186, 187, 195, 254, 321, 351, 376, 383, 429, 430, 431, 434, 435, 449, 450, 490, 537, 586, 606, 670, 714, 809, 814, 839, 846, 929, 1047, 1137, 1168, 1222, 1229, 1281, 1601, 1949, 1950
+        ];
+    }
+
+    public function pockingIds()
+    {
+        return [24, 67, 94, 95, 126, 152, 183, 223, 340, 557, 1880];
+    }
+
+    public function interliningIds()
+    {
+        return [35, 36, 58, 99, 175, 182, 193, 242, 253, 326 ,399 ,419 ,443 ,699 ,708 ,818 ,824 ,907 ,962 ,1037 ,1043 ,1049 ,1055 ,1071 ,1126 ,1135 ,1269 ,1672 ,1748 ,1749];
+    }
+
+    public function items(Request $request)
+    {
+        if($request->category == 2) {
+            $itemsCollection = collect(item_by_id());
+            $threadIds = $this->threadIds();
+            $zipperIds = $this->zipperIds();
+
+            $pocketingItems = $this->pockingIds();
+            $interliningItems = $this->interliningIds();
+            $mergeOtherItem = array_merge($pocketingItems, $interliningItems);
+
+            $items = $itemsCollection->where('mcat_id', $request->category)
+                ->whereNotIn('id', $mergeOtherItem)
+                ->map(function ($q) use ($threadIds, $zipperIds) {
+                    if (in_array($q->id, $threadIds)) {
+                        return [
+                            'id' => 167,
+                            'item_name' => 'Thread',
+                        ];
+                    }
+
+                    if (in_array($q->id, $zipperIds)) {
+                        return [
+                            'id' => 26,
+                            'item_name' => 'Zipper',
+                        ];
+                    }
+
+                    return [
+                        'id' => $q->id,
+                        'item_name' => $q->item_name,
+                    ];
+                })
+                ->unique('id')  // Prevent duplicates like multiple 'Thread's or 'Zipper's
+                ->values()
+                ->toArray();
+        } else {
+            $items = [
+                ['id' => 23, 'item_name' => 'Shell'],
+                ['id' => 24, 'item_name' => 'Pocketing'],
+                ['id' => 58, 'item_name' => 'Interlining'],
+            ];
+        }
+        return response()->json($items);
+    }
 
     private function _getOrderWiseExcel(Request $request)
     {
@@ -3398,6 +3467,262 @@ class GateIn2InventoryController extends Controller
 
     public function getAccessoriesReportOptimized()
     {
+        $startTime = microtime(true);
+
+        // Parse search params
+        $search = null;
+        if (request()->has('search')) {
+            $search = is_string(request()->search)
+                ? json_decode(request()->search, true)
+                : request()->search;
+        }
+
+        // Prepare item filtering via thread / zipper logic
+        $items = [];
+        if (!empty(request()->item_ids) && is_array(request()->item_ids)) {
+            if (in_array(167, request()->item_ids)) {
+                $items = array_merge($items, $this->threadIds());
+            }
+            if (in_array(26, request()->item_ids)) {
+                $items = array_merge($items, $this->zipperIds());
+            }
+        }
+
+        // Extract filter values (search takes priority)
+        $buyerSearch        = data_get($search, 'buyer', request()->input('buyer', null));
+        $millSearch         = data_get($search, 'mill', null);
+        $challanSearch      = data_get($search, 'challan_no', null);
+        $styleSearch        = data_get($search, 'style', null);
+        $poSearch           = data_get($search, 'po', null);
+        $orderSearch        = data_get($search, 'order_code', null);
+        $exFtySearch        = data_get($search, 'ex_fty_date', null);
+        $orderTypeSearch    = data_get($search, 'order_type', null);
+        $colorSearch        = data_get($search, 'color', null);
+        $articleSearch      = data_get($search, 'article', null);
+        $shadeSearch        = data_get($search, 'shade', null);
+        $texSearch          = data_get($search, 'tex', null);
+        $itemSearch         = data_get($search, 'item_id', null);
+        $piSearch           = data_get($search, 'pi', null);
+        $pkgSearch          = data_get($search, 'package', null);
+        $gateInCodeSearch   = data_get($search, 'gate_in_code', null);
+
+        $perPage = (int) request()->input('per_page', 10);
+        if ($perPage <= 0) {
+            $perPage = 10;
+        }
+
+        // Build base query with joins and basic fixed filters
+        $baseQuery = DB::table('mbm_store_inventory.gate_in as g')
+            ->leftJoin('mbm_store_inventory.gate_in_details as gd', 'gd.gate_in_id', '=', 'g.id')
+            ->leftJoin('mbm_store_inventory.st_accessories_details as d', function($join) {
+                $join->on('d.gate_in_id', '=', 'g.id')
+                     ->on('d.gate_in_details_id', '=', 'gd.id');
+            })
+            ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.acc_code', '=', 'd.barcode')
+            ->leftJoin('mr_buyer as b', 'b.b_id', '=', 'g.mr_buyer_b_id')
+            ->leftJoin('mr_supplier as s', 's.sup_id', '=', 'g.mr_supplier_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'd.clr_id')
+            ->leftJoin('uom as u', 'u.id', '=', 'd.pi_uom_id')
+            ->leftJoin('mr_cat_item as itm', 'itm.id', '=', 'd.mr_cat_item_id')
+            ->leftJoin('mr_article as a', 'a.id', '=', 'd.art_id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'd.order_id')
+            ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'd.gi_order_id')
+            ->leftJoin('mr_style as stl', 'stl.stl_id', '=', 'd.stl_id')
+            ->leftJoin('mr_season as se', 'se.se_id', 'stl.mr_season_se_id')
+            ->leftJoin('mr_purchase_order as po', 'po.po_id', '=', 'd.po_id')
+            ->leftJoin('mr_product_size as sz', 'sz.id', '=', 'd.size_id')
+            ->leftJoin('mr_tape_color as tc', 'tc.id', '=', 'd.tape_id')
+            ->leftJoin('mr_supplier_shades as ss', 'ss.id', '=', 'd.shade_id')
+            ->leftJoin('mr_tex_count as tx', 'tx.id', '=', 'd.tex_id')
+            ->leftJoin('mr_thread_brand as mtb', 'mtb.id', '=', 'd.brand')
+            ->leftJoin('mr_country as cnt', 'cnt.cnt_id', '=', 'd.cnt_id')
+            ->leftJoin('mbm_store_inventory.st_bin as bn', 'bn.id', '=', 'd.bin_id')
+            ->leftJoin('cm_pi_details as pd', 'pd.id', '=', 'd.cm_pi_details_id')
+            ->leftJoin('cm_pi_master as pi', 'pi.id', '=', 'pd.pi_id')
+            ->where('g.mr_cat_id', GateIn::ACCESSORIES_GATE_IN)
+            ->where(function($q) {
+                $q->where('g.bin_status', 2)
+                  ->orWhere('g.packing_status', 1);
+            })
+            ->where('d.unit_id', request()->unit);
+
+        // Dynamic filters
+        $baseQuery->when($buyerSearch,       fn($q) => $q->where('b.b_id', $buyerSearch))
+            ->when($millSearch,             fn($q) => $q->where('s.sup_id', $millSearch))
+            ->when($challanSearch,          fn($q) => $q->where('g.challan_no', 'LIKE', "%{$challanSearch}%"))
+            ->when($styleSearch,            fn($q) => $q->where('stl.stl_no', 'LIKE', "%{$styleSearch}%"))
+            ->when($orderSearch,            fn($q) => $q->where('o.order_code', 'LIKE', "%{$orderSearch}%"))
+            ->when($exFtySearch,            fn($q) => $q->where('o.order_delivery_date', $exFtySearch))
+            ->when($orderTypeSearch,        fn($q) => $q->where('o.order_type', $orderTypeSearch))
+            ->when($colorSearch,            fn($q) => $q->where(function($q2) use ($colorSearch) {
+                $q2->where('c.clr_name', 'LIKE', "%{$colorSearch}%")
+                   ->orWhere('c.clr_addt_name', 'LIKE', "%{$colorSearch}%");
+            }))
+            ->when($articleSearch,          fn($q) => $q->where('a.art_name', 'LIKE', "%{$articleSearch}%"))
+            ->when($poSearch,               fn($q) => $q->where('po.po_no', 'LIKE', "%{$poSearch}%"))
+            ->when($shadeSearch,            fn($q) => $q->where('ss.shade_name', 'LIKE', "%{$shadeSearch}%"))
+            ->when($texSearch,              fn($q) => $q->where('tx.tex_name', 'LIKE', "%{$texSearch}%"))
+            ->when($itemSearch,             fn($q) => $q->where('itm.id', $itemSearch))
+            ->when(!empty($items),          fn($q) => $q->whereIn('itm.id', $items))
+            ->when($piSearch,               fn($q) => $q->where('pi.pi_no', 'LIKE', "%{$piSearch}%"))
+            ->when($pkgSearch,              fn($q) => $q->where('g.package', $pkgSearch))
+            ->when($gateInCodeSearch,       fn($q) => $q->where('g.gate_in_code', $gateInCodeSearch));
+
+        // Build summary (totals) with correct aliases
+        $totals = (clone $baseQuery)
+            ->selectRaw("
+                SUM(d.qty) - SUM(COALESCE(si.qty, 0)) AS incomplete_stock_qty,
+                SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS inventory_qty,
+                SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS stock_qty,
+                SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS leftover_qty,
+                SUM(si.remaining_qty) AS rem_qty,
+                SUM(d.qty - COALESCE(si.qty, 0)) + SUM(remaining_qty) as store_in_hand,
+                SUM(d.qty) AS receive
+            ")
+            ->first();
+
+        // Now build the data query (for listing / display / export)
+        $dataQuery = (clone $baseQuery)
+            ->select([
+                'b.b_id as mr_buyer_b_id',
+                'b.b_shortname as buyer',
+                's.sup_name as supplier',
+                DB::raw('GROUP_CONCAT(DISTINCT g.id SEPARATOR ", ") as gi_ids'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.challan_no SEPARATOR ", ") as challan_no'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.gate_in_code SEPARATOR ", ") as gate_in_code'),
+                DB::raw('GROUP_CONCAT(DISTINCT g.package SEPARATOR ", ") as package'),
+                DB::raw('CASE WHEN g.bin_status = 1 THEN false WHEN g.bin_status = 2 THEN true END as is_bin'),
+                DB::raw('CASE WHEN d.unit_id = 1 THEN "MBM" WHEN d.unit_id = 2 THEN "CEIL" WHEN d.unit_id = 3 THEN "AQL" END as unit'),
+                'c.clr_name',
+                'c.clr_addt_name',
+                'u.measurement_name',
+                'itm.item_name',
+                'itm.id as item_id',
+                'a.art_name',
+                'a.composition',
+                'a.construction',
+                'o.order_code',
+                DB::raw('CASE WHEN o.unit_id = 1 THEN "MBM" WHEN o.unit_id = 2 THEN "CEIL" WHEN o.unit_id = 3 THEN "AQL" END as order_unit'),
+                'o2.order_code as gi_order_code',
+                'o.order_month',
+                'o.order_year',
+                'o.order_qty',
+                'o.pcd',
+                'o.order_delivery_date as ex_factory_date',
+                'o.order_type as order_type_id',
+                DB::raw("
+                    CASE 
+                        WHEN o.order_type = 1 THEN 'Bulk'
+                        WHEN o.order_type = 2 THEN 'Sample'
+                        WHEN o.order_type = 3 THEN 'Combine'
+                        WHEN o.order_type = 4 THEN 'Chemical'
+                        WHEN o.order_type = 5 THEN 'SMS'
+                        WHEN o.order_type = 6 THEN 'Sample Courier'
+                        WHEN o.order_type = 7 THEN '2nd Quality'
+                        WHEN o.order_type = 8 THEN 'Liability'
+                        WHEN o.order_type = 9 THEN 'Excess Quantity'
+                        WHEN o.order_type = 10 THEN 'Replenishment'
+                        WHEN o.order_type = 99 THEN 'Dummy'
+                        ELSE 'Unknown'
+                    END as order_type
+                "),
+                'stl.stl_no',
+                'se.se_name as season',
+                'po.po_no',
+                'pi.pi_no',
+                'sz.mr_product_pallete_name',
+                'd.size_length',
+                'd.brand',
+                'tc.tape_color',
+                'ss.shade_name',
+                'tx.tex_name',
+                'tx.length as tex_length',
+                DB::raw('GROUP_CONCAT(DISTINCT g.receive_date SEPARATOR ", ") as receive_date'),
+                DB::raw("DATEDIFF(CURRENT_DATE, g.receive_date) as aging"),  // ensure alias 'aging'
+                DB::raw('GROUP_CONCAT(DISTINCT d.barcode SEPARATOR ", ") as barcode'),
+                'd.bin_id',
+                'bn.name',
+                'si.acc_code',
+                'cnt.cnt_name',
+                DB::raw('CONCAT(
+                            d.order_id,"-",
+                            IFNULL(d.garments_qty,0),"-",
+                            IFNULL(d.art_id,0),"-",
+                            IFNULL(d.po_id,0),"-",
+                            IFNULL(d.cnt_id,0),"-",
+                            IFNULL(d.clr_id,0),"-",
+                            IFNULL(d.size_id,0),"-",
+                            IFNULL(d.tape_id,0),"-",
+                            IFNULL(d.size,0),"-",
+                            IFNULL(d.size_length,0),"-",
+                            IFNULL(d.shade_id,0),"-",
+                            IFNULL(d.tex_id,0),"-",
+                            IFNULL(d.brand,0)
+                        ) as grp_key'),
+                DB::raw('SUM(d.qty) - SUM(COALESCE(si.qty, 0)) as initial_qty'),
+                DB::raw('SUM(si.remaining_qty) as rem_qty'),
+                DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as inv_qty'),
+                DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as stk_qty'),
+                DB::raw('SUM(d.qty) as receive_qty')
+            ])
+            ->whereNotNull('d.barcode')
+            ->groupBy('grp_key');
+
+        // If it's an export request, return all
+        if (request()->input('action') === 'excel') {
+            $exportData = $dataQuery->get();
+            return Excel::download(new AccessoriesGateInToInventoryExport($exportData, $totals), 'accessories-gatein-inventory-report.xlsx');
+        }
+        $allData = $dataQuery->get();  // be cautious if this is very large
+        // Paginate data
+        $data = $dataQuery->paginate($perPage);
+
+        // Build summary by buyer from the full dataQuery result or paginate depending on what you need
+
+        $buyerGrouped = $allData->groupBy('mr_buyer_b_id');
+        $buyerIds = $buyerGrouped->keys()->all();
+
+        $allBuyers = buyer_by_id();
+        $summaryByBuyer = [];
+        foreach ($buyerIds as $buyerId) {
+            $buyerData = $buyerGrouped->get($buyerId, collect());
+            $summaryByBuyer[] = [
+                'name'       => isset($allBuyers[$buyerId]) ? $allBuyers[$buyerId]->b_shortname : 'N/A',
+                'in_process' => round($buyerData->sum('initial_qty')),
+                'inventory'  => round($buyerData->sum('inv_qty')),
+                'stock'      => round($buyerData->sum('stk_qty')),
+                'receive'    => round($buyerData->sum('receive_qty')),
+            ];
+        }
+        
+        // Items & Order Types metadata
+        $itemIds = $allData->pluck('item_id')->unique()->values()->all();
+        $itemsList = DB::table('mr_cat_item')
+                    ->select('id as value', 'item_name as label')
+                    ->whereIn('id', $itemIds)
+                    ->get();
+
+        $orderTypeIds = $data->pluck('order_type_id')->unique()->values()->all();
+        $orderTypeAttributes = $this->_getOrderTypeAttributes($orderTypeIds);
+
+        $endTime = microtime(true);
+        $executionTime = $endTime - $startTime;
+        // dd($totals);
+        return array_merge(
+            AccessoriesGateInResource::collection($data)->response()->getData(true),
+            [
+                'summary'          => $totals,
+                'summary_by_buyer' => $summaryByBuyer,
+                'items'            => $itemsList,
+                'order_types'      => $orderTypeAttributes,
+                'prev_request'     => request()->all(),
+                'execution_time'   => $executionTime,
+            ]
+        );
+    }
+
+    public function getAccessoriesReportOptimizedOld()
+    {
         $start = microtime(true);
         $search = null;
         if (request()->has('search')) {
@@ -3405,7 +3730,19 @@ class GateIn2InventoryController extends Controller
         }
 
         Log::debug(print_r($search, true));
-
+        $items = [];
+        if (isset(request()->item_ids) && count(request()->item_ids) > 0) {
+            // Merge items if their IDs are present in the request
+            if (in_array(167, request()->item_ids)) {
+                $threadItem = $this->threadIds();
+                $items = array_merge($items, $threadItem);
+            }
+            if (in_array(26, request()->item_ids)) {
+                $zipperItem = $this->zipperIds();
+                $items = array_merge($items, $zipperItem);
+            }
+        }
+        // dd($items);
         $buyerSearch = request()->has('buyer') && !empty(request()->buyer) ? request()->buyer : null;
 
         $buyerSearch = !is_null($search) && isset($search['buyer']) && !empty($search['buyer']) ? $search['buyer'] : $buyerSearch;
@@ -3589,6 +3926,9 @@ class GateIn2InventoryController extends Controller
             })
             ->when(!is_null($itemSearch), function ($q) use ($itemSearch) {
                 $q->where('itm.id', $itemSearch);
+            })
+            ->when(!empty($items), function ($q) use ($items) {
+                $q->whereIn('itm.id', $items);
             })
             ->when(!is_null($piSearch), function ($q) use ($piSearch) {
                 $q->where('pi.pi_no', 'LIKE', '%'.$piSearch.'%');
@@ -5396,7 +5736,6 @@ class GateIn2InventoryController extends Controller
         $start = microtime(true); // Start time
         $groupedData = [];
         $serial = 0;
-
         // $search = request()->has('search') && !empty(request()->search) && gettype(request()->search) == 'string' ? json_decode(request()->search) : gettype(request()->search) == 'array' ? request()->search : null;
         $rawSearch = request()->search;
         $search = is_string($rawSearch) 
@@ -5409,7 +5748,22 @@ class GateIn2InventoryController extends Controller
         }
         // dd($agingDate);
         // dd(gettype($search));
-        // dd($search['mill']);
+        $items = [];
+        if (isset(request()->item_ids) && count(request()->item_ids) > 0) {
+            $getCatItem = $this->getCatFabItemList();
+            
+            // Merge items if their IDs are present in the request
+            if (in_array(23, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[23]);  // Merge the array of items for ID 23
+            }
+            if (in_array(24, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[24]);  // Merge the array of items for ID 24
+            }
+            if (in_array(58, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[58]);  // Merge the array of items for ID 58
+            }
+        }
+        // dd($items, request()->all(), $search);
 
         $searchableBuyer = null;
         if (!empty($search['buyer']) && (int)$search['buyer'] > 0) {
@@ -5507,9 +5861,9 @@ class GateIn2InventoryController extends Controller
             if ($itemId == 23) { // Fabric
                 $itemId = [23, 29, 31, 227, 739, 960, 961];
             } else if ($itemId == 58) { // Interlining
-                $itemId = [36, 58, 620, 175, 1126];
+                $itemId = [36, 58, 182, 183, 620, 175, 1126];
             }  else if ($itemId == 24) { // Pocketing
-                $itemId = [24, 67, 94, 95, 182, 183];
+                $itemId = [24, 67, 94, 95];
             } else { // others
                 $itemId = [$itemId];
             }
@@ -5677,6 +6031,9 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
                             $q->whereIn('f.item_id', $itemId);
+                        })
+                        ->when(!empty($items), function ($q) use ($items) {
+                            $q->whereIn('f.item_id', $items);
                         })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
@@ -6051,6 +6408,9 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
                             $q->whereIn('f.item_id', $itemId);
                         })
+                        ->when(!empty($items), function ($q) use ($items) {
+                            $q->whereIn('f.item_id', $items);
+                        })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
                         })
@@ -6173,7 +6533,7 @@ class GateIn2InventoryController extends Controller
                             // "inv.roll_stage"
                         )
                         ->get();
-
+            // dd($items, request()->item_ids, $invQuery);
             foreach ($invQuery as $row) {
                 $key = implode('-', [
                     $row->order_id ?? '-',
@@ -6306,6 +6666,9 @@ class GateIn2InventoryController extends Controller
                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
                 (array) $grpKey
             )
+            ->when(!is_null($items), function ($q) use ($items) {
+                $q->whereIn('s.item_id', $items);
+            })
             ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')
             ->pluck('issue_qty', 'grp_key');
 
@@ -6351,7 +6714,9 @@ class GateIn2InventoryController extends Controller
         if (!in_array(24, $itemIds)) {
             $itemIds[] = 24;
         }
+        $itemIds = collect($collectionOfGrpData)->pluck('item_id')->unique()->values();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
+        // dd($items, $collectionOfGrpData);
 
         $orderTypes = null_clean_array($collectionOfGrpData->pluck('order_type_id')->unique()->values()->toArray());
         $orderTypesAttributes = $this->_getOrderTypeAttributes($orderTypes);
@@ -7127,6 +7492,21 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
+    }
+
+    public function getCatFabItemList()
+    {
+        $getItem = collect(item_by_id());
+        $getItem = $getItem->where('mcat_id', 1);
+        $pocketingItems = [24, 67, 94, 95, 126, 152, 183, 223, 340, 557, 1880];
+        $interliningItems = [35, 36, 58, 99, 175, 182, 193, 242, 253, 326 ,399 ,419 ,443 ,699 ,708 ,818 ,824 ,907 ,962 ,1037 ,1043 ,1049 ,1055 ,1071 ,1126 ,1135 ,1269 ,1672 ,1748 ,1749];
+        $mergeOtherItem = array_merge($pocketingItems, $interliningItems);
+        $fabricItem = $getItem->whereNotIn('id', $mergeOtherItem)->pluck('id')->unique()->values()->all();
+        return [
+            23 => $fabricItem,
+            24 => $pocketingItems,
+            58 => $interliningItems,
+        ];
     }
 
     /**

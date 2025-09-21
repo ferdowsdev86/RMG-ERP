@@ -1609,6 +1609,7 @@ class RequisitionController extends Controller
                 ->leftJoin('mbm_store_inventory.st_warehouse as wh', 'wh.id', 'bin.warehouse_id')
                 ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', 'f.roll_no')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'inv.gate_in_id', 'g.id')
+                ->where('inv.is_shade_approve', true)
                 ->where('f.unit_id', $ordClrExp[0])
                 ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
                     return $query->where('inv.os_order_id', $os_order_id);

@@ -27,7 +27,7 @@
                         $headers = [
                             'Serial', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Other Year',
                             'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No',
-                            'Package', 'Item', 'UOM', 'Aging (days)', 'Receive Qty.', 'Inprocess', 'Inprocess Roll Count', 'Non QC Inv', 'Non QC Roll Count', 'QC Inv', 'QC INV Roll Count', 'Total Inv', 'Stock Qty.', 'Stock Roll Count', 'Liability', 'Liability Roll Count',
+                            'Package', 'Item', 'UOM', 'Aging (days)', 'Receive Qty.', 'Inprocess', 'Inprocess Roll Count', 'Non QC Inv', 'Non QC Roll Count', 'QC Inv', 'QC INV Roll Count', 'SQC Inv', 'SQC INV Roll Count', 'Total Inv', 'Stock Qty.', 'Stock Roll Count', 'Liability', 'Liability Roll Count',
                             'Leftover Qty.', 'Leftover Roll Count', 'Issue Qty.', 'Store in Hand', 'Store in Hand Rolls (Count)', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
                             'Pre Cost Unit Price'
                         ];
@@ -71,8 +71,10 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inprocess_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv_rolls, 0, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_rolls, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->qc_inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->qc_inventory_rolls, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->sqc_inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->sqc_inventory_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inv_total_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_rolls, 0, '.', ',') }}</td>
@@ -115,8 +117,10 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inprocess_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv_rolls, 0, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
-                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_rolls, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->qc_inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->qc_inventory_rolls, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->sqc_inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->sqc_inventory_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inv_total_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_rolls, 0, '.', ',') }}</td>
@@ -159,10 +163,17 @@
                             </th>
 
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
-                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->inventory_qty, 0, '.', ',') : '' }}
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->qc_inventory_qty, 0, '.', ',') : '' }}
                             </th>
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
-                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_rolls ? number_format($row->inventory_rolls, 0, '.', ',') : '' }}
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_rolls ? number_format($row->qc_inventory_rolls, 0, '.', ',') : '' }}
+                            </th>
+
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->sqc_inventory_qty, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_rolls ? number_format($row->sqc_inventory_rolls, 0, '.', ',') : '' }}
                             </th>
 
                             <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">

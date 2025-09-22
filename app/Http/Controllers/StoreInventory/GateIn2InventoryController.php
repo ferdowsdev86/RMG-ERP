@@ -6193,11 +6193,11 @@ class GateIn2InventoryController extends Controller
                     'non_qc_inv'                => round((float) $row->non_qc_inv, 2),
                     'non_qc_inv_rolls'          => (int) $row->non_qc_inv_rolls,
                     
-                    'sp_inventory_qty'          => (float) 0,
-                    'sp_inventory_rolls'        => (int) 0,
+                    'sqc_inventory_qty'         => (float) 0,
+                    'sqc_inventory_rolls'       => (int) 0,
                     
-                    'snp_inventory_qty'         => (float) 0,
-                    'snp_inventory_rolls'       => (int) 0,
+                    'qc_inventory_qty'          => (float) 0,
+                    'qc_inventory_rolls'        => (int) 0,
                     
                     'inventory_qty'             => (float) 0,
                     'inventory_rolls'           => (int) 0,
@@ -6292,12 +6292,12 @@ class GateIn2InventoryController extends Controller
                             DB::raw("0 as non_qc_inv"),
 
                             // shade approve inv qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN inv.remaining_qty ELSE 0 END) as sp_inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN 1 END) as sp_inventory_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN inv.remaining_qty ELSE 0 END) as sqc_inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN 1 END) as sqc_inventory_rolls"),
 
                             // shade not approve inv qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as snp_inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN 1 END) as snp_inventory_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as qc_inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN 1 END) as qc_inventory_rolls"),
 
                             // inv qty
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
@@ -6618,6 +6618,10 @@ class GateIn2InventoryController extends Controller
                         'pi_no'                 => $row->pi_no,
                         'liability_qty'         => $row->liability_qty,
                         'liability_rolls'       => $row->liability_rolls,
+                        'sqc_inventory_qty'     => $row->sqc_inventory_qty,
+                        'sqc_inventory_rolls'   => $row->sqc_inventory_rolls,
+                        'qc_inventory_qty'      => $row->qc_inventory_qty,
+                        'qc_inventory_rolls'    => $row->qc_inventory_rolls,
                         'store_in_hand'         => (float) 0,
                         'store_in_hand_rolls'   => (int) 0,
                         'checked_rolls'         => $row->checked_rolls,
@@ -6648,6 +6652,10 @@ class GateIn2InventoryController extends Controller
                     $groupedData[$key]['inventory_qty']         = round((float)$row->inventory_qty, 2);
                     $groupedData[$key]['inventory_rolls']       = (int)$row->inventory_rolls;
                     $groupedData[$key]['inv_total_qty']         = round(((float)$row->non_qc_inv + (float)$row->inventory_qty), 2);
+                    $groupedData[$key]['sqc_inventory_qty']     = round((float)$row->sqc_inventory_qty, 2);
+                    $groupedData[$key]['sqc_inventory_rolls']   = (int)$row->sqc_inventory_rolls;
+                    $groupedData[$key]['qc_inventory_qty']      = round((float)$row->qc_inventory_qty, 2);
+                    $groupedData[$key]['qc_inventory_rolls']    = (int)$row->qc_inventory_rolls;
                     $groupedData[$key]['stock_qty']             = round((float)$row->stock_qty, 2);
                     $groupedData[$key]['stock_rolls']           = (int)$row->stock_rolls;
                     $groupedData[$key]['leftover']              = round((float)$row->leftover, 2);
@@ -6752,6 +6760,11 @@ class GateIn2InventoryController extends Controller
             'non_qc_inv_rolls'      => $collectionOfGrpData->sum('non_qc_inv_rolls'),
             'inventory_qty'         => number_format($collectionOfGrpData->sum('inventory_qty'), 2, '.', ','),
             'inv_total_qty'         => number_format(($collectionOfGrpData->sum('non_qc_inv') + $collectionOfGrpData->sum('inventory_qty')) , 2, '.', ','),
+            'sqc_inventory_qty'     => number_format($collectionOfGrpData->sum('sqc_inventory_qty'), 2, '.', ','),
+            'sqc_inventory_rolls'   => $collectionOfGrpData->sum('sqc_inventory_rolls'),
+            'qc_inventory_qty'      => number_format($collectionOfGrpData->sum('qc_inventory_qty'), 2, '.', ','),
+            'qc_inventory_rolls'    => $collectionOfGrpData->sum('qc_inventory_rolls'),
+            'stock_qty'             => number_format($collectionOfGrpData->sum('stock_qty'), 2, '.', ','),
             'stock_qty'             => number_format($collectionOfGrpData->sum('stock_qty'), 2, '.', ','),
             'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
             'leftover'              => number_format($collectionOfGrpData->sum('leftover'), 2, '.', ','),
@@ -6856,7 +6869,7 @@ class GateIn2InventoryController extends Controller
                 'serial'                => '-1',
                 'order_qty'             => $collectionOfGrpData->sum('order_qty'),
                 'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
-                'liability_rolls'         => $collectionOfGrpData->sum('liability_rolls'),
+                'liability_rolls'       => $collectionOfGrpData->sum('liability_rolls'),
                 'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
                 'inprocess_rolls'  => $collectionOfGrpData->sum('inprocess_rolls'),
                 'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
@@ -6865,10 +6878,14 @@ class GateIn2InventoryController extends Controller
                 'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
                 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
                 // 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
-                'non_qc_inv_rolls'         => $collectionOfGrpData->sum('non_qc_inv_rolls'),
+                'non_qc_inv_rolls'      => $collectionOfGrpData->sum('non_qc_inv_rolls'),
                 'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
-                'inventory_rolls'         => $collectionOfGrpData->sum('inventory_rolls'),
+                'inventory_rolls'       => $collectionOfGrpData->sum('inventory_rolls'),
                 'inv_total_qty'         => $collectionOfGrpData->sum('inv_total_qty'),
+                'sqc_inventory_qty'     => $collectionOfGrpData->sum('sqc_inventory_qty'),
+                'sqc_inventory_rolls'   => $collectionOfGrpData->sum('sqc_inventory_rolls'),
+                'qc_inventory_qty'      => $collectionOfGrpData->sum('qc_inventory_qty'),
+                'qc_inventory_rolls'    => $collectionOfGrpData->sum('qc_inventory_rolls'),
                 'stock_qty'             => $collectionOfGrpData->sum('stock_qty'),
                 'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
                 'leftover'              => $collectionOfGrpData->sum('leftover'),

@@ -107,6 +107,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                 ->where('order_year', '>', 2022)
                 ->whereIn('order_type', [1,3])
+                ->where('is_tba', '!=', 1)
                 ->get();
 
             $getOrcOrder = $oracleDB
@@ -186,8 +187,11 @@ class ProcessOraSynStlOrd implements ShouldQueue
             $oracleDB = oracle_db();
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id')
-                ->where('order_year', '>', 2022)
-                ->whereNotIn('order_type', [1,3])
+                ->where(function($query) {
+                    $query->where('order_year', '>', 2022)
+                        ->whereNotIn('order_type', [1, 3]);
+                })
+                ->orWhere('is_tba', 1)
                 ->pluck('order_id');
 
             $getOrcOrder = $oracleDB

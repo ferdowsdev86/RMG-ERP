@@ -813,7 +813,7 @@
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.non_qc_inv, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
+                                                                        <th data-toggle="tooltip" data-placement="top" :title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
@@ -910,7 +910,7 @@
                                                                                     <template v-else>{{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}</template>
                                                                                     
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
+                                                                                <td data-toggle="tooltip" data-placement="top" :title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="_data.inventory_qty > 0">
                                                                                         <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
                                                                                             {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
@@ -1029,7 +1029,7 @@
                                                                                         {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
                                                                                     </a>
                                                                                 </td> -->
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
+                                                                                <td data-toggle="tooltip" data-placement="top" :title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="_data.inventory_qty > 0">
                                                                                         <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
                                                                                             {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}

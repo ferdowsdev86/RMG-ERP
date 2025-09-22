@@ -5947,12 +5947,12 @@ class GateIn2InventoryController extends Controller
                             DB::raw("COUNT(CASE WHEN f.is_liability = true THEN 1 END) as liability_rolls"),
 
                             // Inprocess qty
-                            DB::raw("SUM(CASE WHEN f.is_headcut = false && f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_headcut = false && f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 END) as inprocess_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 END) as inprocess_rolls"),
 
                             // Inventory Non QC
-                            DB::raw("SUM(CASE WHEN f.is_headcut = true && f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as non_qc_inv"),
-                            DB::raw("COUNT(CASE WHEN f.is_headcut = true && f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 END) as non_qc_inv_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as non_qc_inv"),
+                            DB::raw("COUNT(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 END) as non_qc_inv_rolls"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
@@ -6192,6 +6192,13 @@ class GateIn2InventoryController extends Controller
                     'deleted_rolls'             => (int) $row->deleted_rolls,
                     'non_qc_inv'                => round((float) $row->non_qc_inv, 2),
                     'non_qc_inv_rolls'          => (int) $row->non_qc_inv_rolls,
+                    
+                    'sp_inventory_qty'          => (float) 0,
+                    'sp_inventory_rolls'        => (int) 0,
+                    
+                    'snp_inventory_qty'         => (float) 0,
+                    'snp_inventory_rolls'       => (int) 0,
+                    
                     'inventory_qty'             => (float) 0,
                     'inventory_rolls'           => (int) 0,
                     'inv_total_qty'             => round(((float) 0 + (float) $row->non_qc_inv), 2),
@@ -6284,17 +6291,25 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("0 as non_qc_inv"),
 
-                            // Inprocess qty
+                            // shade approve inv qty
+                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN inv.remaining_qty ELSE 0 END) as sp_inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN 1 END) as sp_inventory_rolls"),
+
+                            // shade not approve inv qty
+                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as snp_inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN 1 END) as snp_inventory_rolls"),
+
+                            // inv qty
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 2 THEN 1 END) as stock_rolls"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN 1 END) as stock_rolls"),
 
                             // Deleted qty and roll count
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 3 THEN 1 END) as leftover_rolls"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN 1 END) as leftover_rolls"),
 
                             // issued qty and roll count
                             DB::raw("SUM(inv.issued_qty) as issue"),
@@ -7741,7 +7756,9 @@ class GateIn2InventoryController extends Controller
                 // ->where('f.order_id', $request->order_id)
                 // ->where('a.id', $request->art_id)
                 // ->where('im.id', $request->item_id)
-                $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])->get();
+                $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
+                                ->where('f.is_headcut', false)
+                                ->get();
 
 
                 if ($data->count() == 0) {
@@ -7978,94 +7995,9 @@ class GateIn2InventoryController extends Controller
 
     public function inspectionEntry(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         try {
-            // $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id', $request->gi_id)->pluck('po_id', 'st_inspection_fabric_id')->toArray();
-            // dd($roll_po);
-            // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
-
-            // $data['inspection_data'] = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
-            //     ->select(
-            //         "f.id",
-            //         // "f.inspection_id",
-            //         "f.gi_details_id",
-            //         "f.sup_roll_no",
-            //         "f.fp_status",
-            //         "f.shrinkage_group",
-            //         "f.shade",
-            //         "f.roll_no",
-            //         "f.inv_width",
-            //         "f.act_width",
-            //         "f.inv_yds",
-            //         "f.inv_mtr",
-            //         "f.remarks",
-            //         // "f.clr_id",
-            //         "f.po_id",
-            //         "f.aw_clr_id",
-            //         // "f.cutable_witdh",
-            //         "f.avg_shrinkage_length",
-            //         "f.avg_shrinkage_width",
-            //         "f.stl_id",
-            //         "f.order_id",
-            //         // DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'),
-            //         // DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
-            //         // 'im.imp_code',
-            //         // 'im.inv_no',
-            //         // 's.sup_name',
-            //         // 'b.b_name',
-            //         'g.mr_buyer_b_id as b_id',
-            //         'g.package',
-            //         // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
-            //         'g.challan_no',
-            //         'f.unit_id',
-            //         'g.inv_no',
-            //         'g.mr_supplier_id',
-            //         DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
-            //         // 'clr.clr_name',
-            //         'f.aw_clr_name as ref_clr_name',
-            //         'f.gi_id as gate_in_id',
-            //         // 'pr.po_id'
-            //         "inv.qty as bin_qty",
-            //         DB::raw("CASE WHEN `f`.`fp_status` = 0 THEN 'No' ELSE 'Yes' END as four_point_status"),
-            //         DB::raw("CASE WHEN `f`.`shrinkage_group` = NULL THEN 'No' ELSE 'Yes' END as shade_shrinkage_status")
-            //     )
-            //     // ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
-            //     ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
-            //     // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
-            //     // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
-            //     // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-            //     // ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
-            //     // ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
-            //     // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-            //     // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
-            //     ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
-            //     ->where('inv.qty', NULL)
-            //     ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
-
-            // // if ($request->has('gi_id') && strlen($request->gi_id) > 0) {
-            // //     $data['inspection_data'] = $data['inspection_data']->where('f.gi_id', $request->gi_id);
-            // // }
-
-            // if ($request->has('aw_clr_id') && strlen($request->aw_clr_id) > 0) {
-            //     $data['inspection_data'] = $data['inspection_data']->where('f.aw_clr_id', $request->aw_clr_id);
-            // }
-            // if ($request->has('order_id') && strlen($request->order_id) > 0) {
-            //     $data['inspection_data'] = $data['inspection_data']->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
-            // }
-            // if ($request->has('art_id') && strlen($request->art_id) > 0) {
-            //     $data['inspection_data'] = $data['inspection_data']->where('f.art_id', $request->art_id);
-            // }
-            // // if ($request->has('stl_id') && strlen($request->stl_id) > 0) {
-            // //     $data['inspection_data'] = $data['inspection_data']->where('f.stl_id', $request->stl_id);
-            // // }
-            // if ($request->has('unit_id') && strlen($request->unit_id) > 0) {
-            //     $data['inspection_data'] = $data['inspection_data']->where('f.unit_id', $request->unit_id);
-            // }
-
-            // $data['inspection_data'] = $data['inspection_data']->get();
-
-            // DB::enableQueryLog();
+            
             $data['inspection_data'] = DB::table('mbm_store_inventory.fabric_color_rolls AS f')
                 ->select(
                     "f.id",
@@ -8121,6 +8053,7 @@ class GateIn2InventoryController extends Controller
                 ->when($request->has('unit_id') && strlen($request->unit_id) > 0, function ($q) use ($request) {
                     $q->where('f.unit_id', $request->unit_id);;
                 })
+                ->where('f.is_headcut', false)
                 ->get()->map(function ($item) {
                     $item->is_claimed = $item->is_claimed == '1' ? true : false;
 

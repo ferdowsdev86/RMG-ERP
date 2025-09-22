@@ -200,7 +200,7 @@ class PiController extends Controller{
                 $pim->save();
 
                 if($req['tt_status'] > 0){
-                    $this->ttApprovalProcess($pim->id, $req, 0);
+                    // $this->ttApprovalProcess($pim->id, $req, 0);
                     $this->ttApprovalProcess($pim->id, $req, 1);
                 }
 

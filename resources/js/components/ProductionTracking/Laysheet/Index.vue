@@ -455,6 +455,14 @@
                                         <div id="seven"></div>
                                     </div>
                                     <div class="row" v-else>
+                                        <div class="col-md-12" v-if="errorMessage">
+                                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <strong>Warning! </strong> {{ errorMessage }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            </div>
+                                        </div>
                                         <div class="col-md-10 col-lg-8 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cpm_id" :disabled="fields.id ? true : false" :filterable="true"
@@ -1227,7 +1235,8 @@ export default {
             barcode:'',
             html5QrCode: null,
             currentFacingMode: 'user',
-            isScanning: false
+            isScanning: false,
+            errorMessage:null
         };
     },
     created(){
@@ -1707,6 +1716,7 @@ export default {
         {
             if(this.fields.cpm_id)
             {
+                this.errorMessage = null;
                 return new Promise((resolve, reject) =>  {
                     const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
                     this.fields.consumption = order.consumption;
@@ -1714,8 +1724,14 @@ export default {
                     this.fields.cp_table_id = order.cp_table_id;
                     axios.get(`/production/laysheet-cut-marker-list/${this.fields.cpm_id}`)
                         .then((response) => {
-                            this.fields.cpms_id = '';
-                            this.markers = response.data;
+                            if(response.data.status === 'success')
+                            {
+                                this.fields.cpms_id = '';
+                                this.markers = response.data.markers;
+                            }else{
+                                this.errorMessage = response.data.message;
+                            }
+                            
                             resolve();
                         })
                         .catch((error) => {

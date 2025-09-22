@@ -329,7 +329,8 @@ class CuttingReconciliationReportController extends Controller
             $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
 
-            $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
+            $q->achieve_consumption = $q->clr_qty > 0 ? number_format($q->total_fabric_used_qty/$q->clr_qty,2,'.','') : 0;
+            // $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
             $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
             $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);
             // dd($q->total_fabric_length,$q->total_fabric_used_qty,$q->end_bit,$q->unused_rolls_qty);

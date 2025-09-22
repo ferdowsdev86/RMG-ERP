@@ -329,7 +329,10 @@
                             <div class="panel panel-info border-panel">
                                 <div class="panel-heading d-flex justify-content-between">
                                     <h4>Order Booking For</h4>
+                                    <div>
+                                        <button type="button" class="btn btn-sm btn-outline-success" @click="openChildStock">Available Stock</button>
                                     <button type="button" class="btn btn-sm btn-outline-primary" @click="fetchThreadLibraryData"><i v-if="btnReloader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-refresh"></i>Refresh Library</button>
+                                    </div>
                                 </div>
                                 <div class="panel-body">
                                     <ThreadComponent v-if="parseInt(fields.library_type) == 1" :singleBoms="singleBom" :shades="shades" :thread_brands="thread_brands"
@@ -1016,6 +1019,10 @@ import { map } from 'jquery';
             fetchThreadLibraryData()
             {
                 this.$refs.threadCild.fetchLibraryData();
+            },
+            openChildStock()
+            {
+                this.$refs.threadCild.showStock = true;
             },
             bookingFilter(){
                 let flag = 0;

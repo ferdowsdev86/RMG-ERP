@@ -753,7 +753,7 @@
                                                         <th rowspan="2" class="bg-custom text-white vertical-align">Ready to Ship</th>
                                                         <th rowspan="2" class="bg-custom text-white vertical-align">Ship</th>
                                                     </tr>
-                                                    <tr class="text-center sticky-top active">
+                                                    <tr class="text-center sticky-top-sec active">
                                                         <th class="bg-custom text-white p-1">Cutting</th>
                                                         <th class="bg-custom text-white p-1">Sewing</th>
                                                     </tr>
@@ -1184,6 +1184,10 @@ export default {
         padding-right:5px;
         vertical-align: middle;
         text-align: center;
+    }
+    .sticky-top-sec{
+        position: sticky;
+        top: 29px;
     }
     @media (max-width: 479px) {
         .right-modal-width {

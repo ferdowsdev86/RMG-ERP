@@ -828,6 +828,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: this.renderOrderNo,
+                    stickyLeft: true,
                 },
                 {
                     title: "Unit",

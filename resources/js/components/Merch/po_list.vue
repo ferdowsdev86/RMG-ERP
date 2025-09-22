@@ -424,7 +424,8 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '68px'
+                    width: '68px',
+                    stickyLeft: true,
                 },
                 {
                     title: "Unit",

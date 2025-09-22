@@ -632,8 +632,8 @@ class OsDashboardController extends Controller
                 : ['mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id'];
 
             // Shared select columns
-            $selectColumns = ['o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.category', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob',
-                'oc.clr_id', 'oc.po_no', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+            $selectColumns = ['o.id as order_id', 'o.os_unit_id', 'o.mr_buyer_id', 'o.os_order_code', 'o.category', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob',
+                'oc.clr_id', 'oc.po_id', 'oc.po_no', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                 DB::raw('o.order_qty * o.order_fob as fob'),
                 DB::raw('o.order_qty * o.cm as ord_cm'),
                 DB::raw("CONCAT(o.id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
@@ -751,10 +751,31 @@ class OsDashboardController extends Controller
                     }
                 }
                 $q->gsl_month_year = date('M, y', strtotime($q->month_year.'-01'));
+                if($q->mr_buyer_id == 157) {
+                    $q->group_key = $q->order_id.'-'.$q->clr_id.'-'.$q->po_id;
+                } else {
+                    $q->group_key = $q->order_id.'-'.$q->clr_id;
+                }
+                
                 return $q;
             });
 
-            $collection = collect($orders);
+            $collection = collect($orders)->groupBy('group_key')
+                ->map(function ($q) {
+                    $p = $q->first();
+                    if ($p->mr_buyer_id != 157) {
+                        $p->po_no = null;
+                        $p->clr_qty     = $q->sum('clr_qty') ?? 0;
+                        $p->cutting_qty = $q->sum('cutting_qty') ?? 0;
+                        $p->wash_send   = $q->sum('wash_send') ?? 0;
+                        $p->wash_qty    = $q->sum('wash_qty') ?? 0;
+                        $p->finish_qty  = $q->sum('finish_qty') ?? 0;
+                        $p->packing_qty = $q->sum('packing_qty') ?? 0;
+                        $p->ship_qty    = $q->sum('ship_qty') ?? 0;
+                    }
+                    return $p;
+                })->values();
+            // dd($collection, $orders);
             // order wise summary
             $summary = $this->generateSummary($collection);
             // dd($summary);

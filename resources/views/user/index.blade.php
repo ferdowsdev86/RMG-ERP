@@ -1008,6 +1008,20 @@
                                               </a>
                                             </div>
                                             @endcan
+                                            @if($user->can('Management Late Report'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('hr/reports/builder?report_type=management_late') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-warning d-block mauto custom-menu-item-mobile">
+                                                    <i class="las la-id-card"></i>
+                                                  </div>
+                                                    <div class="feature-icon-small">
+                                                        <h5>Management late</h5>
+                                                    </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
                                             @if($user->can('Job Card'))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('hr/operation/job_card') }}">

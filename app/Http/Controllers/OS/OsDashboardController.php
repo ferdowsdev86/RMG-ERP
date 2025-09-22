@@ -767,6 +767,7 @@ class OsDashboardController extends Controller
                         $p->po_no = null;
                         $p->clr_qty     = $q->sum('clr_qty') ?? 0;
                         $p->cutting_qty = $q->sum('cutting_qty') ?? 0;
+                        $p->sewing_qty = $q->sum('sewing_qty') ?? 0;
                         $p->wash_send   = $q->sum('wash_send') ?? 0;
                         $p->wash_qty    = $q->sum('wash_qty') ?? 0;
                         $p->finish_qty  = $q->sum('finish_qty') ?? 0;

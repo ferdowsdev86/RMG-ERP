@@ -804,6 +804,8 @@ class OsOrdersController extends Controller
             // Update main os order record
             $ord->update([
                 'type' => $ordInfo['type'],
+                'pcd' => $ordInfo['pcd'],
+                'month_year' => $ordInfo['month_year'],
                 'odd' => $ordInfo['odd'],
                 'cm' => $ordInfo['cm'],
                 'order_qty' => $ordInfo['order_qty'],

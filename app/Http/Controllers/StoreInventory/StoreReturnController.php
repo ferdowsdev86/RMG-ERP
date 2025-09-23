@@ -1082,24 +1082,22 @@ class StoreReturnController extends Controller
         $color = material_color_by_id();
         $unitPermissions = auth()->user()->unit_permissions();
         $query = DB::table('mbm_store_inventory.st_inventory as si')
-            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id', 'a.art_name')
+            ->select('si.unit_id', 'si.item_id', 'si.buyer_id', 'si.order_id', 'si.clr_id', 'si.art_id', DB::raw('SUM(laysheet_remaining_qty) as qty'), 'cut.id as cut_id')
             ->whereIn('si.unit_id', $unitPermissions)
             ->where('si.laysheet_remaining_qty', '>', 0)
             ->where('si.roll_stage', 99)
-            ->leftJoin('mbm_production.cut_complete as cut', function($join){
+            ->leftJoin('mbm_production.cut_complete as cut', function($join) {
                 $join->on('si.order_id', '=', 'cut.order_id')
-                    ->on('si.clr_id', '=', 'cut.clr_id');
+                     ->on('si.clr_id', '=', 'cut.clr_id');
             })
-            ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
-            ->groupBy('si.unit_id', 'si.order_id', 'si.clr_id')
+            ->groupBy('si.unit_id', 'si.order_id', 'si.clr_id', 'si.art_id') // Group by only necessary fields
             ->when($request->has('search') && strlen($request->search) > 0, function ($q) use ($request) {
                 return $q->whereIn('si.order_id', function ($subquery) use ($request) {
                     $subquery->select('order_id')
-                        ->from('mr_order_entry')
-                        ->where('order_code', $request->search);
+                             ->from('mr_order_entry')
+                             ->where('order_code', $request->search);
                 });
             })
-            
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
@@ -1110,7 +1108,7 @@ class StoreReturnController extends Controller
                                 case 'status':
                                     if($value == 1){
                                         $q->whereNull('cut.id');
-                                    }else{
+                                    } else {
                                         $q->whereNotNull('cut.id');
                                     }
                                     break;
@@ -1126,7 +1124,8 @@ class StoreReturnController extends Controller
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         $ordIds = $results->getCollection()->pluck('order_id')->unique()->values();
-
+        $artIds = $results->getCollection()->pluck('art_id')->unique()->values();
+        $getArticle = collect(article_by_id())->whereIn('id', $artIds)->pluck('art_name', 'id');
         $orders = collect([]);
         $cuttingProduction = collect([]);
         
@@ -1152,7 +1151,7 @@ class StoreReturnController extends Controller
 
         }
         // dd($cuttingProduction);
-        $results->getCollection()->transform(function ($q) use($buyer, $orders, $units, $color, $cuttingProduction){
+        $results->getCollection()->transform(function ($q) use($buyer, $orders, $units, $color, $getArticle, $cuttingProduction){
             $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
             $q->unit_name = $units[$q->unit_id]['hr_unit_short_name']??'';
             if(isset($orders[$q->order_id.'-'.$q->clr_id])){
@@ -1172,6 +1171,8 @@ class StoreReturnController extends Controller
                 $q->clr_name = null;
                 $q->clr_qty = null;
             }
+            
+            $q->art_name = $getArticle[$q->art_id]??null;
             $q->qty = round($q->qty, 2);
             $q->cutting_prod = $cuttingProduction[$q->order_id.'-'.$q->clr_id]??0;
             return $q;

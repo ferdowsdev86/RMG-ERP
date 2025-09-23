@@ -164,6 +164,12 @@
                                         </a>
                                         @endif
 
+                                        @if($ftc->attachment)
+                                        <a href="{{ url($ftc->attachment) }}" target="_blank" class="btn btn-success btn-sm border-0">
+                                            <i class="fa fa-file"></i>
+                                        </a>
+                                        @endif
+
                                         <!-- <a href="javascript:" rid="{{ $ftc->id }}" class="btn btn-success btn-sm border-0 courier-document-view">
                                             <i class="fa fa-eye"></i>
                                         </a> -->
@@ -332,7 +338,7 @@ $(document).on("click", ".courier-document-view", function(){
                 </tr>\
                 <tr class='text-center'>\
                     <th class='py-1 text-center' width='150' rowspan='"+rowspan+"'>"+ rsp.receiver.b_name +"</th>\
-                    <th class='py-1' colspan='6'>Matilated Sample</th>\
+                    <th class='py-1' colspan='6'>"+rsp.invoice_title+"</th>\
                 </tr>\
                 <tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>PO No</th>\

@@ -2,7 +2,8 @@
 namespace App\Http\Controllers\Merch;
 use App\User;
 
-use Auth, File;
+use Auth;
+use Illuminate\Support\Facades\File;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
@@ -1930,6 +1931,7 @@ class SampleCourierController extends Controller{
         $qry->gross_weight              = $e->gross_weight;
         $qry->net_weight                = $e->net_weight;
         $qry->total_carton              = $e->total_carton;        
+        $qry->invoice_title              = ucwords($e->invoice_title);        
         $qry->invoice_number = $e->id ? $qry->invoice_number : $inv_no;
         
         $order_codes = [];
@@ -1952,6 +1954,22 @@ class SampleCourierController extends Controller{
             $qry->order_json_data = json_encode($order_codes);
             $qry->order_details = rtrim($codes, ", ");
         }
+
+        $path = 'sample-courier-invoice-files';
+        if ($e->hasFile('attachment')) {
+            if($img = $e->file('attachment')){
+                if (!File::exists(public_path($path))) {
+                    File::makeDirectory(public_path($path), 0755, true);
+                }
+
+                $ext = $img->getClientOriginalExtension();
+                $filename = $path .'/'. uniqid() .'.'. $ext;
+                $img->move(public_path($path), basename($filename));
+                $pp_copy = $filename;
+                $qry->attachment = $pp_copy;
+            }
+        }
+        // dd($qry);
         
         if($qry->save()){
             if(isset($e->order_id) && count($e->order_id) > 0){

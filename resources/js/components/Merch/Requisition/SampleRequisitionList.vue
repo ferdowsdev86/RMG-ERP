@@ -139,19 +139,12 @@
                             <a @click="viewData(dt.req_no)" class="dropdown-item">
                               <i class="fa fa-eye"></i> View
                             </a>
-                            <!-- <a
+                            <a
                               :href="`/merch/sample/sample_requisition/edit/${dt.req_no}`"
                               class="dropdown-item"
                             >
-                              <i class="fa fa-Edit"></i> Edit
-                            </a> -->
-                            <!-- <a @click="editData(dt)" class='dropdown-item'>
-                                                            <i class='fa fa-edit'></i> Edit
-                                                        </a>
-                                                        <a @click="viewData(dt)" class='dropdown-item'>
-                                                            <i class='fa fa-eye'></i> View
-                                                        </a>
-                                                        <a :href="'/production/raw-material/foc-requisitions/create?rq=' + dt.req_id" class='dropdown-item'><i class='fa fa-trash'></i> Delete</a> -->
+                              <i class="fa fa-edit"></i> Edit
+                            </a>
                           </div>
                         </div>
                       </td>

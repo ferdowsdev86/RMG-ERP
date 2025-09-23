@@ -1542,6 +1542,7 @@ class SampleCourierController extends Controller{
             'mr_prc_orders.mr_order',
             'mr_prc_orders.mr_order.style',
             'mr_prc_orders.po_color',
+            'mr_prc_orders.meta',
             'shipper',
             'receiver',
             'destination',

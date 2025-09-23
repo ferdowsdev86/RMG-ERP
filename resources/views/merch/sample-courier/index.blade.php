@@ -325,19 +325,20 @@ $(document).on("click", ".courier-document-view", function(){
             var order_codes = 
                 "<tr class='text-center'>\
                     <th class='py-1' width='150'>Marks & Number</th>\
-                    <th class='py-1' colspan='6'>Description of Goods</th>\
+                    <th class='py-1' colspan='7'>Description of Goods</th>\
                     <th class='py-1' width='100' rowspan='3'>Qty</th>\
                     <th class='py-1' width='100' rowspan='3'>CIF Unit Price</th>\
                     <th class='py-1' width='100' rowspan='3'>Amount</th>\
                 </tr>\
                 <tr class='text-center'>\
                     <th class='py-1 text-center' width='150' rowspan='"+rowspan+"'>"+ rsp.receiver.b_name +"</th>\
-                    <th class='py-1' colspan='6'>Matilated Sample</th>\
+                    <th class='py-1' colspan='7'>Matilated Sample</th>\
                 </tr>\
                 <tr class='text-center bg-aliceblue'>\
                     <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1' width='150'>PC#</th>\
                     <th class='py-1' width='150'>Color</th>\
+                    <th class='py-1' width='150'>Size</th>\
                     <th class='py-1' width='150'>Art</th>\
                     <th class='py-1' width='150'>Fiber Content</th>\
                     <th class='py-1' width='150'>Mill</th>\
@@ -350,9 +351,10 @@ $(document).on("click", ".courier-document-view", function(){
                         <td class="text-center">'+ this.po_no +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_name : '') +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_addt_name : this.po_color.clr_name) +'</td>\
-                        <td class="text-center"></td>\
-                        <td class="text-center"></td>\
-                        <td class="text-center"></td>\
+                        <td class="text-center">'+ (this.meta.size) +'</td>\
+                        <td class="text-center">'+ (this.meta.article) +'</td>\
+                        <td class="text-center">'+ (this.meta.fiber_content) +'</td>\
+                        <td class="text-center">'+ (this.meta.mill) +'</td>\
                         <td class="text-center">'+ this.po_qty +'</td>\
                         <td class="text-right">'+ parseFloat(this.selling_fob) +'</td>\
                         <td class="text-right">'+ qty_price.toFixed(2) +'</td>\
@@ -395,7 +397,7 @@ $(document).on("click", ".courier-document-view", function(){
                 <td class="text-right"></td>\
             </tr>\
             <tr>\
-                <td class="text-right font-weight-bold" colspan="6">Total</td>\
+                <td class="text-right font-weight-bold" colspan="7">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
                 <td class="text-right font-weight-bold"></td>\
                 <td class="text-right font-weight-bold">'+ total_price.toFixed(2) +'</td>\

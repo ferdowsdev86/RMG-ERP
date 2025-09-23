@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 
 class ProductionReportController extends Controller
 {
@@ -19,9 +20,11 @@ class ProductionReportController extends Controller
 
     public function index(Request $request)
     {
-        $units_ids = array_values(array_filter(explode(',', $request->unit), function ($id) {
+        $units_ids = collect(array_values(array_filter(explode(',', $request->unit), function ($id) {
             return trim($id) != '8';
-        }));
+        })))->map(function ($q) {
+            return intval($q);
+        })->values()->toArray();
         $productionDate = $request->report_date;
         $pdf = isset($request->pdf) && $request->pdf == 'download' ? true : false;
         $opr = $request->opr;
@@ -199,15 +202,32 @@ class ProductionReportController extends Controller
                 ->pluck('hr_floor_name', 'hr_floor_id')
                 ->toArray();
         });
+        
+        $ptLine = [];
+        if (isset($request->shift) && $request->shift == 2) {
+            $ptLine = DB::table('pt_sewing_daily_line_targets')
+                ->where([
+                    ['shift', '=', DailyLineTarget::SHIFT_NIGHT],
+                    ['production_date', '=', $productionDate],
+                    ['opr_id', '=', 2]
+                ])
+                ->whereIn('hr_unit_id', $unitIds)
+                ->pluck('hr_line_id')
+                ->unique()
+                ->toArray();
+        }
 
         $productionData = DB::table('daily_productions as dp')
             ->select('pt.id as pt_id', 'dp.prod_date',
             'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id','dp.clr_qty',
             'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
             'dp.os_order_id','os.os_order_code','os.style','dp.prod_unit_id',
-            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_'.$opr.'_close',
+            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty',
+            DB::raw("CASE WHEN pt.shift = 2 THEN dp.prod_qty ELSE 0 END as night_prod_qty"),
+            DB::raw("CASE WHEN pt.shift = 1 THEN dp.prod_qty ELSE 0 END as day_prod_qty"),
+            'dp.reject_qty', 'dp.status','sc.is_'.$opr.'_close',
             DB::raw("DATE_FORMAT(sc.".$opr."_close_at,'%Y-%m-%d') as close_date"),
-            DB::raw("CONCAT(p.po_id,'_',dp.order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
+            DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
             ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
@@ -224,6 +244,23 @@ class ProductionReportController extends Controller
                     $q->where('sc.is_'.$opr.'_close', '=', 1)
                         ->whereDate('sc.'.$opr.'_close_at', '>=', $productionDate);
                 });
+            })
+            ->when(request()->has('shift') && !empty(request()->shift), function ($q) use ($productionDate) {
+                if (request()->shift == 1) {
+                    // $queryProductionData->where('pt.shift', DailyLineTarget::SHIFT_DAY);
+                    $q->where(function ($query) use ($productionDate) {
+                        $query->where(function ($q) use ($productionDate) {
+                            // Only ProductionDate day shift
+                            $q->where('dp.prod_date', '=', $productionDate)
+                            ->where('pt.shift', '=', DailyLineTarget::SHIFT_DAY);
+                        })->orWhere(function ($q) use ($productionDate) {
+                            // All previous production day night shifts
+                            $q->where('dp.prod_date', '<', $productionDate);
+                        });
+                    });
+                } elseif (request()->shift == 2 && !empty($ptLine)) {
+                    $q->whereIn('pt.hr_line_id', $ptLine);
+                }
             })
             ->orderBy('h.serial','asc')
             ->get();
@@ -270,11 +307,16 @@ class ProductionReportController extends Controller
                         $po_data        = $p->first();
                         $day_in         = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
                         $day_out        = $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
+                        $day_night_out  = $p->where('prod_date',$productionDate)->where('status','Out')->sum('night_prod_qty');
                         $total_in       = $p->where('status','In')->sum('prod_qty');
                         $total_out      = $p->where('status','Out')->sum('prod_qty');
                         $total_reject   = $p->where('status','Out')->sum('reject_qty');
                         $wip            = $total_in - ($total_out + $total_reject);
-                        if(($opr == 'sewing' ? $po_data->is_sewing_close : $po_data->is_finishing_close) == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
+                        // if(($opr == 'sewing' ? $po_data->is_sewing_close : $po_data->is_finishing_close) == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
+                        // {
+                        //     return null;
+                        // }
+                        if($po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                         {
                             return null;
                         }

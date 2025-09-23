@@ -68,6 +68,7 @@
                 <table class="table table-bordered mb-0 nowrap">
                   <thead>
                     <tr class="text-center fw-bold">
+                      <th></th>
                       <th>Sl</th>
                       <th>Order Code</th>
                       <th>Buyer</th>
@@ -89,6 +90,14 @@
                   </thead>
                   <tbody>
                     <tr v-for="(dt, i) in inputField.selected_orders" :key="i">
+                      <td>
+                        <a class="btn btn-primary btn-sm" @click="cloneRow(i)"
+                          ><i class="fa fa-copy"></i
+                        ></a>
+                        <a class="btn btn-danger btn-sm" @click="deleteRow(i)"
+                          ><i class="fa fa-trash"></i
+                        ></a>
+                      </td>
                       <td class="text-center">{{ i + 1 }}</td>
                       <td class="text-center">{{ dt.order_code }}</td>
                       <td class="text-center">{{ dt.buyer }}</td>
@@ -248,22 +257,30 @@
                         />
                       </td>
                     </tr>
+                    <tr>
+                      <td colspan="2">
+                        <a
+                          class="btn btn-success btn-sm btn-block"
+                          @click="addMoreSelectedOrder"
+                        >
+                          <i class="fa fa-plus-circle"></i>
+                        </a>
+                      </td>
+                      <td colspan="16">
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          @click="save(0)"
+                          :disabled="btnLoader"
+                        >
+                          <i v-if="btnLoader" class="fa fa-spin fa-spinner"></i>
+                          <span v-else v-html="saveBtnHtml"></span>
+                        </button>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-lg-12">
-              <button
-                type="button"
-                class="btn btn-primary btn-sm float-end me-2 mt-3"
-                @click="save(0)"
-                :disabled="btnLoader"
-              >
-                <i v-if="btnLoader" class="fa fa-spin fa-spinner"></i>
-                <span v-else v-html="saveBtnHtml"></span>
-              </button>
             </div>
           </div>
         </template>
@@ -584,6 +601,18 @@ export default {
     },
   },
   methods: {
+    deleteRow(index) {
+      const conf = confirm("Are you sure to remove selected row?");
+      if (conf === false) {
+        return;
+      }
+      this.inputField.selected_orders.splice(index, 1);
+    },
+    cloneRow(index) {
+      const rowToClone = this.inputField.selected_orders[index];
+      const clonedRow = { ...rowToClone };
+      this.inputField.selected_orders.splice(index + 1, 0, clonedRow);
+    },
     getFabricContent(dt) {
       dt.fabric_contents = this.articles.filter(
         (item) => parseInt(item.id) === parseInt(dt.article)
@@ -723,6 +752,9 @@ export default {
       this.radioType = true;
       this.rowIndex = index;
       this.getExistingOrders();
+    },
+    addMoreSelectedOrder() {
+      this.modalView = true;
     },
     async getExistingOrders() {
       this.orderList = [];

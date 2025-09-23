@@ -72,22 +72,21 @@ class sampleRequisitionController extends Controller
     // Sample Requisition save
     public function requisitionSave(Request $req){
         $data['status'] = false;
-        // dd($req->all());
         DB::beginTransaction();
         try {
+            $req_no = DB::table("mr_sample_requisition")->where('req_no', 'like', '%'.date('ym').'%')->count() + 1;
+            $code = date('ym');
+            if($req_no < 100){
+                $code = $code.'0'.$req_no;
+            } else if($req_no < 10){
+                $code = $code.'00'.$req_no;
+            }
+
             if($req->with_new_order){
                 //create new order first
                 $orders = $req->new_orders;
                 // dd($orders);
                 $res_info = DB::table('mr_capacity_reservation')->where('b_id', $req['buyer_id'])->first();
-                $req_no = DB::table("mr_sample_requisition")->where('req_no', 'like', '%'.date('ym').'%')->count() + 1;
-                $code = date('ym');
-                if($req_no < 100){
-                    $code = $code.'0'.$req_no;
-                } else if($req_no < 10){
-                    $code = $code.'00'.$req_no;
-                }
-
                 $buyer_info = DB::table('mr_buyer')->where('b_id', $req['buyer_id'])->first();
                 $od_code = date('ym').$buyer_info->b_shortname;
                 $buyer_order_count = DB::table('mr_order_entry')
@@ -199,21 +198,44 @@ class sampleRequisitionController extends Controller
                 $orders = $req->selected_orders;
                 // dd($orders);
                 foreach($orders as $k => $order){
+                    if($order['new_stl']){
+                        DB::table('mr_style')->where('stl_id', $order['mr_style_stl_id'])->update([
+                            'stl_no' => $order['stl_no']
+                        ]);
+                    }
+                    if($order['new_sample']){
+                        $sample_id = DB::table('mr_sample_type')->insertGetId([
+                            'sample_name' => $order['new_sample_name'],
+                            'b_id' => $order['mr_buyer_b_id']
+                        ]);
+                        $order['sample_type_id'] = $sample_id;
+                    }
+
                     $orderData = [
-                        "order_code"        => $order['order_code'],
-                        "buyer"             => $order['mr_buyer_b_id'],
-                        "style"             => $order['mr_style_stl_id'],
-                        "style_code"        => $order['stl_no'],
-                        "brand"             => $order['mr_brand_br_id'],
-                        "product_type"      => $order['prd_type_id'],
-                        "garment_type"      => $order['gmt_id'],
-                        "season"            => $order['se_id'],
-                        "quantity"          => $order['qty'],
+                        "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
+                        "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : '',
+                        "style"             => isset($order['mr_style_stl_id']) ? $order['mr_style_stl_id'] : '',
+                        "style_code"        => isset($order['stl_no']) ? $order['stl_no'] : '',
+                        "brand"             => isset($order['mr_brand_br_id']) ? $order['mr_brand_br_id'] : '',
+                        "product_type"      => isset($order['prd_type_id']) ? $order['prd_type_id'] : '',
+                        "garment_type"      => isset($order['gmt_id']) ? $order['gmt_id'] : '',
+                        "season"            => isset($order['season']) ? $order['season'] : '',
+                        "quantity"          => isset($order['qty']) ? $order['qty'] : '',
                         "requisition_date"  => date("Y-m-d"),
-                        "stl_smv"           => $order['smv'],
-                        "hr_unit_id"        => $req['unit_id'],
+                        "stl_smv"           => isset($order['smv']) ? $order['smv'] : '',
+                        "hr_unit_id"        => isset($req['unit_id']) ? $req['unit_id'] : '',
                         "entry_user"        => auth()->user()->associate_id,
-                        "sample_types"      => $order['order_type'],
+                        "sample_types"      => isset($order['order_type']) ? $order['order_type'] : '',
+                        "sample_type_id"    => isset($order['sample_type_id']) ? $order['sample_type_id'] : '',
+                        "good_better"       => isset($order['good_better']) ? $order['good_better'] : '',
+                        "color"             => isset($order['color']) ? json_encode($order['color']) : '',
+                        "supplier"          => isset($order['supplier']) ? $order['supplier'] : '',
+                        "artical"           => isset($order['article']) ? $order['article'] : '',
+                        "fabric_content"    => isset($order['fabric_content']) ? $order['fabric_content'] : '',
+                        "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
+                        "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
+                        "wash"              => isset($order['wash']) ? $order['wash'] : '',
+                        "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0
                     ];
                     
@@ -240,6 +262,19 @@ class sampleRequisitionController extends Controller
             ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
             ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
             ->join('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+
+            ->leftJoin(DB::raw('(
+                SELECT 
+                    sc.stl_id, 
+                    GROUP_CONCAT(
+                        CONCAT("{\"id\":", mc.clr_id, ",\"name\":\"", mc.clr_name, "\"}")
+                        SEPARATOR ","
+                    ) AS style_colors
+                FROM mr_style_color AS sc
+                JOIN mr_material_color AS mc ON mc.clr_id = sc.clr_id
+                GROUP BY sc.stl_id
+            ) as color_data'), 'color_data.stl_id', '=', 'moe.mr_style_stl_id')
+            
             ->where('moe.order_type', 2)
             ->where('moe.unit_id', $req->unit_id)
             ->where('moe.mr_buyer_b_id', $req->buyer_id)
@@ -253,6 +288,7 @@ class sampleRequisitionController extends Controller
                 'stl.mr_season_se_id as se_id',
                 'stl.stl_smv as smv',
                 'br.b_shortname as buyer',
+                DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
             )
             ->get();
         return $orders;
@@ -260,8 +296,26 @@ class sampleRequisitionController extends Controller
     // all list of value
     public function insertForm()
     {
-        $data["units"] = unit_by_id();
-        $data["buyers"] = buyer_by_id();
+        $data["units"]          = unit_by_id();
+        $data["colors"]         = DB::table('mr_material_color')
+            ->select(
+                'clr_id as id',
+                DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
+                'clr_addt_name as add_name'
+            )
+            ->get();
+        $data["buyers"]         = DB::table('mr_buyer')->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')->get();
+        $data["seasons"]         = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
+        $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
+        $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data['sizes'] = DB::table('cuttingedgedb.mr_product_size')
+            ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
+            ->whereNotNull('mr_product_pallete_name')
+            ->where('mr_product_pallete_name', '!=', '-')
+            ->groupBy('mr_product_pallete_name')
+            ->orderBy('mr_product_pallete_name', 'asc')
+            ->get();
         return view("merch/sample/sample_requisition_new", compact('data'));
 
         $data["unit"] = collect(unit_by_id())
@@ -328,6 +382,30 @@ class sampleRequisitionController extends Controller
     }
 
     //  sample requisition data table query
+    public function getRequisitionDetails($req_no){
+        $qry = DB::table("mr_sample_requisition as a")
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
+            ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
+            ->leftJoin("mr_style as c", "a.style", "c.stl_id")
+            ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
+            ->leftJoin("mr_article as art", "art.id", "a.artical")
+            ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
+            ->leftJoin("mr_season as ssn", "ssn.se_id", "a.season")
+            ->where('req_no', $req_no)
+            ->select(
+                "a.*",
+                "u.hr_unit_short_name as unit",
+                "b.b_shortname as buyer",
+                "c.stl_no",
+                "sp.sup_name",
+                "art.art_name",
+                "smp.sample_name",
+                "ssn.se_name",
+            )
+            ->orderBy('req_id', 'desc')
+            ->get();
+        return $qry;
+    }
 
     public function listSelect(Request $request)
     {
@@ -335,11 +413,17 @@ class sampleRequisitionController extends Controller
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
             ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
             ->leftJoin("mr_style as c", "a.style", "c.stl_id")
+            ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
+            ->leftJoin("mr_article as art", "art.id", "a.artical")
+            ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->select(
                 "a.*",
                 "u.hr_unit_short_name as unit",
                 "b.b_shortname as buyer",
-                "c.stl_no"
+                "c.stl_no",
+                "sp.sup_name",
+                "art.art_name",
+                "smp.sample_name",
             )
             ->orderBy('req_id', 'desc');
 

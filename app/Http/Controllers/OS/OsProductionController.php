@@ -893,11 +893,17 @@ class OsProductionController extends Controller
                     ['prod.os_unit_id', '=', $request->unit_id]
                 ])
                 ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
-                // ->leftJoin('mr_purchase_order as po', 'prod.po_id', 'po.po_id')
                 ->select(
-                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty', 'ord.mr_buyer_id',
                     'prod.id', 'prod.clr_id', 'prod.po_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id','prod.po_no',
-                    DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
+                    // DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
+                    DB::raw("
+                        CASE 
+                            WHEN ord.mr_buyer_id = 157 
+                                THEN CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id)
+                            ELSE CONCAT(prod.os_order_id, '-', prod.clr_id)
+                        END as ord_clr
+                    ")
                 )
                 ->where(DB::raw('
                     COALESCE(prod.cutting_qty, 0) +
@@ -911,6 +917,23 @@ class OsProductionController extends Controller
                 ->orderBy('prod_date', 'asc')
                 ->get();    
 
+            $getProd = collect($getProd)->groupBy('ord_clr')
+                ->map(function ($q) {
+                    $p = $q->first();
+                    if ($p->mr_buyer_id != 157) {
+                        $uniquePO = $q->unique('po_id');
+                        $p->po_no = null;
+                        $p->clr_qty     = $uniquePO->sum('clr_qty') ?? 0;
+                        $p->cutting_qty = $q->sum('cutting_qty') ?? 0;
+                        $p->sewing_qty = $q->sum('sewing_qty') ?? 0;
+                        $p->wash_send   = $q->sum('wash_send') ?? 0;
+                        $p->wash_qty    = $q->sum('wash_qty') ?? 0;
+                        $p->finish_qty  = $q->sum('finish_qty') ?? 0;
+                        $p->packing_qty = $q->sum('packing_qty') ?? 0;
+                        $p->ship_qty    = $q->sum('ship_qty') ?? 0;
+                    }
+                    return $p;
+                })->values();
             $collection = collect($getProd);
             $summary = [
                 'total_cutting'   => $collection->sum('cutting_qty'),

@@ -512,7 +512,13 @@ class ReportBuilderController extends Controller
                 $q->attendance['total present']['status'] = $totalPresent;
                 $q->attendance['total absent']['status'] = $totalAbsent;
                 $q->attendance['total late']['status'] = $totalLate;
-                return $q;
+                if($input['report_type'] == 'management_late'){
+                    if($totalLate > 0) {
+                        return $q;
+                    }
+                }else{
+                    return $q;
+                }
             })->filter()->sortByDesc('loc_sl');
             if(isset($input['global_search']) && $input['global_search'] != ''){
                 $params['data'] = collect($params['data'])->where('location', $input['global_search']);

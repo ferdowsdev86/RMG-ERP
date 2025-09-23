@@ -146,6 +146,7 @@ class OsDashboardController extends Controller
                 DB::raw("'' as unit_name"),
                 "os.id as os_order_id",
                 "ou.shortcode", 
+                "os.style",
                 "os.os_order_code",
                 "os.odd as delivery_date",
                 DB::raw("SUM(odp.clr_qty) as plan_qty"), 

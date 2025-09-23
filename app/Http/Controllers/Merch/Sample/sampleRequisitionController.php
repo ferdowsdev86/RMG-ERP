@@ -235,6 +235,7 @@ class sampleRequisitionController extends Controller
                         "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
                         "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
                         "wash"              => isset($order['wash']) ? $order['wash'] : '',
+                        "size"              => isset($order['size']) ? $order['size'] : '',
                         "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0
                     ];
@@ -391,6 +392,7 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_article as art", "art.id", "a.artical")
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->leftJoin("mr_season as ssn", "ssn.se_id", "a.season")
+            ->leftJoin("mr_product_size as size", "size.id", "a.size")
             ->where('req_no', $req_no)
             ->select(
                 "a.*",
@@ -399,8 +401,15 @@ class sampleRequisitionController extends Controller
                 "c.stl_no",
                 "sp.sup_name",
                 "art.art_name",
+                "art.composition",
                 "smp.sample_name",
                 "ssn.se_name",
+                "size.mr_product_pallete_name as size_name",
+                DB::raw("(
+                    SELECT GROUP_CONCAT(clr.clr_name SEPARATOR ', ')
+                    FROM mr_material_color clr
+                    WHERE JSON_CONTAINS(a.color, JSON_QUOTE(CAST(clr.clr_id AS CHAR)), '$')
+                ) AS color_name")
             )
             ->orderBy('req_id', 'desc')
             ->get();

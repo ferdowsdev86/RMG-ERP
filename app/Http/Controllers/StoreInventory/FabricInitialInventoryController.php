@@ -1285,7 +1285,8 @@ class FabricInitialInventoryController extends Controller
                                 'remaining_qty' => $row['inv_yds'],
                                 'inspection_type' => 'Fabric',
                                 'created_by' => auth()->user()->id,
-                                'unit_id' => $request->unit_id
+                                'unit_id' => $request->unit_id,
+                                'is_shade_approve' => true,
                             ];
 
                             // dd(DB::table("mbm_store_inventory.st_inventory as s")->where("roll", $p['roll'])->exists());

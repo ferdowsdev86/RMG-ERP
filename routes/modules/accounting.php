@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    Route::get('po-audit', 'Pms\Purchase\PurchaseController@po_audit');
+    Route::get('po-audit-data', 'Pms\Purchase\PurchaseController@po_audit_data');
     //bill submitted but not yet audited
     Route::get('bill-submitted-but-not-audited', 'BillTracking\BillTrackingController@billSubmittedButNotAudited');
     //budget

@@ -85,7 +85,10 @@
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu" ref="datatable">
                             <thead>
                                 <tr>
-                                    <th class="text-center table-title pr-4" v-for="(column, index) in columns"
+                                    <th class="text-center table-title pr-4" :class="{
+                                            'sticky-left-col': column.stickyLeft === true,
+                                            'sticky-right-col': column.stickyRight === true
+                                          }" v-for="(column, index) in columns"
                                         v-if="column.isVisible" :key="index" :style="{ width: column.width || 'unset' }">
 
                                         <template v-if="column.isFilter">
@@ -173,7 +176,10 @@
                                 <loader v-if="options.loader" :columns="columns" />
                                 <tr v-else v-for="(row, row_index) in options.responseData" :id="row.order_id ? 'id_' + row.order_id : (row.id ? 'id_' + row.id : undefined)" :key="row_index"
                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : (row?.employee_id && !row?.temp_id && row?.attendance === 'A' ? 'background:#f8d7da;' : '' )">
-                                    <td :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
+                                    <td :class="{
+                                        'sticky-left-col': column.stickyLeft === true,
+                                        'sticky-right-col': column.stickyRight === true
+                                      }" :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
                                         <template v-if="column.type === 'sl'">
                                             {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + row_index + 1 : row_index + 1 }}
@@ -864,7 +870,7 @@ table#app-table td:last-child {
 table#app-table tr th {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 11;
     background: #089bab;
     padding: 0.7rem;
 }
@@ -906,5 +912,20 @@ span.pull-right.cursor-pointer.position-absolute {
 }
 a.dropdown-item.btn:hover {
     background: #f1f1f1;
+}
+.sticky-left-col {
+  position: sticky;
+  background-color: #fff;
+  left: 0;
+  z-index: 2;
+}
+.sticky-right-col {
+  position: sticky;
+  background-color: #fff;
+  right: 0;
+  z-index: 10;
+}
+table#app-table tr th.sticky-left-col {
+  z-index: 12;
 }
 </style>

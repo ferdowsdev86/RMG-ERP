@@ -248,22 +248,27 @@
                         />
                       </td>
                     </tr>
+                    <tr>
+                      <td>
+                        <!-- <a class="btn btn-success btn-sm" @click="addMoreSelectedOrder">
+                          <i class="fa fa-plus-circle"></i>
+                        </a> -->
+                      </td>
+                      <td colspan="16">
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          @click="save(0)"
+                          :disabled="btnLoader"
+                        >
+                          <i v-if="btnLoader" class="fa fa-spin fa-spinner"></i>
+                          <span v-else v-html="saveBtnHtml"></span>
+                        </button>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-lg-12">
-              <button
-                type="button"
-                class="btn btn-primary btn-sm float-end me-2 mt-3"
-                @click="save(0)"
-                :disabled="btnLoader"
-              >
-                <i v-if="btnLoader" class="fa fa-spin fa-spinner"></i>
-                <span v-else v-html="saveBtnHtml"></span>
-              </button>
             </div>
           </div>
         </template>
@@ -723,6 +728,9 @@ export default {
       this.radioType = true;
       this.rowIndex = index;
       this.getExistingOrders();
+    },
+    addMoreSelectedOrder() {
+      this.modalView = true;
     },
     async getExistingOrders() {
       this.orderList = [];

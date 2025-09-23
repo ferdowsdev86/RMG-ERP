@@ -300,14 +300,14 @@
                           <td>{{ dt.unit }}</td>
                           <td>{{ dt.buyer }}</td>
                           <td>{{ dt.stl_no }}</td>
-                          <td>{{ dt.color }}</td>
+                          <td>{{ dt.color_name }}</td>
                           <td>{{ dt.good_better }}</td>
                           <td>{{ dt.sup_name }}</td>
                           <td>{{ dt.fa_code }}</td>
                           <td>{{ dt.art_name }}</td>
-                          <td>{{ dt.fabric_content }}</td>
+                          <td>{{ dt.composition }}</td>
                           <td>{{ dt.sample_name }}</td>
-                          <td>{{ dt.size }}</td>
+                          <td>{{ dt.size_name }}</td>
                           <td>{{ dt.quantity }}</td>
                           <td>{{ dt.required_date }}</td>
                           <td>{{ dt.wash }}</td>

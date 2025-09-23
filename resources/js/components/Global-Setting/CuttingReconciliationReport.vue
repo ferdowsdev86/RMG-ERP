@@ -221,56 +221,57 @@
                                                     border="1" style="width:100%;">
                                                     <thead>
                                                         <tr class="bg-primary sticky-head">
-                                                            <th style="text-align: center;" rowspan="2">SL</th>
-                                                            <th style="text-align: center;" rowspan="2">Unit</th>
-                                                            <th style="text-align: center;" rowspan="2">Buyer</th>
-                                                            <th style="text-align: center;" rowspan="2">Style</th>
-                                                            <th style="text-align: center;" rowspan="2">Order</th>
-                                                            <th style="text-align: center;" rowspan="2">Order Qty</th>
-                                                            <th style="text-align: center;" rowspan="2">Color</th>
-                                                            <th style="text-align: center;" rowspan="2">Color Qty (Pcs)
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">SL</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unit</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Buyer</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Style</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order Qty</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color Qty (Pcs)
                                                             </th>
-                                                            <th style="text-align: center;" rowspan="2">Cutting Qty (%)
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (%)
                                                                 (Pcs)</th>
-                                                            <th style="text-align: center;" rowspan="2">Approve Cutting
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Approve Cutting
                                                                 (%)</th>
-                                                            <th style="text-align: center;" rowspan="2">Bulk
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk
                                                                 <br>Consumption</th>
-                                                            <th style="text-align: center;" rowspan="2">Required Qty
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty
                                                                 (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Issued
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued
                                                                 <br>Fabric Qty (Yds)</th>
 
-                                                            <th style="text-align: center;white-space: nowrap;"
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
                                                                 colspan="3">Cutting Breakdown</th>
-                                                            <th style="text-align: center;" rowspan="2">Actual
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Actual
                                                                 <br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;white-space: nowrap;"
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
                                                                 colspan="4">Fabric usage Breakdown including Westage
                                                                 (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Unused Roll Qty
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unused Roll Qty
                                                                 (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Cutting Qty
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty
                                                                 (Pcs)</th>
-                                                            <th style="text-align: center;" rowspan="2">Achieve Cutting
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting
                                                                 (%)</th>
-                                                            <th style="text-align: center;" rowspan="2">Achieve
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve
                                                                 <br>Consumption</th>
-                                                            <th style="text-align: center;white-space: nowrap;"
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
                                                                 colspan="2">Return Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;" rowspan="2">Start Date</th>
-                                                            <th style="text-align: center;" rowspan="2">Close Date</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Close Date</th>
                                                         </tr>
                                                         <tr class="bg-primary sticky-head2">
-                                                            <th style="text-align: center;">No of Panel</th>
-                                                            <th style="text-align: center;">No of Defect</th>
-                                                            <th style="text-align: center;">Defect (%)</th>
-                                                            <th style="text-align: center;">Cutting</th>
-                                                            <th style="text-align: center;">Part Replace</th>
-                                                            <th style="text-align: center;">Unused Fabric</th>
-                                                            <th style="text-align: center;">Total</th>
-                                                            <th style="text-align: center;">End Bit > Bulk consumption</th>
-                                                            <th style="text-align: center;">Roll Fabric <br>Access/Short</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">No of Panel</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">No of Defect</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Defect (%)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Cutting</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Part Replace</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Unused Fabric</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Total</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">End Bit > Bulk consumption</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Roll Fabric <br>Access/Short</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -369,13 +370,15 @@
                                                                         (oc.access_short).toFixed(2)
                                                                     }}
                                                                 </td>
-                                                                <td style="text-align: center; white-space: nowrap;">
+                                                                <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">
+                                                                    {{ dateFormat(oc.last_shipment_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
                                                                     {{ dateFormat(oc.start_date) }}</td>
-                                                                <td style="text-align: center; white-space: nowrap;">
+                                                                <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
                                                                     <template v-if="cutting_permission && !oc.close_date">
                                                                         <div class="d-flex justify-content-between">
-                                                                            <input type="datetime-local" v-model="oc.update_colse_date" class="form-control">
-                                                                            <button type="button" class="btn btn-sm btn-outline-success ml-3" :disabled="btnDisable && cutRowIndex===i"
+                                                                            <input type="datetime-local" v-model="oc.update_colse_date" class="form-control" :class="oc.alert_bg">
+                                                                            <button type="button" class="btn btn-sm btn-success ml-3" :disabled="btnDisable && cutRowIndex===i"
                                                                             @click="cutComplete(oc,i)"><i class="fa" :class="btnLoader &&  cutRowIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
                                                                         </div>
                                                                     </template>

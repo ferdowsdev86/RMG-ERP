@@ -159,6 +159,7 @@
                                                     <th>Total Yds.</th>
                                                     <th>Raw Material</th>
                                                     <th>Input Time</th>
+                                                    <th>Status</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
@@ -183,7 +184,16 @@
                                                     <td>{{ data.raw_material_type }}</td>
                                                     <td>{{ data.created_at }}</td>
                                                     <td>
+                                                        <span v-if="data.is_floating == 1" class="mt-2 badge border border-primary text-primary mt-2">Floating</span>
+                                                        <span v-if="data.is_received == 1" class="mt-2 badge border border-success text-success mt-2">Received</span>
+                                                        <span v-if="data.is_rejected == 1" class="mt-2 badge border border-danger text-danger mt-2">Rejected</span>
+                                                    </td>
+                                                    <td>
                                                         <button type="button" class="btn btn-sm btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
+                                                        <template v-if="data.is_floating == 1">
+                                                            <button @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
+                                                            <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                        </template>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -209,6 +219,7 @@
     import ViewModal from "@/components/Production/NewChallan/View";
     import Pagination from 'vue-pagination-2';
     import Loader from '@/components/Loader';
+    import { http } from '@/http';
 
     export default {
         name: "TransferInventoryList",
@@ -264,6 +275,32 @@
         },
 
         methods: {
+            async receiveStoreChallan(id, sKey) {
+                if (confirm("Are you sure you want to receive the transfer challan?")) {
+                    await http.patch(`/store_inventory/receive-store-challan/${id}`)
+                        .then(res => {
+                            if (res.status == 200) {
+                                this.tableData[sKey].is_floating = "0";
+                                this.tableData[sKey].is_received = "1";
+
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        })
+                }
+            },
+            async rejectStoreChallan(id, sKey) {
+                if (confirm("Are you sure you want to reject the transfer challan?")) {
+                    await http.patch(`/store_inventory/reject-store-challan/${id}`)
+                        .then(res => {
+                            if (res.status == 200) {
+                                this.tableData[sKey].is_floating = "0";
+                                this.tableData[sKey].is_rejected = "1";
+
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        })
+                }
+            },
             excelDownload() {
                 window.open(`/store_inventory/raw-material-transfer-list?action=excel&search=${this.search}`, '_blank');
             },

@@ -63,6 +63,14 @@ class PurchaseController extends BaseController
         );
     }
 
+    public function audited_po(){
+        $data = [
+            'title' => 'PO Audit',
+            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get()
+        ];
+        return view('accounting.backend.pages.po.audited-po', compact('data'));
+    }
+
     public function po_audit(){
         $data = [
             'title' => 'PO Audit',
@@ -71,9 +79,29 @@ class PurchaseController extends BaseController
         return view('accounting.backend.pages.po.audit', compact('data'));
     }
 
+    public function audited_po_save(Request $req){
+        $data = $req->all();
+        foreach($data as $ftc){
+            DB::table('pms.purchase_orders')
+            ->where('id', $ftc['id'])
+            ->update([
+                "vat" => $ftc['vat'],
+                "vat_percentage" => $ftc['vat_percentage'],
+                "tax" => $ftc['tax'],
+                "tax_percentage" => $ftc['tax_percentage'],
+                "verify_status" => 1,
+                "verify_by" => auth()->user()->id,
+                "verify_at" => now(),
+            ]);
+        }
+
+        return response()->json(['status' => 'success']);
+    }
+
     public function po_audit_data(Request $e){
         $qry = DB::table('pms.purchase_orders as po')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->whereIn('po.verify_status', [$e->audited])
         ->select(
             'po.id', 
             'reference_no', 

@@ -230,20 +230,24 @@
                                             <div class="row">
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label">
-                                                        <input type="month" class="form-control" id="gsl-year-month-order" v-model="order_transfer.order_info.month_year" placeholder=" Month-Year" readonly />
+                                                        <input type="month" class="form-control" id="gsl-year-month-order" v-model="order_transfer.order_info.month_year" placeholder=" Month-Year" />
                                                         <label for="gsl-year-month-order" > GSL Prod Month </label>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label">
-                                                        <input type="date" id="mr-pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="order_transfer.order_info.pcd" readonly />
+                                                        <input type="date" id="mr-pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="order_transfer.order_info.pcd" />
                                                         <label for="mr-pcd" > PCD </label>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-2 pr-0">
-                                                    <div class="form-group has-required has-float-label select-search-group">
-                                                        <v-select v-model="order_transfer.order_info.type" :options="attributes.all_stage" placeholder="Choose Type..." id="transfer-type" ></v-select>
+                                                    <div v-if="order_transfer.order_info.master_order_id == null" class="form-group has-required has-float-label select-search-group">
+                                                        <v-select v-model="order_transfer.order_info.type" :options="attributes.all_stage" placeholder="Choose Type..." id="transfer-type" ></v-select >
                                                         <label for="transfer-type" > Transfer Type </label>
+                                                    </div>
+                                                    <div v-else class="info-box1 has-float-text">
+                                                        <a>{{ order_transfer.order_info.type }}</a>
+                                                        <p>Transfer Type</p>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-2 pr-0">
@@ -261,7 +265,8 @@
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-required has-float-label">
                                                         <div class="info-box1 has-float-text">
-                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit(order_transfer.clr_info, order_transfer.order_info, 'master')">{{ order_transfer.order_info.order_qty }}</a>
+                                                            <a v-if="order_transfer.order_info.master_order_id == null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit(order_transfer.clr_info, order_transfer.order_info, 'master')">{{ order_transfer.order_info.order_qty }}</a>
+                                                            <a v-else>{{ order_transfer.order_info.order_qty }}</a>
                                                             <p>Order Quantity</p>
                                                         </div>
                                                     </div>
@@ -785,14 +790,14 @@ export default {
                             label: "Order Edit",
                             icon: "fa-edit",
                             action: this.orderEdit,
-                            // disabled: () => false
-                            disabled: row => {
-                                if (row.master_order_id != null){
-                                    return true;
-                                }else{
-                                    return false;
-                                }
-                            }
+                            disabled: () => false
+                            // disabled: row => {
+                            //     if (row.master_order_id != null){
+                            //         return true;
+                            //     }else{
+                            //         return false;
+                            //     }
+                            // }
                         },
                         // {
                         //     label: "PO List",

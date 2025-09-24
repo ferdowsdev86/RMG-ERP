@@ -277,6 +277,7 @@
                                 <ul class="color-bar m-0 pl-0 pr-0">
                                     <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
                                     <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
+                                    <li style="width: 125px;"><span class="color-label color-primary"></span><span class="lib-label"> QC Approved</span></li>
                                     <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
                                 </ul>
                             </div>
@@ -287,8 +288,8 @@
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
                             <div class="col-2 pa-7 text-right">
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Shade & QC Approved</button>
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
                             </div>
                         </div>
                     </div>
@@ -402,7 +403,7 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                            <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_bin == 'Yes'?'table-success':''">
+                                            <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_shade_approve == '1'?'table-success':roll.is_shade_approve == '0' ? 'table-primary': ''">
                                                 <td class="text-center">
                                                     <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                 </td>
@@ -1348,6 +1349,11 @@
 
     .filter-option label{
         margin-bottom: 0px;
+    }
+    .color-primary {
+        background: #b0d4f1;
+        color: #000000;
+        border: #87c9ff;
     }
     .color-success{
         background:#c7eed8;

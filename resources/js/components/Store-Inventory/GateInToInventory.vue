@@ -413,7 +413,8 @@
                                                                     Item</th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
-                                                                    Description
+                                                                    <input type="text" v-model="search.description" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Description search ..." />
+                                                                    Description</th>
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM')).isVisible">UOM</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 50px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible">
@@ -541,6 +542,9 @@
                                                                         </td>
                                                                         <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'n/a' }}</td>
                                                                         <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.receive_date??'-'" :title="`Gate In Receive Date: ${data.receive_date}`??'-'" ref="tooltipButton">{{ data.aging }}</td>
+                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">
+                                                                            {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                        </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible">
                                                                             {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
                                                                         </td>
@@ -550,9 +554,7 @@
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
                                                                             {{ numberFormat(data.stock_qty, 2, '.', ',') }}
                                                                         </td>
-                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">
-                                                                            {{ numberFormat(data.receive, 2, '.', ',') }}
-                                                                        </td>
+                                                                        
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand')).isVisible">
                                                                             {{ numberFormat(data.store_in_hand, 2, '.', ',') }}
                                                                         </td>
@@ -2246,7 +2248,8 @@
                     item_name: null,
                     po: null,
                     shade: null,
-                    tex: null
+                    tex: null,
+                    description: null
                 },
                 all_area_check:false,
                 //changeOrderModal: false,

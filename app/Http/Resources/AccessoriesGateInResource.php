@@ -22,7 +22,7 @@ class AccessoriesGateInResource extends JsonResource
 
         $size_length_size = $this->size_length;
         $size_length = $size_length_size != null ? ', #<b>Length:</b>' . $size_length_size : '';
-        $thread_brand = $this->brand != null ? ', #<b>Thread Brand:</b>' . $this->brand : '';
+        $thread_brand = $this->brand != null ? ', #<b>Thread Brand:</b>' . $this->shade_brand_name : '';
 
         $description = $this->clr_name . $size_name . $tape_name . $size_length . $shade_name . $tex_name . $thread_brand;
         $description = str_replace("#", "", $description);

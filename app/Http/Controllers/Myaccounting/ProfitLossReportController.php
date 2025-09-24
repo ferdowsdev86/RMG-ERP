@@ -128,6 +128,7 @@ class ProfitLossReportController extends Controller
                 COALESCE(eg.serial, 0) as serial
             ")
             ->whereIn('coa.account_group_id', $expense_groups_ids)
+            ->whereNotIn('account_group_id',[191,205,219,190,206])
             ->whereNotIn('coa.code',array_merge($cost_coa_code,['5020159']))
             ->where([['coa.expense_show', 1]])
             ->when(!empty($unit_id) && $unit_id==-1, function ($q) {
@@ -147,6 +148,22 @@ class ProfitLossReportController extends Controller
             })
             ->orderBy('coa.id')
             ->get();
+        $financial_expense_ledgers = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.expense_groups as eg', 'coa.expense_group_id', 'eg.id')
+            ->leftJoin('pms.account_groups as ag', 'coa.account_group_id', 'ag.id')
+            ->selectRaw("
+                coa.id,
+                coa.name,
+                coa.code,coa.account_group_id,
+                COALESCE(coa.expense_group_id, 0) as expense_group_id,
+                COALESCE(eg.name, 'Others') as expense_group,ag.name as account_group,ag.code as account_group_code,
+                COALESCE(eg.serial, 0) as serial
+            ")
+            ->whereIn('account_group_id',[191,205,219,190,206])
+            ->orderBy('coa.id')
+            ->get();
+
+        $expense_ledgers = $expense_ledgers->merge($financial_expense_ledgers);
         $lastMaxSerial = $expense_ledgers->max('serial') + 1;
         $lastMaxExpenseGroupId = $expense_ledgers->max('expense_group_id') + 1;
 
@@ -169,6 +186,7 @@ class ProfitLossReportController extends Controller
                     "serial"=> $lastMaxSerial,
                 ];
             });
+
 
         $transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -214,9 +232,8 @@ class ProfitLossReportController extends Controller
         ->get()
         ->keyBy('group_key');
 
-
-        if($unit_id != -2)
-        {
+        // if($unit_id != -2)
+        // {
             // dd(array_merge($other_charge_ledger_ids, [530]));
             // $other_charge_transactions = DB::table('pms.entry_items as ei')
             // ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -243,7 +260,7 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', array_merge($other_charge_ledger_ids, [530]))
-            ->whereIn('e.unit_id', [1, 2, 3])
+            ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -254,9 +271,9 @@ class ProfitLossReportController extends Controller
             ")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+            // dd($other_charge_transactions);
 
-
-        }
+        // }
         if(!empty($unit_id) && $unit_id != -1)
         {
             $unit_pct_ratio = DB::table('pms.unit_wise_salary_ratio')->selectRaw("ratio_pct/100 as pct, CASE WHEN unit_id IN (8,17) THEN -2 ELSE unit_id END as unit_id")->get()->pluck('pct','unit_id')->toArray();
@@ -311,45 +328,45 @@ class ProfitLossReportController extends Controller
                 $wash_salary = $this->wash_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds,$sub_unit_id);
             }
 
-            $mgmt_salaries = DB::table('pms.monthly_salary_mgmt_pl_report')
-            ->selectRaw("
-                DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
-                    CASE month
-                        WHEN 'Jan' THEN '01'
-                        WHEN 'Feb' THEN '02'
-                        WHEN 'Mar' THEN '03'
-                        WHEN 'Apr' THEN '04'
-                        WHEN 'May' THEN '05'
-                        WHEN 'Jun' THEN '06'
-                        WHEN 'Jul' THEN '07'
-                        WHEN 'Aug' THEN '08'
-                        WHEN 'Sep' THEN '09'
-                        WHEN 'Oct' THEN '10'
-                        WHEN 'Nov' THEN '11'
-                        WHEN 'Dec' THEN '12'
-                    END, '-01'
-                ), '%Y-%m-%d'), '%b-%y') as month_year,
-                IFNULL(dmd,0)+IFNULL(ceo,0) as amount
-            ")
-            ->whereRaw("
-                STR_TO_DATE(CONCAT(year, '-',
-                    CASE month
-                        WHEN 'Jan' THEN '01'
-                        WHEN 'Feb' THEN '02'
-                        WHEN 'Mar' THEN '03'
-                        WHEN 'Apr' THEN '04'
-                        WHEN 'May' THEN '05'
-                        WHEN 'Jun' THEN '06'
-                        WHEN 'Jul' THEN '07'
-                        WHEN 'Aug' THEN '08'
-                        WHEN 'Sep' THEN '09'
-                        WHEN 'Oct' THEN '10'
-                        WHEN 'Nov' THEN '11'
-                        WHEN 'Dec' THEN '12'
-                    END, '-01'
-                ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
-            ->get()
-            ->keyBy('month_year');
+            // $mgmt_salaries = DB::table('pms.monthly_salary_mgmt_pl_report')
+            // ->selectRaw("
+            //     DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+            //         CASE month
+            //             WHEN 'Jan' THEN '01'
+            //             WHEN 'Feb' THEN '02'
+            //             WHEN 'Mar' THEN '03'
+            //             WHEN 'Apr' THEN '04'
+            //             WHEN 'May' THEN '05'
+            //             WHEN 'Jun' THEN '06'
+            //             WHEN 'Jul' THEN '07'
+            //             WHEN 'Aug' THEN '08'
+            //             WHEN 'Sep' THEN '09'
+            //             WHEN 'Oct' THEN '10'
+            //             WHEN 'Nov' THEN '11'
+            //             WHEN 'Dec' THEN '12'
+            //         END, '-01'
+            //     ), '%Y-%m-%d'), '%b-%y') as month_year,
+            //     IFNULL(dmd,0)+IFNULL(ceo,0) as amount
+            // ")
+            // ->whereRaw("
+            //     STR_TO_DATE(CONCAT(year, '-',
+            //         CASE month
+            //             WHEN 'Jan' THEN '01'
+            //             WHEN 'Feb' THEN '02'
+            //             WHEN 'Mar' THEN '03'
+            //             WHEN 'Apr' THEN '04'
+            //             WHEN 'May' THEN '05'
+            //             WHEN 'Jun' THEN '06'
+            //             WHEN 'Jul' THEN '07'
+            //             WHEN 'Aug' THEN '08'
+            //             WHEN 'Sep' THEN '09'
+            //             WHEN 'Oct' THEN '10'
+            //             WHEN 'Nov' THEN '11'
+            //             WHEN 'Dec' THEN '12'
+            //         END, '-01'
+            //     ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
+            // ->get()
+            // ->keyBy('month_year');
 
             $profit_loss_report_custom_data = ProfitLossReport::selectRaw("
                 DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
@@ -424,9 +441,25 @@ class ProfitLossReportController extends Controller
         ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
         ->whereNull('a.hub_export_master_id')
         ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$startDate, $endDate])
-        ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as value")
-        ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
+        ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,a.value as ship_value,
+        e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
         ->get()
+        ->map(function($q){
+             if($q->buyer_id == 51)
+            {
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+            }elseif ($q->buyer_id == 44) {
+                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+            }elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            }elseif ($q->buyer_id == 171) {
+                $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+            }else{
+                $q->after_discount_ship_value = $q->ship_value;
+            }
+            return $q;
+        })
         ->groupBy('month_year')->map(function($m,$key){
             if($key == 'Jan-25')
             {
@@ -448,11 +481,11 @@ class ProfitLossReportController extends Controller
                     ]
                 ];
             }else{
-                $total_value = $m->sum('value');
+                $total_value = $m->sum('after_discount_ship_value');
                 return [
                     'total_value' => $total_value,
                     'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
-                        $unit_value = $u->sum('value');
+                        $unit_value = $u->sum('after_discount_ship_value');
                         return [
                             'total_value' => $unit_value,
                             'pct' => $unit_value/$total_value
@@ -472,15 +505,32 @@ class ProfitLossReportController extends Controller
                 ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
                 ->whereNull('a.hub_export_master_id')
                 ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$targetStart, $targetEnd])
-                ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as value")
+                ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as ship_value,
+                e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
                 ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
                 ->get()
+                ->map(function($q){
+                    if($q->buyer_id == 51)
+                    {
+                        $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+                    }elseif ($q->buyer_id == 44) {
+                        $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+                    }elseif ($q->buyer_id == 167) {
+                        // dd($q->total_discount_amount/$q->invoice_value);
+                        $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                    }elseif ($q->buyer_id == 171) {
+                        $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+                    }else{
+                        $q->after_discount_ship_value = $q->ship_value;
+                    }
+                    return $q;
+                })
                 ->groupBy('month_year')->map(function($m,$key){
-                    $total_value = $m->sum('value');
+                    $total_value = $m->sum('after_discount_ship_value');
                     return [
                         'total_value' => $total_value,
                         'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
-                            $unit_value = $u->sum('value');
+                            $unit_value = $u->sum('after_discount_ship_value');
                             return [
                                 'total_value' => $unit_value,
                                 'pct' => $unit_value/$total_value
@@ -557,17 +607,19 @@ class ProfitLossReportController extends Controller
                                     }
                                     if($ledger->code == '5020101')//Salary & allowances (Admin)
                                     {
+                                        // dd($common_transactions['407-'.$month['month_year']]->amount ?? 0);
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            $ledger_amount += (($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
+                                            $ledger_amount += (($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             // dd($ledger_amount,$unit_common_amount,$group_common_amount,$mgmt_salaries[$month['month_year']]->amount);
                                             // $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
                                             $ledger_amount -= $unit_common_amount;
-                                            $ledger_amount += ($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0);
+                                            // $ledger_amount += $group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0);
+                                            $ledger_amount += ($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0);
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
@@ -613,9 +665,11 @@ class ProfitLossReportController extends Controller
                                 }
 
                             }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
+                                // dd($other_charges_ledger_codes,$unit_pct_ratio);
                                 $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                 $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
-                                $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
+                                // $total_expense_amount = $ledger_expense_amount * ($unit_pct_ratio[$unit_id] ?? 0);
+                                $lg_exp_amount = isset($costomDagitta[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }else{
 

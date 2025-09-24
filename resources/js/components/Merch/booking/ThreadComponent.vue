@@ -446,7 +446,7 @@
                   background: rgba(0, 0, 0, 0.5);
                   overflow: scroll;
               " aria-modal="true">
-              <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;  left: 0;">
+              <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 150px auto;  left: 0;">
                   <div class="modal-content" style="height: auto !important;">
                      <div class="modal-header d-flex justify-content-start">
                         <a class="view prev_btn-job" @click="showStock = false" data-toggle="tooltip" data-dismiss="modal"

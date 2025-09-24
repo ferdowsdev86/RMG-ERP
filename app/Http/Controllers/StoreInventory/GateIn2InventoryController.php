@@ -3505,7 +3505,8 @@ class GateIn2InventoryController extends Controller
         $piSearch           = data_get($search, 'pi', null);
         $pkgSearch          = data_get($search, 'package', null);
         $gateInCodeSearch   = data_get($search, 'gate_in_code', null);
-
+        $descriptionSearch  = data_get($search, 'description', null);
+        // dd($search, $descriptionSearch);
         $perPage = (int) request()->input('per_page', 10);
         if ($perPage <= 0) {
             $perPage = 10;
@@ -3567,17 +3568,32 @@ class GateIn2InventoryController extends Controller
             ->when($piSearch,               fn($q) => $q->where('pi.pi_no', 'LIKE', "%{$piSearch}%"))
             ->when($pkgSearch,              fn($q) => $q->where('g.package', $pkgSearch))
             ->when($gateInCodeSearch,       fn($q) => $q->where('g.gate_in_code', $gateInCodeSearch));
+        // description 
+        if (!empty($descriptionSearch)) {
+            $descriptions = explode(",", $descriptionSearch);
+            $filterData = array_map('trim', $descriptions);
+            $baseQuery->where(function($q) use ($filterData) {
+                foreach ($filterData as $term) {
+                    $q->where('sz.mr_product_pallete_name', 'LIKE', "%{$term}%")
+                      ->orWhere('d.size_length', 'LIKE', "%{$term}%")
+                      ->orWhere('tc.tape_color', 'LIKE', "%{$term}%")
+                      ->orWhere('ss.shade_name', 'LIKE', "%{$term}%")
+                      ->orWhere('tx.tex_name', 'LIKE', "%{$term}%")
+                      ->orWhere('mtb.name', 'LIKE', "%{$term}%");
+                }
+            });
+        }
 
         // Build summary (totals) with correct aliases
         $totals = (clone $baseQuery)
             ->selectRaw("
-                SUM(d.qty) - SUM(COALESCE(si.qty, 0)) AS incomplete_stock_qty,
+                SUM(d.receive_qty) - SUM(COALESCE(si.qty, 0)) AS incomplete_stock_qty,
                 SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS inventory_qty,
                 SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS stock_qty,
                 SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) AS leftover_qty,
                 SUM(si.remaining_qty) AS rem_qty,
-                SUM(d.qty - COALESCE(si.qty, 0)) + SUM(remaining_qty) as store_in_hand,
-                SUM(d.qty) AS receive
+                SUM(d.receive_qty - COALESCE(si.qty, 0)) + SUM(remaining_qty) as store_in_hand,
+                SUM(d.receive_qty) AS receive
             ")
             ->first();
 
@@ -3635,6 +3651,7 @@ class GateIn2InventoryController extends Controller
                 'd.brand',
                 'tc.tape_color',
                 'ss.shade_name',
+                'mtb.name as shade_brand_name',
                 'tx.tex_name',
                 'tx.length as tex_length',
                 DB::raw('GROUP_CONCAT(DISTINCT g.receive_date SEPARATOR ", ") as receive_date'),
@@ -3659,11 +3676,11 @@ class GateIn2InventoryController extends Controller
                             IFNULL(d.tex_id,0),"-",
                             IFNULL(d.brand,0)
                         ) as grp_key'),
-                DB::raw('SUM(d.qty) - SUM(COALESCE(si.qty, 0)) as initial_qty'),
+                DB::raw('SUM(d.receive_qty) - SUM(COALESCE(si.qty, 0)) as initial_qty'),
                 DB::raw('SUM(si.remaining_qty) as rem_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as inv_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as stk_qty'),
-                DB::raw('SUM(d.qty) as receive_qty')
+                DB::raw('SUM(d.receive_qty) as receive_qty')
             ])
             ->whereNotNull('d.barcode')
             ->groupBy('grp_key');
@@ -3707,7 +3724,7 @@ class GateIn2InventoryController extends Controller
 
         $endTime = microtime(true);
         $executionTime = $endTime - $startTime;
-        // dd($totals);
+        // dd($data);
         return array_merge(
             AccessoriesGateInResource::collection($data)->response()->getData(true),
             [

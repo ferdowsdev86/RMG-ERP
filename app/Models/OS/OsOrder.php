@@ -18,7 +18,7 @@ class OsOrder extends Model
 
     protected static $logName = 'os_order';
     protected static $logOnlyDirty = true;
-    protected static $logAttributes = ['os_unit_id', 'cm', 'odd', 'type', 'order_qty', 'status', 'style', 'master_order_id', 'master_order_code'];
+    protected static $logAttributes = ['os_unit_id', 'cm', 'odd', 'type', 'order_qty', 'status', 'style', 'master_order_id', 'master_order_code', 'month_year', 'pcd'];
 
     protected $dates = [
         'created_at', 'updated_at'

@@ -35,6 +35,7 @@ use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 use App\Models\MconTrading\Product as MConProduct;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 class PurchaseController extends BaseController
 {
 
@@ -60,6 +61,53 @@ class PurchaseController extends BaseController
             ['created_by', 'created_by', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
+    }
+
+    public function po_audit(){
+        $data = [
+            'title' => 'PO Audit',
+            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get()
+        ];
+        return view('accounting.backend.pages.po.audit', compact('data'));
+    }
+
+    public function po_audit_data(Request $e){
+        $qry = DB::table('pms.purchase_orders as po')
+        ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->select(
+            'po.id', 
+            'reference_no', 
+            'total_price', 
+            'vat_percentage', 
+            'vat',
+            'tax_percentage', 
+            'tax', 
+            'po_date',
+            'u.hr_unit_short_name as unit'
+        )
+        ->when($e->unit_id, function($q) use ($e){
+            $q->whereIn('po.hr_unit_id', $e->unit_id);
+        })
+        ->when($e->po_ref_no, function($q) use ($e){
+            $q->where('po.reference_no', $e->po_ref_no);
+        })
+        ->when($e->from_date, function($q) use ($e){
+            $q->where('po.po_date', 'like', $e->from_date.'%');
+        })
+        ->when($e->from_date && $e->to_date, function($q) use ($e){
+            $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
+        })
+        ->orderBy('po.id', 'desc');
+        if($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+        $qry = $qry->paginate($per_page);
+        
+        return new QueryBuilderBaseDataTableCollection($qry);
     }
 
     public function index()

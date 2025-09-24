@@ -44,6 +44,7 @@
                             :columns="columns"
                             ref="inside"
                             :exports="exports"
+                            @clicked="handleClickTba"
                         />
                     </div>
                 </div>
@@ -828,6 +829,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: this.renderOrderNo,
+                    stickyLeft: true,
                 },
                 {
                     title: "Unit",
@@ -1010,7 +1012,7 @@ export default {
                 },
                 {
                     title: "TBA",
-                    type: "custom-html",
+                    type: "custom-click",
                     key: "status",
                     isVisible: true,
                     isFilter: false,
@@ -1165,6 +1167,13 @@ export default {
         }
     },
     methods: {
+        handleClickTba(row) {
+            if(row.is_tba == '0') {
+                this.markAsTBA(row);
+            } else {
+                this.unmarkAsTBA(row);
+            }
+        },
         markAsTBA(row) {
             // this.$refs.inside.closeOption();
             this.$refs.inside.$refs.datatable.click();

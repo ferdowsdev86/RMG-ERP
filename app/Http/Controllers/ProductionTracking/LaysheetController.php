@@ -1126,39 +1126,42 @@ class LaysheetController extends Controller
             if($laysheet)
             {
                 $prevRolls = collect($laysheet->rolls)->pluck('roll_no')->unique()->toArray();
-                $prevRollsusedQty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
-                    return $q->sum('used_qty');
-                })->toArray();
-                $laysheetPrevRollsTotalUsed = LaysheetRoll::whereIn('roll_no',$prevRolls)
-                ->selectRaw('roll_no, SUM(used_qty) as used_qty')
-                ->groupBy('roll_no')
-                ->pluck('used_qty', 'roll_no')
-                ->toArray();
+                // $prevRollsusedQty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
+                //     return $q->sum('used_qty');
+                // })->toArray();
+                // $laysheetPrevRollsTotalUsed = LaysheetRoll::whereIn('roll_no',$prevRolls)
+                // ->selectRaw('roll_no, SUM(used_qty) as used_qty')
+                // ->groupBy('roll_no')
+                // ->pluck('used_qty', 'roll_no')
+                // ->toArray();
              
-                $st_inv_roll = StInventory::whereIn('roll',$prevRolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
-                foreach ($st_inv_roll as $inv) {
-                    $total_used = $laysheetPrevRollsTotalUsed[$inv->roll] ?? 0;
-                    $curent_used = $prevRollsusedQty[$inv->roll] ?? 0;
-                    $remaining = $inv->qty - ($total_used - $curent_used);
-                    $inv->update([
-                        'laysheet_status'        => 0,
-                        'laysheet_remaining_qty' => $remaining > 0 ? (number_format($remaining,2,'.','') == number_format($inv->qty,2,'.','') ? null : $remaining) : 0,
-                    ]);
+                // $st_inv_roll = StInventory::whereIn('roll',$prevRolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                // foreach ($st_inv_roll as $inv) {
+                //     $total_used = $laysheetPrevRollsTotalUsed[$inv->roll] ?? 0;
+                //     $curent_used = $prevRollsusedQty[$inv->roll] ?? 0;
+                //     $remaining = $inv->qty - ($total_used - $curent_used);
+                //     $inv->update([
+                //         'laysheet_status'        => 0,
+                //         'laysheet_remaining_qty' => $remaining > 0 ? (number_format($remaining,2,'.','') == number_format($inv->qty,2,'.','') ? null : $remaining) : 0,
+                //     ]);
+                // }
+                 if(count($removedRolls) > 0)
+                {
+                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
                 }
                 StIssueRoll::whereIn('roll_no',$prevRolls)->update(['laysheet_status' => 0]);
                 $datetime = date('Y-m-d H:i:s');
                 foreach ($request->rolls as $value) {
+                    // dd($value);
                     if(isset($value['id']) && !empty($value['id']))
                     {
                         LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at', 'avg_consumption'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
                     }else{
                         LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
                     }
+                    StInventory::where('roll',$value['roll_no'])->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $value['remaining_qty']]);
                 }
-                if(count($removedRolls) > 0)
-                {
-                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
-                }
+               
 
                 DB::commit();
                 $data['status'] = 'success';

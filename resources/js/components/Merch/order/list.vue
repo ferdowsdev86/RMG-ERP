@@ -1175,6 +1175,10 @@ export default {
             }
         },
         markAsTBA(row) {
+            if(!this.attributes.tba_access) {
+                $.notify('You are not allowed to do this.', 'error');
+                return ;
+            }
             // this.$refs.inside.closeOption();
             this.$refs.inside.$refs.datatable.click();
             if (confirm(`Are you sure you want to mark '${row.order_code}' as TBA?`)) {
@@ -1204,6 +1208,10 @@ export default {
             }
         },
         unmarkAsTBA(row) {
+            if(!this.attributes.tba_access) {
+                $.notify('You are not allowed to do this.', 'error');
+                return ;
+            }
             // this.$refs.inside.closeOption();
             this.$refs.inside.$refs.datatable.click();
             if (confirm(`Are you sure you want to unmark '${row.order_code}' from TBA?`)) {

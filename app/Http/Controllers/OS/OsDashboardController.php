@@ -78,7 +78,7 @@ class OsDashboardController extends Controller
                         $q->last_sewing_qty = $lastSewQty;
                         $q->achieve_days = '-';
                         $q->status = false;
-                        $remainSewDays = max(0, $today->diffInDays($deliveryDate->copy()->subDays(5), false));
+                        $remainSewDays = max(0, $today->diffInDays($deliveryDate->copy()->subDays(7), false));
                         
                         if ($sewingQty >= $orderQty) {
                             // Order is fully sewn, no action needed
@@ -92,11 +92,16 @@ class OsDashboardController extends Controller
 
                         if ($remainSewDays > 0 && $sewingQty == 0) {
                             // No sewing started and time remains
-                            $q->status = false;
+                            $days = $orderQty < 5000 ? 7 : ($orderQty <= 10000 ? 12 : 15);
+                            $tseDays = $today->copy()->addDays($days);
+                            if($days > $remainSewDays) {
+                                $q->status = true;
+                            }else{
+                                $q->status = false;
+                            }
                             return $q;
                         }
 
-                        
                         $remainingQty = max(0, $orderQty - $sewingQty);
                         $sewAchieveDays = $lastSewQty > 0 ? ceil($remainingQty / $lastSewQty) : PHP_INT_MAX;
                         // If not achievable within remaining days → mark as risky
@@ -369,7 +374,7 @@ class OsDashboardController extends Controller
                                         return false;
                                     }
 
-                                    $sewDeliveryDate = $deliveryDate->copy()->subDays(5);
+                                    $sewDeliveryDate = $deliveryDate->copy()->subDays(7);
                                     $remainSewDays = max(0, $today->diffInDays($sewDeliveryDate, false));
 
                                     if ($remainSewDays === 0) {
@@ -379,7 +384,14 @@ class OsDashboardController extends Controller
 
                                     if ($remainSewDays > 0 && $sewingQty == 0) {
                                         // No sewing started and time remains
-                                        return false;
+                                        // check condition
+                                        $days = $orderQty < 5000 ? 7 : ($orderQty <= 10000 ? 12 : 15);
+                                        $tseDays = $today->copy()->addDays($days);
+                                        if($days > $remainSewDays) {
+                                            return true;
+                                        }else{
+                                            return false;
+                                        }
                                     }
 
                                     $ordClrKey = $order->ord_clr;

@@ -74,6 +74,7 @@ class TransferInventoryController extends Controller
 
     public function rawMaterialTransferList()
     {
+        $unitPermission = explode(',', auth()->user()->unit_permissions);
         $data = DB::table('mbm_production.pr_challan_master as c')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'c.gi_id')
             ->select([
@@ -87,6 +88,7 @@ class TransferInventoryController extends Controller
                         WHEN c.unit_id = 3 THEN 'AQL'
                     END AS from_unit
                 "),
+                "c.to_unit_id",
                 DB::raw("
                     CASE
                         WHEN c.to_unit_id = 1 THEN 'MBM'
@@ -127,6 +129,7 @@ class TransferInventoryController extends Controller
         $data = $data->paginate(10);
         
         return response()->json([
+            'unit_permission' => explode(',', auth()->user()->unit_permissions),
             'data'  => $data->items(),
             'links' => [
                 'first' => $data->url(1),

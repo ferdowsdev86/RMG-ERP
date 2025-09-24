@@ -459,7 +459,7 @@ $(document).on("click", ".courier-document-view", function(){
                 <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table><br>In Words: '+numberToWords(parseInt(total_price))+'</div>\
             </div>\
             <div class="form-group row mx-0 py-2">\
-                <div class="col-lg-10 col-10"></div><div class="col-lg-2 col-2 text-center">For '+ rsp.shipper.hr_unit_name +' <hr class="mb-0 mt-5">Authorized Signature</div>\
+                <div class="col-lg-9 col-10"></div><div class="col-lg-3 col-2 text-center">For '+ rsp.shipper.hr_unit_name +' <hr class="mb-0 mt-5">Authorized Signature</div>\
             </div>';
             if(buyer_bank){
                 cont += '<div class="form-group row mb-0">\

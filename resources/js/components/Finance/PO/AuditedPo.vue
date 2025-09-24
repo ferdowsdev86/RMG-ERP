@@ -5,9 +5,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
           <h4 class="font-weight-bold"><i class="fa fa-list"></i> Audited PO List</h4>
           <div class="card-tools">
-            <a :href="`/accounting/audited-po-list`" class="btn btn-sm btn-primary"
-              >New Audit</a
-            >
+            <a :href="`/accounting/po-audit`" class="btn btn-sm btn-primary">New Audit</a>
           </div>
         </div>
         <div class="card-body">

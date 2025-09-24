@@ -357,10 +357,10 @@ $(document).on("click", ".courier-document-view", function(){
                         <td class="text-center">'+ this.po_no +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_name : '') +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_addt_name : this.po_color.clr_name) +'</td>\
-                        <td class="text-center">'+ (this.meta.size) +'</td>\
-                        <td class="text-center">'+ (this.meta.article) +'</td>\
-                        <td class="text-center">'+ (this.meta.fiber_content) +'</td>\
-                        <td class="text-center">'+ (this.meta.mill) +'</td>\
+                        <td class="text-center">'+ (this.meta ? this.meta.size : '') +'</td>\
+                        <td class="text-center">'+ (this.meta ? this.meta.article : '') +'</td>\
+                        <td class="text-center">'+ (this.meta ? this.meta.fiber_content : '') +'</td>\
+                        <td class="text-center">'+ (this.meta ? this.meta.mill : '') +'</td>\
                         <td class="text-center">'+ this.po_qty +'</td>\
                         <td class="text-right">'+ parseFloat(this.selling_fob) +'</td>\
                         <td class="text-right">'+ qty_price.toFixed(2) +'</td>\

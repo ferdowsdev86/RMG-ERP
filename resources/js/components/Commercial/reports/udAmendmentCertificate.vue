@@ -104,7 +104,7 @@
                                         <br>
                                         <p><b>Subject: </b><span style="text-decoration: underline;">Amendment of UD No. {{ fields.custom_ud_no }} dated {{ fields.custom_ud_date }} against {{ data.sales_contracts_in_string }} Value {{ data.currency_symbol }} {{ this.numberFormat(data.total_sales_contract_value, 2, '.', ',') }} of {{ data.sales_contracts[0].b_name }}, {{ data.sales_contracts[0].b_country }}</span></p>
                                         <br/>
-                                        <p>Back-to-Back {{ data.btb_info_in_string }}</p>
+                                        <p>BBK No. {{ data.btb_info_in_string }}</p>
                                         <br />
                                         <p>These L/C are against form {{ data.sales_contracts_in_string }} Value {{ data.currency_symbol }} {{ this.numberFormat(data.total_sales_contract_value, 2, '.', ',') }} of {{ data.sales_contracts[0].b_name }}, {{ data.sales_contracts[0].b_country }}. We request you incorporate the aforesaid change in the subject UD.</p>
                                         <br />

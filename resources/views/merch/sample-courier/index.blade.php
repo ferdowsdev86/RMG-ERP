@@ -331,7 +331,7 @@ $(document).on("click", ".courier-document-view", function(){
             var order_codes = 
                 "<tr class='text-center'>\
                     <th class='py-1' width='150'>Marks & Number</th>\
-                    <th class='py-1' colspan='6'>Description of Goods</th>\
+                    <th class='py-1' colspan='7'>Description of Goods</th>\
                     <th class='py-1' width='100' rowspan='3'>Qty</th>\
                     <th class='py-1' width='100' rowspan='3'>CIF Unit Price</th>\
                     <th class='py-1' width='100' rowspan='3'>Amount</th>\
@@ -344,6 +344,7 @@ $(document).on("click", ".courier-document-view", function(){
                     <th class='py-1' width='150'>PO No</th>\
                     <th class='py-1' width='150'>PC#</th>\
                     <th class='py-1' width='150'>Color</th>\
+                    <th class='py-1' width='150'>Size</th>\
                     <th class='py-1' width='150'>Art</th>\
                     <th class='py-1' width='150'>Fiber Content</th>\
                     <th class='py-1' width='150'>Mill</th>\
@@ -356,9 +357,10 @@ $(document).on("click", ".courier-document-view", function(){
                         <td class="text-center">'+ this.po_no +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_name : '') +'</td>\
                         <td class="text-center">'+ (rsp.receiver_id == 68 ? this.po_color.clr_addt_name : this.po_color.clr_name) +'</td>\
-                        <td class="text-center"></td>\
-                        <td class="text-center"></td>\
-                        <td class="text-center"></td>\
+                        <td class="text-center">'+ (this.meta.size) +'</td>\
+                        <td class="text-center">'+ (this.meta.article) +'</td>\
+                        <td class="text-center">'+ (this.meta.fiber_content) +'</td>\
+                        <td class="text-center">'+ (this.meta.mill) +'</td>\
                         <td class="text-center">'+ this.po_qty +'</td>\
                         <td class="text-right">'+ parseFloat(this.selling_fob) +'</td>\
                         <td class="text-right">'+ qty_price.toFixed(2) +'</td>\
@@ -401,7 +403,7 @@ $(document).on("click", ".courier-document-view", function(){
                 <td class="text-right"></td>\
             </tr>\
             <tr>\
-                <td class="text-right font-weight-bold" colspan="6">Total</td>\
+                <td class="text-right font-weight-bold" colspan="7">Total</td>\
                 <td class="text-center font-weight-bold">'+ total_qty +'</td>\
                 <td class="text-right font-weight-bold"></td>\
                 <td class="text-right font-weight-bold">'+ total_price.toFixed(2) +'</td>\
@@ -455,6 +457,9 @@ $(document).on("click", ".courier-document-view", function(){
             </div>\
             <div class="form-group row">\
                 <div class="col-lg-12"><table class="table table-bordered fs-14 mb-0">'+order_codes+'</table><br>In Words: '+numberToWords(parseInt(total_price))+'</div>\
+            </div>\
+            <div class="form-group row mx-0 py-2">\
+                <div class="col-lg-10 col-10"></div><div class="col-lg-2 col-2 text-center">For '+ rsp.shipper.hr_unit_name +' <hr class="mb-0 mt-5">Authorized Signature</div>\
             </div>';
             if(buyer_bank){
                 cont += '<div class="form-group row mb-0">\
@@ -615,6 +620,10 @@ $(document).on('click', '#printBtn', function() {
         .fs-8{
             font-size: 8px
         }
+        .col-10{width: 80% !important; float: left !important}
+        .col-2{width: 20% !important; float: right !important}
+        .mb-0{margin-bottom: 0 !important;}
+        .mt-5{margin-top: 3rem !important}
       </style>
     `;
     printWindow.document.write(style);

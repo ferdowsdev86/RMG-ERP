@@ -25,6 +25,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
 
+    // STORE CHALLAN RECEIVE / REJECT
+    Route::patch('receive-store-challan/{challan}', 'TransferInventoryController@challanReceiveAction');
+    Route::patch('reject-store-challan/{challan}', 'TransferInventoryController@challanRejectAction');
+
     //GSL Challan
     Route::resource('gsl-challan', 'GSLChallanController');
     Route::get('gsl-challan-attributes', 'GSLChallanController@attributes');

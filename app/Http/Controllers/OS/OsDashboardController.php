@@ -106,6 +106,7 @@ class OsDashboardController extends Controller
                         $q->achieve_days = (int)$sewAchieveDays??0;
                         return $q;
                     });
+
                     return [
                         'details' => $item,
                         'total' => [
@@ -389,8 +390,11 @@ class OsDashboardController extends Controller
 
                                     // Estimate how many days it would take to finish at current daily rate
                                     $sewAchieveDays = $lastSewQty > 0 ? ceil($sewingRemainingQty / $lastSewQty) : PHP_INT_MAX;
-
-                                    return $sewAchieveDays <= $remainSewDays;
+                                    if ($sewAchieveDays > $remainSewDays) {
+                                        return true;
+                                    }else {
+                                        return false;
+                                    }
                                 });
 
                             // Return final summary per buyer

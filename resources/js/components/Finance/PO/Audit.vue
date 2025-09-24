@@ -22,6 +22,7 @@
                   id="unit_id"
                   :reduce="(unit) => unit.id"
                   v-model="options.filter.unit_id"
+                  class="custom-height-select"
                 ></v-select>
                 <label for="unit_id">Unit</label>
               </div>
@@ -406,7 +407,8 @@ thead th {
 .form-control {
   border-radius: 5px;
 }
-.vs--searchable .vs__dropdown-toggle {
-  height: 35px !important;
+
+.custom-height-select >>> input {
+  height: 25px !important;
 }
 </style>

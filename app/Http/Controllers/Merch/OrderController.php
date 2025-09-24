@@ -106,6 +106,7 @@ class OrderController extends Controller
             $data['po_list'] = auth()->user()->can("PO List");
             $data['buyer_permission'] = auth()->user()->buyer_permissions();
             $data['booking_report'] = auth()->user()->can("Booking Report");
+            $data['tba_access'] = auth()->user()->can("Assign Order TBA");
             $data['lc_contract_no'] = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
             $result['values'] = $data;
             $result['type'] = 'success';

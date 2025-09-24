@@ -9953,7 +9953,7 @@ class ReportBuilderController extends Controller
             $currencySymbol = $btbs->isNotEmpty() ? ($btbs[0]->lc_currency == 'USD' ? 'US$' : $btbs[0]->lc_currency) : '';
 
             $btbInfoInString = $btbs->map(function ($btb) {
-                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " .
+                return "#{$btb->bbk_reference_no} Dt.{$btb->lc_date} value " .
                     ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) .
                     number_format($btb->total_amend_amount, 2, '.', ',') .
                     " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') .

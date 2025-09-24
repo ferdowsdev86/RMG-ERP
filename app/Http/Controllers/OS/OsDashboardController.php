@@ -74,23 +74,35 @@ class OsDashboardController extends Controller
                         $orderQty = $q->order_qty ?? 0;
                         $sewingQty = $q->prod_qty ?? 0;
                         $deliveryDate = $q->delivery_date ? Carbon::parse($q->delivery_date) : null;
+                        $lastSewQty = $latestSewingQty[$q->os_order_id] ?? 0;
+                        $q->last_sewing_qty = $lastSewQty;
+                        $q->achieve_days = '-';
                         $q->status = false;
                         $remainSewDays = max(0, $today->diffInDays($deliveryDate->copy()->subDays(5), false));
-
-                        // If deadline is now or past, or no sewing started with time remaining → mark as risky
-                        if ($remainSewDays === 0 || ($remainSewDays > 0 && $sewingQty == 0)) {
+                        
+                        if ($sewingQty >= $orderQty) {
+                            // Order is fully sewn, no action needed
+                            return $q;
+                        }
+                        if ($remainSewDays === 0) {
+                            // Deadline is today or past
                             $q->status = true;
+                            return $q;
                         }
 
-                        $lastSewQty = $latestSewingQty[$q->os_order_id] ?? 0;
+                        if ($remainSewDays > 0 && $sewingQty == 0) {
+                            // No sewing started and time remains
+                            $q->status = false;
+                            return $q;
+                        }
+
+                        
                         $remainingQty = max(0, $orderQty - $sewingQty);
                         $sewAchieveDays = $lastSewQty > 0 ? ceil($remainingQty / $lastSewQty) : PHP_INT_MAX;
-
                         // If not achievable within remaining days → mark as risky
                         if ($sewAchieveDays > $remainSewDays) {
                             $q->status = true;
                         }
-                        $q->last_sewing_qty = $lastSewQty;
                         $q->achieve_days = (int)$sewAchieveDays??0;
                         return $q;
                     });

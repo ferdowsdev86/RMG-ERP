@@ -76,6 +76,18 @@ class SampleOrderPoImport implements ToCollection, WithHeadingRow
 
                 $poId = DB::table("mr_purchase_order")->insertGetId($data);
 
+                DB::table("mr_po_meta")->insert([
+                    'po_id' => $poId,
+                    'mill' => $row['mill'],
+                    'article' => $row['article'],
+                    'size' => $row['size'],
+                    'fiber_content' => $row['fiber_content'],
+                    'remarks' => $row['remarks'],
+                    'quantity' => $row['quantity'],
+                    'unit_price' => $row['unit_price'],
+                    'amount' => $row['amount']
+                ]);
+
                 $this->_insertPoSize(
                     (int) $this->_orderInfo["b_id"],
                     (int) $this->_orderInfo["order_id"],

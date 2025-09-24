@@ -2862,8 +2862,10 @@ export default {
             this.inputField.total_roll_qty = this.totalRollQuantity;
             if(type === 1)
             {
+                this.inputField.clear_inspection_data = true;
                 this.btnDisable = this.btnLoader = true;
             }else{
+                this.inputField.clear_inspection_data = false;
                 this.btnDisableTransfer = this.btnLoaderTransfer = true;
             }
 

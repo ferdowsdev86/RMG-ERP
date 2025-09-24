@@ -17,6 +17,7 @@ use App\Models\Commercial\ExportMaster;
 use App\Models\StoreInventory\StStocks;
 use App\Services\Finance\FinanceService;
 use App\Models\Production\DailyProduction;
+use App\Models\Production\PrChallanMaster;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
@@ -692,6 +693,15 @@ class NewChallanController extends Controller
                     }
                 }
             } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16 && empty($request->os_unit_id)) {
+                if ($pr_challan_master_id) {
+                    $challanMaster = PrChallanMaster::find($pr_challan_master_id);
+                    
+                    $challanMaster->update([
+                        'store_rcv_status' => PrChallanMaster::STORE_RCV_STATUS_FLOATING,
+                        'inspection_data_clearable' => $request->clear_inspection_data,
+                    ]);
+                }
+                
                 $challan_rolls = [];
                 $date = date('Y-m-d H:i:s');
                 // dd($request->rolls);
@@ -737,123 +747,137 @@ class NewChallanController extends Controller
                         ->orderBy('f.id','asc')
                         ->get();
 
-
                 $bin_rolls = collect($rolls)->whereNotNull('bin_id');
                 // dd($bin_rolls);
 
+                $rollIds = collect($rolls)->pluck('id')->all();//plucked all roll ids
+                $rollNos = collect($rolls)->pluck('roll_no')->all();
                 if($bin_rolls->count() > 0) { // binned roll selected
-                    $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
-                        $roll = collect($q)->first();
+                    DB::table("mbm_store_inventory.st_inventory as i")
+                        ->whereIn('roll', (array) $rollNos) // ensures array
+                        ->update([
+                            'unit_id'          => null,
+                            'inp_from_unit_id' => (int) $request->unit,
+                            'inp_to_unit_id'   => (int) $request->to_unit,
+                        ]);
+                    // $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
+                    //     $roll = collect($q)->first();
 
-                        return (Object)[
-                            'order_id' => $roll->order_id,
-                            'clr_id' => $roll->aw_clr_id,
-                            'item_id' => $roll->mr_cat_item_id,
-                            'art_id' => $roll->art_id,
-                            'unit_id' => $roll->receiver_unit_id,
-                            'qty'     => collect($q)->sum('transferable_qty')
-                        ];
-                    })->values();
+                    //     return (Object)[
+                    //         'order_id' => $roll->order_id,
+                    //         'clr_id' => $roll->aw_clr_id,
+                    //         'item_id' => $roll->mr_cat_item_id,
+                    //         'art_id' => $roll->art_id,
+                    //         'unit_id' => $roll->receiver_unit_id,
+                    //         'qty'     => collect($q)->sum('transferable_qty')
+                    //     ];
+                    // })->values();
 
-                    foreach ($order_stock_groups as $stock_order) {
-                        // if ($stock_order->qty == 0) { // non transferable as no remaining found
-                        //     DB::rollBack();
+                    // foreach ($order_stock_groups as $stock_order) {
+                    //     // if ($stock_order->qty == 0) { // non transferable as no remaining found
+                    //     //     DB::rollBack();
 
-                        //     return response()->json(['status' => 'error', 'message' => 'Unable to transfer roll as no yds qty remain.'], 400);
-                        // }
-                        // $group =  $stock_order->order_id.'_'.$stock_order->clr_id.'_'.$stock_order->item_id.'_'.$stock_order->art_id.'_'.$stock_order->unit_id;
-                        $order_stock = DB::table('mbm_store_inventory.st_stocks as ss')
-                                        ->join('mr_order_entry as o','ss.order_id','o.order_id')
-                                        ->where([
-                                            'ss.order_id' => $stock_order->order_id,
-                                            'ss.clr_id'   => $stock_order->clr_id,
-                                            'ss.item_id'  => $stock_order->item_id,
-                                            'ss.art_id'   => $stock_order->art_id,
-                                            'ss.unit_id'   => $stock_order->unit_id,
-                                        ])
-                                        ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
-                                        ->first();
+                    //     //     return response()->json(['status' => 'error', 'message' => 'Unable to transfer roll as no yds qty remain.'], 400);
+                    //     // }
+                    //     // $group =  $stock_order->order_id.'_'.$stock_order->clr_id.'_'.$stock_order->item_id.'_'.$stock_order->art_id.'_'.$stock_order->unit_id;
+                    //     $order_stock = DB::table('mbm_store_inventory.st_stocks as ss')
+                    //                     ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                    //                     ->where([
+                    //                         'ss.order_id' => $stock_order->order_id,
+                    //                         'ss.clr_id'   => $stock_order->clr_id,
+                    //                         'ss.item_id'  => $stock_order->item_id,
+                    //                         'ss.art_id'   => $stock_order->art_id,
+                    //                         'ss.unit_id'   => $stock_order->unit_id,
+                    //                     ])
+                    //                     ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
+                    //                     ->first();
 
-                        if (is_null($order_stock)) {
-                            throw new UserDisplayableException("Stock not found!");
-                        }
+                    //     if (is_null($order_stock)) {
+                    //         throw new UserDisplayableException("Stock not found!");
+                    //     }
 
-                        if($order_stock) {
-                            if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
-                                $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
-                                DB::rollBack();
-                                return $data;
-                            }
-                            $stock  = StoreInventoryStocks::find($order_stock->id);
-                            $stock->qty = $stock->qty - $stock_order->qty;
-                            $stock->receive_qty = $stock->receive_qty - $stock_order->qty;
-                            $stock->update();
-                        }
+                    //     if($order_stock) {
+                    //         if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
+                    //             $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
+                    //             DB::rollBack();
+                    //             return $data;
+                    //         }
+                    //         $stock  = StoreInventoryStocks::find($order_stock->id);
+                    //         $stock->qty = $stock->qty - $stock_order->qty;
+                    //         $stock->receive_qty = $stock->receive_qty - $stock_order->qty;
+                    //         $stock->update();
+                    //     }
 
-                        // create/ update new stock
-                        // first find if there is any stock
-                        $stockInDestinationUnit = DB::table('mbm_store_inventory.st_stocks as ss')
-                                        ->join('mr_order_entry as o','ss.order_id','o.order_id')
-                                        ->where([
-                                            'ss.order_id' => $stock_order->order_id,
-                                            'ss.clr_id'   => $stock_order->clr_id,
-                                            'ss.item_id'  => $stock_order->item_id,
-                                            'ss.art_id'   => $stock_order->art_id,
-                                            'ss.unit_id'  => $request->to_unit,
-                                        ])
-                                        ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
-                                        ->first();
+                    //     // create/ update new stock
+                    //     // first find if there is any stock
+                    //     $stockInDestinationUnit = DB::table('mbm_store_inventory.st_stocks as ss')
+                    //                     ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                    //                     ->where([
+                    //                         'ss.order_id' => $stock_order->order_id,
+                    //                         'ss.clr_id'   => $stock_order->clr_id,
+                    //                         'ss.item_id'  => $stock_order->item_id,
+                    //                         'ss.art_id'   => $stock_order->art_id,
+                    //                         'ss.unit_id'  => $request->to_unit,
+                    //                     ])
+                    //                     ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
+                    //                     ->first();
 
-                        if (!is_null($stockInDestinationUnit)) {
-                            $stock = StoreInventoryStocks::find($stockInDestinationUnit->id);
-                            $stock->increment('qty', $stock_order->qty);
-                            $stock->increment('receive_qty', $stock_order->qty);
-                            $stock->update();
-                        } else { // no stock found in destination unit
-                            $sendingUnitStockRow = collect(DB::table('mbm_store_inventory.st_stocks as ss')
-                                        ->join('mr_order_entry as o','ss.order_id','o.order_id')
-                                        ->where([
-                                            'ss.order_id' => $stock_order->order_id,
-                                            'ss.clr_id'   => $stock_order->clr_id,
-                                            'ss.item_id'  => $stock_order->item_id,
-                                            'ss.art_id'   => $stock_order->art_id,
-                                            'ss.unit_id'   => $stock_order->unit_id,
-                                        ])
-                                        ->select('ss.*')
-                                        ->first())->toArray();
-                                        // dd($sendingUnitStockRow);
+                    //     if (!is_null($stockInDestinationUnit)) {
+                    //         $stock = StoreInventoryStocks::find($stockInDestinationUnit->id);
+                    //         $stock->increment('qty', $stock_order->qty);
+                    //         $stock->increment('receive_qty', $stock_order->qty);
+                    //         $stock->update();
+                    //     } else { // no stock found in destination unit
+                    //         $sendingUnitStockRow = collect(DB::table('mbm_store_inventory.st_stocks as ss')
+                    //                     ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                    //                     ->where([
+                    //                         'ss.order_id' => $stock_order->order_id,
+                    //                         'ss.clr_id'   => $stock_order->clr_id,
+                    //                         'ss.item_id'  => $stock_order->item_id,
+                    //                         'ss.art_id'   => $stock_order->art_id,
+                    //                         'ss.unit_id'   => $stock_order->unit_id,
+                    //                     ])
+                    //                     ->select('ss.*')
+                    //                     ->first())->toArray();
+                    //                     // dd($sendingUnitStockRow);
 
-                            $receivingUnitStockRow = $sendingUnitStockRow;
-                            $receivingUnitStockRow['unit_id'] = $request->to_unit;
-                            $receivingUnitStockRow['qty'] = $stock_order->qty;
-                            $receivingUnitStockRow['receive_qty'] = $stock_order->qty;
-                            unset($receivingUnitStockRow['id']);
-                            // dd($receivingUnitStockRow);
+                    //         $receivingUnitStockRow = $sendingUnitStockRow;
+                    //         $receivingUnitStockRow['unit_id'] = $request->to_unit;
+                    //         $receivingUnitStockRow['qty'] = $stock_order->qty;
+                    //         $receivingUnitStockRow['receive_qty'] = $stock_order->qty;
+                    //         unset($receivingUnitStockRow['id']);
+                    //         // dd($receivingUnitStockRow);
 
-                            DB::table("mbm_store_inventory.st_stocks")->insert($receivingUnitStockRow);
-                        }
+                    //         DB::table("mbm_store_inventory.st_stocks")->insert($receivingUnitStockRow);
+                    //     }
 
-                    }
+                    // }
 
-                    // Change the unit id of the transferring roll
-                    // DB::table("mbm_store_inventory.st_inventory")->whereIn('id',$bin_rolls->pluck('id')->toArray())->update(['unit_id', $request->to_unit]);
-                    $invRolls = $bin_rolls->pluck('roll_no')->filter()->toArray();
-                    if (!empty($invRolls)) {
-                        DB::table("mbm_store_inventory.st_inventory")
-                            ->whereIn('roll', $invRolls)
-                            ->update([
-                                'unit_id' => (int) $request->to_unit // cast to int if numeric
-                            ]);
-                    }
+                    // // Change the unit id of the transferring roll
+                    // // DB::table("mbm_store_inventory.st_inventory")->whereIn('id',$bin_rolls->pluck('id')->toArray())->update(['unit_id', $request->to_unit]);
+                    // $invRolls = $bin_rolls->pluck('roll_no')->filter()->toArray();
+                    // if (!empty($invRolls)) {
+                    //     DB::table("mbm_store_inventory.st_inventory")
+                    //         ->whereIn('roll', $invRolls)
+                    //         ->update([
+                    //             'unit_id' => (int) $request->to_unit // cast to int if numeric
+                    //         ]);
+                    // }
 
                     // StInventory::whereIn('roll', collect($bin_rolls)->pluck('roll_no')->all())->delete();
                 }
 
-                $rollIds = collect($rolls)->pluck('id')->all();//plucked all roll ids
-                if ($request->saveOrTransfer == 1) {
-                    DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id',$rollIds)->delete();
-                    DB::table('mbm_store_inventory.fabric_four_point_defects')->whereIn('fcr_id',$rollIds)->delete();
-                }
+                DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->whereIn('f.roll_no', (array) $rollNos) // ensures array
+                    ->update([
+                        'unit_id'          => null,
+                        'inp_from_unit_id' => (int) $request->unit,
+                        'inp_to_unit_id'   => (int) $request->to_unit,
+                    ]);
+                // if ($request->saveOrTransfer == 1) {
+                //     DB::table('mbm_store_inventory.fabric_wash_shrinkages')->whereIn('fcr_id',$rollIds)->delete();
+                //     DB::table('mbm_store_inventory.fabric_four_point_defects')->whereIn('fcr_id',$rollIds)->delete();
+                // }
                 $createdBy = auth()->user()->id;
                 $challan_no = $request->challan_no;
 
@@ -870,72 +894,72 @@ class NewChallanController extends Controller
                 {
                     TransferChallanRoll::insert($challnRolls);
                 }
-                $color_articles = collect($rolls)->groupBy('color_article')->map(function($q) use ($request){
-                    $data = $q->first();
-                    return (Object)[
-                        'clr_id' => $data->pm_clr_id,
-                        'art_id' => $data->article_id,
-                        'unit_id' => $request->to_unit
-                    ];
-                })->values();
+                // $color_articles = collect($rolls)->groupBy('color_article')->map(function($q) use ($request){
+                //     $data = $q->first();
+                //     return (Object)[
+                //         'clr_id' => $data->pm_clr_id,
+                //         'art_id' => $data->article_id,
+                //         'unit_id' => $request->to_unit
+                //     ];
+                // })->values();
 
-                $inspection_result_list = [];
-                foreach ($color_articles as $value) {
-                    $inspection_results = InspectionResult::where(['gi_id'=>$request->gi_id,'clr_id' => $value->clr_id,
-                        'art_id' => $value->art_id,
-                        'unit_id' => $value->unit_id])->first();
-                    if(!$inspection_results)
-                    {
-                        $inspection_results = InspectionResult::create([
-                            'gi_id'=>$request->gi_id,
-                            'clr_id' => $value->clr_id,
-                            'art_id' => $value->art_id,
-                            'unit_id' => $value->unit_id,
-                            'created_by' => $createdBy,
-                            'updated_by' => $createdBy,
-                        ]);
-                    }
+                // $inspection_result_list = [];
+                // foreach ($color_articles as $value) {
+                //     $inspection_results = InspectionResult::where(['gi_id'=>$request->gi_id,'clr_id' => $value->clr_id,
+                //         'art_id' => $value->art_id,
+                //         'unit_id' => $value->unit_id])->first();
+                //     if(!$inspection_results)
+                //     {
+                //         $inspection_results = InspectionResult::create([
+                //             'gi_id'=>$request->gi_id,
+                //             'clr_id' => $value->clr_id,
+                //             'art_id' => $value->art_id,
+                //             'unit_id' => $value->unit_id,
+                //             'created_by' => $createdBy,
+                //             'updated_by' => $createdBy,
+                //         ]);
+                //     }
 
-                    if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
-                    {
-                        $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
-                    }
-                }
+                //     if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
+                //     {
+                //         $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
+                //     }
+                // }
 
-                $roll_counter = 0;
-                if($request->saveOrTransfer == 1)
-                {
-                    foreach ($rolls as $key => $roll) {
-                        $rollUpdate = FabricColorRoll::where('id',$roll->id)->update([
-                            'unit_id' =>  $request->to_unit, 'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
-                            'shrinkage_group' => null,'shade' => null,'total_point' => null,'avg_point' => null,
-                            'fabric_length' => null,'fp_status' => 0, 'fp_comment' => null,'fp_by' => null,
-                            'fp_date' => null,'total_first_pt' => null,'total_second_pt' => null,'total_third_pt' => null,
-                            'total_fourth_pt' => null,'inv_point' => null,'inv_weight' => null,'inv_net_weight' => null,
-                            'fabric_width' => null,'fabric_width_first' => null,'fabric_width_middle' => null,'fabric_width_last' => null,
-                            'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
-                            'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
-                            'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                            'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->article_id] ?? null
-                        ]);
-                        if($rollUpdate)
-                        {
-                            $roll_counter++;
-                        }
-                    }
-                }else{
+                // $roll_counter = 0;
+                // if($request->saveOrTransfer == 1)
+                // {
+                //     foreach ($rolls as $key => $roll) {
+                //         $rollUpdate = FabricColorRoll::where('id',$roll->id)->update([
+                //             'unit_id' =>  $request->to_unit, 'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
+                //             'shrinkage_group' => null,'shade' => null,'total_point' => null,'avg_point' => null,
+                //             'fabric_length' => null,'fp_status' => 0, 'fp_comment' => null,'fp_by' => null,
+                //             'fp_date' => null,'total_first_pt' => null,'total_second_pt' => null,'total_third_pt' => null,
+                //             'total_fourth_pt' => null,'inv_point' => null,'inv_weight' => null,'inv_net_weight' => null,
+                //             'fabric_width' => null,'fabric_width_first' => null,'fabric_width_middle' => null,'fabric_width_last' => null,
+                //             'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
+                //             'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
+                //             'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
+                //             'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->article_id] ?? null
+                //         ]);
+                //         if($rollUpdate)
+                //         {
+                //             $roll_counter++;
+                //         }
+                //     }
+                // }else{
 
-                    $rollUpdate = FabricColorRoll::whereIn('id',collect($request->rolls)->pluck('id')->toArray())->update([
-                        'unit_id' => $request->to_unit,'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->art_id] ?? null]);
-                    if($rollUpdate)
-                    {
-                        $roll_counter = count($request->rolls);
-                    }
-                }
-                if($roll_counter == count($request->rolls))
-                {
-                    InspectionResult::whereDoesntHave('rolls')->delete();
-                }
+                //     $rollUpdate = FabricColorRoll::whereIn('id',collect($request->rolls)->pluck('id')->toArray())->update([
+                //         'unit_id' => $request->to_unit,'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->art_id] ?? null]);
+                //     if($rollUpdate)
+                //     {
+                //         $roll_counter = count($request->rolls);
+                //     }
+                // }
+                // if($roll_counter == count($request->rolls))
+                // {
+                //     InspectionResult::whereDoesntHave('rolls')->delete();
+                // }
             } elseif($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2)
             {
                 $rcv_accessories = collect($request->accessories)->where('transfer_qty','>',0)->values()->toArray();

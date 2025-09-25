@@ -1959,7 +1959,7 @@ class StoreIssueController extends Controller
                 $q->tex_name = $q->tex_id !=null?', #Tex: '.$texs[$q->tex_id]->tex_name:'';
                 $q->thread_brand = $q->thread_brand !=null?', #Brand: '.$thread_brands[$q->thread_brand]->name:'';
                 $q->tape_name = $q->tape_id !=null?', #Tape: '.$tapes[$q->tape_id]->tape_color:'';
-                $q->size_name = $q->size_id !=null?', #Size: '.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_name = $q->size_id !=null?', #Size: '.($sizes[$q->size_id]->mr_product_pallete_name??''):'';
                 $q->size_length_size = $q->size_length;
                 $q->size_length = $q->size_length !=null?', #Length: '.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->thread_brand.$q->tex_name;
@@ -2009,7 +2009,7 @@ class StoreIssueController extends Controller
                 $item->total_booking = $q->sum('booking_qty')??0;
                 return $item;
             });
-            // dd($getItems);
+            
             $data['value'] = $getItems;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -2045,6 +2045,7 @@ class StoreIssueController extends Controller
                     ->whereIn('inv.item_id', $getItems)
                     ->where('inv.unit_id', $request->unit_id)
                     ->where('inv.remaining_qty', '>', 0)
+                    ->where('inv.is_shade_approve', true)
                     ->get()
                     ->groupBy('item_clr', true);
                     // dd($getInventory);

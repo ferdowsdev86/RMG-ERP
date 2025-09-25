@@ -44,6 +44,7 @@
                             :columns="columns"
                             ref="inside"
                             :exports="exports"
+                            @clicked="handleClickTba"
                         />
                     </div>
                 </div>
@@ -828,6 +829,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: this.renderOrderNo,
+                    stickyLeft: true,
                 },
                 {
                     title: "Unit",
@@ -1010,7 +1012,7 @@ export default {
                 },
                 {
                     title: "TBA",
-                    type: "custom-html",
+                    type: "custom-click",
                     key: "status",
                     isVisible: true,
                     isFilter: false,
@@ -1165,7 +1167,18 @@ export default {
         }
     },
     methods: {
+        handleClickTba(row) {
+            if(row.is_tba == '0') {
+                this.markAsTBA(row);
+            } else {
+                this.unmarkAsTBA(row);
+            }
+        },
         markAsTBA(row) {
+            if(!this.attributes.tba_access) {
+                $.notify('You are not allowed to do this.', 'error');
+                return ;
+            }
             // this.$refs.inside.closeOption();
             this.$refs.inside.$refs.datatable.click();
             if (confirm(`Are you sure you want to mark '${row.order_code}' as TBA?`)) {
@@ -1195,6 +1208,10 @@ export default {
             }
         },
         unmarkAsTBA(row) {
+            if(!this.attributes.tba_access) {
+                $.notify('You are not allowed to do this.', 'error');
+                return ;
+            }
             // this.$refs.inside.closeOption();
             this.$refs.inside.$refs.datatable.click();
             if (confirm(`Are you sure you want to unmark '${row.order_code}' from TBA?`)) {

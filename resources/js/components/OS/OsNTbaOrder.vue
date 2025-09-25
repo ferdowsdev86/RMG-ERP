@@ -3,11 +3,11 @@
         <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
             <thead>
                 <tr class="bg-primary">
-                <th class="text-center bg-custom text-white">Unit</th>
-                <th class="empty-cell"
-                        width="1%"
-                    ></th>
-                <th :colspan="$parent.orderDataKeys[month].length+1" class="text-center bg-custom text-white" v-for="month in $parent.months" :key="month">{{ $parent.formatMonth(month) }}</th>
+                    <th class="text-center bg-custom text-white">Unit</th>
+                    <th class="empty-cell"
+                            width="1%"
+                        ></th>
+                    <th nowrap :colspan="$parent.orderDataKeys[month].length+1" class="text-center bg-custom text-white" v-for="month in $parent.months" :key="month">{{ $parent.formatMonth(month) }}</th>
                 </tr>
                 <tr>
                     <th>Buyer ID <i class="las la-arrow-right"></i></th>
@@ -32,10 +32,14 @@
                         <td :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'cursor: pointer;'" v-for="buyer in $parent.orderDataKeys[month]" :key="month + '-' + buyer"
                             :class="['text-center']">
                             <a :href="url+'/os/orders/create?buyer='+buyer+'&month_year='+month" target="_blank" v-if="$parent.getUnitName(uId) == 'TBA'" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Click for allocation" class="text-primary">
-                                {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
+                                <!-- {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }} -->
+                                {{ buyerData?.[month]?.buyer?.[buyer]?.qty || '-' }}
                             </a>
-                            <a v-else @click="$parent.getDetails(uId, month, buyer)" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Click for details" class="text-primary">
-                                {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }}
+                            <a v-else @click="$parent.getDetails(uId, month, buyer)" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Click for details" class="text-primary"
+                            :class="buyerData?.[month]?.buyer?.[buyer]?.status == true?'text-danger fwb':''"
+                            >
+                                <!-- {{ $parent.formatCell($parent.getBuyerQty(buyerData[month].buyer, buyer)) }} -->
+                                {{ buyerData?.[month]?.buyer?.[buyer]?.qty || '-' }}
                             </a>
                         </td>
                         <td @click="$parent.getDetails(uId, month, null)" v-if="$parent.orderDataKeys[month].length > 0" :style="$parent.getUnitName(uId) == 'TBA' ? 'background-color: #fbdddd; font-weight: 700; cursor: pointer;' : 'background-color: #fce1d1; font-weight: 700; cursor: pointer;'" class="text-center">{{ $parent.formatCell(buyerData[month].total) }}</td>

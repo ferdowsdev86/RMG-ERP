@@ -25,6 +25,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
 
+    // STORE CHALLAN RECEIVE / REJECT
+    Route::patch('receive-store-challan/{challan}', 'TransferInventoryController@challanReceiveAction');
+    Route::patch('reject-store-challan/{challan}', 'TransferInventoryController@challanRejectAction');
+
     //GSL Challan
     Route::resource('gsl-challan', 'GSLChallanController');
     Route::get('gsl-challan-attributes', 'GSLChallanController@attributes');
@@ -425,6 +429,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('stock-check-report-data', 'GateIn2InventoryController@stockCheckData');
     Route::get('get-warehouse-n-bins', 'GateIn2InventoryController@getWarehouseNBins');
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
+    Route::get('gate-in-to-inventory-items', 'GateIn2InventoryController@items');
     // Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReportOptimized');
     Route::get('gate-in-to-inventory-report', function () {
         $category = request()->query('category');

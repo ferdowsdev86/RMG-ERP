@@ -81,6 +81,9 @@ class CuttingReconciliationReportController extends Controller
             c.clr_addt_name as color_addt_name,
             CONCAT_WS('_',o.order_id,c.clr_id) as order_color,
             CONCAT_WS('_',o.order_id,c.clr_id,cpm.id) as gkey,
+            GROUP_CONCAT(DISTINCT po.po_id SEPARATOR ', ') as po_id,
+            GROUP_CONCAT(DISTINCT po.po_ex_fty SEPARATOR ', ') as po_ex_fty,
+            GROUP_CONCAT(DISTINCT CONCAT(po.po_id, ':', po.export_status) SEPARATOR ', ') as export_status,
             bcm.id as first_bundle_id,cpm.replaced_qty as part_replaced_qty,
             bcm.created_at as start_date,o.mr_buyer_b_id as buyer_id
         ")
@@ -109,8 +112,6 @@ class CuttingReconciliationReportController extends Controller
         ->orderBy('cpm.id','DESC')
         ->orderBy('bcm.created_at','ASC')
         ->get();
-
-        // dd($order_colors);
 
         $order_ids = $order_colors->pluck('order_id')->unique()->all();
         $clr_ids = $order_colors->pluck('clr_id')->unique()->all();
@@ -238,6 +239,25 @@ class CuttingReconciliationReportController extends Controller
 
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,$cutting_laysheets,
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list,$order_unused_rolls){
+            $po_ex_fty = explode(', ',$q->po_ex_fty);
+            // $export_status = explode(', ',$q->export_status);
+            // $total_export = collect($export_status)->map(function($es){
+            //     return explode(':',$es);
+            // })->filter(function($es){
+            //     return isset($es[1]) && $es[1] != 3;
+            // })->count();
+            // $q->fully_exported = $total_export == count($export_status) ? true : false;
+            if(count($po_ex_fty) > 1)
+            {
+                rsort($po_ex_fty); // sort descending
+            }
+            $q->last_shipment_date = $po_ex_fty[0];
+            $q->alert_bg = '';
+            if(empty($q->close_date))
+            {
+                $q->alert_bg = $q->last_shipment_date <= date('Y-m-d') ? 'bg-danger text-white' : '';
+            }
+
             $rolls = isset($laysheet_rolls[$q->cpm_id]) ? $laysheet_rolls[$q->cpm_id] : [];
             $roll_no_list = $rolls->roll_list ?? [];
 
@@ -329,7 +349,8 @@ class CuttingReconciliationReportController extends Controller
             $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
 
-            $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
+            $q->achieve_consumption = $q->clr_qty > 0 ? number_format($q->total_fabric_used_qty/$q->clr_qty,2,'.','') : 0;
+            // $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
             $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
             $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);
             // dd($q->total_fabric_length,$q->total_fabric_used_qty,$q->end_bit,$q->unused_rolls_qty);
@@ -338,7 +359,7 @@ class CuttingReconciliationReportController extends Controller
             // dd($q);
             return $q;
         })->where('issue_qty','>',0)->values();
-
+// dd($order_colors);
         return response()->json(compact('order_colors',
         'cutting_laysheets',
         'unit_id','cut_from_start_date','cut_to_start_date','cut_from_end_date',

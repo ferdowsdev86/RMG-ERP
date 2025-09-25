@@ -438,6 +438,69 @@
                 </div>
             </div>
         </div>
+
+        <div id="splTrack-modal" v-if="showStock" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+              class="modal fade show" style="
+                  display: block;
+                  padding-left: 0px;
+                  background: rgba(0, 0, 0, 0.5);
+                  overflow: scroll;
+              " aria-modal="true">
+              <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 150px auto;  left: 0;">
+                  <div class="modal-content" style="height: auto !important;">
+                     <div class="modal-header d-flex justify-content-start">
+                        <a class="view prev_btn-job" @click="showStock = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            Stock List
+                        </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;height:400px;overflow:scroll;">
+                        <table class="table table-bordered table-sm table-head w-100">
+                            <thead>
+                                <tr class="text-center">
+                                    <th class="bg-primary text-white">Sl</th>
+                                    <th class="bg-primary text-white">Shade</th>
+                                    <th class="bg-primary text-white">Brand</th>
+                                    <th class="bg-primary text-white">Tex</th>
+                                    <th class="bg-primary text-white">Length</th>
+                                    <th class="bg-primary text-white">Type</th>
+                                    <th class="bg-primary text-white">UOM</th>
+                                    <th class="bg-primary text-white">Stock</th>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td><input type="text" v-model="search_params.shade_name" class="form-control" /></td>
+                                    <td><input type="text" v-model="search_params.brand_name" class="form-control" /></td>
+                                    <td><input type="text" v-model="search_params.tex_name" class="form-control" /></td>
+                                    <td><input type="text" v-model="search_params.length" class="form-control" /></td>
+                                    <td><input type="text" v-model="search_params.tex_type" class="form-control" /></td>
+                                    <td class="text-right"><button type="button" class="btn btn-sm btn-danger" @click="resetSearch()"><i class="fa fa-undo"></i></button></td>
+                                    <td class="text-right font-weight-bold"><b>{{ stockList.reduce((total,{stock_qty}) => parseFloat(total)+parseFloat(stock_qty||0),0) }}</b></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                 <template v-if="stockList.length > 0">
+                                    <tr v-for="(stock,i) in stockList" :key="i">
+                                        <td class="text-center">{{ i+1 }}</td>
+                                        <td class="text-center">{{ stock.shade_name }}</td>
+                                        <td class="text-center">{{ stock.brand_name }}</td>
+                                        <td class="text-center">{{ stock.tex_name }}</td>
+                                        <td class="text-center">{{ stock.length }}M</td>
+                                        <td class="text-center">{{ stock.tex_type }}</td>
+                                        <td class="text-center">CONE</td>
+                                        <td class="text-center">{{ stock.stock_qty }}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 
@@ -453,6 +516,7 @@ export default {
             texCountArray: [0, 1],
             priceFlag: false,
             qtyFlag: false,
+            showStock:false,
             garments_qty: 0,
             bookingInfo: {},
             totalGarmentQty: 0,
@@ -468,7 +532,14 @@ export default {
             alert_msg:null,
             alert_flag:false,
             max_allowed_pct:0.15,
-            allStockData:[]
+            allStockData:[],
+            search_params:{
+                shade_name:null,
+                tex_name:null,
+                brand_name:null,
+                tex_type:null,
+                length:null
+            },
         }
     },
     created() {
@@ -488,6 +559,16 @@ export default {
 
     },
     methods: {
+        resetSearch()
+        {
+            this. search_params = {
+                shade_name:null,
+                tex_name:null,
+                brand_name:null,
+                tex_type:null,
+                length:null
+            };
+        },
         async fetchShades()
         {
             await
@@ -1489,7 +1570,26 @@ export default {
                     return this.final_total_booking_value = this.totalBookingValue;
                 }
             }
+        },
+        stockList()
+        {
+            let stock = Object.values(this.allStockData).length > 0 ? Object.values(this.allStockData).filter(item => {
+                const anyConditionNonEmpty = Object.values(this.search_params).some(
+                    value => value && value.trim() !== ''
+                );
+
+                if (!anyConditionNonEmpty) return true;
+
+                return Object.entries(this.search_params).every(([key, conditionValue]) => {
+                    const itemValue = (item[key] || '').toString().toLowerCase();
+                    return conditionValue
+                        ? itemValue.includes(conditionValue.toLowerCase().trim())
+                        : true;
+                });
+            }) : [];
+            return stock;
         }
+
     },
 }
 </script>

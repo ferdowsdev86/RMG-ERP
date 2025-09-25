@@ -1051,8 +1051,12 @@ class RollUpdateController extends Controller
                     'fcr.avg_shrinkage_length',
                     'fcr.avg_shrinkage_width',
                     'fcr.wash_type',
-                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name")
+                    DB::raw("CONCAT(aw_clr_name, '-', IFNULL (aw_clr_addt_name, '')) as color_name"),
+                    'inv.id as inv_id',
+                    'inv.bin_id',
+                    'inv.is_shade_approve'
                 )
+                ->leftJoin("mbm_store_inventory.st_inventory as inv", "inv.roll", "fcr.roll_no")
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
                 ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
@@ -1217,7 +1221,8 @@ class RollUpdateController extends Controller
             })->keyBy('order_id');
             // dd($orderPoData);
             // Retrieve order IDs and related data
-            $getOrdIds = $rolls->pluck('order_id')->unique();
+            $getOrdIds = null_clean_array($rolls->pluck('order_id')->unique()->toArray());
+            // dd($getOrdIds);
             $getArticle = article_by_id();
             $piInfo = collect($pi)->whereIn('pi_id', $piIds)->map(function ($q) use ($getColor, $getOrder) {
                 $q->order_no = $getOrder[$q->order_id]->order_code ?? null;
@@ -1230,12 +1235,13 @@ class RollUpdateController extends Controller
             $stInventory = [];
             if (count($getOrdIds) > 0) {
                 $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
-                    ->select('si.id as inv_id', 'si.roll', 'bin_id')
+                    ->select('si.id as inv_id', 'si.roll', 'bin_id', 'is_shade_approve')
                     ->whereIn('si.order_id', $getOrdIds)
                     ->whereNotNull('si.roll')
                     ->get()
                     ->keyBy('roll');
             }
+            // dd($stInventory);
 
             $orderInfo = collect($orderInfo)->map(function ($q) use ($getOrder) {
                 if (!isset($q->order_code)) {
@@ -1251,8 +1257,16 @@ class RollUpdateController extends Controller
             // dd($orderPoData);
 
             $rolls = $rolls->map(function ($roll) use ($stInventory, $getOrder, $getArticle, $b_id, $orderPoData, $getGiChildPi, $gate_info, $rollWiseFiles) {
-                $roll->is_bin = isset($stInventory[$roll->roll_no]) ? 'Yes' : 'No';
-                $roll->inv_id = $stInventory[$roll->roll_no]->inv_id ?? null;
+                // $roll->is_shade_approve = $stInventory[$roll->roll_no]->is_shade_approve ?? null;
+                $roll->shade_approve = null;
+                if ($roll->is_shade_approve == 1) {
+                    $roll->shade_approve = 'Yes';
+                }
+                if ($roll->is_shade_approve == 0) {
+                    $roll->shade_approve = 'No';
+                }
+                $roll->is_bin = !is_null($roll->inv_id) ? 'Yes' : 'No';
+                $roll->inv_id = $roll->inv_id;
                 $roll->sup_id = $gate_info[$roll->gate_in_id] ? $gate_info[$roll->gate_in_id]['sup_id'] : null;
                 $roll->act_yds = (float)$roll->act_yds > 0 ? $roll->act_yds : $roll->inv_yds;
                 $roll->b_id = $b_id;
@@ -1400,6 +1414,7 @@ class RollUpdateController extends Controller
             $fileData = $rolls->pluck('file_filter_name');
             $result['filesList'] = $fileData->flatten()->unique()->values()->toArray();
             $result['approvalList'] = collect($rolls)->pluck('is_bin')->unique()->values()->toArray();
+             $result['shadeApprovalList'] = collect($rolls)->pluck('shade_approve')->unique()->values()->toArray();
             $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
             $result['rolls'] = $rolls;
             $result['articleList'] = collect($rolls)->pluck('art_name_filter')->unique()->values()->toArray();
@@ -1500,6 +1515,10 @@ class RollUpdateController extends Controller
                 $rolls = collect($rolls)->whereIn('is_bin', $filter['approved']);
                 $flag = 1;
             }
+            if (isset($filter['shade_approve']) && $filter['shade_approve'] != null && count($filter['shade_approve']) > 0) {
+                $rolls = collect($rolls)->whereIn('shade_approve', $filter['shade_approve']);
+                $flag = 1;
+            }
             if (isset($filter['rolls']) && $filter['rolls'] != null && count($filter['rolls']) > 0) {
                 $rolls = collect($rolls)->whereIn('roll_no', $filter['rolls']);
                 $flag = 1;
@@ -1570,6 +1589,7 @@ class RollUpdateController extends Controller
             $fileData = collect($result['rolls'])->pluck('file_filter_name');
             $result['filesList'] = $fileData->flatten()->unique()->values()->toArray();
             $result['approvalList'] = collect($result['rolls'])->pluck('is_bin')->unique()->values()->toArray();
+             $result['shadeApprovalList'] = collect($result['rolls'])->pluck('shade_approve')->unique()->values()->toArray();
             $result['rollList'] = collect($result['rolls'])->pluck('roll_no')->unique()->values()->toArray();
 
             $data['type'] = 'success';
@@ -1864,6 +1884,7 @@ class RollUpdateController extends Controller
                         return response()->json($data);
                     }
                     $p = [
+                        'is_shade_approve' => $request->shade_approval,
                         'inspection_id' => $row['inspection_id'],
                         'roll' => $row['roll_no'],
                         'item_inspection_id' => $row['fab_id'],

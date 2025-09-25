@@ -148,7 +148,7 @@
                                     <div class="rounded-circle card-icon bg-danger"><i class="lab la-speakap"></i>
                                     </div>
                                     <div class="text-end text-danger">
-                                        <h3 class="mb-0 text-danger">{{ result.summary.total_order - (result.summary.total_finish + result.summary.total_packing + result.summary.total_ship) }}</h3>
+                                        <h3 class="mb-0 text-danger">{{ result.summary.total_order - (result.summary.total_finish) }}</h3>
                                         <h5 class="text-danger"> GSL</h5>
                                     </div>
                                 </div>
@@ -176,7 +176,7 @@
                                     <div class="rounded-circle card-icon bg-dark1"><i class="las la-box"></i>
                                     </div>
                                     <div class="text-end text-dark">
-                                        <h3 class="mb-0 text-dark">{{ result.summary.total_finish + result.summary.total_packing }}</h3>
+                                        <h3 class="mb-0 text-dark">{{ result.summary.total_finish }}</h3>
                                         <h5 class="text-dark"> Ready to ship</h5>
                                     </div>
                                 </div>
@@ -745,13 +745,18 @@
                                             <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style="width:100%">
                                                 <thead>
                                                     <tr class="text-center sticky-top active">
-                                                        <th class="bg-custom text-white">Unit</th>
-                                                        <th class="bg-custom text-white">Order No</th>
-                                                        <th class="bg-custom text-white">Delivery Date</th>
-                                                        <th nowrap class="bg-custom text-white">Plan</th>
-                                                        <th class="bg-custom text-white">Production</th>
-                                                        <th class="bg-custom text-white">Ready to Ship</th>
-                                                        <th class="bg-custom text-white">Ship</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Unit</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Style No</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Order No</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Delivery Date</th>
+                                                        <th rowspan="2" nowrap class="bg-custom text-white vertical-align">Plan</th>
+                                                        <th colspan="2" class="bg-custom text-white p-1">GSL</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Ready to Ship</th>
+                                                        <th rowspan="2" class="bg-custom text-white vertical-align">Ship</th>
+                                                    </tr>
+                                                    <tr class="text-center sticky-top-sec active">
+                                                        <th class="bg-custom text-white p-1">Cutting</th>
+                                                        <th class="bg-custom text-white p-1">Sewing</th>
                                                     </tr>
                                                 </thead>
 
@@ -759,9 +764,12 @@
                                                     <!-- Unit-level grand total -->
                                                     <tr v-if="Object.values(osNTbaDetailsData.details).length > 1">
 
-                                                        <td style="background-color: #ffe2bb;" colspan="3">&nbsp;</td>
+                                                        <td style="background-color: #ffe2bb;" colspan="4">&nbsp;</td>
                                                         <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.plan_qty }}
+                                                        </td>
+                                                        <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
+                                                            {{ osNTbaDetailsData.total.cutting_qty }}
                                                         </td>
                                                         <td class="text-center" style="background-color: #ffe2bb; font-weight: 700;">
                                                             {{ osNTbaDetailsData.total.prod_qty }}
@@ -780,8 +788,9 @@
                                                         <tr class="fwb text-center" v-if="Object.values(monthGrp.details).length > 1">
 
                                                             <td style="background-color: #f8f0e5;" nowrap>{{ monthYear || 'N/A' }}</td>
-                                                            <td style="background-color: #f8f0e5;" colspan="2">&nbsp;</td>
+                                                            <td style="background-color: #f8f0e5;" colspan="3">&nbsp;</td>
                                                             <td style="background-color: #f8f0e5;">{{ monthGrp.total.plan_qty }}</td>
+                                                            <td style="background-color: #f8f0e5;">{{ monthGrp.total.cutting_qty }}</td>
                                                             <td style="background-color: #f8f0e5;">{{ monthGrp.total.prod_qty }}</td>
                                                             <td style="background-color: #f8f0e5;">{{ monthGrp.total.ready_to_ship_qty }}</td>
                                                             <td style="background-color: #f8f0e5;">{{ monthGrp.total.ship_qty }}</td>
@@ -791,8 +800,9 @@
                                                         <template v-for="(shortcodeGrp, shortcode) in monthGrp.details">
                                                             <tr class="text-center">
                                                                 <td class="text-center" style="font-weight: 700; background-color: #eaeaea;" :rowspan="shortcodeGrp.details.length + 1">{{ shortcode }}</td>
-                                                                <td style="background-color: #eaeaea;" colspan="2">&nbsp;</td>
+                                                                <td style="background-color: #eaeaea;" colspan="3">&nbsp;</td>
                                                                 <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.plan_qty }}</td>
+                                                                <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.cutting_qty }}</td>
                                                                 <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.prod_qty }}</td>
                                                                 <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.ready_to_ship_qty }}</td>
                                                                 <td style="font-weight: 700; background-color: #eaeaea;">{{ shortcodeGrp.total.ship_qty }}</td>
@@ -800,10 +810,14 @@
 
                                                             <!-- Individual order rows under shortcode -->
                                                             <tr v-for="(item, i) in shortcodeGrp.details" :key="`${monthYear}_${shortcode}_${i}`" class="bg-custom1">
+                                                                <td nowrap>{{ item.style }}</td>
                                                                 <td nowrap>{{ item.os_order_code }}</td>
                                                                 <td nowrap>{{ item.delivery_date || 'N/A' }}</td>
                                                                 <td>{{ item.plan_qty }}</td>
-                                                                <td>{{ item.prod_qty }}</td>
+                                                                <td>{{ item.cutting_qty }}</td>
+                                                                <td :class="item.status?'bg-danger':''">
+                                                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="'Last Sewing-'+item.last_sewing_qty" :data-original-title="'Last Sewing-'+item.last_sewing_qty">{{ item.prod_qty }}</a>
+                                                                </td>
                                                                 <td>{{ item.ready_to_ship_qty }}</td>
                                                                 <td>{{ item.ship_qty }}</td>
                                                             </tr>
@@ -997,19 +1011,21 @@ export default {
             const id = String(buyerId);
 
             const found = monthData.find(obj => Object.prototype.hasOwnProperty.call(obj, id));
-            return found ? found[id] : null;
+            return found ? found[id].qty : null;
         },
+        
         getTotalForBuyerMonth(month, buyerId) {
             let total = 0;
+
             Object.values(this.orderData).forEach(unitData => {
-                let monthData = unitData[month];
-                if (monthData && Array.isArray(monthData.buyer)) {
-                    let found = monthData.buyer.find(obj => obj[buyerId] !== undefined);
-                    if (found) {
-                        total += found[buyerId];
-                    }
-                }
+              const monthData = unitData[month];
+              const buyerObj = monthData?.buyer?.[buyerId];
+
+              if (buyerObj && typeof buyerObj.qty === 'number') {
+                total += buyerObj.qty;
+              }
             });
+
             return total || '-';
         },
         // Sum across all units for a given month
@@ -1174,6 +1190,10 @@ export default {
         padding-right:5px;
         vertical-align: middle;
         text-align: center;
+    }
+    .sticky-top-sec{
+        position: sticky;
+        top: 29px;
     }
     @media (max-width: 479px) {
         .right-modal-width {

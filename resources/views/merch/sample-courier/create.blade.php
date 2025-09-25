@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="card-body py-4">
-                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample/store') }}">
+                <form method="post" id="<?=uniqid();?>" action="{{ url('merch/sample/store') }}" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="{{ $info->id ?? '' }}">
                     <div class="form-group row mb-4">
                         <div class="col-lg-2">
@@ -127,6 +127,18 @@
                     </div>
                     <div class="form-group row mb-4">
                         <div class="col-lg-4">
+                            <input type="text" name="invoice_title" id="invoice_title" placeholder="Invoice Title" class="form-control" value="{{ $info ? $info->invoice_title : '' }}">
+                            <label class="custom-input-label" for="invoice_title">Invoice Title</label>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="custom-file w-100">
+                                <input type="file" name="attachment" id="attachment">
+                                <label class="custom-file-label" for="attachment">Choose File</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-4">
                             <textarea name="notify_parties" id="notify_parties" class="form-control" placeholder="Notify Parties">{{ $info ? $info->notify_parties : '' }}</textarea>
                             <label class="custom-input-label" for="notify_parties">Notify Parties</label>
                         </div>
@@ -149,7 +161,7 @@
                             <select class="form-control w-100 req-tgl" name="payment_receive_channel_from_buyer" id="payment_receive_channel_from_buyer">
                                 <option value="">Select</option>
                                 <option value="1">Debit Note</option>
-                                <option value="2">Invoice</option>
+                                <option value="2">Infor Nexus </option>
                             </select>
                             <label class="custom-input-label">Payment Receive Channel from Buyer <span class="text-danger req-tgl d-none">*</span></label>
                         </div>

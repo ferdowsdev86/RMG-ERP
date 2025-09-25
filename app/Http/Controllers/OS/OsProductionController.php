@@ -457,7 +457,25 @@ class OsProductionController extends Controller
                             $prodKey = $row['ord_clr'];
                             $prevQty = $prevProdGroup[$prodKey]->$step ?? 0;
                             $row[$step] = 0;
-                            $available = $row['clr_qty'] - $prevQty;
+                            $checkQty = $row['clr_qty'];
+                            // check step wise
+                            if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
+                                $checkQty = $row['total_cutting'];
+                            } elseif($step == 'wash_send' && $row['total_sewing'] > 0) {
+                                $checkQty = $row['total_sewing'];
+                            } elseif($step == 'wash_qty' && $row['total_wash_send'] > 0) {
+                                $checkQty = $row['total_wash_send'];
+                            } elseif($step == 'finish_qty' && $row['total_wash_prod'] > 0) {
+                                $checkQty = $row['total_wash_prod'];
+                            } elseif($step == 'packing_qty' && $row['total_finish'] > 0) {
+                                $checkQty = $row['total_finish'];
+                            } elseif($step == 'ship_qty' && $row['total_packing'] > 0) {
+                                $checkQty = $row['total_packing'];
+                            }
+                            // if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
+                            //     $checkQty = $row['total_cutting'];
+                            // }
+                            $available = $checkQty - $prevQty;
                             if ($available <= 0) continue;
 
                             $toFill = min($available, $remainingQty);
@@ -467,25 +485,6 @@ class OsProductionController extends Controller
                             // Determine if new or existing production
                             $row['id'] = $dailyProdGroup[$prodKey]->id ?? null;
                         }
-                        // Second pass: if extra qty remains, distribute evenly across all POs
-                        /*if ($remainingQty > 0) {
-                            $poCount = count($getData);
-                            if ($poCount > 0) {
-                                $extraPerPo = floor($remainingQty / $poCount);
-                                $remainder = $remainingQty % $poCount;
-
-                                foreach ($getData as &$row) {
-                                    $row = (array)$row;
-                                    $addQty = $extraPerPo;
-                                    if ($remainder > 0) {
-                                        $addQty += 1;
-                                        $remainder -= 1;
-                                    }
-
-                                    $row[$step] = ($row[$step] ?? 0) + $addQty;
-                                }
-                            }
-                        }*/
                         if ($remainingQty > 0) {
                             $getData = array_values($getData);
                             // total capacity (clr_qty or any weight base you choose)
@@ -514,16 +513,7 @@ class OsProductionController extends Controller
 
                     }
 
-                    // $getData = array_filter($getData, function($row) use ($qtyKeys) {
-                    //     foreach ($qtyKeys as $step) {
-                    //         if (!empty($row[$step]) && $row[$step] > 0) {
-                    //             return true;
-                    //         }
-                    //     }
-                    //     return false; // all qtys are zero
-                    // });
                     $getData = array_values($getData);
-                    // dd($getData);
                     // Now convert $getData into insert/update arrays
                     foreach ($getData as $rowPo) {
                         $ordClrData[] = [
@@ -893,11 +883,17 @@ class OsProductionController extends Controller
                     ['prod.os_unit_id', '=', $request->unit_id]
                 ])
                 ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
-                // ->leftJoin('mr_purchase_order as po', 'prod.po_id', 'po.po_id')
                 ->select(
-                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty', 'ord.mr_buyer_id',
                     'prod.id', 'prod.clr_id', 'prod.po_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id','prod.po_no',
-                    DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
+                    // DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
+                    DB::raw("
+                        CASE 
+                            WHEN ord.mr_buyer_id = 157 
+                                THEN CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id)
+                            ELSE CONCAT(prod.os_order_id, '-', prod.clr_id)
+                        END as ord_clr
+                    ")
                 )
                 ->where(DB::raw('
                     COALESCE(prod.cutting_qty, 0) +
@@ -911,6 +907,23 @@ class OsProductionController extends Controller
                 ->orderBy('prod_date', 'asc')
                 ->get();    
 
+            $getProd = collect($getProd)->groupBy('ord_clr')
+                ->map(function ($q) {
+                    $p = $q->first();
+                    if ($p->mr_buyer_id != 157) {
+                        $uniquePO = $q->unique('po_id');
+                        $p->po_no = null;
+                        $p->clr_qty     = $uniquePO->sum('clr_qty') ?? 0;
+                        $p->cutting_qty = $q->sum('cutting_qty') ?? 0;
+                        $p->sewing_qty = $q->sum('sewing_qty') ?? 0;
+                        $p->wash_send   = $q->sum('wash_send') ?? 0;
+                        $p->wash_qty    = $q->sum('wash_qty') ?? 0;
+                        $p->finish_qty  = $q->sum('finish_qty') ?? 0;
+                        $p->packing_qty = $q->sum('packing_qty') ?? 0;
+                        $p->ship_qty    = $q->sum('ship_qty') ?? 0;
+                    }
+                    return $p;
+                })->values();
             $collection = collect($getProd);
             $summary = [
                 'total_cutting'   => $collection->sum('cutting_qty'),

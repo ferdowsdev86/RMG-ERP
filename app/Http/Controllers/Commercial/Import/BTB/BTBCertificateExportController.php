@@ -119,7 +119,7 @@ class BTBCertificateExportController extends Controller
         // ✅ Add Table Header
         $table->addRow();
         $table->addCell(600)->addText(htmlspecialchars("S.L"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
-        $table->addCell(1600)->addText(htmlspecialchars("BB L/C NO. & Date"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
+        $table->addCell(1600)->addText(htmlspecialchars("BBK No. & Date"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
         $table->addCell(1800)->addText(htmlspecialchars("Previous Value"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
         $table->addCell(1800)->addText(htmlspecialchars("Present Value"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
         $table->addCell(3300)->addText(htmlspecialchars("Beneficiary"), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
@@ -132,7 +132,7 @@ class BTBCertificateExportController extends Controller
             foreach ($data['btb'] as $index => $btb_item) {
                 $table->addRow();
                 $table->addCell(600)->addText(htmlspecialchars($index + 1), ['size' => $fontSize, 'lineHeight' => 1]);
-                $table->addCell(1600)->addText(htmlspecialchars($btb_item['lc_number'] . "\n" . $btb_item['lc_date']), ['size' => $fontSize, 'lineHeight' => 1]);
+                $table->addCell(1600)->addText(htmlspecialchars($btb_item['bbk_reference_no'] . "\n" . $btb_item['lc_date']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1800)->addText(
                     htmlspecialchars($btb_item['previous_value'] != 'NA' ? $btb_item['lc_currency'] . " " . $btb_item['currency_symbol'] . " " . number_format($btb_item['previous_value'], 2, '.', ',') : "NA"),
                     ['size' => $fontSize, 'lineHeight' => 1]
@@ -238,7 +238,7 @@ class BTBCertificateExportController extends Controller
         // $headers = ['BB L/C', 'DATE', 'VALUE IN ' . ($data['btb'][0]['lc_currency'] ?? ''), 'DESCRIPTION OF GOODS', 'NAME OF SUPPLIER'];
         // foreach ($headers as $header) {
             // $table->addCell(2000)->addText($header, ['bold' => true, 'size' => $fontSize]);
-            $table->addCell(2000)->addText('BB L/C', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
+            $table->addCell(2000)->addText('BBK NO.', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
             $table->addCell(1300)->addText('DATE', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
             $table->addCell(1600)->addText('VALUE IN ' . ($data['btb'][0]['lc_currency'] ?? ''), ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
             $table->addCell(2000)->addText('DESCRIPTION OF GOODS', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1]);
@@ -252,7 +252,7 @@ class BTBCertificateExportController extends Controller
         } else {
             foreach ($data['btb'] as $btb) {
                 $table->addRow();
-                $table->addCell(2000)->addText(htmlspecialchars($btb['lc_number']), ['size' => $fontSize, 'lineHeight' => 1]);
+                $table->addCell(2000)->addText(htmlspecialchars($btb['bbk_reference_no']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1300)->addText(htmlspecialchars($btb['lc_date']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1600)->addText(htmlspecialchars($btb['currency_symbol']) . ' ' . number_format($btb['total_amend_amount'], 2, '.', ','), ['size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
                 $table->addCell(2000)->addText(htmlspecialchars($btb['btb_item_name']), ['size' => $fontSize, 'lineHeight' => 1]);
@@ -356,7 +356,7 @@ class BTBCertificateExportController extends Controller
         $table->addRow();
         // foreach ($headers as $header) {
             // $table->addCell(2000)->addText($header, ['bold' => true, 'size' => $fontSize], ['alignment' => Jc::CENTER]);
-            $table->addCell(2000)->addText('LC NO', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::CENTER]);
+            $table->addCell(2000)->addText('BBK NO', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::CENTER]);
             $table->addCell(1200)->addText('LC DATE', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::CENTER]);
             $table->addCell(1700)->addText('ITEMS', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::CENTER]);
             $table->addCell(1500)->addText('VALUE', ['bold' => true, 'size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
@@ -370,7 +370,7 @@ class BTBCertificateExportController extends Controller
         } else {
             foreach ($data['btb'] as $btbItem) {
                 $table->addRow();
-                $table->addCell(2000)->addText(htmlspecialchars($btbItem['lc_number']), ['size' => $fontSize, 'lineHeight' => 1]);
+                $table->addCell(2000)->addText(htmlspecialchars($btbItem['bbk_reference_no']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1200)->addText(htmlspecialchars($btbItem['lc_date']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1700)->addText(htmlspecialchars($btbItem['btb_item_name']), ['size' => $fontSize, 'lineHeight' => 1]);
                 $table->addCell(1500)->addText(htmlspecialchars($btbItem['currency_symbol']) . " " . number_format($btbItem['total_amend_amount'], 2, '.', ','), ['size' => $fontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
@@ -482,8 +482,8 @@ class BTBCertificateExportController extends Controller
         $table = $section->addTable(['borderSize' => 6, 'borderColor' => '000000', 'cellMargin' => 80]);
         $table->addRow();
         $table->addCell(1000)->addText("Sl No.", ['bold' => true]);
-        $table->addCell(2000)->addText("BB L/C No.", ['bold' => true]);
-        $table->addCell(1300)->addText("DATE", ['bold' => true]);
+        $table->addCell(2000)->addText("BBK No.", ['bold' => true]);
+        $table->addCell(1300)->addText("Date", ['bold' => true]);
         $table->addCell(1500)->addText("Present Value", ['bold' => true], ['alignment' => Jc::RIGHT]);
         $table->addCell(3500)->addText("Beneficiary", ['bold' => true]);
 
@@ -494,7 +494,7 @@ class BTBCertificateExportController extends Controller
             foreach ($data['btb'] as $index => $btbItem) {
                 $table->addRow();
                 $table->addCell(1000)->addText($index + 1);
-                $table->addCell(2000)->addText(htmlspecialchars($btbItem['lc_number']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+                $table->addCell(2000)->addText(htmlspecialchars($btbItem['bbk_reference_no']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);
                 $table->addCell(1300)->addText($btbItem['lc_date'], ['size' => $fontSize, 'lineHeight' => $lineHeight]);
                 $table->addCell(1500)->addText($btbItem['currency_symbol'] . ' ' . number_format($btbItem['total_amend_amount'], 2, '.', ','), ['size' => $fontSize, 'lineHeight' => $lineHeight], ['alignment' => Jc::RIGHT]);
                 $table->addCell(3500)->addText(str_replace('&', '&amp;', $btbItem['sup_name']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);

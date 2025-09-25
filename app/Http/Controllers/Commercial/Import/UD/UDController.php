@@ -241,7 +241,7 @@ class UDController extends Controller
         // ✅ Add Table Header
         $table->addRow();
         $table->addCell(900)->addText(htmlspecialchars("SL. NO"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
-        $table->addCell(1800)->addText(htmlspecialchars("BANK DC NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("BBK NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
         $table->addCell(1300)->addText(htmlspecialchars("DATE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
         $table->addCell(1800)->addText(htmlspecialchars("VALUE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
         $table->addCell(3300)->addText(htmlspecialchars("SUPPLIER"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
@@ -257,7 +257,7 @@ class UDController extends Controller
                 // dd($btb_item)
                 $table->addRow();
                 $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => $tableFontSize, 'lineHeight' => 1]);
-                $table->addCell(1800)->addText(htmlspecialchars($btb_item['lc_number']), ['size' => $tableFontSize, 'lineHeight' => 1]);
+                $table->addCell(1800)->addText(htmlspecialchars($btb_item['bbk_reference_no']), ['size' => $tableFontSize, 'lineHeight' => 1]);
                 $table->addCell(1300)->addText(
                     htmlspecialchars($btb_item['lc_date']),
                     ['size' => $tableFontSize, 'lineHeight' => 1]
@@ -350,7 +350,8 @@ class UDController extends Controller
 
 
         $section->addTextBreak();
-        $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize, 'lineHeight' => 1]);
+        // $section->addText("Back-to-back $udMaster->btb_info_in_string", ['size' => $fontSize, 'lineHeight' => 1]);
+        $section->addText("$udMaster->btb_info_in_string", ['size' => $fontSize, 'lineHeight' => 1]);
 
         $section->addTextBreak();
 
@@ -430,13 +431,13 @@ class UDController extends Controller
             $udMaster->btb_info_in_string = $udMaster->btbMasters
             ->map(function ($btb) use ($udMaster) {
                 // dd($btb->lc_number, $btb->lc_date, $btb->total_amend_amount);
-                $string = "LC#" . $btb->lc_number . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
+                $string = "BBK NO. #" . $btb->bbk_reference_no . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
                 $string .= $btb->mr_cat_id == 1 ? 'Fabric' : 'Accessories' . ' favouring ';
                 $string .= ' favouring ' .  $btb->supplier->sup_name;
 
                 return htmlspecialchars($string);
             })
-            ->implode(', ');;
+            ->implode(', ');
 
             $udMaster->lc_info_in_string = $udMaster->salesContracts
             ->map(function ($contract) {
@@ -1235,7 +1236,7 @@ class UDController extends Controller
         // ✅ Add Table Header
         $table->addRow();
         $table->addCell(900)->addText(htmlspecialchars("SL. NO"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
-        $table->addCell(1800)->addText(htmlspecialchars("BANK DC NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
+        $table->addCell(1800)->addText(htmlspecialchars("BBK NO."), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
         $table->addCell(1300)->addText(htmlspecialchars("DATE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
         $table->addCell(1800)->addText(htmlspecialchars("VALUE"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1], ['alignment' => Jc::END]);
         $table->addCell(3300)->addText(htmlspecialchars("SUPPLIER"), ['bold' => true, 'size' => $tableFontSize, 'lineHeight' => 1]);
@@ -1249,7 +1250,7 @@ class UDController extends Controller
             foreach ($data['btb'] as $index => $btb_item) {
                 $table->addRow();
                 $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => $tableFontSize, 'lineHeight' => 1]);
-                $table->addCell(1800)->addText(htmlspecialchars($btb_item['lc_number']), ['size' => $tableFontSize, 'lineHeight' => 1]);
+                $table->addCell(1800)->addText(htmlspecialchars($btb_item['bbk_reference_no']), ['size' => $tableFontSize, 'lineHeight' => 1]);
                 $table->addCell(1300)->addText(
                     htmlspecialchars($btb_item['lc_date']),
                     ['size' => $tableFontSize, 'lineHeight' => 1]
@@ -1438,7 +1439,8 @@ class UDController extends Controller
 
             // Back-to-Back Info
             $section->addText(
-                "Back-to-Back " . $data['btb_info_in_string'],
+               'BBK NO. '.$data['btb_info_in_string'],
+                // "Back-to-Back " . $data['btb_info_in_string'],
                 [],
                 ['alignment' => Jc::LEFT]
             );
@@ -1566,7 +1568,8 @@ class UDController extends Controller
 
             // Back-to-Back Info
             $section->addText(
-                "Back-to-Back " . htmlspecialchars($data['btb_info_in_string']),
+               'BBK NO. '.htmlspecialchars($data['btb_info_in_string']),
+                // "Back-to-Back " . htmlspecialchars($data['btb_info_in_string']),
                 [],
                 ['alignment' => Jc::LEFT]
             );

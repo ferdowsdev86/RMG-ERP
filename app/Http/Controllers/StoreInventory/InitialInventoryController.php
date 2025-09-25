@@ -637,10 +637,11 @@ class InitialInventoryController extends Controller
                     sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
                     sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,sa.cnt_id,
                     sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.receiver_unit_id as unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
-                    CONCAT(sa.gi_order_id,'',sa.garments_qty,'',sa.consumption,'',sa.art_id,'',sa.po_id,'',sa.cnt_id,'',sa.clr_id,
-                    '',sa.size_id,'',sa.tape_id,'',sa.size,'',sa.size_length,'',sa.shade_id,'',sa.tex_id,'',sa.brand,'',sa.bin_id,'_',gid.mr_order_bom_costing_booking_id) as group_key,
-                    CONCAT(sa.gate_in_details_id,'',IFNULL(sa.po_id,0),'',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
-                 '',IFNULL(sa.tape_id,0),'',IFNULL(sa.shade_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as inspection_summary_key
+                    CONCAT(sa.order_id,'_',IFNULL(sa.garments_qty,0),'_',IFNULL(sa.consumption,0),'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
+                 '_',IFNULL(sa.size_id,0),'_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.size,0),'_',IFNULL(sa.size_length,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(sa.tex_id,0),'_',IFNULL(sa.brand,0),'_',
+                 IFNULL(sa.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,
+                 CONCAT(sa.gate_in_details_id,'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
+                 '_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as inspection_summary_key
                     ")->get();
                     if($all_accesories_details->contains(fn($row) => $row->bin_id > 0))
                     {
@@ -834,10 +835,10 @@ class InitialInventoryController extends Controller
                  sa.size as size_name, sa.receive_qty, sa.mr_cat_item_id, sa.art_id, sa.order_id, sa.tape_id, sa.shade_id, sa.tex_id, 
                  sa.barcode, sa.size_length, sa.brand, sa.depends_on,gid.mr_order_bom_costing_booking_id as bom_id,sa.cnt_id,
                  sa.garments_qty, sa.consumption, sa.stl_id, sa.po_id, sa.size_id, sa.receiver_unit_id as unit_id, sa.gi_order_id, sa.bin_id,o.order_qty,
-                 CONCAT(sa.order_id,'_',IFNULL(sa.garments_qty,0),'_',IFNULL(sa.consumption,0),'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
+                  CONCAT(sa.order_id,'_',IFNULL(sa.garments_qty,0),'_',IFNULL(sa.consumption,0),'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
                  '_',IFNULL(sa.size_id,0),'_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.size,0),'_',IFNULL(sa.size_length,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(sa.tex_id,0),'_',IFNULL(sa.brand,0),'_',
                  IFNULL(sa.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,
-                 CONCAT(sa.gate_in_details_id,'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
+                 CONCAT(sa.gate_in_details_id,'_',IFNULL(sa.art_id,0),'_',IFNULL(sa.po_id,0),'_',IFNULL(sa.cnt_id,0),'_',IFNULL(sa.clr_id,0),
                  '_',IFNULL(sa.tape_id,0),'_',IFNULL(sa.shade_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as inspection_summary_key
                  ")->get();
                 $new_details_id           = GateInDetails::where('gate_in_id',$gateIn->id)->pluck('id')->toArray();
@@ -876,6 +877,7 @@ class InitialInventoryController extends Controller
 
     protected function inventory_and_stock_update($accessories,$gateIn,$userId,$date)
     {
+        
         $prefix = date('ym') . $gateIn->id;
         $bins = DB::table(self::STORE_DB.'.st_bin')->pluck('warehouse_id','id')->toArray();
         $inspectionMaster = InspectionMaster::updateOrCreate(['gi_id' => $gateIn->id],[
@@ -926,6 +928,7 @@ class InitialInventoryController extends Controller
         })->values()->toArray();
         AccessoriesInspectionSummary::insert($acc_inspection_summary);
         $stInventoryData = [];
+       
         foreach ($accessories as $key => $value) {
             $stInventoryData[] = [
                 'ware_house_id' => $bins[$value->bin_id], 
@@ -966,6 +969,7 @@ class InitialInventoryController extends Controller
             ];
         }
         $stInventory = StInventory::insert($stInventoryData);
+        
         $stockData = $accessories->groupBy('group_key')->map(function($q){
             $data = $q->first();
             $qty = $q->sum('receive_qty');
@@ -1065,6 +1069,7 @@ class InitialInventoryController extends Controller
         ->keyBy('group_key');
 
         // Update or insert
+        $records = [];
         foreach ($stockData as $value) {
             $key = $value['group_key'];
             if (isset($existingStocks[$key])) {
@@ -1075,7 +1080,10 @@ class InitialInventoryController extends Controller
                 $stock->save();
             } else {
                 unset($value['group_key']);
-                StStocks::create(array_merge($value, ['created_by' => $userId]));
+                $stock = StStocks::create(array_merge($value, ['created_by' => $userId]));
+                if($stock){
+                    $records[] = $stock;
+                }
             }
         }
     }

@@ -8375,18 +8375,28 @@ class OrderBookingController extends Controller
         })
         ->join('mr_order_entry as o','ss.order_id','o.order_id')
         ->join('mr_supplier_shades as s','ss.shade_id','s.id')
+        ->join('mr_tex_count as t','ss.tex_id','t.id')
+        ->join('mr_thread_brand as b','ss.thread_brand','b.id')
         ->where([
             'ss.unit_id' => $request->unit_id,
             // 'o.mr_buyer_b_id' => $request->buyer_id,
             's.supplier_id' => $request->booking_supplier_id,
         ])
         ->where('ss.stock','>',0)
-        ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,si.id as sinv_id,o.order_code,CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
+        ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,si.id as sinv_id,o.order_code,s.shade_name,b.name as brand_name,
+        t.tex_name,t.length,t.tex_type,
+        CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
         ->get()->groupBy('gkey')->map(function($q){
+            $data = $q->first();
             return [
                 'stock_data' =>  $q,
                 'stock_qty'  => $q->sum('stock'),
-                'used_qty'  => 0
+                'used_qty'  => 0,
+                'shade_name' => $data->shade_name,
+                'brand_name' => $data->brand_name,
+                'tex_name' => $data->tex_name,
+                'length' => $data->length,
+                'tex_type' => $data->tex_type,
             ];
         })->all();
         return response()->json($stockData);

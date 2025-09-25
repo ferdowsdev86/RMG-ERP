@@ -12,11 +12,18 @@ class MrPurchaseOrder extends Model
         'created_at', 'updated_at'
     ];
     
-    public function mr_order(){
+    public function mr_order()
+    {
         return $this->belongsTo(OrderEntry::class, 'mr_order_entry_order_id', 'order_id');
     }
 
-    public function po_color(){
+    public function po_color()
+    {
         return $this->belongsTo(MaterialColor::class, 'clr_id', 'clr_id');
+    }
+
+    public function meta()
+    {
+        return $this->hasOne(MrPoMeta::class, 'po_id', 'po_id');
     }
 }

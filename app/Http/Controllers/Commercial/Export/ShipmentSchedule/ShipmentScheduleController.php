@@ -119,6 +119,7 @@ class ShipmentScheduleController extends Controller
                 'b.order_year',
                 'b.order_id',
                 'a.carton_qty',
+                'a.carton_status',
                 'a.carton_size',
                 'a.comments',
                 'cnt.cnt_name as country',

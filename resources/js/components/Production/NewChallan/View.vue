@@ -19,6 +19,10 @@
                             <i class="las la-print"></i>
                         </button>
 
+                        <a target="_blank" class="btn btn-sm btn-danger ml-2" :href="pdfUrl">
+                            <i class="fa fa-file-pdf-o text-white"></i>
+                        </a>
+
                         <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
                             data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
                             <i class="las la-file-excel"></i>
@@ -931,6 +935,9 @@ export default {
             });
     },
     computed: {
+        pdfUrl() {
+            return `/production/newchallan/downloadpdf/${this.challan_id}`;
+        },
         totalColspan()
         {
             let total = 0;

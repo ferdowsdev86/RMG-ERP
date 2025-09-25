@@ -458,9 +458,23 @@ class OsProductionController extends Controller
                             $prevQty = $prevProdGroup[$prodKey]->$step ?? 0;
                             $row[$step] = 0;
                             $checkQty = $row['clr_qty'];
-                            if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
+                            // check step wise
+                            if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
                                 $checkQty = $row['total_cutting'];
+                            } elseif($step == 'wash_send' && $row['total_sewing'] > 0) {
+                                $checkQty = $row['total_sewing'];
+                            } elseif($step == 'wash_qty' && $row['total_wash_send'] > 0) {
+                                $checkQty = $row['total_wash_send'];
+                            } elseif($step == 'finish_qty' && $row['total_wash_prod'] > 0) {
+                                $checkQty = $row['total_wash_prod'];
+                            } elseif($step == 'packing_qty' && $row['total_finish'] > 0) {
+                                $checkQty = $row['total_finish'];
+                            } elseif($step == 'ship_qty' && $row['total_packing'] > 0) {
+                                $checkQty = $row['total_packing'];
                             }
+                            // if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
+                            //     $checkQty = $row['total_cutting'];
+                            // }
                             $available = $checkQty - $prevQty;
                             if ($available <= 0) continue;
 

@@ -377,9 +377,9 @@
                                             <th nowrap class="vertical-align nowrap" width="100">
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
-                                                <b :class="search.shadeApprove != null && search.shadeApprove.length > 0?'text-success':'text-default'" class="nowrap">
+                                                <b :class="search.shadeApprove != null && search.shade_approve.length > 0?'text-success':'text-default'" class="nowrap">
                                                     Shade Approved
-                                                    <!-- <i @click="toggleFilterModal('shadeApprove', result.approvalList, $event)" class="las la-filter f-16"></i> -->
+                                                    <i @click="toggleFilterModal('shade_approve', result.shadeApprovalList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
                                             <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
@@ -644,7 +644,7 @@
                     orders: null,
                     rolls: null,
                     approved: null,
-                    shadeApprove: null,
+                    shade_approve: null,
                     articles: null,
                     groups: null,
                     widths: null,
@@ -847,7 +847,7 @@
                     flag = 1;
                 }else if(this.search.approved != null){
                     flag = 1;
-                }else if(this.search.shadeApproved != null){
+                }else if(this.search.shade_approve != null){
                     flag = 1;
                 }else if(this.search.orders != null){
                     flag = 1;
@@ -896,8 +896,8 @@
                             if(this.search.approved == null || this.search.approved.length == 0){
                                 this.result.approvalList = response.data.values.approvalList
                             }
-                            if(this.search.shadeApprove == null || this.search.shadeApprove.length == 0){
-                                this.result.approvalList = response.data.values.approvalList
+                            if(this.search.shade_approve == null || this.search.shade_approve.length == 0){
+                                this.result.shadeApprovalList = response.data.values.shadeApprovalList
                             }
                             if(this.search.rolls == null || this.search.rolls.length == 0){
                                 this.result.rollList = response.data.values.rollList

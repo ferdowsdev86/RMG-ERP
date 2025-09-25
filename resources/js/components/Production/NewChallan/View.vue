@@ -254,6 +254,10 @@
                             </template>
                             <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16 && !resultData.master_data.os_unit_id">
                                 <tr>
+                                     <td>
+                                        Vechicle No :
+                                        {{ resultData.master_data.vehicle_no }}
+                                    </td>
                                 <td>
                                     PI No. :
                                     {{ resultData.pi_no }}
@@ -263,6 +267,7 @@
                                     Style No. :
                                     {{ resultData.stl_no }}
                                 </td>
+                               
                             </tr>
                             </template>
                             <template v-else>

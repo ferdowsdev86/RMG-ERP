@@ -1439,7 +1439,7 @@ class UDController extends Controller
 
             // Back-to-Back Info
             $section->addText(
-               $data['btb_info_in_string'],
+               'BBK NO. '.$data['btb_info_in_string'],
                 // "Back-to-Back " . $data['btb_info_in_string'],
                 [],
                 ['alignment' => Jc::LEFT]
@@ -1568,7 +1568,7 @@ class UDController extends Controller
 
             // Back-to-Back Info
             $section->addText(
-               htmlspecialchars($data['btb_info_in_string']),
+               'BBK NO. '.htmlspecialchars($data['btb_info_in_string']),
                 // "Back-to-Back " . htmlspecialchars($data['btb_info_in_string']),
                 [],
                 ['alignment' => Jc::LEFT]

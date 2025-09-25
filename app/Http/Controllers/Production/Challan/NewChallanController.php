@@ -30,6 +30,7 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\TransferChallanRoll;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class NewChallanController extends Controller
 {
@@ -2567,4 +2568,170 @@ class NewChallanController extends Controller
         }
     }
 
+    public function challan_pdf_download($id){
+       // dd($id);
+       try {
+           $data['challan_id'] = $id;
+           $units = Unit::where([['hr_unit_status', 1],['hr_unit_id','<>',5]])->orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+           $os_units = DB::table('mbm_os.os_units')->orderBy('unit_name', 'asc')->get()->keyBy('id')->toArray();
+           $buyers = buyer_4_select();
+           $countries = country_4_select();
+           $ship_modes = shipping_mode_4_select();
+           $uoms = uom_4_select();
+
+
+           $data['master_data'] = DB::table('mbm_production.pr_challan_master as p')
+           ->leftJoin('hr_unit as h','p.to_unit_id','h.hr_unit_id')
+           ->leftJoin('users as u','p.created_by','u.id')
+           ->leftJoin('hr_as_basic_info as b','u.associate_id','b.associate_id')
+           ->where('p.id', $id)
+           ->select(
+               'p.*',
+               'h.hr_unit_name as destination_unit',
+               'h.hr_unit_address as destination_address',
+               'h.hr_unit_telephone as destination_telephone',
+               'b.as_name as send_by',
+               'u.associate_id'
+           )
+           ->first();
+           // dd($data['master_data']);
+           $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
+           $data['master_data']->factory_information = $units[$data['master_data']->unit_id] ?? null;
+           $data['master_data']->os_unit_info = $os_units[$data['master_data']->os_unit_id] ?? null;
+           // dd($data['master_data']->factory_information);
+           $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
+           $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
+           // $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
+           $data['child_data'] = DB::table('mbm_production.pr_challan_child as c')
+               ->select("c.*", "br.br_name as brand", 's.stl_no', 's.stl_description', 'd.clr_name', 'po.po_delivery_country', 'po.po_no', 'po.po_qty', 'o.order_code')
+               ->leftJoin('mr_purchase_order as po', 'po.po_id','c.po_id')
+               ->leftJoin('mr_order_entry as o', 'o.order_id','po.mr_order_entry_order_id')
+               ->leftJoin('mr_brand as br', 'br.br_id', 'o.mr_brand_br_id')
+               ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+               ->leftJoin('mr_material_color as d', 'po.clr_id', 'd.clr_id')
+               // ->leftJoin('mr_country as e', 'po.po_delivery_country', 'e.cnt_id')
+               ->where('pr_challan_master_id', $id)->get();
+
+
+           if ($data['child_data']->count() != 0) {
+               collect($data['child_data'])->map(function ($q, $k) use ($data, $uoms, $countries) {
+                   $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
+                   $q->carton_uom_name = $uoms[$q->uom_id]->label ?? null;
+                   $q->cnt_name = $countries[$q->po_delivery_country]->label ?? null;
+                   return $q;
+               });
+           }
+
+           $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general as a')
+               ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
+               ->leftJoin('mr_purchase_order as po', 'a.po_id', 'po.po_id')
+               ->leftJoin('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+               ->leftJoin('mr_order_entry as o', 'a.order_id', 'o.order_id')
+               ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', 'byr.b_id')
+               ->leftJoin('mr_buyer as br', 'a.buyer_id', 'br.b_id')
+               ->leftJoin('mr_brand as bd', 'a.brand_id', 'bd.br_id')
+               ->where('a.pr_challan_master_id', $id)
+               ->select('a.*', DB::raw("COALESCE(a.item, b.item_name) as item_name"), 'byr.b_name','byr.b_shortname','c.cnt_name','o.unit_id','br.b_name as buyer','br.b_shortname as buyer_shortname', 'bd.br_name')
+               ->get();
+
+           $data['shrinkage_group'] = $data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id == 16 ? collect($data['child_general_data'])->groupBy('shrinkage_group')->map(function($q,$sg){
+               if($sg)
+               {
+                   return [
+                       'sg' => $sg,
+                       'roll' => count($q),
+                       'qty' => number_format($q->sum('inv_yds'),2,'.','')
+                   ];
+               }
+               return null;
+           })->filter()->values()->toArray() : [];
+
+           $data['stl_no'] = '';
+
+            $data['pi_no']  = '';
+           if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id != 16 && empty($data['master_data']->os_unit_id))
+           {
+               $gateIn = DB::table('mbm_store_inventory.gate_in as gi')->where('gi.id',$data['master_data']->gi_id)->first();
+               if($gateIn)
+               {
+                   if($gateIn->direct_status == 1)
+                   {
+                       $pi_data = DB::table('mbm_store_inventory.direct_gate_in_child as dgc')
+                       ->join('cm_pi_master as pi','dgc.pi_id','pi.id')
+                       ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                       ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                       ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                       ->where('dgc.gate_in_id',$gateIn->id)
+                       ->select('s.stl_no','o.order_code','pi.pi_no')
+                       ->get();
+
+
+                   }else{
+                       $pi_data = DB::table('mbmcomm.import_child as ic')
+                       ->join('cm_pi_master as pi','ic.cm_pi_master_id','pi.id')
+                       ->join('cm_pi_details as pid','pi.id','pid.pi_id')
+                       ->join('mr_order_entry as o','pid.order_id','o.order_id')
+                       ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                       ->where('ic.import_id',$gateIn->import_master_id)
+                       ->select('s.stl_no','o.order_code','pi.pi_no')
+                       ->get();
+                   }
+               }
+
+               $roll_style = collect($data['child_general_data'])->pluck('stl_no')->unique()->filter();
+               if($roll_style->count() == 0)
+               {
+                   $data['stl_no'] = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('stl_no')->unique()->filter()->all()) : '';
+               }else{
+                   $data['stl_no'] = implode(', ',$roll_style->all());
+               }
+               $data['pi_no']  = count($pi_data) > 0 ? implode(', ',collect($pi_data)->pluck('pi_no')->unique()->filter()->all()) : '';
+           }
+           collect($data['child_general_data'])->map(function ($q, $k) use ($uoms) {
+               $q->shift_uom_name = $uoms[$q->shift_uom_id]->label ?? null;
+               $q->carton_uom_name = $uoms[$q->uom_id]->lavel ?? null;
+
+
+               return $q;
+           });
+           $data['accessories'] = [];
+           if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 2)
+           {
+ 
+               $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)
+               ->leftJoin('uom as u', 'pr_challan_accessories.uom_id', 'u.id')
+               ->get()->toArray();
+           }
+            $data['wash_colors'] = [];
+           if($data['master_data']->challan_type == 2)
+           {
+               $data['wash_colors'] = DB::table('mbm_production.pr_challan_wash_colors as wc')
+               ->join('mr_order_entry as o','wc.order_id','o.order_id')
+               ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+               ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
+               ->where('wc.pr_challan_master_id',$id)
+               ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name")
+               ->get()
+               ->toArray();
+           }
+           $data['value'] = $data;
+           $data['type'] = 'success';
+
+            // dd($data);
+
+           $pdf = Pdf::loadView('production.challan.download-pdf', compact('data'))
+               ->setPaper('A4', 'portrait');
+
+           return $pdf->download('challan-'.$data['master_data']->challan_no.'.pdf');
+           // return response()->json($data);
+       } catch (\Exception $e) {
+           // dd($e->getMessage());
+           $data['value'] = [];
+           $data['type'] = 'error';
+           $data['message'] = $e->getMessage();
+
+
+           return response()->json($data, 400);
+       }
+   }
 }

@@ -407,21 +407,25 @@
                                             <th class="capitalize cursor-pointer text-center">color name</th>
                                             <th class="capitalize cursor-pointer text-center">color qty</th>
                                             <th class="capitalize cursor-pointer text-center">inspection date</th>
-                                            <th class="capitalize cursor-pointer text-center">po ex fty</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center">po ex fty</th>
                                             <!-- <th class="capitalize cursor-pointer text-center">tod</th> -->
                                             <th class="capitalize cursor-pointer text-center">cm</th>
                                             <th class="capitalize cursor-pointer text-center">smv</th>
                                             <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                             <th class="capitalize cursor-pointer text-center">Delay code</th>
                                             <th class="capitalize cursor-pointer text-center">Shipment Priority</th>
-                                            <th class="capitalize cursor-pointer text-center">
+                                            <th class="vertical-center capitalize cursor-pointer text-center">
                                                 <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 31px; overflow: hidden;"> </v-select>
                                             </th>
-                                            <th class="capitalize cursor-pointer text-center">
+                                            <th class="vertical-center capitalize cursor-pointer text-center">
                                                 <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
                                             </th>
-                                            <th class="capitalize cursor-pointer text-center">
+                                            <th class="vertical-center capitalize cursor-pointer text-center">
                                                 <input v-model="common_carton_qty" @input="change_carton_qty" type="text" name="carton_qty" id="carton_qty" class="form-control" autocomplete="off"  placeholder="Per Carton Qty" :readonly="tableData.length == 0" style="width: 110px;"/>
+                                            </th>
+                                            <th class="vertical-center capitalize cursor-pointer text-center">
+                                                <p class="nowrap">Carton & Qty</p>
+                                                <p>Status</p>
                                             </th>
                                             <th class="capitalize cursor-pointer text-center">Pre Recycled</th>
                                             <th class="capitalize cursor-pointer text-center">Month</th>
@@ -467,7 +471,7 @@
                                                 <td class="text-center">{{ item.color_name }}</td>
                                                 <td class="text-center">{{ item.color_qty }}</td>
                                                 <td class="text-center">{{ item.final_inspection_date }}</td>
-                                                <td class="text-center">{{ item.po_ex_fty }}</td>
+                                                <td nowrap class="text-center">{{ item.po_ex_fty }}</td>
                                                 <!-- <td class="text-center">{{ item.tod }}</td> -->
                                                 <td class="text-center">{{ item.cm }}</td>
                                                 <td class="text-center">{{ getSmv(item) }}</td>
@@ -487,7 +491,9 @@
                                                     <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
 
                                                 </td>
-                                                
+                                                <td class="text-center">
+                                                    <v-select v-model="item.carton_status" :options="carton_status_list" :class="errors[`po_data.${i}.carton_status`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.key" :id="'cartontype_'+i" style="width:120px;" :disabled="item.checked === '1' ? false : true"> </v-select>
+                                                </td>
                                                 <td class="text-center">{{ item.re_cycle_flag == 1?'Pre Recycled':'No' }}</td>
                                                 <td class="text-center">{{ item.order_month }}</td>
                                                 <td class="text-center">{{ item.order_year }}</td>
@@ -515,7 +521,7 @@
                                         <tr class="tsticky-bottom">
                                             <td colspan="9"><h5 class="text-right">Total PO Qty</h5></td>
                                             <td><h5 class="text-right">{{ total_qty }}</h5></td>
-                                            <td colspan="28"></td>
+                                            <td colspan="29"></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -594,6 +600,10 @@ export default {
                 {'key':4,'value':'PO Actual Shipment'},
                 // {'key':5,'value':'D8 with pack and hold'},
                 {'key':6,'value':'Carton Info Not OK'},
+            ],
+            carton_status_list:[
+                {'key':'1','value':'OK'},
+                {'key':'2','value':'Not OK'},
             ],
             priority_flag: [
                 {'key': '0','value':'Blank'},

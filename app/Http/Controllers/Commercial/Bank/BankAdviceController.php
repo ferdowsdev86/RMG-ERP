@@ -1320,6 +1320,7 @@ class BankAdviceController extends Controller
             $stl_value =  number_format($value['stl_amount'] * $value['rate'],2,'.','') ?? 0;
             $bank_charge_value =  number_format($value['bank_charge_amount'] * $value['rate'],2,'.','') ?? 0;
 
+
             $cd_value = number_format(($value['cd_amount'] * $value['rate']),2,'.','') ?? 0;//CD
             // $discount_value = number_format(($value['discount_amount'] * $value['rate']),2,'.','') ?? 0;
             $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
@@ -1672,14 +1673,16 @@ class BankAdviceController extends Controller
                         return $data;
                     }
                 }
+                
                 if($dollar_rate_diff > 0)
                 {
                     $discount_gain = number_format($discount_total_debit - $bank_amount,2,'.','');
                     $discount_total_credit += $discount_gain;
                 }else{
-                    $discount_loss = number_format($bank_amount - $discount_total_credit,2,'.','');
+                    $discount_loss = number_format($bank_amount - $discount_total_debit,2,'.','');
                     $discount_total_debit += $discount_loss;
                 }
+                
                 if($default_coa['currency_gain_loss_account'] && ($discount_gain > 0 || $discount_loss > 0))
                 {
                     array_push($discount_item, [
@@ -1700,9 +1703,9 @@ class BankAdviceController extends Controller
                     'subject_type' => 'mbmcomm.cm_bank_advice_child',
                     'unit_id'=>$unit_id
                 ];
-                
+               
                 if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
-                    // dd($discount_total_debit,$discount_total_credit,$discount_item);
+                     dd($discount_total_debit,$discount_total_credit,$discount_item);
                     $data['type'] = 'error';
                     $data['message'] = 'Discount journal debit and credit balance mismatch';
                     return $data;

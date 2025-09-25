@@ -3,7 +3,12 @@
     <div class="col-md-12">
       <div class="card card-info">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h4 class="font-weight-bold">PO Audit</h4>
+          <h4 class="font-weight-bold"><i class="fa fa-list"></i> PO Audit</h4>
+          <div class="card-tools">
+            <a :href="`/accounting/audited-po-list`" class="btn btn-sm btn-primary"
+              >Audited PO List</a
+            >
+          </div>
         </div>
         <div class="card-body">
           <div class="row">
@@ -17,6 +22,7 @@
                   id="unit_id"
                   :reduce="(unit) => unit.id"
                   v-model="options.filter.unit_id"
+                  class="custom-height-select"
                 ></v-select>
                 <label for="unit_id">Unit</label>
               </div>
@@ -54,12 +60,12 @@
                 />
               </div>
             </div>
-            <div class="col-md-2 text-right">
+            <div class="col-md-2">
               <div class="btn-group" role="group">
                 <button
                   id="per-page-dropdown"
                   type="button"
-                  class="btn btn-outline-primary btn-sm dropdown-toggle"
+                  class="btn btn-outline-primary dropdown-toggle"
                   data-toggle="dropdown"
                   aria-haspopup="true"
                   aria-expanded="false"
@@ -80,90 +86,118 @@
               <a
                 href="javascript:void(0)"
                 @click.prevent="refreshTable"
-                class="btn btn-primary btn-sm ml-2"
+                class="btn btn-danger ml-2"
               >
-                <i class="la la-refresh"></i> Refresh
+                <i class="la la-refresh"></i>
               </a>
+            </div>
+            <div class="col-lg-2 text-right">
+              <button class="btn btn-success" :disabled="submitLoading" @click="save">
+                <i class="fa fa-spin fa-spinner" v-if="submitLoading"></i> Submit
+              </button>
             </div>
           </div>
           <div class="row">
             <div class="col-lg-12">
-              <table class="table table-bordered mb-0">
-                <thead>
-                  <tr class="text-center bg-primary">
-                    <th>Sl</th>
-                    <th>PO Reference</th>
-                    <th>Unit</th>
-                    <th>Date</th>
-                    <th>PO Amount</th>
-                    <th>VAT %</th>
-                    <th>VAT Amount</th>
-                    <th>Tax %</th>
-                    <th>Tax Amount</th>
-                    <th>Payable</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="text-center" v-if="dataLoading">
-                    <th colspan="10">Data Loading. Please wait...</th>
-                  </tr>
-                  <template v-else>
-                    <tr>
-                      <td colspan="4" class="text-right">Total</td>
-                      <td class="text-right font-weight-bold">{{ total_amount }}</td>
-                      <td></td>
-                      <td class="text-right font-weight-bold">{{ total_vat_amount }}</td>
-                      <td></td>
-                      <td class="text-right font-weight-bold">{{ total_tax_amount }}</td>
-                      <td class="text-right font-weight-bold">
-                        {{ total_payable_amount }}
-                      </td>
+              <div class="table-container">
+                <table class="table table-bordered mb-0">
+                  <thead>
+                    <tr class="text-center bg-primary">
+                      <th>Sl</th>
+                      <th>
+                        <input type="checkbox" v-model="checkAll" @change="toggleAll" />
+                        <label :for="'itemAll'"></label>
+                      </th>
+                      <th>PO Reference</th>
+                      <th>Unit</th>
+                      <th>Date</th>
+                      <th>PO Amount</th>
+                      <th>VAT %</th>
+                      <th>VAT Amount</th>
+                      <th>Tax %</th>
+                      <th>Tax Amount</th>
+                      <th>Payable</th>
                     </tr>
-                    <tr v-for="(dt, i) in rspData" :key="i">
-                      <td class="text-center">{{ i + 1 }}</td>
-                      <td class="text-center">{{ dt.reference_no }}</td>
-                      <td class="text-center">{{ dt.unit }}</td>
-                      <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
-                      <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
-                      <td>
-                        <input
-                          type="text"
-                          v-model="dt.vat_percentage"
-                          class="form-control text-right"
-                          @input="calc(dt)"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          v-model="dt.vat"
-                          class="form-control text-right"
-                          @input="calc2(dt)"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          v-model="dt.tax_percentage"
-                          class="form-control text-right"
-                          @input="calc(dt)"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          v-model="dt.tax"
-                          class="form-control text-right"
-                          @input="calc2(dt)"
-                        />
-                      </td>
-                      <td class="text-right">
-                        {{ numberFormat(dt.total_price - dt.vat - dt.tax) }}
-                      </td>
+                  </thead>
+                  <tbody>
+                    <tr class="text-center" v-if="dataLoading">
+                      <th colspan="11">Data Loading. Please wait...</th>
                     </tr>
-                  </template>
-                </tbody>
-              </table>
+                    <template v-else>
+                      <tr>
+                        <td colspan="5" class="text-right">Total</td>
+                        <td class="text-right font-weight-bold">{{ total_amount }}</td>
+                        <td></td>
+                        <td class="text-right font-weight-bold">
+                          {{ total_vat_amount }}
+                        </td>
+                        <td></td>
+                        <td class="text-right font-weight-bold">
+                          {{ total_tax_amount }}
+                        </td>
+                        <td class="text-right font-weight-bold">
+                          {{ total_payable_amount }}
+                        </td>
+                      </tr>
+                      <tr
+                        v-for="(dt, i) in rspData"
+                        :key="i"
+                        :class="{ 'highlight-row': dt.selected }"
+                      >
+                        <td class="text-center">{{ i + 1 }}</td>
+                        <td class="text-center">
+                          <input
+                            type="checkbox"
+                            :value="dt"
+                            v-model="dt.selected"
+                            :id="'item-' + dt.id"
+                          />
+                          <label :for="'item-' + dt.id"></label>
+                        </td>
+                        <td class="text-center">{{ dt.reference_no }}</td>
+                        <td class="text-center">{{ dt.unit }}</td>
+                        <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
+                        <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
+                        <td>
+                          <input
+                            type="text"
+                            v-model="dt.vat_percentage"
+                            class="form-control text-right"
+                            @input="calc(dt)"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            v-model="dt.vat"
+                            class="form-control text-right"
+                            @input="calc2(dt)"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            v-model="dt.tax_percentage"
+                            class="form-control text-right"
+                            @input="calc(dt)"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            v-model="dt.tax"
+                            class="form-control text-right"
+                            @input="calc2(dt)"
+                          />
+                        </td>
+                        <td class="text-right">
+                          {{ numberFormat(dt.total_price - dt.vat - dt.tax) }}
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -180,6 +214,7 @@ export default {
     const today = new Date().toISOString().split("T")[0];
     return {
       dataLoading: false,
+      submitLoading: false,
       units: [],
       rspData: [],
       checkPerPage: "",
@@ -196,8 +231,11 @@ export default {
           from_date: "",
           to_date: "",
           po_ref_no: "",
+          audited: 0,
         },
       },
+      checkAll: false,
+      inputField: [],
     };
   },
   props: ["attrs"],
@@ -257,8 +295,38 @@ export default {
     "options.filter.po_ref_no": function () {
       this.getListData();
     },
+
+    rspData: {
+      handler() {
+        //Check if all items are selected
+        this.checkAll = this.rspData.every((item) => item.selected);
+      },
+      deep: true, //Watch deeply for changes in nested properties
+    },
   },
   methods: {
+    async save() {
+      try {
+        this.inputField = this.rspData.filter((item) => item.selected);
+        if (this.inputField.length === 0) {
+          alert("Please select at least one item.");
+          return;
+        }
+        this.submitLoading = true;
+        await axios.post(`/accounting/save-audited-po`, this.inputField).then((rsp) => {
+          console.log(rsp);
+          if (rsp.data.status == "success") {
+            this.inputField = [];
+            this.getListData();
+          } else {
+          }
+          this.submitLoading = false;
+        });
+      } catch (e) {
+        console.log(e);
+        this.submitLoading = false;
+      }
+    },
     calc2(dt) {
       dt.vat_percentage = dt.tax_percentage = 0;
     },
@@ -280,7 +348,11 @@ export default {
         .then((rsp) => {
           console.log(rsp);
           this.dataLoading = false;
-          this.rspData = rsp.data.data;
+          let rspData = rsp.data.data;
+          this.rspData = rspData.map((item) => ({
+            ...item,
+            selected: false,
+          }));
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
           console.log(this.rspData);
@@ -302,6 +374,41 @@ export default {
     numberFormat(value) {
       return new Intl.NumberFormat("en-IN").format(parseFloat(value).toFixed(2));
     },
+    toggleAll() {
+      this.rspData.forEach((item) => {
+        item.selected = this.checkAll;
+      });
+    },
   },
 };
 </script>
+<style scoped>
+.table-container {
+  max-height: 600px; /* Set your preferred height */
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #0796a6;
+  vertical-align: middle !important;
+  padding: 0;
+}
+.highlight-row {
+  background: #cbebcb;
+}
+.form-control {
+  border-radius: 5px;
+}
+
+.custom-height-select >>> input {
+  height: 25px !important;
+}
+</style>

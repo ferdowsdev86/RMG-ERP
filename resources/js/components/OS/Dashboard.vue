@@ -815,7 +815,9 @@
                                                                 <td nowrap>{{ item.delivery_date || 'N/A' }}</td>
                                                                 <td>{{ item.plan_qty }}</td>
                                                                 <td>{{ item.cutting_qty }}</td>
-                                                                <td>{{ item.prod_qty }}</td>
+                                                                <td :class="item.status?'bg-danger':''">
+                                                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="'Last Sewing-'+item.last_sewing_qty" :data-original-title="'Last Sewing-'+item.last_sewing_qty">{{ item.prod_qty }}</a>
+                                                                </td>
                                                                 <td>{{ item.ready_to_ship_qty }}</td>
                                                                 <td>{{ item.ship_qty }}</td>
                                                             </tr>
@@ -1009,19 +1011,21 @@ export default {
             const id = String(buyerId);
 
             const found = monthData.find(obj => Object.prototype.hasOwnProperty.call(obj, id));
-            return found ? found[id] : null;
+            return found ? found[id].qty : null;
         },
+        
         getTotalForBuyerMonth(month, buyerId) {
             let total = 0;
+
             Object.values(this.orderData).forEach(unitData => {
-                let monthData = unitData[month];
-                if (monthData && Array.isArray(monthData.buyer)) {
-                    let found = monthData.buyer.find(obj => obj[buyerId] !== undefined);
-                    if (found) {
-                        total += found[buyerId];
-                    }
-                }
+              const monthData = unitData[month];
+              const buyerObj = monthData?.buyer?.[buyerId];
+
+              if (buyerObj && typeof buyerObj.qty === 'number') {
+                total += buyerObj.qty;
+              }
             });
+
             return total || '-';
         },
         // Sum across all units for a given month

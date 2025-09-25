@@ -9953,7 +9953,7 @@ class ReportBuilderController extends Controller
             $currencySymbol = $btbs->isNotEmpty() ? ($btbs[0]->lc_currency == 'USD' ? 'US$' : $btbs[0]->lc_currency) : '';
 
             $btbInfoInString = $btbs->map(function ($btb) {
-                return "L/C#{$btb->lc_number} Dt.{$btb->lc_date} value " .
+                return "#{$btb->bbk_reference_no} Dt.{$btb->lc_date} value " .
                     ($btb->lc_currency == 'USD' ? 'US$' : $btb->lc_currency) .
                     number_format($btb->total_amend_amount, 2, '.', ',') .
                     " covering " . ((int) $btb->mr_cat_id === 1 ? 'Fabric' : 'Accessories') .
@@ -10130,8 +10130,9 @@ class ReportBuilderController extends Controller
 
             $udMaster->btb_info_in_string = $udMaster->btbMasters
                 ->map(function ($btb) use ($udMaster) {
+                    
                     // dd($btb->lc_number, $btb->lc_date, $btb->total_amend_amount);
-                    $string = "LC#" . $btb->lc_number . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
+                    $string = "#" . $btb->bbk_reference_no . " Dt." . $btb->lc_date . " value " . $udMaster->currency. number_format($btb->total_amend_amount, 2, '.', ',') . " covering ";
                     $string .= $btb->mr_cat_id == 1 ? 'Fabric' : 'Accessories' . ' favouring ';
                     $string .= ' favouring ' .  $btb->supplier->sup_name;
 

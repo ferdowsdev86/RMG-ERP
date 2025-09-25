@@ -52,6 +52,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Carton & Qty Status</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">D8 With Pack and Hold</th>
@@ -107,6 +108,11 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
+                            @if($item->carton_status == 2)
+                            <td style="border:1px solid #ccc !important;text-align:center; background-color:yellow;">Not OK</td>
+                            @else
+                            <td style="border:1px solid #ccc !important;text-align:center;">OK</td>
+                            @endif
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
                             @if($item->priority_flag == '1')

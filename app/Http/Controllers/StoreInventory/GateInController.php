@@ -749,7 +749,7 @@ class GateInController extends Controller
                                                     ->where('roll_no_year_month', $rollMonthYear)
                                                     ->max('roll_no_unique')) + 1;
 
-                                                $newRollNo = $rollMonthYear .$gate_in_id. str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                                                $newRollNo = $rollMonthYear .$sData->receiver_unit_id. str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
                                                 $rollData = collect($rollInfo)->except(["id","import_master_id",'created_by','updated_by','article_id','fc_id'])->merge([
                                                     'gi_id' => $gate_in_id,
                                                     'unit_id' => $sData->receiver_unit_id,

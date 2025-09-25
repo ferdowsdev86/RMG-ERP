@@ -288,8 +288,8 @@
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
                             <div class="col-2 pa-7 text-right">
-                                <button v-if="roll_ids.length > 0 && canAny(['Roll Shade & QC Approve '])" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
-                                <button v-if="roll_ids.length > 0 && canAny(['Roll QC Approve '])" type="button" class="btn btn-sm btn-outline-primary" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
                             </div>
                         </div>
                     </div>

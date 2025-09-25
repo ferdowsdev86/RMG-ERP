@@ -41,7 +41,8 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Per Carton Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Carton & Qty Status</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Carton and Qty Status</th>
+                            
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
                             <!-- <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th> -->
@@ -96,6 +97,7 @@
                             @else
                             <td style="border:1px solid #ccc !important;text-align:center;">OK</td>
                             @endif
+                            
                             <td style="border:1px solid #ccc !important;text-align:center;">
                                 @if($item->final_inspection_date != null && $item->b_id == 44)
                                 {{ date("Y-m-d", strtotime('-1 day', strtotime($item->final_inspection_date))) }}

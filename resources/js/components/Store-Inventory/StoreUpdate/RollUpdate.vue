@@ -277,6 +277,7 @@
                                 <ul class="color-bar m-0 pl-0 pr-0">
                                     <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
                                     <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
+                                    <li style="width: 125px;"><span class="color-label color-primary"></span><span class="lib-label"> QC Approved</span></li>
                                     <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
                                 </ul>
                             </div>
@@ -287,8 +288,8 @@
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
                             <div class="col-2 pa-7 text-right">
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Shade & QC Approved</button>
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
                             </div>
                         </div>
                     </div>
@@ -376,9 +377,9 @@
                                             <th nowrap class="vertical-align nowrap" width="100">
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
-                                                <b :class="search.shadeApprove != null && search.shadeApprove.length > 0?'text-success':'text-default'" class="nowrap">
+                                                <b :class="search.shadeApprove != null && search.shade_approve.length > 0?'text-success':'text-default'" class="nowrap">
                                                     Shade Approved
-                                                    <!-- <i @click="toggleFilterModal('shadeApprove', result.approvalList, $event)" class="las la-filter f-16"></i> -->
+                                                    <i @click="toggleFilterModal('shade_approve', result.shadeApprovalList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
                                             <th nowrap class="vertical-align" width="80">A/W&nbsp;Shrin<br> % Length</th>
@@ -402,7 +403,7 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                            <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_bin == 'Yes'?'table-success':''">
+                                            <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_shade_approve == '1'?'table-success':roll.is_shade_approve == '0' ? 'table-primary': ''">
                                                 <td class="text-center">
                                                     <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                 </td>
@@ -643,7 +644,7 @@
                     orders: null,
                     rolls: null,
                     approved: null,
-                    shadeApprove: null,
+                    shade_approve: null,
                     articles: null,
                     groups: null,
                     widths: null,
@@ -846,7 +847,7 @@
                     flag = 1;
                 }else if(this.search.approved != null){
                     flag = 1;
-                }else if(this.search.shadeApproved != null){
+                }else if(this.search.shade_approve != null){
                     flag = 1;
                 }else if(this.search.orders != null){
                     flag = 1;
@@ -895,8 +896,8 @@
                             if(this.search.approved == null || this.search.approved.length == 0){
                                 this.result.approvalList = response.data.values.approvalList
                             }
-                            if(this.search.shadeApprove == null || this.search.shadeApprove.length == 0){
-                                this.result.approvalList = response.data.values.approvalList
+                            if(this.search.shade_approve == null || this.search.shade_approve.length == 0){
+                                this.result.shadeApprovalList = response.data.values.shadeApprovalList
                             }
                             if(this.search.rolls == null || this.search.rolls.length == 0){
                                 this.result.rollList = response.data.values.rollList
@@ -1348,6 +1349,11 @@
 
     .filter-option label{
         margin-bottom: 0px;
+    }
+    .color-primary {
+        background: #b0d4f1;
+        color: #000000;
+        border: #87c9ff;
     }
     .color-success{
         background:#c7eed8;

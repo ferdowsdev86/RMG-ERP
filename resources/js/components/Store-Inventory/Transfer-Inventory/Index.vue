@@ -190,7 +190,7 @@
                                                     </td>
                                                     <td>
                                                         <button type="button" class="btn btn-sm btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
-                                                        <template v-if="data.is_floating == 1">
+                                                        <template v-if="data.is_floating == 1 && unitPermission.includes(data.to_unit_id)">
                                                             <button @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
                                                             <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-danger">Reject</button>
                                                         </template>
@@ -250,6 +250,7 @@
                 page: 1,
                 loadingData: false,
                 search: null,
+                unitPermission: [],
             };
         },
 
@@ -309,7 +310,7 @@
                 await axios.get(`/store_inventory/raw-material-transfer-list?page=${this.page}&search=${this.search}`)
                     .then(response => {
                         this.loadingData = false;
-
+                        this.unitPermission = response.data.unit_permission;
                         this.tableData = response.data.data;
                         this.meta = response.data.meta;
                         this.link = response.data.link

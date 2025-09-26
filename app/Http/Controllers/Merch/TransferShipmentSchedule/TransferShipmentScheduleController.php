@@ -132,6 +132,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.rfid_requirement',
                     'a.hanger_status',
                     'a.comments',
+                    'a.carton_status',
                     'a.priority_flag',
                     'a.re_cycle_flag',
                     'a.created_by',
@@ -268,6 +269,7 @@ class TransferShipmentScheduleController extends Controller
                 $q->sup_name = $order_bom_costing_booking->sup_name??'';
                 $q->cnt_name = $order_bom_costing_booking->cnt_name??'';
                 $q->comments = $q->comments != null?$q->comments:'Price OK';
+                $q->carton_status = isset($q->carton_status) && $q->carton_status != null?$q->carton_status:1;
                 $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                 $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                 $q->created_by = $users[$q->created_by]??'';
@@ -302,7 +304,7 @@ class TransferShipmentScheduleController extends Controller
 
     public function update_status(ExportShipmentScheduleRequest $request)
     {
-
+        // dd($request->all());
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -331,10 +333,11 @@ class TransferShipmentScheduleController extends Controller
                             'request_status' => 0,
                             'carton_qty' => $value['carton_qty'],
                             'carton_size' => $value['carton_size'],
+                            'carton_status' => $value['carton_status']??1,
                             'comments' => $value['comments'],
                             'priority_flag' => $value['priority_flag'],
-                            'sent_date'       => date('Y-m-d'),
-                            'sent_by'         => auth()->user()->id
+                            'sent_date' => date('Y-m-d'),
+                            'sent_by' => auth()->user()->id
                         ]);
                     }
                 }else if($request->search_data['report_type'] == 1){
@@ -464,6 +467,7 @@ class TransferShipmentScheduleController extends Controller
                'c.stl_id',
                'c.unit_wise_stl_smv',
                'wsh.unit_price as wash',
+               'a.carton_status',
                'a.carton_qty',
                'a.carton_size',
                'a.season_code as season_code',

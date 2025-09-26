@@ -81,12 +81,12 @@
                                             >
                                                 <thead>
                                                     <tr style="border-color: black;">
-                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">SL.NO</th>
-                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">BANK DB NO.</th>
-                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">DATE</th>
-                                                        <!-- <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">ITEMS</th> -->
-                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">VALUE</th>                                                        
-                                                        <th scope="col" style="border-color: black; font-size: 12px; padding: 3px 10px;">SUPPLIER</th>
+                                                        <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">SL.NO</th>
+                                                        <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">BBK NO.</th>
+                                                        <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">DATE</th>
+                                                        <!-- <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">ITEMS</th> -->
+                                                        <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">VALUE</th>                                                        
+                                                        <th scope="col" style="text-align:center; border-color: black; font-size: 12px; padding: 3px 10px;">SUPPLIER</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -103,15 +103,15 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td style="font-size: 12px;">{{ index + 1 }}</td>
-                                                        <td style="font-size: 12px;">{{ btb_item.lc_number }}</td>
-                                                        <td style="font-size: 12px;">{{ btb_item.lc_date }}</td>
+                                                        <td style="font-size: 12px;text-align:center;">{{ index + 1 }}</td>
+                                                        <td style="font-size: 12px;text-align:center;">{{ btb_item.bbk_reference_no }}</td>
+                                                        <td style="font-size: 12px;text-align:center;">{{ btb_item.lc_date }}</td>
                                                         <!-- <td style="font-size: 12px;">{{ btb_item.btb_item_name }}</td> -->
                                                         <td style="font-size: 12px; text-align: right;">
                                                             {{ btb_item.currency_symbol }}
                                                             {{ numberFormat(btb_item.total_amend_amount, 2, '.', ',') }}
                                                         </td>                                                        
-                                                        <td style="font-size: 12px;">{{ btb_item.sup_name }}</td>
+                                                        <td style="font-size: 12px;text-align:center;">{{ btb_item.sup_name }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>

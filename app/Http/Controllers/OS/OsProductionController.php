@@ -457,7 +457,25 @@ class OsProductionController extends Controller
                             $prodKey = $row['ord_clr'];
                             $prevQty = $prevProdGroup[$prodKey]->$step ?? 0;
                             $row[$step] = 0;
-                            $available = $row['clr_qty'] - $prevQty;
+                            $checkQty = $row['clr_qty'];
+                            // check step wise
+                            if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
+                                $checkQty = $row['total_cutting'];
+                            } elseif($step == 'wash_send' && $row['total_sewing'] > 0) {
+                                $checkQty = $row['total_sewing'];
+                            } elseif($step == 'wash_qty' && $row['total_wash_send'] > 0) {
+                                $checkQty = $row['total_wash_send'];
+                            } elseif($step == 'finish_qty' && $row['total_wash_prod'] > 0) {
+                                $checkQty = $row['total_wash_prod'];
+                            } elseif($step == 'packing_qty' && $row['total_finish'] > 0) {
+                                $checkQty = $row['total_finish'];
+                            } elseif($step == 'ship_qty' && $row['total_packing'] > 0) {
+                                $checkQty = $row['total_packing'];
+                            }
+                            // if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
+                            //     $checkQty = $row['total_cutting'];
+                            // }
+                            $available = $checkQty - $prevQty;
                             if ($available <= 0) continue;
 
                             $toFill = min($available, $remainingQty);
@@ -467,25 +485,6 @@ class OsProductionController extends Controller
                             // Determine if new or existing production
                             $row['id'] = $dailyProdGroup[$prodKey]->id ?? null;
                         }
-                        // Second pass: if extra qty remains, distribute evenly across all POs
-                        /*if ($remainingQty > 0) {
-                            $poCount = count($getData);
-                            if ($poCount > 0) {
-                                $extraPerPo = floor($remainingQty / $poCount);
-                                $remainder = $remainingQty % $poCount;
-
-                                foreach ($getData as &$row) {
-                                    $row = (array)$row;
-                                    $addQty = $extraPerPo;
-                                    if ($remainder > 0) {
-                                        $addQty += 1;
-                                        $remainder -= 1;
-                                    }
-
-                                    $row[$step] = ($row[$step] ?? 0) + $addQty;
-                                }
-                            }
-                        }*/
                         if ($remainingQty > 0) {
                             $getData = array_values($getData);
                             // total capacity (clr_qty or any weight base you choose)
@@ -514,16 +513,7 @@ class OsProductionController extends Controller
 
                     }
 
-                    // $getData = array_filter($getData, function($row) use ($qtyKeys) {
-                    //     foreach ($qtyKeys as $step) {
-                    //         if (!empty($row[$step]) && $row[$step] > 0) {
-                    //             return true;
-                    //         }
-                    //     }
-                    //     return false; // all qtys are zero
-                    // });
                     $getData = array_values($getData);
-                    // dd($getData);
                     // Now convert $getData into insert/update arrays
                     foreach ($getData as $rowPo) {
                         $ordClrData[] = [

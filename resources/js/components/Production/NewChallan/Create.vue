@@ -1130,6 +1130,28 @@
                                                     <th v-if="inputField.custom_data === 2">Stock Qty</th>
                                                     <th>Transfer Qty</th>
                                                 </tr>
+                                                <tr v-if="inputField.custom_data === 1" class="table-warning">
+                                                    <td colspan="2"></td>
+                                                    <td>
+                                                        <v-select :options="$parent.attributes.items" @input="updateItem" label="name" :reduce="b => b.id"></v-select>
+                                                    </td>
+                                                    <td v-if="parseInt(inputField.to_unit) === 16">
+                                                        <input type="text" @input="updateGslStyleNo" class="form-control bg-white" />
+                                                    </td>
+                                                    <td v-if="parseInt(inputField.to_unit) === 16">
+                                                        <input type="text" @input="updateGslOrderNo" class="form-control bg-white" />
+                                                    </td>
+                                                    <td colspan="2"></td>
+                                                    <template v-if="accessories_columns.length > 0">
+                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">
+                                                            <input type="text" @input="updateColumnValue($event,column.key)" class="form-control bg-white" />
+                                                        </td>
+                                                    </template>
+                                                    <td>
+                                                        <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
                                             </thead>
                                             <tbody>
                                                 <template v-if="inputField.accessories.length">
@@ -1962,6 +1984,38 @@ export default {
 
     },
     methods: {
+        updateGslStyleNo(event)
+        {
+            this.inputField.accessories.forEach(acc => {
+                acc.style = event.target.value;
+            });
+        },
+        updateGslOrderNo(event)
+        {
+           this.inputField.accessories.forEach(acc => {
+                acc.os_order_code = event.target.value;
+            });
+        },
+        updateColumnValue(event,key)
+        {
+            this.inputField.accessories.forEach(acc => {
+                acc[key] = event.target.value;
+            });
+        },
+        updateItem(selectedValue)
+        {
+            const item = this.$parent.attributes.items.find(i => Number(i.id) === Number(selectedValue));
+            this.inputField.accessories.forEach(acc => {
+                acc.mr_cat_item_id = item.id;
+                acc.item_name = item.name;
+            });
+        },
+        updateUom(selectedValue)
+        {
+            this.inputField.accessories.forEach(acc => {
+                acc.uom_id = selectedValue;
+            });
+        },
         setItemName(acc)
         {
             acc.item_name = this.$parent.attributes.items.find(item => Number(item.id) === Number(acc.mr_cat_item_id))?.name;

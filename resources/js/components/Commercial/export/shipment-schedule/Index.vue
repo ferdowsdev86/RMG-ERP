@@ -284,6 +284,7 @@
                                             <th class="capitalize cursor-pointer text-center">Color&nbsp;Qty</th>
                                             <th class="capitalize cursor-pointer text-center">Carton&nbsp;Qty</th>
                                             <th class="capitalize cursor-pointer text-center">Carton&nbsp;Size</th>
+                                            <th class="capitalize cursor-pointer text-center">Carton&nbsp;&&nbsp;Qty Status</th>
                                             <th class="capitalize cursor-pointer text-center">Final&nbsp;inspection&nbsp;<br>Date</th>
                                             <th class="capitalize cursor-pointer text-center">PO&nbsp;<br>Ex-fty</th>
                                             <th class="capitalize cursor-pointer text-center">Actual Ex-fty</th>
@@ -353,6 +354,9 @@
                                             <td class="text-center">{{ item.color_qty }}</td>
                                             <td class="text-center">{{ item.carton_qty }}</td>
                                             <td class="text-center">{{ item.carton_size }}</td>
+                                            <td class="text-center" :class="item.carton_status == 2?'bg-warning':''">
+                                                {{ item.carton_status == 2?"Not OK":"OK" }}
+                                            </td>
                                             <td class="text-center">{{ item.final_inspection_date }}</td>
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.ex_factory_date }}</td>

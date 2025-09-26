@@ -111,6 +111,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('wash-transfer-po-list/{unit_id}', 'NewChallanController@wash_trasnsfer_po_list');
         Route::get('garments-po-list', 'NewChallanController@garments_po_list');
         Route::resource('list', NewChallanController::class);
+        Route::get('downloadpdf/{id}', 'NewChallanController@challan_pdf_download');
         Route::get('challan_list','NewChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'NewChallanController@getPoOrder');
         Route::get('getCatItem', 'NewChallanController@getCatItem');

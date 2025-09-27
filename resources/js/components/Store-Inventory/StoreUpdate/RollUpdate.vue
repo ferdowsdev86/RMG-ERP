@@ -57,10 +57,18 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-heading">
                         <div class="row">
-                            <div class="col">
+                            <div class="col-3">
                                 <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Summary</b>
                             </div>
-                            <div class="col text-right pa-7">
+                            <div class="col-6 p-0">
+                                <ul class="color-bar m-0 pl-0 pr-0">
+                                    <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
+                                    <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
+                                    <li style="width: 125px;"><span class="color-label color-primary"></span><span class="lib-label"> QC Approved</span></li>
+                                    <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
+                                </ul>
+                            </div>
+                            <div class="col-3 text-right pa-7">
                                 <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
                             </div>
                         </div>
@@ -273,23 +281,16 @@
                             <div class="col-1">
                                 Details
                             </div>
-                            <div class="col-4 p-0">
-                                <ul class="color-bar m-0 pl-0 pr-0">
-                                    <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Approved </span></li>
-                                    <li><span class="color-label color-success"></span><span class="lib-label"> Approved</span></li>
-                                    <li style="width: 125px;"><span class="color-label color-primary"></span><span class="lib-label"> QC Approved</span></li>
-                                    <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
-                                </ul>
-                            </div>
-                            <div class="col-2 pl-0 pr-0 text-center">
+                            <div class="col-3 pl-0 pr-0 text-center">
                                 <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
                             </div>
-                            <div class="col-3 pl-0 pr-0 text-center" >
+                            <div class="col-4 pl-0 pr-0 text-center" >
                                 <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                             </div>
-                            <div class="col-2 pa-7 text-right">
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
-                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-primary" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
+                            <div class="col-4 pa-7">
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-primary text-left" @click="approvedUpdate(false)"> <i class="fa fa-check"></i>QC Approved</button>
+
+                                <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success pull-right" @click="approvedUpdate(true)"> <i class="fa fa-check"></i>Approved</button>
                             </div>
                         </div>
                     </div>

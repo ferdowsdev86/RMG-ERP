@@ -264,6 +264,9 @@ class BillingMasterController extends BaseController
             if (!empty($request->payment_status)) {
                 $this->model->setPaymentStatus($request->payment_status);
             }
+            if (in_array($request->verify_status, [0, 1])) {
+                $this->model->setVerifyStatus($request->verify_status);
+            }
             if (!empty($request->created_by)) {
                 $this->model->setCreatedBy($request->created_by);
             }
@@ -332,6 +335,7 @@ class BillingMasterController extends BaseController
                 $row[] = poAdvance($value->po_id)['advance'];
                 $row[] = $value->bill_amount;
                 $row[] = $value->creator->name.'<br>('.$value->creator->associate_id.')';
+                $row[] = $value->status == 0 ? 'N/A' : ((int) $value->purchase_order->verify_status === 1 ? "<label class='badge badge-success'>Verified</label>" : "<label class='badge badge-danger'>Not Verified</label>");
 
                 if(auth()->user()->canany(['Bill Approval Audit Head']))
                 {

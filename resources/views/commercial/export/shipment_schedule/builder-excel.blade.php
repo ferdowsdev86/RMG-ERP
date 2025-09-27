@@ -122,14 +122,33 @@
 
                                 $cbm = 0;
                                 $rawCartonSize = strtolower(trim($item->carton_size));
-                                $sizeValue = preg_replace('/^(rs|re[-*])/', '', $rawCartonSize);
-                                $cntSize = is_numeric($sizeValue) ? abs($sizeValue) : 0;
-                                
-                                if ($totalCarton > 0 && $cntSize > 0) {
-                                    $cbm = round((24 * 16 * $cntSize * $totalCarton) / 61027.318, 2);
+
+                                // Remove prefixes like rs, ra, rs-, ra-, rs*, ra* to get numeric size
+                                // We'll check prefix separately for condition then remove prefix for numeric size
+                                if (str_starts_with($rawCartonSize, 'rs')) {
+                                    $prefix = 'rs';
+                                } elseif (str_starts_with($rawCartonSize, 'ra')) {
+                                    $prefix = 'ra';
+                                } else {
+                                    $prefix = '';
                                 }
-                                
+
+                                // Remove any prefix plus possible - or * after prefix to get the size number
+                                $sizeValue = preg_replace('/^(rs|ra)([-*])?/', '', $rawCartonSize);
+
+                                $cntSize = is_numeric($sizeValue) ? abs((float)$sizeValue) : 0;
+
+                                if ($totalCarton > 0 && $cntSize > 0) {
+                                    if ($prefix === 'rs') {
+                                        $cbm = round((24 * 16 * $cntSize * $totalCarton) / 61027.318, 2);
+                                    } elseif ($prefix === 'ra') {
+                                        $cbm = round((22 * 164.5 * ($cntSize + 0.125) * $totalCarton) / 61027.318, 2);
+                                    } else {
+                                        $cbm = 0;
+                                    }
+                                }
                             @endphp
+
                             <td style="border:1px solid #ccc !important;text-align:center;">
                                 {{ $totalCarton }}
                             </td>

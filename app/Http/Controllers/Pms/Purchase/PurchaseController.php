@@ -101,17 +101,24 @@ class PurchaseController extends BaseController
     public function po_audit_data(Request $e){
         $qry = DB::table('pms.purchase_orders as po')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
+        ->leftJoin('pms.billing_master as bm', function($join) {
+            $join->on('bm.po_id', '=', 'po.id')
+                ->whereIn('bm.status', [0, 1, 4]);
+        })
         ->whereIn('po.verify_status', [$e->audited])
         ->select(
-            'po.id', 
-            'reference_no', 
-            'total_price', 
-            'vat_percentage', 
+            'po.id',
+            'reference_no',
+            'total_price',
+            'vat_percentage',
             'vat',
-            'tax_percentage', 
-            'tax', 
+            'tax_percentage',
+            'tax',
             'po_date',
-            'u.hr_unit_short_name as unit'
+            'po.verify_at',
+            'u.hr_unit_short_name as unit',
+            'usr.name as verifiedby'
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);

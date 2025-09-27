@@ -201,6 +201,38 @@
                                             </td>
                                             <td class="text-right"></td>
                                         </tr>
+
+                                        <tr class="bg-transparent">
+                                            <td colspan="7" class="text-right"><strong>Tax</strong></td>
+                                            <td>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control text-center" name="tax" id="tax" onkeyup="taxCalc()" onchange="taxCalc()" onblur="taxCalc()">
+                                                    <input type="hidden" name="tax_amount" class="tax_amount">
+                                                    <div class="input-group-append">
+                                                        <label class="input-group-text font-weight-bold">
+                                                            <input type="checkbox" name="tax_percentage" id="tax_percentage" class="mr-2" onclick="taxCalc()"> %
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="bg-transparent tax-amount d-none">
+                                            <td colspan="7" class="text-right"><strong>Tax Amount</strong></td>
+                                            <td id="tax_amount" class="text-right"></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="bg-transparent">
+                                            <td colspan="7" class="text-right"><strong>Net Total after Tax</strong></td>
+                                            <td id="net_total_after_tax" class="text-right"></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -237,6 +269,25 @@
 @section('page-script')
 <script>
     "use strcit"
+    
+    function taxCalc(){
+        console.log(1);
+        var sumOfSubtoal = parseFloat($(".total_value_after_discount").text() != '' ? $(".total_value_after_discount").text() : 0);
+        var tax = parseFloat($('#tax').val() != '' ? $('#tax').val() : 0).toFixed(2);
+        var tax_percentage = $("#tax_percentage").is(":checked") ? 1 : 0;
+        var tax_amount = tax_percentage == 1 ? sumOfSubtoal * (tax/100) : tax;
+        var total_after_tax = sumOfSubtoal - parseFloat(tax_amount);
+        if(tax_percentage == 1){
+            $(".tax-amount").removeClass('d-none');
+            $(".tax_amount").val(tax_amount);
+        } else {
+            $(".tax-amount").addClass('d-none');
+            $(".tax_amount").val(tax);
+        }
+        $("#tax_amount").html(parseFloat(tax_amount).toFixed(2));
+        $("#net_total_after_tax").html(parseFloat(total_after_tax).toFixed(2));
+        console.log('Total: '+sumOfSubtoal+', tax: '+tax+', tax p: '+tax_percentage+', tax amount: '+tax_amount+', total after tax: '+total_after_tax);
+    }
 
     summation();
     function calculateSubtotal(id) {
@@ -440,6 +491,8 @@
         $('.total-row').find('td:nth-child(6)').html(parseFloat(discounted).toFixed(2));
         $('.total-row').find('td:nth-child(9)').html(parseFloat(total).toFixed(2));
         $('#grossPrice').val(parseFloat(total).toFixed(2));
+
+        taxCalc();
     }
 
     function checkCurrency(){

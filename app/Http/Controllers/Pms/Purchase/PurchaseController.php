@@ -102,23 +102,27 @@ class PurchaseController extends BaseController
         $qry = DB::table('pms.purchase_orders as po')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
+        // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
         ->leftJoin('pms.billing_master as bm', function($join) {
             $join->on('bm.po_id', '=', 'po.id')
-                ->whereIn('bm.status', [0, 1, 4]);
+                ->whereIn('bm.status', ['0', '1', '4']);
         })
+        ->where('po.po_date', '>', '2024-10-31')
+        // ->whereIn('bm.status', ['0', '1', '4'])
         ->whereIn('po.verify_status', [$e->audited])
         ->select(
             'po.id',
-            'reference_no',
-            'total_price',
-            'vat_percentage',
-            'vat',
-            'tax_percentage',
-            'tax',
-            'po_date',
+            'po.reference_no',
+            'po.total_price',
+            'po.vat_percentage',
+            'po.vat',
+            'po.tax_percentage',
+            'po.tax',
+            'po.po_date',
             'po.verify_at',
             'u.hr_unit_short_name as unit',
-            'usr.name as verifiedby'
+            'usr.name as verifiedby',
+            'bm.status as audit_stage'
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);
@@ -132,7 +136,7 @@ class PurchaseController extends BaseController
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
         })
-        ->orderBy('po.id', 'desc');
+        ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
         } else if ($e->per_page == 'All' && $qry->count() == 0) {

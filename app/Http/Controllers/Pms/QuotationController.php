@@ -235,6 +235,8 @@ class QuotationController extends Controller
                 "total_price" => $request->sum_of_subtoal,
                 "discount" => $request->discount,
                 "vat" => $request->vat,
+                'tax_percentage'=> $request->tax_percentage == 'on' ? $request->tax : '',
+                'tax' => $request->tax_amount,
                 "gross_price" => $request->gross_price,
                 'updated_by' => auth()->user()->id,
                 'quotation_file'=>$quotationFilePath
@@ -761,6 +763,8 @@ class QuotationController extends Controller
                 'total_price'=>$request->sum_of_subtoal,
                 'discount'=>$request->discount,
                 'vat'=>$request->vat==null?0:$request->vat,
+                'tax_percentage'=> $request->tax_percentage == 'on' ? $request->tax : '',
+                'tax' => $request->tax_amount,
                 'gross_price'=>$request->gross_price,
                 'status'=>'active',
                 'type'=>$type,
@@ -2943,6 +2947,8 @@ class QuotationController extends Controller
             // dd($request->all());
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $modal->id;
+            $po_data->tax_percentage = $modal->tax_percentage;
+            $po_data->tax = $modal->tax;
             $po_data->hr_unit_id = $request->hr_unit_id;
             $po_data->receiver_id = $request->receiver_id;
             $po_data->project_id = $request->project_id ?? null;

@@ -809,6 +809,12 @@ class BillingMasterController extends BaseController
     public function billStatusUpdate(Request $request)
     {
         $data['status'] = 'error';
+        $po_audit_check = BillingMaster::with('purchase_order')->find($request->id);        
+        if(isset($po_audit_check->purchase_order) && (int) $po_audit_check->purchase_order->verify_status === 0){
+            $data['message'] = 'PO audit is pending of this bill. Please contact with Mr. Amdadul. Ext: 1103';
+            return $data;
+        }
+        // dd($po_audit_check->purchase_order->verify_status);
         DB::beginTransaction();
         try {
             $journal_flag = false;
@@ -909,6 +915,7 @@ class BillingMasterController extends BaseController
                         'subject_type' => 'po-bill',
                     ];
                     $entry_data = [];
+                    $ait_entry_data = [];
                     if($bill->purchase_order->type == 1)
                     {
                         $entry_data[] = [
@@ -919,7 +926,7 @@ class BillingMasterController extends BaseController
                             'narration' => 'Bill Approval :: GR/IR Debit',
                             'type' => 'po-bill',
                             'source' => $bill->id
-                        ];
+                        ];                        
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
                         $products = collect($products);
@@ -947,6 +954,32 @@ class BillingMasterController extends BaseController
                         }
                     }
 
+                    $ait_amount = 0;
+                    if($bill->purchase_order->vat > 0){
+                        $ait_amount += $bill->purchase_order->vat;
+                        $ait_entry_data[] = [
+                            'cost_centre_id' => $po->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
+                            'debit' => $bill->purchase_order->vat,
+                            'credit' => 0,
+                            'narration' => 'AIT Provision',
+                            'type' => 'po-bill-ait-provision',
+                            'source' => $bill->id
+                        ];    
+                    }
+                    if($bill->purchase_order->tax > 0){
+                        $ait_amount += $bill->purchase_order->tax;
+                        $ait_entry_data[] = [
+                            'cost_centre_id' => $po->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
+                            'debit' => $bill->purchase_order->tax,
+                            'credit' => 0,
+                            'narration' => 'AIT Provision',
+                            'type' => 'po-bill-ait-provision',
+                            'source' => $bill->id
+                        ];
+                    }
+
                     $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
                         'chart_of_account_id' => $payable_account_id,
@@ -957,11 +990,46 @@ class BillingMasterController extends BaseController
                         'source' => $bill->id
                     ];
 
+                    //vat & tax
+                    if($ait_amount > 0){
+                        $ait_json_data = (object)[
+                            'source_point' => 'SUPPLIER BILL',
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'BILL NO.','value'=> $bill->bill_no],
+                                ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
+                                ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
+                                ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
+                                ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->vat,2,'.',',')],
+                                ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->tax,2,'.',',')],
+                                ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
+                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
+                            ],
+                            'subject_id' => $bill->id,
+                            'subject_type' => 'po-bill-ait-provision',
+                        ];
+                        $ait_entry_data[] = [
+                            'cost_centre_id' => $po->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                            'debit' => 0,
+                            'credit' => $ait_amount,
+                            'narration' => 'AIT Provision',
+                            'type' => 'po-bill-ait-provision',
+                            'source' => $bill->id
+                        ];    
+                    }
+                    
+
                     $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
-                    if ($entry['success']) {
-                        
+                    if($ait_amount > 0){
+                        $ait_entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
+                    }
+                    if ($entry['success']) {                        
                         $bm = BillingMaster::find($bill->id);
                         $bm->audit_entry_id = $entry['entry']->id;
+                        if($ait_amount > 0 && $ait_entry['success']){
+                            $bm->audit_entry_id_ait = $ait_entry['entry']->id;
+                        }
                         $bm->save();
 
                         PurchaseOrderEntry::create([

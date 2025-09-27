@@ -52,7 +52,9 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">Carton & Qty Status</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;background-color:yellow;">Carton and Qty Status</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Total Carton</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">CBM</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">D8 With Pack and Hold</th>
@@ -113,6 +115,46 @@
                             @else
                             <td style="border:1px solid #ccc !important;text-align:center;">OK</td>
                             @endif
+                            @php
+                                $totalCarton = ($item->carton_qty > 0 && $item->po_qty > 0)
+                                    ? round($item->po_qty / $item->carton_qty)
+                                    : 0;
+
+                                $cbm = 0;
+                                $rawCartonSize = strtolower(trim($item->carton_size));
+
+                                // Remove prefixes like rs, ra, rs-, ra-, rs*, ra* to get numeric size
+                                // We'll check prefix separately for condition then remove prefix for numeric size
+                                if (str_starts_with($rawCartonSize, 'rs')) {
+                                    $prefix = 'rs';
+                                } elseif (str_starts_with($rawCartonSize, 'ra')) {
+                                    $prefix = 'ra';
+                                } else {
+                                    $prefix = '';
+                                }
+
+                                // Remove any prefix plus possible - or * after prefix to get the size number
+                                $sizeValue = preg_replace('/^(rs|ra)([-*])?/', '', $rawCartonSize);
+
+                                $cntSize = is_numeric($sizeValue) ? abs((float)$sizeValue) : 0;
+
+                                if ($totalCarton > 0 && $cntSize > 0) {
+                                    if ($prefix === 'rs') {
+                                        $cbm = round((24 * 16 * $cntSize * $totalCarton) / 61027.318, 2);
+                                    } elseif ($prefix === 'ra') {
+                                        $cbm = round((22 * 164.5 * ($cntSize + 0.125) * $totalCarton) / 61027.318, 2);
+                                    } else {
+                                        $cbm = 0;
+                                    }
+                                }
+                            @endphp
+
+                            <td style="border:1px solid #ccc !important;text-align:center;">
+                                {{ $totalCarton }}
+                            </td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">
+                                {{ $cbm }}
+                            </td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
                             @if($item->priority_flag == '1')

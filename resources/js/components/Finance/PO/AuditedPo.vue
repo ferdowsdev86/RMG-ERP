@@ -109,6 +109,8 @@
                       <th>PO Reference</th>
                       <th>Unit</th>
                       <th>Date</th>
+                      <th>Audit by</th>
+                      <th>Audited at</th>
                       <th>PO Amount</th>
                       <th>VAT %</th>
                       <th>VAT Amount</th>
@@ -119,11 +121,11 @@
                   </thead>
                   <tbody>
                     <tr class="text-center" v-if="dataLoading">
-                      <th colspan="11">Data Loading. Please wait...</th>
+                      <th colspan="13">Data Loading. Please wait...</th>
                     </tr>
                     <template v-else>
                       <tr>
-                        <td colspan="5" class="text-right">Total</td>
+                        <td colspan="7" class="text-right">Total</td>
                         <td class="text-right font-weight-bold">{{ total_amount }}</td>
                         <td></td>
                         <td class="text-right font-weight-bold">
@@ -155,6 +157,8 @@
                         <td class="text-center">{{ dt.reference_no }}</td>
                         <td class="text-center">{{ dt.unit }}</td>
                         <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
+                        <td class="text-right">{{ dt.verifiedby }}</td>
+                        <td class="text-right">{{ dt.verify_at }}</td>
                         <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
                         <td>
                           <input

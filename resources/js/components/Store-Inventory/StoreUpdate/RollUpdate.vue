@@ -378,7 +378,7 @@
                                             <th nowrap class="vertical-align nowrap" width="100">
                                                 <!-- <v-select v-model="search.approved" @input="onChangeSearch()" multiple :options="result.approvalList" :reduce="item=>item" id="approved" placeholder="Approved"></v-select> -->
                                                 
-                                                <b :class="search.shadeApprove != null && search.shade_approve.length > 0?'text-success':'text-default'" class="nowrap">
+                                                <b :class="search.shade_approve != null && search.shade_approve.length > 0?'text-success':'text-default'" class="nowrap">
                                                     Shade Approved
                                                     <i @click="toggleFilterModal('shade_approve', result.shadeApprovalList, $event)" class="las la-filter f-16"></i>
                                                 </b>
@@ -406,7 +406,7 @@
                                         <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
                                             <tr :class="roll.relaxation_status == '2'?'table-warning':roll.is_shade_approve == '1'?'table-success':roll.is_shade_approve == '0' ? 'table-primary': ''">
                                                 <td class="text-center">
-                                                    <input v-if="roll.is_bin === 'No'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                    <input v-if="roll.is_bin === 'No' || roll.is_shade_approve != '1'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                 </td>
                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
@@ -1048,7 +1048,7 @@
                     // User is checking all items
                     this.isCheckAll = true;
                     this.result.rolls.forEach((item) => {
-                        if (item.is_bin === 'No' && !item.checked) {
+                        if ((item.is_bin === 'No' || item.is_shade_approve != '1') && !item.checked) {
                             item.checked = true;
                             if (!this.roll_ids.includes(item.roll_no)) {
                                 this.roll_ids.push(item.roll_no);

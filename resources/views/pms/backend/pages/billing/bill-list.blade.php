@@ -120,6 +120,7 @@
                                 <th class="bg-primary text-white">Advance <br>Amount</th>
                                 <th class="bg-primary text-white">Bill Amount</th>
                                 <th class="bg-primary text-white">Submitted By</th>
+                                <th class="bg-primary text-white">AIT Verified</th>
                                 <th class="bg-primary text-white">Status</th>
                                 <th class="bg-primary text-white">Audited By</th>
                                 <th class="bg-primary text-white">Payment Status</th>
@@ -489,7 +490,19 @@
                                 <label for="bill_min_amount">Bill Min Amount</label>
                                 </div>
                         </div>
-                         <div class="col-6 col-md-12">
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="verify_status" class="form-control rounded select2" id="verify_status">
+                                        <option value="">Select Please</option>
+                                        <option value="0">Not Verified</option>
+                                        <option value="1">Verified</option>
+                                    </select>
+                                </div>
+                                <label for="verify_status">AIT Status</label>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-12">
                             <div class="form-group has-float-label">
                                 <div class="input-group input-group-md mb-3 d- attribute-active">
                                     <select name="payment_status" class="form-control rounded select2" id="payment_status">
@@ -685,9 +698,10 @@ $(document).ready(function(){
                 data.unit_id = $("#form-filter #unit_id").val();
                 data.supplier_id = $("#form-filter #supplier_id").val();
                 data.created_by = $("#form-filter #created_by").val();
-                data.audited_by = $("#form-filter #audited_by").val();
+                data.audited_by = $("#form-filter #audited_by").val();                
                 data.status = $("#form-filter #status").val();
-                data.payment_status = $("#form-filter #payment_status").val();
+                data.verify_status = $("#form-filter #verify_status").val();
+                data.payment_status = $("#form-filter #payment_status").val();                
                 data.po_no = $("#form-filter #po_no").val();
                 data.grn_no = $("#form-filter #grn_no").val();
                 data.challan_no = $("#form-filter #challan_no").val();
@@ -880,6 +894,7 @@ $(document).ready(function(){
         $("#form-filter #audited_by").val('').trigger('change');
         $("#form-filter #status").val('').trigger('change');
         $("#form-filter #payment_status").val('').trigger('change');
+        $("#form-filter #verify_status").val('').trigger('change');
         table.ajax.reload();
     });
 
@@ -899,6 +914,7 @@ $(document).ready(function(){
             audited_by: $("#form-filter #audited_by").val(),
             status: $("#form-filter #status").val(),
             payment_status: $("#form-filter #payment_status").val(),
+            verify_status: $("#form-filter #verify_status").val(),
             po_no: $("#form-filter #po_no").val(),
             grn_no: $("#form-filter #grn_no").val(),
             challan_no: $("#form-filter #challan_no").val(),

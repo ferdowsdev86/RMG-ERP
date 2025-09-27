@@ -1048,6 +1048,7 @@ class RollUpdateController extends Controller
                     'fcr.gi_clr_id',
                     'fcr.act_yds',
                     'fcr.inv_mtr',
+                    'fcr.item_id',
                     'fcr.avg_shrinkage_length',
                     'fcr.avg_shrinkage_width',
                     'fcr.wash_type',
@@ -1840,7 +1841,6 @@ class RollUpdateController extends Controller
 
             foreach ($rolls as $key => $row) {
                 $row['item_id'] = isset($row['item_id']) && (int)$row['item_id'] > 0 ? $row['item_id'] : 23;
-                
                 $pi_details_info = isset($row['cm_pi_details_id']) && isset($piInfo[$row['cm_pi_details_id']]) ? $piInfo[$row['cm_pi_details_id']] : (object)[];
                 $pi_consumption = isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
                 $pi_qty = $pi_details_info->pi_qty ?? 0;

@@ -1048,6 +1048,7 @@ class RollUpdateController extends Controller
                     'fcr.gi_clr_id',
                     'fcr.act_yds',
                     'fcr.inv_mtr',
+                    'fcr.item_id',
                     'fcr.avg_shrinkage_length',
                     'fcr.avg_shrinkage_width',
                     'fcr.wash_type',
@@ -1063,6 +1064,12 @@ class RollUpdateController extends Controller
                 ->groupBy('fcr.roll_no')
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
+
+            $getRollOrdIds = collect($rolls)->whereNotNull('order_id')->pluck('order_id')->unique()->values()->toArray();
+            $ordIds = isset($ordIds) ? $ordIds->toArray() : [];
+            if (!empty($getRollOrdIds)) {
+                $ordIds = array_unique(array_merge($ordIds, $getRollOrdIds));
+            }
 
             $getGiDetails = collect($rolls)->pluck('gi_details_id')->unique()->values();
             $getGiChildPi = [];
@@ -1339,7 +1346,7 @@ class RollUpdateController extends Controller
                 }
                 return $roll;
             });
-
+            
             $shrinkage_sheet = $rolls->first()->wash_type;
 
             $shrinkage_group_id = collect($rolls)->pluck('shrinkage_group')->unique()->values()->toArray();
@@ -1840,7 +1847,6 @@ class RollUpdateController extends Controller
 
             foreach ($rolls as $key => $row) {
                 $row['item_id'] = isset($row['item_id']) && (int)$row['item_id'] > 0 ? $row['item_id'] : 23;
-                
                 $pi_details_info = isset($row['cm_pi_details_id']) && isset($piInfo[$row['cm_pi_details_id']]) ? $piInfo[$row['cm_pi_details_id']] : (object)[];
                 $pi_consumption = isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
                 $pi_qty = $pi_details_info->pi_qty ?? 0;
@@ -1865,6 +1871,7 @@ class RollUpdateController extends Controller
                     $stId = $row['inv_id'];
                     $invUpdate[] = [
                         'data' => [
+                            'is_shade_approve' => $request->shade_approval,
                             'ware_house_id' => $wareHouse->w_id,
                             'bin_id' => $wareHouse->b_id,
                             'pi_details_id' => $row['cm_pi_details_id'],

@@ -74,6 +74,7 @@ class BillingMaster extends BaseModel
     protected $_challan_no;
     protected $_status;
     protected $_payment_status;
+    protected $_verify_status;
     protected $_created_by;
     protected $_audited_by;
     protected $_bill_amount;
@@ -125,6 +126,10 @@ class BillingMaster extends BaseModel
     public function setPaymentStatus($payment_status)
     {
         $this->_payment_status = $payment_status;
+    }
+    public function setVerifyStatus($verify_status)
+    {
+        $this->_verify_status = $verify_status;
     }
     public function setCreatedBy($created_by)
     {
@@ -183,6 +188,11 @@ class BillingMaster extends BaseModel
         if (!empty($this->_po_no)) {
             $query->whereHas('purchase_order', function($query){
                 return $query->where('reference_no', 'like', '%' . $this->_po_no . '%');
+            });
+        }        
+        if (in_array($this->_verify_status, [0, 1])) {
+            $query->whereHas('purchase_order', function($query){
+                return $query->whereIn('verify_status', [(int) $this->_verify_status]);
             });
         }
         if (!empty($this->_grn_no)) {

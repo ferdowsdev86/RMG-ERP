@@ -102,6 +102,10 @@ class PurchaseController extends BaseController
         $qry = DB::table('pms.purchase_orders as po')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
+        ->leftJoin('pms.billing_master as bm', function($join) {
+            $join->on('bm.po_id', '=', 'po.id')
+                ->whereIn('bm.status', [0, 1, 4]);
+        })
         ->whereIn('po.verify_status', [$e->audited])
         ->select(
             'po.id',

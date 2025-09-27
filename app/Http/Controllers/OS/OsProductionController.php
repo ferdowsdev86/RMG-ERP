@@ -459,7 +459,7 @@ class OsProductionController extends Controller
                             $row[$step] = 0;
                             $checkQty = $row['clr_qty'];
                             // check step wise
-                            if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
+                            /*if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
                                 $checkQty = $row['total_cutting'];
                             } elseif($step == 'wash_send' && $row['total_sewing'] > 0) {
                                 $checkQty = $row['total_sewing'];
@@ -471,10 +471,10 @@ class OsProductionController extends Controller
                                 $checkQty = $row['total_finish'];
                             } elseif($step == 'ship_qty' && $row['total_packing'] > 0) {
                                 $checkQty = $row['total_packing'];
+                            }*/
+                            if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
+                                $checkQty = $row['total_cutting'];
                             }
-                            // if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
-                            //     $checkQty = $row['total_cutting'];
-                            // }
                             $available = $checkQty - $prevQty;
                             if ($available <= 0) continue;
 

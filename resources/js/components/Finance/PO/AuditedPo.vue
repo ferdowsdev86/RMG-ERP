@@ -107,6 +107,7 @@
                         <label :for="'itemAll'"></label>
                       </th>
                       <th>PO Reference</th>
+                      <th>Bill Audit Stage</th>
                       <th>Unit</th>
                       <th>Date</th>
                       <th>Audit by</th>
@@ -116,7 +117,6 @@
                       <th>VAT Amount</th>
                       <th>Tax %</th>
                       <th>Tax Amount</th>
-                      <th>Payable</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -125,7 +125,7 @@
                     </tr>
                     <template v-else>
                       <tr>
-                        <td colspan="7" class="text-right">Total</td>
+                        <td colspan="8" class="text-right">Total</td>
                         <td class="text-right font-weight-bold">{{ total_amount }}</td>
                         <td></td>
                         <td class="text-right font-weight-bold">
@@ -134,9 +134,6 @@
                         <td></td>
                         <td class="text-right font-weight-bold">
                           {{ total_tax_amount }}
-                        </td>
-                        <td class="text-right font-weight-bold">
-                          {{ total_payable_amount }}
                         </td>
                       </tr>
                       <tr
@@ -154,7 +151,24 @@
                           />
                           <label :for="'item-' + dt.id"></label>
                         </td>
-                        <td class="text-center">{{ dt.reference_no }}</td>
+                        <td class="text-center">
+                          <a class="text-primary">{{ dt.reference_no }}</a>
+                        </td>
+                        <td class="text-center">
+                          <label
+                            class="badge badge-danger mb-0"
+                            v-if="dt.audit_stage == 0"
+                            >No</label
+                          >
+                          <label
+                            class="badge badge-success mb-0"
+                            v-else-if="['1', '4'].includes(dt.audit_stage)"
+                            >Yes</label
+                          >
+                          <label class="badge badge-warning mb-0" v-else
+                            >Bill Not Submitted</label
+                          >
+                        </td>
                         <td class="text-center">{{ dt.unit }}</td>
                         <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
                         <td class="text-right">{{ dt.verifiedby }}</td>
@@ -192,9 +206,6 @@
                             @input="calc2(dt)"
                           />
                         </td>
-                        <td class="text-right">
-                          {{ numberFormat(dt.total_price - dt.vat - dt.tax) }}
-                        </td>
                       </tr>
                     </template>
                   </tbody>
@@ -220,12 +231,12 @@ export default {
       units: [],
       rspData: [],
       checkPerPage: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [500, 1000, 1500, 2000, 3000, "All"],
       options: {
         meta: {},
         links: {},
         request: {
-          per_page: 100,
+          per_page: 500,
           search: "",
         },
         filter: {

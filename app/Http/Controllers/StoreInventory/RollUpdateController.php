@@ -1065,6 +1065,12 @@ class RollUpdateController extends Controller
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
 
+            $getRollOrdIds = collect($rolls)->whereNotNull('order_id')->pluck('order_id')->unique()->values()->toArray();
+            $ordIds = isset($ordIds) ? $ordIds->toArray() : [];
+            if (!empty($getRollOrdIds)) {
+                $ordIds = array_unique(array_merge($ordIds, $getRollOrdIds));
+            }
+
             $getGiDetails = collect($rolls)->pluck('gi_details_id')->unique()->values();
             $getGiChildPi = [];
             if (count($getGiDetails) > 0) {
@@ -1340,7 +1346,7 @@ class RollUpdateController extends Controller
                 }
                 return $roll;
             });
-
+            
             $shrinkage_sheet = $rolls->first()->wash_type;
 
             $shrinkage_group_id = collect($rolls)->pluck('shrinkage_group')->unique()->values()->toArray();
@@ -1865,6 +1871,7 @@ class RollUpdateController extends Controller
                     $stId = $row['inv_id'];
                     $invUpdate[] = [
                         'data' => [
+                            'is_shade_approve' => $request->shade_approval,
                             'ware_house_id' => $wareHouse->w_id,
                             'bin_id' => $wareHouse->b_id,
                             'pi_details_id' => $row['cm_pi_details_id'],

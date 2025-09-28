@@ -359,8 +359,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['middleware' => ['can:Roll Update']], function () {
         Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
-        Route::get('roll-update-attributes', 'RollUpdateController@attributes');
     });
+
+    Route::get('roll-update-attributes', 'RollUpdateController@attributes');
 
     Route::group(['middleware' => ['can:Roll Unbin']], function () {
         Route::resource('roll-unbin', RollUnbinController::class)->only(['index', 'store']);

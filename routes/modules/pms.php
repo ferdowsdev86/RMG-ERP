@@ -278,9 +278,6 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::get('history/{id}','RequestProposalController@rfpHistory')
             ->name('history')
             ->middleware('permission:rfp-list');
-
-
-
     });
 
     Route::get('revised-requisition/{req_id}','RequestProposalController@revisedRequisition');

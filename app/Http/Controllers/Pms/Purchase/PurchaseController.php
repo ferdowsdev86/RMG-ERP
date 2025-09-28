@@ -64,17 +64,23 @@ class PurchaseController extends BaseController
     }
 
     public function audited_po(){
+        $po_created_by_ids = DB::table('pms.purchase_orders')->groupBy('created_by')->pluck('created_by')->unique();
+        $po_by_ids = User::whereIn('id', $po_created_by_ids)->orderBy('name')->get(['name', 'id']);
         $data = [
             'title' => 'PO Audit',
-            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get()
+            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get(),
+            'po_created_by_ids' => $po_by_ids
         ];
         return view('accounting.backend.pages.po.audited-po', compact('data'));
     }
 
     public function po_audit(){
+        $po_created_by_ids = DB::table('pms.purchase_orders')->groupBy('created_by')->pluck('created_by')->unique();
+        $po_by_ids = User::whereIn('id', $po_created_by_ids)->orderBy('name')->get(['name', 'id']);
         $data = [
             'title' => 'PO Audit',
-            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get()
+            'units' => Unit::select('hr_unit_short_name as name','hr_unit_id as id')->where('hr_unit_id', '<>', 5)->get(),
+            'po_created_by_ids' => $po_by_ids
         ];
         return view('accounting.backend.pages.po.audit', compact('data'));
     }
@@ -90,6 +96,7 @@ class PurchaseController extends BaseController
                 "tax" => $ftc['tax'],
                 "tax_percentage" => $ftc['tax_percentage'],
                 "verify_status" => 1,
+                "compliance_status" => $ftc['compliance_status_selected'] ? 1 : 0,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);
@@ -101,27 +108,37 @@ class PurchaseController extends BaseController
     public function po_audit_data(Request $e){
         $qry = DB::table('pms.purchase_orders as po')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->leftJoin('users as cr', 'cr.id', 'po.created_by')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
+        // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
         ->leftJoin('pms.billing_master as bm', function($join) {
             $join->on('bm.po_id', '=', 'po.id')
-                ->whereIn('bm.status', [0, 1, 4]);
+                ->whereIn('bm.status', ['0', '1', '4']);
         })
+        ->where('po.po_date', '>', '2024-10-31')
+        // ->whereIn('bm.status', ['0', '1', '4'])
         ->whereIn('po.verify_status', [$e->audited])
         ->select(
             'po.id',
-            'reference_no',
-            'total_price',
-            'vat_percentage',
-            'vat',
-            'tax_percentage',
-            'tax',
-            'po_date',
+            'po.reference_no',
+            'po.total_price',
+            'po.vat_percentage',
+            'po.vat',
+            'po.tax_percentage',
+            'po.tax',
+            'po.po_date',
             'po.verify_at',
+            'po.compliance_status',
             'u.hr_unit_short_name as unit',
-            'usr.name as verifiedby'
+            'usr.name as verifiedby',
+            'cr.name as createdBy',
+            'bm.status as audit_stage'
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);
+        })
+        ->when($e->po_created_by, function($q) use ($e){
+            $q->where('po.created_by', $e->po_created_by);
         })
         ->when($e->po_ref_no, function($q) use ($e){
             $q->where('po.reference_no', $e->po_ref_no);
@@ -132,7 +149,8 @@ class PurchaseController extends BaseController
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
         })
-        ->orderBy('po.id', 'desc');
+        ->orderBy('po.po_date', 'desc')
+        ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
         } else if ($e->per_page == 'All' && $qry->count() == 0) {

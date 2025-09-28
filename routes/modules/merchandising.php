@@ -659,10 +659,13 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::resource('zipper_standard_size', 'ZipperStandardSizeController');
 
     // thread_tex_consumption
-    Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController');
+    Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController')->except(['update']);
     Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence');
+    Route::post('thread_tex_consumption-update', 'ThreadTexConsumptionController@update');
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
 
+    Route::get('thread_tex_consumption_datatable', 'ThreadTexConsumptionController@dataTable');
+    Route::get('thread_tex_consumption_attributes', 'ThreadTexConsumptionController@attributes');
     Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');
     Route::post('thread_tex_consumption_remarks', 'ThreadTexConsumptionController@storeRemarks');
 

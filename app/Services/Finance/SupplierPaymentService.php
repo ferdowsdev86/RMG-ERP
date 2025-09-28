@@ -784,6 +784,7 @@ class SupplierPaymentService
                                         $ait_json_data = (object)[
                                             'source_point' => 'SUPPLIER BILL',
                                             'show_json_data' => 1,
+                                            'compliance' => $bpobill->compliance_status,
                                             'details' => [
                                                 ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
                                                 ['key'=> 'PO REFERENCE NO','value'=> $rbill['po_no']],

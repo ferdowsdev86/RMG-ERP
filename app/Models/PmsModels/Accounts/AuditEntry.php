@@ -44,7 +44,8 @@ class AuditEntry extends Model
         'subject_type',
         'meta',
         'unit_id',
-        'random_code'
+        'random_code',
+        'compliance_status'
     ];
 
     const MD_SIR_COA = 925;

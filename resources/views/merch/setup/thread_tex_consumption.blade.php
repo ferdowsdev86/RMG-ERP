@@ -20,7 +20,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <thread_tex_consumption :attributes="{{ json_encode($data) }}" />
+        <thread_tex_consumption />
     </div>
 </div>
 @endsection

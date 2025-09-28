@@ -22,6 +22,8 @@ class Quotations extends Model
         'total_price',
         'discount',
         'vat',
+        'tax_percentage',
+        'tax',
         'gross_price',
         'status',
         'type',

@@ -703,6 +703,10 @@ class SupplierPaymentService
                                 
                                 foreach($request->bills as $rbill){
                                     $bpobill = DB::table('pms.purchase_orders')->where('id', $rbill['po_id'])->first();
+                                    $ait_provision_payable_acc_id = 181;//trade payable local
+                                    if($bpobill->project_id > 0){
+                                        $ait_provision_payable_acc_id = 182;//trade payable project
+                                    }
                                     if($bpobill){
                                         $ait_entry_data = [];
                                         $rest_amount = $rest_amount_vat = $rest_amount_tax = 0;
@@ -768,7 +772,7 @@ class SupplierPaymentService
 
                                         $ait_entry_data[] = [
                                             'cost_centre_id' => $rbill['cost_center_id'],
-                                            'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                                            'chart_of_account_id' => $ait_provision_payable_acc_id,
                                             'debit' => $rest_amount < 0 ? -$rest_amount : 0,
                                             'credit' => $rest_amount > 0 ? $rest_amount : 0,
                                             'narration' => 'AIT Provision Adjustment',

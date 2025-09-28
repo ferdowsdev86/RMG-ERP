@@ -964,8 +964,8 @@ class BillingMasterController extends BaseController
                         $ait_entry_data[] = [
                             'cost_centre_id' => $po->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
-                            'debit' => $bill->purchase_order->vat,
-                            'credit' => 0,
+                            'debit' => 0,
+                            'credit' => $bill->purchase_order->vat,
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $bill->id
@@ -976,8 +976,8 @@ class BillingMasterController extends BaseController
                         $ait_entry_data[] = [
                             'cost_centre_id' => $po->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
-                            'debit' => $bill->purchase_order->tax,
-                            'credit' => 0,
+                            'debit' => 0,
+                            'credit' => $bill->purchase_order->tax,
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $bill->id
@@ -1012,11 +1012,15 @@ class BillingMasterController extends BaseController
                             'subject_id' => $bill->id,
                             'subject_type' => 'po-bill-ait-provision',
                         ];
+                        $ait_provision_payable_acc_id = 181;//trade payable local
+                        if($bill->purchase_order->project_id > 0){
+                            $ait_provision_payable_acc_id = 182;//trade payable project
+                        }
                         $ait_entry_data[] = [
                             'cost_centre_id' => $po->cost_centre_id,
-                            'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                            'debit' => 0,
-                            'credit' => $ait_amount,
+                            'chart_of_account_id' => $ait_provision_payable_acc_id,
+                            'debit' => $ait_amount,
+                            'credit' => 0,
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $bill->id

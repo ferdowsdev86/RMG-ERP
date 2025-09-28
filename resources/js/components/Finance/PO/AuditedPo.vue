@@ -27,6 +27,20 @@
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label">
+                <v-select
+                  :options="po_created_by_ids"
+                  label="name"
+                  placeholder="Select Please"
+                  id="po_created_by_id"
+                  :reduce="(po) => po.id"
+                  v-model="options.filter.po_created_by"
+                  class="custom-height-select"
+                ></v-select>
+                <label for="po_created_by_id">PO Created By</label>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group has-float-label">
                 <label>PO Number</label>
                 <input
                   class="form-control"
@@ -88,9 +102,11 @@
               >
                 <i class="la la-refresh"></i>
               </a>
-            </div>
-            <div class="col-lg-2 text-right">
-              <button class="btn btn-success" :disabled="submitLoading" @click="save">
+              <button
+                class="btn btn-success float-right"
+                :disabled="submitLoading"
+                @click="save"
+              >
                 <i class="fa fa-spin fa-spinner" v-if="submitLoading"></i> Update
               </button>
             </div>
@@ -106,6 +122,7 @@
                         <input type="checkbox" v-model="checkAll" @change="toggleAll" />
                         <label :for="'itemAll'"></label>
                       </th>
+                      <th>Compliance</th>
                       <th>PO Reference</th>
                       <th>Bill Audit Stage</th>
                       <th>Unit</th>
@@ -121,11 +138,11 @@
                   </thead>
                   <tbody>
                     <tr class="text-center" v-if="dataLoading">
-                      <th colspan="13">Data Loading. Please wait...</th>
+                      <th colspan="14">Data Loading. Please wait...</th>
                     </tr>
                     <template v-else>
                       <tr>
-                        <td colspan="8" class="text-right">Total</td>
+                        <td colspan="9" class="text-right">Total</td>
                         <td class="text-right font-weight-bold">{{ total_amount }}</td>
                         <td></td>
                         <td class="text-right font-weight-bold">
@@ -152,7 +169,17 @@
                           <label :for="'item-' + dt.id"></label>
                         </td>
                         <td class="text-center">
-                          <a class="text-primary">{{ dt.reference_no }}</a>
+                          <a class="badge badge-success" v-if="dt.compliance_status == 1"
+                            >Yes</a
+                          >
+                          <a class="badge badge-danger" v-if="dt.compliance_status == 0"
+                            >No</a
+                          >
+                        </td>
+                        <td class="text-center">
+                          <a class="text-primary" @click="getPoInfo(dt.id)">{{
+                            dt.reference_no
+                          }}</a>
                         </td>
                         <td class="text-center">
                           <label
@@ -164,9 +191,6 @@
                             class="badge badge-success mb-0"
                             v-else-if="['1', '4'].includes(dt.audit_stage)"
                             >Yes</label
-                          >
-                          <label class="badge badge-warning mb-0" v-else
-                            >Bill Not Submitted</label
                           >
                         </td>
                         <td class="text-center">{{ dt.unit }}</td>
@@ -216,6 +240,53 @@
         </div>
       </div>
     </div>
+    <div
+      v-if="poViewModal"
+      id="right_modal_item"
+      role="dialog"
+      aria-labelledby="right_modal_item"
+      class="modal right fade show"
+      aria-modal="true"
+      style="display: block; background: rgba(0, 0, 0, 0.5)"
+    >
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header align-items-center">
+            <h5 class="modal-title capitalize" id="modal-title-right">
+              <i class="fa fa-edit"></i> PO Details View
+            </h5>
+            <a @click="poViewModal = false">
+              <i class="fa fa-times-circle text-danger fa-2x"></i>
+            </a>
+          </div>
+          <div class="modal-body">
+            <div class="row" v-if="poViewLoading">
+              <div class="col">
+                <div class="panel">
+                  <div class="panel-body pt-5">
+                    <div class="pageload report-section-fixed">
+                      <div class="animationLoading">
+                        <div id="container-loader">
+                          <div id="one"></div>
+                          <div id="two"></div>
+                          <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-lg-12" v-html="modalBodyContent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -226,9 +297,13 @@ export default {
   data() {
     const today = new Date().toISOString().split("T")[0];
     return {
+      poViewModal: false,
+      poViewLoading: false,
       dataLoading: false,
       submitLoading: false,
+      modalBodyContent: "",
       units: [],
+      po_created_by_ids: [],
       rspData: [],
       checkPerPage: "",
       showPerPage: [500, 1000, 1500, 2000, 3000, "All"],
@@ -245,6 +320,7 @@ export default {
           to_date: "",
           po_ref_no: "",
           audited: 1,
+          po_created_by: "",
         },
       },
       checkAll: false,
@@ -254,6 +330,7 @@ export default {
   props: ["attrs"],
   mounted() {
     this.units = this.attrs.units;
+    this.po_created_by_ids = this.attrs.po_created_by_ids;
     this.getListData();
   },
   computed: {
@@ -299,6 +376,9 @@ export default {
     "options.filter.unit_id": function () {
       this.getListData();
     },
+    "options.filter.po_created_by": function () {
+      this.getListData();
+    },
     "options.filter.from_date": function () {
       this.getListData();
     },
@@ -318,6 +398,19 @@ export default {
     },
   },
   methods: {
+    async getPoInfo(po_id) {
+      this.poViewModal = this.poViewLoading = true;
+      this.modalBodyContent = "";
+      try {
+        await axios.get(`/pms/purchase/order-list/${po_id}/show`).then((rsp) => {
+          console.log(rsp);
+          this.modalBodyContent = rsp.data.body;
+          this.poViewLoading = false;
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
     async save() {
       try {
         this.inputField = this.rspData.filter((item) => item.selected);

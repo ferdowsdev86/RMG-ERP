@@ -458,6 +458,7 @@ export default {
           this.rspData = rspData.map((item) => ({
             ...item,
             selected: false,
+            compliance_status_selected: item.compliance_status == 1 ? true : false,
           }));
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;

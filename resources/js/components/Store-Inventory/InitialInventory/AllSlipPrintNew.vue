@@ -186,20 +186,20 @@
                     
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b>Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}</b>
+                            <b style="display:block; font-size:8px; line-height:16px;">Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b>Qty:
+                            <b style="display:block; font-size:7px; line-height:16px;">Qty:
                             {{ roll.inv_yds ? roll.inv_yds + 'yd' : 0 }}{{ roll.inv_mtr ? '|' + roll.inv_mtr + 'm' : '' }}</b>
                         </td>
                     </tr>
 
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b>Order&nbsp;No: {{ roll.order_code }}</b>
+                            <b style="display:block; font-size:8px; line-height:16px;">Order&nbsp;No: {{ roll.order_code }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b>Order&nbsp;Qty: {{ roll.order_qty }}</b>
+                            <b style="display:block; font-size:7px; line-height:16px;">Order&nbsp;Qty: {{ roll.order_qty }}</b>
                         </td>
                     </tr>
                     

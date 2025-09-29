@@ -710,12 +710,15 @@ class LineEfficiencyAnalysis extends Controller
                 $returnableData[$dateAsKey] = $sData[$dateAsKey];
             }
         });
-        
         $returnableData = collect($returnableData)->sortBy('production_date')->map(function ($item) {
+            if (count($item) == 0) {
+                return false;
+            }
+
             $item['efficiency_percentage'] = (float) $item['total_man_hrs'] > 0 ? round(((float)$item['sah'] / (float) $item['total_man_hrs']) * 100, 2) : 0;
                 
             return collect($item);
-        })->values();
+        })->filter()->values();
 
         $unitName = '-';
         switch ($fields['unit_id']) {

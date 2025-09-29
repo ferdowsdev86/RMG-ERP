@@ -701,6 +701,7 @@ class LineWiseEfficiencyController extends Controller
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
                                 ->whereIn("p.line_id", $lineIds)
+                                ->where("p.shift_id", $fields->shift_id)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 

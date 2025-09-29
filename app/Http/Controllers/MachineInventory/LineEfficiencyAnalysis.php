@@ -509,6 +509,7 @@ class LineEfficiencyAnalysis extends Controller
                                 ->where("p.plan_month_year", Carbon::parse($startDate)->format('Y-m'))
                                 ->whereBetween('t.plan_date', [$startDate, $endDate])
                                 ->where("p.line_id", $fields['line_id'])
+                                ->where("p.shift_id", $fields['shift_id'])
                                 ->groupBy('plan_date', 'line_id')
                                 ->get()->keyBy('plan_date');
 

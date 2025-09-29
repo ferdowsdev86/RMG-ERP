@@ -3171,6 +3171,7 @@ class TopSheetController extends Controller
             ->where('d.prod_unit_id', $fields->unit_id)
             ->whereIn(DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id)"), $grpKeys)
             ->where('d.prod_date', '<=',$fields->production_date)
+            ->where('a.shift', $fields->shift_id)
             ->groupBy('a.hr_line_id', 'd.po_id', 'd.status')
             ->orderBy('a.hr_line_id')
             ->orderBy('d.po_id')
@@ -3223,6 +3224,7 @@ class TopSheetController extends Controller
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
                                 ->whereIn("p.line_id", $lineIds)
+                                ->where("p.shift_id", $fields->shift_id)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 

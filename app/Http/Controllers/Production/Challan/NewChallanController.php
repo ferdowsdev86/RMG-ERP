@@ -1724,6 +1724,7 @@ class NewChallanController extends Controller
                 'destination' => $request->destination,
                 'vehicle_no' => $request->vehicle_no,
                 'to_address' => $request->to_address,
+                'remarks' => $request->remarks,
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
                 'transport_in_date' => $request->transport_in_date ?? null,

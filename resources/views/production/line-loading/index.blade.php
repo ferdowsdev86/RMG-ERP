@@ -203,6 +203,17 @@
                                               Please select unit!
                                            </div>
                                         </div>
+                                        <div class="form-group has-float-label select-search-group has-required">
+                                            <select name="shift" id="shift" class="form-control" required="required">
+                                                <option value="" selected="selected">Select a Shift</option>
+                                                <option value="1">Day</option>
+                                                <option value="2">Night</option>
+                                            </select>
+                                            <label for="shift"> Shift </label>
+                                            <div class="invalid-feedback">
+                                              Please select a Shift!
+                                           </div>
+                                        </div>
                                         <div class="form-group has-required file-zone">
                                             <label  for="file"> File </label>
                                             <input type="file" name="file" class="file-type-validation" data-file-allow='["csv", "txt", "xlsx", "xls"]' autocomplete="off" required />

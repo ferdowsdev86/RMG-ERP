@@ -70,10 +70,12 @@ class AccessoriesGateInResource extends JsonResource
             'grp_key'               => $this->grp_key,
             'incomplete_stock_qty'  => $this->initial_qty,
             'inventory_qty'         => $this->inv_qty,
+            'booking_qty'           => $this->booking_qty,
             'stock_qty'             => $this->stk_qty,
             'receive'               => $this->receive_qty,
             'store_in_hand'         => $this->rem_qty + $this->initial_qty,
             'rem_qty'               => $this->rem_qty,
+            'report_caregory'       => $this->report_caregory??'fabric',
         ];
     }
 }

@@ -162,7 +162,7 @@
 
                                         </div>
                                         <div class="row mb-1 mt-0" style="">
-                                            <div class="col-sm-4 pr-0 pt-0">
+                                            <div class="col-sm-4 pr-0 pt-0 pb-0">
                                                 <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1">
                                                     <!-- Buyer wise Summary -->
                                                     <i class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
@@ -489,7 +489,9 @@
                                                                             <template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
-                                                                            <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
+                                                                            <template v-if="prev_request && prev_request.has_inventory == 'true'">
+                                                                                {{ numberFormat(summary.inventory_qty + summary.booking_qty, 0, '.', ',') }}
+                                                                            </template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
@@ -549,7 +551,10 @@
                                                                             {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
-                                                                            {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
+                                                                            <!-- @click="getRollInfo(data, '1', 'inventory')" -->
+                                                                            <a class="hover-text-primary">
+                                                                                {{ numberFormat((data.inventory_qty + data.booking_qty), 2, '.', ',') }}
+                                                                            </a>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
                                                                             {{ numberFormat(data.stock_qty, 2, '.', ',') }}
@@ -561,7 +566,7 @@
                                                                         <!-- <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue')).isVisible">
                                                                             {{ numberFormat(data.issue, 2, '.', ',') }}
                                                                         </td> -->
-                                                                        <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date')).isVisible">{{ data.receive_date }}</td>
+                                                                        <td nowrap class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date')).isVisible">{{ data.receive_date }}</td>
                                                                     </tr>
                                                                 </template>
                                                                 <tr v-else>
@@ -1288,7 +1293,10 @@
                                 <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
-                                    Order Roll Info
+                                    Order 
+                                    <template v-if="fields.category == 2">Accessories</template> 
+                                    <template v-else>Roll</template>
+                                    Info
                                 </h5>
                                 <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
                                     &nbsp; &nbsp; &nbsp;
@@ -1333,7 +1341,7 @@
                                                     <b>Order Qty:</b> {{ roll_info.fields.order_qty }}
                                                 </td>
                                                 <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                                    <b>Color:</b> {{ roll_info.fields.color }}
+                                                    <b>Color:</b> {{ roll_info.fields.color??roll_info.fields.clr_name }}
                                                 </td>
                                                 <td style="text-align: left; font-size: 14px; font-weight: 600;">
                                                     <b>Package:</b> {{ roll_info.packages }}
@@ -1400,15 +1408,26 @@
                                                                         <label class="custom-control-label" for="all_check"></label>
                                                                     </div>
                                                                 </th>
-                                                                <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
-                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                                <template v-if="fields.category == 2">
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Acc Code</th>
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Item</th>
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Description</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Qty</th>
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
+                                                                    <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                                </template>
+                                                                
                                                             </tr>
                                                         </thead>
 
@@ -1417,20 +1436,20 @@
                                                                 <td colspan="2">
                                                                     <h4 class="capitalize">{{ tab_active }}</h4>
                                                                 </td>
-                                                                <td colspan="6">
+                                                                <td :colspan="fields.category != 2?6:3">
                                                                     <div v-if="viewType == 'edit' && tab_active != 'issued'">
-                                                                        <div class="add_item_new">
+                                                                        <div v-if="fields.category != '2'" class="add_item_new">
                                                                             <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add News</button>
                                                                         </div>
 
                                                                         <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
-                                                                            <button v-if="canAny(['Claim Roll'])" class="btn btn-xs btn-warning btn-action" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
+                                                                            <button v-if="canAny(['Claim Roll']) && fields.category != '2'" class="btn btn-xs btn-warning btn-action" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
                                                                             <button class="btn btn-xs btn-info btn-action" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
                                                                             <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success btn-action" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                             <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
                                                                             <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
-                                                                            <button v-if="canAny(['Roll Mark as Libility'])" class="btn btn-xs btn-danger btn-action" @click="(async ()=>{ await markAsLiability() })"><i class="las la-ban f-16"></i> Mark As Liability</button>
+                                                                            <button v-if="canAny(['Roll Mark as Libility']) && fields.category != '2'" class="btn btn-xs btn-danger btn-action" @click="(async ()=>{ await markAsLiability() })"><i class="las la-ban f-16"></i> Mark As Liability</button>
                                                                             <button class="btn btn-xs btn-primary btn-action" @click="changeOrder">
                                                                                 <i class="ace-icon fa fa-exchange f-16"></i> Change Order
                                                                             </button>
@@ -1454,51 +1473,70 @@
                                                                    </div>
                                                                    <a v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" class="btn btn-xs btn-outline-primary" @click="rollNoGenerate(roll)"><i class="fa fa-refresh"></i></a>
                                                                 </td>
-                                                                <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.roll">
-                                                                    <p v-else>
-                                                                        {{ roll.roll }} 
-                                                                        <span v-if="parseInt(roll.is_liability) == 1" class="mt-2 badge bg-danger">Liability</span>
-                                                                        <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
-                                                                        <!-- <template v-if="tab_active == 'claim'">
-                                                                            <span v-if="parseInt(roll.is_inventory) == 1" class="mt-2 badge bg-success">Inventory</span>
-                                                                            <span v-if="parseInt(roll.is_stock) == 1" class="mt-2 badge bg-info">Stock</span>
-                                                                            <span v-if="parseInt(roll.is_leftover) == 1" class="mt-2 badge bg-danger">Leftover</span>
-                                                                        </template> -->
-                                                                        <template v-if="['inventory', 'stock', 'leftover'].includes(tab_active) && roll.is_claimed == 1">
-                                                                            <span class="mt-2 badge bg-danger">Claimed</span>
-                                                                        </template>
-                                                                    </p>
-                                                                </td>
-                                                                <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.sup_roll_no">
-                                                                    <p v-else>
-                                                                        {{ roll.sup_roll_no }} 
-                                                                    </p>
-                                                                </td>
-                                                                <td>
-                                                                    <p>
-                                                                    {{ roll.package }}
-                                                                    </p>
-                                                                </td>
-                                                                <td>
-                                                                    <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.lot_no">
-                                                                    <p v-else>
-                                                                        {{ roll.lot_no }}
-                                                                    </p>
-                                                                </td>
-                                                                <td>
-                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.width">
-                                                                    <p v-else>{{ roll.width }}</p>
-                                                                </td>
-                                                                <td>
-                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.shrinkage_group">
-                                                                    <p v-else>{{ roll.shrinkage_group }}</p>
-                                                                </td>
-                                                                <td>
-                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.shade" >
-                                                                    <p v-else>{{ roll.shade }}</p>
-                                                                </td>
+                                                                
+                                                                <template v-if="fields.category == 2">
+                                                                    <td>
+                                                                        <p>{{ roll.acc_code }}</p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <p>{{ roll.item_name }}</p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <p class="nowrap">{{ roll.description }}</p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <p>
+                                                                        {{ roll.package }}
+                                                                        </p>
+                                                                    </td>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td>
+                                                                        <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.roll">
+                                                                        <p v-else>
+                                                                            {{ roll.roll }} 
+                                                                            <span v-if="parseInt(roll.is_liability) == 1" class="mt-2 badge bg-danger">Liability</span>
+                                                                            <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
+                                                                            <!-- <template v-if="tab_active == 'claim'">
+                                                                                <span v-if="parseInt(roll.is_inventory) == 1" class="mt-2 badge bg-success">Inventory</span>
+                                                                                <span v-if="parseInt(roll.is_stock) == 1" class="mt-2 badge bg-info">Stock</span>
+                                                                                <span v-if="parseInt(roll.is_leftover) == 1" class="mt-2 badge bg-danger">Leftover</span>
+                                                                            </template> -->
+                                                                            <template v-if="['inventory', 'stock', 'leftover'].includes(tab_active) && roll.is_claimed == 1">
+                                                                                <span class="mt-2 badge bg-danger">Claimed</span>
+                                                                            </template>
+                                                                        </p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.sup_roll_no">
+                                                                        <p v-else>
+                                                                            {{ roll.sup_roll_no }} 
+                                                                        </p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <p>
+                                                                        {{ roll.package }}
+                                                                        </p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.lot_no">
+                                                                        <p v-else>
+                                                                            {{ roll.lot_no }}
+                                                                        </p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.width">
+                                                                        <p v-else>{{ roll.width }}</p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input v-if="viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                                        <p v-else>{{ roll.shrinkage_group }}</p>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input v-if="viewType == 'edit' && tab_active != 'issued'" type="text" class="form-control" v-model="roll.shade" >
+                                                                        <p v-else>{{ roll.shade }}</p>
+                                                                    </td>
+                                                                </template>
                                                                 <td>
                                                                     <input v-if="roll.fab_id == null && viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
                                                                     <p v-else>
@@ -1506,13 +1544,13 @@
                                                                     </p>
                                                                 </td>
                                                                 <td>
-                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued'" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                                    <input v-if="viewType == 'edit' && tab_active != 'issued' && fields.category != 2" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
                                                                     <p v-else>{{ roll.remaining_qty }}</p>
                                                                 </td>
                                                             </tr>
                                                             <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
-                                                                <td :colspan="9" class="text-center">
-                                                                    <h4>No roll found!</h4>
+                                                                <td :colspan="fields.category != 2?9:7" class="text-center">
+                                                                    <h4>No data found!</h4>
                                                                 </td>
                                                             </tr>
                                                         </tbody>

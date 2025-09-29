@@ -190,7 +190,7 @@ class BillingMaster extends BaseModel
                 return $query->where('reference_no', 'like', '%' . $this->_po_no . '%');
             });
         }        
-        if (in_array($this->_verify_status, [0, 1])) {
+        if ($this->_verify_status && in_array($this->_verify_status, [0, 1])) {
             $query->whereHas('purchase_order', function($query){
                 return $query->whereIn('verify_status', [(int) $this->_verify_status]);
             });

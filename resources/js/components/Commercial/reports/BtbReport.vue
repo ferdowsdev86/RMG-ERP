@@ -141,7 +141,7 @@
                                                         :key="index"
                                                     >
                                                         <td style="font-size: 12px;text-align: center;">{{ index + 1 }}</td>
-                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.bbk_reference_no }}</td>
+                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_number }}</td>
                                                         <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_date }}</td>
                                                         <!-- <td style="font-size: 12px;text-align: center;">{{ btb_item.btb_item_name }}</td> -->
                                                         <td style="font-size: 12px;text-align: center;">
@@ -285,7 +285,7 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.bbk_reference_no }}</td>
+                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_number }}</td>
                                                         <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_date }}</td>
                                                         <td style="font-size: 12px;text-align: center;">{{ btb_item.btb_item_name }}</td>
                                                         <td style="font-size: 12px;text-align: center;">
@@ -441,7 +441,7 @@
                                                         ) in data.btb"
                                                         :key="index"
                                                     >
-                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.bbk_reference_no }}</td>
+                                                        <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_number }}</td>
                                                         <td style="font-size: 12px;text-align: center;">{{ btb_item.lc_date }}</td>
                                                         <td style="font-size: 12px;text-align: center;">
                                                             {{ btb_item.currency_symbol }}
@@ -626,7 +626,7 @@
                                                         </td>
                                                         <td style="font-size: 12px;text-align: center;">
                                                             {{
-                                                                btb_item.bbk_reference_no
+                                                                btb_item.lc_number
                                                             }}<br />{{
                                                                 btb_item.lc_date
                                                             }}

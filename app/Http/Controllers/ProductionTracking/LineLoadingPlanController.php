@@ -1545,15 +1545,16 @@ class LineLoadingPlanController extends Controller
             $getDate = array_unique(array_column($values, 'input_date'));
             $toDate = date('Y-m-d');
             // $toDate = date('Y-m-d', strtotime("2023-09-17"));
-            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->where('plan_month_year', $monthYear)->get();
+            $getPrePlan = DB::table('line_loading_plan')->select('id', 'unit_id', 'line_id', 'po_id', 'input_date')->where('unit_id', $request->unit)->where('shift_id', $request->shift)->where('plan_month_year', $monthYear)->get();
             $getPrePlanIds = array_column($getPrePlan->toArray(), 'id');
             // delete child info 
             DB::table('line_loading_target_edge')->whereIn('line_loading_id', $getPrePlanIds)->delete();
             // DB::table('line_loading_target')->whereIn('line_loading_id', $getPrePlanIds)->where('plan_date', '>=', $toDate)->delete();
-            DB::table('line_loading_plan_edge')->where('unit_id', $request->unit)->where('plan_month_year', $monthYear)->delete();
+            DB::table('line_loading_plan_edge')->where('unit_id', $request->unit)->where('shift_id', $request->shift)->where('plan_month_year', $monthYear)->delete();
             $details_plan = [];
             // dd($values);
             foreach ($values as $key => $value_plan) {
+                $value_plan['shift_id'] = $request->shift;
                 $details = $value_plan['details'];
                 unset($value_plan['details']);
                 
@@ -1630,12 +1631,13 @@ class LineLoadingPlanController extends Controller
             /**
              * Check monthly plan exists or not
              */
-            $monthlyPlanDataExists = DB::table('line_loading_plan')->where('unit_id', $request->unit)->where('plan_month_year', $monthYear)->exists();
+            $monthlyPlanDataExists = DB::table('line_loading_plan')->where('unit_id', $request->unit)->where('shift_id', $request->shift)->where('plan_month_year', $monthYear)->exists();
 
             if (!$monthlyPlanDataExists) {
                 $details_plan = [];
                 // dd($values);
                 foreach ($values as $key => $value_plan) {
+                    $value_plan['shift_id'] = $request->shift;
                     $details = $value_plan['details'];
                     unset($value_plan['details']);
                     $plan = LineLoadingPlan::create($value_plan);
@@ -1719,6 +1721,7 @@ class LineLoadingPlanController extends Controller
                         ->where('hr_unit_id', $request->unit)
                         ->where('production_date', $date)
                         ->where('opr_id', 2)
+                        ->where('shift', $request->shift)
                         ->get();
                     
                     if(count($getSewing) > 0){
@@ -1736,6 +1739,7 @@ class LineLoadingPlanController extends Controller
                             ->where('p.unit_id', $request->unit)
                             ->whereIn('p.line_id', $getLineIds)
                             ->where('plan_month_year', $monYr)
+                            ->where('p.shift_id', $request->shift)
                             ->orderBy('p.line', 'asc')
                             ->get();
                         $getLineTarget = DB::table('line_loading_plan as p')
@@ -1753,6 +1757,7 @@ class LineLoadingPlanController extends Controller
                             ->whereIn('p.line_id', $getLineIds)
                             ->where('p.plan_month_year', $monYr)
                             ->where('t.plan_date', $date)
+                            ->where('p.shift_id', $request->shift)
                             ->orderBy('p.line', 'asc')
                             ->groupBy('p.line_id')
                             ->get()

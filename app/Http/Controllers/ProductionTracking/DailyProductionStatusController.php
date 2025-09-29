@@ -408,6 +408,7 @@ class DailyProductionStatusController extends Controller
                                         ->leftJoin('hr_line as l', 'l.hr_line_id', 'p.line_id')
                                         ->whereBetween('t.plan_date', [$startOfTheMonth, $productionDate->format('Y-m-d')])
                                         ->where('p.unit_id', $request->unit_id)
+                                        ->where('p.shift_id', $request->shift_id)
                                         // ->where('pt.opr_id', $sewingOpr)
                                         ->groupBy('p.line_id')
                                         ->get()->keyBy('line_id')->toArray();
@@ -623,7 +624,7 @@ class DailyProductionStatusController extends Controller
             ->filter(function($q) use ($linesHavingMissingProduction) {
                 return true;
             })
-            ->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth, $ordersTotalOut, $ordersTotalIn, $lineWiseMonthlyPlan, $lineWiseMonthlyAchieve, $sewingOpr, $numberOfRunningDays) {
+            ->map(function($q) use ($request, $floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$getDailyProductionAllData, $startOfTheMonth, $endOfTheMonth, $ordersTotalOut, $ordersTotalIn, $lineWiseMonthlyPlan, $lineWiseMonthlyAchieve, $sewingOpr, $numberOfRunningDays) {
                 $p = clone $q->first();
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
@@ -642,6 +643,7 @@ class DailyProductionStatusController extends Controller
                                 ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
                                 ->where('mr_operation_type_id',$sewingOpr)
                                 ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('pt.shift',$request->shift_id)
                                 ->where('dp.prod_unit_id',$p->hr_unit_id)
                                 ->where('pt.hr_line_id',$p->hr_line_id)
                                 ->where('dp.stl_id',$p->stl_id)
@@ -657,6 +659,7 @@ class DailyProductionStatusController extends Controller
                                 ->whereBetween('dp.prod_date', [$startOfTheMonth, $endOfTheMonth])
                                 ->where('mr_operation_type_id',$sewingOpr)
                                 ->where('pt.hr_unit_id',$p->hr_unit_id)
+                                ->where('pt.shift',$request->shift_id)
                                 ->where('dp.prod_unit_id',$p->hr_unit_id)
                                 ->where('pt.hr_line_id',$p->hr_line_id)
                                 ->where('dp.stl_id',$p->stl_id)
@@ -718,7 +721,7 @@ class DailyProductionStatusController extends Controller
             })->filter()->values();
 
             $monthYear = Carbon::parse($request->production_date)->format('Y-m');
-            $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $request->unit_id)->where('shift_id', $request->shift_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $line_loading_target_plan = DB::table('line_loading_target_edge as t')->select('t.*', 'p.line_id')->leftJoin('line_loading_plan_edge as p', 't.line_loading_id', 'p.id')->where('t.plan_date', $request->production_date)->whereIn('t.line_loading_id', $line_loading_plan->pluck('id'))->get();

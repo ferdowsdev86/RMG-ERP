@@ -6729,7 +6729,7 @@ class GateIn2InventoryController extends Controller
                 $selected_quantities[] = 'liability_qty';
             }
 
-            if (request()->has('with_non_qc') && request()->with_non_qc == 'true') {
+            if (request()->has('with_non_qc') && request()->with_non_qc == 'true' && request()->has('has_inventory') && request()->has_inventory == 'true') {
                 $selected_quantities[] = 'non_qc_inv';
             }
             $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {

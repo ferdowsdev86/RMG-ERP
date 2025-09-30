@@ -143,7 +143,16 @@ class NewChallanController extends Controller
                 ->orWhere('pcm.os_unit_id', '!=', '');
             })
             ->when($request->filled('destination'), function ($q) use ($request) {
-                $q->where('pcm.destination', 'like', "%{$request->destination}%");
+                $q->where(function($s)  use ($request){
+                    $s->where('u2.hr_unit_short_name', 'like', "%{$request->destination}%")
+                     ->orWhere(function($x) use ($request) {
+                            $x->whereIn('pcm.unit_id', [1,2,3])
+                                ->whereNotNull('pcm.os_unit_id')
+                                ->where('ou.shortcode', 'like', "%{$request->destination}%");
+                        })
+                    ->orWhere('pcm.destination', 'like', "%{$request->destination}%");
+                    // ->orWhere('ou.replaced_by', 'like', "%{$request->destination}%");
+                });
             })
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
@@ -156,6 +165,9 @@ class NewChallanController extends Controller
             })
             ->when($request->filled('shipping_mode_name'), function ($q) use ($request) {
                 $q->where('ssm.shipping_mode_name', 'like', "%{$request->shipping_mode_name}%");
+            })
+            ->when($request->filled('created_by'), function ($q) use ($request) {
+                $q->where('c.name', 'like', "%{$request->created_by}%");
             })
             ->when($request->filled('challan_type_name'), function ($q) use ($request) {
                 $q->where('pcm.challan_type', $request->challan_type_name);

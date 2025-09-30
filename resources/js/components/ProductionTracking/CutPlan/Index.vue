@@ -654,7 +654,7 @@
 
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
                                                                     <td>
-                                                                        <span v-if="typeof statements_sl[st.id] !== 'undefined'">CS#{{ parseInt(statements_sl[st.id]+1) }}</span>
+                                                                        <span v-if="typeof statements_sl[st.id] !== 'undefined'">CL#{{ parseInt(statements_sl[st.id]+1) }}</span>
                                                                     </td>
                                                                     <td class="text-center p-0" style="white-space:nowrap !important;">
                                                                          <template v-if="parseInt(st.cad_status) === 0">

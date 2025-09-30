@@ -677,6 +677,21 @@ class FabricInitialInventoryController extends Controller
             $total_color        = count($request->colors);
             $count_color        = 0;
             $gateIn             = GateIn::find($request->gi_id);
+            
+            $itemId = null;
+            if (is_null($gateIn->import_master_id)) {
+                $itemId = (int) DB::table("mbm_store_inventory.direct_gate_in_master as dg")
+                    ->select("c.mr_cat_item_id")
+                    ->leftJoin("mbm_store_inventory.direct_gate_in_child as dgc", "dgc.d_gate_in_master_id", "dg.id")
+                    ->leftJoin("cm_pi_master as p", "p.id", "dgc.pi_id")
+                    ->leftJoin("cm_pi_details as c", "c.pi_id", "p.id")
+                    ->where("dg.gate_in_code", $gateIn->gate_in_code)->pluck("mr_cat_item_id")->first();
+            } else {
+                $itemId = (int) DB::table("mbmcomm.import_child as c")
+                    ->select("cp.mr_cat_item_id")
+                    ->leftJoin("mbmcomm.import_child_pi as cp", "cp.import_child_id", "c.id")
+                    ->where("import_id", $gateIn->import_master_id)->pluck("mr_cat_item_id")->first();
+            }
 
             $old_colors         = FabricColor::where('gi_id', $request->gi_id)->pluck('id')->toArray();
             $color_old_rolls    = FabricColorRoll::where('gi_id', $request->gi_id)->pluck('id')->toArray();
@@ -689,9 +704,9 @@ class FabricInitialInventoryController extends Controller
             $createdBy = auth()->user()->id;
 
             $fallBackItemId = null;
-            if (auth()->user()->can('Save as Fabric on Initial Inventory [if not fabric]')) {
-                $fallBackItemId = 23;
-            }
+            // if (auth()->user()->can('Save as Fabric on Initial Inventory [if not fabric]')) {
+            //     $fallBackItemId = 23;
+            // }
             // dd($request->all());
             // if($gateIn->pi_type == 1){
             //     $this->FOCGatInDataStore($request,  $gateIn);
@@ -1003,6 +1018,8 @@ class FabricInitialInventoryController extends Controller
 
                                 if (!in_array($rollInfo['sup_roll_no'] . '_' . $rollInfo['inv_yds'], $supplier_rolls[$color->id])) {
                                     $item_name = $gi_pi_id = $gi_order_id = $gi_clr_id = $bom_id = null;
+                                    $item_name = $itemId;
+                                    // dd($item_name);
                                     if ($request->type == 1) {
                                         // dd($lastIndex >= $currentIndex, (float)$orderData[$currentIndex]['remaining_qty'] < (float)$rollInfo['inv_yds']);
                                         // dump($currentIndex);

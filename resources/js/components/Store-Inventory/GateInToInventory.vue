@@ -162,7 +162,7 @@
 
                                         </div>
                                         <div class="row mb-1 mt-0" style="">
-                                            <div class="col-sm-4 pr-0 pt-0 pb-0">
+                                            <div class="col-sm-3 pr-0 pt-0 pb-0">
                                                 <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1">
                                                     <!-- Buyer wise Summary -->
                                                     <i class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
@@ -230,36 +230,43 @@
                                                 </transition>
                                             </div>
                                             
-                                            <div class="col-sm-7 pr-0 pt-0">
+                                            <div class="col-sm-8 pr-0 pt-0">
                                                 <div class="row">
                                                     <div class="col-2 pr-0 pl-0 pt-0">
-                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center pl-0" style="position: relative;">
                                                             <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
                                                             <label for="has_incomplete" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">In&nbsp;process</span></label>
                                                         </div>
                                                     </div>
-                                                    <div class="col-2 pr-0 pl-0 pt-0">
-                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                    <div class="col-1 pr-0 pl-0 pt-0">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center pl-0" style="position: relative;">
                                                             <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
                                                             <label for="has_inventory" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Inventory</span></label>
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-1 pr-0 pl-0 pt-0">
+                                                    <div class="col-2 pr-0 pl-0 pt-0">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
                                                             <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" @change="stockToggle()" value="1">
                                                             <label for="has_stock" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Stock</span></label>
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-2 pr-0 pt-0" v-if="isFabric">
+                                                    <div class="col-1 pt-0" v-if="isFabric">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_liability" class="custom-control-input bg-primary unit" v-model="fields.has_liability" @change="liabilityToggle()" value="1">
+                                                            <label for="has_liability" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Liability</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-2 pl-0 pr-0 pt-0" v-if="isFabric">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center pl-0" style="position: relative;">
                                                             <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
                                                             <label for="has_leftover" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Leftover</span></label>
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-2 pr-0 pt-0">
+                                                    <div class="col-1 pt-0">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
                                                             <input type="checkbox" id="has_receive" class="custom-control-input bg-primary unit" v-model="fields.has_receive" @change="receiveToggle()" value="1" :checked="isAccessories">
                                                             <label for="has_receive" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Receive</span></label>
@@ -2251,6 +2258,7 @@
                     has_inventory: true,
                     has_stock: true,
                     has_leftover: true,
+                    has_liability: true,
                     has_receive: true,
                     has_issue: true,
                     has_booking: true,
@@ -2357,7 +2365,7 @@
                         { sl: 32, name: "PO", isVisible: false, isDisabled: false },
                         { sl: 33, name: "Shade", isVisible: false, isDisabled: false },
                         { sl: 34, name: "Tex", isVisible: false, isDisabled: false },
-                        { sl: 35, name: "Liability", isVisible: true, isDisabled: true },
+                        { sl: 35, name: "Liability", isVisible: true, isDisabled: false },
                     ],
 
                     'accessories': [
@@ -2396,7 +2404,7 @@
                         { sl: 33, name: "Claimed Yds.", isVisible: false, isDisabled: true },
                         { sl: 34, name: "Claimed Roll Count", isVisible: false, isDisabled: true },
                         { sl: 35, name: "Booking", isVisible: false, isDisabled: true },
-                        { sl: 35, name: "Liability", isVisible: true, isDisabled: true },
+                        { sl: 35, name: "Liability", isVisible: true, isDisabled: false },
                     ]
                 },
                 inprocessingRolls: {},
@@ -2909,41 +2917,44 @@
             },
             incompleteToggle() {
                 if (this.isFabric) {
-                    this.toggling(this.fields.has_incomplete, 22);
+                    this.toggling(this.fields.has_incomplete, 21);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_incomplete, 25);
+                    this.toggling(this.fields.has_incomplete, 26);
                 }
             },
             inventoryToggle() {
                 if (this.isFabric) {
-                    this.toggling(this.fields.has_inventory, 23);
+                    this.toggling(this.fields.has_inventory, 22);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_inventory, 26);
+                    this.toggling(this.fields.has_inventory, 27);
                 }
             },
             stockToggle() {
                 if (this.isFabric) {
-                    this.toggling(this.fields.has_stock, 24);
+                    this.toggling(this.fields.has_stock, 23);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_stock, 27);
+                    this.toggling(this.fields.has_stock, 28);
                 }
             },
             leftoverToggle() {
-                this.toggling(this.fields.has_leftover, 25);
+                this.toggling(this.fields.has_leftover, 24);
+            },
+            liabilityToggle() {
+                this.toggling(this.fields.has_liability, 35);
             },
             receiveToggle() {
                 if (this.isFabric) {
-                    this.toggling(this.fields.has_receive, 27);
+                    this.toggling(this.fields.has_receive, 26);
                 }
                 if (this.isAccessories) {
-                    this.toggling(this.fields.has_receive, 29);
+                    this.toggling(this.fields.has_receive, 30);
                 }
             },
             issueToggle() {
-                this.toggling(this.fields.has_issue, 28);
+                this.toggling(this.fields.has_issue, 27);
             },
             bookingToggle() {
                 this.toggling(this.fields.has_booking, 29);
@@ -2973,8 +2984,12 @@
 
             toggling(val, key) {
                 // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
+                // console.log(this.categoryName, this.availableColumn[this.categoryName][key].isVisible, val, key)
                 if (this.categoryName != null) {
-                    this.availableColumn[this.categoryName][key].isVisible = val;
+                    let idx = this.availableColumn[this.categoryName].findIndex(item => item.sl == key);
+                    if (idx != -1) {
+                        this.availableColumn[this.categoryName][idx].isVisible = val;    
+                    }
                 }
             },
 
@@ -2991,6 +3006,9 @@
                         break;
                     case 22:
                         this.fields.has_leftover = this.fields.has_leftover ? false : true;
+                        break;
+                    case 35:
+                        this.fields.has_liability = this.fields.has_liability ? false : true;
                         break;
                     case 23:
                         this.fields.has_receive = this.fields.has_receive ? false : true;
@@ -3065,6 +3083,7 @@
                     data.has_inventory = this.fields.has_inventory;
                     data.has_stock = this.fields.has_stock;
                     data.has_leftover = this.fields.has_leftover;
+                    data.has_liability = this.fields.has_liability;
                     data.has_receive = this.fields.has_receive;
                     data.has_issue = this.fields.has_issue;
                     data.with_remaining = this.fields.with_remaining;

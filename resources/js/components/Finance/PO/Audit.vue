@@ -189,13 +189,16 @@
                           <td class="text-center">
                             <label
                               class="badge badge-danger mb-0"
-                              v-if="dt.audit_stage == 0"
+                              v-if="dt.audit_stage == '0'"
                               >No</label
                             >
                             <label
                               class="badge badge-success mb-0"
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
                               >Yes</label
+                            >
+                            <label for="" v-else class="badge badge-warning"
+                              >Bill Not Submitted</label
                             >
                           </td>
                           <td class="text-center">{{ dt.unit }}</td>

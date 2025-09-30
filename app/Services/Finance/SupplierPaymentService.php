@@ -381,6 +381,8 @@ class SupplierPaymentService
                         'supplier_type' => 2
                     ];
 
+                    // $this->ait_provision_journal($request->bills, 'advance adjustment', $request->supplier_id, $exchangeRateId);
+
                     //dd($request->bills);
 
                     $bill_list = [];
@@ -415,7 +417,9 @@ class SupplierPaymentService
                                 }
 
                                 $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
-                                $billing_master->payment_status = $billing_master->paid_amount + $bill_advance_amount >= ($billing_master->sub_total_amount - ($billing_master->tax_amount)) ? '2' : '1';
+
+                                $billing_master->payment_status = ($billing_master->paid_amount + ($billing_master->tax_amount ?? 0) + ($billing_master->vat_amount ?? 0)) >= $billing_master->sub_total_amount ? '2' : '1';
+
                                 $billing_master->settled_by = auth()->user()->id;
                                 $history[] = (Object)[
                                     'status' => 1,
@@ -520,6 +524,7 @@ class SupplierPaymentService
                         'source' => null
                     ];
                     // dd($items);
+                    $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
                 }
                 if($bill_type == 'PO Bill')
                 {
@@ -538,6 +543,7 @@ class SupplierPaymentService
                         'type' => 'supplier-payment',
                         'source' => null
                     ];
+                    $this->ait_provision_journal($request->bills, 'po-bill', $request->supplier_id, $exchangeRateId);
                 }
 
                 $adjusted_amount = 0;
@@ -700,110 +706,6 @@ class SupplierPaymentService
                                     'entry_id' => $vat_journal['entry']->id,
                                     'code' => $vat_journal['entry']->code
                                 ];
-                                
-                                foreach($request->bills as $rbill){
-                                    $bpobill = DB::table('pms.purchase_orders')->where('id', $rbill['po_id'])->first();
-                                    $ait_provision_payable_acc_id = 181;//trade payable local
-                                    if($bpobill->project_id > 0){
-                                        $ait_provision_payable_acc_id = 182;//trade payable project
-                                    }
-                                    if($bpobill){
-                                        $ait_entry_data = [];
-                                        $rest_amount = $rest_amount_vat = $rest_amount_tax = 0;
-                                        if($bpobill->vat > 0){
-                                            if($bpobill->vat > $rbill['vat_amount']){
-                                                $rest_vat = $bpobill->vat - $rbill['vat_amount'];
-                                                $rest_amount += $rest_vat;
-                                                $rest_amount_vat += $rest_vat;
-                                                $ait_entry_data[] = [
-                                                    'cost_centre_id' => $rbill['cost_center_id'],
-                                                    'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
-                                                    'debit' => $rest_vat,
-                                                    'credit' => 0,
-                                                    'narration' => 'AIT Provision Adjustment',
-                                                    'type' => 'po-bill-ait-provision-adjustment',
-                                                    'source' => $rbill['id']
-                                                ]; 
-                                            } else if($rbill['vat_amount'] - $bpobill->vat){
-                                                $rest_vat = $rbill['vat_amount'] - $bpobill->vat;
-                                                $rest_amount -= $rest_vat;
-                                                $rest_amount_vat -= $rest_vat;
-                                                $ait_entry_data[] = [
-                                                    'cost_centre_id' => $rbill['cost_center_id'],
-                                                    'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
-                                                    'debit' => 0,
-                                                    'credit' => $rest_vat,
-                                                    'narration' => 'AIT Provision Adjustment',
-                                                    'type' => 'po-bill-ait-provision-adjustment',
-                                                    'source' => $rbill['id']
-                                                ]; 
-                                            }
-                                        }
-
-                                        if($bpobill->tax > 0){
-                                            if($bpobill->tax > $rbill['tax_amount']){
-                                                $rest_tax = $bpobill->tax - $rbill['tax_amount'];
-                                                $rest_amount += $rest_tax;
-                                                $rest_amount_tax += $rest_tax;
-                                                $ait_entry_data[] = [
-                                                    'cost_centre_id' => $rbill['cost_center_id'],
-                                                    'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
-                                                    'debit' => $rest_tax,
-                                                    'credit' => 0,
-                                                    'narration' => 'AIT Provision Adjustment',
-                                                    'type' => 'po-bill-ait-provision-adjustment',
-                                                    'source' => $rbill['id']
-                                                ];
-                                            } else if($rbill['tax_amount'] - $bpobill->tax){
-                                                $rest_tax = $rbill['tax_amount'] - $bpobill->tax;
-                                                $rest_amount -= $rest_tax;
-                                                $rest_amount_tax -= $rest_tax;
-                                                $ait_entry_data[] = [
-                                                    'cost_centre_id' => $rbill['cost_center_id'],
-                                                    'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
-                                                    'debit' => 0,
-                                                    'credit' => $rest_tax,
-                                                    'narration' => 'AIT Provision Adjustment',
-                                                    'type' => 'po-bill-ait-provision-adjustment',
-                                                    'source' => $rbill['id']
-                                                ];
-                                            }
-                                        }
-
-                                        $ait_entry_data[] = [
-                                            'cost_centre_id' => $rbill['cost_center_id'],
-                                            'chart_of_account_id' => $ait_provision_payable_acc_id,
-                                            'debit' => $rest_amount < 0 ? -$rest_amount : 0,
-                                            'credit' => $rest_amount > 0 ? $rest_amount : 0,
-                                            'narration' => 'AIT Provision Adjustment',
-                                            'type' => 'po-bill-ait-provision-adjustment',
-                                            'source' => $rbill['id']
-                                        ];  
-
-                                        $supplier = DB::table('pms.suppliers')->where('id', $request->supplier_id)->first();
-                                        $ait_json_data = (object)[
-                                            'source_point' => 'SUPPLIER BILL',
-                                            'show_json_data' => 1,
-                                            'compliance' => $bpobill->compliance_status,
-                                            'details' => [
-                                                ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
-                                                ['key'=> 'PO REFERENCE NO','value'=> $rbill['po_no']],
-                                                ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
-                                                ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
-                                                ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($rest_amount_vat,2,'.',',')],
-                                                ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($rest_amount_tax,2,'.',',')],
-                                                ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($rbill['bill_amount'],2,'.',',')],
-                                                ['key'=> 'DATE','value'=> date('d-M-y',strtotime($rbill['bill_date']))],
-                                            ],
-                                            'subject_id' => $rbill['id'],
-                                            'subject_type' => 'po-bill-ait-provision-adjustment',
-                                        ];
-
-                                        // dd($ait_entry_data);
-
-                                        saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision Adjustment', $ait_entry_data, $exchangeRateId, 0, 0, 0,getCostCentreCompany($rbill['cost_center_id']),$ait_json_data);
-                                    }
-                                }
 
                                 //add to supplier ledger
                                 $sl_vat_tax_create = [];
@@ -1040,7 +942,7 @@ class SupplierPaymentService
 
                                 $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
                                 $supplier_bill->paid_amount = $paid_amount;
-                                $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
+                                $supplier_bill->payment_status = ($supplier_bill->paid_amount + ($supplier_bill->tax_amount ?? 0) + ($supplier_bill->vat_amount ?? 0)) >= $supplier_bill->total_amount ? '2' : '1';
                                 $supplier_bill->update();
 
                                 // dd($supplier_bill);
@@ -1059,7 +961,8 @@ class SupplierPaymentService
                                             $billing_master->tax_pct = $bill['tax_pct'];
                                         }
                                         $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
-                                        $billing_master->payment_status = $billing_master->paid_amount + $bill_advance_amount >= ($billing_master->sub_total_amount - ($billing_master->tax_amount)) ? '2' : '1';
+                                        $billing_master->payment_status = ($billing_master->paid_amount + ($billing_master->tax_amount ?? 0) + ($billing_master->vat_amount ?? 0)) >= $billing_master->sub_total_amount ? '2' : '1';
+
                                         $billing_master->settled_by = auth()->user()->id;
                                         $history[] = (Object)[
                                             'status' => 1,
@@ -1231,6 +1134,177 @@ class SupplierPaymentService
         }
 
         return $data;
+    }
+
+    public function ait_provision_journal($bills, $type, $supplier_id, $exchangeRateId){
+        // dd($bills, $type, $supplier_id, $exchangeRateId);
+        $supplier = DB::table('pms.suppliers')->where('id', $supplier_id)->first();
+        foreach($bills as $rbill){
+            $bpobill = DB::table('pms.purchase_orders')->where('id', $rbill['po_id'])->first();
+            $ait_provision_payable_acc_id = 181;//trade payable local
+            if($type == 'advance'){
+                $ait_provision_payable_acc_id = 225;//trade payable local - advance
+            }
+            if($bpobill->project_id > 0){
+                $ait_provision_payable_acc_id = 182;//trade payable project
+                if($type == 'advance'){
+                    $ait_provision_payable_acc_id = 226;//trade payable project - advance
+                }
+            }
+            
+            if($bpobill){
+                $ait_entry_data = [];
+                $ait_json_data = [];
+                if($type == 'advance'){
+                    $remarks = 'AIT Provision';
+                    $ait_amount = 0;
+                    if($bpobill->vat > 0){
+                        $ait_amount += $bpobill->vat;
+                        $ait_entry_data[] = [
+                            'cost_centre_id' => $bpobill->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
+                            'debit' => 0,
+                            'credit' => $bpobill->vat,
+                            'narration' => 'AIT Provision',
+                            'type' => 'po-bill-ait-provision',
+                            'source' => $rbill['id']
+                        ];
+                    }
+                    if($bpobill->tax > 0){
+                        $ait_amount += $bpobill->tax;
+                        $ait_entry_data[] = [
+                            'cost_centre_id' => $bpobill->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
+                            'debit' => 0,
+                            'credit' => $bpobill->tax,
+                            'narration' => 'AIT Provision',
+                            'type' => 'po-bill-ait-provision',
+                            'source' => $rbill['id']
+                        ];
+                    }
+                    
+                    $ait_json_data = (object)[
+                        'source_point' => 'SUPPLIER BILL',
+                        'show_json_data' => 1,
+                        'compliance' => $bpobill->compliance_status,
+                        'details' => [
+                            ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
+                            ['key'=> 'PO REFERENCE NO','value'=> $bpobill->reference_no],
+                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
+                            ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bpobill->vat,2,'.',',')],
+                            ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($bpobill->tax,2,'.',',')],
+                            ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($rbill['bill_amount'],2,'.',',')],
+                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($rbill['bill_date']))],
+                        ],
+                        'subject_id' => $rbill['id'],
+                        'subject_type' => 'po-bill-ait-provision',
+                    ];
+                    
+                    $ait_entry_data[] = [
+                        'cost_centre_id' => $bpobill->cost_centre_id,
+                        'chart_of_account_id' => $ait_provision_payable_acc_id,
+                        'debit' => $ait_amount,
+                        'credit' => 0,
+                        'narration' => 'AIT Provision',
+                        'type' => 'po-bill-ait-provision',
+                        'source' => $rbill['id']
+                    ];
+                } else {
+                    $remarks = 'AIT Provision Adjustment';
+                    $rest_amount = $rest_amount_vat = $rest_amount_tax = 0;
+                    if($bpobill->vat > 0){
+                        if($bpobill->vat > $rbill['vat_amount']){
+                            $rest_vat = $bpobill->vat - $rbill['vat_amount'];
+                            $rest_amount += $rest_vat;
+                            $rest_amount_vat += $rest_vat;
+                            $ait_entry_data[] = [
+                                'cost_centre_id' => $rbill['cost_center_id'],
+                                'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
+                                'debit' => $rest_vat,
+                                'credit' => 0,
+                                'narration' => 'AIT Provision Adjustment',
+                                'type' => 'po-bill-ait-provision-adjustment',
+                                'source' => $rbill['id']
+                            ]; 
+                        } else if($rbill['vat_amount'] - $bpobill->vat){
+                            $rest_vat = $rbill['vat_amount'] - $bpobill->vat;
+                            $rest_amount -= $rest_vat;
+                            $rest_amount_vat -= $rest_vat;
+                            $ait_entry_data[] = [
+                                'cost_centre_id' => $rbill['cost_center_id'],
+                                'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
+                                'debit' => 0,
+                                'credit' => $rest_vat,
+                                'narration' => 'AIT Provision Adjustment',
+                                'type' => 'po-bill-ait-provision-adjustment',
+                                'source' => $rbill['id']
+                            ]; 
+                        }
+                    }
+
+                    if($bpobill->tax > 0){
+                        if($bpobill->tax > $rbill['tax_amount']){
+                            $rest_tax = $bpobill->tax - $rbill['tax_amount'];
+                            $rest_amount += $rest_tax;
+                            $rest_amount_tax += $rest_tax;
+                            $ait_entry_data[] = [
+                                'cost_centre_id' => $rbill['cost_center_id'],
+                                'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
+                                'debit' => $rest_tax,
+                                'credit' => 0,
+                                'narration' => 'AIT Provision Adjustment',
+                                'type' => 'po-bill-ait-provision-adjustment',
+                                'source' => $rbill['id']
+                            ];
+                        } else if($rbill['tax_amount'] - $bpobill->tax){
+                            $rest_tax = $rbill['tax_amount'] - $bpobill->tax;
+                            $rest_amount -= $rest_tax;
+                            $rest_amount_tax -= $rest_tax;
+                            $ait_entry_data[] = [
+                                'cost_centre_id' => $rbill['cost_center_id'],
+                                'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
+                                'debit' => 0,
+                                'credit' => $rest_tax,
+                                'narration' => 'AIT Provision Adjustment',
+                                'type' => 'po-bill-ait-provision-adjustment',
+                                'source' => $rbill['id']
+                            ];
+                        }
+                    }
+
+                    $ait_entry_data[] = [
+                        'cost_centre_id' => $rbill['cost_center_id'],
+                        'chart_of_account_id' => $ait_provision_payable_acc_id,
+                        'debit' => $rest_amount < 0 ? -$rest_amount : 0,
+                        'credit' => $rest_amount > 0 ? $rest_amount : 0,
+                        'narration' => 'AIT Provision Adjustment',
+                        'type' => 'po-bill-ait-provision-adjustment',
+                        'source' => $rbill['id']
+                    ]; 
+                    
+                    $ait_json_data = (object)[
+                        'source_point' => 'SUPPLIER BILL',
+                        'show_json_data' => 1,
+                        'compliance' => $bpobill->compliance_status,
+                        'details' => [
+                            ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
+                            ['key'=> 'PO REFERENCE NO','value'=> $rbill['po_no']],
+                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
+                            ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($rest_amount_vat,2,'.',',')],
+                            ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($rest_amount_tax,2,'.',',')],
+                            ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($rbill['bill_amount'],2,'.',',')],
+                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($rbill['bill_date']))],
+                        ],
+                        'subject_id' => $rbill['id'],
+                        'subject_type' => 'po-bill-ait-provision-adjustment',
+                    ];
+                }
+
+                saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $remarks, $ait_entry_data, $exchangeRateId, 0, 0, 0,getCostCentreCompany($rbill['cost_center_id']), $ait_json_data);
+            }
+        }
     }
 
     public function paymentJournal($request)

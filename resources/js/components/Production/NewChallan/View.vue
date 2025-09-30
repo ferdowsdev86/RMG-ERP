@@ -252,7 +252,7 @@
                                         {{ resultData.master_data.clr_name }}
                                     </td>
                                     <td colspan="2">
-                                        <!-- Article: {{resultData.master_data.art_name}} -->
+                                        Type: {{resultData.acc_challan_type}}
                                     </td>
                                 </tr>
                             </template>

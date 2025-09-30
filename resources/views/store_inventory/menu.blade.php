@@ -233,11 +233,11 @@
         @endif -->
 
 
-        @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
+        @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue', 'End Bits Return']))
         <li class="menu-level @if($segment2 == 'store_inventory') active @endif">
             <a href="#store_inventory_return" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Return</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_inventory_return" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Manage Store Issue'))
+                @if($user->can('End Bits Return'))
                 <li class="@if($segment3 == 'cutting-end-bits') active @endif"><a href="{{ url('store_inventory/cutting-end-bits') }}"><i class="las la-list-ol"></i>Cutting End Bits</a></li>
                 @endif
 

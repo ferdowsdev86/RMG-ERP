@@ -882,7 +882,11 @@ class OrderPoBookingController extends Controller
                 $q->style_no = $style_no;
                 $q->buyer = $buyers[$q->mr_buyer_b_id] ?? '';
                 $supplierName = $suppliers[$q->booking_supplier_id] ?? '';
-                $q->supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
+                // Clean up malformed UTF-8
+                $supplierName = iconv('UTF-8', 'UTF-8//IGNORE', $supplierName);
+                $q->supplier = mb_strlen($supplierName, 'UTF-8') > 15
+                    ? mb_substr($supplierName, 0, 15, 'UTF-8') . '...'
+                    : $supplierName;
 
                 $addition = count($items) > 4 ? '...' : '';
                 $items = collect($items)->take(4);

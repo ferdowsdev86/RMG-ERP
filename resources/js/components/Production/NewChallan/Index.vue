@@ -177,7 +177,7 @@
                                                                 label="key"
                                                                 :reduce="(ct) => ct.value" id="challan_type_name"
                                                                 placeholder="Select Challan Type"
-                                                                @input="challanTypeChange()"
+                                                               
                                                                 style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
                                                             </v-select>
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -191,7 +191,7 @@
                                                             </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 7">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.destination"  @input="challanTypeChange()" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.destination" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -213,6 +213,9 @@
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
                                                             </span> -->
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 11">
+                                                            <input type="text" name="filter" id="created_by" v-model="options.filter.created_by" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                         </template>
                                                         <template v-else-if="column.orderable">
                                                             {{ column.title }}
@@ -399,10 +402,10 @@
 </template>
 
 <script>
-    import ViweModal from "./View";
-    import CreateModal from "./Create";
-    import EditModal from "./Edit";
-    import CloneModal from "./Clone";
+import ViweModal from "./View";
+import CreateModal from "./Create";
+import EditModal from "./Edit";
+import CloneModal from "./Clone";
 import moment from "moment-timezone";
 
     export default {
@@ -584,14 +587,17 @@ import moment from "moment-timezone";
                         shipping_mode_name: "",
                         challan_type_name: "",
                         from_date:'',
+                        destination:'',
                         to_date:'',
-                        po_no: ''
+                        po_no: '',
+                        created_by:''
                     },
                 },
                 tableData: [],
                 isReqActive: false,
                 req_type: '',
-                os_units: []
+                os_units: [],
+                delayTimer: null,
             };
         },
 
@@ -606,27 +612,40 @@ import moment from "moment-timezone";
         },
 
         watch: {
-            "options.request.per_page": function () {
-                this.getListData();
-            },
-            "options.request.search": function () {
-                this.getListData();
-            },
-            "options.filter.challan_no": function () {
-                this.getListData();
-            },
-            "options.filter.po_no": function () {
-                this.getListData();
-            },
-            "options.filter.unit_name": function () {
-                this.getListData();
-            },
-            "options.filter.buyer_name": function () {
-                this.getListData();
-            },
-            "options.filter.shipping_mode_name": function () {
-                this.getListData();
-            },
+            // "options.request.per_page": function () {
+            //     this.getListData();
+            // },
+            // "options.request.search": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.challan_no": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.po_no": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.unit_name": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.buyer_name": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.shipping_mode_name": function () {
+            //     this.getListData();
+            // },
+            // "options.filter.created_by": function () {
+            //     this.getListData();
+            // },
+            "options.request.per_page": "delayedGetListData",
+            "options.request.search": "delayedGetListData",
+            "options.filter.challan_no": "delayedGetListData",
+            "options.filter.po_no": "delayedGetListData",
+            "options.filter.unit_name": "delayedGetListData",
+            "options.filter.buyer_name": "delayedGetListData",
+            "options.filter.challan_type_name": "delayedGetListData",
+            "options.filter.shipping_mode_name": "delayedGetListData",
+            "options.filter.created_by": "delayedGetListData",
+            "options.filter.destination": "delayedGetListData",
         },
 
         created() {
@@ -645,6 +664,12 @@ import moment from "moment-timezone";
             // }
         },
         methods: {
+            delayedGetListData() {
+                clearTimeout(this.delayTimer);
+                this.delayTimer = setTimeout(() => {
+                    this.getListData();
+                }, 500); // 500ms delay
+            },
             dateTime(value)
             {
                 return moment(value).format('DD-MMM-YY  hh:mm A');

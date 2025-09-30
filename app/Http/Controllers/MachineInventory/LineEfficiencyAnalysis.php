@@ -509,6 +509,7 @@ class LineEfficiencyAnalysis extends Controller
                                 ->where("p.plan_month_year", Carbon::parse($startDate)->format('Y-m'))
                                 ->whereBetween('t.plan_date', [$startDate, $endDate])
                                 ->where("p.line_id", $fields['line_id'])
+                                ->where("p.shift_id", $fields['shift_id'])
                                 ->groupBy('plan_date', 'line_id')
                                 ->get()->keyBy('plan_date');
 
@@ -709,12 +710,15 @@ class LineEfficiencyAnalysis extends Controller
                 $returnableData[$dateAsKey] = $sData[$dateAsKey];
             }
         });
-        
         $returnableData = collect($returnableData)->sortBy('production_date')->map(function ($item) {
+            if (count($item) == 0) {
+                return false;
+            }
+
             $item['efficiency_percentage'] = (float) $item['total_man_hrs'] > 0 ? round(((float)$item['sah'] / (float) $item['total_man_hrs']) * 100, 2) : 0;
                 
             return collect($item);
-        })->values();
+        })->filter()->values();
 
         $unitName = '-';
         switch ($fields['unit_id']) {

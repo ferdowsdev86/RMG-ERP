@@ -1597,10 +1597,12 @@ class NewChallanController extends Controller
                 return $q;
             });
             $data['accessories'] = [];
+            $data['acc_challan_type'] = '';
             if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 2)
             {
    
                 $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)->get()->toArray();
+                $data['acc_challan_type'] = collect($data['accessories'])->where('st_inv_id','>',0)->count() > 0 ? 'System' : 'Custom';
             }
              $data['wash_colors'] = [];
             if($data['master_data']->challan_type == 2)
@@ -1724,6 +1726,7 @@ class NewChallanController extends Controller
                 'destination' => $request->destination,
                 'vehicle_no' => $request->vehicle_no,
                 'to_address' => $request->to_address,
+                'remarks' => $request->remarks,
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
                 'transport_in_date' => $request->transport_in_date ?? null,

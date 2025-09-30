@@ -6725,8 +6725,9 @@ class GateIn2InventoryController extends Controller
             if (request()->has('has_leftover') && request()->has_leftover == 'true') {
                 $selected_quantities[] = 'leftover';
             }
-
-            $selected_quantities[] = 'liability_qty';
+            if (request()->has('has_liability') && request()->has_liability == 'true') {
+                $selected_quantities[] = 'liability_qty';
+            }
 
             if (request()->has('with_non_qc') && request()->with_non_qc == 'true') {
                 $selected_quantities[] = 'non_qc_inv';

@@ -350,11 +350,11 @@ if(!function_exists('make_order_number')){
         $seasonName = 'N/A';
         $yearShort = date('y');
         if(isset($data['b_id'])){
-            $buyerName = substr($buyer[$data['b_id']]->b_name, 0, 3);
+            $buyerName = trim(substr($buyer[$data['b_id']]->b_name, 0, 3));
         }
 
         if(isset($data['mr_season_se_id'])){
-            $seasonName = substr($season[$data['mr_season_se_id']]->se_name, 0, 2);
+            $seasonName = trim(substr($season[$data['mr_season_se_id']]->se_name, 0, 2));
         }
         if($year != ''){
             $yearShort = date('y', strtotime($year.'-01-01'));

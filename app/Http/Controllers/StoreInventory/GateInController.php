@@ -677,11 +677,14 @@ class GateInController extends Controller
                                         pid.uom,
                                         pid.size,
                                         pid.gsm,
-                                        ROUND(COALESCE(pid.size, 0) * 0.0254, 2) as cw_mtr")
+                                        ROUND(COALESCE(pid.size, 0) * 0.0254, 2) as cw_mtr, pid.mr_cat_item_id as item_id")
                                         ->groupBy('ic.cm_pi_master_id','icp.order_id','icp.clr_id')
                                         ->orderBy('o.order_delivery_date','asc')
                                         ->orderByRaw('SUM(icp.qty) asc')
                                         ->get();
+                                        
+                                    $itemId = (int) $importOrderData->pluck('item_id')->first();
+                                    
                                     $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
                                     ->whereIn('gi_order_id',collect($importOrderData)->pluck('order_id')->unique()->all())
                                     ->whereIn('gi_pi_id',collect($importOrderData)->pluck('pi_id')->unique()->all())
@@ -768,6 +771,7 @@ class GateInController extends Controller
                                                     'gi_order_id' => $gi_order_id,
                                                     'gi_clr_id' => $gi_clr_id,
                                                     'bom_id' => $bom_id,
+                                                    'item_id' => $itemId
                                                 ])->all();
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)

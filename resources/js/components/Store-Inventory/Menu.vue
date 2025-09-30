@@ -183,7 +183,7 @@
                 </ul>
             </li>
 
-            <li v-if="canAny(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue'])" class="menu-level" :class="{ active: isActive(['cutting-end-bits', 'store-return']) }">
+            <li v-if="canAny(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue','End Bits Return'])" class="menu-level" :class="{ active: isActive(['cutting-end-bits', 'store-return']) }">
                 <a href="#store_inventory_return"
                     @click.prevent="toggleCollapse('store_inventory_return')" 
                     :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('store_inventory_return') }]" 
@@ -194,7 +194,7 @@
                     <!-- <router-link tag="li" :to="{ name: 'storeIssueCreate' }" :class="{ active: isActive('store-issue/create') }">
                         <a class="iq-waves-effect"><i class="las la-plus"></i>Create</a>
                     </router-link> -->
-                    <li v-if="canAny(['Manage Store Issue'])" :class="{ active: isActive('cutting-end-bits') }">
+                    <li v-if="canAny(['End Bits Return'])" :class="{ active: isActive('cutting-end-bits') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/cutting-end-bits`">
                             <i class="las la-list-ol"></i>End Bits
                         </a>

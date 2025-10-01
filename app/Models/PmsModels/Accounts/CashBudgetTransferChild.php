@@ -21,7 +21,7 @@ class CashBudgetTransferChild extends Model{
     public function coa(){
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
     }
-    public function more_childs(){
+    public function childs(){
         return $this->hasMany(CashBudgetEmployee::class, 'cash_budget_transfer_child_id', 'id');
     }
     

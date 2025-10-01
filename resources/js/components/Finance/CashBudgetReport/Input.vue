@@ -608,7 +608,21 @@ export default {
               approved_amount: child.approved_amount ?? child.budget_amount,
             }));
           } else {
-            this.employee_budget_data = res.data;
+            // console.log(this.child_data);
+            // console.log(parseFloat(res.data.length));
+            if (parseFloat(res.data.length) > 0) {
+              this.employee_budget_data = res.data;
+            } else {
+              this.child_data = row.childs.map((child) => ({
+                ...child,
+                // coa_name: child.coa?.name,
+                // coa_code: child.coa?.code,
+                budget_input_by: parseInt(child.budget_input_by),
+                approved_amount: child.approved_amount ?? child.budget_amount,
+              }));
+            }
+
+            // console.log(this.employee_budget_data);
           }
 
           console.log(this.child_data);

@@ -106,8 +106,7 @@ class BudgetController extends Controller{
         DB::beginTransaction();
         try {
             $rows = $req->input_data;
-            // dd($rows);
-            $master = CashBudgetTransfer::find($req->master_id);
+            $master = CashBudgetTransfer::withTrashed()->find($req->master_id);
             if($req->action == 'approve'){
                 $master->approved_amount = collect($rows)->sum('approved_amount');
                 $master->budget_approved_by = auth()->user()->id;
@@ -133,7 +132,7 @@ class BudgetController extends Controller{
                     ->sum('budget_amount');
                     // dd($req->action, $budget_amount, $ftc['budget_amount'], $ftc['id']);
 
-                    $child = CashBudgetTransferChild::find($ftc['id']);
+                    $child = CashBudgetTransferChild::withTrashed()->find($ftc['id']);
                     if($req->action == 'approve'){
                         $child->approved_amount = $ftc['approved_amount'];
                         $child->budget_approved_by = auth()->user()->id;
@@ -144,6 +143,22 @@ class BudgetController extends Controller{
                         $child->budget_input_by = auth()->user()->id;
                     }
                     if($child->save()){
+                        $info = CashBudgetTransferChild::withTrashed()->where('id', $child->id);
+                        $budget_amount = $info->sum('budget_amount');
+                        $approved_amount = $info->sum('approved_amount');
+                        // dd($budget_amount, $approved_amount, $child->cash_budget_transfer_id);
+                        $v = CashBudgetTransfer::withTrashed()->find($child->cash_budget_transfer_id);
+                        $v->budget_amount = $budget_amount;
+                        $v->approved_amount = $approved_amount;
+                        if($v->save()){
+                            DB::commit();
+                            $data['status'] = 'success';
+                        } else {
+                            DB::rollBack();
+                            $data['message'] = 'Unable to save data';
+                            return $data;
+                        }
+
                         DB::commit();
                         $data['status'] = 'success';
                     } else {

@@ -220,26 +220,26 @@ class ThreadTexConsumptionController extends Controller
         }
         DB::beginTransaction();
         try {
-            $commonShadeIds = collect($request->commons)->pluck('shade_id');
-            $duplicates = $commonShadeIds->duplicates();
+            // $commonShadeIds = collect($request->commons)->pluck('shade_id');
+            // $duplicates = $commonShadeIds->duplicates();
          
-            if ($duplicates->isNotEmpty()) {
-                // Duplicate shades found
-                return response()->json([
-                    'status'  => 'error',
-                    'message' => 'In common duplicate shade(s) found'
-                ]);
-            }
-            $additionalShadeIds = collect($request->additional)->pluck('shade_id');
-            $duplicates = $additionalShadeIds->duplicates();
+            // if ($duplicates->isNotEmpty()) {
+            //     // Duplicate shades found
+            //     return response()->json([
+            //         'status'  => 'error',
+            //         'message' => 'In common duplicate shade(s) found'
+            //     ]);
+            // }
+            // $additionalShadeIds = collect($request->additional)->pluck('shade_id');
+            // $duplicates = $additionalShadeIds->duplicates();
 
-            if ($duplicates->isNotEmpty()) {
-                // Duplicate shades found
-                return response()->json([
-                    'status'  => 'error',
-                    'message' => 'In additional duplicate shade(s) found'
-                ]);
-            }
+            // if ($duplicates->isNotEmpty()) {
+            //     // Duplicate shades found
+            //     return response()->json([
+            //         'status'  => 'error',
+            //         'message' => 'In additional duplicate shade(s) found'
+            //     ]);
+            // }
             $old_master_ids = explode(',', $request->ids);
             $new_master_ids = array_merge(collect($request->commons)->pluck('id')->toArray(),collect($request->additional)->pluck('id')->toArray());
             $deleted_master_ids = array_diff($old_master_ids, $new_master_ids);

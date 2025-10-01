@@ -246,7 +246,7 @@
                                                                         <td class="text-center">{{ roll.remaining_qty }}</td>
                                                                         <td class="text-center">
                                                                             <template v-if="roll.checked">
-                                                                                <input type="text" v-model="base_result.rolls[r].issuing_qty" class="form-control highlight-bg height-30" :id="`issuing_${roll.roll_no}`">
+                                                                                <input type="text" v-model="base_result.rolls[r].issuing_qty" class="form-control highlight-bg height-30" :id="`issuing_${roll.roll_no}`" style="width:80px;">
                                                                             </template>
                                                                             <template v-else>
                                                                                 {{ base_result.rolls[r].issuing_qty }}

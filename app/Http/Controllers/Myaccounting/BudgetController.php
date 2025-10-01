@@ -31,6 +31,80 @@ class BudgetController extends Controller{
         }
     }
 
+    public function deptBudgetDataStore(Request $req){
+        // dd($req->all());
+        foreach ($req->all() as $employeeRows) {
+            // dd($employeeRows);
+            foreach ($employeeRows as $ftc) {
+                // dd($row);
+                // foreach ($row as $ftc) {
+                    // dd($ftc);
+                    $dt = CashBudgetEmployee::withTrashed()->find($ftc['cbe_id']);
+                    if($ftc['approved_amount'] > 0){
+                        $dt->approved_amount = $ftc['approved_amount'];
+                        $dt->budget_approved_by = auth()->user()->id;
+                        $dt->budget_approved_at = now();
+                        $dt->save();
+
+                        $approved_amount = DB::table('pms.cash_budget_employee')
+                        ->where('cash_budget_transfer_child_id', $dt->cash_budget_transfer_child_id)
+                        ->sum('approved_amount');
+                        
+                        $cbtc = CashBudgetTransferChild::withTrashed()->find($dt->cash_budget_transfer_child_id);
+                        $cbtc->budget_amount = $approved_amount;
+                        $cbtc->save();
+
+                        $budget_amount = DB::table('pms.cash_budget_transfer_child')
+                        ->where('cash_budget_transfer_id', $cbtc->cash_budget_transfer_id)
+                        ->sum('budget_amount');
+
+                        $cbt = CashBudgetTransfer::withTrashed()->find($cbtc->cash_budget_transfer_id);
+                        $cbt->budget_amount = $budget_amount;
+                        $cbt->save();    
+                    }
+                // }
+            }
+        }
+    }
+
+    public function deptBudgetData($month){
+        $associate_id = auth()->user()->employee->associate_id;
+        $dept_head = DB::table('hr_as_basic_info as bi')
+        ->join('users as u', 'u.associate_id', 'bi.associate_id')
+        ->whereIn('bi.reporting_to', [$associate_id])
+        ->select('u.id')
+        ->pluck('u.id');
+        // dd(count($dept_head));
+        $data['employees'] = DB::table('users')->whereIn('id', $dept_head)->select('name', 'id', 'associate_id')->get()->keyBy('id');
+        $data['rslt'] = [];
+        if(count($dept_head) > 0){
+            $qry = DB::table('pms.cash_budget_transfer as cbt')
+                ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
+                ->join('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
+                ->join('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
+                ->join('users as u', 'u.id', 'cbe.budget_input_by')
+                ->select(
+                    'u.name as employee_name',
+                    'cbt.id as cbt_id',
+                    'cbtc.id as cbtc_id',
+                    'cbe.id as cbe_id',
+                    'cbe.budget_input_by',
+                    'cbe.budget_amount',
+                    'cbe.approved_amount',
+                    'coa.name as coa_name',
+                    'coa.code as coa_code'
+                )
+                ->where('cbe.budget_amount', '>', 0)
+                ->where('cbt.month', $month)
+                ->whereIn('cbe.budget_input_by', $dept_head)
+                ->orderBy('u.name')
+                ->get();
+            
+            $data['rslt'] = $qry->groupBy('budget_input_by');
+        }
+        return $data;
+    }
+
     public function dataInput(Request $req){
         $data['status'] = 'error';
         DB::beginTransaction();

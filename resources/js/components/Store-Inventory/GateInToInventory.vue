@@ -821,13 +821,13 @@
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">
+                                                                        <th @click="getFabricSummaryDetails('inprocess')" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_incomplete == 'true'" :data-inprocess-rolls-count="summary.inprocess_rolls" :data-checked-rolls-count="summary.checked_rolls">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
+                                                                        <th @click="getFabricSummaryDetails('non_qc_inv')" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.non_qc_inv, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th data-toggle="tooltip" data-placement="top" :title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
+                                                                        <th @click="getFabricSummaryDetails('inventory')" style="cursor: pointer; color: #428eda;" data-toggle="tooltip" data-placement="top" :title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${summary.qc_inventory_qty}yds with ${summary.qc_inventory_rolls} rolls | Shade & QC: ${summary.sqc_inventory_qty}yds with ${summary.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="summary.checked_rolls">
@@ -836,13 +836,13 @@
                                                                         <!-- <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking'))?.isVisible">
                                                                             <template >{{ numberFormat(summary.booking_qty, 0, '.', ',') }}</template>
                                                                         </th> -->
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
+                                                                        <th @click="getFabricSummaryDetails('stock')" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
                                                                             <template>{{ numberFormat(summary.liability_qty, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
+                                                                        <th @click="getFabricSummaryDetails('leftover')" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
@@ -2156,6 +2156,172 @@
                 </div>
             </div>
             <!-- End of non qc modal -->
+
+            <!-- Summary modal -->
+            <div class="modal right fade" id="summary_modal" tabindex="-1" role="dialog" aria-labelledby="summary_modal" data-backdrop="false" aria-hidden="true">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="row w-100">
+                                <div class="col-md-4 d-flex">
+                                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                    <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                                    {{ summaryModalData.title }}
+                                    </h5>
+                                </div>
+                                <div class="col-7 p-0 text-center">
+                                    <!-- <p style="margin-top: 15px; font-weight: 700; color: crimson; text-align: right;">Total number of result: {{ summaryModalData.data.length }}</p> -->
+                                </div>
+                                <div class="col-md-1 d-flex justify-content-end">
+                                    <div>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <div class="h-min-400">
+                                <div class="modal-content-result" id="content-result-common">
+                                    <div v-if="summaryModalData.loading" class="animationLoading">
+                                    <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                                    </div>
+                                    <div v-else class="item_section">
+                                        <div class="panel">
+                                            <div class="panel-body pl-0 pr-0 pt-1" style="position: relative;">
+                                                <div class="table-responsive">
+                                                    <div class="cost_making">
+                                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="bg-primary text-white" width="5%">Serial</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="35%">Supplier</th>
+                                                                    <th nowrap class="bg-primary text-white text-center" style="vertical-align: middle;" width="20%">Article</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="20%">Color</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Aging</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Yds</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr v-for="(item, k) in summaryModalData.data" :key="k">
+                                                                    <td>{{ item.serial != -1 ? item.serial : '' }}</td>
+                                                                    <td>{{ item.supplier }}</td>
+                                                                    <td>{{ item.article }}</td>
+                                                                    <td>{{ item.color }}</td>
+                                                                    <td>{{ item.aging }}</td>
+                                                                    <template v-if="item.serial != -1">
+                                                                        <td style="cursor: pointer;" @click="openSummaryDetailsModal(item.row, summaryModalData.type)">
+                                                                            {{ numberFormat(item.qty, 2, '.', ',') }}
+                                                                        </td>
+                                                                    </template>
+                                                                    <td v-else style="font-weight: 700">{{ numberFormat(item.qty, 2, '.', ',') }}</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+
+                                                        <!-- <div></div> -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Summary modal -->
+
+            <!-- Summary modal Details -->
+            <div class="modal right fade" id="summary_modal_details" tabindex="-1" role="dialog" aria-labelledby="summary_modal_details" data-backdrop="false" aria-hidden="true">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="row w-100">
+                                <div class="col-md-4 d-flex">
+                                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                    <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                                    {{ summaryModalDetailsData.title }}
+                                    </h5>
+                                </div>
+                                <div class="col-7 p-0 text-center">
+                                    <!-- <p style="margin-top: 15px; font-weight: 700; color: crimson; text-align: right;">Total number of result: {{ summaryModalData.data.length }}</p> -->
+                                </div>
+                                <div class="col-md-1 d-flex justify-content-end">
+                                    <div>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <div class="h-min-400">
+                                <div class="modal-content-result" id="content-result-common">
+                                    <div v-if="summaryModalDetailsData.loading" class="animationLoading">
+                                    <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                                    </div>
+                                    <div v-else class="item_section">
+                                        <div class="panel">
+                                            <div class="panel-body pl-0 pr-0 pt-1" style="position: relative;">
+                                                <div class="table-responsive">
+                                                    <div class="cost_making">
+                                                        <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="bg-primary text-white" width="5%">Serial</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Roll</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Supplier Roll</th>
+                                                                    <th nowrap class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Order</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Color</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Article</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Item</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Challan</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Package</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Receive Date</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Aging</th>
+                                                                    <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Yds.</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr v-for="(item, k) in summaryModalDetailsData.data" :key="k">
+                                                                    <td>{{ k + 1 }}</td>
+                                                                    <td>{{ item.roll }}</td>
+                                                                    <td>{{ item.supplier_roll }}</td>
+                                                                    <td>{{ item.order }}</td>
+                                                                    <td>{{ item.color }}</td>
+                                                                    <td>{{ item.article }}</td>
+                                                                    <td>{{ item.item }}</td>
+                                                                    <td>{{ item.challan }}</td>
+                                                                    <td>{{ item.package }}</td>
+                                                                    <td>{{ item.receive_date }}</td>
+                                                                    <td>{{ item.aging }}</td>
+                                                                    <td>{{ item.qty }}</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+
+                                                        <!-- <div></div> -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Summary modal Details -->
+
         </div>
     </div>
     <!-- /.page-content -->
@@ -2211,6 +2377,18 @@
                         'package': null,
                         'unit': null
                     },
+                },
+                summaryModalData: {
+                    type: null,
+                    loading: false,
+                    title: null,
+                    data: [],
+                },
+                summaryModalDetailsData: {
+                    type: null,
+                    loading: false,
+                    title: null,
+                    data: [],
                 },
                 allSelectedNonQcRolls: false,
                 roll_info:{
@@ -3029,9 +3207,52 @@
             getPaginate(page) {
                 this.getReport('web');
             },
+            async openSummaryDetailsModal(data, type) {
+                this.summaryModalDetailsData = {
+                    type: type,
+                    loading: true,
+                    title: null,
+                    data: [],
+                }
+
+                $("#summary_modal_details").modal('show');
+
+                if (type == 'inprocess') {
+                    this.summaryModalDetailsData.title = "In process Roll Details";
+                }
+                
+                if (type == 'non_qc_inv') {
+                    this.summaryModalDetailsData.title = "Non QC Inventory Roll Details";
+                }
+                
+                if (type == 'inventory') {
+                    this.summaryModalDetailsData.title = "Inventory Roll Details";
+                }
+                
+                if (type == 'stock') {
+                    this.summaryModalDetailsData.title = "Stock Roll Details";
+                }
+                
+                if (type == 'liability') {
+                    this.summaryModalDetailsData.title = "Liability Roll Details";
+                }
+                
+                if (type == 'leftover') {
+                    this.summaryModalDetailsData.title = "Leftover Roll Details";
+                }
+
+                data.type = type;
+                await http.get("/store_inventory/gate-fabric-summary-details-as-roll", {
+                                params: data
+                            })
+                            .then(res => {
+                                this.summaryModalDetailsData.data = res.data;
+                                this.summaryModalDetailsData.loading = false;
+                            })
+            },
             async getFabricSummaryDetails(type) {
                 let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
-                    //console.log(data);
+                    // console.log(type, data);
                 data.type = type
                 data.page = this.page;
                 data.search = this.search;
@@ -3045,11 +3266,49 @@
                 data.with_qc = this.fields.qc;
                 data.with_non_qc = this.fields.nonQc;
 
+                this.summaryModalData = {
+                    type: type,
+                    loading: true,
+                    title: null,
+                    data: [],
+                }
+
+                $("#summary_modal").modal('show');
+
+                if (type == 'inprocess') {
+                    this.summaryModalData.title = "In process Roll Details";
+                }
+                
+                if (type == 'non_qc_inv') {
+                    this.summaryModalData.title = "Non QC Inventory Roll Details";
+                }
+                
+                if (type == 'inventory') {
+                    this.summaryModalData.title = "Inventory Roll Details";
+                }
+                
+                if (type == 'stock') {
+                    this.summaryModalData.title = "Stock Roll Details";
+                }
+                
+                if (type == 'liability') {
+                    this.summaryModalData.title = "Liability Roll Details";
+                }
+                
+                if (type == 'leftover') {
+                    this.summaryModalData.title = "Leftover Roll Details";
+                }
+
                 await http.get("/store_inventory/gate-fabric-summary-details", {
                                 params: data
                             })
                             .then(res => {
-                                console.log(res.data)
+                                // console.log(res.data)
+                                this.summaryModalData.data = res.data;
+                                this.summaryModalData.loading = false;
+                                
+                                // $("#summary_modal").modal('show');
+
                             })
             },
             async getReport(action, page = false, c) {

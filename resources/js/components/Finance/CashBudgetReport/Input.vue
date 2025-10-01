@@ -103,19 +103,37 @@
                         <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                         <td class="text-center">{{ dt.cost_center?.name }}</td>
                         <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
-                        <td class="text-right">{{ dt.budget_amount }}</td>
-                        <td class="text-right">{{ dt.approved_amount }}</td>
+                        <td class="text-right">
+                          <a
+                            class="text-primary"
+                            v-if="dt.budget_amount > 0"
+                            @click="getBudgetAmountHistory(1, dt.month)"
+                            >{{ dt.budget_amount }}</a
+                          ><span v-else>0</span>
+                        </td>
+                        <td class="text-right">
+                          <a
+                            class="text-primary"
+                            v-if="dt.approved_amount > 0"
+                            @click="getBudgetAmountHistory(2, dt.month)"
+                            >{{ dt.approved_amount }}</a
+                          >
+                          <span v-else>0</span>
+                        </td>
                         <td>
                           {{ dt.created_by?.name }} ({{ dt.created_by?.associate_id }})
                         </td>
                         <td class="text-center">{{ formatDate(dt.created_at) }}</td>
                         <td>
-                          {{ dt.budget_approved_by?.name }} ({{
-                            dt.budget_approved_by?.associate_id
-                          }})
+                          <span v-if="dt.budget_approved_by">
+                            {{ dt.budget_approved_by?.name }}
+                            ({{ dt.budget_approved_by?.associate_id }})
+                          </span>
                         </td>
                         <td class="text-center">
-                          {{ formatDate(dt.budget_approved_at) }}
+                          {{
+                            dt.budget_approved_at ? formatDate(dt.budget_approved_at) : ""
+                          }}
                         </td>
                         <td class="text-center">
                           <button
@@ -307,6 +325,100 @@
         </div>
       </div>
     </div>
+
+    <div
+      v-if="dept_budget_modal"
+      id="right_modal_item"
+      role="dialog"
+      aria-labelledby="right_modal_item"
+      class="modal right fade show"
+      aria-modal="true"
+      style="display: block; background: rgba(0, 0, 0, 0.5)"
+    >
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header align-items-center">
+            <h4 class="modal-title capitalize font-weight-bold" id="modal-title-right">
+              Departmental Cash Budget for the month of
+              <label for="" class="font-weight-bold" style="font-size: 20px">{{
+                formatMonthYear(dept_cash_budget_month)
+              }}</label>
+            </h4>
+            <a @click="dept_budget_modal = false">
+              <i class="fa fa-times-circle text-danger fa-2x"></i>
+            </a>
+          </div>
+          <div class="modal-body pt-0">
+            <div class="modal-content-result content-result" id="body_result_section">
+              <div class="row" v-if="dept_budget_loader">
+                <div class="col">
+                  <div class="panel">
+                    <div class="panel-body pt-5">
+                      <div class="pageload report-section-fixed">
+                        <div class="animationLoading">
+                          <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                          </div>
+                          <div id="four"></div>
+                          <div id="five"></div>
+                          <div id="six"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row" v-else>
+                <div class="col-md-12 pt-3">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr class="bg-primary text-center">
+                        <td>Sl</td>
+                        <td>COA</td>
+                        <td>Budget Amount</td>
+                        <td>Approve Amount</td>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template v-for="(emp, e) in dept_budget_data">
+                        <tr :key="e">
+                          <td colspan="4" class="font-weight-bold">
+                            [{{ dept_employees[e]?.associate_id }}]
+                            {{ dept_employees[e]?.name }}
+                          </td>
+                        </tr>
+                        <tr v-for="(dt, i) in emp" :key="i">
+                          <td class="text-center">{{ i + 1 }}</td>
+                          <td>[{{ dt.coa_code }}] {{ dt.coa_name }}</td>
+                          <td class="text-right">{{ dt.budget_amount }}</td>
+                          <td class="text-right">
+                            <input
+                              type="text"
+                              v-model="dt.approved_amount"
+                              class="form-control text-right"
+                            />
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                  <button
+                    class="btn btn-primary float-right"
+                    :disabled="deptDataSubmitLoader"
+                    @click="deptDataSubmit"
+                  >
+                    <i class="fa fa-spin fa-spinner" v-if="deptDataSubmitLoader"></i>
+                    Submit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -317,20 +429,26 @@ export default {
   name: "MonthlyBudgetReport",
   data() {
     return {
+      deptDataSubmitLoader: false,
       data_loader: false,
+      dept_budget_loader: false,
+      dept_budget_modal: false,
       budgetInputModal: false,
       modalLoader: false,
       dataSubmitLoader: false,
       budgetMonth: "",
       budgetUnit: "",
       budgetCostCenter: "",
+      dept_cash_budget_month: "",
       report_data: [],
+      dept_employees: [],
       unit_cost_centers: [],
       units: [],
       ledgers: [],
       selectAll: false,
       budget_data: [],
       child_data: [],
+      dept_budget_data: [],
       action: "",
       masterData: {},
       fields: {
@@ -394,11 +512,49 @@ export default {
     },
   },
   methods: {
+    async deptDataSubmit() {
+      this.deptDataSubmitLoader = true;
+      await axios
+        .post("/accounting/dept-budget-data/store", Object.values(this.dept_budget_data))
+        .then((res) => {
+          this.deptDataSubmitLoader = false;
+          this.dept_budget_modal = false;
+          this.getData();
+        })
+        .catch((err) => {
+          console.log(err);
+          this.deptDataSubmitLoader = false;
+        });
+    },
+    async getBudgetAmountHistory(val, month) {
+      this.dept_budget_loader = true;
+      this.dept_budget_modal = true;
+      this.dept_budget_data = [];
+      this.dept_employees = [];
+      this.dept_cash_budget_month = month;
+      await axios
+        .get(`/accounting/budget/dept-budget-data/${month}`)
+        .then((res) => {
+          console.log(res);
+          this.dept_budget_data = res.data.rslt;
+          //   this.dept_budget_data = Object.values(dept_budget_data).map((item) => ({
+          //     ...item,
+          //     approved_amount: item.approved_amount ?? item.budget_amount,
+          //   }));
+          console.log(this.dept_budget_data);
+          this.dept_employees = res.data.employees;
+          console.log(this.dept_employees);
+          this.dept_budget_loader = false;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    },
     getBudgetData(row) {
       console.log(row);
       this.masterData = row;
       this.fields.master_id = row.id;
-      this.budgetInputModal = this.modalLoader = true; //approved_amount
+      this.budgetInputModal = this.modalLoader = true;
       this.child_data = row.childs.map((child) => ({
         ...child,
         approved_amount: child.approved_amount ?? child.budget_amount,

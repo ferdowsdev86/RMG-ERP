@@ -481,6 +481,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('order-disposal-save', 'GateIn2InventoryController@saveOrdDisposal');
 
     Route::get('gate-fabric-summary-details', 'GateIn2InventoryController@getFabricSummaryDetails');
+    Route::get('gate-fabric-summary-details-as-roll', 'GateIn2InventoryController@getFabricSummaryDetailsAsRoll');
 
     Route::get('get-information-for-merchendiser-action', 'GateIn2InventoryController@getInformationForMerchendiserAction');
     Route::get('merch-roll-moves', 'GateIn2InventoryController@merchRollMoves');

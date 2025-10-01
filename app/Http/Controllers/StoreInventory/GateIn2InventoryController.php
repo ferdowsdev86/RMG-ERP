@@ -6280,7 +6280,7 @@ class GateIn2InventoryController extends Controller
                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
                 (array) $grpKey
             )
-            ->when(!is_null($items), function ($q) use ($items) {
+            ->when(!empty($items), function ($q) use ($items) {
                 $q->whereIn('s.item_id', $items);
             })
             ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')

@@ -450,7 +450,10 @@
                                                 <th>Width</th>
                                                 <th>Shade</th>
                                                 <th>Qty</th>
-                                                <th>Remaining</th>
+                                                <th>
+                                                    <template v-if="roll_info.category == 'view'">Remaining</template>
+                                                    <template v-else>Requisition Yds</template>
+                                                </th>
                                                 <th>Requisition No</th>
                                             </tr>
                                         </thead>
@@ -465,7 +468,14 @@
                                                 <td>{{ roll.fab_width }}</td>
                                                 <td>{{ roll.shade }}</td>
                                                 <td>{{ roll.qty }}</td>
-                                                <td>{{ roll.remaining_qty }}</td>
+                                                <td>
+                                                    <template v-if="!roll.checked">
+                                                        {{ roll.remaining_qty }}
+                                                    </template>
+                                                    <template v-else>
+                                                        <input type="number" step="any" :id="'rem_'+roll.id" v-model="roll.remaining_qty" @input="onChangeCheckRoll()" class="form-control" :max="roll.qty">
+                                                    </template>
+                                                </td>
                                                 <td>{{ roll.requisition_no }}</td>
                                             </tr>
                                             <tr v-if="roll_info.data.length === 0">
@@ -887,6 +897,13 @@
                                         return ;
                                     }
                                 }
+                                if(parseFloat(s.qty) > 0 > 0 || parseInt(s.pcs) > 0) {
+                                    if(parseInt(item.order_qty) == 0){
+                                        msg = 'Garment qty can not be null!';
+                                        count++;
+                                        return ;
+                                    }
+                                }
                             });
                         });
                     });
@@ -903,8 +920,7 @@
                             count++;
                         }
                     }
-
-
+                    
                     if(count === 0)
                     {
                         $('.app-loader').show();

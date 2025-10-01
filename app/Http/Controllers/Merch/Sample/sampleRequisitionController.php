@@ -301,6 +301,17 @@ class sampleRequisitionController extends Controller
     // all list of value
     public function insertForm()
     {
+        // $qry = DB::table('mr_sample_requisition as sr')
+        // ->whereNull('parent_order_id')
+        // ->whereNotNull('order_id')
+        // ->select('sr.order_id', 'sr.req_id')
+        // ->get();
+        // foreach($qry as $ftc){
+        //     DB::table('mr_sample_requisition')->where('req_id', $ftc->req_id)->update([
+        //         'parent_order_id' => $ftc->order_id
+        //     ]);
+        // }
+        // return 3;
         $data["units"]          = unit_by_id();
         $data["colors"]         = DB::table('mr_material_color')
             ->select(

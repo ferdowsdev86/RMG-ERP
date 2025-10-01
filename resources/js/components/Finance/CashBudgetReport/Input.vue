@@ -103,14 +103,7 @@
                         <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                         <td class="text-center">{{ dt.cost_center?.name }}</td>
                         <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
-                        <td class="text-right">
-                          <a
-                            class="text-primary"
-                            v-if="dt.budget_amount > 0"
-                            @click="getBudgetAmountHistory(1, dt.month)"
-                            >{{ dt.budget_amount }}</a
-                          ><span v-else>0</span>
-                        </td>
+                        <td class="text-right">{{ dt.budget_amount }}</td>
                         <td class="text-right">
                           <a
                             class="text-primary"
@@ -136,20 +129,29 @@
                           }}
                         </td>
                         <td class="text-center">
-                          <button
-                            v-if="parseInt(dt.status) === 1"
-                            class="btn btn-sm btn-primary"
-                            @click="getBudgetData(dt)"
-                          >
-                            <i class="fa fa-eye"></i>
-                          </button>
-                          <button
-                            v-else
-                            class="btn btn-sm btn-info"
-                            @click="getBudgetData(dt)"
-                          >
-                            <i class="fa fa-edit"></i>
-                          </button>
+                          <template v-if="dept_head">
+                            <a
+                              class="btn btn-sm btn-primary"
+                              @click="getBudgetAmountHistory(1, dt.month)"
+                              ><i class="fa fa-edit"></i
+                            ></a>
+                          </template>
+                          <template v-else>
+                            <button
+                              v-if="parseInt(dt.status) === 1"
+                              class="btn btn-sm btn-primary"
+                              @click="getBudgetData(dt)"
+                            >
+                              <i class="fa fa-eye"></i>
+                            </button>
+                            <button
+                              v-else
+                              class="btn btn-sm btn-info"
+                              @click="getBudgetData(dt)"
+                            >
+                              <i class="fa fa-edit"></i>
+                            </button>
+                          </template>
                         </td>
                       </tr>
                       <tr>
@@ -333,11 +335,12 @@
 
                   <button
                     v-if="parseInt(masterData.status) === 0"
-                    class="btn btn-primary float-right"
+                    class="btn btn-warning float-right"
                     :disabled="dataSubmitLoader"
                     @click="dataSubmit"
                   >
-                    <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i> Submit
+                    <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i> Make
+                    Draft
                   </button>
                 </div>
               </div>
@@ -431,7 +434,7 @@
                     @click="deptDataSubmit"
                   >
                     <i class="fa fa-spin fa-spinner" v-if="deptDataSubmitLoader"></i>
-                    Submit
+                    Approve
                   </button>
                 </div>
               </div>

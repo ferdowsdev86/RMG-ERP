@@ -184,7 +184,7 @@
                         <td class="text-center">
                           <label
                             class="badge badge-danger mb-0"
-                            v-if="dt.audit_stage == 0"
+                            v-if="dt.audit_stage == '0'"
                             >No</label
                           >
                           <label

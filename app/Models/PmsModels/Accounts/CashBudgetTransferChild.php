@@ -2,7 +2,6 @@
 
 namespace App\Models\PmsModels\Accounts;
 
-use App\Exports\Accounting\ChartOfAccounts;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -21,6 +20,9 @@ class CashBudgetTransferChild extends Model{
     }
     public function coa(){
         return $this->belongsTo(ChartOfAccount::class, 'coa_id', 'id');
+    }
+    public function childs(){
+        return $this->hasMany(CashBudgetEmployee::class, 'cash_budget_transfer_child_id', 'id');
     }
     
     public static function boot(){

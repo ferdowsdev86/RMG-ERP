@@ -1687,7 +1687,7 @@ class RequisitionController extends Controller
                     foreach ($segItem as $key => $value) {
                         $reqRolls[$value['roll']] = [
                             'roll' => $value['roll'],
-                            'qty' => $value['qty'],
+                            'qty' => $value['remaining_qty']??$value['qty'],
                             'unit_consumption' => $req->unit_consumption,
                             'req_shrinkage_width' => $req->shrinkage_width,
                             'approved_consumption' => $req->approved_consumption,
@@ -1695,6 +1695,7 @@ class RequisitionController extends Controller
                     }
                 }
             }
+
             if($ordClrExp[5] == 2){
                 $getShrinkWid = collect($requisitions)->pluck('shrinkage_width')->unique()->values();
             }else{

@@ -161,7 +161,8 @@ class sampleRequisitionController extends Controller
                         'parent_code'       => $order['order_code'],
                         'created_by'        => auth()->user()->id
                     ];
-                    $orderDataInsert = DB::table('mr_order_entry')->insert($orderData);
+                    $orderDataInsert = DB::table('mr_order_entry')->insertGetId($orderData, 'order_id');
+                    //DB::table('mr_order_entry')->insert($orderData);
                     if(!$orderDataInsert){
                         DB::rollback();
                         $data['message'] = 'Unable to create Order';
@@ -169,6 +170,7 @@ class sampleRequisitionController extends Controller
                     }
 
                     $orderData = [
+                        "order_id"          => $orderDataInsert,
                         "order_code"        => $od_code.$k,
                         "buyer"             => $req['buyer_id'],
                         "style"             => $stl_id,
@@ -186,6 +188,7 @@ class sampleRequisitionController extends Controller
                         "tracking_status"   => 0,
                         "req_no"            => 'SMP-'.$code,
                         "parent_order_id"   => $order['ex_order_id'],
+                        "new_order"         => 1
                     ];
                     $reqData = DB::table("mr_sample_requisition")->insert($orderData);
                     if(!$reqData){
@@ -196,7 +199,7 @@ class sampleRequisitionController extends Controller
                 }
             } else {
                 $orders = $req->selected_orders;
-                // dd($orders);
+                dd($orders);
                 foreach($orders as $k => $order){
                     if($order['new_stl']){
                         DB::table('mr_style')->where('stl_id', $order['mr_style_stl_id'])->update([
@@ -212,6 +215,7 @@ class sampleRequisitionController extends Controller
                     }
 
                     $orderData = [
+                        "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
                         "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
                         "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : '',
                         "style"             => isset($order['mr_style_stl_id']) ? $order['mr_style_stl_id'] : '',

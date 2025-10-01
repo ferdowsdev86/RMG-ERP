@@ -199,7 +199,6 @@ class sampleRequisitionController extends Controller
                 }
             } else {
                 $orders = $req->selected_orders;
-                dd($orders);
                 foreach($orders as $k => $order){
                     if($order['new_stl']){
                         DB::table('mr_style')->where('stl_id', $order['mr_style_stl_id'])->update([
@@ -216,6 +215,7 @@ class sampleRequisitionController extends Controller
 
                     $orderData = [
                         "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
+                        "parent_order_id"   => isset($order['order_id']) ? $order['order_id'] : '',
                         "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
                         "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : '',
                         "style"             => isset($order['mr_style_stl_id']) ? $order['mr_style_stl_id'] : '',

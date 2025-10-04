@@ -6506,7 +6506,8 @@ class GateIn2InventoryController extends Controller
                             // "inv.roll_stage"
                         )
                         ->get();
-            // dd($items, request()->item_ids, $invQuery);
+
+            
             foreach ($invQuery as $row) {
                 $key = implode('-', [
                     $row->order_id ?? '-',
@@ -6605,6 +6606,12 @@ class GateIn2InventoryController extends Controller
                 }
 
                 if (isset($groupedData[$key])) {
+                    if(!isset($groupedData[$key]['leftover'])){
+                        $groupedData[$key]['leftover'] = 0;
+                    }
+                    if(!isset($groupedData[$key]['stock_qty'])){
+                        $groupedData[$key]['stock_qty'] = 0;
+                    }
                     $groupedData[$key]['liability_qty']         = round((float)$row->liability_qty, 2);
                     $groupedData[$key]['liability_rolls']       = (int)$row->liability_rolls;
                     $groupedData[$key]['inventory_qty']         = round((float)$row->inventory_qty, 2);
@@ -6614,9 +6621,9 @@ class GateIn2InventoryController extends Controller
                     $groupedData[$key]['sqc_inventory_rolls']   = (int)$row->sqc_inventory_rolls;
                     $groupedData[$key]['qc_inventory_qty']      = round((float)$row->qc_inventory_qty, 2);
                     $groupedData[$key]['qc_inventory_rolls']    = (int)$row->qc_inventory_rolls;
-                    $groupedData[$key]['stock_qty']             = round((float)$row->stock_qty, 2);
+                    $groupedData[$key]['stock_qty']             += round((float)$row->stock_qty, 2);
                     $groupedData[$key]['stock_rolls']           = (int)$row->stock_rolls;
-                    $groupedData[$key]['leftover']              = round((float)$row->leftover, 2);
+                    $groupedData[$key]['leftover']              += round((float)$row->leftover, 2);
                     $groupedData[$key]['leftover_rolls']        = (int)$row->leftover_rolls;
                     $groupedData[$key]['receive']               = (float)$groupedData[$key]['receive'] + (float)$row->receive;
                     $groupedData[$key]['store_in_hand']         = $groupedData[$key]['store_in_hand'] 
@@ -6654,7 +6661,7 @@ class GateIn2InventoryController extends Controller
             ->pluck('issue_qty', 'grp_key');
 
         $collectionOfGrpData = collect($groupedData);
-
+        // dd($collectionOfGrpData->pluck('leftover')->sum());
         if (!request()->has('with_remaining') || request()->with_remaining == 'false') {
             $selected_quantities = [];
             if (request()->has('has_incomplete') && request()->has_incomplete == 'true') {
@@ -6731,7 +6738,7 @@ class GateIn2InventoryController extends Controller
             'receive'               => number_format($collectionOfGrpData->sum('receive'), 2, '.', ','),
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
         ];
-
+        // dd($summary);
         $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
 
         if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
@@ -10317,6 +10324,8 @@ class GateIn2InventoryController extends Controller
                     DB::raw("SUM(si.remaining_qty) as qty"),
                     DB::raw("CONCAT('[', GROUP_CONCAT(JSON_OBJECT('roll', si.roll, 'qty', si.remaining_qty)), ']') as roll_data")
                 ])
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', 'f.roll_no')
+                ->where('f.is_liability', false)
                 ->where('si.roll_stage', $request->stage)
                 ->where('si.remaining_qty', '>', 0)
                 ->where('si.unit_id', $request->unit)
@@ -10340,17 +10349,19 @@ class GateIn2InventoryController extends Controller
             $getData = $getQuery->orderBy('si.buyer_id', 'asc')->orderBy('si.item_id', 'asc')->get();
 
             if(count($getData) > 0) {
-                $stlId = collect($getData)->pluck('style_id')->unique()->values();
+                // $stlId = collect($getData)->pluck('style_id')->unique()->values();
                 $ordId = collect($getData)->pluck('order_id')->unique()->values();
+                
+                $getOrder = DB::table('mr_order_entry')
+                    ->select('order_id', 'order_code', 'order_type', 'order_qty', 'mr_style_stl_id as style_id')
+                    ->whereIn('order_id', $ordId)
+                    ->get()
+                    ->keyBy('order_id');
+                $stlId = collect($getOrder)->pluck('style_id')->unique()->values();
                 $getStyle = DB::table('mr_style')
                     ->select('stl_id', 'stl_no')
                     ->whereIn('stl_id', $stlId)
                     ->pluck('stl_no', 'stl_id');
-                $getOrder = DB::table('mr_order_entry')
-                    ->select('order_id', 'order_code', 'order_type', 'order_qty')
-                    ->whereIn('order_id', $ordId)
-                    ->get()
-                    ->keyBy('order_id');
                 $getClr = material_color_by_id();
                 $getArt = collect(article_by_id())->pluck('art_name', 'id');
                 $getItem = collect(item_by_id())->pluck('item_name', 'id');
@@ -10366,7 +10377,7 @@ class GateIn2InventoryController extends Controller
                         $q->order_type_label = $ordKeys[$q->order_type]??null;
                     }
 
-                    $q->stl_no = $getStyle[$q->style_id]??null;
+                    $q->stl_no = $getStyle[$ord->style_id]??null;
                     if (in_array($q->item_id, [23, 227, 739])) {
                         $itemId = 23;
                     } else if (in_array($q->item_id, [58, 620, 175])) {
@@ -10379,6 +10390,7 @@ class GateIn2InventoryController extends Controller
                     $q->item_name = $getItem[$itemId]??null;
                     $q->b_shortname = $getBuyer[$q->buyer_id]??null;
                     $q->art_name = $getArt[$q->art_id]??null;
+                    $q->qty = round($q->qty, 2);
                     $q->clr_full_name = trim(($getClr[$q->clr_id]->clr_name)??''.' '.($getClr[$q->clr_id]->clr_addt_name??''));
                     unset($q->unit_id, $q->item_id, $q->order_id, $q->style_id, $q->clr_id, $q->art_id);
                     return $q;

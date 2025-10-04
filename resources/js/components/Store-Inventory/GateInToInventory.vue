@@ -836,10 +836,10 @@
                                                                         <!-- <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking'))?.isVisible">
                                                                             <template >{{ numberFormat(summary.booking_qty, 0, '.', ',') }}</template>
                                                                         </th> -->
-                                                                        <th @click="getFabricSummaryDetails('stock', summary.liability_qty)" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
+                                                                        <th @click="getFabricSummaryDetails('stock', summary.stock_qty)" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th @click="getFabricSummaryDetails('liability')" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
+                                                                        <th @click="getFabricSummaryDetails('liability', summary.liability_qty)" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
                                                                             <template>{{ numberFormat(summary.liability_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th @click="getFabricSummaryDetails('leftover', summary.leftover)" :style="summary.leftover != 0 ? 'cursor: pointer; color: #428eda;' : ''" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
@@ -2221,7 +2221,7 @@
                                                                     <td>{{ item.supplier }}</td>
                                                                     <td>{{ item.article }}</td>
                                                                     <td>{{ item.color }}</td>
-                                                                    <td>{{ item.aging }}</td>
+                                                                    <td>{{ item.aging }} <span v-if="item.additional_aging != null">/ <code style="font-size: 14px; font-weight: 700;">{{ item.additional_aging }}</code></span></td>
                                                                     <template v-if="item.serial != -1">
                                                                         <td style="cursor: pointer; color: #428eda;" class="text-right" @click="openSummaryDetailsModal(item.row, summaryModalData.type)">
                                                                             {{ numberFormat(item.qty, 2, '.', ',') }}
@@ -2320,7 +2320,7 @@
                                                                         <td>{{ item.challan }}</td>
                                                                         <td>{{ item.package }}</td>
                                                                         <td>{{ item.receive_date }}</td>
-                                                                        <td>{{ item.aging }}</td>
+                                                                        <td>{{ item.aging }} <span v-if="item.additional_aging != null">/ <code style="font-size: 14px; font-weight: 700;">{{ item.additional_aging }}</code></span></td>
                                                                         <td class="text-right">{{ numberFormat(item.qty, 2) }}</td>
                                                                     </template>
                                                                 </tr>
@@ -3340,7 +3340,7 @@
                     this.summaryModalDetailsData.title = "Leftover Roll Details";
                 }
                 let formData = {
-                    gi_id: data.gi_id,
+                    gi_id: data.gi_ids,
                     order_id: data.order_id,
                     clr_id: data.clr_id,
                     art_id: data.art_id,

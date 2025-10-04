@@ -4556,6 +4556,7 @@ class GateIn2InventoryController extends Controller
                     "gi.package",
                     "gi.receive_date",
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                    DB::raw("NULL as additional_aging"),
                     DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) as qty")
                 )
                 ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
@@ -4602,6 +4603,7 @@ class GateIn2InventoryController extends Controller
                 'package' => null,
                 'receive_date' => null,
                 'aging' => null,
+                'additional_aging' => null,
                 'qty' => $totalQty,
             ]);
 
@@ -4621,7 +4623,15 @@ class GateIn2InventoryController extends Controller
                     "gi.challan_no as challan",
                     "gi.package",
                     "gi.receive_date",
+                    DB::raw("MAX(f.updated_at) as updated_at"),
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                    DB::raw("
+                        CASE 
+                            WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                            THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                            ELSE NULL
+                        END as additional_aging
+                    "),
                     DB::raw("inv.remaining_qty as qty")
                 )
                 ->leftJoin("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
@@ -4634,7 +4644,7 @@ class GateIn2InventoryController extends Controller
                 })
                 ->leftJoin("mr_article as a", "a.id", "inv.art_id")
                 ->leftJoin("mr_material_color as clr", "clr.clr_id", "inv.clr_id")
-                ->where('f.gi_id', request()->gi_id)
+                ->whereIn('f.gi_id', explode(',', request()->gi_id))
                 ->where(function ($sub) {
                     $sub->whereIn('inv.order_id', (array) request()->order_id);
                 })
@@ -4653,6 +4663,7 @@ class GateIn2InventoryController extends Controller
                     $q->where('inv.roll_stage', 3);
                 })
                 ->whereNotNull('inv.qty')->where('inv.remaining_qty', '>', 0)
+                ->groupBy("inv.roll")
                 ->get();
 
             $totalQty = $rows->sum('qty');
@@ -4669,6 +4680,7 @@ class GateIn2InventoryController extends Controller
                 'package' => null,
                 'receive_date' => null,
                 'aging' => null,
+                'additional_aging' => null,
                 'qty' => $totalQty,
             ]);
 
@@ -4689,6 +4701,14 @@ class GateIn2InventoryController extends Controller
                         "gi.package",
                         "gi.receive_date",
                         DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                        DB::raw("
+                            MAX(f.updated_at) as updated_at,
+                            CASE 
+                                WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                ELSE NULL
+                            END as additional_aging
+                        "),
                         DB::raw("
                             CASE 
                                 WHEN inv.remaining_qty IS NOT NULL AND inv.remaining_qty != 0 THEN inv.remaining_qty
@@ -4729,6 +4749,7 @@ class GateIn2InventoryController extends Controller
                     ->when(request()->type == 'leftover', function ($q) {
                         $q->where('inv.roll_stage', 3);
                     })
+                    ->groupBy("f.roll_no")
                     ->get();
 
             $totalQty = $rows->sum('qty');
@@ -4942,6 +4963,7 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("NULL AS additional_aging"),
                             "gid.id as gi_child_id",
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
 
@@ -5196,7 +5218,29 @@ class GateIn2InventoryController extends Controller
                             "inv.unit_id as roll_unit_id",
                             "gi.id as gi_id",
                             "gi.receive_date",
+                            DB::raw("MAX(f.updated_at) OVER (
+                                    PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
+                                ) as updated_at"),
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            "),
+                            // DB::raw("
+                            //     CASE 
+                            //         WHEN f.order_id IS NOT NULL AND f.order_id != f.gi_order_id
+                            //         THEN DATEDIFF(
+                            //             CURDATE(),
+                            //             MAX(f.updated_at) OVER (
+                            //                 PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, inv.unit_id, DATEDIFF(CURDATE(), gi.receive_date)
+                            //             )
+                            //         )
+                            //         ELSE NULL
+                            //     END as additional_aging
+                            // "),
                             "gid.id as gi_child_id",
 
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
@@ -5367,6 +5411,7 @@ class GateIn2InventoryController extends Controller
             }
 
             $data = $invQuery->groupBy(
+                "inv.unit_id",
                 "sup.sup_name",
                 "inv.art_id",
                 "inv.clr_id",
@@ -5390,30 +5435,30 @@ class GateIn2InventoryController extends Controller
                         return false;
                     }
                     return [
+                        'gi_ids'   => $row->gi_ids,
                         'supplier' => $row->sup_name,
                         'stl_no'   => $row->stl_no,
                         'article'  => $row->art_name,
                         'color'    => $row->clr_name,
                         'rcv_year' => $row->rcv_year,
-                        'aging'    => (int) $row->aging,   // ✅ cast to int
+                        'updated_at' => $row->updated_at,
+                        'aging'    => (int) $row->aging,
+                        'additional_aging' => (int) $row->additional_aging == 0 ? null : (int) $row->additional_aging,
                         'qty'      => (float) $row->{$field},
                         'row'      => $row,
                     ];
                 })
                 ->filter();
 
-                // ✅ sort numerically by aging desc
                 $data = $data->sortByDesc(function ($row) {
                     return (int) $row['aging'];
                 })->values();
 
-                // ✅ reset serials after sorting
                 $data = $data->map(function ($row, $index) {
                     $row['serial'] = $index + 1;
                     return $row;
                 });
 
-                // ✅ prepend total row on top
                 $totalRow = [
                     'serial'   => '-1',
                     'supplier' => '',
@@ -5422,6 +5467,7 @@ class GateIn2InventoryController extends Controller
                     'color'    => '',
                     'rcv_year' => '',
                     'aging'    => '',
+                    'additional_aging' => null,
                     'qty'      => $data->sum('qty'),
                     'row'      => [],
                 ];
@@ -5480,6 +5526,14 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            "),
                             "gid.id as gi_child_id",
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
 
@@ -5651,13 +5705,14 @@ class GateIn2InventoryController extends Controller
                         'article'  => $row->art_name,
                         'color'    => $row->clr_name,
                         'rcv_year' => (int) $row->rcv_year,
-                        'aging'    => (int) $row->aging,   // ✅ cast to int
+                        'aging'    => (int) $row->aging,
+                        'additional_aging' => (int) $row->additional_aging,
                         'qty'      => (int) $row->{$field},
                         'row'      => $row,
                     ];
                 })
                 ->filter()
-                ->sortByDesc('aging')   // ✅ only aging desc
+                ->sortByDesc('aging')
                 ->values();
 
                 // reset serials AFTER sorting
@@ -5675,6 +5730,7 @@ class GateIn2InventoryController extends Controller
                     'color'    => '',
                     'rcv_year' => '',
                     'aging'    => '',
+                    'additional_aging' => null,
                     'qty'      => $data->sum('qty'),
                     'row'      => [],
                 ];

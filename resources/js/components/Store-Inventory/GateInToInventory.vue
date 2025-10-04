@@ -905,7 +905,14 @@
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Package'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ _data.package }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.item_name">{{ _data.item_name }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ _data.uom ?? 'Yard' }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" :data-max-date="_data.receive_date??'-'" :title="`Gate In Receive Date: ${_data.receive_date}`??'-'" ref="tooltipButton">{{ _data.aging }}</td>
+                                                                                <td class="text-center" 
+                                                                                    v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" 
+                                                                                    :data-max-date="_data.receive_date ?? '-'" 
+                                                                                    :title="`Gate In Receive Date: ${_data.receive_date}` ?? '-'"
+                                                                                    ref="tooltipButton"
+                                                                                    v-html="_data.additional_aging != null ? _data.aging + ' / <code style=\'font-size: 14px; font-weight: 700;\'>' + _data.additional_aging + '</code>' : _data.aging">
+                                                                                </td>
+
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                                     {{ numberFormat(data.receive, 2, '.', ',') }}
                                                                                 </td>

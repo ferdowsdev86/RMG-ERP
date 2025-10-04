@@ -6102,6 +6102,7 @@ class GateIn2InventoryController extends Controller
                     'unit'                      => $row->unit,
                     'receive_date'              => $row->receive_date,
                     'aging'                     => $row->aging,
+                    'additional_aging'          => null,
                     'roll_unit_id'              => $row->roll_unit_id,
                     'gi_child_id'               => $row->gi_child_id,
                     'item_id'                   => $row->item_id,
@@ -6278,6 +6279,17 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
+                            "f.order_id as f_order_id",
+                            "f.gi_order_id as g_order_id",
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            ")
+
                             // DB::raw("SUM(inv.issued_qty) as issue"),
                             // "sid.id as sid_id",
                             // DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),
@@ -6337,14 +6349,6 @@ class GateIn2InventoryController extends Controller
                             // Case FALSE: No remaining check, stages 1,2,3,99 allowed
                             $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
                         })
-                        // ->when($remainingGreaterThenZeroChcek, function ($q) {
-                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3, 99]); // [inventory, stock, leftover, issued];
-                        // })
-                        // ->when(!$remainingGreaterThenZeroChcek, function ($q) {
-                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3]); // [inventory, stock, leftover, issued];
-                        // })
-                        // ->where("inv.remaining_qty", ">", 0)
-                        // ->where("f.checked", 1)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -6393,9 +6397,6 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
-                        // ->when(count($orderIds) > 0, function ($q) use ($orderIds) {
-                        //     $q->whereIn('mo.order_id', $orderIds);
-                        // })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
                             $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
                         })
@@ -6416,19 +6417,6 @@ class GateIn2InventoryController extends Controller
                         ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
                             $q->where("f.is_excess", true);
                         })
-                        // ->when(request()->has('with_qc') && request()->with_qc == true && request()->has('with_non_qc') && request()->with_non_qc == true, function ($q) {
-                        //     // nothing happen
-                        // })
-                        // ->when(!request()->has('with_qc') && !request()->has('with_non_qc'), function ($q) {
-                        //     // nothing happen
-                        // })
-                        // ->when((request()->has('with_qc') && request()->with_qc == true) && (!request()->has('with_non_qc') || (request()->has('with_non_qc') && request()->with_non_qc == false)), function ($q) {
-                        //     $q->whereNotNull('shrinkage_group')->whereNotNull('shade');
-                        // })
-                        // ->when((request()->has('with_non_qc') && request()->with_non_qc == true) && (!request()->has('with_qc') || (request()->has('with_qc') && request()->with_qc == false)), function ($q) {
-                        //     $q->whereIsNull('shrinkage_group')->whereIsNull('shade');
-                        // })
-
                         ->when(request()->boolean('with_qc') && !request()->boolean('with_non_qc'), function ($q) {
                             // Only QC
                             $q->whereNotNull('shrinkage_group')
@@ -6442,49 +6430,17 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
-                        // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
-                        // ->when(!empty(request()->report_type) && in_array(request()->report_type, [3, 4]) && isset($reportType),
-                        //     function ($q) use ($reportType) {
-                        //         $q->where('pi.foc_type', $reportType);
-                        //     }
-                        // )
-                        // ->when(
-                        //     !empty(request()->report_type) && (int) request()->report_type === 2,
-                        //     function ($q) use ($orderIds) {
-                        //         $q->whereIn('pid.order_id', $orderIds); // Assuming this is what you meant
-                        //     }
-                        // );
 
-                        // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
-                        //     $invQuery->where('pi.foc_type', $reportType);
-                        // }
-                        // if ((int) request()->report_type == 2) {
-                        //     $invQuery->whereNotIn('pid.order_id', $orderIds);
-                        // }
                         if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
                             $invQuery->where('gi.pi_type', 1);
                         }
 
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
-                        //     $data->where('pi.foc_type', 1);
-                        // }
-
                         if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
                             $invQuery->whereNotIn('gi.pi_type', [1]);
                         }
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
-                        //     $data->where('pi.foc_type', 2);
-                        // }
-
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
-                        //     $data->where('pi.foc_type', 1);
-                        // }
-
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
-                        //     $data->whereNotIn('pi.foc_type', [1, 2]);
-                        // }
+                        
                         $invQuery = $invQuery->groupBy(
                             "inv.order_id",
                             "bu.b_shortname",
@@ -6506,6 +6462,7 @@ class GateIn2InventoryController extends Controller
                             // "inv.roll_stage"
                         )
                         ->get();
+
             // dd($items, request()->item_ids, $invQuery);
             foreach ($invQuery as $row) {
                 $key = implode('-', [
@@ -6539,6 +6496,7 @@ class GateIn2InventoryController extends Controller
                         'unit'                  => $row->unit,
                         'receive_date'          => $row->receive_date,
                         'aging'                 => $row->aging,
+                        'additional_aging'      => $row->additional_aging,
                         'roll_unit_id'          => $row->roll_unit_id,
                         'gi_child_id'           => $row->gi_child_id,
                         'item_id'               => $row->item_id,

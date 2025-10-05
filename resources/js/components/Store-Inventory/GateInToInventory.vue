@@ -497,7 +497,7 @@
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">
-                                                                                {{ numberFormat(summary.inventory_qty + summary.booking_qty, 0, '.', ',') }}
+                                                                                {{ numberFormat(parseFloat(summary.inventory_qty) + parseFloat(summary.booking_qty), 0, '.', ',') }}
                                                                             </template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">

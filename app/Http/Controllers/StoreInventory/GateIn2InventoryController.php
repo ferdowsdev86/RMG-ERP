@@ -4556,6 +4556,7 @@ class GateIn2InventoryController extends Controller
                     "gi.package",
                     "gi.receive_date",
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                    DB::raw("NULL as additional_aging"),
                     DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) as qty")
                 )
                 ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
@@ -4602,6 +4603,7 @@ class GateIn2InventoryController extends Controller
                 'package' => null,
                 'receive_date' => null,
                 'aging' => null,
+                'additional_aging' => null,
                 'qty' => $totalQty,
             ]);
 
@@ -4621,7 +4623,15 @@ class GateIn2InventoryController extends Controller
                     "gi.challan_no as challan",
                     "gi.package",
                     "gi.receive_date",
+                    DB::raw("MAX(f.updated_at) as updated_at"),
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                    DB::raw("
+                        CASE 
+                            WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                            THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                            ELSE NULL
+                        END as additional_aging
+                    "),
                     DB::raw("inv.remaining_qty as qty")
                 )
                 ->leftJoin("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
@@ -4634,7 +4644,7 @@ class GateIn2InventoryController extends Controller
                 })
                 ->leftJoin("mr_article as a", "a.id", "inv.art_id")
                 ->leftJoin("mr_material_color as clr", "clr.clr_id", "inv.clr_id")
-                ->where('f.gi_id', request()->gi_id)
+                ->whereIn('f.gi_id', explode(',', request()->gi_id))
                 ->where(function ($sub) {
                     $sub->whereIn('inv.order_id', (array) request()->order_id);
                 })
@@ -4653,6 +4663,7 @@ class GateIn2InventoryController extends Controller
                     $q->where('inv.roll_stage', 3);
                 })
                 ->whereNotNull('inv.qty')->where('inv.remaining_qty', '>', 0)
+                ->groupBy("inv.roll")
                 ->get();
 
             $totalQty = $rows->sum('qty');
@@ -4669,6 +4680,7 @@ class GateIn2InventoryController extends Controller
                 'package' => null,
                 'receive_date' => null,
                 'aging' => null,
+                'additional_aging' => null,
                 'qty' => $totalQty,
             ]);
 
@@ -4689,6 +4701,14 @@ class GateIn2InventoryController extends Controller
                         "gi.package",
                         "gi.receive_date",
                         DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                        DB::raw("
+                            MAX(f.updated_at) as updated_at,
+                            CASE 
+                                WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                ELSE NULL
+                            END as additional_aging
+                        "),
                         DB::raw("
                             CASE 
                                 WHEN inv.remaining_qty IS NOT NULL AND inv.remaining_qty != 0 THEN inv.remaining_qty
@@ -4729,6 +4749,7 @@ class GateIn2InventoryController extends Controller
                     ->when(request()->type == 'leftover', function ($q) {
                         $q->where('inv.roll_stage', 3);
                     })
+                    ->groupBy("f.roll_no")
                     ->get();
 
             $totalQty = $rows->sum('qty');
@@ -4942,6 +4963,7 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("NULL AS additional_aging"),
                             "gid.id as gi_child_id",
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
 
@@ -5196,7 +5218,29 @@ class GateIn2InventoryController extends Controller
                             "inv.unit_id as roll_unit_id",
                             "gi.id as gi_id",
                             "gi.receive_date",
+                            DB::raw("MAX(f.updated_at) OVER (
+                                    PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
+                                ) as updated_at"),
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            "),
+                            // DB::raw("
+                            //     CASE 
+                            //         WHEN f.order_id IS NOT NULL AND f.order_id != f.gi_order_id
+                            //         THEN DATEDIFF(
+                            //             CURDATE(),
+                            //             MAX(f.updated_at) OVER (
+                            //                 PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, inv.unit_id, DATEDIFF(CURDATE(), gi.receive_date)
+                            //             )
+                            //         )
+                            //         ELSE NULL
+                            //     END as additional_aging
+                            // "),
                             "gid.id as gi_child_id",
 
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
@@ -5367,6 +5411,7 @@ class GateIn2InventoryController extends Controller
             }
 
             $data = $invQuery->groupBy(
+                "inv.unit_id",
                 "sup.sup_name",
                 "inv.art_id",
                 "inv.clr_id",
@@ -5390,30 +5435,30 @@ class GateIn2InventoryController extends Controller
                         return false;
                     }
                     return [
+                        'gi_ids'   => $row->gi_ids,
                         'supplier' => $row->sup_name,
                         'stl_no'   => $row->stl_no,
                         'article'  => $row->art_name,
                         'color'    => $row->clr_name,
                         'rcv_year' => $row->rcv_year,
-                        'aging'    => (int) $row->aging,   // ✅ cast to int
+                        'updated_at' => $row->updated_at,
+                        'aging'    => (int) $row->aging,
+                        'additional_aging' => (int) $row->additional_aging == 0 ? null : (int) $row->additional_aging,
                         'qty'      => (float) $row->{$field},
                         'row'      => $row,
                     ];
                 })
                 ->filter();
 
-                // ✅ sort numerically by aging desc
                 $data = $data->sortByDesc(function ($row) {
                     return (int) $row['aging'];
                 })->values();
 
-                // ✅ reset serials after sorting
                 $data = $data->map(function ($row, $index) {
                     $row['serial'] = $index + 1;
                     return $row;
                 });
 
-                // ✅ prepend total row on top
                 $totalRow = [
                     'serial'   => '-1',
                     'supplier' => '',
@@ -5422,6 +5467,7 @@ class GateIn2InventoryController extends Controller
                     'color'    => '',
                     'rcv_year' => '',
                     'aging'    => '',
+                    'additional_aging' => null,
                     'qty'      => $data->sum('qty'),
                     'row'      => [],
                 ];
@@ -5480,6 +5526,14 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            "),
                             "gid.id as gi_child_id",
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
 
@@ -5651,13 +5705,14 @@ class GateIn2InventoryController extends Controller
                         'article'  => $row->art_name,
                         'color'    => $row->clr_name,
                         'rcv_year' => (int) $row->rcv_year,
-                        'aging'    => (int) $row->aging,   // ✅ cast to int
+                        'aging'    => (int) $row->aging,
+                        'additional_aging' => (int) $row->additional_aging,
                         'qty'      => (int) $row->{$field},
                         'row'      => $row,
                     ];
                 })
                 ->filter()
-                ->sortByDesc('aging')   // ✅ only aging desc
+                ->sortByDesc('aging')
                 ->values();
 
                 // reset serials AFTER sorting
@@ -5675,6 +5730,7 @@ class GateIn2InventoryController extends Controller
                     'color'    => '',
                     'rcv_year' => '',
                     'aging'    => '',
+                    'additional_aging' => null,
                     'qty'      => $data->sum('qty'),
                     'row'      => [],
                 ];
@@ -6102,6 +6158,7 @@ class GateIn2InventoryController extends Controller
                     'unit'                      => $row->unit,
                     'receive_date'              => $row->receive_date,
                     'aging'                     => $row->aging,
+                    'additional_aging'          => null,
                     'roll_unit_id'              => $row->roll_unit_id,
                     'gi_child_id'               => $row->gi_child_id,
                     'item_id'                   => $row->item_id,
@@ -6278,6 +6335,17 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
+                            "f.order_id as f_order_id",
+                            "f.gi_order_id as g_order_id",
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END as additional_aging
+                            ")
+
                             // DB::raw("SUM(inv.issued_qty) as issue"),
                             // "sid.id as sid_id",
                             // DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),
@@ -6337,14 +6405,6 @@ class GateIn2InventoryController extends Controller
                             // Case FALSE: No remaining check, stages 1,2,3,99 allowed
                             $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
                         })
-                        // ->when($remainingGreaterThenZeroChcek, function ($q) {
-                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3, 99]); // [inventory, stock, leftover, issued];
-                        // })
-                        // ->when(!$remainingGreaterThenZeroChcek, function ($q) {
-                        //     $q->where("inv.remaining_qty", ">", 0)->whereIn("inv.roll_stage", [1, 2, 3]); // [inventory, stock, leftover, issued];
-                        // })
-                        // ->where("inv.remaining_qty", ">", 0)
-                        // ->where("f.checked", 1)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -6393,9 +6453,6 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
-                        // ->when(count($orderIds) > 0, function ($q) use ($orderIds) {
-                        //     $q->whereIn('mo.order_id', $orderIds);
-                        // })
                         ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
                             $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
                         })
@@ -6416,19 +6473,6 @@ class GateIn2InventoryController extends Controller
                         ->when(request()->report_type == self::REPROT_TYPE_EXCESS, function ($q) {
                             $q->where("f.is_excess", true);
                         })
-                        // ->when(request()->has('with_qc') && request()->with_qc == true && request()->has('with_non_qc') && request()->with_non_qc == true, function ($q) {
-                        //     // nothing happen
-                        // })
-                        // ->when(!request()->has('with_qc') && !request()->has('with_non_qc'), function ($q) {
-                        //     // nothing happen
-                        // })
-                        // ->when((request()->has('with_qc') && request()->with_qc == true) && (!request()->has('with_non_qc') || (request()->has('with_non_qc') && request()->with_non_qc == false)), function ($q) {
-                        //     $q->whereNotNull('shrinkage_group')->whereNotNull('shade');
-                        // })
-                        // ->when((request()->has('with_non_qc') && request()->with_non_qc == true) && (!request()->has('with_qc') || (request()->has('with_qc') && request()->with_qc == false)), function ($q) {
-                        //     $q->whereIsNull('shrinkage_group')->whereIsNull('shade');
-                        // })
-
                         ->when(request()->boolean('with_qc') && !request()->boolean('with_non_qc'), function ($q) {
                             // Only QC
                             $q->whereNotNull('shrinkage_group')
@@ -6442,49 +6486,17 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
-                        // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
-                        // ->when(!empty(request()->report_type) && in_array(request()->report_type, [3, 4]) && isset($reportType),
-                        //     function ($q) use ($reportType) {
-                        //         $q->where('pi.foc_type', $reportType);
-                        //     }
-                        // )
-                        // ->when(
-                        //     !empty(request()->report_type) && (int) request()->report_type === 2,
-                        //     function ($q) use ($orderIds) {
-                        //         $q->whereIn('pid.order_id', $orderIds); // Assuming this is what you meant
-                        //     }
-                        // );
 
-                        // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
-                        //     $invQuery->where('pi.foc_type', $reportType);
-                        // }
-                        // if ((int) request()->report_type == 2) {
-                        //     $invQuery->whereNotIn('pid.order_id', $orderIds);
-                        // }
                         if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
                             $invQuery->where('gi.pi_type', 1);
                         }
 
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
-                        //     $data->where('pi.foc_type', 1);
-                        // }
-
                         if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
                             $invQuery->whereNotIn('gi.pi_type', [1]);
                         }
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
-                        //     $data->where('pi.foc_type', 2);
-                        // }
-
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
-                        //     $data->where('pi.foc_type', 1);
-                        // }
-
-                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
-                        //     $data->whereNotIn('pi.foc_type', [1, 2]);
-                        // }
+                        
                         $invQuery = $invQuery->groupBy(
                             "inv.order_id",
                             "bu.b_shortname",
@@ -6540,6 +6552,7 @@ class GateIn2InventoryController extends Controller
                         'unit'                  => $row->unit,
                         'receive_date'          => $row->receive_date,
                         'aging'                 => $row->aging,
+                        'additional_aging'      => $row->additional_aging,
                         'roll_unit_id'          => $row->roll_unit_id,
                         'gi_child_id'           => $row->gi_child_id,
                         'item_id'               => $row->item_id,
@@ -6609,8 +6622,14 @@ class GateIn2InventoryController extends Controller
                     if(!isset($groupedData[$key]['leftover'])){
                         $groupedData[$key]['leftover'] = 0;
                     }
+                    if(!isset($groupedData[$key]['leftover_rolls'])){
+                        $groupedData[$key]['leftover_rolls'] = 0;
+                    }
                     if(!isset($groupedData[$key]['stock_qty'])){
                         $groupedData[$key]['stock_qty'] = 0;
+                    }
+                    if(!isset($groupedData[$key]['stock_rolls'])){
+                        $groupedData[$key]['stock_rolls'] = 0;
                     }
                     $groupedData[$key]['liability_qty']         = round((float)$row->liability_qty, 2);
                     $groupedData[$key]['liability_rolls']       = (int)$row->liability_rolls;
@@ -6622,26 +6641,39 @@ class GateIn2InventoryController extends Controller
                     $groupedData[$key]['qc_inventory_qty']      = round((float)$row->qc_inventory_qty, 2);
                     $groupedData[$key]['qc_inventory_rolls']    = (int)$row->qc_inventory_rolls;
                     $groupedData[$key]['stock_qty']             += round((float)$row->stock_qty, 2);
-                    $groupedData[$key]['stock_rolls']           = (int)$row->stock_rolls;
+                    $groupedData[$key]['stock_rolls']           += (int)$row->stock_rolls;
                     $groupedData[$key]['leftover']              += round((float)$row->leftover, 2);
-                    $groupedData[$key]['leftover_rolls']        = (int)$row->leftover_rolls;
+                    $groupedData[$key]['leftover_rolls']        += (int)$row->leftover_rolls;
                     $groupedData[$key]['receive']               = (float)$groupedData[$key]['receive'] + (float)$row->receive;
-                    $groupedData[$key]['store_in_hand']         = $groupedData[$key]['store_in_hand'] 
-                                                                    + (float)$groupedData[$key]['inventory_qty'] 
-                                                                    + $groupedData[$key]['stock_qty'] 
-                                                                    + $groupedData[$key]['leftover']
-                                                                    + $groupedData[$key]['liability_qty'];
-                    $groupedData[$key]['store_in_hand_rolls']   = $groupedData[$key]['store_in_hand_rolls'] 
-                                                                    + (float)$groupedData[$key]['inventory_rolls'] 
-                                                                    + $groupedData[$key]['stock_rolls'] 
-                                                                    + $groupedData[$key]['leftover_rolls']
-                                                                    + $groupedData[$key]['liability_rolls'];
+                    // $groupedData[$key]['store_in_hand']         = $groupedData[$key]['store_in_hand'] 
+                    //                                                 + (float)$groupedData[$key]['inventory_qty'] 
+                    //                                                 + $groupedData[$key]['stock_qty'] 
+                    //                                                 + $groupedData[$key]['leftover']
+                    //                                                 + $groupedData[$key]['liability_qty'];
+                    // $groupedData[$key]['store_in_hand_rolls']   = $groupedData[$key]['store_in_hand_rolls'] 
+                    //                                                 + (float)$groupedData[$key]['inventory_rolls'] 
+                    //                                                 + $groupedData[$key]['stock_rolls'] 
+                    //                                                 + $groupedData[$key]['leftover_rolls']
+                    //                                                 + $groupedData[$key]['liability_rolls'];
 
                     $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
                     $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
                     // $groupedData[$key]['issue']                 = $row->issue;
-                }
-                
+                }   
+            }
+
+            foreach($groupedData as $key => $value) {
+                $groupedData[$key]['store_in_hand']             = (float)$groupedData[$key]['store_in_hand'] 
+                                                                    + (float)$groupedData[$key]['inventory_qty'] 
+                                                                    + (float)$groupedData[$key]['stock_qty'] 
+                                                                    + (float)$groupedData[$key]['leftover']
+                                                                    + (float)$groupedData[$key]['liability_qty'];
+                                                    
+                $groupedData[$key]['store_in_hand_rolls']       = (int)$groupedData[$key]['store_in_hand_rolls'] 
+                                                                    + (int)$groupedData[$key]['inventory_rolls'] 
+                                                                    + (int)$groupedData[$key]['stock_rolls'] 
+                                                                    + (int)$groupedData[$key]['leftover_rolls']
+                                                                    + (int)$groupedData[$key]['liability_rolls'];
             }
         }
 

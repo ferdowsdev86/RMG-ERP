@@ -14,11 +14,14 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('budget/transfer-data', 'Myaccounting\BudgetController@budgetTransferData');
     Route::get('budget/input', 'Myaccounting\BudgetController@budgetInput');
     Route::get('budget/input-data', 'Myaccounting\BudgetController@budgetInputData');
+    Route::get('budget/get-individual-input-data', 'Myaccounting\BudgetController@getIndividualBudgetInputData');
     Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
     Route::get('cash-budget', 'Myaccounting\BudgetController@index');
     Route::get('cash-budget-data', 'Myaccounting\BudgetController@getData');
     Route::post('cash-budget/data-transfer', 'Myaccounting\BudgetController@dataTransfer');
     Route::post('cash-budget/data-input', 'Myaccounting\BudgetController@dataInput');
+    Route::get('budget/dept-budget-data/{month}', 'Myaccounting\BudgetController@deptBudgetData');
+    Route::post('dept-budget-data/store', 'Myaccounting\BudgetController@deptBudgetDataStore');
     //banking information
     Route::get('bank-fund-flow-summary', 'Myaccounting\BankingInformationController@bankFundFlowSummary');
     Route::get('bank-fund-flow-summary-data', 'Myaccounting\BankingInformationController@bankFundFlowSummaryData');

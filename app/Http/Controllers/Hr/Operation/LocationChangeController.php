@@ -221,6 +221,9 @@ class LocationChangeController extends Controller
 
                     $row['tableName'] = $table;
                     $row['unit_id'] = $employee->as_unit_id;
+                    if(isset($employee->as_location) && in_array($employee->as_location, [12,13])) {
+                        $row['unit_id'] = 1;
+                    }
                     $row['month'] = date('m', strtotime($start_date));
                     $row['year'] = date('Y', strtotime($start_date));
                     // check lock month

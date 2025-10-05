@@ -16,10 +16,17 @@ class CreateEmployeeAllocationsTable extends Migration
         Schema::create('employee_allocations', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->integer('unit_id');
-            $table->string('trade_type')->nullable();
+            $table->integer('unit_id')->nullable();
             $table->integer('trade_id');
-            $table->integer('emp_id');
+            $table->string('line_id')->nullable();
+            $table->integer('emp_id')->nullable();
+            $table->string('emp_name')->nullable(); // Changed to string
+            $table->decimal('amount', 10, 2)->nullable(); // Changed to decimal
+            $table->date('date')->nullable(); // Changed to date
+            $table->integer('employee_count')->nullable(); // New field
+            $table->decimal('rate', 8, 2)->nullable(); // New field
+            $table->text('remark')->nullable(); // New field
+            $table->integer('total_employees')->nullable(); // New field
             $table->timestamps();
         });
     }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class EmployeeAllocation extends Model
 {
-	protected $table = 'employee_allocations';
+	protected $table = 'hr_line_incentive';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

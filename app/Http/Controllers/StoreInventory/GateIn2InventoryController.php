@@ -3660,6 +3660,7 @@ class GateIn2InventoryController extends Controller
                 DB::raw("'accessories' as report_caregory"),
                 DB::raw('CONCAT(
                             d.order_id,"-",
+                            IFNULL(itm.id,0),"-",
                             IFNULL(d.garments_qty,0),"-",
                             IFNULL(d.art_id,0),"-",
                             IFNULL(d.po_id,0),"-",
@@ -3681,8 +3682,23 @@ class GateIn2InventoryController extends Controller
                 DB::raw('SUM(d.receive_qty) as receive_qty')
             ])
             ->whereNotNull('d.barcode')
-            ->groupBy('grp_key');
-
+            ->groupBy(DB::raw('CONCAT(
+                            d.order_id,"-",
+                            IFNULL(itm.id,0),"-",
+                            IFNULL(d.garments_qty,0),"-",
+                            IFNULL(d.art_id,0),"-",
+                            IFNULL(d.po_id,0),"-",
+                            IFNULL(d.cnt_id,0),"-",
+                            IFNULL(d.clr_id,0),"-",
+                            IFNULL(d.size_id,0),"-",
+                            IFNULL(d.tape_id,0),"-",
+                            IFNULL(d.size,0),"-",
+                            IFNULL(d.size_length,0),"-",
+                            IFNULL(d.shade_id,0),"-",
+                            IFNULL(d.tex_id,0),"-",
+                            IFNULL(d.brand,0)
+                        )'));
+        // dd($dataQuery->get());
         // If it's an export request, return all
         if (request()->input('action') === 'excel') {
             $exportData = $dataQuery->get();

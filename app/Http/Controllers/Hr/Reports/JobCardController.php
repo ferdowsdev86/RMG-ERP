@@ -58,6 +58,9 @@ class JobCardController extends Controller
         $lock['month'] = $result['info']['month'];
         $lock['year'] = $result['info']['year'];
         $lock['unit_id'] = $result['info']['as_unit_id'];
+        if(isset($result['info']['as_location']) && in_array($result['info']['as_location'], [12, 13])) {
+            $lock['unit_id'] = 1;
+        }
         $lockActivity = monthly_activity_close($lock);
         if($lockActivity == 1){
             toastr()->error('Activity locked this month!');

@@ -703,7 +703,18 @@ class SalaryRepository implements SalaryInterface
                 $row['tableName'] = get_att_table($getEmployee->as_unit_id);
                 $row['unit_id'] = $getEmployee->as_unit_id;
                 // check lock month
-                $checkLock = monthly_activity_close($row);
+                // $checkLock = monthly_activity_close($row);
+                $lockUnitId = $row['unit_id'];
+                // Check if employee location is set and within [12, 13]
+                if (!empty($getEmployee->as_location) && in_array($getEmployee->as_location, [12, 13])) {
+                    $lockUnitId = 1;
+                }
+                // Call the monthly_activity_close function with required parameters
+                $checkLock = monthly_activity_close([
+                    'month'   => $row['month'],
+                    'year'    => $row['year'],
+                    'unit_id' => $lockUnitId,
+                ]);
                 if($checkLock == 1){
                     return 'error';
                 }

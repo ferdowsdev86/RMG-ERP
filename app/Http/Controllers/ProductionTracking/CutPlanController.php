@@ -708,6 +708,7 @@ class CutPlanController extends Controller
                 ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
                 ->whereIn('osc.os_order_id',$os_order_id)
                 ->whereIn('osc.clr_id',$clr_id)
+                ->where('po.po_qty', ">", 0)
                 ->when(count($po_id) > 0, function($query) use ($po_id){
                     return $query->whereIn('osc.po_id',$po_id);
                 })
@@ -725,6 +726,7 @@ class CutPlanController extends Controller
                     ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
                     ->whereIn('po.mr_order_entry_order_id',$order_id)
                     ->whereIn('po.clr_id',$clr_id)
+                    ->where('po.po_qty', ">", 0)
                     ->when(count($po_id) > 0, function($query) use ($po_id){
                         return $query->whereIn('po.po_id',$po_id);
                     })

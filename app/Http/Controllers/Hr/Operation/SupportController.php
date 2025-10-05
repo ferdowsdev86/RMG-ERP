@@ -2477,7 +2477,7 @@ class SupportController extends Controller
                 
             $getatt = $attQuery->get()->keyBy('asdate');
             $stepOne = [198, 264, 511, 458]; // All Junior Officers/Junior Executives- 150 Taka
-            $stepTwo = [242, 506, 297, 512, 370, 418, 380, 419]; // All Officers/Senior Officers/Executives/Senior Executives - 200 Taka
+            $stepTwo = [252, 242, 506, 297, 512, 370, 418, 380, 419]; // All Officers/Senior Officers/Executives/Senior Executives - 200 Taka
             $stepThree = [206, 230]; // All Assistant Managers/Deputy Manager- 250 Taka
             $stepfour = [289, 356]; // All Managers/Senior Managers- 300 Taka
             // Prepare data for insertion

@@ -2471,6 +2471,8 @@ class SupportController extends Controller
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
                 ->whereNotIn('b.as_location', [12, 13])
+                ->whereNotIn('b.as_subsection_id', [108])
+                ->where('m.shift_start', 'like', '%20:00:00')
                 ->where('m.night_flag', 1);
                 
             $getatt = $attQuery->get()->keyBy('asdate');

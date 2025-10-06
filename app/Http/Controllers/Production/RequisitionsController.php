@@ -122,6 +122,10 @@ class RequisitionsController extends Controller
                 )
                 ->first();
             $data['rq_order'] = $rq_order ? $rq_order : '';
+            // dd($rq_order);
+            if(!empty($rq_order->msr_unit_id)) {
+                $data['unit_id'] = $rq_order->msr_unit_id;
+            }
         }
         return view('production.foc-requisition.create', compact("data"));
     }

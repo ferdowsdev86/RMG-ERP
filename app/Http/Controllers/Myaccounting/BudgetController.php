@@ -369,11 +369,15 @@ class BudgetController extends Controller{
         if(auth()->user()->canany(["Budget Input","Budget"])) {
             $action = request()->segment(3);
             $associate_id = auth()->user()->employee->associate_id;
-            $dept_head = DB::table('hr_as_basic_info as bi')
-            ->join('users as u', 'u.associate_id', 'bi.associate_id')
-            ->whereIn('bi.reporting_to', [$associate_id])
-            ->select('u.id')
-            ->pluck('u.id');
+            $data = DB::table('hr_as_basic_info as bi')
+                ->join('users as u', 'u.associate_id', '=', 'bi.associate_id')
+                ->whereIn('bi.reporting_to', [$associate_id])
+                ->select('u.id as user_id', 'bi.as_department_id')
+                ->get();
+
+            $dept_head = $data->pluck('user_id');
+            $dept_unit = $data->pluck('as_department_id')->unique();
+            
             $data = [
                 'title' => 'Budget Transfer',
                 'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
@@ -381,6 +385,7 @@ class BudgetController extends Controller{
                 'account_groups' => AccountGroup::get(),
                 'user_id' => auth()->user()->id,
                 'dept_head' => count($dept_head) > 0 ? 1 : 0,
+                'dept_unit' => $dept_unit??[],
                 'action' => $action
             ];
             return view('accounting.backend.pages.reports.cash-budget.input', compact('data'));

@@ -94,10 +94,14 @@ class LeaveRepository
 
             // $lastMonth = date('Y-m-d', strtotime('-1 month'));
             $lastMonth = date('Y-m-d', strtotime($request->leave_from));
+            $lockUnitId = $employee->as_unit_id;
+            if(isset($employee->as_location) && in_array($employee->as_location, [12, 13])) {
+                $lockUnitId = 1;
+            }
             $lockActivity = monthly_activity_close([
                 'month' => date('m', strtotime($lastMonth)),
                 'year'  => date('Y', strtotime($lastMonth)),
-                'unit_id'  => $employee->as_unit_id
+                'unit_id'  => $lockUnitId
             ]);
             
 
@@ -181,7 +185,7 @@ class LeaveRepository
     public function getEmployeeWithBenefit($associateId)
     {
         return DB::table('hr_as_basic_info as b')
-                ->select('b.as_id','b.associate_id','b.as_unit_id','b.as_doj','b.shift_roaster_status','ben.ben_current_salary','ben.ben_basic')
+                ->select('b.as_id','b.associate_id','b.as_unit_id', 'b.as_location','b.as_doj','b.shift_roaster_status','ben.ben_current_salary','ben.ben_basic')
                 ->leftJoin('hr_benefits as ben','b.associate_id','ben.ben_as_id')
                 ->where('b.associate_id', $associateId)
                 ->first();
@@ -513,10 +517,14 @@ class LeaveRepository
             
             // $lastMonth = date('Y-m-d', strtotime('-1 month'));
             $lastMonth = date('Y-m-d', strtotime($request->leave_from));
+            $lockUnitId = $employee->as_unit_id;
+            if(isset($employee->as_location) && in_array($employee->as_location, [12, 13])) {
+                $lockUnitId = 1;
+            }
             $lockActivity = monthly_activity_close([
                 'month' => date('m', strtotime($lastMonth)),
                 'year'  => date('Y', strtotime($lastMonth)),
-                'unit_id'  => $employee->as_unit_id
+                'unit_id'  => $lockUnitId
             ]);
 
             $leaveProperty = [];

@@ -272,7 +272,7 @@
                                                                         <b style="text-transform: capitalize;position: relative;">
                                                                             <i class="fa hidden-print cursor-pointer fs-18"
                                                                             :class="group.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                            @click="group.expand = !group.expand"></i> {{ group.name }}
+                                                                            @click="group.expand = !group.expand"></i> {{ group.name }} <span v-if="parseInt(group.id) === 29" class="text-danger">(Not Include In Total Expense)</span>
                                                                         </b>
                                                                     </td>
                                                                     <td  style="text-align: right;font-weight:bold;">
@@ -507,15 +507,15 @@ export default {
         expenseLedgerRowCalculation(ledger,group)
         {
             ledger.adjust_amount = ledger.adjust_amount ? parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : '';
-            if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
-            {
-                ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
-                $.notify("custom amount must be less than or equal ledger amount","error");
-            }else{
+            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
+            // {
+            //     ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
+            //     $.notify("custom amount must be less than or equal ledger amount","error");
+            // }else{
                 ledger.remaining_amount = parseFloat(ledger.total_expense - ledger.adjust_amount).toFixed(2);
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            }
+            //}
             group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },

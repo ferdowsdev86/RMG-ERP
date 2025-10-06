@@ -2467,6 +2467,71 @@ class SupportController extends Controller
 
             // Fetch attendance data for all dates in one query
             $attQuery = DB::table('hr_attendance_mbm AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_ot', 'b.as_designation_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->whereNotIn('b.as_location', [12, 13])
+                ->whereNotIn('b.as_subsection_id', [108])
+                ->where('m.shift_start', 'like', '%20:00:00')
+                ->where('m.night_flag', 1);
+                
+            $getatt = $attQuery->get()->keyBy('asdate');
+            $stepOne = [198, 264, 511, 458]; // All Junior Officers/Junior Executives- 150 Taka
+            $stepTwo = [252, 242, 506, 297, 512, 370, 418, 380, 419]; // All Officers/Senior Officers/Executives/Senior Executives - 200 Taka
+            $stepThree = [206, 230]; // All Assistant Managers/Deputy Manager- 250 Taka
+            $stepfour = [289, 356]; // All Managers/Senior Managers- 300 Taka
+            // Prepare data for insertion
+            foreach ($getatt as $att) {
+                $amount = 0;
+                if($att->as_ot == 1) {
+                    $amount = 100;
+                } else if(in_array($att->as_designation_id, $stepOne)) {
+                    $amount = 150;
+                } else if(in_array($att->as_designation_id, $stepTwo)) {
+                    $amount = 200;
+                } else if(in_array($att->as_designation_id, $stepThree)) {
+                    $amount = 250;
+                } else if(in_array($att->as_designation_id, $stepfour)) {
+                    $amount = 300;
+                }
+                if($amount > 0) {
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 5,
+                        'amount' => $amount,
+                        'pay_status' => 0,
+                    ];
+                }
+            }
+            // dd($insert);
+            // Insert records in chunks
+            if (!empty($insert)) {
+                collect($insert)->chunk(200)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function mbmBillNightOld($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $insert = [];
+
+            // Fetch attendance data for all dates in one query
+            $attQuery = DB::table('hr_attendance_mbm AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])

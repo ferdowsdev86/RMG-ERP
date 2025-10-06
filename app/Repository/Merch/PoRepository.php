@@ -317,7 +317,7 @@ class PoRepository implements PoInterface
                         ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
                         ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
                         ->where('cpps.po_id', $poId)
-                        ->whereNotNull('cpms.st_marker_no')
+                        ->whereNotNull('cpms.st_total_plies')
                         ->exists();
                     if($poCutting){
                         $checkFlag = 1;

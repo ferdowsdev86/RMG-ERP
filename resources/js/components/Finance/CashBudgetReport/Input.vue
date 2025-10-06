@@ -129,7 +129,7 @@
                           }}
                         </td>
                         <td class="text-center">
-                          <template v-if="dept_head">
+                          <template v-if="canEditBudget(dt)">
                             <a
                               class="btn btn-sm btn-primary"
                               @click="getBudgetAmountHistory(1, dt.month)"
@@ -551,6 +551,15 @@ export default {
     },
   },
   methods: {
+    canEditBudget(dt) {
+      const deptId = dt.cost_center?.hr_department_id;
+      return (
+        this.dept_head &&
+        deptId &&
+        this.attrs.dept_unit.length > 0 &&
+        this.attrs.dept_unit.includes(deptId)
+      );
+    },
     async deptDataSubmit() {
       this.deptDataSubmitLoader = true;
       await axios

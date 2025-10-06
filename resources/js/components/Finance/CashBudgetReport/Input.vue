@@ -238,7 +238,7 @@
                     <thead>
                       <tr class="bg-primary text-center">
                         <td>Sl</td>
-                        <template v-if="parseFloat(child_data.length) > 0">
+                        <template v-if="parseFloat(child_data.length) > 0 && parseFloat(employee_budget_data.length) == 0">
                           <td>Unit</td>
                           <td>Cost Center</td>
                         </template>
@@ -260,8 +260,13 @@
                             <input
                               type="number"
                               v-model="dt.budget_amount"
-                              class="form-control text-right"
+                              class="form-control text-right" readonly
                             />
+                          </td>
+                          <td
+                            v-if="action == 'approve' || parseInt(masterData.status) === 1"
+                          >
+                            {{ dt.approved_amount }}
                           </td>
                         </tr>
                       </template>
@@ -314,7 +319,7 @@
                     <tfoot>
                       <tr>
                         <td></td>
-                        <template v-if="parseFloat(child_data.length) > 0">
+                        <template v-if="parseFloat(child_data.length) > 0 && parseFloat(employee_budget_data.length) == 0">
                           <td></td>
                           <td></td>
                         </template>
@@ -536,7 +541,21 @@ export default {
         .toFixed(2);
     },
     child_total_budget_amount() {
-      if (this.dept_head) {
+      if(this.child_data.length) {
+        return this.child_data
+          .reduce((sum, row) => {
+            return sum + (parseFloat(row.budget_amount) || 0);
+          }, 0)
+          .toFixed(2);  
+      }
+      if(this.employee_budget_data.length) {
+        return this.employee_budget_data
+          .reduce((sum, row) => {
+            return sum + (parseFloat(row.budget_amount) || 0);
+          }, 0)
+          .toFixed(2);
+      }
+      /*if (this.dept_head) {
         return this.child_data
           .reduce((sum, row) => {
             return sum + (parseFloat(row.budget_amount) || 0);
@@ -548,7 +567,7 @@ export default {
             return sum + (parseFloat(row.budget_amount) || 0);
           }, 0)
           .toFixed(2);
-      }
+      }*/
     },
     child_total_approved_amount() {
       return this.child_data
@@ -565,7 +584,7 @@ export default {
         this.dept_head &&
         deptId &&
         this.attrs.dept_unit.length > 0 &&
-        this.attrs.dept_unit.includes(deptId)
+        this.attrs.dept_unit.map(String).includes(String(deptId))
       );
     },
     async deptDataSubmit() {
@@ -613,7 +632,7 @@ export default {
           this.fields.master_id = row.id;
           this.budgetInputModal = this.modalLoader = true;
 
-          if (this.dept_head) {
+          if (this.canEditBudget(row)) {
             this.child_data = row.childs.map((child) => ({
               ...child,
               budget_input_by: parseInt(child.budget_input_by),
@@ -625,6 +644,7 @@ export default {
             } else {
               this.child_data = row.childs.map((child) => ({
                 ...child,
+                budget_amount: this.attrs.action == 'input' ? 0 : child.budget_amount,
                 budget_input_by: parseInt(child.budget_input_by),
                 approved_amount: child.approved_amount ?? child.budget_amount,
               }));

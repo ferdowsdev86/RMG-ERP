@@ -100,8 +100,14 @@ class JobCardRepository
         }
         // absent info
         $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
-        // month lock check 
-        $lock['unit_id']  = $value['as_unit_id'];
+        // month lock check
+        
+        if(isset($value['as_location']) && in_array($value['as_location'], [12, 13])) {
+            $lock['unit_id'] = 1;
+        }else {
+            $lock['unit_id']  = $value['as_unit_id'];
+        }
+        
         $lock['month']  = $value['month'];
         $lock['year']  = $value['year'];
         $data['lock'] = monthly_activity_close($lock);

@@ -104,70 +104,75 @@ class BudgetController extends Controller{
     }
 
     public function dataInput(Request $req){
+        // dd($req->all());
         $auth_check = auth()->user()->canany(['Budget Approve']);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
             $rows = $req->input_data;
-            // dd(collect($rows)->sum('approved_amount'));
             $master = CashBudgetTransfer::find($req->master_id);
+            if (!$master) {
+                return response()->json(['message' => 'Master record not found'], 404);
+            }
+
+            foreach($rows as $ftc){
+                $budget_amount = 0;
+                if($req->action == 'input'){ //  && !$auth_check
+                    $qry = new CashBudgetEmployee;
+                    $qry->cash_budget_transfer_child_id = $ftc['id'];
+                    $qry->budget_amount = $ftc['budget_amount'];
+                    $qry->budget_input_by = auth()->user()->id;
+                    if(!$qry->save()){
+                        DB::rollBack();
+                        $data['message'] = 'Unable to save data';
+                        return $data;
+                    }
+                    $budget_amount = DB::table('pms.cash_budget_employee')
+                    ->where('cash_budget_transfer_child_id', $ftc['id'])
+                    ->sum('budget_amount');
+                }
+
+                $child = CashBudgetTransferChild::find($ftc['id']);
+                if($req->action == 'approve'){
+                    $child->approved_amount = $ftc['approved_amount'];
+                    $child->budget_approved_by = auth()->user()->id;
+                    $child->budget_approved_at = now();
+                    $child->status = 1;
+                } else if($req->action == 'input'){ //  && !$auth_check
+                    $child->budget_amount = $budget_amount;
+                }
+
+                if(!$child->save()){
+                    DB::rollBack();
+                    $data['message'] = 'Unable to save data';
+                    return $data;
+                }
+            }
+
+            // Update master after input
+            if ($req->action === 'input') {
+                $totalBudget = CashBudgetTransferChild::where('cash_budget_transfer_id', $req->master_id)
+                    ->sum('budget_amount');
+
+                $master->budget_amount = $totalBudget;
+                $master->budget_input_by = auth()->id();
+            }
+            // Approve action: update master record
             if($req->action == 'approve'){
                 $master->approved_amount = collect($rows)->sum('approved_amount');
                 $master->budget_approved_by = auth()->user()->id;
                 $master->budget_approved_at = now();
                 $master->status = 1;
-            } else if($req->action == 'input'){
-                $master->budget_amount = collect($rows)->sum('budget_amount');
-                $master->budget_input_by = auth()->user()->id;    
             }
+            $master->save();
+
+            DB::commit();
+            $data['status'] = 'success';
             
-            if($master->save()){
-                foreach($rows as $ftc){
-                    $budget_amount = 0;
-                    if($req->action == 'input' && !$auth_check){
-                        $qry = new CashBudgetEmployee;
-                        $qry->cash_budget_transfer_child_id = $ftc['id'];
-                        $qry->budget_amount = $ftc['budget_amount'];
-                        $qry->budget_input_by = auth()->user()->id;
-                        if(!$qry->save()){
-                            DB::rollBack();
-                            $data['message'] = 'Unable to save data';
-                            return $data;
-                        }
-                        
-                        $budget_amount = DB::table('pms.cash_budget_employee')
-                        ->where('cash_budget_transfer_child_id', $ftc['id'])
-                        ->sum('budget_amount');
-                    }
-
-                    $child = CashBudgetTransferChild::find($ftc['id']);
-                    if($req->action == 'approve'){
-                        $child->approved_amount = $ftc['approved_amount'];
-                        $child->budget_approved_by = auth()->user()->id;
-                        $child->budget_approved_at = now();
-                        $child->status = 1;
-                    } else if($req->action == 'input' && !$auth_check){
-                        $child->budget_amount = $budget_amount;
-                    }
-
-                    if(!$child->save()){
-                        DB::rollBack();
-                        $data['message'] = 'Unable to save data';
-                        return $data;
-                    }
-                }
-
-                DB::commit();
-                $data['status'] = 'success';
-            } else {
-                DB::rollBack();
-                $data['message'] = 'Unable to save master data';
-            }
         } catch (\Exception $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
-
         return $data;
     }
 
@@ -191,6 +196,13 @@ class BudgetController extends Controller{
                 if(in_array($exist->status, [1, 2])){
                     $data['message'] = 'This budget already '. ($exist->status == 1 ? 'approved' : 'rejected') .' you cannot modify it.';
                     return $data;
+                }
+                if($exist) {
+                   $period = new \DatePeriod(
+                        $startDate,
+                        new \DateInterval('P1D'),
+                        (clone $startDate)->modify('+1 day')
+                    ); 
                 }
             }
 
@@ -311,6 +323,7 @@ class BudgetController extends Controller{
             ->where('cbt.month', $req->month)
             ->where('cbe.budget_input_by', $req->user_id)
             ->get();
+        
         return $qry;
     }
 

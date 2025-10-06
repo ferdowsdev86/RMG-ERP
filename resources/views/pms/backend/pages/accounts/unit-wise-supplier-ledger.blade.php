@@ -195,16 +195,18 @@
                                                     <tr class="bg-aliceblue">
                                                         <th colspan="9" class="py-1">{{ $uwq->unit }}</th>
                                                     </tr>
-                                                    @php $sl = 1; @endphp
+                                                    @php $sl = 1; $cb = 0; @endphp
                                                     @foreach ($uwq->items as $k => $ledger)
                                                         @if ($ledger->debit > 0 || $ledger->credit > 0)
                                                             @php
-                                                                $cb = 0;
+                                                               
                                                                 if ($k == 0) {
                                                                     $cb = $ledger->debit - $ledger->credit;
                                                                 } else {
                                                                     $cb += $ledger->debit - $ledger->credit;
+                                                                   
                                                                 }
+                                                                
                                                             @endphp
                                                             <tr>
                                                                 <td>{{ $sl++ }}</td>

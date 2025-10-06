@@ -77,13 +77,13 @@
   }
   .employee-count {
     font-weight: bold;
-    font-size: 16px;
+    font-size: 12px;
     color: #089bab;
     min-width: 30px;
   }
   .edit-employee-btn {
     background: none;
-    border: 1px solid #089bab;
+    border: 0px solid #089bab;
     color: #089bab;
     cursor: pointer;
     font-size: 12px;

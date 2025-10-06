@@ -267,14 +267,28 @@ class EmployeeAllocationController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
-        
+
         try {
             $allocations = $request->allocations;
             $savedCount = 0;
             $updatedCount = 0;
-            // EmployeeAllocation::where('unit_id', 2)->delete();
+
             foreach ($allocations as $allocationData) {
-                // Check if allocation already exists for this combination
+                $payload = [
+                    'name' => $allocationData['name'],
+                    'unit_id' => $allocationData['unit_id'],
+                    'trade_id' => $allocationData['trade_id'],
+                    'line_id' => $allocationData['line_id'],
+                    'employees' => json_encode($allocationData['employees']),
+                    'amount' => $allocationData['rate'] * $allocationData['total_employees'],
+                    'date' => $allocationData['date'],
+                    'total_employees' => $allocationData['total_employees'],
+                    'rate' => $allocationData['rate'],
+                    'remark' => $allocationData['remark'],
+                    'buyers' => $allocationData['buyers'],
+                    'style_nos' => $allocationData['style_nos'],
+                ];
+
                 $existing = EmployeeAllocation::where('unit_id', $allocationData['unit_id'])
                     ->where('trade_id', $allocationData['trade_id'])
                     ->where('line_id', $allocationData['line_id'])
@@ -282,48 +296,33 @@ class EmployeeAllocationController extends Controller
                     ->first();
 
                 if ($existing) {
-                    // Update existing record
-                    $existing->update([
-                        'name' => $allocationData['name'],
-                        'unit_id' => $allocationData['unit_id'],
-                        'trade_id' => $allocationData['trade_id'],
-                        'line_id' => $allocationData['line_id'],
-                        // 'emp_id' => $allocationData['emp_id'],
-                        'employees' => $allocationData['employees'],
-                        'amount' => $allocationData['rate'] * $allocationData['total_employees'],
-                        'date' => $allocationData['date'],
-                        'total_employees' => $allocationData['total_employees'],
-                        'rate' => $allocationData['rate'],
-                        'remark' => $allocationData['remark'],
-                        'buyers' => $allocationData['buyers'],
-                        'style_nos' => $allocationData['style_nos'],
-                        'updated_at' => now(),
-                    ]);
+                    $existing->update($payload);
+                    $allocationId = $existing->id;
                     $updatedCount++;
                 } else {
-                    // Create new record
-                    EmployeeAllocation::create([
-                        'name' => $allocationData['name'],
-                        'unit_id' => $allocationData['unit_id'],
-                        'trade_id' => $allocationData['trade_id'],
-                        'line_id' => $allocationData['line_id'],
-                        // 'emp_id' => $allocationData['emp_id'],
-                        'employees' => $allocationData['employees'],
-                        'amount' => $allocationData['rate'] * $allocationData['total_employees'],
-                        'date' => $allocationData['date'],
-                        'total_employees' => $allocationData['total_employees'],
-                        'rate' => $allocationData['rate'],
-                        'remark' => $allocationData['remark'],
-                        'buyers' => $allocationData['buyers'],
-                        'style_nos' => $allocationData['style_nos'],
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
+                    $newAllocation = EmployeeAllocation::create($payload);
+                    $allocationId = $newAllocation->id;
                     $savedCount++;
                 }
-            }
 
-            // TO DO : have to insert data on hr_incentive_bonus. employee and date wise
+                if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
+                    foreach ($allocationData['employees'] as $emp) {
+                        DB::table('hr_incentive_bonus')->updateOrInsert(
+                            [
+                                'as_id' => $emp['associate_id'] ?? $emp['id'],
+                                'line_id' => $allocationData['line_id'],
+                                'date' => $allocationData['date'],
+                            ],
+                            [
+                                'amount' => $allocationData['rate'],
+                                'hr_line_incentive_id' => $allocationId,
+                                'updated_at' => now(),
+                                'created_at' => now(),
+                            ]
+                        );
+                    }
+                }
+            }
 
             DB::commit();
 
@@ -337,14 +336,16 @@ class EmployeeAllocationController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            DB::rollback();
-            
+            DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
+
+
+
 
 
     public function searchEmployees(Request $request)

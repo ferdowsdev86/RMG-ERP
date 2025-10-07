@@ -5,10 +5,12 @@ use App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use \App\Models\PmsModels\Accounts\EntryType;
 use \App\Models\PmsModels\Accounts\AuditEntryItem;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\AccountGroup;
+use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
@@ -17,6 +19,7 @@ use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
+use \App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use App\Models\PmsModels\CoaOb;
 use App\Models\PmsModels\CoaObAudit;
@@ -753,7 +756,7 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
 }
 
 function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
-    //$fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
+    //$fiscalYear = FiscalYear::find($fiscal_year_id);
     $opening_balance = 0;
     $debit = 0;
     $credit = 0;
@@ -1271,12 +1274,12 @@ function reviewStatus($object, $user = false){
 }
 
 function getCostCentreCompany($id){
-    $costCentre = \App\Models\PmsModels\Accounts\CostCentre::find($id);
+    $costCentre = CostCentre::find($id);
     return isset($costCentre->company_id) ? $costCentre->company_id : 0;
 }
 
 function getActiveFiscalYear($company_id = 0){
-    return \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+    return FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
         return $query->where('company_id', ($company_id == 0 ? (isset(auth()->user()->costCentre->company_id) ? auth()->user()->costCentre->company_id : 0) : $company_id));
     })
     ->orderBy('id', 'desc')->first();
@@ -1289,11 +1292,19 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     }
 
     if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
+        if(collect($items)->sum('debit') != collect($items)->sum('credit')){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => 'Debit and credit amount mismatch'
+            ];
+        }
+        
         //dd(collect($items)->sum('debit')+collect($items)->sum('credit'));
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try{
-            $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
-            $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+            $entryType = EntryType::findOrFail($entry_type_id);
+            $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
                 return $query->where('company_id', $company_id);
             })
             ->first();
@@ -1311,14 +1322,23 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
 
             //dd($entry_check);
 
+            $fiscalDate = date('Y-m-d', strtotime($datetime));
+            $FiscalYearID = 7; //for current 2025-2026
+            if($fiscalDate){
+                $fyId = FiscalYear::where('start', '<', $fiscalDate)->orderBy('start', 'desc')->first();
+                if($fyId){
+                    $FiscalYearID = $fyId->id;
+                }
+            }
+
             if(!$entry_check){
-                $entry = \App\Models\PmsModels\Accounts\Entry::create([
+                $entry = Entry::create([
                     'code' => $code,
-                    'fiscal_year_id' => $fiscalYear->id,
+                    'fiscal_year_id' => $FiscalYearID, //$fiscalYear->id,
                     'entry_type_id' => $entryType->id,
                     'tag_id' => $tag_id,
                     'number' => (empty($number) ? $code : $number),
-                    'date' => date('Y-m-d', strtotime($datetime)),
+                    'date' => $fiscalDate,
                     'time' => date('H:i:s', strtotime($datetime)),
                     'exchange_rate_id' => $exchange_rate_id,
                     'debit' => collect($items)->sum('debit'),
@@ -1351,7 +1371,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                     }
 
                     if($item['debit'] > 0 || $item['credit'] > 0){
-                        \App\Models\PmsModels\Accounts\EntryItem::create([
+                        EntryItem::create([
                             'entry_id' => $entry->id,
                             'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
                             'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
@@ -1389,7 +1409,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 ];
             }
         }catch (\Throwable $th){
-            \DB::rollback();
+            DB::rollback();
             return [
                 'success' => false,
                 'message' => $th->getMessage()
@@ -1546,11 +1566,11 @@ function systemMoneyFormat($amount = 0, $symbol = ''){
 }
 
 function getExchangeRates($currency_id, $date = false, $time = false, $id = false){
-    $currency = \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    $currency = Currency::find($currency_id);
 
     $date = ($date ? $date : date('Y-m-d'));
     $time = ($time ? $time : date('H:i:s'));
-    $rate = \App\Models\PmsModels\Accounts\ExchangeRate::where('currency_id', $currency_id)
+    $rate = ExchangeRate::where('currency_id', $currency_id)
     ->when($id, function($query) use($id){
         return $query->where('id', $id);
     })
@@ -1566,7 +1586,7 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
         if(is_array($exchangeRates) && count($exchangeRates) > 0){
             $rates = [];
             foreach($exchangeRates as $this_currency_id => $this_rate){
-                $this_currency = \App\Models\PmsModels\Accounts\Currency::find($this_currency_id);
+                $this_currency = Currency::find($this_currency_id);
                 if(isset($this_currency->id)){
                     $rates[$this_currency_id] = [
                         'currency' => $this_currency,
@@ -1589,11 +1609,11 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
 }
 
 function getDailyExchangeRates($currency_id, $date = false, $time = false, $id = false){
-    $currency = \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    $currency = Currency::find($currency_id);
 
     $date = ($date ? $date : date('Y-m-d'));
     $time = ($time ? $time : date('H:i:s'));
-    $rate = \App\Models\PmsModels\Accounts\ExchangeRate::where('currency_id', $currency_id)
+    $rate = ExchangeRate::where('currency_id', $currency_id)
     ->when($id, function($query) use($id){
         return $query->where('id', $id);
     })
@@ -1609,7 +1629,7 @@ function getDailyExchangeRates($currency_id, $date = false, $time = false, $id =
         if(is_array($exchangeRates) && count($exchangeRates) > 0){
             $rates = [];
             foreach($exchangeRates as $this_currency_id => $this_rate){
-                $this_currency = \App\Models\PmsModels\Accounts\Currency::find($this_currency_id);
+                $this_currency = Currency::find($this_currency_id);
                 if(isset($this_currency->id)){
                     $rates[$this_currency->code] = [
                         'currency' => $this_currency,
@@ -1639,7 +1659,7 @@ function systemCurrency($currency_id = 0, $accountDefaultSettings = false){
     if($currency_id == 0){
         $currency_id = $accountDefaultSettings['currency_id'];
     }
-    return \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    return Currency::find($currency_id);
 }
 
 function exchangeRate($exchangeRate, $currency_id){

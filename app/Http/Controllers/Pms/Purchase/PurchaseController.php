@@ -106,9 +106,10 @@ class PurchaseController extends BaseController
         return response()->json(['status' => 'success']);
     }
 
-    public function po_audit_data(Request $e){
+    public function po_audit_data(Request $e)
+    {
         $qry = DB::table('pms.purchase_orders as po')
-        ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as cr', 'cr.id', 'po.created_by')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
         // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
@@ -128,10 +129,8 @@ class PurchaseController extends BaseController
             $join->on('poa.po_id', '=', 'po.id')
                 ->on('poa.amend_no', '=', 'latest_amend.max_amend_no');
         })
-        ->join('pms.purchase_order_items as poi', 'poi.po_id', '=', 'po.id')
-        ->where('po.po_date', '>', '2025-06-30')
-        ->whereIn('bm.status', ['0', '1', '4'])
-        ->whereIn('po.verify_status', [$e->audited])
+        ->leftJoin('pms.purchase_order_items as poi', 'poi.po_id', '=', 'po.id')
+        // ->where('po.po_date', '>', '2025-06-30')
         ->select(
             'po.id',
             'po.reference_no',
@@ -169,12 +168,27 @@ class PurchaseController extends BaseController
         ->when($e->po_ref_no, function($q) use ($e){
             $q->where('po.reference_no', $e->po_ref_no);
         })
+        ->when($e->bill_no, function($q) use ($e){
+            $q->where('bm.bill_no', $e->bill_no);
+        })
         ->when($e->from_date, function($q) use ($e){
             $q->where('po.po_date', 'like', $e->from_date.'%');
         })
-        ->when($e->from_date && $e->to_date, function($q) use ($e){
-            $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
+        // ->when($e->from_date && $e->to_date, function($q) use ($e){
+        //     $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
+        // })
+        ->where(function ($query) {
+            $query->whereIn('bm.status', [0, 1, 4])
+                ->orWhereNull('bm.id');
         })
+        ->whereIn('po.verify_status', [$e->audited])
+        ->when($e->from_date && $e->to_date, function($q) use ($e) {
+            $q->whereBetween(DB::raw('COALESCE(poa.created_at, po.po_date)'), [
+                $e->from_date . ' 00:00:01',
+                $e->to_date . ' 23:59:59'
+            ]);
+        })
+        ->groupBy('po.id')
         ->orderBy('po.po_date', 'desc')
         ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {

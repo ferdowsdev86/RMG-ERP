@@ -251,10 +251,10 @@
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         {{ numberFormat(ledger.total_expense) }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">
-                                                                        <template v-if="(['501010201','501010301','5020101','5020201']).includes(ledger.code)">
+                                                                        <!-- <template v-if="(['501010201','501010301','5020101','5020201']).includes(ledger.code)">
                                                                             {{ ledger.adjust_amount }}
                                                                         </template>
-                                                                        <template v-else>
+                                                                        <template v-else> -->
                                                                             <template v-if="ledger.code === '501010377'">
                                                                                 <input type="text" placeholder="0" @input="electricMeterLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
                                                                             </template>
@@ -262,7 +262,7 @@
                                                                                 <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
                                                                             </template>
 
-                                                                        </template>
+                                                                        <!-- </template> -->
                                                                     </td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ numberFormat(ledger.remaining_amount) }}</td>
                                                                     <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>

@@ -644,8 +644,18 @@ class LedgerStatementController extends Controller{
             $opBalances = DB::table('hr_unit as u')
             ->join('pms.entries as e','e.unit_id', 'u.hr_unit_id')
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
+            ->join('pms.chart_of_accounts as coa','ei.chart_of_account_id', 'coa.id')
             ->select('u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_full_name', 'u.hr_unit_id as unit_id')
-            ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
+            // ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
+            ->selectRaw('
+                SUM(
+                    CASE 
+                        WHEN LEFT(coa.code, 1) IN ("4", "5") THEN 0
+                        WHEN ei.debit_credit = "D" THEN ei.amount
+                        ELSE -ei.amount
+                    END
+                ) as opening_balance
+            ')
             ->where('e.date', '<=', $from)
             ->where('e.date', '>=', '2024-11-01')
             ->whereIn('e.unit_id', $hr_unit_id)
@@ -707,7 +717,12 @@ class LedgerStatementController extends Controller{
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
-                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $chart_of_account_id, 1)['opening_balance'];
+                if (strpos($account->code, '4') === 0 || strpos($account->code, '5') === 0) {
+                    $op_bal = 0;
+                }else{
+                    $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $chart_of_account_id, 1)['opening_balance'];
+                }
+                
                 foreach($entries1 as $kk => $entry){
                     //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                     if($entry->unit_id == $opBalance->unit_id) {

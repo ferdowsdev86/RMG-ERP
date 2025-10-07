@@ -11,7 +11,7 @@
                 </li>
                 <li><a href="#">PMS</a></li>
                 <li class="active">Accounts</li>
-                <li class="active">Audited POs</li>
+                <li class="active">Audited TAX/ VAT</li>
             </ul>
         </div>
         <audited-po :attrs='@json($data)'></audited-po>

@@ -1,5 +1,6 @@
 /node_modules
 /public/hot
+/public/js/*.js
 /public/storage
 /storage/*.key
 /vendor
@@ -25,3 +26,6 @@ yarn-error.log
 /config/database.php
 /public/assets/images/demo
 /public/js/*
+
+Dockerfile
+docker-compose.yml

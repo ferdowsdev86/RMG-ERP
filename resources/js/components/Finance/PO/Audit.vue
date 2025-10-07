@@ -4,10 +4,10 @@
       <div class="col-md-12">
         <div class="card card-info">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="font-weight-bold"><i class="fa fa-list"></i> PO Audit</h4>
+            <h4 class="font-weight-bold"><i class="fa fa-list"></i> TAX/VAT Audit</h4>
             <div class="card-tools">
               <a :href="`/accounting/audited-po-list`" class="btn btn-sm btn-primary"
-                >Audited PO List</a
+                >Audited Tax/ Vat List</a
               >
             </div>
           </div>
@@ -55,6 +55,17 @@
               </div>
               <div class="col-md-2">
                 <div class="form-group has-float-label">
+                  <label>Bill</label>
+                  <input
+                    class="form-control"
+                    type="text"
+                    placeholder="Bill Number"
+                    v-model.lazy="options.filter.bill_no"
+                  />
+                </div>
+              </div>
+              <div class="col-md-1">
+                <div class="form-group has-float-label">
                   <label>From Date</label>
                   <input
                     class="form-control"
@@ -64,7 +75,7 @@
                   />
                 </div>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-1">
                 <div class="form-group has-float-label">
                   <label>To Date</label>
                   <input
@@ -136,6 +147,7 @@
                         <th>VAT Amount</th>
                         <th>Tax %</th>
                         <th>Tax Amount</th>
+                        <th>Attachment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -236,6 +248,10 @@
                               @input="calc2(dt)"
                             />
                           </td>
+                          <td>
+                            <a v-if="dt.invoice_file" target="_blank" :href="origin + '/' + dt.invoice_file"><i style="font-size: 30px;" class="las la-paperclip"></i></a>
+                            <template v-else>N/a</template>
+                          </td>
                         </tr>
                       </template>
                     </tbody>
@@ -329,14 +345,17 @@ export default {
           po_ref_no: "",
           audited: 0,
           po_created_by: "",
+          bill_no: ""
         },
       },
       checkAll: false,
       inputField: [],
+      origin: null,
     };
   },
   props: ["attrs"],
   mounted() {
+    this.origin = window.location.origin;
     this.units = this.attrs.units;
     this.po_created_by_ids = this.attrs.po_created_by_ids;
     this.getListData();
@@ -394,6 +413,9 @@ export default {
       this.getListData();
     },
     "options.filter.po_ref_no": function () {
+      this.getListData();
+    },
+    "options.filter.bill_no": function () {
       this.getListData();
     },
 

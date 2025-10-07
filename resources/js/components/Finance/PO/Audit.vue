@@ -136,6 +136,7 @@
                         <th>VAT Amount</th>
                         <th>Tax %</th>
                         <th>Tax Amount</th>
+                        <th>Attachment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -236,6 +237,10 @@
                               @input="calc2(dt)"
                             />
                           </td>
+                          <td>
+                            <a v-if="dt.invoice_file" target="_blank" :href="origin + '/' + dt.invoice_file"><i style="font-size: 30px;" class="las la-paperclip"></i></a>
+                            <template v-else>N/a</template>
+                          </td>
                         </tr>
                       </template>
                     </tbody>
@@ -333,10 +338,12 @@ export default {
       },
       checkAll: false,
       inputField: [],
+      origin: null,
     };
   },
   props: ["attrs"],
   mounted() {
+    this.origin = window.location.origin;
     this.units = this.attrs.units;
     this.po_created_by_ids = this.attrs.po_created_by_ids;
     this.getListData();

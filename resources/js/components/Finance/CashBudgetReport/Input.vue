@@ -122,12 +122,12 @@
                             ({{ dt.budget_approved_by?.associate_id }})
                           </span>
                         </td>
-                        <td class="text-center">
+                        <td nowrap class="text-center">
                           {{
                             dt.budget_approved_at ? formatDate(dt.budget_approved_at) : ""
                           }}
                         </td>
-                        <td class="text-center">
+                        <td nowrap class="text-center">
                           <template v-if="attrs.action === 'approve' && parseInt(dt.status) === 1">
                             <button class="btn btn-sm btn-success" @click="getBudgetData(dt, 'view')">
                                 <i class="fa fa-eye"></i>

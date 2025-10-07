@@ -113,9 +113,14 @@ class PurchaseController extends BaseController
         ->leftJoin('users as cr', 'cr.id', 'po.created_by')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
         // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
-        ->leftJoin('pms.billing_master as bm', function($join) {
-            $join->on('bm.po_id', '=', 'po.id');
-                // ->whereIn('bm.status', ['0', '1', '4']);
+        // ->leftJoin('pms.billing_master as bm', function($join) {
+        //     $join->on('bm.po_id', '=', 'po.id');
+        //         // ->whereIn('bm.status', ['0', '1', '4']);
+        // })
+        ->leftJoin('pms.billing_master as bm', function ($join) {
+            $join->on('bm.po_id', '=', 'po.id')
+                ->whereIn('bm.status', [0, 1, 4])
+                ->orWhereNull('bm.po_id');
         })
         // ->leftJoin('pms.purchase_order_amends as poa', function($join) {
         //     $join->on('poa.id', '=', 'bm.po_amend_id');
@@ -177,10 +182,10 @@ class PurchaseController extends BaseController
         // ->when($e->from_date && $e->to_date, function($q) use ($e){
         //     $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
         // })
-        ->where(function ($query) {
-            $query->whereIn('bm.status', [0, 1, 4])
-                ->orWhereNull('bm.id');
-        })
+        // ->where(function ($query) {
+        //     $query->whereIn('bm.status', [0, 1, 4])
+        //         ->orWhereNull('bm.billing_status');
+        // })
         ->whereIn('po.verify_status', [$e->audited])
         ->when($e->from_date && $e->to_date, function($q) use ($e) {
             $q->whereBetween(DB::raw('COALESCE(poa.created_at, po.po_date)'), [
@@ -189,6 +194,8 @@ class PurchaseController extends BaseController
             ]);
         })
         ->groupBy('po.id')
+        // ->havingRaw('(MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)')
+        // HAVING (MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)
         ->orderBy('po.po_date', 'desc')
         ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Pms\Purchase;
 
-use DB;
 use App\User;
 use PDF, DataTables;
 use App\Models\Hr\Unit;
@@ -10,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\Hr\Department;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
+use Illuminate\Support\Facades\DB;
 use App\Mail\Pms\PurchaseOrderMail;
 use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Suppliers;
@@ -24,18 +24,19 @@ use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\PmsModels\RequisitionTracking;
-use App\Models\PmsModels\Rfp\RequestProposal;
 
+use App\Models\PmsModels\Rfp\RequestProposal;
 use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\MconTrading\Product as MConProduct;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
-use App\Models\MconTrading\Product as MConProduct;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 class PurchaseController extends BaseController
 {
 
@@ -112,18 +113,39 @@ class PurchaseController extends BaseController
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
         // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
         ->leftJoin('pms.billing_master as bm', function($join) {
-            $join->on('bm.po_id', '=', 'po.id')
-                ->whereIn('bm.status', ['0', '1', '4']);
+            $join->on('bm.po_id', '=', 'po.id');
+                // ->whereIn('bm.status', ['0', '1', '4']);
         })
-        ->where('po.po_date', '>', '2024-10-31')
-        // ->whereIn('bm.status', ['0', '1', '4'])
+        // ->leftJoin('pms.purchase_order_amends as poa', function($join) {
+        //     $join->on('poa.id', '=', 'bm.po_amend_id');
+        // })
+        ->leftJoin(DB::raw('(
+            SELECT po_id, MAX(amend_no) as max_amend_no
+            FROM pms.purchase_order_amends
+            GROUP BY po_id
+        ) as latest_amend'), 'latest_amend.po_id', '=', 'po.id')
+        ->leftJoin('pms.purchase_order_amends as poa', function($join) {
+            $join->on('poa.po_id', '=', 'po.id')
+                ->on('poa.amend_no', '=', 'latest_amend.max_amend_no');
+        })
+        ->join('pms.purchase_order_items as poi', 'poi.po_id', '=', 'po.id')
+        ->where('po.po_date', '>', '2025-06-30')
+        ->whereIn('bm.status', ['0', '1', '4'])
         ->whereIn('po.verify_status', [$e->audited])
         ->select(
             'po.id',
             'po.reference_no',
-            'po.total_price',
-            'po.vat_percentage',
-            'po.vat',
+            DB::raw('COALESCE(poa.total_price, po.total_price) as total_price'),
+            DB::raw('
+                CASE 
+                    WHEN MIN(poi.vat_percentage) = MAX(poi.vat_percentage) 
+                        THEN MIN(poi.vat_percentage) 
+                    ELSE po.vat_percentage 
+                END as vat_percentage
+            '),
+            DB::raw('CASE WHEN MIN(poi.vat_percentage) = MAX(poi.vat_percentage) THEN true ELSE false END as is_all_vat_same'),
+            // 'po.vat',
+            DB::raw('COALESCE(poa.vat, po.vat) as vat'),
             'po.tax_percentage',
             'po.tax',
             'po.po_date',
@@ -132,7 +154,11 @@ class PurchaseController extends BaseController
             'u.hr_unit_short_name as unit',
             'usr.name as verifiedby',
             'cr.name as createdBy',
-            'bm.status as audit_stage'
+            'bm.status as audit_stage',
+            'bm.invoice_file',
+            // DB::raw('MIN(poi.vat) as min_vat'),
+            // DB::raw('MAX(poi.vat) as max_vat'),
+            // DB::raw('CASE WHEN MIN(poi.vat) = MAX(poi.vat) THEN true ELSE false END as is_all_vat_same')
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);

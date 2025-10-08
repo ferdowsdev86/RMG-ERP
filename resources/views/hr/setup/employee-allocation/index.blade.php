@@ -15,43 +15,43 @@
   .inline-form-group label { min-width:120px; font-weight:600; }
   select.form-control, input.form-control { min-width:180px; }
 
-  .report-title { 
-    font-weight:bold; 
-    font-size:1.5rem; 
-    color:#343a40; 
-    text-align:center; 
-    margin-bottom:10px; 
+  .report-title {
+    font-weight:bold;
+    font-size:1.5rem;
+    color:#343a40;
+    text-align:center;
+    margin-bottom:10px;
     background: linear-gradient(135deg, #089bab 0%, #28a745 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     padding: 10px;
   }
-  .report-info { 
-      background:#f8f9fa; 
-      padding:15px 20px; 
-      border-radius:10px; 
-      margin-bottom:20px; 
-      border-left:4px solid #089bab; 
-      display:flex; 
-      justify-content:space-between; 
+  .report-info {
+      background:#f8f9fa;
+      padding:15px 20px;
+      border-radius:10px;
+      margin-bottom:20px;
+      border-left:4px solid #089bab;
+      display:flex;
+      justify-content:space-between;
       font-weight:500;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
-  #efficiency-details .eff-block { 
-    display:block; 
-    padding:8px 12px; 
-    border:1px solid #089bab; 
-    border-radius:6px; 
-    margin-bottom:5px; 
+  #efficiency-details .eff-block {
+    display:block;
+    padding:8px 12px;
+    border:1px solid #089bab;
+    border-radius:6px;
+    margin-bottom:5px;
     background: white;
     font-weight: 500;
   }
 
   table#allocationTable { width:100%; table-layout:auto; border-radius: 8px; overflow: hidden; }
   table#allocationTable th, table#allocationTable td { text-align:center; vertical-align:middle; white-space:nowrap; padding: 12px 8px; }
-  table#allocationTable thead { 
-    background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%); 
-    color:#fff; 
+  table#allocationTable thead {
+    background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
+    color:#fff;
     font-weight: 600;
   }
   table#allocationTable tbody tr:nth-child(even) { background-color: #f8f9fa; }
@@ -200,7 +200,7 @@
 
 <div class="main-content">
   <div class="main-content-inner">
-    <div class="page-content"> 
+    <div class="page-content">
 
       <div class="page-content mx-3">
         <div class="row mb-4 p-3 border rounded selection-row">
@@ -244,7 +244,7 @@
       <div class="report-info">
         <div style="width:70%">
             <div>
-                <i class="fa fa-industry text-primary"></i> 
+                <i class="fa fa-industry text-primary"></i>
                 Line No: <span id="line_no_display" class="text-success">-</span></div>
             <div><i class="fa fa-users text-primary"></i> Buyer Name: <span id="buyers" class="text-success">-</span></div>
             <div><i class="fa fa-tag text-primary"></i> Style No: <span id="style_nos" class="text-success">-</span></div>
@@ -256,7 +256,7 @@
       {{-- Spinner --}}
       <div class="spinner"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
 
-     
+
       <div class="table-responsive">
         <table id="allocationTable" class="table table-bordered table-striped">
           <thead>
@@ -269,7 +269,7 @@
         </table>
       </div>
 
-      
+
       <div class="save-section">
         <button type="button" id="saveBtn" class="btn btn-success btn-lg px-5 py-3">
           <i class="fa fa-save"></i> Save Allocation Data
@@ -289,21 +289,21 @@
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
         <h5 class="modal-title">
-          <i class="fa fa-users"></i> Manage Employees - 
-          <span id="modalTradeName" class="font-weight-bold"></span> - 
+          <i class="fa fa-users"></i> Manage Employees -
+          <span id="modalTradeName" class="font-weight-bold"></span> -
           <span id="modalDate" class="font-weight-bold"></span>
         </h5>
         <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
-      
+
         <div class="mb-4">
           <h6 class="text-primary"><i class="fa fa-list"></i> Current Employees (<span id="currentEmployeeCount" class="badge bg-primary">0</span>)</h6>
           <div id="currentEmployeesList" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
           </div>
         </div>
 
-       
+
         <div class="search-section">
           <h6 class="text-info"><i class="fa fa-search"></i> Search & Add Employees</h6>
           <div class="row">
@@ -316,13 +316,13 @@
               </button>
             </div>
           </div>
-          
+
           <div class="mt-3">
             <div class="spinner" id="searchSpinner">
               <i class="fa fa-spinner fa-spin"></i> Searching employees...
             </div>
             <div id="searchResults" class="mt-2" style="max-height: 200px; overflow-y: auto;">
-              
+
             </div>
           </div>
         </div>
@@ -346,11 +346,11 @@
 $(document).ready(function () {
   let selectedDates = [];
   let currentData = {};
-  let employeeDetails = {}; 
+  let employeeDetails = {};
   let buyers = ''
   let style_nos = ''
 
- 
+
   let currentModalContext = {
     tradeId: null,
     tradeName: null,
@@ -359,7 +359,7 @@ $(document).ready(function () {
     cellIndex: null
   };
 
-  
+
   $('#dates').datepicker({
     multidate: true,
     format: 'yyyy-mm-dd',
@@ -367,7 +367,7 @@ $(document).ready(function () {
     todayHighlight: true
   });
 
-  
+
   $('#global_unit').on('change', function() {
     let unit = $(this).val();
     if (!unit) {
@@ -384,7 +384,7 @@ $(document).ready(function () {
     });
   });
 
-  
+
   $('#syncBtn').on('click', function () {
       let unit = $('#global_unit').val();
       let line = $('#global_line').val();
@@ -405,24 +405,24 @@ $(document).ready(function () {
       $('.spinner').show();
       selectedDates = dates.split(',');
 
-      
+
       currentData = {
         unit_id: unit,
         line_id: line,
         dates: selectedDates
       };
 
-      
+
       let lineText = $('#global_line option:selected').text();
       $('#line_no_display').text(lineText);
 
-      
+
       let month = new Date(selectedDates[0]).toLocaleString('default', { month: 'short' });
       let dayList = selectedDates.map(d => new Date(d).getDate());
       let year = new Date(selectedDates[0]).getFullYear();
       $('#bill_period_display').text(`${month}(${dayList.join(',')}) ${year}`);
 
-      
+
       $('#allocationTable thead tr').html('<th class="bg-table-primary">Trade</th>');
       selectedDates.forEach(date => {
           $('#allocationTable thead tr').append(`<th>${date}</th>`);
@@ -436,26 +436,26 @@ $(document).ready(function () {
 
       $('#allocationTable tbody').html('');
 
-      
+
       $.get("{{ route('get.trades') }}", { unit_id: unit }, function (trades) {
-          
+
           $.get("{{ route('get.employees') }}", { unit_id: unit, line_id: line, dates: dates }, function (data) {
-              
+
               let empData = {};
-              employeeDetails = {}; 
-              
+              employeeDetails = {};
+
               data.employees.forEach(item => {
                   if(!empData[item.trade_id]) empData[item.trade_id] = {};
                   if(!employeeDetails[item.trade_id]) employeeDetails[item.trade_id] = {};
-                  
+
                   empData[item.trade_id][item.date] = parseInt(item.total_employees);
-                  
-                  
+
+
                   let employeesArray = [];
                   if (item.employees) {
                       try {
-                          employeesArray = typeof item.employees === 'string' 
-                              ? JSON.parse(item.employees) 
+                          employeesArray = typeof item.employees === 'string'
+                              ? JSON.parse(item.employees)
                               : item.employees;
                       } catch (e) {
                           console.error('Error parsing employees:', e);
@@ -465,10 +465,10 @@ $(document).ready(function () {
                   employeeDetails[item.trade_id][item.date] = employeesArray;
               });
 
-              
+
               let avgRate = 0;
 
-              
+
               $('#efficiency-details').html('');
 
               if(data.efficiencyData && data.efficiencyData.length > 0){
@@ -502,7 +502,8 @@ $(document).ready(function () {
                       let start = parseFloat(val.percent_start);
                       let end = parseFloat(val.percent_end);
                       if (avgRate >= start && avgRate <= end) {
-                          rateAmount = parseFloat(val.amount);
+                          rateAmount = parseFloat(val.amount || val.finishing_amount);
+                          console.log({rateAmount, amount : val.amount, val});
                       }
                   });
 
@@ -513,14 +514,14 @@ $(document).ready(function () {
                       let count = 0;
                       if(empData[trade.id] && empData[trade.id][date]) count = empData[trade.id][date];
                       total += count;
-                      
-                      
+
+
                       row += `
                         <td>
                           <div class="employee-count-container">
                             <span class="employee-count">${count}</span>
-                            <button type="button" class="edit-employee-btn" 
-                                    data-trade-id="${trade.id}" 
+                            <button type="button" class="edit-employee-btn"
+                                    data-trade-id="${trade.id}"
                                     data-trade-name="${trade.name}"
                                     data-date="${date}"
                                     data-row-index="${tradeIndex}"
@@ -543,7 +544,7 @@ $(document).ready(function () {
                   $('#allocationTable tbody').append(row);
               });
 
-              
+
               $(document).on('input', '.rate', function () {
                   let row = $(this).closest('tr');
                   let total = parseInt(row.find('td').eq(selectedDates.length + 1).text());
@@ -553,7 +554,7 @@ $(document).ready(function () {
 
               $('.spinner').hide();
 
-              
+
               if (trades.length > 0) {
                   Swal.fire({
                       icon: 'success',
@@ -568,7 +569,7 @@ $(document).ready(function () {
       });
   });
 
-  
+
   $(document).on('click', '.edit-employee-btn', function () {
     currentModalContext.tradeId = $(this).data('trade-id');
     currentModalContext.tradeName = $(this).data('trade-name');
@@ -576,24 +577,24 @@ $(document).ready(function () {
     currentModalContext.rowIndex = $(this).data('row-index');
     currentModalContext.cellIndex = $(this).data('cell-index');
 
-    
+
     $('#modalTradeName').text(currentModalContext.tradeName);
     $('#modalDate').text(currentModalContext.date);
 
-    
+
     loadCurrentEmployees();
 
-    
+
     $('#searchResults').html('<div class="text-muted text-center p-3">Search for employees to add</div>');
     $('#employeeSearch').val('');
 
     $('#employeeModal').modal('show');
   });
 
-  
+
   function loadCurrentEmployees() {
     let employees = getCurrentEmployeesArray();
-    
+
     let employeesList = $('#currentEmployeesList');
     employeesList.empty();
 
@@ -601,10 +602,10 @@ $(document).ready(function () {
       employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned</div>');
     } else {
       employees.forEach((emp, index) => {
-        
+
         let empId = emp.associate_id || emp.id || 'N/A';
         let empName = emp.as_name || emp.name || 'Unknown';
-        
+
         employeesList.append(`
           <div class="employee-list-item">
             <div>
@@ -621,16 +622,16 @@ $(document).ready(function () {
     $('#currentEmployeeCount').text(employees.length);
   }
 
-  
+
   function getCurrentEmployeesArray() {
-    if (!employeeDetails[currentModalContext.tradeId] || 
+    if (!employeeDetails[currentModalContext.tradeId] ||
         !employeeDetails[currentModalContext.tradeId][currentModalContext.date]) {
       return [];
     }
-    
+
     let employees = employeeDetails[currentModalContext.tradeId][currentModalContext.date];
-    
-    
+
+
     if (typeof employees === 'string') {
       try {
         employees = JSON.parse(employees);
@@ -639,33 +640,33 @@ $(document).ready(function () {
         employees = [];
       }
     }
-    
+
     return Array.isArray(employees) ? employees : [];
   }
 
-  
+
   $(document).on('click', '.remove-employee-btn', function () {
     let index = $(this).data('index');
     let employees = getCurrentEmployeesArray();
-    
+
     if (index >= 0 && index < employees.length) {
       employees.splice(index, 1);
-      
-      
+
+
       if (!employeeDetails[currentModalContext.tradeId]) {
         employeeDetails[currentModalContext.tradeId] = {};
       }
       employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
-      
+
       loadCurrentEmployees();
       updateEmployeeCountInTable();
     }
   });
 
-  
+
   $('#searchEmployeeBtn').on('click', function () {
     let searchTerm = $('#employeeSearch').val().trim();
-    
+
     if (!searchTerm) {
       Swal.fire({
           icon: 'warning',
@@ -681,21 +682,21 @@ $(document).ready(function () {
 
     $.get("{{ route('search.employees') }}", { search: searchTerm }, function (response) {
       $('#searchSpinner').hide();
-      
+
       if (response.success && response.employees && response.employees.length > 0) {
         let resultsHtml = '';
         response.employees.forEach(emp => {
           let empId = emp.associate_id || emp.id;
           let empName = emp.as_name || emp.name;
-          
+
           resultsHtml += `
             <div class="employee-list-item">
               <div>
                 <strong class="text-success">${empId}</strong> - ${empName}
                 ${emp.unit_name ? `<br><small class="text-muted"><i class="fa fa-building"></i> ${emp.unit_name}</small>` : ''}
               </div>
-              <button type="button" class="btn btn-success btn-sm add-employee-btn" 
-                      data-emp-id="${empId}" 
+              <button type="button" class="btn btn-success btn-sm add-employee-btn"
+                      data-emp-id="${empId}"
                       data-emp-name="${empName}">
                 <i class="fa fa-plus"></i> Add
               </button>
@@ -712,46 +713,46 @@ $(document).ready(function () {
     });
   });
 
-  
+
   $(document).on('click', '.add-employee-btn', function () {
     let empId = $(this).data('emp-id');
     let empName = $(this).data('emp-name');
 
-    
+
     if (!employeeDetails[currentModalContext.tradeId]) {
       employeeDetails[currentModalContext.tradeId] = {};
     }
-    
+
     let currentEmployees = getCurrentEmployeesArray();
 
-    
-    let exists = currentEmployees.some(emp => 
+
+    let exists = currentEmployees.some(emp =>
       (emp.associate_id === empId || emp.id === empId)
     );
 
     if (!exists) {
-      
+
       currentEmployees.push({
         associate_id: empId,
         as_name: empName
       });
 
-      
+
       employeeDetails[currentModalContext.tradeId][currentModalContext.date] = currentEmployees;
 
       loadCurrentEmployees();
       updateEmployeeCountInTable();
-      
-      
+
+
       $(this).closest('.employee-list-item').remove();
-      
-      
+
+
       let remainingResults = $('#searchResults .employee-list-item').length;
       if (remainingResults === 0) {
         $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
       }
 
-      
+
       Swal.fire({
           icon: 'success',
           title: 'Employee Added',
@@ -770,37 +771,37 @@ $(document).ready(function () {
     }
   });
 
-  
+
   function updateEmployeeCountInTable() {
     let employees = getCurrentEmployeesArray();
     let count = employees.length;
 
-    
+
     let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
     let cell = row.find(`td:eq(${currentModalContext.cellIndex})`);
     cell.find('.employee-count').text(count);
 
-    
+
     updateRowTotal(row);
   }
 
-  
+
   function updateRowTotal(row) {
     let total = 0;
     row.find('td').slice(1, selectedDates.length + 1).each(function() {
       total += parseInt($(this).find('.employee-count').text()) || 0;
     });
-    
-    
+
+
     row.find(`td:eq(${selectedDates.length + 1})`).text(total);
-    
-    
+
+
     let rate = parseFloat(row.find('.rate').val()) || 0;
     let amount = (total * rate).toFixed(2);
     row.find('.amount').val(amount);
   }
 
-  
+
   $('#saveEmployeesBtn').on('click', function () {
     $('#employeeModal').modal('hide');
     Swal.fire({
@@ -813,7 +814,7 @@ $(document).ready(function () {
     });
   });
 
-  
+
   $('#saveBtn').on('click', function () {
       if (!currentData.unit_id || !currentData.line_id || !currentData.dates) {
           Swal.fire({
@@ -836,9 +837,9 @@ $(document).ready(function () {
           return;
       }
 
-      
+
       let allocations = [];
-      
+
       $('#allocationTable tbody tr').each(function() {
           let tradeId = $(this).data('trade-id');
           let tradeName = $(this).find('td:first').text();
@@ -847,18 +848,18 @@ $(document).ready(function () {
           let amount = parseFloat($(this).find('.amount').val()) || 0;
           let remark = $(this).find('.remark').val();
 
-          
+
           selectedDates.forEach((date, index) => {
               let employeeCount = parseInt($(this).find('td').eq(index + 1).find('.employee-count').text()) || 0;
-              
+
               if (employeeCount > 0) {
-                  
+
                   let employeesForDate = [];
                   if (employeeDetails[tradeId] && employeeDetails[tradeId][date]) {
                     employeesForDate = getEmployeesArray(tradeId, date);
                   }
-                  
-                  
+
+
                   let amountPerEmployee = employeeCount > 0 ? (amount / employeeCount) : 0;
 
                   allocations.push({
@@ -892,12 +893,12 @@ $(document).ready(function () {
           return;
       }
 
-      
+
       let dateCount = selectedDates.length;
       let tradeCount = $('#allocationTable tbody tr').length;
       let employeeRecordCount = allocations.length;
       let totalAmount = allocations.reduce((sum, alloc) => sum + parseFloat(alloc.amount), 0);
-      
+
       Swal.fire({
           title: '<div class="text-center"><i class="fa fa-save text-primary mb-3" style="font-size: 3rem;"></i></div>',
           html: `
@@ -928,7 +929,7 @@ $(document).ready(function () {
                           </div>
                       </div>
                   </div>
-                  
+
               </div>
           `,
           showCancelButton: true,
@@ -954,7 +955,7 @@ $(document).ready(function () {
           if (result.isConfirmed) {
               $('.spinner').show();
 
-              
+
               $.ajax({
                   url: "{{ route('employee.allocations.store') }}",
                   type: "POST",
@@ -1029,15 +1030,15 @@ $(document).ready(function () {
       });
   });
 
-  
+
   function getEmployeesArray(tradeId, date) {
     if (!employeeDetails[tradeId] || !employeeDetails[tradeId][date]) {
       return [];
     }
-    
+
     let employees = employeeDetails[tradeId][date];
-    
-    
+
+
     if (typeof employees === 'string') {
       try {
         employees = JSON.parse(employees);
@@ -1046,7 +1047,7 @@ $(document).ready(function () {
         employees = [];
       }
     }
-    
+
     return Array.isArray(employees) ? employees : [];
   }
 

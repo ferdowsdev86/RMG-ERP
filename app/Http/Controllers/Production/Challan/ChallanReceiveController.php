@@ -158,18 +158,18 @@ class ChallanReceiveController extends Controller
                             $wc->received_qty = $value['received_qty'];
                             $wc->save();
                             $total_challan_qty += $value['received_qty'];
-                            if($challanMaster->wash_type == 1)
-                            {
-                                $order = OrderEntry::where('order_id',$wc->order_id)->first();
-                                if(!in_array($challanMaster->unit_id,[8,17]))
-                                {
-                                    $order->wash_receive_qty = ($order->wash_receive_qty ?? 0) + $value['received_qty'];
-                                }else{
-                                    $order->wash_delivery_qty = ($order->wash_delivery_qty ?? 0) + $value['received_qty'];
-                                    $order->wash_reject_qty = ($order->wash_reject_qty ?? 0) + $value['reject_qty'];
-                                }
-                                $order->save();
-                            }
+                            // if($challanMaster->wash_type == 1)
+                            // {
+                            //     $order = OrderEntry::where('order_id',$wc->order_id)->first();
+                            //     if(!in_array($challanMaster->unit_id,[8,17]))
+                            //     {
+                            //         $order->wash_receive_qty = ($order->wash_receive_qty ?? 0) + $value['received_qty'];
+                            //     }else{
+                            //         $order->wash_delivery_qty = ($order->wash_delivery_qty ?? 0) + $value['received_qty'];
+                            //         $order->wash_reject_qty = ($order->wash_reject_qty ?? 0) + $value['reject_qty'];
+                            //     }
+                            //     $order->save();
+                            // }
 
                             if($challanMaster->wash_type != 3)
                             {
@@ -549,15 +549,15 @@ class ChallanReceiveController extends Controller
                             ];
                             if($challanMaster->wash_type == 1)
                             {
-                                $poData = MrPurchaseOrder::findOrFail($po->po_id);
-                                if(!in_array($challanMaster->unit_id,[8,17]))
-                                {
-                                    $poData->wash_receive_qty = ($poData->wash_receive_qty ?? 0) + $po->wash_receive_qty;
-                                }else{
-                                    $poData->wash_delivery_qty = ($poData->wash_delivery_qty ?? 0) + $po->wash_delivery_qty;
-                                    $poData->wash_reject_qty = (isset($po->wash_reject_qty) && $po->wash_reject_qty > 0 ? $po->wash_reject_qty : 0);
-                                }
-                                $poData->save();
+                                // $poData = MrPurchaseOrder::findOrFail($po->po_id);
+                                // if(!in_array($challanMaster->unit_id,[8,17]))
+                                // {
+                                //     $poData->wash_receive_qty = ($poData->wash_receive_qty ?? 0) + $po->wash_receive_qty;
+                                // }else{
+                                //     $poData->wash_delivery_qty = ($poData->wash_delivery_qty ?? 0) + $po->wash_delivery_qty;
+                                //     $poData->wash_reject_qty = (isset($po->wash_reject_qty) && $po->wash_reject_qty > 0 ? $po->wash_reject_qty : 0);
+                                // }
+                                // $poData->save();
                             }
                         }
                     }

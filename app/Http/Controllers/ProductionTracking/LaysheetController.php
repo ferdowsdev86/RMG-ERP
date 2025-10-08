@@ -31,62 +31,6 @@ class LaysheetController extends Controller
         ini_set('max_execution_time', 1500);
     }
 
-    private function rollEndBitUpdate($rolls)
-    {
-        // Step 1: Get grouped laysheet rolls
-        $laysheetsRolls = LaysheetRoll::whereIn('roll_no', $rolls)
-            ->select('id', 'roll_no', 'qty', 'remaining_qty')
-            ->orderBy('id', 'asc')
-            ->get()
-            ->groupBy('roll_no')
-            ->map(function ($group) {
-                return (object)[
-                    'remaining_qty' => $group->min('remaining_qty'),
-                    'data'          => $group->values()
-                ];
-            });
-
-        // Step 2: Update inventory in bulk
-        $st_inv_rolls = StInventory::whereIn('roll', $rolls)
-            ->select('id', 'roll', 'qty', 'laysheet_status', 'laysheet_remaining_qty')
-            ->get();
-
-        foreach ($st_inv_rolls as $inv) {
-            $remaining = $laysheetsRolls[$inv->roll]->remaining_qty ?? 0;
-            $inv->laysheet_status        = 1;
-            $inv->laysheet_remaining_qty = max(0, $remaining);
-            $inv->save();
-        }
-
-        // Step 3: Collect all LaysheetRoll updates first
-        $updates = [];
-        foreach ($laysheetsRolls as $value) {
-            $data = $value->data;
-            foreach ($data as $i => $roll) {
-                $newQty = $i > 0 ? $data[$i - 1]->remaining_qty : $roll->qty;
-                if ($newQty != $roll->qty) {
-                    $updates[$roll->id] = $newQty;
-                }
-            }
-        }
-
-        // Step 4: Apply updates in bulk
-        if (!empty($updates)) {
-            $caseSql = "CASE id ";
-            $ids = [];
-
-            foreach ($updates as $id => $qty) {
-                $ids[] = $id;
-                $caseSql .= "WHEN {$id} THEN {$qty} ";
-            }
-
-            $caseSql .= "END";
-
-            LaysheetRoll::whereIn('id', $ids)->update(['qty' => DB::raw($caseSql)]);
-        }
-    }
-
-
     public function index()
     {
         $data['can_approve']= auth()->user()->can('Laysheet Approve') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Data Entry');
@@ -527,8 +471,9 @@ class LaysheetController extends Controller
         return response()->json($inventory_rolls);
     }
 
-    public function order_color_issued_rolls(Request $request)
-    {
+    public function order_color_issued_rolls(Request $request){
+
+        
         $order_ids = $request->order_ids;
         $color_ids = $request->clr_id;
         $os_order_ids = array_filter($request->os_order_ids);
@@ -681,9 +626,6 @@ class LaysheetController extends Controller
                 {
                     LaysheetRoll::insert($rolls);
                 }
-                $rolls = collect($request->rolls)->pluck('roll_no')->unique()->filter()->values()->toArray();
-                StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 1]);
-                $this->rollEndBitUpdate($rolls);
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Laysheet data saved successfully';
@@ -725,15 +667,61 @@ class LaysheetController extends Controller
                 $laysheet->history = $history;
                 if($laysheet->update())
                 {
-                    $data['status'] = 'success';
-                    $data['message'] = 'Sent for approval';
+                    $counter = 0;
+                    $laysheetRolls =  LaysheetRoll::where('ls_id',$id)
+                    ->selectRaw('id,roll_no,remaining_qty')
+                    ->orderBy('id','asc')
+                    ->get()->groupBy('roll_no')->map(function($q){
+                        return [
+                            'roll_no' => $q->last()->roll_no,
+                            'remaining_qty' => $q->last()->remaining_qty,
+                        ];
+                    })->toArray();
+                    
+                    $rolls = array_keys($laysheetRolls);
+                    
+                    // $rolls = LaysheetRoll::where('ls_id',$id)
+                    // ->pluck('roll_no')
+                    // ->unique()
+                    // ->values()
+                    // ->toArray();
+                    // $laysheetRolls = LaysheetRoll::whereIn('roll_no',$rolls)
+                    // ->selectRaw('roll_no, SUM(used_qty) as used_qty')
+                    // ->groupBy('roll_no')
+                    // ->pluck('used_qty', 'roll_no')
+                    // ->toArray();
+                   
+                    $st_inv_roll = StInventory::whereIn('roll',$rolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $remaining = $laysheetRolls[$inv->roll]['remaining_qty'] ?? 0;
+                        // $remaining = $inv->qty - $used;
+                        $result = $inv->update([
+                            'laysheet_status'        => 1,
+                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                        ]);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }
+                    StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 1]);
+                    if($counter != count($rolls))
+                    {
+                        DB::rollBack();
+                        $data['message'] = 'Something is wrong!';
+                    }else{
+                        DB::commit();
+                        $data['status'] = 'success';
+                        $data['message'] = 'Sent for approval';
+                    }
+
                 }else{
                     $data['message'] = 'Failed to send';
                 }
             }else{
                 $data['message'] = 'No approver found for this unit';
             }
-             DB::commit();
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

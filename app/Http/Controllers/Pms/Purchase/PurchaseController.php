@@ -122,6 +122,7 @@ class PurchaseController extends BaseController
             $join->on('bm.po_id', '=', 'po.id')
                 ->whereIn('bm.status', [0, 1, 4]);
         })
+        ->leftJoin('pms.goods_received_notes as grn', 'grn.purchase_order_id', 'po.id')
         // ->leftJoin(DB::raw('(
         //         SELECT b1.*
         //         FROM pms.billing_master b1
@@ -170,6 +171,9 @@ class PurchaseController extends BaseController
             'cr.name as createdBy',
             'bm.status as audit_stage',
             'bm.invoice_file',
+            'grn.invoice_file as g_invoice',
+            'grn.vat_file as g_vat',
+            'grn.challan_file as g_challan',
             // DB::raw('MIN(poi.vat) as min_vat'),
             // DB::raw('MAX(poi.vat) as max_vat'),
             // DB::raw('CASE WHEN MIN(poi.vat) = MAX(poi.vat) THEN true ELSE false END as is_all_vat_same')

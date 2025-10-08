@@ -628,7 +628,7 @@
                                                             </th>
                                                             <td class="py-1 table-active font-weight-bold">CM</td>
                                                             <th class="border-right py-1">
-                                                                {{ $other_cost->cm }}
+                                                                {{ $other_cost->cm??0 }}
                                                             </th>
                                                         </tr>
 

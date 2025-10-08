@@ -304,6 +304,7 @@ class OrderService
         }
         if(($type == 'approval' && in_array($order->costing_status, [0,3])) || $type == 're-approval'){
             $this->orderProcessForApproval($order);
+            $order->update(['review_by' => auth()->user()->id]);
         }
     }
 

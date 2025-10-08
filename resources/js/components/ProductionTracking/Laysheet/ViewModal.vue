@@ -212,7 +212,7 @@
                                             <th>Total Lay</th>
                                             <th>Fabric Use In Lay (Yds)</th>
                                             <th>Balance End Bit (Yds)</th>
-                                            <th>Roll Short (Yds)</th>
+                                            <th>Access(+)/Short(-) (Yds)</th>
                                             <th>Remarks</th>
                                         </tr>
                                     </thead>

@@ -193,7 +193,7 @@ class OrderCostingApprovalController extends Controller
                         }
                     }
                     if($finalFlag == 1){
-                        OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 1]);
+                        OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 1, 'approve_by' => auth()->user()->id]);
                     }
                 }else{
                     OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 3]);
@@ -317,7 +317,7 @@ class OrderCostingApprovalController extends Controller
                                 }
                             }
                             if($finalFlag == 1){
-                                OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 1]);
+                                OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 1, 'approve_by' => auth()->user()->id]);
                             }
                         }else{
                             OrderEntry::where('order_id', $getProcess->subject_id)->update(['costing_status' => 3]);

@@ -597,12 +597,12 @@ class NewChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
-                    $orderData = OrderEntry::where('order_id',$order['order_id'])->first();
-                    if(in_array($request->unit,[8,17]))
-                    {
-                        $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) +  $order['transfer_qty'];
-                        $orderData->save();
-                    }
+                    // $orderData = OrderEntry::where('order_id',$order['order_id'])->first();
+                    // if(in_array($request->unit,[8,17]))
+                    // {
+                    //     $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) +  $order['transfer_qty'];
+                    //     $orderData->save();
+                    // }
                 }
                 if (count($pr_challan_wash_colors) > 0) {
                     PrChallanWashColor::insert($pr_challan_wash_colors);

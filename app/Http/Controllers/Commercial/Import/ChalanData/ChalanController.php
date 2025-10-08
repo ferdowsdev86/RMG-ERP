@@ -2450,7 +2450,7 @@ class ChalanController extends Controller
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
             return $q;
         });
-dd($pi);
+
         $details_size = DB::table('cm_pi_size_details as a')
             // ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
             ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')

@@ -834,7 +834,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="12" class="text-center text-danger">No Roll
+                                                            <td colspan="11" class="text-center text-danger">No Roll
                                                                 Selected</td>
                                                         </tr>
                                                     </template>
@@ -911,37 +911,30 @@
                                                         <td><input type="text" v-model="rollSearch.sup_roll_no" class="form-control" placeholder="Search Supplier Roll No"/></td>
                                                         <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
                                                         <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
-                                                        <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch()"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
+                                                        <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
                                                     </tr>
-                                                    <template v-if="rollLoader">
-                                                        <tr>
-                                                            <td colspan="8" class="text-center"><i class="fa fa-spinner fa-spin"></i> Loading Roll Data...</td>
+                                                    <template v-if="orderColorRollList.length > 0">
+                                                        <tr v-for="(roll,i) in orderColorRollList" :key="i">
+                                                            <td class="text-center">
+                                                                <div class="custom-control custom-checkbox">
+                                                                    <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" :checked="selectedOrderRolls.includes(roll.roll_no) ? true : false" @change="select_single_item()" v-model="selectedOrderRolls" :value="roll.roll_no">
+                                                                    <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
+                                                                </div>
+                                                            </td>
+                                                            <td class="text-center">{{ i+1 }}</td>
+                                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                            <td class="text-center">{{ roll.shade }}</td>
+                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                            <td class="text-center">{{ roll.qty }}</td>
+                                                            <td class="text-center">{{ roll.os_order_code ? roll.os_order_code : roll.order_code }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-else>
-                                                        <template v-if="orderColorRollList.length > 0">
-                                                            <tr v-for="(roll,i) in orderColorRollList" :key="i">
-                                                                <td class="text-center">
-                                                                    <div class="custom-control custom-checkbox">
-                                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" :checked="selectedOrderRolls.includes(roll.roll_no) ? true : false" @change="select_single_item()" v-model="selectedOrderRolls" :value="roll.roll_no">
-                                                                        <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
-                                                                    </div>
-                                                                </td>
-                                                                <td class="text-center">{{ i+1 }}</td>
-                                                                <td class="text-center">{{ roll.roll_no }}</td>
-                                                                <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                                <td class="text-center">{{ roll.shade }}</td>
-                                                                <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                                                <td class="text-center">{{ roll.qty }}</td>
-                                                                <td class="text-center">{{ roll.os_order_code ? roll.os_order_code : roll.order_code }}</td>
-                                                            </tr>
-                                                        </template>
-                                                        <template v-else>
-                                                            <tr>
-                                                                <td colspan="8" class="text-center text-danger">No Roll Data Found</td>
-                                                            </tr>
-                                                        </template>
-                                                     </template>
+                                                        <tr>
+                                                            <td colspan="8" class="text-center text-danger">No Roll Data Found</td>
+                                                        </tr>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -1243,9 +1236,7 @@ export default {
             html5QrCode: null,
             currentFacingMode: 'user',
             isScanning: false,
-            errorMessage:null,
-            rollLoader:false,
-            delayTimeout:null
+            errorMessage:null
         };
     },
     created(){
@@ -1553,15 +1544,10 @@ export default {
         },
         rollListModalShow()
         {
-            this.rollLoader = true;
+            this.resetRollSearch();
+            this.checkAll = false;
             this.rollListModal = true;
-            this.searchOrderColorRoll().then(() => {
-                this.rollLoader = false;
-                this.resetRollSearch();
-                this.checkAll = false;
-                
-                this.selectedOrderRolls = this.fields.rolls.length > 0 ? this.fields.rolls.map(item => item.roll_no) : [];
-            });
+            this.selectedOrderRolls = this.fields.rolls.length > 0 ? this.fields.rolls.map(item => item.roll_no) : [];
         },
         select_all()
         {
@@ -1900,39 +1886,16 @@ export default {
             }
         },
 
-        // async updateRollEndBit(roll,type)
-        // {
-        //     await axios.post(`/production/laysheet-roll-end-bit-update`,{...roll,type});
-        // },
-        // debounceUpdateRollEndBit(roll,type) {
-        //     clearTimeout(roll._debounceTimer);
-        //     roll._debounceTimer = setTimeout(() => {
-        //         this.updateRollEndBit(roll,type);
-        //     }, 600);
-        // },
-
         calculateRollUsedData(roll)
         {
-
             if(parseFloat(roll.remaining_qty) < 0)
             {
                 roll.remaining_qty = 0;
+
             }
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
-            const total_qty = parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0);
-            const max_qty = parseFloat(roll.qty||0) + (parseFloat(roll.qty||0) * 0.2);
-            if(parseFloat(total_qty) > parseFloat(max_qty))
-            {
-                $.notify(`Short qty can't be greater than 20% of roll qty`,'error');
-                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
-                roll.short_qty = null;
-                this.calculateTotal();
-                // this.debounceUpdateRollEndBit(roll,'update');
-                return;
-            }
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             this.calculateTotal();
-            // this.debounceUpdateRollEndBit(roll,'update');
         },
 
         calculateRollData(roll)
@@ -1940,23 +1903,6 @@ export default {
             roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
             roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
-            const total_qty = parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0);
-            const max_qty = parseFloat(roll.qty||0) + (parseFloat(roll.qty||0) * 0.2);
-            if(parseFloat(total_qty) > parseFloat(max_qty))
-            {
-                $.notify(`Short qty can't be greater than 20% of roll qty`,'error');
-                roll.lay = null;
-                roll.used_qty = null;
-                roll.remaining_qty = null;
-                roll.short_qty = null;
-                 let ttl_lay = 0;
-                this.fields.rolls.forEach(roll => {
-                    ttl_lay += parseInt(roll.lay||0);
-                    roll.total_lay = ttl_lay;
-                });
-                this.calculateTotal();
-                return;
-            }
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             let ttl_lay = 0;
             this.fields.rolls.forEach(roll => {

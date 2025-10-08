@@ -88,7 +88,7 @@
                                             ]" 
                                             label="label" 
                                             :reduce="(item) => item.value" :id="label"> </v-select>
-                                        <label :for="i+'bundle_category_'+j">Bundle category</label>
+                                        <label :for="i+'bundle_category_'+j">Production Type</label>
                                     </div>
                                 </div>
                                 <div class="col-2 mt-2 p-1">

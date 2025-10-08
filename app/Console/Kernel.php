@@ -124,8 +124,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('prod:target-create')
             ->dailyAt('6:00');
 
-        $schedule->command('update:post-cm')
-            ->dailyAt('4:00');
+        // $schedule->command('update:post-cm')
+        //     ->dailyAt('4:00');
 
         // $schedule->command('oracle:import-production-infos')
         // ->everyThreeHours();

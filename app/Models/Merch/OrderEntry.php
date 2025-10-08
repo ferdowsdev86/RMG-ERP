@@ -17,7 +17,9 @@ class OrderEntry extends Model
     protected $primaryKey = 'order_id';
     protected $fillable = ['order_code', 'res_id', 'unit_id', 'prod_unit', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id',
     'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status',
-    'changed_unit_id','tna_status','mr_team_id', 'order_type','product_no','lsa_status','bulk_consumption', 'cons_updated_by', 'cons_updated_at', 'mail_status', 'is_tba', 'os_status', 'os_qty'];
+    'changed_unit_id','tna_status','mr_team_id', 'order_type','product_no','lsa_status','bulk_consumption', 'cons_updated_by', 'cons_updated_at', 'mail_status', 'is_tba', 'os_status', 'os_qty',
+'wash_receive_qty','wash_delivery_qty','wash_reject_qty','wash_send_qty'
+];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
     protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];

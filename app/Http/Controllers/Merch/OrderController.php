@@ -2366,6 +2366,12 @@ class OrderController extends Controller
                 ->where("a.mr_style_stl_id", $order->style->stl_id)
                 ->select("b.wash_name")
                 ->get() ?? null;
+            $userIds = collect([
+                $order->created_by,
+                $order->review_by,
+                $order->approved_by,
+            ])->filter()->unique()->values();
+            
             $user_information = DB::table("users")
                 ->leftJoin(
                     "hr_as_basic_info",
@@ -2391,47 +2397,16 @@ class OrderController extends Controller
                     "hr_designation.hr_designation_name as designation_name",
                     "hr_department.hr_department_name as department_name"
                 )
-                ->whereIn('users.id', [$order->created_by, $order->updated_by])
-                ->get();
-
-            $order->prepared_by = collect($user_information)
-                ->where("user_id", $order->created_by)
-                ->first();
+                ->whereIn('users.id', $userIds)
+                ->get()
+                ->keyBy('user_id');
+            $order->prepared_by = $user_information[$order->created_by]??[];
 
             if ($order->costing_status == 1) {
-                $approval_history = DB::table("mr_common_approval")
-                    ->where("approval_name", "order_costing")
-                    ->where("subject_id", $id)
-                    ->get();
-                if (count($approval_history) == 0) {
-                    if (isset($order->updated_by)) {
-                        $order->checked_by = collect($user_information)
-                            ->where("user_id", $order->updated_by)
-                            ->first();
-                        $order->approved_by = collect($user_information)
-                            ->where("user_id", $order->updated_by)
-                            ->first();
-                    } else {
-                        $order->checked_by = collect($user_information)
-                            ->where("user_id", $order->created_by)
-                            ->first();
-                        $order->approved_by = collect($user_information)
-                            ->where("user_id", $order->created_by)
-                            ->first();
-                    }
-                } else {
-                    $order->checked_by = collect($user_information)
-                        ->where(
-                            "user_id",
-                            $approval_history->first()->causer_id
-                        )
-                        ->first();
-                    $order->approved_by = collect($user_information)
-                        ->where("user_id", $approval_history->last()->causer_id)
-                        ->first();
-                }
+                $order->checked_by = $user_information[$order->review_by]??[];;
+                $order->approved_by = $user_information[$order->approve_by]??[];
             }
-
+            
             $pagesize = "";
 
             // bom and costing information;
@@ -2624,7 +2599,29 @@ class OrderController extends Controller
                                 $totalPrice += ($pi->pi_value/$pi->pi_qty);
                             }
                         }
+                        // Store the value of the first 'uom' for comparison to avoid redundant calls
+                        $pi_uom = (int)collect($getPI[$q['id']])->pluck('uom')->first();
                         if($totalPrice > 0){
+                            
+                            // Check if uom is 13 or 17
+                            if ($pi_uom == 13 || $pi_uom == 17) {
+                                $totalSetPrice = 0;
+
+                                // Iterate over the getPI array and calculate total price
+                                foreach ($getPI[$q['id']] as $pi) {
+                                    if ($pi->pi_value > 0 && $pi->pi_qty > 0) {
+                                        // Simplified perSetPrice calculation
+                                        $perSetPrice = ($pi->pi_value / $pi->pi_qty) / ($pi->garments_qty / $pi->pi_qty);
+                                        $totalSetPrice += $perSetPrice;
+                                    }
+                                }
+
+                                // If totalSetPrice is greater than 0, assign to totalPrice
+                                if ($totalSetPrice > 0) {
+                                    $totalPrice = $totalSetPrice;
+                                }
+                            }
+
                             $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
                             if($q['pi_consumption'] > 0){
                                 $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
@@ -2634,7 +2631,7 @@ class OrderController extends Controller
                             if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
                                 $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
                             }
-                            if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 8){
+                            if($pi_uom == 8){
                                 if(isset($getConePiDetails[$q['id']])){
                                     $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
                                     $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;

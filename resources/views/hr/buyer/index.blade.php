@@ -27,6 +27,7 @@
     <div class="row">
         @if(count($templates) > 0)
             @foreach($templates as $key => $tem)
+            @if(isset($unit[$tem->hr_unit_id]))
             <div class="col-sm-4">
                 <a href="{{url('hr/buyer/sync/'.$tem->id)}}" class="iq-card iq-card-block iq-card-stretch iq-card-height">
                     <div class="iq-card-body text-center">
@@ -41,6 +42,7 @@
                     </div>
                 </a>
             </div>
+            @endif
             @endforeach
         @else
             <div class="col-sm-4">

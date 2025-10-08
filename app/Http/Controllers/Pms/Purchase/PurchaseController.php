@@ -108,15 +108,30 @@ class PurchaseController extends BaseController
 
     public function po_audit_data(Request $e)
     {
+        // DB::enableQueryLog();
         $qry = DB::table('pms.purchase_orders as po')
         ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as cr', 'cr.id', 'po.created_by')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
         // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
-        ->leftJoin('pms.billing_master as bm', function($join) {
-            $join->on('bm.po_id', '=', 'po.id');
-                // ->whereIn('bm.status', ['0', '1', '4']);
+        // ->leftJoin('pms.billing_master as bm', function($join) {
+        //     $join->on('bm.po_id', '=', 'po.id');
+        //         // ->whereIn('bm.status', ['0', '1', '4']);
+        // })
+        ->leftJoin('pms.billing_master as bm', function ($join) {
+            $join->on('bm.po_id', '=', 'po.id')
+                ->whereIn('bm.status', [0, 1, 4]);
         })
+        // ->leftJoin(DB::raw('(
+        //         SELECT b1.*
+        //         FROM pms.billing_master b1
+        //         INNER JOIN (
+        //             SELECT po_id, MAX(id) as max_id
+        //             FROM pms.billing_master
+        //             WHERE status IN (0, 1, 4)
+        //             GROUP BY po_id
+        //         ) b2 ON b2.max_id = b1.id
+        //     ) as bm'), 'bm.po_id', '=', 'po.id')
         // ->leftJoin('pms.purchase_order_amends as poa', function($join) {
         //     $join->on('poa.id', '=', 'bm.po_amend_id');
         // })
@@ -177,10 +192,10 @@ class PurchaseController extends BaseController
         // ->when($e->from_date && $e->to_date, function($q) use ($e){
         //     $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
         // })
-        ->where(function ($query) {
-            $query->whereIn('bm.status', [0, 1, 4])
-                ->orWhereNull('bm.id');
-        })
+        // ->where(function ($query) {
+        //     $query->whereIn('bm.status', [0, 1, 4])
+        //         ->orWhereNull('bm.billing_status');
+        // })
         ->whereIn('po.verify_status', [$e->audited])
         ->when($e->from_date && $e->to_date, function($q) use ($e) {
             $q->whereBetween(DB::raw('COALESCE(poa.created_at, po.po_date)'), [
@@ -189,6 +204,8 @@ class PurchaseController extends BaseController
             ]);
         })
         ->groupBy('po.id')
+        // ->havingRaw('(MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)')
+        // HAVING (MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)
         ->orderBy('po.po_date', 'desc')
         ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {
@@ -198,7 +215,21 @@ class PurchaseController extends BaseController
         } else {
             $per_page = $e->per_page;
         }
+        // $qry->get();
+        // dd(DB::getQueryLog());
         $qry = $qry->paginate($per_page);
+
+        $poIds = $qry->pluck('id');
+        $bills = DB::table("pms.billing_master")->select("po_id", "status", "invoice_file")->whereIn("po_id", $poIds)->get()->keyBy("po_id");
+
+        $updatedData = $qry->getCollection()->map(function ($po) use ($bills) {
+            $bill = $bills->get($po->id);
+            $po->audit_stage = $bill->status ?? null;
+            $po->invoice_file = $bill->invoice_file ?? null;
+            return $po;
+        });
+
+        $qry->setCollection($updatedData);
         
         return new QueryBuilderBaseDataTableCollection($qry);
     }

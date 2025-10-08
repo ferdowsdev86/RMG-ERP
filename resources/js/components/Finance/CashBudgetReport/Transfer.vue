@@ -120,6 +120,7 @@
                         <td class="text-center">{{ formatDate(dt.created_at) }}</td>
                         <td>
                           <span class="badge badge-warning" v-if="dt.status == 0"> Pending</span>
+                          <span class="badge badge-primary" v-if="dt.status == 3"> HOD Draft</span>
                           <span class="badge badge-info" v-if="dt.status == 4"> HOD Approved</span>
                           <span class="badge badge-success" v-if="dt.status == 1"> Approved</span>
                           <span class="badge badge-danger" v-if="dt.status == 2"> Rejected</span>

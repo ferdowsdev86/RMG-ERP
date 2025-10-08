@@ -46,7 +46,7 @@ class BudgetController extends Controller{
         try {
             // update employee budget
             foreach ($budgetData as $key => $ftc) {
-                if (isset($ftc['approved_amount']) && $ftc['approved_amount'] > 0) {
+                if (isset($ftc['approved_amount'])) {
                     $dt = DB::table('pms.cash_budget_employee')
                         ->where('id', $ftc['cbe_id'])
                         ->update([
@@ -88,13 +88,42 @@ class BudgetController extends Controller{
                 }
             }
 
-            // Update transfer
-            $master = DB::table('pms.cash_budget_transfer')
+            // Get all related child IDs based on the transfer ID
+            $cbtcCbtIds = DB::table('pms.cash_budget_transfer_child')
+                ->where('cash_budget_transfer_id', $id)
+                ->pluck('id')
+                ->unique();
+
+            // Get all unique `budget_input_by` users related to the children
+            $budgetUsers = DB::table('pms.cash_budget_employee')
+                ->select('budget_input_by')
+                ->whereIn('cash_budget_transfer_child_id', $cbtcCbtIds)
+                ->distinct()
+                ->pluck('budget_input_by');
+
+            // Get the approval statuses for all users at once
+            $approvalStatuses = DB::table('pms.cash_budget_employee')
+                ->whereIn('budget_input_by', $budgetUsers)
+                ->where('budget_approved_by', '>', 0)
+                ->pluck('budget_input_by');
+
+            // Check if all users have at least one approval
+            $allApproved = $budgetUsers->every(function ($userId) use ($approvalStatuses) {
+                return $approvalStatuses->contains($userId);
+            });
+
+            // Determine the final status
+            $finalStatus = $allApproved ? 4 : 3;
+
+            // Update the transfer record
+            DB::table('pms.cash_budget_transfer')
                 ->where('id', $cbtId)
                 ->update([
-                    'budget_amount' => collect($cbtcData)->sum()??0,
-                    'status' => 4,
+                    'budget_amount' => collect($cbtcData)->sum() ?? 0,
+                    'status' => $finalStatus,
                 ]);
+
+                
             if(!$master) {
                 DB::rollBack();
                 $data['message'] = "Something wrong, please reload this page and try again";

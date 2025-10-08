@@ -145,7 +145,7 @@
                       <th>VAT Amount</th>
                       <th>Tax %</th>
                       <th>Tax Amount</th>
-                      <th>Attachment</th>
+                      <th style="width: 120px;">Attachment</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -191,7 +191,7 @@
                         <td class="text-center">
                           <a class="text-primary" @click="getPoInfo(dt.id)">{{
                             dt.reference_no
-                          }}</a>
+                          }}</a> <a style="float: right;" target="_blank" :href="origin + '/pms/billing-audit/po-invoice-print/' + dt.id"><i style="font-size: 20px;" class="las la-file-invoice"></i></a>
                         </td>
                         <td class="text-center">
                           <label
@@ -243,7 +243,12 @@
                           />
                         </td>
                         <td>
-                          <a v-if="dt.invoice_file" target="_blank" :href="origin + '/' + dt.invoice_file"><i style="font-size: 30px;" class="las la-paperclip"></i></a>
+                          <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+                            <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
+                            <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
+                            <a class="btn btn-sm btn-outline-success" title="Challan" v-if="dt.g_challan" target="_blank" :href="origin + '/' + dt.g_challan"><i style="font-size: 16px;" class="las la-paperclip"></i> Challan</a>
+                          </template>
+                          
                           <template v-else>N/a</template>
                         </td>
                       </tr>

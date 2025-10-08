@@ -2369,7 +2369,7 @@ class OrderController extends Controller
             $userIds = collect([
                 $order->created_by,
                 $order->review_by,
-                $order->approved_by,
+                $order->approve_by,
             ])->filter()->unique()->values();
             
             $user_information = DB::table("users")
@@ -2754,7 +2754,7 @@ class OrderController extends Controller
             $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
                 ->where("order_id", $ordId)
                 ->get();
-            
+
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')

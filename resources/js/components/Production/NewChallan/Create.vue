@@ -619,7 +619,7 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" colspan="6"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="7"><b>Total</b></td>
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>

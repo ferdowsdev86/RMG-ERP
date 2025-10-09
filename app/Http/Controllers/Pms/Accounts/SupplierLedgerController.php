@@ -785,7 +785,7 @@ class SupplierLedgerController extends Controller
         // dd($supplier_id, $sup_type);
         $bill_type = request()->has('bill_type') ? request()->bill_type : '';
         $unit = request()->has('unit') ? request()->unit : '';
-
+        // dd($bill_type);
         $units = "";
         if($unit){
             if(in_array('-1', $unit)){
@@ -1364,10 +1364,22 @@ class SupplierLedgerController extends Controller
 
         $uarr = collect();
         // Get all unique keys from both collections
-        $allKeys = $brcv_unit_summary->keys()->merge($unit_summary->keys())->unique();
+        $allKeys = [];
+        if($bill_type && in_array($bill_type, [2, 3])){
+            $allKeys = $unit_summary->keys();
+        } else {
+            $allKeys = $brcv_unit_summary->keys()->merge($unit_summary->keys())->unique();
+        }
+        
         $get_units = Unit::select('hr_unit_id', 'hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach ($allKeys as $key) {
-            $amountOne = optional($brcv_unit_summary->get($key))->due_amount ?? 0;
+            $amountOne = 0;
+            if($bill_type && in_array($bill_type, [2, 3])){
+
+            } else {
+                $amountOne = optional($brcv_unit_summary->get($key))->due_amount ?? 0;
+            }
+            
             $amountTwo = optional($unit_summary->get($key))->due_amount ?? 0;
             // Use original key as array key, and include it in the object
             $uarr->put($key, (object)[

@@ -882,6 +882,8 @@ class OsOrdersController extends Controller
         if (
             empty($request->from_date) &&
             empty($request->to_date) &&
+            empty($request->month) &&
+            empty($request->year) &&
             empty($request->unit) &&
             (empty($request->brand) || count($request->brand) === 0) &&
             empty($request->stl_id) &&
@@ -1052,7 +1054,7 @@ class OsOrdersController extends Controller
                 $q->clr_qty = $q->po_clr_qty - $q->already_transfer;
                 $q->max_transfer_qty = $q->clr_qty;
                 $q->clr_name = '-';
-                $q->clr_id = null;
+                $q->clr_id = $q->act_clr_id;
                 $q->clr_qty = 0;
                 $q->po_no = $this->modifyStringRandomly($q->act_po_no);
                 return $q;

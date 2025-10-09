@@ -293,10 +293,13 @@
                 );*/
                 this.reportShow = false;
                 setTimeout(() => this.reportShow = true, 200);
+            },
+            dateChange(from, to) {
+                
             }
         },
         mounted(){
-            
+
             
         }
     }

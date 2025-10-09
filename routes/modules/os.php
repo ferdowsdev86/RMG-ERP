@@ -53,7 +53,7 @@ Route::group(['namespace' => 'OS'], function () {
 
     // production report
     Route::get('os-production-report-data', 'OsProductionController@report');
-    
+    Route::get('os-orders-color-report', 'OsProductionController@orderClrReport');    
 });
 
 Route::get('/os/{any}', function () {

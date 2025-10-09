@@ -150,24 +150,24 @@
                                             <th>Order Qty</th>
                                             <th>Style</th>
                                             <th>Original Style</th>
-                                            <th>Clr Name</th>
-                                            <th>Clr Code</th>
+                                            <th>Orinial Clr Name</th>
+                                            <th>GSL Clr Name</th>
                                             <th>Clr Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(item, index) in result_data.data" :key="index">
-                                            <td>{{ index + 1 }}</td>
-                                            <td>{{ item.odd }}</td>
-                                            <td>{{ item.shortcode }}</td>
-                                            <td>{{ item.os_order_code }}</td>
-                                            <td>{{ item.mr_order_code }}</td>
-                                            <td>{{ item.order_qty }}</td>
-                                            <td>{{ item.style }}</td>
-                                            <td>{{ item.mr_style }}</td>
-                                            <td>{{ item.clr_name }}</td>
-                                            <td>{{ item.clr_code ?? '-' }}</td>
-                                            <td>{{ item.clr_qty }}</td>
+                                            <td class="bg-custom">{{ index + 1 }}</td>
+                                            <td class="bg-custom">{{ item.odd }}</td>
+                                            <td class="bg-custom">{{ item.shortcode }}</td>
+                                            <td class="bg-custom">{{ item.os_order_code }}</td>
+                                            <td class="bg-custom">{{ item.mr_order_code }}</td>
+                                            <td class="bg-custom">{{ item.order_qty }}</td>
+                                            <td class="bg-custom">{{ item.style }}</td>
+                                            <td class="bg-custom">{{ item.mr_style }}</td>
+                                            <td class="bg-custom">{{ item.clr_name }}</td>
+                                            <td class="bg-custom">{{ item.clr_id ?? '-' }}</td>
+                                            <td class="bg-custom">{{ item.clr_qty }}</td>
                                         </tr>
                                         <tr v-if="result_data.data.length === 0">
                                             <td colspan="11" class="text-center">

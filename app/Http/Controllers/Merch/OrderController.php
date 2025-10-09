@@ -2757,7 +2757,7 @@ class OrderController extends Controller
 
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
-                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id')
+                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $ordId)
                 ->where('pd.pi_value', '>', 0)
@@ -2810,6 +2810,9 @@ class OrderController extends Controller
                 $q["sup_id"] = $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
                 $q["cnt_id"] = $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
                 $q["sup_name"] = $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
+                if($q['sup_name'] != '') {
+                    $q['sup_name'] = Str::limit($q["sup_name"], 20);
+                }
                 $q["sup_address"] = $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
                 $q["sup_type"] = $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
                 $q["status"] = $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
@@ -2819,7 +2822,21 @@ class OrderController extends Controller
                 $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
                 $q['precost_req_qty'] = round($unit_consumption * $ordQty, 2);
                 $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
+                if($q["item_name"] == 'Thread'){
+                    $size = $q["size"]??0;
+                    if(isset($q['uom']) && $q['uom'] == 'Cone' && $size > 0){
+                        $q['precost_req_qty'] = ceil(($ordQty * $unit_consumption) / (float)$size);
+                        $q['precost_value'] = number_format((float)($q['precost_unit_price'] * $q['precost_req_qty']), 4, '.', '');
+                    }
+                    if($size > 0){
+                        $q['total_price'] = number_format((float)(($unit_consumption * $q['precost_unit_price']) / (float)$size), 4, '.', '');
+                    }
+                }
+                
                 $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
+                if($q['art_name'] != '') {
+                    $q['art_name'] = Str::limit($q["art_name"], 20);
+                }
                 $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                 $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";
 
@@ -2880,8 +2897,45 @@ class OrderController extends Controller
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
+            $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
+                ->select('opr_id', 'opr_name', 'uom', 'unit_price')
+                ->leftJoin(
+                    "mr_operation AS o",
+                    "oc.mr_operation_opr_id",
+                    "=",
+                    "o.opr_id"
+                )
+                ->where("oc.mr_order_entry_order_id", $ordId)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $otherCosting = DB::table("mr_order_bom_other_costing")
+                ->where("mr_order_entry_order_id", $ordId)
+                ->first();
+            $summary = [];
+            $summary['fabric_bom'] = number_format((float)collect($poBomNCosting)->where('mcat_id', 1)->sum('total_price')??0, 4, '.', '');
+            $summary['trims_bom'] = number_format((float)collect($poBomNCosting)->where('mcat_id', '!=', 1)->sum('total_price')??0, 4, '.', '');
+
+            $summary['cm'] = number_format((float)($otherCosting->cm??0), 4, '.', '');
+            $summary['extra']['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
+            $summary['extra']['commercial_cost'] = number_format((float)($otherCosting->commercial_cost??0), 4, '.', '');
+            $summary['extra']['inspection_cost'] = number_format((float)($otherCosting->inspection_cost??0), 4, '.', '');
+            $summary['extra']['freight_cost'] = number_format((float)($otherCosting->freight_cost??0), 4, '.', '');
+            $summary['extra']['courier_cost'] = number_format((float)($otherCosting->courier_cost??0), 4, '.', '');
+            $summary['extra']['certificate_cost'] = number_format((float)($otherCosting->certificate_cost??0), 4, '.', '');
+            $summary['extra']['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
+            $summary['extra']['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
+            $summary['net_fob'] = number_format((float)($otherCosting->net_fob??0), 4, '.', '');
+            $summary['sp_costing'] = collect($data['special_operations'])->sum('unit_price')??0;
+            $summary['extra_costing'] = collect($summary['extra'])->sum()??0;
+            $summary['buyer_comission_percent'] = $otherCosting->buyer_comission_percent??0;
+            $summary['agent_comission_percent'] = $otherCosting->agent_comission_percent??0;
+            $summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 2, '.', '');
+            $summary['buyer_fob'] = number_format((float)($otherCosting->buyer_fob??0), 4, '.', '');
+            $summary['total_fob'] = $summary['agent_fob'];
+            $data['summary'] = $summary;
             $data["type"] = "success";
-            $data['values'] = $poBomNCosting;
+            $data['values'] = $poBomNCosting->values();
         } catch (\Exception $e) {
             $data["type"] = "error";
             $data["message"] = $e->getMessage();
@@ -2894,6 +2948,12 @@ class OrderController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            // order update
+            OrderEntry::where('order_id', $request->order_id)
+                ->update([
+                    'order_status' => 'Completed'
+                ]);
+                
             // other bom costing
             $d = DB::table('mr_order_bom_other_costing')
                 ->where('mr_order_entry_order_id', $request->order_id)
@@ -2907,7 +2967,9 @@ class OrderController extends Controller
             foreach ($request->bom as $key => $bom) {
                 $updateBom[] = [
                     'data' => [
-                        'post_price' => $bom['post_price']
+                        'post_price' => $bom['post_price'],
+                        'pi_consumption' => $bom['pi_consumption'],
+                        'pi_qty' => $bom['pi_qty']
                     ],
                     'keyval' => $bom['id']
                 ];

@@ -209,8 +209,11 @@
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
                               >Yes</label
                             >
-                            <label for="" v-else class="badge badge-warning"
-                              >Bill Not Submitted</label
+                            <label for="" v-else class="badge" :class="dt.bill_status == 1 ? 'badge-info' : 'badge-warning'"
+                              >
+                              <template v-if="dt.bill_status == 1">Bill Submitted</template>
+                              <template v-if="dt.bill_status == 0">Bill Not Submitted</template>
+                            </label
                             >
                           </td>
                           <td class="text-center">{{ dt.unit }}</td>
@@ -476,7 +479,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price - dt.vat) * (tax_p / 100);
+      let tax = (dt.total_price) * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

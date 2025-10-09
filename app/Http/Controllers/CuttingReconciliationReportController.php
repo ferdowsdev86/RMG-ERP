@@ -121,6 +121,7 @@ class CuttingReconciliationReportController extends Controller
         ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
         ->whereIn('si.ref_order_id',$order_ids)
         ->whereIn('sid.clr_id',$clr_ids)
+        ->where('sid.approved_consumption','>',0)
         ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
         ->groupBy('si.ref_order_id','sid.clr_id')
         ->get()
@@ -146,7 +147,7 @@ class CuttingReconciliationReportController extends Controller
         ->selectRaw("
             l.id AS laysheet_id,l.cpm_id,lr.roll_no,lr.id,
             lr.replaced_qty AS replaced_qty,
-            lr.defect_panel AS defect_panel,
+            l.defect_panel AS defect_panel,
             lr.lay as total_lay,l.total_fabric_cutting_qty,l.total_fabric_qty,
             lr.used_qty as total_fabric_used_qty,CASE WHEN lr.remaining_qty < 0 THEN 0 ELSE lr.remaining_qty END as remaining_qty
         ")
@@ -160,7 +161,9 @@ class CuttingReconciliationReportController extends Controller
                 return $l->first()->total_fabric_cutting_qty;
             })->sum();
             $cpm_data->replaced_qty = $q->sum('replaced_qty');
-            $cpm_data->defect_panel = $q->sum('defect_panel');
+            $cpm_data->defect_panel = $q->groupBy('laysheet_id')->map(function($q){
+                return $q->first()->defect_panel ?? 0;
+            })->sum();
             $cpm_data->total_lay = $q->sum('total_lay');
             $cpm_data->total_fabric_used_qty = $q->sum('total_fabric_used_qty');
             $q->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){

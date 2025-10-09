@@ -18,6 +18,10 @@ class OsProductionController extends Controller
             $data['unit_list'] = collect($data['unit_select_list'])->pluck('shortcode', 'id');
             $data['buyer_list'] = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
             $data['color_list'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $data['os_orders'] = DB::table('mbm_os.os_orders')->select('id', 'os_order_code')->get();
+            $data['os_styles'] = DB::table('mbm_os.os_orders')->select('style')->distinct()->get();
+            $data['clr'] = DB::table('mr_material_color')->select('clr_id','clr_name','clr_code')->get();
+            $data['gsl_clr'] = DB::table('mbm_os.os_order_color')->select('clr_id as gsl_clr_name')->distinct()->get();
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,4,5,9])->orderBy('opr_id', 'asc')->get()->toArray();
             $data['operation_types'][] = [
                 'opr_id' => 8,
@@ -939,10 +943,83 @@ class OsProductionController extends Controller
                 'data' => $getProd,
                 'summary' => $summary,
             ];
+
+            // dd($data);
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function orderClrReport(Request $request)
+    {
+        $request->validate([
+            'from_date' => 'required|date',
+            'to_date' => 'required|date|after_or_equal:from_date',
+            'unit_id' => 'nullable|integer',
+            'os_orders' => 'nullable|integer',
+            'clr' => 'nullable|integer',
+            'gsl_clr' => 'nullable|integer'
+        ]);
+
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
+        $unitId = $request->input('unit_id');
+        $osOrder = $request->input('os_orders');
+        $clr = $request->input('clr');
+        $style = $request->input('style');
+        $gsl_clr = $request->input('gsl_clr');
+
+        $query = DB::table('mbm_os.os_order_color as ooc')
+            ->select(
+                'oo.os_order_code',
+                'oo.mr_order_code',
+                DB::raw('SUM(oo.order_qty) as order_qty'),
+                'oo.style',
+                'oo.mr_style',
+                'ou.unit_name',
+                'ou.shortcode',
+                'oo.odd',
+                'ooc.clr_id',
+                'mmc.clr_code',
+                'mmc.clr_name',
+                'mmc.clr_addt_name',
+                DB::raw('SUM(ooc.clr_qty) as clr_qty')
+            )
+            ->leftJoin('mbm_os.os_orders as oo', 'oo.id', '=', 'ooc.os_order_id')
+            ->leftJoin('mbm_os.os_units as ou', 'ou.id', '=', 'ooc.os_unit_id')
+            ->leftJoin('cuttingedgedb.mr_material_color as mmc', 'mmc.clr_id', '=', 'ooc.clr_id')
+            ->whereBetween('oo.odd', [$fromDate, $toDate]);
+
+        if (!empty($unitId)) {
+            $query->where('ooc.os_unit_id', $unitId);
+        }
+
+        if (!empty($osOrder)) {
+            $query->where('oo.id', $osOrder);
+        }
+
+        if (!empty($clr)){
+            $query->where('ooc.clr_id', $clr);
+        }
+
+        if (!empty($style)){
+            $query->where('oo.style', $style);
+        }
+
+        if (!empty($gsl_clr)){
+            $query->where('ooc.clr_id', $gsl_clr);
+        }
+
+        $data = $query
+            ->groupBy('ooc.os_order_id', 'ooc.clr_id')
+            ->orderBy('oo.odd', 'asc')
+            ->get();
+
+        return response()->json([
+            'type' => 'success',
+            'values' => ['data' => $data],
+        ]);
     }
 }

@@ -538,13 +538,12 @@
                 this.options.request.search = "";
                 for (let keyIndex in this.options.filter) {
                     if (this.options.filter.hasOwnProperty(keyIndex)) {
-                        if (keyIndex === "status") {
-                            this.options.filter[keyIndex] = 1;
-                        } else {
-                            this.options.filter[keyIndex] = "";
-                        }
+                        
+                        this.options.filter[keyIndex] = "";
+                        
                     }
                 }
+                this.getListData();
             },
             orderable(column) {
                 if (this.defaultOrder === "") {

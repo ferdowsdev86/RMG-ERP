@@ -87,6 +87,22 @@
                                 <label for="os_styles">Style</label>
                             </div>
                         </div>
+                        <!-- gsl color -->
+                        <div class="col-sm-3 pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select
+                                    v-model="fields.gsl_clr_name"
+                                    label="gsl_clr_name"
+                                    :reduce="gsl_clr => gsl_clr.gsl_clr_name"
+                                    :options="attributes.gsl_clr"
+                                    :filterable="true"
+                                    id="gsl_clr"
+                                    placeholder="Type to search gsl color..."
+                                    @input="onChangeOperation"
+                                />
+                                <label for="gsl_clr">GSL Clr Name</label>
+                            </div>
+                        </div>
 
                         <!-- From Date -->
                         <div class="col-sm-2 pb-0 pr-0">
@@ -199,7 +215,8 @@ export default {
                 unit_select_list: [],
                 os_orders: [],
                 clr: [],
-                os_styles: []
+                os_styles: [],
+                gsl_clr: []
             },
             pageLoader: false,
             resultLoader: false,
@@ -256,7 +273,8 @@ export default {
                         to_date: this.fields.to_date,
                         os_orders: this.fields.id,
                         clr: this.fields.clr_id,
-                        style: this.fields.style
+                        style: this.fields.style,
+                        gsl_clr: this.fields.gsl_clr_name
                     }
                 })
                 .then((response) => {

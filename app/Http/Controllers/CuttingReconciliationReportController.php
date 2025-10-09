@@ -121,6 +121,7 @@ class CuttingReconciliationReportController extends Controller
         ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
         ->whereIn('si.ref_order_id',$order_ids)
         ->whereIn('sid.clr_id',$clr_ids)
+        ->where('sid.approved_consumption','>',0)
         ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
         ->groupBy('si.ref_order_id','sid.clr_id')
         ->get()

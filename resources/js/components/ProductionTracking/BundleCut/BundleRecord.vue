@@ -71,9 +71,25 @@
                                         </span>
                                     </div>
                                 </div>
-                                <div class="col-2 pl-0">
+                                <div class="col-1 pl-0">
                                     <h4>Total Qty: {{ fields.total_qty }} ({{ fields.bundle_ids.length }})</h4>
                                     <!-- <input type="date" v-model="fields.prod_date"> -->
+                                </div>
+                                <div class="col-1 pl-0">
+                                    <div class="form-group has-float-label has-required mb-0" v-if="fields.line_id != null">
+                                        <v-select 
+                                            v-model="fields.production_type" 
+                                            :options="[
+                                                {'value': 1, 'label': 'Initial'}, 
+                                                {'value': 2, 'label': 'Bulk'},
+                                                {'value': 3, 'label': 'Size Shade'},
+                                                {'value': 4, 'label': 'FTL'}, 
+                                                {'value': 5, 'label': 'Sample'}
+                                            ]" 
+                                            label="label" 
+                                            :reduce="(item) => item.value" id="production_type"> </v-select>
+                                        <label for="production_type">Production Type</label>
+                                    </div>
                                 </div>
                                 <div class="col-2 mt-2 p-1">
                                     <button v-if="fields.line_id != null" class="btn btn-sm btn-outline-success" @click="dialogConfirm = true"><i class="las la-save"></i> Approve</button>
@@ -320,7 +336,8 @@ export default {
                 total_qty: 0,
                 opr_id: 2,
                 status: 'In',
-                prod_date: ''
+                prod_date: '',
+                production_type: 2,
             },
             isEdit: false,
             numberOfItem: '--',

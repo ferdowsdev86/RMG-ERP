@@ -528,8 +528,8 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                                 $ledger_amount = $transactions[$gkey]->amount ?? 0;
                                 $expense_amount = 0;
                                 $cew_pct = $unit_id == 8 ? 0.55 : 0.45;
-                                if($ledger_amount > 0)
-                                {
+                                // if($ledger_amount > 0)
+                                // {
                                     if($ledger->code == '501010201')//Wages
                                     {
                                         $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
@@ -605,7 +605,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
-                                }
+                                // }
 
                             }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
                                 $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;

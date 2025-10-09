@@ -414,6 +414,7 @@ class ProfitLossReportController extends Controller
             })
             ->get()
             ->keyBy('month_year');
+
             // $foreign_cash_payment =  DB::table('pms.entry_items as ei')
             // ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             // // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
@@ -562,12 +563,15 @@ class ProfitLossReportController extends Controller
 
             foreach ($months as $month) {
                 $month_expense = 0;
+                $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
                 foreach ($group as $ledger) {
                     $gkey = "{$ledger->id}-{$month['month_year']}";
                     if(!empty($unit_id) && $unit_id != -1)
                     {
-
-                        $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
+                        // dd($profit_loss_report_custom_data[$month['month_year']]->ledger_data);
+                        // dd(collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id'));
+                       
+                        
                         if(empty($ledger->account_group_id))
                         {
                             // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0));
@@ -581,8 +585,10 @@ class ProfitLossReportController extends Controller
                                 $ledger_amount = $transactions[$gkey]->amount ?? 0;
                                 $expense_amount = 0;
                                 $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
-                                if($ledger_amount > 0)
+                                 
+                                if($ledger_amount > 0 || (isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0))
                                 {
+                                    
                                     if($ledger->code == '501010201')//Wages
                                     {
                                         $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
@@ -606,6 +612,7 @@ class ProfitLossReportController extends Controller
                                     if($ledger->code == '5020101')//Salary & allowances (Admin)
                                     {
                                         // dd($common_transactions['407-'.$month['month_year']]->amount ?? 0);
+                                    //    dd($ledger_amount,$month['month_year'],$costomData);
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
@@ -1221,7 +1228,6 @@ class ProfitLossReportController extends Controller
 
     private function mkt_employee_salary($startDate, $endDate, $ids)
     {
-
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')

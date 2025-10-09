@@ -644,7 +644,7 @@ class IncomeStatementReportController extends Controller
                                     $ledger_amount = $transactions[$gkey]->amount ?? 0;
                                     $expense_amount = 0;
                                     $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
-                                    if($ledger_amount > 0)
+                                    if($ledger_amount > 0 || (isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0))
                                     {
                                         if($ledger->code == '501010201')//Wages
                                         {

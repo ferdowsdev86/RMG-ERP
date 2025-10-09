@@ -171,9 +171,10 @@ class PurchaseController extends BaseController
             'cr.name as createdBy',
             'bm.status as audit_stage',
             'bm.invoice_file',
-            'grn.invoice_file as g_invoice',
-            'grn.vat_file as g_vat',
+            'bm.invoice_file as g_invoice',
+            'bm.vat_file as g_vat',
             'grn.challan_file as g_challan',
+            'po.bill_status'
             // DB::raw('MIN(poi.vat) as min_vat'),
             // DB::raw('MAX(poi.vat) as max_vat'),
             // DB::raw('CASE WHEN MIN(poi.vat) = MAX(poi.vat) THEN true ELSE false END as is_all_vat_same')
@@ -224,12 +225,14 @@ class PurchaseController extends BaseController
         $qry = $qry->paginate($per_page);
 
         $poIds = $qry->pluck('id');
-        $bills = DB::table("pms.billing_master")->select("po_id", "status", "invoice_file")->whereIn("po_id", $poIds)->get()->keyBy("po_id");
+        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file")->whereIn("po_id", $poIds)->get()->keyBy("po_id");
 
         $updatedData = $qry->getCollection()->map(function ($po) use ($bills) {
             $bill = $bills->get($po->id);
-            $po->audit_stage = $bill->status ?? null;
-            $po->invoice_file = $bill->invoice_file ?? null;
+            $po->audit_stage = $bill->audit_stage ?? null;
+            $po->g_invoice = $bill->invoice_file ?? null;
+            $po->g_vat = $bill->vat_file ?? null;
+
             return $po;
         });
 

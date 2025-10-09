@@ -475,32 +475,32 @@ export default {
         shipmentLedgerRowCalculation(ledger)
         {
             ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
-            if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
-            {
-                ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
-                $.notify("custom amount must be less than or equal ledger amount","error");
-            }else{
+            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
+            // {
+            //     ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
+            //     $.notify("custom amount must be less than or equal ledger amount","error");
+            // }else{
                 ledger.remaining_amount = parseFloat(ledger.total_amount - ledger.adjust_amount).toFixed(2);
 
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            }
+            // }
             this.fields.ledger_data.shipment_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             this.fields.ledger_data.shipment_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },
         costLedgerRowCalculation(ledger)
         {
             ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
-            if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
-            {
-                ledger.adjust_amount = ledger.remaining_amount =  ledger.final_amount = null;
-                $.notify("custom amount must be less than or equal ledger amount","error");
-            }else{
+            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
+            // {
+            //     ledger.adjust_amount = ledger.remaining_amount =  ledger.final_amount = null;
+            //     $.notify("custom amount must be less than or equal ledger amount","error");
+            // }else{
                 ledger.remaining_amount = parseFloat(ledger.total_amount-ledger.adjust_amount).toFixed(2);
 
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            }
+            // }
             this.fields.ledger_data.cost_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             this.fields.ledger_data.cost_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },

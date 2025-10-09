@@ -19,9 +19,15 @@
                             <i class="las la-print"></i>
                         </button>
 
-                        <a target="_blank" class="btn btn-sm btn-danger ml-2" :href="pdfUrl">
+                        <a
+                            v-if="resultData.master_data && resultData.master_data.os_unit_id"
+                            target="_blank"
+                            class="btn btn-sm btn-danger ml-2"
+                            :href="pdfUrl"
+                        >
                             <i class="fa fa-file-pdf-o text-white"></i>
                         </a>
+
 
                         <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
                             data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">

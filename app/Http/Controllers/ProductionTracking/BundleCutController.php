@@ -956,7 +956,8 @@ class BundleCutController extends Controller
                 'unit_id' => $request->unit_id,
                 'statement_date' => $request->prod_date,
                 'total_qty' => collect($poData)->sum('qty'),
-                'created_by' => $createdBy
+                'created_by' => $createdBy,
+                'production_type' => request()->production_type,
             ];
             // $bsId = 1;
             $bsId = DB::table('mbm_production.bundle_statement')->insertGetId($stMaser);

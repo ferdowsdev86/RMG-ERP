@@ -7,6 +7,7 @@ use Exception;
 use Validator;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -26,11 +27,11 @@ use App\Models\Production\PrChallanWashColor;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\Production\PrChallanAccessories;
 use App\Models\StoreInventory\InspectionResult;
+use App\Models\Production\PrChallanChildGeneral;
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\TransferChallanRoll;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class NewChallanController extends Controller
 {
@@ -583,6 +584,7 @@ class NewChallanController extends Controller
                 }
             } elseif ($request->challan_type == 2) {//Wash Challan
                 $pr_challan_wash_colors = [];
+                $pr_challan_child_po = [];
                 foreach ($request->order as $order) {
                     $pr_challan_wash_colors[] = [
                         'pr_challan_master_id' => $pr_challan_master_id,
@@ -597,15 +599,75 @@ class NewChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
-                    // $orderData = OrderEntry::where('order_id',$order['order_id'])->first();
-                    // if(in_array($request->unit,[8,17]))
-                    // {
-                    //     $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) +  $order['transfer_qty'];
-                    //     $orderData->save();
-                    // }
+                    // --- Only apply wash logic for specific unit/type
+                    if (!in_array($request->unit, [8, 17]) || $request->wash_type != 1) {
+                        continue;
+                    }
+
+                    // --- Update OrderEntry wash summary
+                    $orderData = OrderEntry::find($order['order_id']);
+                    if (!$orderData) continue;
+
+                    $transferQty = (float) ($order['transfer_qty'] ?? 0);
+                    $rejectQty   = (float) ($order['reject_qty'] ?? 0);
+
+                    $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) +  $transferQty;
+                    $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) + $transferQty;
+                    $orderData->wash_reject_qty   = ($orderData->wash_reject_qty ?? 0) + $rejectQty;
+                    $orderData->update();
+                    // --- Get grouped POs efficiently
+                    $groupPos = DB::table('mr_purchase_order')
+                        ->where('mr_order_entry_order_id', $order['order_id'])
+                        ->where('clr_id', $order['clr_id'])
+                        ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty', 'wash_delivery_qty', 'wash_reject_qty', 'po_ex_fty')
+                        ->orderBy('po_ex_fty', 'asc')
+                        ->orderByDesc('po_qty')
+                        ->get();
+
+                    if ($groupPos->isEmpty()) continue;
+
+                    // Precompute available delivery capacity for each PO
+                    foreach ($groupPos as $po) {
+                        if ($po->wash_receive_qty > 0 && $po->wash_receive_qty >= $po->wash_delivery_qty) {
+                            $po->delivery_capacity = $po->wash_receive_qty - ($po->wash_delivery_qty ?? 0);
+                        } else {
+                            $maxCap = ($po->po_qty * 1.10) - ($po->wash_delivery_qty ?? 0);
+                            $po->delivery_capacity = max($maxCap, 0);
+                        }
+                    }
+
+                    // --- Distribute wash quantities
+                    $updates = [];
+                    $this->distributeWashQty($groupPos, $transferQty, $rejectQty, $updates);
+                    // dd($updates);
+                    // --- Update DB + prepare child data
+                    foreach ($updates as $poId => $dataArr) {
+
+                        $po = MrPurchaseOrder::findOrFail($poId);
+                        $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) +  ($dataArr['wash_delivery_qty'] ?? 0);
+                        $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  ($dataArr['wash_reject_qty'] ?? 0);
+                        $po->update();
+                        $pr_challan_child_po[] = [
+                            'pr_challan_master_id' => $pr_challan_master_id,
+                            'order_id'             => $order['order_id'],
+                            'stl_id'               => $order['stl_id'],
+                            'clr_id'               => $order['clr_id'],
+                            'shift_qty'            => (int) ($dataArr['wash_delivery_qty'] ?? 0),
+                            'reject_qty'           => (int) ($dataArr['wash_reject_qty'] ?? 0),
+                            'order_code'           => $order['order_code'] ?? null,
+                            'stl_no'               => $order['stl_no'] ?? null,
+                            'clr_name'             => $order['clr_name'] ?? null,
+                            'po_id'                => $po->po_id,
+                            'po_no'                => $po->po_no,
+                            'po_qty'               => $po->po_qty
+                        ];
+                    }
                 }
                 if (count($pr_challan_wash_colors) > 0) {
                     PrChallanWashColor::insert($pr_challan_wash_colors);
+                }
+                if (!empty($pr_challan_child_po)) {
+                    PrChallanChildGeneral::insert($pr_challan_child_po);
                 }
 
             } elseif($request->challan_type == 1) {//General/Get Pass Challan
@@ -1377,7 +1439,7 @@ class NewChallanController extends Controller
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
-        
+        // dd('ok');
             DB::commit();
             return $data;
         } catch (\Exception $e) {
@@ -1387,6 +1449,83 @@ class NewChallanController extends Controller
             return $data;
         }
     }
+
+    /**
+     * Distribute delivery and reject quantities across multiple POs recursively.
+     */
+    private function distributeWashQty($groupPos, $deliveryQty, $rejectQty, &$updates)
+    {
+        // --- Delivery qty distribution ---
+        if ($deliveryQty > 0) {
+            $deliveryUpdates = $this->distributeQty($groupPos, $deliveryQty);
+            foreach ($deliveryUpdates as $poId => $data) {
+                $updates[$poId]['wash_delivery_qty'] =
+                    ($updates[$poId]['wash_delivery_qty'] ?? 0) + $data['allocated'];
+            }
+        }
+
+        // --- Reject qty distribution ---
+        if ($rejectQty > 0) {
+            $rejectUpdates = $this->distributeQty($groupPos, $rejectQty);
+            foreach ($rejectUpdates as $poId => $data) {
+                $updates[$poId]['wash_reject_qty'] =
+                    ($updates[$poId]['wash_reject_qty'] ?? 0) + $data['allocated'];
+            }
+        }
+    }
+
+    /**
+     * Distribute total quantity across all POs recursively.
+     * Ensures no qty loss (e.g., 5000 -> 5000 exactly).
+     */
+    private function distributeQty($groupPos, $totalQty)
+    {
+        $updates = [];
+        $remaining = $totalQty;
+
+        // Initial allocation (base pass)
+        foreach ($groupPos as $po) {
+            if ($remaining <= 0) break;
+
+            $allocate = min($remaining, $po->po_qty);
+            $updates[$po->po_id]['allocated'] = $allocate;
+            $remaining -= $allocate;
+        }
+
+        // If leftover exists, call recursive distribution
+        if ($remaining > 0) {
+            $this->recursiveDistribute($groupPos, $remaining, $updates);
+        }
+
+        return $updates;
+    }
+
+    /**
+     * Recursively distributes remaining qty until fully allocated.
+     */
+    private function recursiveDistribute($groupPos, &$remaining, &$updates)
+    {
+        // Base case: done
+        if ($remaining <= 0) {
+            return;
+        }
+
+        foreach ($groupPos as $po) {
+            if ($remaining <= 0) break;
+
+            $add = min($remaining, $po->po_qty);
+            $updates[$po->po_id]['allocated'] =
+                ($updates[$po->po_id]['allocated'] ?? 0) + $add;
+
+            $remaining -= $add;
+        }
+
+        // If still remaining, recurse again
+        if ($remaining > 0) {
+            $this->recursiveDistribute($groupPos, $remaining, $updates);
+        }
+    }
+
 
     public function createChallanJournal($masterInsert, $request)
     {

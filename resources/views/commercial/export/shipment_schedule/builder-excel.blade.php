@@ -142,7 +142,7 @@
                                     if ($prefix === 'rs') {
                                         $cbm = round((24 * 16 * $cntSize * $totalCarton) / 61027.318, 2);
                                     } elseif ($prefix === 'ra') {
-                                        $cbm = round((22 * 164.5 * ($cntSize + 0.125) * $totalCarton) / 61027.318, 2);
+                                        $cbm = round((22 * 14.5 * ($cntSize + 0.125) * $totalCarton) / 61027.318, 2);
                                     } else {
                                         $cbm = 0;
                                     }

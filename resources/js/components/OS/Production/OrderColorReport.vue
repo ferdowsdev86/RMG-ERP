@@ -166,7 +166,7 @@
                                             <th>Order Qty</th>
                                             <th>Style</th>
                                             <th>Original Style</th>
-                                            <th>Orinial Clr Name</th>
+                                            <th>Original Clr Name</th>
                                             <th>GSL Clr Name</th>
                                             <th>Clr Qty</th>
                                         </tr>

@@ -168,14 +168,14 @@
                                                 <td class="text-right">{{ bom.total_price }}</td>
                                                 <td>{{ bom.precost_req_qty }}</td>
                                                 <td>{{ bom.precost_value }}</td>
-                                                <td :class="bom.pi_total_price == 0?'highlight':''">
-                                                    <template v-if="bom.pi_total_price == 0">
+                                                <td :class="bom.pi_info.length == 0?'highlight':''">
+                                                    <template v-if="bom.pi_info.length == 0">
                                                         <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_consumption" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_consumption }}</p>
                                                 </td>
-                                                <td :class="bom.pi_total_price == 0?'highlight':''">
-                                                    <template v-if="bom.pi_total_price == 0">
+                                                <td :class="bom.pi_info.length == 0?'highlight':''">
+                                                    <template v-if="bom.pi_info.length == 0">
                                                         <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_qty" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_qty }}</p>
@@ -260,10 +260,12 @@
                                             <td colspan="4"></td>
                                             <td class="text-right"><b>{{ summary.net_fob }}</b></td>
                                             <td></td>
-                                            <td></td>
+                                            <td><b>{{ summary.total_value }}</b></td>
                                             <td colspan="3"></td>
                                             <td class="text-right"><b>{{ pi_summary.net_fob }}</b></td>
-                                            <td colspan="4"></td>
+                                            <td colspan="2"></td>
+                                            <td><b>{{ pi_summary.total_value }}</b></td>
+                                            <td><b :class="(summary.total_value - pi_summary.total_value) < 0?'text-red':'text-success'">{{ (summary.total_value - pi_summary.total_value).toFixed(2) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td class="sticky-left-col" colspan="2" nowrap><b>Buyer Commission</b></td>
@@ -444,7 +446,7 @@
                 let fabricCost = 0;
                 let trimsCost = 0;
                 const orderQty = parseFloat(this.order.order_qty) || 0;
-
+                let totalValue = 0;
                 this.resultData.forEach(val => {
                     const postPrice = parseFloat(val.post_price) || 0;
                     const priceDiff = parseFloat(val.price_diff) || 0;
@@ -462,6 +464,7 @@
 
                         // Update pi_value safely
                         val.pi_value = (orderQty * postPrice).toFixed(4);
+                        totalValue += parseFloat(val.pi_value);
                     }
                 });
 
@@ -499,6 +502,7 @@
                 // Total FOB
                 const totalFob = netFob + buyerCommission + agentCommission;
                 this.pi_summary.total_fob = totalFob.toFixed(2);
+                this.pi_summary.total_value = totalValue.toFixed(2);
             },
             formatKey(key) {
                 return key

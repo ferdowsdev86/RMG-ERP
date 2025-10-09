@@ -540,7 +540,7 @@
                 <ul id="order-reconciliation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->canany(['Order Close']))
                         <li class="@if($segment2 == 'reconciliation' && $segment3=='create') active @endif">
-                            <a href="{{ url('merch/reconciliation?mode=close_open') }}"><i class="las la-folder-open"></i> Order Close/Open</a>
+                            <a href="{{ url('merch/reconciliation?mode=close_open') }}"><i class="las la-folder-open"></i> Entry</a>
                         </li>
                     @endif
                     @if($user->canany(['Order Reconciliation']))

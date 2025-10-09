@@ -785,7 +785,7 @@ class SupplierLedgerController extends Controller
         // dd($supplier_id, $sup_type);
         $bill_type = request()->has('bill_type') ? request()->bill_type : '';
         $unit = request()->has('unit') ? request()->unit : '';
-
+        // dd($bill_type);
         $units = "";
         if($unit){
             if(in_array('-1', $unit)){
@@ -1207,8 +1207,6 @@ class SupplierLedgerController extends Controller
             ->havingRaw('total > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'2')"))
             ->get();
-        // dd($rslt);
-            // ->keyBy('id');
 
         $merge_qry_sum = collect($brcv)->merge($rslt)->groupBy('id')->map(function($q,$id) use($get_suppliers){            
             $data['due_30'] =  $q->sum('due_30');
@@ -1221,7 +1219,9 @@ class SupplierLedgerController extends Controller
             $data['name'] = $get_suppliers[$id]['name'];
             $data['id'] = $id;
             return $data;
-        })->values();       
+        })->values();  
+        
+        // dd($merge_qry_sum);
 
         // $merge_qry_sum2 = collect($brcv)->merge($rslt);        
         // $merge_qry_summary =  $merge_qry_sum2->sum('due_30');
@@ -1231,16 +1231,16 @@ class SupplierLedgerController extends Controller
         // dd(collect($merge_qry_sum)->sum('total'),$merge_qry_summary);
 
         // $brcv_sum = collect($brcv);
-        // $br_summary = $brcv_sum->sum('due_30') > 0 ? $brcv_sum->sum('due_30') : 0;
-        // $br_summary += $brcv_sum->sum('due_60') > 0 ? $brcv_sum->sum('due_60') : 0;
-        // $br_summary += $brcv_sum->sum('due_90') > 0 ? $brcv_sum->sum('due_90') : 0;
-        // $br_summary += $brcv_sum->sum('due_120') > 0 ? $brcv_sum->sum('due_120') : 0;
+        // $br_summary = $brcv_sum->sum('due_30');
+        // $br_summary += $brcv_sum->sum('due_60');
+        // $br_summary += $brcv_sum->sum('due_90');
+        // $br_summary += $brcv_sum->sum('due_120');
         
         // $rslt_sum = collect($rslt);
-        // $bm_summary = $rslt_sum->sum('due_30') > 0 ? $rslt_sum->sum('due_30') : 0;
-        // $bm_summary += $rslt_sum->sum('due_60') > 0 ? $rslt_sum->sum('due_60') : 0;
-        // $bm_summary += $rslt_sum->sum('due_90') > 0 ? $rslt_sum->sum('due_90') : 0;
-        // $bm_summary += $rslt_sum->sum('due_120') > 0 ? $rslt_sum->sum('due_120') : 0;
+        // $bm_summary = $rslt_sum->sum('due_30');
+        // $bm_summary += $rslt_sum->sum('due_60');
+        // $bm_summary += $rslt_sum->sum('due_90');
+        // $bm_summary += $rslt_sum->sum('due_120');
         // dd($br_summary, $bm_summary, $br_summary + $bm_summary, $merge_qry_sum->sum('total'));
 
         // $clc = collect($new_arr);
@@ -1273,6 +1273,15 @@ class SupplierLedgerController extends Controller
             ->where('e.subject_type', 'Bill Payable')
             ->where('e.date', '>', '2024-10-30')
             ->whereNotIn('br.suptype', [0, 7])
+            ->when($supplier_id && $sup_type, function($q) use($supplier_id, $sup_type){
+                $q->where('br.supplier_id', $supplier_id)->where('br.suptype', $sup_type);
+            })
+            ->when($date, function($q) use($date){
+                $q->where('e.date', '<=', $date);
+            })
+            ->when($units, function($q) use ($units){
+                $q->whereIn('br.unit_id', $units);
+            })
             ->select(
                 'br.unit_id',
                 DB::raw("CONCAT_WS('_',supplier_id,suptype) as id"),
@@ -1285,18 +1294,16 @@ class SupplierLedgerController extends Controller
                 DB::raw('sum(br.amount - br.total_paid) as total'),
             )
             ->havingRaw('total > 0')
-            ->when($supplier_id && $sup_type, function($q) use($supplier_id, $sup_type){
-                $q->where('br.supplier_id', $supplier_id)->where('br.suptype', $sup_type);
-            })
-            ->when($date, function($q) use($date){
-                $q->where('e.date', '<=', $date);
-            })
-            ->when($units, function($q) use ($units){
-                $q->whereIn('br.unit_id', $units);
-            })
-            ->groupBy('br.unit_id')
-            ->get()
-            ->keyBy('unit_id');
+            ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,suptype)"))
+            ->get()->groupBy('unit_id')->map(function($q){
+                $br_sum = 0;
+                $br_sum += $q->sum('due_30');
+                $br_sum += $q->sum('due_60');
+                $br_sum += $q->sum('due_90');
+                $br_sum += $q->sum('due_120');
+
+                return (Object) ['due_amount' => $br_sum];
+            });
         
         if($bill_type && in_array($bill_type, [2, 3])){
             $brcv_unit_summary = [];
@@ -1355,43 +1362,31 @@ class SupplierLedgerController extends Controller
                 return (Object) ['due_amount' => $br_sum];
             });
 
-        // $bm_unit_summary_1 = collect($unit_summary)->sum('due_amount');
-        // dd($br_summary + $bm_summary, $br_unit_summary + $bm_unit_summary_1);
+        $uarr = collect();
+        // Get all unique keys from both collections
+        $allKeys = [];
+        if($bill_type && in_array($bill_type, [2, 3])){
+            $allKeys = $unit_summary->keys();
+        } else {
+            $allKeys = $brcv_unit_summary->keys()->merge($unit_summary->keys())->unique();
+        }
         
         $get_units = Unit::select('hr_unit_id', 'hr_unit_short_name')->get()->keyBy('hr_unit_id');
-        $uarr = [];
-        if(count($brcv_unit_summary) > 0){
-            $brcv_unit_summary = $brcv_unit_summary->map(function ($row) {
-                $row->due_amount = $row->due_30 + $row->due_60 + $row->due_90 + $row->due_120;
-                return $row;
-            }); 
+        foreach ($allKeys as $key) {
+            $amountOne = 0;
+            if($bill_type && in_array($bill_type, [2, 3])){
 
-            foreach($brcv_unit_summary as $k => $unit_summary_ftc){
-                $g_unit = $get_units[$k]->hr_unit_short_name;
-                $unit_due_amount = $unit_summary_ftc->due_amount;
-                if(isset($unit_summary[$k])){
-                    $unit_due_amount += $unit_summary[$k]->due_amount;
-                }
-                $uarr[] = [
-                    "unit" => $g_unit,
-                    "due_amount" => $unit_due_amount
-                ];
+            } else {
+                $amountOne = optional($brcv_unit_summary->get($key))->due_amount ?? 0;
             }
-        } else {
-            foreach($unit_summary as $k => $unit_summary_ftc){
-                $g_unit = $get_units[$k]->hr_unit_short_name;
-                $unit_due_amount = $unit_summary_ftc->due_amount;
-                $uarr[] = [
-                    "unit" => $g_unit,
-                    "due_amount" => $unit_due_amount
-                ];
-            }
-        }      
-
-        // dd(collect($brcv_unit_summary)->sum('due_amount'), $bm_unit_summary_1, collect($brcv_unit_summary)->sum('due_amount') + $bm_unit_summary_1);
-
-        // dd($brcv_unit_summary, $unit_summary);
-        
+            
+            $amountTwo = optional($unit_summary->get($key))->due_amount ?? 0;
+            // Use original key as array key, and include it in the object
+            $uarr->put($key, (object)[
+                'unit' => $get_units[$key]['hr_unit_short_name'],
+                'due_amount' => $amountOne + $amountTwo,
+            ]);
+        }        
         $data['unit_summary'] = $uarr;
         $data['unit_summary_total'] = collect($uarr)->sum('due_amount');
 

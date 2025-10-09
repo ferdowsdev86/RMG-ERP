@@ -170,20 +170,20 @@
                                                 <td>{{ bom.precost_value }}</td>
                                                 <td :class="bom.pi_total_price == 0?'highlight':''">
                                                     <template v-if="bom.pi_total_price == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_consumption" style="width:100px;">
+                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_consumption" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_consumption }}</p>
                                                 </td>
                                                 <td :class="bom.pi_total_price == 0?'highlight':''">
                                                     <template v-if="bom.pi_total_price == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_pi_qty" style="width:100px;">
+                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_qty" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_qty }}</p>
                                                 </td>
                                                 <td>{{ bom.pi_unit_price }}</td>
                                                 
                                                 <td class="highlight">
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;">
+                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="bom.pi_consumption == 0 || bom.pi_qty == 0">
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
@@ -266,7 +266,7 @@
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
-                                            <td class="sticky-left-col" colspan="2"><b>Buyer Commission</b></td>
+                                            <td class="sticky-left-col" colspan="2" nowrap><b>Buyer Commission</b></td>
                                             <td colspan="3"></td>
                                             <td>
                                                 {{ buyer_commission() }}
@@ -281,7 +281,7 @@
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
-                                            <td class="sticky-left-col" colspan="2"><b>Agent Commission</b></td>
+                                            <td class="sticky-left-col" colspan="2" nowrap><b>Agent Commission</b></td>
                                             <td colspan="3"></td>
                                             <td>
                                                 {{ agent_commission() }}
@@ -395,7 +395,7 @@
                     console.log(error);
                 });
             },
-            postCmCalculator(){
+            /*postCmCalculator(){
                 let postCM = 0;
                 let fabricCost = 0;
                 let trimsCost = 0;
@@ -411,6 +411,7 @@
                         } else {
                             trimsCost += parseFloat(val.post_price);
                         }
+                        val.pi_value = (this.order.order_qty*val.post_price);
                     }
                     
                 });
@@ -437,6 +438,67 @@
                     this.pi_summary.agent_fob = 0;
                 }
                 this.pi_summary.total_fob = parseFloat(parseFloat(this.pi_summary.net_fob)+parseFloat(this.pi_summary.buyer_commission)+parseFloat(this.pi_summary.agent_commission)).toFixed(2);
+            },*/
+            postCmCalculator() {
+                let postCM = 0;
+                let fabricCost = 0;
+                let trimsCost = 0;
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+
+                this.resultData.forEach(val => {
+                    const postPrice = parseFloat(val.post_price) || 0;
+                    const priceDiff = parseFloat(val.price_diff) || 0;
+
+                    if (val.price_diff !== '') {
+                        postCM += priceDiff;
+                    }
+
+                    if (postPrice > 0) {
+                        if (val.mcat_id == 1) {
+                            fabricCost += postPrice;
+                        } else {
+                            trimsCost += postPrice;
+                        }
+
+                        // Update pi_value safely
+                        val.pi_value = (orderQty * postPrice).toFixed(4);
+                    }
+                });
+
+                const cm = parseFloat(this.order.cm) || 0;
+                const spCosting = parseFloat(this.summary.sp_costing) || 0;
+                const extraCosting = parseFloat(this.summary.extra_costing) || 0;
+                const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
+                const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
+
+                const postCmTotal = cm + postCM;
+                const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
+
+                // Build pi_summary
+                this.pi_summary.fabric_cost = fabricCost.toFixed(4);
+                this.pi_summary.trims_cost = trimsCost.toFixed(4);
+                this.post_cm = postCmTotal.toFixed(2);
+                this.pi_summary.net_fob = netFob.toFixed(4);
+
+                // Buyer commission
+                let buyerCommission = 0;
+                if (buyerPercent > 0) {
+                    buyerCommission = Math.round(netFob * (buyerPercent / 100));
+                }
+                this.pi_summary.buyer_commission = buyerCommission.toFixed(2);
+                this.pi_summary.buyer_fob = buyerPercent > 0 ? (netFob + buyerCommission).toFixed(4) : '0.0000';
+
+                // Agent commission
+                let agentCommission = 0;
+                if (agentPercent > 0) {
+                    agentCommission = Math.round(parseFloat(this.pi_summary.buyer_fob) * (agentPercent / 100));
+                }
+                this.pi_summary.agent_commission = agentCommission.toFixed(2);
+                this.pi_summary.agent_fob = agentPercent > 0 ? (parseFloat(this.pi_summary.buyer_fob) + agentCommission).toFixed(4) : '0.0000';
+
+                // Total FOB
+                const totalFob = netFob + buyerCommission + agentCommission;
+                this.pi_summary.total_fob = totalFob.toFixed(2);
             },
             formatKey(key) {
                 return key
@@ -600,5 +662,11 @@
     }
     table#bomCostingTable tr th.sticky-left-col {
       z-index: 12;
+    }
+    .table-bordered thead th, .table-bordered thead td {
+        border-bottom-width: 0px !important;
+    }
+    .table thead th {
+        border-bottom: 1px solid #dee2e6;
     }
 </style>

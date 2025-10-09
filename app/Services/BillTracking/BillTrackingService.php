@@ -2793,7 +2793,7 @@ class BillTrackingService
                     'chart_of_account_id' => $request->bank_ledger_id,
                     'debit' => 0,
                     'credit' => $total_paid_amount,
-                    'narration' => $cqn2,
+                    'narration' => 'CQ No :: '.$cqn2,
                     'type' => 'payment',
                     'source' => NULL
                 ];
@@ -2804,7 +2804,7 @@ class BillTrackingService
                     'chart_of_account_id' => $cash_ledger ?? $request->bank_ledger_id,
                     'debit' => 0,
                     'credit' => $total_paid_amount,
-                    'narration' => $request->bank_ledger_id ?? $cqn2,
+                    'narration' => $request->bank_ledger_id ?? 'CQ No :: '.$cqn2,
                     'type' => 'payment',
                     'source' => NULL
                 ];

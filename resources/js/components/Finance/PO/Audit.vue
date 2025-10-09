@@ -479,7 +479,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price - dt.vat) * (tax_p / 100);
+      let tax = (dt.total_price) * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

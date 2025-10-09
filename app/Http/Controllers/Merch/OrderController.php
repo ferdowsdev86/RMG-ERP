@@ -2948,6 +2948,12 @@ class OrderController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            // order update
+            OrderEntry::where('order_id', $request->order_id)
+                ->update([
+                    'order_status' => 'Completed'
+                ]);
+                
             // other bom costing
             $d = DB::table('mr_order_bom_other_costing')
                 ->where('mr_order_entry_order_id', $request->order_id)
@@ -2961,7 +2967,9 @@ class OrderController extends Controller
             foreach ($request->bom as $key => $bom) {
                 $updateBom[] = [
                     'data' => [
-                        'post_price' => $bom['post_price']
+                        'post_price' => $bom['post_price'],
+                        'pi_consumption' => $bom['pi_consumption'],
+                        'pi_qty' => $bom['pi_qty']
                     ],
                     'keyval' => $bom['id']
                 ];

@@ -9,7 +9,7 @@
                         <div class="col-sm-12">
                             <a class="accordion-title">
                                 <span class="header-title" style="line-height:1.8;"> Filter - {{ title }}</span>
-                                <a @click="onChangeMode" class="pull-right btn btn-sm btn-outline-primary"> <i class="fa " :class="attributes.mode == 'close_open'?'fa-list':'fa-folder-open-o'"></i> {{ attributes.mode == 'close_open'?'Reconciliation List':'Reconciliation Close/Open'}} &nbsp; &nbsp;</a>
+                                <!-- <a @click="onChangeMode" class="pull-right btn btn-sm btn-outline-primary"> <i class="fa " :class="attributes.mode == 'close_open'?'fa-list':'fa-folder-open-o'"></i> {{ attributes.mode == 'close_open'?'Reconciliation List':'Reconciliation Close/Open'}} &nbsp; &nbsp;</a> -->
                             </a>
                         </div>
                      </div>

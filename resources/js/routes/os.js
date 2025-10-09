@@ -9,6 +9,7 @@ import OrderColorList from '../components/OS/Orders/ColorList';
 import OrderPoList from '../components/OS/Orders/PoList';
 import ProductionEntry from '../components/OS/Production/Entry';
 import ProductionReport from '../components/OS/Production/Report';
+import OrderColorReport from '../components/OS/Production/OrderColorReport.vue';
 
 const router = new VueRouter({
     mode: 'history',
@@ -76,6 +77,15 @@ const router = new VueRouter({
             },
             props: true
         },
+        {
+            path: '/os/order-color-report',
+            name: 'os-order-color-report',
+            component: OrderColorReport,
+            meta:{
+                title: 'Order Color Report',  
+            },
+            props: true
+        }
     ],
     linkActiveClass:'active'
 });

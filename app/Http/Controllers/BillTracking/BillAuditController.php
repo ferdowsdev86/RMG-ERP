@@ -350,6 +350,7 @@ class BillAuditController extends Controller
             'Bill Approval Audit Head','TT RTGS Audit Head','TT RTGS Audit','Courier Document Audit','TT Audit','TT Audit Head']);
         // }
         $query->where('notified_id','LIKE',"%".auth()->user()->id."%")
+        ->where('is_trashed', 0)
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){

@@ -316,8 +316,8 @@ export default {
                     "Order Qty": item.order_qty,
                     "Style": item.style,
                     "Original Style": item.mr_style,
-                    "Clr Name": item.clr_name,
-                    "Clr Code": item.clr_code || "-",
+                    "Original Clr Name": item.clr_name,
+                    "GSL Clr Name": item.clr_id || "-",
                     "Clr Qty": item.clr_qty
                 }))
             );

@@ -64,11 +64,7 @@
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Order&nbsp;Qty</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;" v-if="params.mode !== 'list'">Order&nbsp;Status</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Product Class</th>
-                          <th class="sticky-head table-bg-primary" style="text-align:center;">Product Type</th>
-                          <th class="sticky-head table-bg-primary" style="text-align:center;">Garment&nbsp;Type</th>
-                          <th class="sticky-head table-bg-primary" style="text-align:center;">&nbsp;Brand&nbsp;</th>
-                          <th class="sticky-head table-bg-primary" style="text-align:center;">Season</th>
-                          <th class="sticky-head table-bg-primary" style="text-align:center;">Gender</th>
+                          
                           <template v-if="params.mode == 'list'">
                             <th class="sticky-head table-bg-primary" style="text-align:center;">PO No</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Color Name</th>
@@ -91,6 +87,11 @@
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Profit & Loss ($)</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">P&L/Unit ($)</th>
                           </template>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;">Product Type</th>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;">Garment&nbsp;Type</th>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;">&nbsp;Brand&nbsp;</th>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;">Season</th>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;">Gender</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -120,11 +121,7 @@
                                 <span class="badge " :class="order.order_status == 'Active'?'badge-success':'badge-warning'">{{ order.order_status }}</span>
                               </td>
                               <td style="text-align:center;">{{ order.product_class }}</td>
-                              <td style="text-align:center;">{{ order.product_type }}</td>
-                              <td style="text-align:center;">{{ order.garment_type }}</td>
-                              <td style="text-align:center;">{{ order.brand }}</td>
-                              <td style="text-align:center;">{{ order.season }}</td>
-                              <td style="text-align:center;">{{ order.gender }}</td>
+                              
                               <template v-if="params.mode == 'list'">
                                 <td style="text-align:center;">{{ order.po_no }}</td>
                                 <td style="text-align:center;">{{ order.clr_name }}</td>
@@ -150,7 +147,11 @@
                                 <td style="text-align:center;">{{ order.profit_loss }}</td>
                                 <td style="text-align:center;">{{ order.unit_p_l }}</td>
                               </template>
-                              
+                              <td style="text-align:center;">{{ order.product_type }}</td>
+                              <td style="text-align:center;">{{ order.garment_type }}</td>
+                              <td style="text-align:center;">{{ order.brand }}</td>
+                              <td style="text-align:center;">{{ order.season }}</td>
+                              <td style="text-align:center;">{{ order.gender }}</td>
                             </tr>
                         </template>
                         </template>
@@ -387,4 +388,5 @@
     color: #fff;
     z-index: 1;
   }
+  
 </style>

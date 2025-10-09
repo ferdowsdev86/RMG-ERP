@@ -978,6 +978,7 @@ class OsProductionController extends Controller
                 'ou.unit_name',
                 'ou.shortcode',
                 'oo.odd',
+                'ooc.clr_id',
                 'mmc.clr_code',
                 'mmc.clr_name',
                 'mmc.clr_addt_name',

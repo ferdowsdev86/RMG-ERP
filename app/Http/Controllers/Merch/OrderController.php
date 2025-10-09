@@ -2794,7 +2794,12 @@ class OrderController extends Controller
             $supplier = collect(supplier_by_id());
             $article = collect(article_by_id());
             $materialColor = collect(material_color_by_id());
-            $poBomNCosting = collect($poBomNCosting)->map(function ($item) use ($ordQty, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails) {
+            $orderStatus = DB::table('mr_order_entry')
+                ->where('order_id', $ordId)
+                ->pluck('order_status')
+                ->first();
+            // dd($poBomNCosting);
+            $poBomNCosting = collect($poBomNCosting)->map(function ($item) use ($ordQty, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $orderStatus) {
                 $q = collect($item)->toArray();
                 $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                     ->mcat_id ?? "0";
@@ -2843,60 +2848,69 @@ class OrderController extends Controller
                 $q["clr_name"] = $materialColor[$q["clr_id"]]->clr_name ?? "";
                 $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                 $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
-                $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
-                $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
-                $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
-                $q['pi_unit_price'] = 0;
-                $q['pi_total_price'] = 0;
-                if(isset($getPI[$q['id']])){
-                    $piCount = count($getPI[$q['id']]);
-                    $totalPrice = 0;
-                    foreach ($getPI[$q['id']] as $key => $pi) {
-                        $totalPrice += ($pi->pi_value/$pi->pi_qty);
-                    }
-                    $pi_uom = (int)collect($getPI[$q['id']])->pluck('uom')->first();
-                    if($totalPrice > 0){
-                        // Check if uom is 13 or 17 SET
-                        if ($pi_uom == 13 || $pi_uom == 17) {
-                            $totalSetPrice = 0;
+                if($orderStatus != 'Active') {
+                    $q['pi_value'] = round($q['post_price']*$q['garments_qty'],4)??0;
+                    $q['pi_total_price'] = $q['post_price'];
+                    $q['pi_unit_price'] = ($q['post_price'] != 0 && $q['pi_consumption'] != 0)?(round($q['post_price']/$q['pi_consumption'], 4)??0):0;
+                }else{
+                    $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+                    $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
+                    $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
+                    $q['pi_unit_price'] = 0;
+                    $q['pi_total_price'] = 0;
+                    if(isset($getPI[$q['id']])){
+                        $piCount = count($getPI[$q['id']]);
+                        $totalPrice = 0;
+                        foreach ($getPI[$q['id']] as $key => $pi) {
+                            $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                        }
+                        $pi_uom = (int)collect($getPI[$q['id']])->pluck('uom')->first();
+                        if($totalPrice > 0){
+                            // Check if uom is 13 or 17 SET
+                            if ($pi_uom == 13 || $pi_uom == 17) {
+                                $totalSetPrice = 0;
 
-                            // Iterate over the getPI array and calculate total price
-                            foreach ($getPI[$q['id']] as $pi) {
-                                if ($pi->pi_value > 0 && $pi->pi_qty > 0) {
-                                    // Simplified perSetPrice calculation
-                                    $perSetPrice = ($pi->pi_value / $pi->pi_qty) / ($pi->garments_qty / $pi->pi_qty);
-                                    $totalSetPrice += $perSetPrice;
+                                // Iterate over the getPI array and calculate total price
+                                foreach ($getPI[$q['id']] as $pi) {
+                                    if ($pi->pi_value > 0 && $pi->pi_qty > 0) {
+                                        // Simplified perSetPrice calculation
+                                        $perSetPrice = ($pi->pi_value / $pi->pi_qty) / ($pi->garments_qty / $pi->pi_qty);
+                                        $totalSetPrice += $perSetPrice;
+                                    }
+                                }
+
+                                // If totalSetPrice is greater than 0, assign to totalPrice
+                                if ($totalSetPrice > 0) {
+                                    $totalPrice = $totalSetPrice;
                                 }
                             }
-
-                            // If totalSetPrice is greater than 0, assign to totalPrice
-                            if ($totalSetPrice > 0) {
-                                $totalPrice = $totalSetPrice;
+                            $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
+                            if($q['pi_consumption'] > 0){
+                                $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
+                            }else{
+                                $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
                             }
-                        }
-                        $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
-                        if($q['pi_consumption'] > 0){
-                            $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
-                        }else{
-                            $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
-                        }
 
-                        if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
-                            $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
-                        }
-                        if($pi_uom == 8){
-                            if(isset($getConePiDetails[$q['id']])){
-                                $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
-                                $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;
+                            if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
+                                $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
+                            }
+                            if($pi_uom == 8){
+                                if(isset($getConePiDetails[$q['id']])){
+                                    $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
+                                    $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;
+                                }
                             }
                         }
                     }
+                    $q['post_price'] = $q['pi_total_price'];
                 }
-                $q['post_price'] = $q['pi_total_price'];
+                
+                
                 $q['price_diff'] = round($q['total_price'] - $q['post_price'], 2);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
+            // dd($poBomNCosting);
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
                 ->select('opr_id', 'opr_name', 'uom', 'unit_price')
                 ->leftJoin(
@@ -2916,6 +2930,7 @@ class OrderController extends Controller
             $summary['fabric_bom'] = number_format((float)collect($poBomNCosting)->where('mcat_id', 1)->sum('total_price')??0, 4, '.', '');
             $summary['trims_bom'] = number_format((float)collect($poBomNCosting)->where('mcat_id', '!=', 1)->sum('total_price')??0, 4, '.', '');
 
+            $summary['total_value'] = round(collect($poBomNCosting)->sum('precost_value')??0, 2);
             $summary['cm'] = number_format((float)($otherCosting->cm??0), 4, '.', '');
             $summary['extra']['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
             $summary['extra']['commercial_cost'] = number_format((float)($otherCosting->commercial_cost??0), 4, '.', '');
@@ -2953,7 +2968,7 @@ class OrderController extends Controller
                 ->update([
                     'order_status' => 'Completed'
                 ]);
-                
+
             // other bom costing
             $d = DB::table('mr_order_bom_other_costing')
                 ->where('mr_order_entry_order_id', $request->order_id)

@@ -2552,7 +2552,7 @@
                         { sl: 22, name: "Inventory", isVisible: true, isDisabled: false },
                         { sl: 23, name: "Stock", isVisible: true, isDisabled: false },
                         { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
-                        { sl: 25, name: "Store In Hand", isVisible: false, isDisabled: false },
+                        { sl: 25, name: "Store In Hand", isVisible: true, isDisabled: false },
                         { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },

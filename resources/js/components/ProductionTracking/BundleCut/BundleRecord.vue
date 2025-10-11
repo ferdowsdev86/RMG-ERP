@@ -82,9 +82,9 @@
                                             :options="[
                                                 {'value': 1, 'label': 'Initial'}, 
                                                 {'value': 2, 'label': 'Bulk'},
-                                                {'value': 3, 'label': 'Size Shade'},
-                                                {'value': 4, 'label': 'FTL'}, 
-                                                {'value': 5, 'label': 'Sample'}
+                                                {'value': 3, 'label': 'Size Set'},
+                                                {'value': 4, 'label': 'FTL/Shade Sample'}, 
+                                                {'value': 5, 'label': 'Pilot Run'}
                                             ]" 
                                             label="label" 
                                             :reduce="(item) => item.value" id="production_type"> </v-select>

@@ -612,7 +612,7 @@ class ProfitLossReportController extends Controller
                                     if($ledger->code == '5020101')//Salary & allowances (Admin)
                                     {
                                         // dd($common_transactions['407-'.$month['month_year']]->amount ?? 0);
-                                    //    dd($ledger_amount,$month['month_year'],$costomData);
+                                        //    dd($ledger_amount,$month['month_year'],$costomData);
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
@@ -704,10 +704,10 @@ class ProfitLossReportController extends Controller
                                 {
                                     $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
                                 }
-                            //    if($ledger->code == '501010304')
-                            //    {
-                            //         dd($ledger_expense_amount,$common_expense,$fcl2_expense);
-                            //    }
+                                //    if($ledger->code == '501010304')
+                                //    {
+                                //         dd($ledger_expense_amount,$common_expense,$fcl2_expense);
+                                //    }
                                 $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
 
                                 $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
@@ -844,6 +844,34 @@ class ProfitLossReportController extends Controller
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
 
+        $data['discount_transaction'] = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->where('ei.chart_of_account_id', 1120)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->month}")->map(function($q,$month) use ($month_year_rates,$request){
+                $dollar_rate = $request->currency == 'BDT' ? 1 : ($month_year_rates[date('M-Y',strtotime($month))] ?? 0);
+                $q->amount = $request->currency == 'BDT' ? round($q->amount * $dollar_rate) : ($dollar_rate > 0 ? round($q->amount / $dollar_rate) : 0);
+                return $q;
+            });
+
         foreach ($months as $month) {
             $custom_shipment_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['shipment_ledger_data']['ledgers'] : [];
             $custom_cost_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['cost_ledger_data']['ledgers'] : [];
@@ -963,9 +991,11 @@ class ProfitLossReportController extends Controller
                 $data[$type]['ledgers'][$ledger->id]['total_amount']  += $amount;
                 $data[$type]['total_amount'] += $amount;
             }
-            $month_wise_total_earning[$month['month_year']] = ($data['shipment_ledger_data']['months'][$month['month_year']] ?? 0) - ($data['cost_ledger_data']['months'][$month['month_year']] ?? 0);
+            $month_wise_total_earning[$month['month_year']] = ($data['shipment_ledger_data']['months'][$month['month_year']] ?? 0) - (($data['cost_ledger_data']['months'][$month['month_year']] ?? 0) + ($data['discount_transaction'][$month['month_year']]->amount ?? 0));
             $month_wise_total_profit_loss[$month['month_year']] = $month_wise_total_earning[$month['month_year']] - $month_wise_total_expense[$month['month_year']];
         }
+        
+        $data['discount_transaction_total_amount'] = collect($data['discount_transaction'])->values()->sum('amount');
         $data['months']                 = $months;
         $data['expense_data']           = $month_wise_total_expense;
         $data['earning_data']           = $month_wise_total_earning;

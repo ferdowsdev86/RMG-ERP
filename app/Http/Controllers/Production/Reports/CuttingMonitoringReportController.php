@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Production\Reports;
 
+use Exception;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
@@ -63,25 +64,45 @@ class CuttingMonitoringReportController extends Controller
                 AND bs.total_qty > 0
         ";
 
-        // Apply date filter if provided
+        // --- dynamic bindings ---
+        $bindings = [request()->unit_id];
+        $dateWhere = '';
+
+        // --- apply date filter ---
         $startDate = request()->get('from_delivery_date');
         $endDate = request()->get('to_delivery_date');
-        $dateWhere = '';
-        $bindings = [request()->unit_id];
         if ($startDate && $endDate) {
-            $dateWhere = " AND bs.statement_date BETWEEN ? AND ?";
+            $dateWhere .= " AND bs.statement_date BETWEEN ? AND ?";
             $bindings[] = $startDate;
             $bindings[] = $endDate;
         } elseif ($startDate) {
-            $dateWhere = " AND bs.statement_date >= ?";
+            $dateWhere .= " AND bs.statement_date >= ?";
             $bindings[] = $startDate;
         } elseif ($endDate) {
-            $dateWhere = " AND bs.statement_date <= ?";
+            $dateWhere .= " AND bs.statement_date <= ?";
             $bindings[] = $endDate;
         }
+
+        // --- apply stl_id filter ---
+        if (request()->filled('stl_id')) {
+            $dateWhere .= " AND o.mr_style_stl_id = ?";
+            $bindings[] = request()->stl_id;
+        }
+
+        // --- apply order_id filter ---
+        if (request()->filled('order_id')) {
+            $dateWhere .= " AND o.order_id = ?";
+            $bindings[] = request()->order_id;
+        }
+
         $sql .= $dateWhere . "
         )
         SELECT
+            false as remarks1_editing,
+            false as remarks2_editing,
+            s.stl_id,
+            rt.order_id,
+            rt.clr_id,
             COALESCE(h.hr_line_name, 'Unknown') AS Line,
             s.stl_no AS Style,
             CONCAT(rt.clr_name, ' - ', rt.clr_addt_name) AS Color,
@@ -89,18 +110,19 @@ class CuttingMonitoringReportController extends Controller
             COALESCE(rt.required_fabric_yds, 0) AS `Required fabric`,
             COALESCE(rt.issued_fabric_yds, 0) AS `Issued fabric`,
             COALESCE(rt.balance_yds, 0) AS `Balance to receive`,
-            '' AS Remarks,
+            cmr.remarks1,
             rt.order_delivery_date AS `Ex-factory`,
             MIN(CASE WHEN be.production_type = 3 THEN be.statement_date END) AS `S/S Input Date`,
             MIN(CASE WHEN be.production_type = 4 THEN be.statement_date END) AS `FTL Input Date`,
             MIN(CASE WHEN be.production_type = 2 THEN be.statement_date END) AS `Input start date`,
             MAX(be.statement_date) AS `Last Input date`,
-            '' AS Remarks
+            cmr.remarks2
         FROM
             bundle_enriched be
         LEFT JOIN requisition_totals rt ON rt.order_id = be.order_id AND rt.clr_id = be.clr_id
         LEFT JOIN cuttingedgedb.mr_style s ON s.stl_id = COALESCE(rt.mr_style_stl_id, be.mr_style_stl_id)
         LEFT JOIN cuttingedgedb.hr_line h ON h.hr_line_id = be.line_id
+        LEFT JOIN cutting_monitoring_remarks as cmr ON cmr.stl_id = s.stl_id AND cmr.order_id = rt.order_id AND cmr.clr_id = rt.clr_id
         GROUP BY
             COALESCE(h.hr_line_name, 'Unknown'), s.stl_no, rt.clr_name, rt.clr_addt_name, rt.order_qty, rt.required_fabric_yds, rt.issued_fabric_yds, rt.balance_yds, rt.order_delivery_date
         ORDER BY
@@ -113,16 +135,13 @@ class CuttingMonitoringReportController extends Controller
             return Excel::download(new CuttingMonitoringReportExport($data), 'Cutting-monitiring-report-'.date('Y-m-d H-i-s').'.xlsx');
         }
 
-        switch(request()->unit_id) {
-            case 1:
-                $unit = 'MBM';
-                break;
-            case 2:
-                $unit = 'CEIL';
-                break;
-            case 3:
-                $unit = 'AQL';
-                break;
+        $unit = 'Unknown';
+        if (request()->unit_id == 1) {
+            $unit = 'MBM';
+        } elseif (request()->unit_id == 2) {
+            $unit = 'CEIL';
+        } elseif (request()->unit_id == 3) {
+            $unit = 'AQL';
         }
 
         return [
@@ -132,4 +151,48 @@ class CuttingMonitoringReportController extends Controller
             'details' => $data,
         ];
     }
+
+
+    public function updateRemarks()
+    {
+        try {
+            $stl_id  = request()->stl_id;
+            $order_id = request()->order_id;
+            $clr_id  = request()->clr_id;
+            // $type    = request()->type;
+            $remarks1 = request()->remarks1;
+            $remarks2 = request()->remarks2;
+
+            // $column = $type == 1 ? 'remarks1' : 'remarks2';
+
+            // This will UPDATE if found, INSERT if not found
+            DB::table('cutting_monitoring_remarks')->updateOrInsert(
+                [
+                    'stl_id'   => $stl_id,
+                    'order_id' => $order_id,
+                    'clr_id'   => $clr_id,
+                ],
+                [
+                    'remarks1'     => $remarks1,
+                    'remarks2'     => $remarks2,
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                    'created_by' => auth()->user()->id
+                ]
+            );
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Remarks saved successfully!'
+            ], 200);
+
+        } catch (Exception $ex) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong!',
+                'error' => $ex->getMessage(),
+            ], 400);
+        }
+    }
+
 }

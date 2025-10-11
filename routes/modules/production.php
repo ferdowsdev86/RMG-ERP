@@ -10,6 +10,8 @@ Route::group(['prefix' => 'production'], function () {
 
             Route::get('cutting-monitoring-report', 'Reports\CuttingMonitoringReportController@index');
             Route::post('cutting-monitoring-report', 'Reports\CuttingMonitoringReportController@index');
+            Route::post('cutting-monitoring-report/remarks', 'Reports\CuttingMonitoringReportController@updateRemarks');
+            Route::patch('cutting-monitoring-report/remarks', 'Reports\CuttingMonitoringReportController@updateRemarks');
         });
 
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');

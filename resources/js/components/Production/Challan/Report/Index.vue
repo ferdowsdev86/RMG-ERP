@@ -222,7 +222,7 @@ export default {
                 }, 10)
 
                 axios
-                    .get("/production/challan/report/get_challan_data", {
+                    .get("/production/newchallan/report/get_challan_data", {
                         params: {
                             fields: this.fields
                         },

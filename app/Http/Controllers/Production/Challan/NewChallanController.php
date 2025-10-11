@@ -193,6 +193,22 @@ class NewChallanController extends Controller
                 $q->whereIn('pcm.id', $matchingMasterIds);
 
             })
+            ->when($request->filled('order_code'), function ($q) use ($request) {
+                $matchingMasterId1 = DB::table('mbm_production.pr_challan_wash_colors as pcwc')
+                    ->where('pcwc.order_code', 'like', "%{$request->order_code}%")
+                    ->pluck('pcwc.pr_challan_master_id')
+                    ->unique()
+                    ->toArray();
+
+                $matchingMasterId2 = DB::table('mbm_production.pr_challan_child_general as pcc')
+                    ->where('order_code', 'like', "%{$request->order_code}%")
+                    ->pluck('pr_challan_master_id')
+                    ->unique()
+                    ->toArray();
+
+                $matchingMasterIds = array_unique(array_merge($matchingMasterId1, $matchingMasterId2));
+                $q->whereIn('pcm.id', $matchingMasterIds);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {
                     $o->where('pcm.challan_no', 'like', "%{$request->search}%")
@@ -250,6 +266,7 @@ class NewChallanController extends Controller
             DB::raw("SUM(shift_qty) as total_shift_qty"),
             DB::raw("SUM(carton_qty) as total_carton_qty"),
             DB::raw("GROUP_CONCAT(DISTINCT po_no SEPARATOR ', ') as reference_nos"),
+            DB::raw("GROUP_CONCAT(DISTINCT order_code SEPARATOR ', ') as order_codes"),
         ])
         ->get()
         ->keyBy('pr_challan_master_id');
@@ -272,40 +289,51 @@ class NewChallanController extends Controller
                 $q->challan_type_name = 'Export';
                 $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             } elseif ($q->challan_type == "1") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'General/Get Pass';
                 $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             } elseif ($q->challan_type == "2") {
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Wash';
                 $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = !empty($pr_challan_child_general[$q->id])
+                    ? (strlen($pr_challan_child_general[$q->id]->order_codes) > 50
+                        ? substr($pr_challan_child_general[$q->id]->order_codes, 0, 50) . '...'
+                        : $pr_challan_child_general[$q->id]->order_codes)
+                    : '';
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 1 && $q->to_unit_id == 16) {
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
                 $q->po_numbers = [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 1 && $q->to_unit_id != 16) {
                 $q->total_shift_qty = $q->total_roll_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
                 $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             } elseif ($q->challan_type == "3" && $q->rm_garment == 1 && $q->material_type == 2) {
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments (Acc)';
                 $q->po_numbers = [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             }elseif ($q->challan_type == "3" && $q->rm_garment == 2) {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'RM/Garments';
                 $q->po_numbers =  [];
                 $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
+                $q->order_codes = '';
             }
 
             if($q->to_unit_id == 16){

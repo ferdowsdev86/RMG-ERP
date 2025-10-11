@@ -612,6 +612,18 @@
                                                     <th class="bg-primary sticky-head text-center">Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Delivery Date</th>
+                                                    <template v-if="parseInt(inputField.wash_type) !== 3">
+                                                        <template v-if="[8,17].includes(inputField.unit)">
+                                                            <th class="bg-primary sticky-head text-center">Wash Recieve Qty</th>
+                                                            <th class="bg-primary sticky-head text-center">Wash Delivery Qty</th>
+                                                        </template>
+                                                        <template v-else>
+                                                            <th class="bg-primary sticky-head text-center">Wash Sent Qty</th>
+                                                        </template>
+                                                        
+                                                        <th class="bg-primary sticky-head text-center">Cutting Qty</th>
+                                                    </template>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
                                                     <th class="bg-primary sticky-head text-center"><button type="button" class="btn btn-xs btn-danger" @click="removeAll"><i class="fa fa-trash"></i></button></th>
                                                 </tr>
@@ -622,7 +634,7 @@
                                                         <td class="sticky-head2 text-right" colspan="7"><b>Total</b></td>
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
-                                                        <td class="sticky-head2" colspan="2"></td>
+                                                        <td class="sticky-head2" colspan="4"></td>
                                                     </tr>
                                                     <tr v-for="(po,i) in inputField.order" :key="i">
                                                         <td class="text-center">{{i+1}}</td>
@@ -633,11 +645,25 @@
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.clr_qty}}</td>
                                                         <td class="text-center">
-                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`transfer_qty_${po.po_id}`">
                                                         </td>
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
-                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`reject_qty_${po.po_id}`">
                                                         </td>
+                                                         <td class="text-center table-warning">{{po.order_delivery_date}}</td>
+                                                        <template v-if="parseInt(inputField.wash_type) !== 3">
+
+                                                        
+                                                            <template  v-if="[8,17].includes(inputField.unit)">
+                                                                <td class="text-center"  style="background-color: #EDE7F6;">{{ po.wash_receive_qty }}</td>
+                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ po.wash_delivery_qty }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="text-center"  style="background-color: #EDE7F6;">{{ po.wash_receive_qty }}</td>
+                                                            </template>
+
+                                                            <td class="text-center table-success">{{po.cutting_qty}}</td>
+                                                        </template>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
                                                         </td>
@@ -646,7 +672,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 10 : 9" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 14 : 13" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -1621,6 +1647,21 @@
                                                             <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Description</th>
                                                             <th class="text-center sticky-head" scope="col">Color</th>
                                                             <th class="text-center sticky-head" scope="col">{{ parseInt(inputField.challan_type) === 2 ? 'Color Qty' : 'Po Qty' }}</th>
+                                                            <template  v-if="parseInt(inputField.challan_type) === 2">
+                                                                <th class="text-center sticky-head" scope="col">Delivery Date</th>
+                                                                <template v-if="parseInt(inputField.wash_type) !== 3">
+                                                                    <template v-if="[8,17].includes(inputField.unit)">
+                                                                        <th class="text-center sticky-head">Wash Recieve Qty</th>
+                                                                        <th class="text-center sticky-head">Wash Delivery Qty</th>
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        <th class="text-center sticky-head">Wash Sent Qty</th>
+                                                                    </template>
+                                                                    <th class="text-center sticky-head" scope="col">Cutting Qty</th>
+                                                                </template>
+                                                            </template>
+                                                            
+
                                                             <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice No</th>
                                                             <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
                                                         </tr>
@@ -1657,6 +1698,17 @@
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ parseInt(inputField.challan_type) === 2 ? order_item.clr_qty : order_item.po_qty }}</td>
+                                                            <template  v-if="parseInt(inputField.challan_type) === 2 && parseInt(inputField.wash_type) !== 3">
+                                                                <td style="white-space: nowrap;" class="text-center table-warning">{{ order_item.order_delivery_date }}</td>
+                                                                <template  v-if="[8,17].includes(inputField.unit)">
+                                                                    <td class="text-center" style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
+                                                                    <td class="text-center" style="background-color: #E1F5FE;">{{ order_item.wash_delivery_qty }}</td>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
+                                                                </template>
+                                                                <td style="white-space: nowrap;" class="text-center table-success">{{ order_item.cutting_qty }}</td>
+                                                            </template>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
                                                         </tr>

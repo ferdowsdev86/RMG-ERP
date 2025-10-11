@@ -560,7 +560,13 @@ class BudgetController extends Controller{
         $unit_id   = $req->unit_id;
         $from_date = $req->from_date ?? '2024-11-01';
         $to_date   = $req->to_date ?? date('Y-m-t');
-        $bank_n_hand_cash = [156,157,220,221,222];
+        $bank_n_hand_cash   = [156,157,220,221,222];
+        if($req->cash_bank_filter && $req->cash_bank_filter == 'Cash'){
+            $bank_n_hand_cash   = [220,221,222];
+        } else if($req->cash_bank_filter && $req->cash_bank_filter == 'Bank'){
+            $bank_n_hand_cash   = [156,157];
+        }
+
         $cost_centers = CostCentre::where('hr_unit_id', $unit_id)->pluck('id')->toArray();
         // Fetch all cost centers to know which columns to build
         $costCenters = CostCentre::where('hr_unit_id', $unit_id)

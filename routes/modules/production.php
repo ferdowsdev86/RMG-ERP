@@ -7,6 +7,11 @@ Route::group(['prefix' => 'production'], function () {
             Route::group(['prefix' => 'builder'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
+
+            Route::get('cutting-monitoring-report', 'Reports\CuttingMonitoringReportController@index');
+            Route::post('cutting-monitoring-report', 'Reports\CuttingMonitoringReportController@index');
+            Route::post('cutting-monitoring-report/remarks', 'Reports\CuttingMonitoringReportController@updateRemarks');
+            Route::patch('cutting-monitoring-report/remarks', 'Reports\CuttingMonitoringReportController@updateRemarks');
         });
 
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');

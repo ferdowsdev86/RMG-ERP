@@ -170,6 +170,22 @@
                 style="border-left: 1px solid white;border-right: 1px solid white;height: 10px;">
             </td>
         </tr>
+        <tr>
+            <td colspan="2"><b>Discount/Penalty (5010108)</b></td>
+             @foreach ($data['months'] as $j => $month)
+            <td style="text-align: right;white-space: nowrap;font-weight: bold;border-right: none;{{$j !== 0 ? 'border-left: none;' : ''}}">
+                {{ number_format($data['discount_transaction'][$month['month_year']]->amount ?? 0,2,'.',',') }}
+            </td>
+            @endforeach
+            <td
+                style="text-align: right;white-space: nowrap;font-weight: bold;border-left: none;">
+                {{ number_format($data['discount_transaction_total_amount'],2,'.',',') }}</td>
+        </tr>
+        <tr>
+            <td colspan="{{count($data['months'])+3}}"
+                style="border-left: 1px solid white;border-right: 1px solid white;height: 10px;">
+            </td>
+        </tr>
         @foreach(array_values($data['cost_ledger_data']['ledgers']) as $i => $ledger)
             @if($ledger['total_amount'] > 0)
             <tr>

@@ -885,6 +885,35 @@ class IncomeStatementReportController extends Controller
         ];
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
+        $discount_transaction = [];
+
+        $discount_transaction_data = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->where('ei.chart_of_account_id', 1120)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->month}")->map(function($q,$month) use ($month_year_rates,$request){
+                $dollar_rate = $request->currency == 'BDT' ? 1 : ($month_year_rates[date('M-Y',strtotime($month))] ?? 0);
+                $q->amount = $request->currency == 'BDT' ? round($q->amount * $dollar_rate) : ($dollar_rate > 0 ? round($q->amount / $dollar_rate) : 0);
+                return $q;
+            });
 
         foreach ($months as $month) {
             $custom_shipment_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['shipment_ledger_data']['ledgers'] : [];
@@ -1005,6 +1034,8 @@ class IncomeStatementReportController extends Controller
                 $data[$type]['ledgers'][$ledger->id]['total_amount']  += $amount;
                 $data[$type]['total_amount'] += $amount;
             }
+
+            $discount_transaction[$month['month_year']] = $discount_transaction_data[$month['month_year']]->amount ?? 0;
         }
         #End :: Revenue & Cost Data
         $materialSoldValue = round(array_sum(array_values($data['cost_ledger_data']['months'])));
@@ -1101,8 +1132,6 @@ class IncomeStatementReportController extends Controller
             'total_amount' => 0
         ];
 
-
-
         $other_expense_data = [
             'ledgers' => [
                 'interest_expenses' => [
@@ -1136,6 +1165,9 @@ class IncomeStatementReportController extends Controller
             []
         );
 
+       
+
+
         $sales_value_data = [
             'ledgers' => [
                 'sales_in_value_own_products' => [
@@ -1147,10 +1179,15 @@ class IncomeStatementReportController extends Controller
                     'name' => 'SALES in value-Sub-Con Products',
                     'months' => [],
                     'total_amount' => 0
-                ]
+                ],
+                'discount_buyer_penalty' => [
+                    'name' => 'Discount & Buyer Penalty',
+                    'months' => $discount_transaction,
+                    'total_amount' =>  round(array_sum(array_values($discount_transaction)))
+                ],
             ],
             'months' => [],
-            'total_amount' => round(array_sum(array_values($data['shipment_ledger_data']['months'])))
+            'total_amount' => round(array_sum(array_values($data['shipment_ledger_data']['months']))-array_sum(array_values($discount_transaction)))
         ];
 
 
@@ -1371,9 +1408,34 @@ class IncomeStatementReportController extends Controller
                 }
             }
         }
+        
+        // $sales_value_data['months'] = array_reduce(
+        //     array_column($sales_value_data['ledgers'], 'months'),
+        //     function ($carry, $item) {
+        //         foreach ($item as $month => $amount) {
+        //             $carry[$month] = ($carry[$month] ?? 0) + $amount;
+        //         }
+        //         return $carry;
+        //     },
+        //     []
+        // );
+        // Safely fetch monthly arrays
+        $sales_ledgers = $sales_value_data['ledgers'] ?? [];
 
+        // prepare month arrays with sign (discount negative)
+        $parts = [];
+        foreach ($sales_ledgers as $key => $ledger) {
+            $monthsArr = $ledger['months'] ?? [];
+            $sign = ($key === 'discount_buyer_penalty') ? -1 : 1;
+            // ensure numeric values and apply sign
+            $parts[] = array_map(function($v) use ($sign) {
+                return $sign * ((float) $v);
+            }, $monthsArr);
+        }
+
+        // merge month arrays into one map (month => net amount)
         $sales_value_data['months'] = array_reduce(
-            array_column($sales_value_data['ledgers'], 'months'),
+            $parts,
             function ($carry, $item) {
                 foreach ($item as $month => $amount) {
                     $carry[$month] = ($carry[$month] ?? 0) + $amount;

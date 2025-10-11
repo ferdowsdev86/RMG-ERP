@@ -171,6 +171,7 @@ class ChallanReceiveController extends Controller
                 //         // --- Distribute wash quantities
                 //         $updates = [];
                 //         $this->distributeWashQty($groupPos, $transferQty, $updates);
+    
                 //         // --- Update DB + prepare child data
                 //         foreach ($updates as $poId => $dataArr) {
 
@@ -211,7 +212,7 @@ class ChallanReceiveController extends Controller
                 $data['status'] = 'success';
                 $data['message'] = 'Received successfully';
             }
-
+           
             DB::commit();
         } catch (\Exception $th) {
             DB::rollBack();

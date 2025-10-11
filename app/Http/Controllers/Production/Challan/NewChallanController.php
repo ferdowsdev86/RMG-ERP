@@ -2006,6 +2006,7 @@ class NewChallanController extends Controller
             return $data;
         }
     }
+
     public function getPoOrder($unit_id, $buyer_id)
     {
 
@@ -2340,14 +2341,30 @@ class NewChallanController extends Controller
                 //     $q->where('po.po_no','like',"%{$po_no}%");
                 // })
                  ->where('o.is_closed','<>',1)
-                ->groupBy(['o.mr_style_stl_id','po.mr_order_entry_order_id','po.clr_id'])
+                ->groupBy(['po.mr_order_entry_order_id','po.clr_id'])
                 ->select(DB::raw("SUM(po.po_qty) as clr_qty"),'o.order_code','s.stl_no','b.b_id','b.b_name',
-                'po.po_ex_fty','o.order_id','s.stl_id','po.clr_id',
-                'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'mbr.br_id', 'mbr.br_name')
+                'po.po_ex_fty','o.order_id','s.stl_id','po.clr_id','o.order_delivery_date',
+                DB::raw("CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_clr"),
+                'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'mbr.br_id', 'mbr.br_name',
+                DB::raw("SUM(po.wash_receive_qty) as wash_receive_qty"),DB::raw("SUM(po.wash_delivery_qty) as wash_delivery_qty")
+                )
+                ->orderByDesc('o.order_delivery_date')
                 ->get();
         }
 
-        $data = collect($purchase_orders)->map(function($q){
+        $order_ids = count($purchase_orders) ?  $purchase_orders->pluck('order_id')->unique()->filter()->values()->toArray() : [];
+        $clr_ids = count($purchase_orders) ?  $purchase_orders->pluck('clr_id')->unique()->filter()->values()->toArray() : [];
+
+        $cuttingData = DB::table('daily_productions')
+        ->where([['mr_operation_type_id',1],['status','Out']])
+        ->whereIn('order_id',$order_ids)
+        ->whereIn('clr_id',$clr_ids)
+        ->selectRaw("SUM(prod_qty) as cutting_qty,order_id,clr_id,CONCAT_WS('_',order_id,clr_id) as order_clr")
+        ->groupBy(['order_id','clr_id'])
+        ->pluck('cutting_qty','order_clr')
+        ->toArray();
+
+        $data = collect($purchase_orders)->map(function($q) use ($cuttingData,$unit_id){
             $clr = $q->clr_name.($q->clr_code ? ' | '.$q->clr_code : '').($q->clr_addt_name ? ' | '.$q->clr_addt_name : '');
             return [
                 'order_id' => $q->order_id,
@@ -2363,13 +2380,16 @@ class NewChallanController extends Controller
                 'clr_name' => $clr,
                 'color' => $q->clr_name,
                 'clr_qty' => $q->clr_qty,
+                'wash_receive_qty' =>  $q->wash_receive_qty ,
+                'wash_delivery_qty' => $q->wash_delivery_qty,
+                'order_delivery_date' => $q->order_delivery_date,
+                'cutting_qty' => $cuttingData[$q->order_clr] ?? 0,
                 'transfer_qty' => null,
                 'reject_qty' => null,
                 'remarks' => null,
                 'po_id' => $q->stl_id.'_'.$q->order_id.'_'.$q->clr_id
             ];
         })->values()->toArray();
-
 
         return response()->json($data);
 

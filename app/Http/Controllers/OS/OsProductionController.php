@@ -21,6 +21,7 @@ class OsProductionController extends Controller
             $data['os_orders'] = DB::table('mbm_os.os_orders')->select('id', 'os_order_code')->get();
             $data['os_styles'] = DB::table('mbm_os.os_orders')->select('style')->distinct()->get();
             $data['clr'] = DB::table('mr_material_color')->select('clr_id','clr_name','clr_code')->get();
+            $data['gsl_clr'] = DB::table('mbm_os.os_order_color')->select('clr_id as gsl_clr_name')->distinct()->get();
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,4,5,9])->orderBy('opr_id', 'asc')->get()->toArray();
             $data['operation_types'][] = [
                 'opr_id' => 8,
@@ -958,7 +959,8 @@ class OsProductionController extends Controller
             'to_date' => 'required|date|after_or_equal:from_date',
             'unit_id' => 'nullable|integer',
             'os_orders' => 'nullable|integer',
-            'clr' => 'nullable|integer'
+            'clr' => 'nullable|integer',
+            'gsl_clr' => 'nullable|integer'
         ]);
 
         $fromDate = $request->input('from_date');
@@ -967,6 +969,7 @@ class OsProductionController extends Controller
         $osOrder = $request->input('os_orders');
         $clr = $request->input('clr');
         $style = $request->input('style');
+        $gsl_clr = $request->input('gsl_clr');
 
         $query = DB::table('mbm_os.os_order_color as ooc')
             ->select(
@@ -978,6 +981,7 @@ class OsProductionController extends Controller
                 'ou.unit_name',
                 'ou.shortcode',
                 'oo.odd',
+                'ooc.clr_id',
                 'mmc.clr_code',
                 'mmc.clr_name',
                 'mmc.clr_addt_name',
@@ -1002,6 +1006,10 @@ class OsProductionController extends Controller
 
         if (!empty($style)){
             $query->where('oo.style', $style);
+        }
+
+        if (!empty($gsl_clr)){
+            $query->where('ooc.clr_id', $gsl_clr);
         }
 
         $data = $query

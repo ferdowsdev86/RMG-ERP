@@ -208,7 +208,7 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="2" style="cursor: pointer;" class="text-primary" @click="showLedger({id:1120,code:'5010108',name:'Discount/Penalty'})"><b>Discount/Penalty (5010108)</b></td>
+                                                            <td colspan="2" style="cursor: pointer;" @click="showLedger({id:1120,code:'5010108',name:'Discount/Penalty'})"><b>Discount/Penalty (5010108)</b></td>
                                                             <td style="text-align: right;white-space: nowrap;font-weight: bold;border-right: none;"
                                                                 v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
                                                                 {{ numberFormat(report_data.discount_transaction[month.month_year]?.amount ?? 0) }}

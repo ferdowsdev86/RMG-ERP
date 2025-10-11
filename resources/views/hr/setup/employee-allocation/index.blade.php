@@ -204,7 +204,7 @@
 
       <div class="page-content mx-3">
         <div class="row mb-4 p-3 border rounded selection-row">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="form-group">
                     <label for="global_unit" class="text-primary"><i class="fa fa-building"></i> Select Unit</label>
                     <select id="global_unit" class="form-control required">
@@ -216,7 +216,7 @@
                 </div>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="form-group">
                     <label for="global_line" class="text-primary"><i class="fa fa-layer-group"></i> Select Line</label>
                     <select id="global_line" class="form-control required">
@@ -232,6 +232,16 @@
                 </div>
             </div>
 
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="shift" class="text-primary"><i class="fa fa-layer-group"></i> Shift</label>
+                    <select id="shift" class="form-control required">
+                        <option value="2">Day</option>
+                         <option value="1">Night</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="col-md-2" style="margin-top:30px">
                 <button type="button" id="syncBtn" class="btn btn-primary w-100 py-2">
                     <i class="las la-sync"></i> Process Data
@@ -243,9 +253,10 @@
       <div class="report-title">Production Incentive Bill</div>
       <div class="report-info">
         <div style="width:70%">
-            <div>
+              <div class="d-flex gap-1">
                 <i class="fa fa-industry text-primary"></i>
-                Line No: <span id="line_no_display" class="text-success">-</span></div>
+                Line No: <span id="line_no_display" class="text-success">-</span> <div id="line_type"></div>
+              </div>
             <div><i class="fa fa-users text-primary"></i> Buyer Name: <span id="buyers" class="text-success">-</span></div>
             <div><i class="fa fa-tag text-primary"></i> Style No: <span id="style_nos" class="text-success">-</span></div>
             <div><i class="fa fa-calendar text-primary"></i> Bill Period: <span id="bill_period_display" class="text-success">-</span></div>
@@ -388,9 +399,10 @@ $(document).ready(function () {
   $('#syncBtn').on('click', function () {
       let unit = $('#global_unit').val();
       let line = $('#global_line').val();
+      let shift = $('#shift').val();
       let dates = $('#dates').val();
 
-      if (!unit || !line || !dates) {
+      if (!unit || !line || !dates || !shift) {
           Swal.fire({
               icon: 'warning',
               title: 'Missing Information',
@@ -409,6 +421,7 @@ $(document).ready(function () {
       currentData = {
         unit_id: unit,
         line_id: line,
+        shift: shift,
         dates: selectedDates
       };
 
@@ -439,7 +452,7 @@ $(document).ready(function () {
 
       $.get("{{ route('get.trades') }}", { unit_id: unit }, function (trades) {
 
-          $.get("{{ route('get.employees') }}", { unit_id: unit, line_id: line, dates: dates }, function (data) {
+          $.get("{{ route('get.employees') }}", { unit_id: unit, line_id: line, dates: dates, shift:shift }, function (data) {
 
               let empData = {};
               employeeDetails = {};
@@ -468,6 +481,7 @@ $(document).ready(function () {
 
               let avgRate = 0;
 
+              let operationType = data.operationType;
 
               $('#efficiency-details').html('');
 
@@ -492,6 +506,13 @@ $(document).ready(function () {
                   $('#buyers').html(buyers);
               }
 
+              if (parseInt(data.operationType) === 2) {
+                  $("#line_type").text("(Sewing)");
+              } else if (parseInt(data.operationType) === 3) {
+                  $("#line_type").text("(Finishing)");
+              }
+
+
               trades.forEach((trade, tradeIndex) => {
                   let tradeLevel = data.tradeLevel;
                   let rateAmount = 0;
@@ -499,11 +520,20 @@ $(document).ready(function () {
                   avgRate = Math.ceil(parseFloat(avgRate));
 
                   tradeRows.forEach(val => {
+
                       let start = parseFloat(val.percent_start);
                       let end = parseFloat(val.percent_end);
                       if (avgRate >= start && avgRate <= end) {
-                          rateAmount = parseFloat(val.amount || val.finishing_amount);
-                          console.log({rateAmount, amount : val.amount, val});
+                        if (parseInt(data.operationType) === 2) {
+                            rateAmount = parseFloat(val.sewing_amount);
+                            $("#line_type").text("(Sewing)");
+                        } else if (parseInt(data.operationType) === 3) {
+                            $("#line_type").text("(Finishing)");
+                            rateAmount = parseFloat(val.finishing_amount);
+                        } else {
+                            rateAmount = 0;
+                        }
+
                       }
                   });
 

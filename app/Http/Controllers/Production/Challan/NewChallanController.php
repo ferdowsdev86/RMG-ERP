@@ -2239,6 +2239,11 @@ class NewChallanController extends Controller
                     ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
                     ->where('po.mr_order_entry_order_id',  $input->order_id)
                     ->groupBy('a.id');
+            }elseif($input->challan_type == 2 && !empty($input->order_id)) {
+                $queryMaster->leftJoin('mbm_production.pr_challan_child_general as pcc', 'a.id', 'pcc.pr_challan_master_id')
+                    // ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
+                    ->where('pcc.order_id',  $input->order_id)
+                    ->groupBy('a.id');
             }
 
             $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
@@ -2272,14 +2277,23 @@ class NewChallanController extends Controller
                     ->get()->groupBy('pr_challan_master_id');
 
             }else{
-                $challan_child = DB::table('mbm_production.pr_challan_child_general as a')
+                $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')
                 ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
                 ->whereIn('a.pr_challan_master_id', $challan_master_ids)
-                ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
-                ->get()->groupBy('pr_challan_master_id');
+                ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
+                if($input->challan_type == 2) {
+                    if(!empty($input->order_id)) {
+                        $challan_childQuery->where('o.order_id',  $input->order_id);
+                    }
+                    if(!empty($input->buyer_id)) {
+                        $challan_childQuery->where('o.mr_buyer_b_id',  $input->buyer_id);
+                    }
+                }
+                
+                $challan_child = $challan_childQuery->get()->groupBy('pr_challan_master_id');
             }
 
-
+            // dd($challan_master_ids, $challan_child);
             $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
             collect($challan_master)->map(function ($q, $k) use ($challan_child, $unit) {
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
@@ -2292,7 +2306,7 @@ class NewChallanController extends Controller
                 $q->total_reject = collect($q->child_data)->sum('reject_qty');
                 return $q;
             });
-
+            // dd($challan_master);
             $data['status'] = true;
             $data['message'] = 'success';
             $data["value"] = $challan_master;

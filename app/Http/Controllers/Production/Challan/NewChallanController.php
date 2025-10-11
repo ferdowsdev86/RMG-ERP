@@ -2280,9 +2280,15 @@ class NewChallanController extends Controller
                 ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
                 ->whereIn('a.pr_challan_master_id', $challan_master_ids)
                 ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
-                if($input->challan_type == 2 && !empty($input->order_id)) {
-                    $challan_childQuery->where('o.order_id',  $input->order_id);
+                if($input->challan_type == 2) {
+                    if(!empty($input->order_id)) {
+                        $challan_childQuery->where('o.order_id',  $input->order_id);
+                    }
+                    if(!empty($input->buyer_id)) {
+                        $challan_childQuery->where('o.mr_buyer_b_id',  $input->buyer_id);
+                    }
                 }
+                
                 $challan_child = $challan_childQuery->get()->groupBy('pr_challan_master_id');
             }
 

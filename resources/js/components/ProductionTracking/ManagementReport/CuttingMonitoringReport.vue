@@ -81,13 +81,17 @@
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Required fabric'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Issued fabric'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Balance to receive'] }}</td>
-                                <td style="text-align: center;">{{ item.Remarks }}</td>
+                                <td style="text-align: center;" @click="openRemarksInputModal(item, 'remarks1', i)">
+                                    {{ item.remarks1 }}
+                                </td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Ex-factory'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['S/S Input Date'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['FTL Input Date'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Input start date'] }}</td>
                                 <td style="text-align: center;white-space: nowrap;">{{ item['Last Input date'] }}</td>
-                                <td style="text-align: center;">{{ item.Remarks }}</td>
+                                <td style="text-align: center;" @click="openRemarksInputModal(item, 'remarks2', i)">
+                                    {{ item.remarks2 }}
+                                </td>
                             </tr>
                         </template>
                         <template v-else>
@@ -102,6 +106,26 @@
         </div>
         <div v-else class="text-center mt-4">No data available.</div>
     </div>
+
+    <div class="modal fade show" v-if="editingModal" id="remarksModal" tabindex="-1" aria-modal="true" role="dialog" style="display: block;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="remarksModalLabel">Editing Remarks</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="editingModal = false">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" v-model="editingRow[editingColumn]" class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-subtle" data-bs-dismiss="modal" @click="editingModal = false">Close</button>
+                    <button type="button" class="btn btn-primary" @click="saveRemarks()">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
   </div>
 </template>
 
@@ -119,13 +143,39 @@ export default {
             excelInProgress: false,
             excelDownloaded: false,
             opened: [],
+            editingRow: null,
+            editingColumn: null,
+            editingModal: false,
+            updatingKey: null,
         }
     },
     watch:{
 
     },
     methods: {
-        
+        openRemarksInputModal(editingRow, editingColumn, key) {
+            this.editingRow = editingRow;
+            this.editingColumn = editingColumn;
+            this.editingModal = true;
+            this.updatingKey = key;
+        },
+        saveRemarks() {
+            axios.post('/production/management-reports/cutting-monitoring-report/remarks', this.editingRow)
+                .then(res => {
+                    $.notify(res.data.message, "success");
+
+                    this.$parent.tableData.details[this.updatingKey].remarks1 = this.editingRow.remarks1;
+                    this.$parent.tableData.details[this.updatingKey].remarks2 = this.editingRow.remarks2;
+
+                    this.editingRow = null;
+                    this.editingColumn = null;
+                    this.editingModal = false;
+                    this.updatingKey = null;
+                })
+                .catch(err => {
+                    console.log(err)
+                });
+        },
         printFunction() {
             var base_url = window.location.origin;
             var print = new SimplePrint({

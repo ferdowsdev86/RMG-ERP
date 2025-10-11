@@ -65,43 +65,47 @@
                             <label for="b_id">Buyer</label>
                         </div>
                     </div>
-                    <div class="col pb-0 " v-if="styleSection && mobileFilterSection">
-                        <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                            <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
-                                <template slot="no-options">
-                                    Type to search style ...
-                                </template>
-                            </v-select>
-                            <label for="style_id">Style</label>
-                        </div>
+                </template>
+
+                <div class="col pb-0 " v-if="styleSection && mobileFilterSection">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                        <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
+                            <template slot="no-options">
+                                Type to search style ...
+                            </template>
+                        </v-select>
+                        <label for="style_id">Style</label>
                     </div>
-                    <div class="col pb-0 " v-if="indStyleSection && mobileFilterSection">
-                        <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                            <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
-                                <template slot="no-options">
-                                    Type to search style ...
-                                </template>
-                            </v-select>
-                            <label for="ind_style_id">Style</label>
-                        </div>
+                </div>
+                <div class="col pb-0 " v-if="indStyleSection && mobileFilterSection">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                        <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
+                            <template slot="no-options">
+                                Type to search style ...
+                            </template>
+                        </v-select>
+                        <label for="ind_style_id">Style</label>
                     </div>
-                    <div class="col pb-0 " v-if="indStyleInputSection && mobileFilterSection">
-                        <div class="form-group mb-0 has-float-label">
-                            <input type="text" v-model="fields.stl_no" class="form-control" id="input_style_no" placeholder="Search Style No" autocomplete="off" />
-                            <label for="input_style_no">Style</label>
-                        </div>
+                </div>
+                <div class="col pb-0 " v-if="indStyleInputSection && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <input type="text" v-model="fields.stl_no" class="form-control" id="input_style_no" placeholder="Search Style No" autocomplete="off" />
+                        <label for="input_style_no">Style</label>
                     </div>
-                    <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
-                        <div class="form-group mb-0 has-float-label">
-                            <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
-                                <template slot="no-options">
-                                    Type to search Order No. ...
-                                </template>
-                            </v-select>
-                            <label for="order_id">Order No.</label>
-                            <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
-                        </div>
+                </div>
+                <div class="col pb-0 " v-if="(orderSection && mobileFilterSection) || fields.report_type == 'cutting_monitoring'">
+                    <div class="form-group mb-0 has-float-label">
+                        <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
+                            <template slot="no-options">
+                                Type to search Order No. ...
+                            </template>
+                        </v-select>
+                        <label for="order_id">Order No.</label>
+                        <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                     </div>
+                </div>
+                    
+                <template v-if="fields.report_type != 'cutting_monitoring'">
                     <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
                         <div class="form-group mb-0 has-float-label">
                             <v-select v-model="fields.os_order_id" :filterable="true" :options="os_order_list" label="os_order_code" :reduce="(order) =>order.id" id="os_order_id" @search="onGSLOrderSearch" placeholder="Search order No. ...">

@@ -567,6 +567,10 @@ class ReportBuilderController extends Controller
 
         if(isset($input['min_sal']) && isset($input['max_sal']) && $input['min_sal'] != null && $input['max_sal'] != null){
             $collection = collect($collection)->whereBetween('salary', [$input['min_sal'], $input['max_sal']]);
+        } elseif(isset($input['min_sal']) && $input['min_sal'] != null) {
+            $collection = collect($collection)->where('salary', '>=', $input['min_sal']);
+        }elseif(isset($input['max_sal']) && $input['max_sal'] != null) {
+            $collection = collect($collection)->where('salary', '<=', $input['max_sal']);
         }
 
         if(isset($input['area']) && $input['area'] != null){

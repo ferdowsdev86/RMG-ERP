@@ -224,7 +224,7 @@
                                         <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ i+1 }}</td>
                                         <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_no }}</td>
                                         <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_date }}</td>
-                                        <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)].hr_unit_short_name }}</td>
+                                        <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
                                         <td style="text-align: center;">{{ j+1 }}</td>
                                         <td style="text-align: center;">{{ child_data.po_no }}</td>
                                         <td style="text-align: center;">{{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }}</td>

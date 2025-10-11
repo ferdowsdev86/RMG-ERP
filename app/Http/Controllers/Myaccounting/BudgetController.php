@@ -560,12 +560,14 @@ class BudgetController extends Controller{
         $unit_id   = $req->unit_id;
         $from_date = $req->from_date ?? '2024-11-01';
         $to_date   = $req->to_date ?? date('Y-m-t');
-        $bank_n_hand_cash   = [156,157,220,221,222];
-        if($req->cash_bank_filter && $req->cash_bank_filter == 'Cash'){
-            $bank_n_hand_cash   = [220,221,222];
-        } else if($req->cash_bank_filter && $req->cash_bank_filter == 'Bank'){
+        // $bank_n_hand_cash   = [156,157,220,221,222];
+        $coa_ids = [647,913,914,915,916,919,920,921,1011,1012,1016,1115];
+        // $acc_grp_ids = [156, 157];
+        // if($req->cash_bank_filter && $req->cash_bank_filter == 'Cash'){
+        //     $bank_n_hand_cash   = [220,221,222];
+        // } else if($req->cash_bank_filter && $req->cash_bank_filter == 'Bank'){
             $bank_n_hand_cash   = [156,157];
-        }
+        // }
 
         $cost_centers = CostCentre::where('hr_unit_id', $unit_id)->pluck('id')->toArray();
         // Fetch all cost centers to know which columns to build
@@ -577,12 +579,19 @@ class BudgetController extends Controller{
         ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
         ->join('pms.entries as e','ei.entry_id', 'e.id')
         ->where('ei.debit_credit', 'C')
+        ->where('ei.amount', '>', 0)
         ->whereBetween('e.date', [$from_date, $to_date])
         ->when($unit_id,function($q) use ($unit_id){
             $q->where('ei.unit_id', $unit_id);
         })
         ->whereIn('ei.cost_centre_id', $cost_centers)
-        ->whereIn('coa.account_group_id', $bank_n_hand_cash)
+        ->when($req->cash_bank_filter, function($q) use ($req, $coa_ids, $bank_n_hand_cash){
+            if($req->cash_bank_filter == 'Cash'){
+                $q->whereIn('ei.chart_of_account_id', $coa_ids);
+            } else if($req->cash_bank_filter == 'Bank'){
+                $q->whereIn('coa.account_group_id', $bank_n_hand_cash);
+            }
+        })        
         // ->where('coa.code', 'like', '50%')
         ->pluck('ei.entry_id')
         ->unique();
@@ -604,7 +613,7 @@ class BudgetController extends Controller{
             ->whereIn('ei.cost_centre_id', $cost_centers)
             // ->whereIn('coa.account_group_id', $bank_n_hand_cash)
             ->whereIn('ei.entry_id', $entry_ids)
-            ->where('coa.code', 'like', '50%')
+            // ->where('coa.code', 'like', '50%')
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when($unit_id,function($q) use ($unit_id){
                 $q->where('ei.unit_id', $unit_id);

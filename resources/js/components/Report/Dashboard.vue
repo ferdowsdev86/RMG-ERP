@@ -13,7 +13,7 @@
                 <li>
                     <div id="unitShow" class="sidepanel production-sidepa">
                         <div class="row">
-                            <div class="col p-0 pr-1 mr-3">
+                            <div class="col p-0 mr-1">
                                 <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
                                     <input type="checkbox" v-model="unit_check_all" class="custom-control-input bg-primary unit" id="unit_check_all" @change="unitCheckAll($event)">
                                     <label class="custom-control-label" for="unit_check_all"> <p>ALL</p></label>
@@ -22,7 +22,7 @@
                                     ALL
                                 </a>
                             </div>
-                            <div class="col p-0 pr-1 mr-3" v-for="(unit, key) in unitList">
+                            <div class="col p-0 mr-1" v-for="(unit, key) in unitList">
                                 <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
                                     <input type="checkbox" v-model="fields.unit" class="custom-control-input bg-primary unit" :id="'unit-'+key" :value="unit.id" @change="unitChange">
                                     <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit.name }}</p></label>
@@ -56,15 +56,15 @@
             </div>
         </div>
         <div v-else>
-            <div class="col p-0 pr-1 mr-3" style="position: absolute; top: 20px; left: 50%;">
+            <div class="col p-0 pr-1 mr-3" style="position: absolute; top: 20px; left: 45%;">
                 <a href="/store_inventory/gate-in-to-inventory" class="btn btn-sm btn-info mr-2" target="_blank">
-                    <i class="las la-boxes"></i> Stock Report
+                    Stock Report
                 </a>
-                <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success" target="_blank">
-                    <i class="las la-file-invoice"></i> Cutting Reconciliation Report
+                <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success mr-2" target="_blank">
+                    Cutting Reconciliation
                 </a>
                 <a href="/production/management-reports/builder#tab_cutting_monitoring" class="btn btn-sm btn-warning" target="_blank">
-                    <i class="las la-file-invoice"></i> Cutting Monitoring Report
+                    Cutting Monitoring
                 </a>
             </div>
             <div class="month_selection">
@@ -2466,7 +2466,7 @@ export default {
         vertical-align: middle;
     }
     .production-sidepa {
-        margin-left: 3rem !important;
+        margin-left: .5rem !important;
     }
     .efficiency-section {
         min-height: 224px;

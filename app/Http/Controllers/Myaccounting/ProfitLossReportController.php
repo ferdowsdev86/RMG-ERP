@@ -541,7 +541,6 @@ class ProfitLossReportController extends Controller
                 $replace_month = array_key_first($april_month_charges_unit_ratio);
                 $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
         }
-        dd($other_charges_unit_ratio);
 
         $month_wise_total_expense = [];
 

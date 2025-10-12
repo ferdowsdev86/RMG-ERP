@@ -39,7 +39,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->when(isset($request->unit_id) && !empty($request->unit_id), function ($q) use ($request) {
             $q->where('unit_id',$request->unit_id);
         })
-        ->orderByDesc('id');
+       ->orderByRaw("unit_id ASC, DATE_FORMAT(STR_TO_DATE(CONCAT_WS('-', month, year), '%b-%Y'), '%Y-%m') ASC");
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

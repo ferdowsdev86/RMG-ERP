@@ -2390,7 +2390,7 @@ class NewChallanController extends Controller
                 'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'mbr.br_id', 'mbr.br_name',
                 DB::raw("SUM(po.wash_receive_qty) as wash_receive_qty"),DB::raw("SUM(po.wash_delivery_qty) as wash_delivery_qty")
                 )
-                ->orderByAsc('o.order_delivery_date')
+                ->orderBy('o.order_delivery_date','asc')
                 ->get();
         }
 

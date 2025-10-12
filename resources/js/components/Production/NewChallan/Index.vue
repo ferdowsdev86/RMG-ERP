@@ -727,23 +727,52 @@ import moment from "moment-timezone";
                 this.getListData();
             },
             //Start::DataTable
+            // async getListData(url) {
+            //     this.options.loader = true;
+            //     this.options.responseData = [];
+            //     this.options.meta = {};
+            //     this.options.links = {};
+            //     await axios
+            //         .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+            //         .then((res) => {
+            //             this.options.responseData = res.data.data;
+            //             this.options.links = res.data.links;
+            //             this.options.meta = res.data.meta;
+            //             this.options.loader = false;
+            //         })
+            //         .catch((err) => {
+            //             console.log(err);
+            //         });
+            // },
             async getListData(url) {
-                this.options.loader = true;
-                this.options.responseData = [];
-                this.options.meta = {};
-                this.options.links = {};
-                await axios
-                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
-                    .then((res) => {
-                        this.options.responseData = res.data.data;
-                        this.options.links = res.data.links;
-                        this.options.meta = res.data.meta;
+                try {
+                    this.options.loader = true;
+                    this.options.responseData = [];
+                    this.options.meta = {};
+                    this.options.links = {};
+
+                    const finalUrl = typeof url === 'string' ? url : this.dataUrl;
+
+                    if (!finalUrl || typeof finalUrl !== 'string') {
+                        // console.error('Invalid URL passed to getListData:', url);
                         this.options.loader = false;
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                        return;
+                    }
+
+                    const params = Object.assign({}, this.options.request, this.options.filter, this.options.exports);
+
+                    const res = await axios.get(finalUrl, { params });
+
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                } catch (err) {
+                    console.error('Error fetching list data:', err);
+                } finally {
+                    this.options.loader = false;
+                }
             },
+
             setOrderable(orderBy, orderDir) {
                 this.options.request.orderBy = orderBy;
                 this.options.request.orderDir = orderDir;

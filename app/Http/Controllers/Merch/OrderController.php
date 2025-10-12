@@ -2745,9 +2745,9 @@ class OrderController extends Controller
                         $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                         $q['total_price'] = number_format((float)(($unit_consumption/$q['size']) * $q['precost_unit_price']), 4, '.', '');
                     }
-                    // if($order->order_status == 'Active') {
-                    //     $q['post_price'] = $q['pi_total_price'];
-                    // }
+                    if($order->order_status == 'Active') {
+                        $q['post_price'] = $q['pi_total_price'];
+                    }
                     // issued section
                     if(isset($getIssued[$q['id']])) {
                         $q['issue_qty'] = $getIssued[$q['id']]->total_issue_qty??0;
@@ -2761,6 +2761,9 @@ class OrderController extends Controller
                     $q['post_value'] = round($q['post_price'] * $q['post_pi_qty'], 4);
                     $q['ship_value'] = round($q['post_price'] * ($prodOrd->ship_qty??0), 4);
                     $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
+                    if($order->order_status == 'Active') {
+                        $q['post_price'] = 0;
+                    }
                     return $q;
                 });
             }
@@ -2800,6 +2803,10 @@ class OrderController extends Controller
             
             $other_cost->pi_cm = round((float)$other_cost->net_fob - ($totalPricePi + $summary['sp_costing'] + $summary['extra_costing']), 4);
             $other_cost->pi_net_fob = round(($totalPricePi + $summary['sp_costing'] + $summary['extra_costing'] + $other_cost->pi_cm), 4);
+            if($order->order_status == 'Active') {
+                $other_cost->post_cm = round((float)$other_cost->net_fob - ($summary['sp_costing'] + $summary['extra_costing']), 4);
+            }
+            
             $styleImages = DB::table("mr_style_image")
                 ->where("mr_stl_id", $order->mr_style_stl_id)
                 ->get();

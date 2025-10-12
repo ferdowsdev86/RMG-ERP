@@ -183,7 +183,7 @@
                                                 <td>{{ bom.pi_unit_price }}</td>
                                                 
                                                 <td class="highlight">
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="bom.pi_consumption == 0 || bom.pi_qty == 0">
+                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>

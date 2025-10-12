@@ -2412,9 +2412,10 @@ class OrderController extends Controller
             // bom and costing information;
             $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
                 // ->select('bom.*', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'))
+                ->select('bom.*', 'bom.pi_qty as post_pi_qty', 'bom.pi_consumption as post_pi_consumption')
                 ->where("order_id", $id)
                 ->get();
-
+            // dd($poBomNCosting);
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
@@ -2546,18 +2547,90 @@ class OrderController extends Controller
                 ->groupBy('gid.mr_order_bom_costing_booking_id', 'f.order_id', 'gid.mr_cat_item_id', 'gid.created_at')
                 ->get()
                 ->keyBy('obcb_id');
+            // issue
+            $getIssued = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select(
+                    'si.item_id',
+                    'cpd.mr_order_bom_costing_booking_id as bom_id',
+                    DB::raw("SUM(si.issued_qty) as total_issue_qty"),
+                    DB::raw("AVG(si.unit_price) as total_issue_price")
+                )
+                ->leftJoin('cm_pi_details as cpd', 'si.pi_details_id', '=', 'cpd.id')
+                ->where('si.order_id', $id)
+                ->groupBy('cpd.mr_order_bom_costing_booking_id', 'si.item_id')
+                ->get()
+                ->keyBy('bom_id');
+
             // dd($fabricInventory, $fabricOrder, $trimsInventory);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
             $article = collect(article_by_id());
             $materialColor = collect(material_color_by_id());
+            // get production data
+            $prodOrd = DB::table('mr_purchase_order as a')
+                ->select(
+                    'a.mr_order_entry_order_id as order_id',
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.prod_qty)
+                         FROM daily_productions as dp
+                         WHERE dp.po_id = a.po_id
+                           AND dp.status = 'Out'
+                           AND dp.mr_operation_type_id = '1')
+                    ) as cutting"),
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.prod_qty)
+                         FROM daily_productions as dp
+                         WHERE dp.po_id = a.po_id
+                           AND dp.status = 'Out'
+                           AND dp.mr_operation_type_id = '2')
+                    ) as sewing"),
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.prod_qty - dp.rewash_qty)
+                         FROM daily_productions as dp
+                         WHERE dp.po_id = a.po_id
+                           AND dp.status = 'Out'
+                           AND dp.mr_operation_type_id = '9'
+                           AND dp.wash_send_unit_id NOT IN ('17', '8'))
+                    ) as wash"),
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.prod_qty)
+                         FROM daily_productions as dp
+                         WHERE dp.po_id = a.po_id
+                           AND dp.status = 'Out'
+                           AND dp.mr_operation_type_id = '3')
+                    ) as finishing"),
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.packing_qty)
+                         FROM mbm_production.pr_po_packing as dp
+                         WHERE dp.po_id = a.po_id
+                           AND dp.lock_status = '1')
+                    ) as packing"),
+                    DB::raw("SUM(
+                        (SELECT SUM(dp.shift_qty)
+                         FROM mbm_production.pr_challan_child as dp
+                         WHERE dp.po_id = a.po_id)
+                    ) as ship_qty")
+                )
+                ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+                ->whereNotNull('a.po_no')
+                ->whereNotNull('a.po_qty')
+                ->where('b.order_id', $id)
+                ->groupBy('a.mr_order_entry_order_id')
+                ->first();
 
+            if($prodOrd != null) {
+                $prodOrd->cut_to_ship_ratio = 0;
+                if($prodOrd->cutting > 0 && $prodOrd->ship_qty > 0) {
+                    $prodOrd->cut_to_ship_ratio = round(($prodOrd->ship_qty / $prodOrd->cutting) * 100, 2);
+                } 
+            }
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory, $getPiGmt) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory, $getPiGmt, $prodOrd, $getIssued) {
                     $q = collect($item)->toArray();
                     $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
+                    $q['garments_qty'] = $order->order_qty;
                     $q["mcat_name"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_name ?? "";
                     $q["item_name"] = $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
@@ -2570,6 +2643,9 @@ class OrderController extends Controller
                     $q["sup_id"] = $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
                     $q["cnt_id"] = $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
                     $q["sup_name"] = $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
+                        if($q['sup_name'] != '') {
+                        $q['sup_name'] = Str::limit($q["sup_name"], 15);
+                    }
                     $q["sup_address"] = $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
                     $q["sup_type"] = $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
                     $q["status"] = $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
@@ -2580,6 +2656,9 @@ class OrderController extends Controller
                     $q['precost_req_qty'] = round($unit_consumption * $order->order_qty, 2);
                     $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
+                    if($q['art_name'] != '') {
+                        $q['art_name'] = Str::limit($q["art_name"], 15);
+                    }
                     $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                     $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";
 
@@ -2587,8 +2666,11 @@ class OrderController extends Controller
                     $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                     $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
                     $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+                    
+                    $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
                     $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
-                    $q['garments_qty'] = isset($getPiGmt[$q['id']])?($getPiGmt[$q['id']]['garment_qty']??0):0;
+
+                    // $q['garments_qty'] = isset($getPiGmt[$q['id']])?($getPiGmt[$q['id']]['garment_qty']??0):0;
                     $q['pi_unit_price'] = 0;
                     $q['pi_total_price'] = 0;
                     if(isset($getPI[$q['id']])){
@@ -2663,6 +2745,25 @@ class OrderController extends Controller
                         $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                         $q['total_price'] = number_format((float)(($unit_consumption/$q['size']) * $q['precost_unit_price']), 4, '.', '');
                     }
+                    if($order->order_status == 'Active') {
+                        $q['post_price'] = $q['pi_total_price'];
+                    }
+                    // issued section
+                    if(isset($getIssued[$q['id']])) {
+                        $q['issue_qty'] = $getIssued[$q['id']]->total_issue_qty??0;
+                        $q['issue_price'] = $getIssued[$q['id']]->total_issue_price??0;
+                        $q['issue_value'] = round($q['issue_qty']*$q['issue_price'], 4);
+                    }else {
+                        $q['issue_qty'] = 0;
+                        $q['issue_price'] = 0;
+                        $q['issue_value'] = 0;
+                    }
+                    $q['post_value'] = round($q['post_price'] * $q['post_pi_qty'], 4);
+                    $q['ship_value'] = round($q['post_price'] * ($prodOrd->ship_qty??0), 4);
+                    $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
+                    if($order->order_status == 'Active') {
+                        $q['post_price'] = 0;
+                    }
                     return $q;
                 });
             }
@@ -2687,24 +2788,48 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
-
+            $totalPricePi = collect($poBomNCosting)->sum('pi_total_price')??0;
+            $summary['extra']['testing_cost'] = number_format((float)($other_cost->testing_cost??0), 4, '.', '');
+            $summary['extra']['commercial_cost'] = number_format((float)($other_cost->commercial_cost??0), 4, '.', '');
+            $summary['extra']['inspection_cost'] = number_format((float)($other_cost->inspection_cost??0), 4, '.', '');
+            $summary['extra']['freight_cost'] = number_format((float)($other_cost->freight_cost??0), 4, '.', '');
+            $summary['extra']['courier_cost'] = number_format((float)($other_cost->courier_cost??0), 4, '.', '');
+            $summary['extra']['certificate_cost'] = number_format((float)($other_cost->certificate_cost??0), 4, '.', '');
+            $summary['extra']['common_ho_cost'] = number_format((float)($other_cost->common_ho_cost??0), 4, '.', '');
+            $summary['extra']['tc_cost'] = number_format((float)($other_cost->tc_cost??0), 4, '.', '');
+            
+            $summary['sp_costing'] = collect($special_operations)->sum('unit_price')??0;
+            $summary['extra_costing'] = collect($summary['extra'])->sum()??0;
+            
+            $other_cost->pi_cm = round((float)$other_cost->net_fob - ($totalPricePi + $summary['sp_costing'] + $summary['extra_costing']), 4);
+            $other_cost->pi_net_fob = round(($totalPricePi + $summary['sp_costing'] + $summary['extra_costing'] + $other_cost->pi_cm), 4);
+            if($order->order_status == 'Active') {
+                $other_cost->post_cm = round((float)$other_cost->net_fob - ($summary['sp_costing'] + $summary['extra_costing']), 4);
+            }
+            
             $styleImages = DB::table("mr_style_image")
                 ->where("mr_stl_id", $order->mr_style_stl_id)
                 ->get();
 
+            $bomItems = [
+                'fabric' => $poCatMcatFabs,
+                'sewing' => $poCatMcatSwings,
+                'finishing' => $poCatMcatFinishing,
+            ];
             if ($view_type == "search" || $view_type == "view") {
                 return view(
                     "merch.order.costing_view",
                     compact(
                         "order",
                         "pagesize",
-                        "poCatMcatFabs",
-                        "poCatMcatSwings",
-                        "poCatMcatFinishing",
+                        "poBomNCosting",
                         "special_operations",
                         "other_cost",
                         "styleImages",
-                        "orderBomCost"
+                        "orderBomCost",
+                        "prodOrd",
+                        "bomItems",
+                        "summary"
                     )
                 );
             } elseif ($view_type == "pdf") {
@@ -2717,6 +2842,7 @@ class OrderController extends Controller
                 $data["other_cost"] = $other_cost;
                 $data["styleImages"] = $styleImages;
                 $data["orderBomCost"] = $orderBomCost;
+                $data["prodOrd"] = $prodOrd;
                 $pdf = PDF::loadView("merch.order.order_costing_pdf", $data);
                 return $pdf->download("order_costing.pdf");
             } else {
@@ -2725,12 +2851,13 @@ class OrderController extends Controller
                     compact(
                         "order",
                         "pagesize",
-
                         "poCatMcatFabs",
                         "poCatMcatSwings",
                         "poCatMcatFinishing",
                         "special_operations",
-                        "other_cost"
+                        "other_cost",
+                        "prodOrd",
+                        "bomItems"
                     )
                 );
             }
@@ -2801,6 +2928,7 @@ class OrderController extends Controller
             // dd($poBomNCosting);
             $poBomNCosting = collect($poBomNCosting)->map(function ($item) use ($ordQty, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $orderStatus) {
                 $q = collect($item)->toArray();
+                $q['garments_qty'] = $ordQty;
                 $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                     ->mcat_id ?? "0";
                 $q["mcat_name"] = $materialCategory[$q["mr_material_category_mcat_id"]]
@@ -2906,7 +3034,7 @@ class OrderController extends Controller
                 }
                 
                 
-                $q['price_diff'] = round($q['total_price'] - $q['post_price'], 2);
+                $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');

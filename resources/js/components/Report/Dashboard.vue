@@ -63,6 +63,9 @@
                 <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success" target="_blank">
                     <i class="las la-file-invoice"></i> Cutting Reconciliation Report
                 </a>
+                <a href="/production/management-reports/builder#tab_cutting_monitoring" class="btn btn-sm btn-warning" target="_blank">
+                    <i class="las la-file-invoice"></i> Cutting Monitoring Report
+                </a>
             </div>
             <div class="month_selection">
                 <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" style="font-size: 18px; font-weight: bold;" />
@@ -1558,6 +1561,7 @@ export default {
                     });
                 });
                 const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                // console.log(validUnits, this.eff_data.summary.daily_plan_eff);
                 if(this.eff_data.summary.daily_plan_eff > 0 && validUnits.length > 1) {
                     this.eff_data.summary.daily_plan_eff = (this.eff_data.summary.daily_plan_eff/validUnits.length);
                 }

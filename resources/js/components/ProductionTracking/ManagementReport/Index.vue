@@ -395,7 +395,6 @@ export default {
         // }
     },
     created() {
-
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
         this.indStyleSection=true;
@@ -1011,6 +1010,27 @@ export default {
         // }
 
         this.mobileStylings();
+
+        const hash = window.location.hash;
+        // console.log(hash)
+        if (!hash) return;
+
+        // console.log(hash);
+        if (hash) {
+            let targetTab = hash.replace('#tab_', '')
+            // console.log(targetTab)
+            this.reportChange(targetTab);
+
+            this.fields.report_type = targetTab;
+
+            const tabEl = document.querySelector(`a[href='${hash}']`);
+            if (tabEl) {
+                // Use Bootstrap's tab API
+                $(tabEl).tab('show');
+            } else {
+                console.warn('No matching tab found for', hash);
+            }
+        }
     },
 };
 </script>

@@ -627,76 +627,76 @@ class NewChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
-                    // // --- Only apply wash logic for specific unit/type
-                    // if (!in_array($request->unit, [8, 17]) || $request->wash_type != 1) {
-                    //     continue;
-                    // }
+                    // --- Only apply wash logic for specific unit/type
+                    if (!in_array($request->unit, [8, 17]) || $request->wash_type != 1) {
+                        continue;
+                    }
 
-                    // // --- Update OrderEntry wash summary
-                    // $orderData = OrderEntry::find($order['order_id']);
-                    // if (!$orderData) continue;
+                    // --- Update OrderEntry wash summary
+                    $orderData = OrderEntry::find($order['order_id']);
+                    if (!$orderData) continue;
 
-                    // $transferQty = (float) ($order['transfer_qty'] ?? 0);
-                    // $rejectQty   = (float) ($order['reject_qty'] ?? 0);
+                    $transferQty = (float) ($order['transfer_qty'] ?? 0);
+                    $rejectQty   = (float) ($order['reject_qty'] ?? 0);
 
-                    // $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) +  $transferQty;
-                    // $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) + $transferQty;
-                    // $orderData->wash_reject_qty   = ($orderData->wash_reject_qty ?? 0) + $rejectQty;
-                    // $orderData->update();
-                    // // --- Get grouped POs efficiently
-                    // $groupPos = DB::table('mr_purchase_order')
-                    //     ->where('mr_order_entry_order_id', $order['order_id'])
-                    //     ->where('clr_id', $order['clr_id'])
-                    //     ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty', 'wash_delivery_qty', 'wash_reject_qty', 'po_ex_fty')
-                    //     ->orderBy('po_ex_fty', 'asc')
-                    //     ->orderByDesc('po_qty')
-                    //     ->get();
+                    $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) +  $transferQty;
+                    $orderData->wash_send_qty = ($orderData->wash_send_qty ?? 0) + $transferQty;
+                    $orderData->wash_reject_qty   = ($orderData->wash_reject_qty ?? 0) + $rejectQty;
+                    $orderData->update();
+                    // --- Get grouped POs efficiently
+                    $groupPos = DB::table('mr_purchase_order')
+                        ->where('mr_order_entry_order_id', $order['order_id'])
+                        ->where('clr_id', $order['clr_id'])
+                        ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty', 'wash_delivery_qty', 'wash_reject_qty', 'po_ex_fty')
+                        ->orderBy('po_ex_fty', 'asc')
+                        ->orderByDesc('po_qty')
+                        ->get();
 
-                    // if ($groupPos->isEmpty()) continue;
+                    if ($groupPos->isEmpty()) continue;
 
-                    // // Precompute available delivery capacity for each PO
-                    // foreach ($groupPos as $po) {
-                    //     if ($po->wash_receive_qty > 0 && $po->wash_receive_qty >= $po->wash_delivery_qty) {
-                    //         $po->delivery_capacity = $po->wash_receive_qty - ($po->wash_delivery_qty ?? 0);
-                    //     } else {
-                    //         $maxCap = ($po->po_qty * 1.10) - ($po->wash_delivery_qty ?? 0);
-                    //         $po->delivery_capacity = max($maxCap, 0);
-                    //     }
-                    // }
+                    // Precompute available delivery capacity for each PO
+                    foreach ($groupPos as $po) {
+                        if ($po->wash_receive_qty > 0 && $po->wash_receive_qty >= $po->wash_delivery_qty) {
+                            $po->delivery_capacity = $po->wash_receive_qty - ($po->wash_delivery_qty ?? 0);
+                        } else {
+                            $maxCap = ($po->po_qty * 1.10) - ($po->wash_delivery_qty ?? 0);
+                            $po->delivery_capacity = max($maxCap, 0);
+                        }
+                    }
 
-                    // // --- Distribute wash quantities
-                    // $updates = [];
-                    // $this->distributeWashQty($groupPos, $transferQty, $rejectQty, $updates);
-                    // // dd($updates);
-                    // // --- Update DB + prepare child data
-                    // foreach ($updates as $poId => $dataArr) {
+                    // --- Distribute wash quantities
+                    $updates = [];
+                    $this->distributeWashQty($groupPos, $transferQty, $rejectQty, $updates);
+                    // dd($updates);
+                    // --- Update DB + prepare child data
+                    foreach ($updates as $poId => $dataArr) {
 
-                    //     $po = MrPurchaseOrder::findOrFail($poId);
-                    //     $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) +  ($dataArr['wash_delivery_qty'] ?? 0);
-                    //     $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  ($dataArr['wash_reject_qty'] ?? 0);
-                    //     $po->update();
-                    //     $pr_challan_child_po[] = [
-                    //         'pr_challan_master_id' => $pr_challan_master_id,
-                    //         'order_id'             => $order['order_id'],
-                    //         'stl_id'               => $order['stl_id'],
-                    //         'clr_id'               => $order['clr_id'],
-                    //         'shift_qty'            => (int) ($dataArr['wash_delivery_qty'] ?? 0),
-                    //         'reject_qty'           => (int) ($dataArr['wash_reject_qty'] ?? 0),
-                    //         'order_code'           => $order['order_code'] ?? null,
-                    //         'stl_no'               => $order['stl_no'] ?? null,
-                    //         'clr_name'             => $order['clr_name'] ?? null,
-                    //         'po_id'                => $po->po_id,
-                    //         'po_no'                => $po->po_no,
-                    //         'po_qty'               => $po->po_qty
-                    //     ];
-                    // }
+                        $po = MrPurchaseOrder::findOrFail($poId);
+                        $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) +  ($dataArr['wash_delivery_qty'] ?? 0);
+                        $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  ($dataArr['wash_reject_qty'] ?? 0);
+                        $po->update();
+                        $pr_challan_child_po[] = [
+                            'pr_challan_master_id' => $pr_challan_master_id,
+                            'order_id'             => $order['order_id'],
+                            'stl_id'               => $order['stl_id'],
+                            'clr_id'               => $order['clr_id'],
+                            'shift_qty'            => (int) ($dataArr['wash_delivery_qty'] ?? 0),
+                            'reject_qty'           => (int) ($dataArr['wash_reject_qty'] ?? 0),
+                            'order_code'           => $order['order_code'] ?? null,
+                            'stl_no'               => $order['stl_no'] ?? null,
+                            'clr_name'             => $order['clr_name'] ?? null,
+                            'po_id'                => $po->po_id,
+                            'po_no'                => $po->po_no,
+                            'po_qty'               => $po->po_qty
+                        ];
+                    }
                 }
                 if (count($pr_challan_wash_colors) > 0) {
                     PrChallanWashColor::insert($pr_challan_wash_colors);
                 }
-                // if (!empty($pr_challan_child_po)) {
-                //     PrChallanChildGeneral::insert($pr_challan_child_po);
-                // }
+                if (!empty($pr_challan_child_po)) {
+                    PrChallanChildGeneral::insert($pr_challan_child_po);
+                }
 
             } elseif($request->challan_type == 1) {//General/Get Pass Challan
                 $pr_challan_child_general = [];

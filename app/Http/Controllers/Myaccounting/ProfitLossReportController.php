@@ -209,7 +209,6 @@ class ProfitLossReportController extends Controller
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
-
         $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219,190,206])->merge($bank_ledgers);
         $other_charge_ledger_ids = $expense_ledgers->whereIn('code',$other_charges_ledger_codes)->pluck('id')->toArray();
 
@@ -260,7 +259,7 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', array_merge($other_charge_ledger_ids, [530]))
-            ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
+            ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -542,6 +541,7 @@ class ProfitLossReportController extends Controller
                 $replace_month = array_key_first($april_month_charges_unit_ratio);
                 $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
         }
+        dd($other_charges_unit_ratio);
 
         $month_wise_total_expense = [];
 
@@ -669,8 +669,7 @@ class ProfitLossReportController extends Controller
                                     }
                                 }
 
-                            }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
-                                // dd($other_charges_ledger_codes,$unit_pct_ratio);
+                            }elseif (in_array($ledger->code,$other_charges_ledger_codes) && in_array($unit_id,[1,2,3])) {
                                 $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                 $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
                                 // $total_expense_amount = $ledger_expense_amount * ($unit_pct_ratio[$unit_id] ?? 0);

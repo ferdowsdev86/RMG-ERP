@@ -333,7 +333,7 @@ class IncomeStatementReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('c.code',array_merge($other_charges_ledger_codes,['102010103']))//530=L/C commission & charges merge with 317=Bank Charge Import
-             ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
+             ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -721,7 +721,7 @@ class IncomeStatementReportController extends Controller
                                             $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                         }
                                     }
-                                }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
+                                }elseif (in_array($ledger->code,$other_charges_ledger_codes)  && in_array($unit_id,[1,2,3])) {
                                     $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                     $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
                                     $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;

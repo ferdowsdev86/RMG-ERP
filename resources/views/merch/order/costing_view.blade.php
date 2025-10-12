@@ -796,7 +796,7 @@
                                                         <th width="9%" class="text-center" rowspan="2">Supplier</th>
                                                         <th width="4%" class="text-center" rowspan="2">UOM</th>
                                                         <th class="text-center bg-warning border-0" colspan="5">Pre Costing</th>
-                                                        <th class="text-center bg-primary border-0" colspan="8">Booking/PI</th>
+                                                        <th class="text-center bg-primary border-0" colspan="9">Booking/PI</th>
                                                         <th class="text-center bg-success border-0" colspan="4">POST</th>
                                                         <th class="text-left" rowspan="2">Booking/PI</th>
                                                     </tr>
@@ -809,6 +809,7 @@
                                                         <th width="7%" class="text-center bg-warning">Total&nbsp;Value</th>
                                                         <!-- booking/pi -->
                                                         <th width="6%" class="text-center pi-bg">Unit&nbsp;Cons.</th>
+                                                        <th width="4%" class="text-center pi-bg">Unit&nbsp;Price</th>
                                                         <th width="6%" class="text-center pi-bg">GMT Price</th>
                                                         <th width="6%" class="text-center pi-bg">PI Qty</th>
                                                         <th width="6%" class="text-center pi-bg">Total Value</th>
@@ -861,7 +862,7 @@
                                                                     </td>
                                                                     
                                                                     <!-- <td>{{ $poCatMcat['garments_qty'] }}</td> -->
-                                                                    <td>{{ round($poCatMcat['precost_unit_price'],4) }}</td>
+                                                                    <td class="unit_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['precost_unit_price'],4) }}</td>
                                                                     <th class="gmt_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['total_price'],4) }}</th>
 
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}" width="80"> {{ $poCatMcat['precost_req_qty'] }}
@@ -870,6 +871,9 @@
                                                                     
                                                                     <td class="con_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_consumption'] }}
+                                                                    </td>
+                                                                    <td class="unit_price_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['pi_unit_price'] }}
                                                                     </td>
                                                                     <td class="gmt_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_total_price'] }}
@@ -931,6 +935,7 @@
                                                                 <th>{{ round($bomCollection->sum('precost_value')??0,4) }}</th>
                                                                 <!-- pi part -->
                                                                 <th>{{ round($bomCollection->sum('pi_consumption')??0,4) }}</th>
+                                                                <td></td>
                                                                 <th>{{ round($bomCollection->sum('pi_total_price')??0,4) }}</th>
                                                                 <th>{{ round($bomCollection->sum('pi_qty')??0,2) }}</th>
                                                                 <th>{{ round($bomCollection->sum('pi_value')??0,2) }}</th>
@@ -969,6 +974,7 @@
                                                             <th class="fab_total_value">{{ round($fabricData->sum('precost_value')??0,4) }}</th>
                                                             <!-- pi part -->
                                                             <th>{{ round($fabricData->sum('pi_consumption')??0,4) }}</th>
+                                                            <td></td>
                                                             <th class="fab_gmt_price">{{ round($fabricData->sum('pi_total_price')??0,4) }}</th>
                                                             <th class="fab_req_qty">{{ round($fabricData->sum('pi_qty')??0,2) }}</th>
                                                             <th class="fab_total_value">{{ round($fabricData->sum('pi_value')??0,2) }}</th>
@@ -997,6 +1003,7 @@
                                                             <th class="trims_total_value">{{ round($trimsData->sum('precost_value')??0,4) }}</th>
                                                             <!-- pi part -->
                                                             <th>{{ round($trimsData->sum('pi_consumption')??0,4) }}</th>
+                                                            <td></td>
                                                             <th class="trims_gmt_price">{{ round($trimsData->sum('pi_total_price')??0,4) }}</th>
                                                             <th class="trims_req_qty">{{ round($trimsData->sum('pi_qty')??0,2) }}</th>
                                                             <th class="trims_total_value">{{ round($trimsData->sum('pi_value')??0,2) }}</th>
@@ -1033,7 +1040,7 @@
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">
                                                                     {{ round($special_operation->unit_price,4) }}
                                                                 </th>
-                                                                <td colspan="3"></td>
+                                                                <td colspan="4"></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
                                                                 <td colspan="3"></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
@@ -1055,7 +1062,7 @@
                                                             <th class="cm_column">
                                                                 {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <td class="cm_column">
                                                                 <b class="{{ $other_cost->pi_cm < 0?'text-red':'text-success' }}">{{ isset($other_cost->pi_cm) ? round($other_cost->pi_cm,4) : '' }}</b>
                                                             </td>
@@ -1064,8 +1071,11 @@
                                                                 <b class="{{ $other_cost->post_cm < 0?'text-red':'text-success' }}">{{ isset($other_cost->post_cm) ? round($other_cost->post_cm,4) : '' }}</b>
                                                             </td>
                                                             <td colspan="2"></td>
+                                                            @php
+                                                                $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
+                                                            @endphp
                                                             <td>
-                                                                <b class="{{ $postCM < 0?'text-red':'text-success' }}">{{ round($postCM,4) }}</b>
+                                                                <b class="{{ $calPostCM < 0?'text-red':'text-success' }}">{{ round($calPostCM,4) }}</b>
                                                             </td>
                                                         </tr>
                                                         @foreach($summary['extra'] as $key => $extra)
@@ -1083,7 +1093,7 @@
                                                             <th class="extra_{{ $key }}">
                                                                 {{ $extra??0 }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
                                                             <td colspan="3"></td>
                                                             <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
@@ -1103,6 +1113,7 @@
                                                             </th>
                                                             <td></td>
                                                             <th class="net_value">{{ round($totalPreValue, 4) }}</th>
+                                                            <td></td>
                                                             <td></td>
                                                             <th class="net_fob">
                                                                 {{ isset($other_cost->pi_net_fob) ? round($other_cost->pi_net_fob,4) : '' }}
@@ -1135,7 +1146,7 @@
                                                             <th class="buyer_commission">
                                                                 {{ round($buyer_comm,4) }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="buyer_commission">
                                                                 {{ round($buyer_comm,4) }}
                                                             </th>
@@ -1151,7 +1162,7 @@
                                                             <th class="buyer_fob">
                                                                 {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="buyer_fob">
                                                                 {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
                                                             </th>
@@ -1176,7 +1187,7 @@
                                                             <th class="agent_commission">
                                                                 {{ round($agent_comm,4) }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="agent_commission">
                                                                 {{ round($agent_comm,4) }}
                                                             </th>
@@ -1192,7 +1203,7 @@
                                                             <th class="agent_fob">
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="agent_fob">
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                             </th>
@@ -1209,7 +1220,7 @@
                                                             <th class="total_fob">
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                             </th>
-                                                            <td colspan="3"></td>
+                                                            <td colspan="4"></td>
                                                             <th class="total_fob">
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                             </th>

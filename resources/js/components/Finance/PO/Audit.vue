@@ -202,12 +202,12 @@
                             <label
                               class="badge badge-danger mb-0"
                               v-if="dt.audit_stage == '0'"
-                              >No</label
+                              >Not Audited</label
                             >
                             <label
-                              class="badge badge-success mb-0"
+                              class="badge badge-warning mb-0"
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
-                              >Yes</label
+                              >Audit Pending</label
                             >
                             <label for="" v-else class="badge" :class="dt.bill_status == 1 ? 'badge-info' : 'badge-warning'"
                               >

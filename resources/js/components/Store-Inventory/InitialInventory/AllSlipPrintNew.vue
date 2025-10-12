@@ -96,8 +96,8 @@
             <div class="text-center"style="margin:5px; margin-top:15px;">
                 <table class="table table-bordered" style="width:72mm; border:1px solid #000;">
                     <tr>
-                        <td class="w-50" style="text-align:center; padding:2px; 5px;">
-                            <b style="font-size:20px;">{{ gate_in_data.hr_unit_short_name }} - {{ roll.buyer_name }} </b>
+                        <td class="w-50" style="text-align:center; vertical-align:middle; padding:2px 5px;">
+                            <b style="font-size:10px;">{{ gate_in_data.hr_unit_short_name }} - {{ roll.buyer_name }}</b>
                         </td>
                         <td class="w-50" style="text-align:right; padding:2px; 5px;"> 
                             <b v-if="roll.shade != '' && roll.shade != null" style="text-align:right; font-size:25px; padding:0px; margin:0px; font-weight: 700; color:green; float:right;"> PASS </b>

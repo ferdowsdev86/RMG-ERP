@@ -45,7 +45,7 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115,40116];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
 
@@ -209,7 +209,6 @@ class ProfitLossReportController extends Controller
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
-
         $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219,190,206])->merge($bank_ledgers);
         $other_charge_ledger_ids = $expense_ledgers->whereIn('code',$other_charges_ledger_codes)->pluck('id')->toArray();
 
@@ -260,7 +259,7 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', array_merge($other_charge_ledger_ids, [530]))
-            ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
+            ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -669,8 +668,7 @@ class ProfitLossReportController extends Controller
                                     }
                                 }
 
-                            }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
-                                // dd($other_charges_ledger_codes,$unit_pct_ratio);
+                            }elseif (in_array($ledger->code,$other_charges_ledger_codes) && in_array($unit_id,[1,2,3])) {
                                 $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                 $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
                                 // $total_expense_amount = $ledger_expense_amount * ($unit_pct_ratio[$unit_id] ?? 0);

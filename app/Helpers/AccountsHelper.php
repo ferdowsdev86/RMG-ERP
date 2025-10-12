@@ -19,6 +19,7 @@ use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
+use App\Models\PmsModels\Accounts\AuditEntry;
 use \App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use App\Models\PmsModels\CoaOb;
@@ -1423,6 +1424,135 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     ];
 }
 
+function saveComplianceEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$optional_data = null){
+
+    if($company_id == 0){
+        $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
+    }
+
+    if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
+        if(collect($items)->sum('debit') != collect($items)->sum('credit')){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => 'Debit and credit amount mismatch'
+            ];
+        }
+        
+        //dd(collect($items)->sum('debit')+collect($items)->sum('credit'));
+        DB::beginTransaction();
+        try{
+            $entryType = EntryType::findOrFail($entry_type_id);
+            $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+                return $query->where('company_id', $company_id);
+            })
+            ->first();
+            $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            if(DB::table('pms.entries')->where('code',$code )->exists())
+            {
+                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            }
+
+            $entry_check = false;
+            $random_code = isset($optional_data->random_code) ? $optional_data->random_code : NULL;
+            if(isset($optional_data->random_code)){
+                $entry_check = AuditEntry::whereRandomCode($optional_data->random_code)->exists();
+            }
+
+            //dd($entry_check);
+
+            $fiscalDate = date('Y-m-d', strtotime($datetime));
+            $FiscalYearID = 7; //for current 2025-2026
+            if($fiscalDate){
+                $fyId = FiscalYear::where('start', '<', $fiscalDate)->orderBy('start', 'desc')->first();
+                if($fyId){
+                    $FiscalYearID = $fyId->id;
+                }
+            }
+
+            if(!$entry_check){
+                $entry = AuditEntry::create([
+                    'code' => $code,
+                    'fiscal_year_id' => $FiscalYearID, //$fiscalYear->id,
+                    'entry_type_id' => $entryType->id,
+                    'tag_id' => $tag_id,
+                    'number' => (empty($number) ? $code : $number),
+                    'date' => $fiscalDate,
+                    'time' => date('H:i:s', strtotime($datetime)),
+                    'exchange_rate_id' => $exchange_rate_id,
+                    'debit' => collect($items)->sum('debit'),
+                    'credit' => collect($items)->sum('credit'),
+                    'is_advance' => $is_advance,
+                    'advance_category_id' => $advance_category_id,
+                    'notes' => (empty($notes) ? $code : $notes),
+                    'is_manual' => $is_manual,
+                    'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
+                    'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
+                    'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
+                    'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
+                    'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                    'compliance_status' => isset($optional_data->compliance) ? $optional_data->compliance : 0,
+                    'prepared_by' => auth()->user()->id,
+                    'reviewed_by' => auth()->user()->id,
+                    'assessed_by' => auth()->user()->id,
+                    'approved_by' => auth()->user()->id,
+                    'is_reviewed' => 'approved',
+                    'is_assessed' => 'approved',
+                    'is_approved' => 'approved',
+                    'random_code' => $random_code
+                ]);
+                //reviewStatus($entry, true);
+
+                $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
+                foreach($items as $key => $item){
+                    if($unit_id == NULL && isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
+
+                    if($item['debit'] > 0 || $item['credit'] > 0){
+                        AuditEntryItem::create([
+                            'entry_id' => $entry->id,
+                            'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
+                            'chart_of_account_id' => $item['chart_of_account_id'],
+                            'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
+                            'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
+                            'narration' => isset($item['narration']) ? $item['narration'] : '',
+                            'type' => isset($item['type']) ? $item['type'] : '',
+                            'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id,
+                            'supplier_id' => isset($item['supplier_id']) ? $item['supplier_id'] : NULL,
+                            'supplier_type' => isset($item['supplier_type']) ? $item['supplier_type'] : NULL,
+                        ]);
+                    }
+                }
+
+                AuditEntry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                DB::commit();
+                return [
+                    'success' => true,
+                    'message' => "Entry Has been saved successfully.",
+                    'entry' => $entry,
+                    'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                ];
+            }
+        }catch (\Throwable $th){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => $th->getMessage()
+            ];
+        }
+    }
+
+    return [
+        'success' => false,
+        'message' => "No Items Available!"
+    ];
+}
 function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '',
  $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false,$entry_id =null, $get_coa_id = null){
     $opening_balance = supplierOpeningBalance($supplier_id);

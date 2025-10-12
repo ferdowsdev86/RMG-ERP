@@ -203,6 +203,9 @@
                                                             </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 10">
+                                                            <input type="text" name="filter" id="order_code_search" v-model="options.filter.order_code" @keyup.enter="getListData" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px; justify-self: center;">
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 11">
                                                             <input type="text" name="filter" id="po_no_search" v-model="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -214,7 +217,7 @@
                                                                 &#8593; &#8595;
                                                             </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 11">
+                                                        <template v-else-if="column.orderable && index == 12">
                                                             <input type="text" name="filter" id="created_by" v-model="options.filter.created_by" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                         </template>
                                                         <template v-else-if="column.orderable">
@@ -532,6 +535,14 @@ import moment from "moment-timezone";
                             textAlign: "center",
                         },
                         {
+                            title: "Order Code",
+                            type: "text",
+                            key: "order_codes",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "PO Numbers",
                             type: "text",
                             key: "po_numbers",
@@ -589,6 +600,7 @@ import moment from "moment-timezone";
                         from_date:'',
                         destination:'',
                         to_date:'',
+                        order_code: '',
                         po_no: '',
                         created_by:''
                     },
@@ -639,9 +651,16 @@ import moment from "moment-timezone";
             "options.request.per_page": "delayedGetListData",
             "options.request.search": "delayedGetListData",
             "options.filter.challan_no": "delayedGetListData",
+            // 'options.filter.order_code': function (newVal) {
+            //     // call debounced version
+            //     this.debouncedGetListData()
+            // },
             "options.filter.po_no": "delayedGetListData",
             "options.filter.unit_name": "delayedGetListData",
-            "options.filter.buyer_name": "delayedGetListData",
+            "options.filter.buyer_name": function (newVal) {
+                // call debounced version
+                this.debouncedGetListData()
+            },
             "options.filter.challan_type_name": "delayedGetListData",
             "options.filter.shipping_mode_name": "delayedGetListData",
             "options.filter.created_by": "delayedGetListData",
@@ -652,6 +671,7 @@ import moment from "moment-timezone";
             this.req_type = this.attributes.req_type;
             this.os_units = this.attributes.os_units;
             this.options.filter.req_type = this.req_type;
+            this.debouncedGetListData = this.debounce(this.delayedGetListData, 1000)
         },
         computed: {
             // visibleValues(values) {
@@ -664,6 +684,14 @@ import moment from "moment-timezone";
             // }
         },
         methods: {
+            debounce(fn, delay) {
+                let timer
+                return function (...args) {
+                    const context = this
+                    clearTimeout(timer)
+                    timer = setTimeout(() => fn.apply(context, args), delay)
+                }
+            },
             delayedGetListData() {
                 clearTimeout(this.delayTimer);
                 this.delayTimer = setTimeout(() => {

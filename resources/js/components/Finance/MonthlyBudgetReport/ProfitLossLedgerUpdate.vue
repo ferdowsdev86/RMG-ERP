@@ -151,7 +151,7 @@
                                                                     {{ numberFormat(ledger.total_amount) }}
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text" placeholder="0" @input="shipmentLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`shipment_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
+                                                                    <input type="text" placeholder="0" @input="shipmentLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`shipment_ledger_adjusted_amount_${i}`" class="form-control text-right">
                                                                 </td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.remaining_amount) }}</td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
@@ -197,7 +197,7 @@
                                                                     {{ numberFormat(ledger.total_amount) }}
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text" placeholder="0" @input="costLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`cost_sales_ledger_adjusted_amount_${i}`" class="form-control text-right" min="0">
+                                                                    <input type="text" placeholder="0" @input="costLedgerRowCalculation(ledger)" v-model="ledger.adjust_amount" :id="`cost_sales_ledger_adjusted_amount_${i}`" class="form-control text-right">
                                                                 </td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.remaining_amount) }}</td>
                                                                 <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
@@ -256,10 +256,10 @@
                                                                         </template>
                                                                         <template v-else> -->
                                                                             <template v-if="ledger.code === '501010377'">
-                                                                                <input type="text" placeholder="0" @input="electricMeterLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
+                                                                                <input type="text" placeholder="0" @input="electricMeterLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right">
                                                                             </template>
                                                                             <template v-else>
-                                                                                <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
+                                                                                <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right">
                                                                             </template>
 
                                                                         <!-- </template> -->
@@ -474,50 +474,52 @@ export default {
         },
         shipmentLedgerRowCalculation(ledger)
         {
-            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
-            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
-            // {
-            //     ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
-            //     $.notify("custom amount must be less than or equal ledger amount","error");
-            // }else{
-                ledger.remaining_amount = parseFloat(ledger.total_amount - ledger.adjust_amount).toFixed(2);
+            ledger.adjust_amount = ledger.adjust_amount > 0 ?  parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : ledger.adjust_amount;
+            if(parseFloat(ledger.adjust_amount) === -1)
+            {
+                ledger.remaining_amount = null;
+                ledger.final_amount = -1;
+            }else{
+                 ledger.remaining_amount = parseFloat(ledger.total_amount - ledger.adjust_amount).toFixed(2);
 
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            // }
-            this.fields.ledger_data.shipment_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
-            this.fields.ledger_data.shipment_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+                
+                this.fields.ledger_data.shipment_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
+                this.fields.ledger_data.shipment_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+            }
+           
         },
         costLedgerRowCalculation(ledger)
         {
-            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
-            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_amount))
-            // {
-            //     ledger.adjust_amount = ledger.remaining_amount =  ledger.final_amount = null;
-            //     $.notify("custom amount must be less than or equal ledger amount","error");
-            // }else{
+            ledger.adjust_amount = ledger.adjust_amount > 0 ? parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : ledger.adjust_amount;
+            if(parseFloat(ledger.adjust_amount) === -1)
+            {
+                ledger.remaining_amount = null;
+                ledger.final_amount = -1;
+            }else{
                 ledger.remaining_amount = parseFloat(ledger.total_amount-ledger.adjust_amount).toFixed(2);
 
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            // }
-            this.fields.ledger_data.cost_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
-            this.fields.ledger_data.cost_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+                this.fields.ledger_data.cost_ledger_data.adjust_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
+                this.fields.ledger_data.cost_ledger_data.remaining_amount = (Object.values(this.fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+            }
         },
         expenseLedgerRowCalculation(ledger,group)
         {
-            ledger.adjust_amount = ledger.adjust_amount ? parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : '';
-            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
-            // {
-            //     ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
-            //     $.notify("custom amount must be less than or equal ledger amount","error");
-            // }else{
+            ledger.adjust_amount = ledger.adjust_amount > 0 ? parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : ledger.adjust_amount;
+            if(parseFloat(ledger.adjust_amount) === -1)
+            {
+                ledger.remaining_amount = null;
+                ledger.final_amount = -1;
+            }else{
                 ledger.remaining_amount = parseFloat(ledger.total_expense - ledger.adjust_amount).toFixed(2);
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
-            //}
-            group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
-            group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+                group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
+                group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+            }
         },
         electricMeterLedgerRowCalculation(ledger,group)
         {

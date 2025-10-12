@@ -202,12 +202,12 @@
                             <label
                               class="badge badge-danger mb-0"
                               v-if="dt.audit_stage == '0'"
-                              >No</label
+                              >Not Audited</label
                             >
                             <label
-                              class="badge badge-success mb-0"
+                              class="badge badge-warning mb-0"
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
-                              >Yes</label
+                              >Audit Pending</label
                             >
                             <label for="" v-else class="badge" :class="dt.bill_status == 1 ? 'badge-info' : 'badge-warning'"
                               >
@@ -252,14 +252,78 @@
                             />
                           </td>
                           <td>
-                            <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+                            <template
+                              v-if="(Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
+                                    dt.g_challan ||
+                                    (Array.isArray(dt.g_vat) && dt.g_vat.length)"
+                            >
+                              <div class="dropdown d-inline-block">
+                                <button
+                                  class="btn btn-sm btn-outline-primary dropdown-toggle"
+                                  type="button"
+                                  id="attachmentDropdown"
+                                  data-toggle="dropdown"
+                                  aria-haspopup="true"
+                                  aria-expanded="false"
+                                >
+                                  <i class="las la-paperclip"></i> Attachments
+                                </button>
+
+                                <div class="dropdown-menu" aria-labelledby="attachmentDropdown">
+                                  <!-- g_invoice array -->
+                                  <a
+                                    v-if="Array.isArray(dt.g_invoice)"
+                                    v-for="(inv, i) in dt.g_invoice"
+                                    :key="'inv-' + i"
+                                    class="dropdown-item text-info"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :href="`${origin}/${encodeURIComponent(inv)}`"
+                                  >
+                                    <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                  </a>
+
+                                  <!-- g_vat array -->
+                                  <a
+                                    v-if="Array.isArray(dt.g_vat)"
+                                    v-for="(vat, i) in dt.g_vat"
+                                    :key="'vat-' + i"
+                                    class="dropdown-item text-warning"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :href="`${origin}/${encodeURIComponent(vat)}`"
+                                  >
+                                    <i class="las la-file-alt"></i> VAT {{ i + 1 }}
+                                  </a>
+
+                                  <!-- g_challan single -->
+                                  <a
+                                    v-if="dt.g_challan"
+                                    class="dropdown-item text-success"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :href="`${origin}/${encodeURIComponent(dt.g_challan)}`"
+                                  >
+                                    <i class="las la-file"></i> Challan
+                                  </a>
+                                </div>
+                              </div>
+                            </template>
+
+                            <template v-else>N/A</template>
+                          </td>
+
+
+
+
+                            <!-- <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+
                               <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
                               <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
                               <a class="btn btn-sm btn-outline-success" title="Challan" v-if="dt.g_challan" target="_blank" :href="origin + '/' + dt.g_challan"><i style="font-size: 16px;" class="las la-paperclip"></i> Challan</a>
                             </template>
                             
-                            <template v-else>N/a</template>
-                          </td>
+                            <template v-else>N/a</template> -->
                         </tr>
                       </template>
                     </tbody>

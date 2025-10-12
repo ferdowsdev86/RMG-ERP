@@ -229,8 +229,8 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        Color:
-                                        {{ resultData.master_data.clr_name }}
+                                        <!-- Color:
+                                        {{ resultData.master_data.clr_name }} -->
                                     </td>
                                     <td colspan="2">
                                         <!-- Article: {{resultData.master_data.art_name}} -->
@@ -253,11 +253,11 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>
+                                    <!-- <td>
                                         Color:
                                         {{ resultData.master_data.clr_name }}
-                                    </td>
-                                    <td colspan="2">
+                                    </td> -->
+                                    <td colspan="3">
                                         Type: {{resultData.acc_challan_type}}
                                     </td>
                                 </tr>
@@ -643,6 +643,7 @@
                                     <th style="text-align: center;">Sl</th>
                                     <th style="text-align: center;">Roll No.</th>
                                     <th style="text-align: center;">Supplier Roll No.</th>
+                                    <th style="text-align: center;">Color</th>
                                     <th style="text-align: center;">Shade</th>
                                     <th style="text-align: center;">Pattern</th>
                                     <th style="text-align: center;">Package</th>
@@ -655,6 +656,7 @@
                                         <td style="text-align: center;">{{i+1}}</td>
                                         <td style="text-align: center;">{{roll.roll_no}}</td>
                                         <td style="text-align: center;">{{roll.sup_roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.final_clr_id}}</td>
                                         <td style="text-align: center;">{{roll.shade}}</td>
                                         <td style="text-align: center;">{{roll.shrinkage_group}}</td>
                                         <td style="text-align: center;">{{roll.package}}</td>

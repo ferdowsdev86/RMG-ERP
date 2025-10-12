@@ -23,7 +23,7 @@
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-sm-9 pr-0">
-                            <div class="widget-body table-responsive" style="border-radius:5px;">
+                            <div class="widget-body" style="border-radius:5px;">
                                 <table class="m-0 table custom-font-table detailTable" cellpadding="0"
                                 cellspacing="0" border="0">
                                     <tr class="border">
@@ -183,7 +183,7 @@
                                                 <td>{{ bom.pi_unit_price }}</td>
                                                 
                                                 <td class="highlight">
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="bom.pi_consumption == 0 || bom.pi_qty == 0">
+                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
@@ -522,7 +522,7 @@
                 return Math.round(this.summary.buyer_fob * (this.summary.agent_comission_percent / 100)).toFixed(2);
             },
             onChangeCorrection(bom){
-                bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(2):bom.total_price;
+                bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(4):parseFloat(bom.total_price).toFixed(4);
                 this.postCmCalculator();
             },
             onClickUpdate(){

@@ -43,7 +43,7 @@ class IncomeStatementReportController extends Controller
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
         #40102=Sales (Local),40103=Deemed Export,40104=Subcontract Income- (Sewing),40105=Subcontract Income- (Wash),40106=Indenting Commission (Income),40107=Lab Test (Income),40108=Printing Income,40109=Embroidery Income,40111=Revenue (Rhinestone Work),40112=Revenue (Printing),40113=Revenue Export (Ex Factory)
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115,40116];//40110 will show next
         #5010101=Direct materials consumed- Fabric,5010104=COGS manual charges,5010105=Direct Materials Consumed- Accessories,5010106=Direct materials consumed- Value Added Cost,5010107=Direct materials consumed- Wash Cost
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
@@ -333,7 +333,7 @@ class IncomeStatementReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('c.code',array_merge($other_charges_ledger_codes,['102010103']))//530=L/C commission & charges merge with 317=Bank Charge Import
-             ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
+             ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -721,7 +721,7 @@ class IncomeStatementReportController extends Controller
                                             $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                         }
                                     }
-                                }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
+                                }elseif (in_array($ledger->code,$other_charges_ledger_codes)  && in_array($unit_id,[1,2,3])) {
                                     $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                     $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
                                     $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;

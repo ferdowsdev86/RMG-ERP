@@ -90,7 +90,7 @@ class BudgetController extends Controller{
 
             // Get all related child IDs based on the transfer ID
             $cbtcCbtIds = DB::table('pms.cash_budget_transfer_child')
-                ->where('cash_budget_transfer_id', $id)
+                ->where('cash_budget_transfer_id', $cbtId)
                 ->pluck('id')
                 ->unique();
 

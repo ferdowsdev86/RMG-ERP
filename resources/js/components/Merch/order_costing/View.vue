@@ -35,10 +35,10 @@
             </div>
           </div>
         </div>
-        <div class="modal-body">
+        <div class="modal-body pb-0 pt-0">
           <div id="content-result" class="modal-content-result">
             <div class="panel">
-              <div class="panel-body pb-5" id="panel-body-section">
+              <div class="panel-body p-0" id="panel-body-section">
                 <div class="row" v-if="loader">
                   <div class="col">
                     <div class="pageload report-section-fixed">
@@ -58,7 +58,7 @@
                       <div class="row">
                         <!-- LEFT COLUMN (Report Data) -->
                         <div class="col-9" style="padding-left:30px; align-self:center; text-align:justify;">
-                          <div class="row">
+                          <div class="row mb-1">
                             <div class="col-md-12">
                               <div class="widget-body" style="border-radius:2px;">
                                 <table class="m-0 table custom-font-table detailTable" cellpadding="0" cellspacing="0" border="0">
@@ -161,12 +161,13 @@
 
                         <!-- RIGHT COLUMN (Carousel) -->
                         <div class="col-3" style="padding-right:30px; align-self:center;">
-                          <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                          <div class="d-flex justify-content-center w-100 img-thumbnail" style="height: 190px;">
                             <img
                               class="img-fluid align-middle slide-image"
                               :src="getImageUrl(order.style.stl_img_link)"
                               :alt="order.style.stl_no"
                               @error="onImageError($event)"
+                              style="width: auto; height: 100%; object-fit: cover;"
                             />
                           </div>
                         </div>
@@ -178,7 +179,7 @@
                   <div class="row">
                     <div class="col-sm-12">
                       <div class="widget-body table-responsive cost_making" style="border-radius: 2px;">
-                        <table id="bomCostingTable" class="custom-font-table table table-bordered m-0">
+                        <table id="bomCostingTableView" class="custom-font-table table table-bordered m-0">
                           <thead class="sticky-top" style="background: aliceblue;">
                             <tr>
                               <th width="5%" class="text-center" rowspan="2">SL</th>
@@ -313,7 +314,7 @@
                               </template>
                             </template>
                             <tr>
-                              <td><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="detailsFlag = !detailsFlag" :class="detailsFlag ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> </td>
+                              <td class="sticky-left-col"><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="detailsFlag = !detailsFlag" :class="detailsFlag ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> </td>
                               <td colspan="19"></td>
                             </tr>
                             <template>
@@ -473,20 +474,23 @@
                                 <th class="cm_column" @dblclick="handleDblClick($event)" nowrap>
                                   {{ other_cost.cm !== undefined ? roundNumber(other_cost.cm, 4) : '' }} / {{ preCostCM }}
                                 </th>
-
-                                <td colspan="4"></td>
+                                <td></td>
+                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(preCostCM * order.order_qty, 4) }}</th>
+                                <td colspan="2"></td>
 
                                 <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="piCostCM < 0 ? 'text-red' : 'text-success'">{{ piCostCM }}</b>
                                 </td>
-
-                                <td colspan="3"></td>
+                                <td></td>
+                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(piCostCM * order.order_qty, 4) }}</th>
+                                <td></td>
 
                                 <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ postCostCM }}</b>
                                 </td>
 
-                                <td colspan="2"></td>
+                                <td></td>
+                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(postCostCM * order.order_qty, 4) }}</th>
 
                                 <td>
                                   <b :class="calPostCM < 0 ? 'text-red' : 'text-success'">{{ calPostCM }}</b>
@@ -495,6 +499,7 @@
                                 <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="shipCostCM < 0 ? 'text-red' : 'text-success'">{{ shipCostCM }}</b>
                                 </td>
+                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(shipCostCM * prodOrd.ship_qty, 4) }}</th>
                               </tr>
 
                               <!-- Net FOB -->
@@ -903,7 +908,7 @@ export default {
       });
     },
     clearHighlights() {
-      const table = document.getElementById('bomCostingTable');
+      const table = document.getElementById('bomCostingTableView');
       if (!table) return;
 
       const highlighted = table.querySelectorAll("th.selected-highlight, td.selected-highlight");
@@ -996,7 +1001,7 @@ export default {
   right: 0;
   z-index: 10;
 }
-table#bomCostingTable tr th.sticky-left-col {
+table#bomCostingTableView tr th.sticky-left-col {
 z-index: 12;
 }
 .table-bordered thead th, .table-bordered thead td {

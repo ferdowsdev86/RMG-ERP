@@ -33,30 +33,7 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\BillingMaster;
 
-class SupplierLedgerController extends Controller
-{
-    /**
-     * Set global data table headers.
-     *
-     * @return headerColumns
-     */
-
-    // 1=Merchandise Supplier,
-    // 2=PMS Supplier,
-    // 3=Transport Supplier,
-    // 4=Shipping Company,
-    // 5=Export Forwarder,
-    // 6=Insurance Company,
-    // 7=Transport Vehicle,
-    // 8=CnfAgent,
-    // 9=Buyer,
-    // 10=Sub Contract,
-    // 11=FCL Supplier,
-    // 12=Utilities,
-    // 13=Office & Factory Rent Suppliers,
-    // 14=Receivable Local Supplier,
-    // 15=License Renewal Suppliers
-
+class SupplierLedgerController extends Controller{
     protected const SUPPLIER_TYPE = [
         0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',
@@ -955,8 +932,115 @@ class SupplierLedgerController extends Controller
                 'due_120' => $total_due_gt_90,
             ];
 
-            $data['unit_summary'] = 0; 
-            $data['unit_summary_total'] = 0;
+            //PO Advance - Unit Summary
+            $unit_wise_po_advance = DB::table('pms.supplier_payments as sp')
+                ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
+                ->select(
+                    'po.hr_unit_id',
+                    DB::raw("GROUP_CONCAT(DISTINCT sp.purchase_order_id) as po_ids"),
+                    DB::raw("SUM(sp.total_amount) as bill_amount"),
+                    DB::raw("SUM(sp.paid_amount) as paid_amount2"),
+                    DB::raw("SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount) as paid_amount"),
+
+                    DB::raw("SUM(CASE WHEN DATE(sp.pay_date) >= '". $_30days ."' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END) as due_30"),
+                    DB::raw("SUM(CASE WHEN DATE(sp.pay_date) >= '". $_60days ."' AND DATE(sp.pay_date) <= '". $_30days1 ."' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END) as due_60"),
+                    DB::raw("SUM(CASE WHEN DATE(sp.pay_date) >= '". $_90days ."' AND DATE(sp.pay_date) <= '". $_60days1 ."' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END) as due_90"),
+                    DB::raw("SUM(CASE WHEN DATE(sp.pay_date) < '". $_90days ."' AND DATE(sp.pay_date) > '2024-10-30' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END) as due_120")
+                )
+                ->where('sp.bill_type', 'po-advance')
+                ->when($supplier_id, function($q) use ($supplier_id) {
+                    $q->where('sp.supplier_id', $supplier_id);
+                })
+                ->when($date, function($q) use ($date) {
+                    $q->whereDate('sp.pay_date', '<=', $date);
+                })
+                ->when($units, function($q) use ($units) {
+                    $q->whereIn('po.hr_unit_id', $units);
+                })
+                ->when($bill_type && in_array($bill_type, [4, 5]), function($q) use ($bill_type) {
+                    if ($bill_type == 5) {
+                        $q->where('po.project_id', '>', 0);
+                    } elseif ($bill_type == 4) {
+                        $q->where('po.project_id', 0);
+                    }
+                })
+                ->whereDate('sp.pay_date', '>', '2024-10-30')
+                ->groupBy('po.hr_unit_id')
+                ->havingRaw('paid_amount2 > 0')
+                ->get()
+                ->keyBy('hr_unit_id');
+
+            $unit_wise_po_ids = $unit_wise_po_advance
+                ->flatMap(function ($item) {
+                    return explode(',', $item->po_ids);
+                })
+                ->map(function ($id) {
+                    return (int) $id; // convert to int for proper numeric sorting
+                })
+                ->unique()
+                ->sort()
+                ->values();
+
+            $unit_wise_po_adjustment = DB::table('pms.supplier_payments as sp')
+            ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
+            ->select(
+                'po.hr_unit_id',
+                DB::raw("SUM(COALESCE(sp.vat_amount + sp.tax_amount + sp.paid_amount, 0)) as paid_amount"),
+                DB::raw("SUM(COALESCE(sp.advance_adjustment, 0)) as adjustment"),
+                DB::raw("SUM(CASE WHEN DATE(sp.transection_date) >= '" . $_30days . "' THEN COALESCE(sp.advance_adjustment, 0) ELSE 0 END) as due_30"),
+                DB::raw("SUM(CASE WHEN DATE(sp.transection_date) >= '" . $_60days . "' AND DATE(sp.transection_date) <= '" . $_30days1 . "' THEN COALESCE(sp.advance_adjustment, 0) ELSE 0 END) as due_60"),
+                DB::raw("SUM(CASE WHEN DATE(sp.transection_date) >= '" . $_90days . "' AND DATE(sp.transection_date) <= '" . $_60days1 . "' THEN COALESCE(sp.advance_adjustment, 0) ELSE 0 END) as due_90"),
+                DB::raw("SUM(CASE WHEN DATE(sp.transection_date) < '" . $_90days . "' THEN COALESCE(sp.advance_adjustment, 0) ELSE 0 END) as due_120")
+            )
+            ->whereIn('sp.purchase_order_id', $unit_wise_po_ids)
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('sp.supplier_id', $supplier_id);
+            })
+            ->when($date, function ($q) use ($date) {
+                $q->whereDate('sp.transection_date', '<=', $date);
+            })
+            ->when($units, function ($q) use ($units) {
+                $q->whereIn('po.hr_unit_id', $units);
+            })
+            ->when($bill_type && in_array($bill_type, [4, 5]), function ($q) use ($bill_type) {
+                if ($bill_type == 5) {
+                    $q->where('po.project_id', '>', 0);
+                } elseif ($bill_type == 4) {
+                    $q->where('po.project_id', 0);
+                }
+            })
+            ->groupBy('po.hr_unit_id')
+            ->havingRaw('adjustment > 0')
+            ->get()
+            ->keyBy('hr_unit_id');
+
+            $unit_ids = collect($unit_wise_po_advance)->pluck('hr_unit_id');
+            $get_units = Unit::whereIn('hr_unit_id', $unit_ids)
+                ->select('hr_unit_id', 'hr_unit_short_name')
+                ->orderBy('hr_unit_short_name', 'asc')
+                ->get()
+                ->keyBy('hr_unit_id');
+
+            $unit_wise_adv_arr = [];
+            foreach($unit_wise_po_advance as $k => $unit_wise_advance){
+                if(isset($unit_wise_po_adjustment[$k])){
+                    $balance = $unit_wise_po_advance[$k]->paid_amount - $unit_wise_po_adjustment[$k]->adjustment;
+                    $due_30 = $unit_wise_po_advance[$k]->due_30 - $unit_wise_po_adjustment[$k]->due_30; 
+                    $due_60 = $unit_wise_po_advance[$k]->due_60 - $unit_wise_po_adjustment[$k]->due_60; 
+                    $due_90 = $unit_wise_po_advance[$k]->due_90 - $unit_wise_po_adjustment[$k]->due_90; 
+                    $due_120 = $unit_wise_po_advance[$k]->due_120 - $unit_wise_po_adjustment[$k]->due_120;
+                    $total =  $due_30 + $due_60 + $due_90 + $due_120;
+                    if($balance > 0){
+                        $unit_wise_adv_arr[] = [
+                            'unit' => $get_units[$k]->hr_unit_short_name,
+                            'due_amount' => $total
+                        ];    
+                    }
+                }
+            }
+
+            $data['unit_summary'] = $unit_wise_adv_arr; 
+            $data['unit_summary_total'] = collect($unit_wise_adv_arr)->sum('due_amount');
 
             return $data;
 

@@ -2796,7 +2796,23 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
-            $orderBomCost = collect($poBomNCosting)->sortBy('mcat_id')->groupBy("mcat_id", true);
+            // $orderBomCost = collect($poBomNCosting)->sortBy('mcat_id')->groupBy("mcat_id", true);
+            $sorted = collect($poBomNCosting)->sortBy('mcat_id')->values();
+
+            $sl = 1;
+
+            $withSl = $sorted->map(function ($item) use (&$sl) {
+                // Convert stdClass to array (if needed)
+                $item = (array) $item;
+
+                // Add SL number
+                $item['sl'] = $sl++;
+
+                return $item;
+            });
+
+            $orderBomCost = $withSl->groupBy('mcat_id', true);
+            
             $totalPricePi = collect($poBomNCosting)->sum('pi_total_price')??0;
             $summary['extra']['testing_cost'] = number_format((float)($other_cost->testing_cost??0), 4, '.', '');
             $summary['extra']['commercial_cost'] = number_format((float)($other_cost->commercial_cost??0), 4, '.', '');

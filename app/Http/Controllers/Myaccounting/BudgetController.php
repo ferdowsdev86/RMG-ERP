@@ -80,11 +80,11 @@ class BudgetController extends Controller{
                         ->update([
                             'budget_amount' => $cbtcAmount??0,
                         ]);
-                    if(!$cbtc) {
-                        DB::rollBack();
-                        $data['message'] = "Something wrong, please reload this page and try again";
-                        return response()->json($data);
-                    }
+                    // if(!$cbtc) {
+                    //     DB::rollBack();
+                    //     $data['message'] = "Something wrong, please reload this page and try again";
+                    //     return response()->json($data);
+                    // }
                 }
             }
 

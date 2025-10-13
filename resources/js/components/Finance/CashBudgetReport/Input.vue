@@ -644,11 +644,16 @@ export default {
         return true;
       }
       const deptId = dt.cost_center?.hr_department_id;
+
+      const deptUnits = Array.isArray(this.attrs.dept_unit) 
+        ? this.attrs.dept_unit 
+        : Object.values(this.attrs.dept_unit || {});
+
       return (
         this.dept_head &&
         deptId &&
-        this.attrs.dept_unit.length > 0 &&
-        this.attrs.dept_unit.map(String).includes(String(deptId))
+        deptUnits.length > 0 &&
+        deptUnits.map(String).includes(String(deptId))
       );
     },
     async deptDataSubmit() {

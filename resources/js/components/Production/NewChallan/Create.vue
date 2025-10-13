@@ -620,8 +620,10 @@
                                                         </template>
                                                         <template v-else>
                                                             <th class="bg-primary sticky-head text-center">Wash Sent Qty</th>
+                                                            <th class="bg-primary sticky-head text-center">Wash Receive Qty</th>
                                                         </template>
                                                         
+                                                        <th class="bg-primary sticky-head text-center">Balance Qty</th>
                                                         <th class="bg-primary sticky-head text-center">Cutting Qty</th>
                                                     </template>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
@@ -654,13 +656,11 @@
                                                         <template v-if="parseInt(inputField.wash_type) !== 3">
 
                                                         
-                                                            <template  v-if="[8,17].includes(inputField.unit)">
+                                                            
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ po.wash_receive_qty }}</td>
-                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ po.wash_delivery_qty }}</td>
-                                                            </template>
-                                                            <template v-else>
-                                                                <td class="text-center"  style="background-color: #EDE7F6;">{{ po.wash_receive_qty }}</td>
-                                                            </template>
+                                                                <td class="text-center"  style="background-color: #FCE4EC;">{{ po.wash_delivery_qty }}</td>
+                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ parseInt(po.wash_receive_qty || 0) - parseInt(po.wash_delivery_qty || 0) }}</td>
+                                                           
 
                                                             <td class="text-center table-success">{{po.cutting_qty}}</td>
                                                         </template>
@@ -1656,7 +1656,9 @@
                                                                     </template>
                                                                     <template v-else>
                                                                         <th class="text-center sticky-head">Wash Sent Qty</th>
+                                                                        <th class="text-center sticky-head">Wash Receive Qty</th>
                                                                     </template>
+                                                                    <th class="text-center sticky-head" scope="col">Balance Qty</th>
                                                                     <th class="text-center sticky-head" scope="col">Cutting Qty</th>
                                                                 </template>
                                                             </template>
@@ -1700,13 +1702,10 @@
                                                             <td style="white-space: nowrap;" class="text-center">{{ parseInt(inputField.challan_type) === 2 ? order_item.clr_qty : order_item.po_qty }}</td>
                                                             <template  v-if="parseInt(inputField.challan_type) === 2 && parseInt(inputField.wash_type) !== 3">
                                                                 <td style="white-space: nowrap;" class="text-center table-warning">{{ order_item.order_delivery_date }}</td>
-                                                                <template  v-if="[8,17].includes(inputField.unit)">
-                                                                    <td class="text-center" style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
-                                                                    <td class="text-center" style="background-color: #E1F5FE;">{{ order_item.wash_delivery_qty }}</td>
-                                                                </template>
-                                                                <template v-else>
-                                                                    <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
-                                                                </template>
+                                                                
+                                                                <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
+                                                                <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
+                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ parseInt(order_item.wash_receive_qty || 0) - parseInt(order_item.wash_delivery_qty || 0) }}</td>
                                                                 <td style="white-space: nowrap;" class="text-center table-success">{{ order_item.cutting_qty }}</td>
                                                             </template>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>

@@ -961,9 +961,9 @@
                                                             $fabricData = collect($poBomNCosting)->where('mcat_id', 1);
                                                             $trimsData = collect($poBomNCosting)->where('mcat_id', '!=', 1);
                                                             $materialData = collect($poBomNCosting);
-                                                            $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'];
-                                                            $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'];
-                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $summary['sp_costing'];
+                                                            $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
                                                             $totalPreValue = $materialData->sum('precost_value')??0;
                                                             $totalPiValue = $materialData->sum('pi_value')??0;
                                                             $totalPostValue = $materialData->sum('post_value')??0;
@@ -973,11 +973,14 @@
                                                             $spTotalValue = round($summary['sp_costing'] * $order->order_qty,2);
                                                             $spShipValue = round($summary['sp_costing'] * $prodOrd->ship_qty,2);
 
-                                                            $matTotalValue = round(($materialData->sum('precost_value')??0) + $spTotalValue,2);
-                                                            $matPiTotalValue = round(($materialData->sum('pi_value')??0) + $spTotalValue,2);
-                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + $spTotalValue,2);
+                                                            $extraTotalValue = round($summary['extra_costing'] * $order->order_qty,2);
+                                                            $extraShipValue = round($summary['extra_costing'] * $prodOrd->ship_qty,2);
 
-                                                            $matShipTotalValue = round(($materialData->sum('ship_value')??0) + $spShipValue,2);
+                                                            $matTotalValue = round(($materialData->sum('precost_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPiTotalValue = round(($materialData->sum('pi_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + $spTotalValue + $extraTotalValue,2);
+
+                                                            $matShipTotalValue = round(($materialData->sum('ship_value')??0) + $spShipValue + $extraShipValue,2);
 
                                                             $totalFobValue = round($other_cost->agent_fob*$order->order_qty,2);
                                                             $totalFobShipValue = round($other_cost->agent_fob * $prodOrd->ship_qty,2);
@@ -1082,6 +1085,30 @@
                                                             </tr>
                                                         @endforeach
                                                         @endif
+                                                        
+                                                        @foreach($summary['extra'] as $key => $extra)
+                                                        @if($extra > 0)
+                                                        <tr>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">{{ ucwords(str_replace('_', ' ', $key)) }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td>Piece</td>
+                                                            <td></td>
+                                                            <td>
+                                                                {{ $extra??0 }}
+                                                            </td>
+
+                                                            <th class="extra_{{ $key }}">
+                                                                {{ $extra??0 }}
+                                                            </th>
+                                                            <td colspan="4"></td>
+                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
+                                                            <td colspan="3"></td>
+                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
+                                                            <td colspan="7"></td>
+                                                        </tr>
+                                                        @endif
+                                                        @endforeach
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Material Cost
                                                             </th>
@@ -1150,30 +1177,6 @@
                                                                 <b class="{{ $shipCostCM < 0?'text-red':'text-success' }}">{{ $shipCostCM }}</b>
                                                             </td>
                                                         </tr>
-                                                        @foreach($summary['extra'] as $key => $extra)
-                                                        @if($extra > 0)
-                                                        <tr>
-                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">{{ ucwords(str_replace('_', ' ', $key)) }}
-                                                            </th>
-                                                            <td></td>
-                                                            <td>Piece</td>
-                                                            <td></td>
-                                                            <td>
-                                                                {{ $extra??0 }}
-                                                            </td>
-
-                                                            <th class="extra_{{ $key }}">
-                                                                {{ $extra??0 }}
-                                                            </th>
-                                                            <td colspan="4"></td>
-                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
-                                                            <td colspan="3"></td>
-                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
-                                                            <td colspan="7"></td>
-                                                        </tr>
-                                                        @endif
-                                                        @endforeach
-                                                        
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB
                                                             </th>

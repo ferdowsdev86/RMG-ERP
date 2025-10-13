@@ -417,7 +417,23 @@
 
                                 <td></td>
                               </tr>
+                              <!-- Extra Costs -->
+                              <tr v-for="(extra, key) in summary.extra" v-if="extra > 0" :key="key">
+                                <th colspan="2" class="text-left capitalize nowrap sticky-left-col">
+                                  {{ key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }}
+                                </th>
+                                <td></td>
+                                <td>Piece</td>
+                                <td></td>
+                                <td>{{ extra }}</td>
 
+                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <td colspan="4"></td>
+                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <td colspan="3"></td>
+                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <td colspan="7"></td>
+                              </tr>
                               <!-- Material Cost Row -->
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Material Cost</th>
@@ -481,23 +497,6 @@
                                 </td>
                               </tr>
 
-                              <!-- Extra Costs -->
-                              <tr v-for="(extra, key) in summary.extra" v-if="extra > 0" :key="key">
-                                <th colspan="2" class="text-left capitalize nowrap sticky-left-col">
-                                  {{ key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }}
-                                </th>
-                                <td></td>
-                                <td>Piece</td>
-                                <td></td>
-                                <td>{{ extra }}</td>
-
-                                <th :class="'extra_' + key">{{ extra }}</th>
-                                <td colspan="4"></td>
-                                <th :class="'extra_' + key">{{ extra }}</th>
-                                <td colspan="3"></td>
-                                <th :class="'extra_' + key">{{ extra }}</th>
-                                <td colspan="7"></td>
-                              </tr>
                               <!-- Net FOB -->
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB</th>
@@ -619,6 +618,7 @@ export default {
       detailsFlag: false,
       resultData: [],
       globalCounter: 0,
+      highlightedCells: {},
       fields: {
         buyer: [],
         unit: "",
@@ -684,13 +684,13 @@ export default {
       return this.order.order_status === 'Completed' ? 'primary' : 'warning';
     },
     gmtPerPrice() {
-      return (this.sumBy(this.materialData, 'total_price') || 0) + (this.summary.sp_costing || 0);
+      return (this.sumBy(this.materialData, 'total_price') || 0) + (this.summary.sp_costing || 0) + (this.summary.extra_costing || 0);
     },
     gmtPiPrice() {
-      return (this.sumBy(this.materialData, 'pi_total_price') || 0) + (this.summary.sp_costing || 0);
+      return (this.sumBy(this.materialData, 'pi_total_price') || 0) + (this.summary.sp_costing || 0) + (this.summary.extra_costing || 0);
     },
     gmtPostPrice() {
-      return (this.sumBy(this.materialData, 'post_price') || 0) + (this.summary.sp_costing || 0);
+      return (this.sumBy(this.materialData, 'post_price') || 0) + (this.summary.sp_costing || 0) + (this.summary.extra_costing || 0);
     },
     totalPreValue() {
       return this.sumBy(this.materialData, 'precost_value') || 0;
@@ -707,6 +707,12 @@ export default {
     totalIssueValue() {
       return this.sumBy(this.materialData, 'issue_value') || 0;
     },
+    extraTotalValue() {
+      return this.roundNumber(this.summary.extra_costing * this.order.order_qty, 2);
+    },
+    extraShipValue() {
+      return this.roundNumber(this.summary.extra_costing * this.prodOrd.ship_qty, 2);
+    },
     spTotalValue() {
       return this.roundNumber(this.summary.sp_costing * this.order.order_qty, 2);
     },
@@ -714,16 +720,16 @@ export default {
       return this.roundNumber(this.summary.sp_costing * this.prodOrd.ship_qty, 2);
     },
     matTotalValue() {
-      return this.roundNumber(this.totalPreValue + this.spTotalValue, 2);
+      return this.roundNumber(this.totalPreValue + this.spTotalValue + this.extraTotalValue, 2);
     },
     matPiTotalValue() {
-      return this.roundNumber(this.totalPiValue + this.spTotalValue, 2);
+      return this.roundNumber(this.totalPiValue + this.spTotalValue + this.extraTotalValue, 2);
     },
     matPostTotalValue() {
-      return this.roundNumber(this.totalPostValue + this.spTotalValue, 2);
+      return this.roundNumber(this.totalPostValue + this.spTotalValue + this.extraTotalValue, 2);
     },
     matShipTotalValue() {
-      return this.roundNumber(this.totalShipValue + this.spShipValue, 2);
+      return this.roundNumber(this.totalShipValue + this.spShipValue + this.extraShipValue, 2);
     },
     totalFobValue() {
       return this.roundNumber(this.other_cost.agent_fob * this.order.order_qty, 2);
@@ -859,12 +865,39 @@ export default {
       }
       return index;
     },
+    handleDblClick(rowIndex, cellIndex) {
+      const excludeClasses = ['text-left', 'text-center', 'capitalize', 'nowrap', 'sticky-left-col'];
 
+      const cellClasses = this.tableData[rowIndex][cellIndex].classes;
+
+      // Get first meaningful class
+      const meaningfulClass = cellClasses.find(cls => !excludeClasses.includes(cls));
+      if (!meaningfulClass) return;
+
+      // Remove previous highlight in this row (just overwrite)
+      this.$set(this.highlightedCells, rowIndex, meaningfulClass);
+    },
+
+    isCellHighlighted(rowIndex, cellIndex) {
+      const highlightedClass = this.highlightedCells[rowIndex];
+      if (!highlightedClass) return false;
+
+      const cellClasses = this.tableData[rowIndex][cellIndex].classes;
+      return cellClasses.includes(highlightedClass);
+    },
+
+    clearHighlights() {
+      this.highlightedCells = {};
+    }
 
   },
   mounted() {
-    
+    document.addEventListener('click', this.clearHighlights);
   },
+
+  beforeUnmount() {
+    document.removeEventListener('click', this.clearHighlights);
+  }
 };
 </script>
 

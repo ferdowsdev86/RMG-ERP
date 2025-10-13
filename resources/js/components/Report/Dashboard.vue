@@ -63,8 +63,12 @@
                 <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success mr-2" target="_blank">
                     Cutting Reconciliation
                 </a>
-                <a href="/production/management-reports/builder#tab_cutting_monitoring" class="btn btn-sm btn-warning" target="_blank">
-                    Cutting Monitoring
+                <a
+                :href="`/production/management-reports/builder?unit_id=1&from_date=${startOfTheMonth}&to_date=${currentDate}#tab_cutting_monitoring`"
+                class="btn btn-sm btn-warning"
+                target="_blank"
+                >
+                Cutting Monitoring
                 </a>
             </div>
             <div class="month_selection">
@@ -977,6 +981,8 @@ export default {
             },
             productionDetailsModal:false,
             productionOpr:null,
+            startOfTheMonth: '',
+            currentDate: ''
         };
     },
     created() {
@@ -1008,7 +1014,19 @@ export default {
         }, 3000);
     },
     mounted() {
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), 1);
 
+        // Format to YYYY-MM-DD
+        const formatDate = (d) => {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        };
+
+        this.startOfTheMonth = formatDate(start);
+        this.currentDate = formatDate(today);
     },
     computed: {
         summarizedBuyers() {

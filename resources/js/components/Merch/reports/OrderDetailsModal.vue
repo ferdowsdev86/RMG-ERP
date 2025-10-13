@@ -371,10 +371,13 @@
                                       <tr v-for="(d, key) in resultda.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
 
-                                                <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
+                                                <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary">
                                                       {{ d[col.name] }}
                                                 </p>
-                                                <p v-else-if=" col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
+                                                <!-- <a v-else-if="col.name === 'order_qty'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary">
+                                                  {{ d[col.name] }}
+                                                </a> -->
+                                                <p v-else-if="col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
                                                   {{ d[col.name] }}
                                                 </p>
                                                 <p v-else-if="col.name === 'lead_time'" style="cursor:pointer;" :class="d.lead_day < 20 || d.lead_day > 50?'text-red':''">
@@ -550,6 +553,7 @@
     </div>
 
     <OrderPODetailsModal v-if="orderPoListModal" :order_data="order_data" @hideModal="orderPoListModal = false" />
+    <OrderCostingViewModal v-if="orderCostingModal" :order_data="order_data" :unit="serach_params.unit" @hideModal="orderCostingModal = false" />
 
   </div>
 </template>
@@ -557,6 +561,7 @@
 <script>
 import moment from "moment";
 import OrderPODetailsModal from "./OrderPODetailsModal";
+import OrderCostingViewModal from "../order_costing/View";
 import groupWiseDetails from "./GroupWiseDetails";
 // import PdfBtn from "./../../Common/PdfBtn";
 export default {
@@ -564,6 +569,7 @@ export default {
   components: {
     OrderPODetailsModal,
     groupWiseDetails,
+    OrderCostingViewModal,
     // PdfBtn
   },
   props: ["serach_params"],
@@ -576,6 +582,7 @@ export default {
       washTypeModal: false,
       washTypeModalTitle: false,
       orderPoListModal: false,
+      orderCostingModal: false,
       resultData: [],
       groupResultData: [],
       getData: [],
@@ -846,6 +853,11 @@ export default {
     showOrderPoReportModal(order){
         this.order_data = order;
         this.orderPoListModal = true;
+
+    },
+    showOrderCosting(order){
+        this.order_data = order;
+        this.orderCostingModal = true;
 
     },
     resetFilter(){

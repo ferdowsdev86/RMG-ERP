@@ -185,6 +185,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
+    Route::get('order-costing-view/{id}', 'OrderController@bomCostingProcess');
     Route::get('order-bom-pre-costing-data', 'OrderController@bomCostingData');
     Route::post('order-bom-pre-costing-data-update', 'OrderController@bomCostingUpdate');
     Route::get('orders/bom-generate/{id}/{view_type}', 'OrderController@bomView');

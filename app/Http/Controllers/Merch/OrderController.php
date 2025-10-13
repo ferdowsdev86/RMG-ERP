@@ -2355,6 +2355,30 @@ class OrderController extends Controller
 
     public function costingView($id, $view_type)
     {
+        $data = $this->bomCostingProcess($id);
+        // dd($data);
+        if($data['type'] == 'error') {
+            return $data;
+        }
+        $values = $data['values'];
+        // dd($values);
+        if ($view_type == "search" || $view_type == "view") {
+            return view("merch.order.costing_view", $values);
+        } elseif ($view_type == "pdf") {
+            $values["poCatMcatFabs"] = $values['poBomNCosting']->where("mr_material_category_mcat_id", 1);
+            $values["poCatMcatSwings"] = $values['poBomNCosting']->where("mr_material_category_mcat_id", 2);
+            $values["poCatMcatFinishing"] = $values['poBomNCosting']->where("mr_material_category_mcat_id", 3);
+            
+            $pdf = PDF::loadView("merch.order.order_costing_pdf", $values);
+            return $pdf->download("order_costing.pdf");
+        } else {
+            return view("merch.order.show", $values);
+        }
+    }
+
+    public function bomCostingProcess($id='')
+    {
+        $data['type'] = 'error';
         try {
             $order = OrderEntry::with([
                 'style'
@@ -2426,21 +2450,6 @@ class OrderController extends Controller
             $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone
             $getConePiDetails = [];
             if(count($getConePi) > 0){
-                /*$getDetails = DB::table('cm_pi_size_details as psd')
-                    ->select('psd.cm_pi_details_id', 'tc.length', 'psd.pi_price', 'pd.mr_order_bom_costing_booking_id as bom_id', 'psd.pi_unit_consumption as consumption', 'psd.pi_qty', DB::raw('psd.pi_price / tc.length as unit_price'), DB::raw('(psd.pi_price / tc.length) * psd.pi_unit_consumption as t_price'))
-                    ->leftJoin('cm_pi_details as pd', 'psd.cm_pi_details_id', 'pd.id')
-                    ->leftJoin('mr_tex_count as tc', 'psd.tex_id', 'tc.id')
-                    ->whereIn('psd.cm_pi_details_id', $getConePi)
-                    ->get();
-
-                $getConePiDetails = collect($getDetails)->groupBy('bom_id', true)
-                    ->map(function($q, $bomKey){
-                        $p = (object)[];
-                        return [
-                            'unit_price' => collect($q)->sum('unit_price')??0,
-                            'total_price' => collect($q)->sum('t_price')??0,
-                        ];
-                    });*/
                 $pi_details = DB::table('cm_pi_size_details as cps')
                     ->join('mr_tex_count as t','cps.tex_id','t.id')
                     ->leftJoin('cm_pi_details as pd', 'cps.cm_pi_details_id', 'pd.id')
@@ -2479,11 +2488,12 @@ class OrderController extends Controller
                     });
                 // dd($getConePiDetails);
             }
-            $getPiGmt = $getPiData->groupBy('bom_id')->map(function($q){
-                return [
-                    'garment_qty' => $q->sum('garments_qty')??0,
-                ];
-            });
+            $getPiGmt = [];
+            // $getPiGmt = $getPiData->groupBy('bom_id')->map(function($q){
+            //     return [
+            //         'garment_qty' => $q->sum('garments_qty')??0,
+            //     ];
+            // });
 
             $piRefId = collect($getPiData)->pluck('ref_pi_id')->unique()->filter()->values();
             if(count($piRefId) > 0){
@@ -2624,6 +2634,9 @@ class OrderController extends Controller
                 if($prodOrd->cutting > 0 && $prodOrd->ship_qty > 0) {
                     $prodOrd->cut_to_ship_ratio = round(($prodOrd->ship_qty / $prodOrd->cutting) * 100, 2);
                 } 
+            }else {
+                $prodOrd = collect([]);
+                $prodOrd->ship_qty = 0;
             }
             if ($poBomNCosting != null) {
                 $poBomNCosting = $poBomNCosting->map(function ($item) use ($order, $materialCategory, $catItem, $supplier, $article, $materialColor, $getPI, $getConePiDetails, $fabricInventory, $fabricOrder, $trimsInventory, $getPiGmt, $prodOrd, $getIssued) {
@@ -2767,12 +2780,7 @@ class OrderController extends Controller
                     return $q;
                 });
             }
-            // dd($poBomNCosting);
-            $orderBomCost = collect($poBomNCosting)->groupBy("mcat_name", true);
-
-            $poCatMcatFabs = $poBomNCosting->where("mr_material_category_mcat_id", 1);
-            $poCatMcatSwings = $poBomNCosting->where("mr_material_category_mcat_id", 2);
-            $poCatMcatFinishing = $poBomNCosting->where("mr_material_category_mcat_id", 3);
+            
 
             $special_operations = DB::table("mr_order_operation_n_cost AS oc")
                 ->leftJoin(
@@ -2788,6 +2796,7 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
+            $orderBomCost = collect($poBomNCosting)->sortBy('mcat_id')->groupBy("mcat_id", true);
             $totalPricePi = collect($poBomNCosting)->sum('pi_total_price')??0;
             $summary['extra']['testing_cost'] = number_format((float)($other_cost->testing_cost??0), 4, '.', '');
             $summary['extra']['commercial_cost'] = number_format((float)($other_cost->commercial_cost??0), 4, '.', '');
@@ -2806,67 +2815,26 @@ class OrderController extends Controller
             if($order->order_status == 'Active') {
                 $other_cost->post_cm = round((float)$other_cost->net_fob - ($summary['sp_costing'] + $summary['extra_costing']), 4);
             }
-            
+
             $styleImages = DB::table("mr_style_image")
+                ->select('image')
                 ->where("mr_stl_id", $order->mr_style_stl_id)
                 ->get();
-
-            $bomItems = [
-                'fabric' => $poCatMcatFabs,
-                'sewing' => $poCatMcatSwings,
-                'finishing' => $poCatMcatFinishing,
+            $data['type'] = 'success';
+            $data['values'] = [
+                'order' => $order,
+                'poBomNCosting' => $poBomNCosting,
+                'special_operations' => $special_operations,
+                'other_cost' => $other_cost,
+                'styleImages' => $styleImages,
+                'prodOrd' => $prodOrd,
+                'orderBomCost' => $orderBomCost,
+                'summary' => $summary,
             ];
-            if ($view_type == "search" || $view_type == "view") {
-                return view(
-                    "merch.order.costing_view",
-                    compact(
-                        "order",
-                        "pagesize",
-                        "poBomNCosting",
-                        "special_operations",
-                        "other_cost",
-                        "styleImages",
-                        "orderBomCost",
-                        "prodOrd",
-                        "bomItems",
-                        "summary"
-                    )
-                );
-            } elseif ($view_type == "pdf") {
-                $data["order"] = $order;
-                $data["pagesize"] = $pagesize;
-                $data["poCatMcatFabs"] = $poCatMcatFabs;
-                $data["poCatMcatSwings"] = $poCatMcatSwings;
-                $data["poCatMcatFinishing"] = $poCatMcatFinishing;
-                $data["special_operations"] = $special_operations;
-                $data["other_cost"] = $other_cost;
-                $data["styleImages"] = $styleImages;
-                $data["orderBomCost"] = $orderBomCost;
-                $data["prodOrd"] = $prodOrd;
-                $pdf = PDF::loadView("merch.order.order_costing_pdf", $data);
-                return $pdf->download("order_costing.pdf");
-            } else {
-                return view(
-                    "merch.order.show",
-                    compact(
-                        "order",
-                        "pagesize",
-                        "poCatMcatFabs",
-                        "poCatMcatSwings",
-                        "poCatMcatFinishing",
-                        "special_operations",
-                        "other_cost",
-                        "prodOrd",
-                        "bomItems"
-                    )
-                );
-            }
         } catch (\Exception $e) {
-            $data["type"] = "error";
-            $data["message"] = $e->getMessage();
-            // dd($data);
-            return "error";
+            $data['message'] = $e->getMessage();
         }
+        return $data;
     }
 
     public function bomCostingData(Request $request)

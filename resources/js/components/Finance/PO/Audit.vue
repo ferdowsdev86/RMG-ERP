@@ -271,30 +271,34 @@
 
                                 <div class="dropdown-menu" aria-labelledby="attachmentDropdown">
                                   <!-- g_invoice array -->
-                                  <a
-                                    v-if="Array.isArray(dt.g_invoice)"
-                                    v-for="(inv, i) in dt.g_invoice"
-                                    :key="'inv-' + i"
-                                    class="dropdown-item text-info"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    :href="`${origin}/${encodeURIComponent(inv)}`"
-                                  >
-                                    <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
-                                  </a>
-
+                                   <template v-if="Array.isArray(dt.g_invoice)"
+                                    v-for="(inv, i) in dt.g_invoice">
+                                    <a v-if="inv.length > 0"
+                                      :key="'inv-' + i"
+                                      class="dropdown-item text-info"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      :href="`${origin}/${inv}`"
+                                    >
+                                      <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                    </a>
+                                  </template>
+                                  
                                   <!-- g_vat array -->
-                                  <a
+                                  <template
                                     v-if="Array.isArray(dt.g_vat)"
-                                    v-for="(vat, i) in dt.g_vat"
-                                    :key="'vat-' + i"
-                                    class="dropdown-item text-warning"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    :href="`${origin}/${encodeURIComponent(vat)}`"
-                                  >
-                                    <i class="las la-file-alt"></i> VAT {{ i + 1 }}
-                                  </a>
+                                    v-for="(vat, i) in dt.g_vat">
+                                    <a v-if="vat.length > 0"
+                                      :key="'vat-' + i"
+                                      class="dropdown-item text-warning"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      :href="`${origin}/${vat}`"
+                                    >
+                                      <i class="las la-file-alt"></i> VAT {{ i + 1 }}
+                                    </a>
+                                  </template>
+                                  
 
                                   <!-- g_challan single -->
                                   <a
@@ -302,7 +306,7 @@
                                     class="dropdown-item text-success"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    :href="`${origin}/${encodeURIComponent(dt.g_challan)}`"
+                                    :href="`${origin}/${dt.g_challan}`"
                                   >
                                     <i class="las la-file"></i> Challan
                                   </a>

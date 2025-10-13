@@ -225,13 +225,15 @@ class PurchaseController extends BaseController
         $qry = $qry->paginate($per_page);
 
         $poIds = $qry->pluck('id');
-        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file")->whereIn("po_id", $poIds)->get()->keyBy("po_id");
+        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file")->whereIn("po_id", $poIds)->get()->groupBy("po_id");
 
         $updatedData = $qry->getCollection()->map(function ($po) use ($bills) {
             $bill = $bills->get($po->id);
-            $po->audit_stage = $bill->audit_stage ?? null;
-            $po->g_invoice = $bill->invoice_file ?? null;
-            $po->g_vat = $bill->vat_file ?? null;
+            if (!is_null($bill) && $bill->count() > 0) {
+                $po->audit_stage = $bill->first()->audit_stage ?? null;
+                $po->g_invoice = $bill->pluck('invoice_file') ?? null;
+                $po->g_vat = $bill->pluck('vat_file') ?? null;
+            }
 
             return $po;
         });

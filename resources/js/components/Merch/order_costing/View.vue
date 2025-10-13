@@ -231,29 +231,29 @@
                                     </td>
                                     <td>{{ poCatMcat.uom }}</td>
 
-                                    <td :class="'con_'+poCatMcat.id">
+                                    <td :class="'con_'+poCatMcat.id" @dblclick="handleDblClick($event)">
                                       {{ calculateTotalConsumption(poCatMcat.consumption, poCatMcat.extra_percent) }}
                                     </td>
-                                    <td :class="'unit_price_'+poCatMcat.id">
+                                    <td :class="'unit_price_'+poCatMcat.id" @dblclick="handleDblClick($event)">
                                       {{ roundNumber(poCatMcat.precost_unit_price, 4) }}
                                     </td>
-                                    <th :class="'gmt_price_'+poCatMcat.id">
+                                    <th :class="'gmt_price_'+poCatMcat.id" @dblclick="handleDblClick($event)">
                                       {{ roundNumber(poCatMcat.total_price, 4) }}
                                     </th>
 
-                                    <td :class="'gmt_qty_'+poCatMcat.id">{{ roundNumber(poCatMcat.precost_req_qty, 4) }}</td>
-                                    <td :class="'t_value_'+poCatMcat.id">{{ roundNumber(poCatMcat.precost_value, 4) }}</td>
+                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.precost_req_qty, 4) }}</td>
+                                    <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.precost_value, 4) }}</td>
 
-                                    <td :class="'con_'+poCatMcat.id">{{ roundNumber(poCatMcat.pi_consumption, 4) }}</td>
-                                    <td :class="'unit_price_'+poCatMcat.id">{{ roundNumber(poCatMcat.pi_unit_price, 4) }}</td>
-                                    <td :class="'gmt_price_'+poCatMcat.id">{{ roundNumber(poCatMcat.pi_total_price, 4) }}</td>
-                                    <td :class="'gmt_qty_'+poCatMcat.id">{{ roundNumber(poCatMcat.pi_qty, 4) }}</td>
-                                    <td :class="'t_value_'+poCatMcat.id">{{ roundNumber(poCatMcat.pi_value, 4) }}</td>
+                                    <td :class="'con_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.pi_consumption, 4) }}</td>
+                                    <td :class="'unit_price_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.pi_unit_price, 4) }}</td>
+                                    <td :class="'gmt_price_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.pi_total_price, 4) }}</td>
+                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.pi_qty, 4) }}</td>
+                                    <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.pi_value, 4) }}</td>
 
-                                    <td :class="'con_'+poCatMcat.id">{{ roundNumber(poCatMcat.post_pi_consumption, 4) }}</td>
-                                    <td :class="'gmt_price_'+poCatMcat.id">{{ roundNumber(poCatMcat.post_price, 4) }}</td>
-                                    <td :class="'gmt_qty_'+poCatMcat.id">{{ roundNumber(poCatMcat.post_pi_qty, 4) }}</td>
-                                    <td :class="'t_value_'+poCatMcat.id">{{ roundNumber(poCatMcat.post_value, 4) }}</td>
+                                    <td :class="'con_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.post_pi_consumption, 4) }}</td>
+                                    <td :class="'gmt_price_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.post_price, 4) }}</td>
+                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.post_pi_qty, 4) }}</td>
+                                    <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.post_value, 4) }}</td>
 
                                     <td>
                                       <a
@@ -266,9 +266,9 @@
                                       </a>
                                     </td>
 
-                                    <td :class="'gmt_qty_'+poCatMcat.id">{{ poCatMcat.issue_qty }}</td>
-                                    <td :class="'t_value_'+poCatMcat.id">{{ roundNumber(poCatMcat.issue_value, 4) }}</td>
-                                    <td :class="'t_value_'+poCatMcat.id">{{ roundNumber(poCatMcat.ship_value, 4) }}</td>
+                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ poCatMcat.issue_qty }}</td>
+                                    <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.issue_value, 4) }}</td>
+                                    <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.ship_value, 4) }}</td>
 
                                     <td nowrap>
                                       <template v-for="(pi, idx) in poCatMcat.pi_info">
@@ -321,27 +321,27 @@
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Fabric Cost</th>
                                 <th colspan="4"></th>
-                                <th class="fab_gmt_price">{{ roundNumber(sumBy(fabricData, 'total_price'), 4) }}</th>
-                                <th class="fab_req_qty">{{ roundNumber(sumBy(fabricData, 'precost_req_qty'), 4) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(fabricData, 'precost_value'), 4) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'total_price'), 4) }}</th>
+                                <th class="fab_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'precost_req_qty'), 4) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'precost_value'), 4) }}</th>
 
                                 <th></th>
                                 <td></td>
-                                <th class="fab_gmt_price">{{ roundNumber(sumBy(fabricData, 'pi_total_price'), 4) }}</th>
-                                <th class="fab_req_qty">{{ roundNumber(sumBy(fabricData, 'pi_qty'), 2) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(fabricData, 'pi_value'), 2) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'pi_total_price'), 4) }}</th>
+                                <th class="fab_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'pi_qty'), 2) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'pi_value'), 2) }}</th>
 
                                 <th></th>
-                                <th class="fab_gmt_price">{{ roundNumber(sumBy(fabricData, 'post_price'), 4) }}</th>
-                                <th class="fab_req_qty">{{ roundNumber(sumBy(fabricData, 'post_pi_qty'), 2) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(fabricData, 'post_value'), 2) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'post_price'), 4) }}</th>
+                                <th class="fab_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'post_pi_qty'), 2) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'post_value'), 2) }}</th>
 
                                 <th :class="sumBy(fabricData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(fabricData, 'price_diff'), 4) }}
                                 </th>
                                 <th>{{ roundNumber(sumBy(fabricData, 'issue_qty'), 2) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(fabricData, 'issue_value'), 2) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(fabricData, 'ship_value'), 2) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'issue_value'), 2) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'ship_value'), 2) }}</th>
                                 <th></th>
                               </tr>
 
@@ -349,27 +349,27 @@
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Trims Cost</th>
                                 <th colspan="4"></th>
-                                <th class="trims_gmt_price">{{ roundNumber(sumBy(trimsData, 'total_price'), 4) }}</th>
-                                <th class="trims_req_qty">{{ roundNumber(sumBy(trimsData, 'precost_req_qty'), 4) }}</th>
-                                <th class="trims_total_value">{{ roundNumber(sumBy(trimsData, 'precost_value'), 4) }}</th>
+                                <th class="trims_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'total_price'), 4) }}</th>
+                                <th class="trims_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'precost_req_qty'), 4) }}</th>
+                                <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'precost_value'), 4) }}</th>
 
                                 <th></th>
                                 <td></td>
-                                <th class="trims_gmt_price">{{ roundNumber(sumBy(trimsData, 'pi_total_price'), 4) }}</th>
-                                <th class="trims_req_qty">{{ roundNumber(sumBy(trimsData, 'pi_qty'), 2) }}</th>
-                                <th class="trims_total_value">{{ roundNumber(sumBy(trimsData, 'pi_value'), 2) }}</th>
+                                <th class="trims_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'pi_total_price'), 4) }}</th>
+                                <th class="trims_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'pi_qty'), 2) }}</th>
+                                <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'pi_value'), 2) }}</th>
 
                                 <th></th>
-                                <th class="trims_gmt_price">{{ roundNumber(sumBy(trimsData, 'post_price'), 4) }}</th>
-                                <th class="trims_req_qty">{{ roundNumber(sumBy(trimsData, 'post_pi_qty'), 2) }}</th>
-                                <th class="trims_total_value">{{ roundNumber(sumBy(trimsData, 'post_value'), 2) }}</th>
+                                <th class="trims_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'post_price'), 4) }}</th>
+                                <th class="trims_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'post_pi_qty'), 2) }}</th>
+                                <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'post_value'), 2) }}</th>
 
                                 <th :class="sumBy(trimsData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(trimsData, 'price_diff'), 4) }}
                                 </th>
                                 <th>{{ roundNumber(sumBy(trimsData, 'issue_qty'), 2) }}</th>
-                                <th class="trims_total_value">{{ roundNumber(sumBy(trimsData, 'issue_value'), 2) }}</th>
-                                <th class="trims_total_value">{{ roundNumber(sumBy(trimsData, 'ship_value'), 2) }}</th>
+                                <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'issue_value'), 2) }}</th>
+                                <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'ship_value'), 2) }}</th>
                                 <th></th>
                               </tr>
 
@@ -381,37 +381,37 @@
                                 <td></td>
                                 <td>{{ special_operation.unit_price }}</td>
 
-                                <th :class="'sp_cost_' + special_operation.opr_name">
+                                <th :class="'sp_cost_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price, 4) }}
                                 </th>
                                 <th>{{ order.order_qty }}</th>
-                                <th :class="'sp_value_' + special_operation.opr_name">
+                                <th :class="'sp_value_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price * order.order_qty, 2) }}
                                 </th>
 
                                 <td colspan="2"></td>
 
-                                <th :class="'sp_cost_' + special_operation.opr_name">
+                                <th :class="'sp_cost_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price, 4) }}
                                 </th>
                                 <td></td>
-                                <th :class="'sp_value_' + special_operation.opr_name">
+                                <th :class="'sp_value_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price * order.order_qty, 2) }}
                                 </th>
 
                                 <td></td>
 
-                                <th :class="'sp_cost_' + special_operation.opr_name">
+                                <th :class="'sp_cost_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price, 4) }}
                                 </th>
                                 <td></td>
-                                <th :class="'sp_value_' + special_operation.opr_name">
+                                <th :class="'sp_value_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price * order.order_qty, 2) }}
                                 </th>
 
                                 <td colspan="3"></td>
 
-                                <th :class="'sp_value_' + special_operation.opr_name">
+                                <th :class="'sp_value_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
                                   {{ roundNumber(special_operation.unit_price * (prodOrd.ship_qty || 0), 2) }}
                                 </th>
 
@@ -427,38 +427,38 @@
                                 <td></td>
                                 <td>{{ extra }}</td>
 
-                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
                                 <td colspan="4"></td>
-                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
                                 <td colspan="3"></td>
-                                <th :class="'extra_' + key">{{ extra }}</th>
+                                <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
                                 <td colspan="7"></td>
                               </tr>
                               <!-- Material Cost Row -->
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Material Cost</th>
                                 <th colspan="4"></th>
-                                <th class="fab_gmt_price">{{ roundNumber(gmtPerPrice, 4) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(gmtPerPrice, 4) }}</th>
                                 <th></th>
-                                <th class="fab_total_value">{{ matTotalValue }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ matTotalValue }}</th>
 
                                 <th></th>
                                 <td></td>
-                                <th class="fab_gmt_price">{{ roundNumber(gmtPiPrice, 4) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(gmtPiPrice, 4) }}</th>
                                 <th></th>
-                                <th class="fab_total_value">{{ matPiTotalValue }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ matPiTotalValue }}</th>
 
                                 <th></th>
-                                <th class="fab_gmt_price">{{ roundNumber(gmtPostPrice, 4) }}</th>
+                                <th class="fab_gmt_price" @dblclick="handleDblClick($event)">{{ roundNumber(gmtPostPrice, 4) }}</th>
                                 <th></th>
-                                <th class="fab_total_value">{{ matPostTotalValue }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ matPostTotalValue }}</th>
 
                                 <th :class="materialData.length && sumBy(materialData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(materialData, 'price_diff'), 4) }}
                                 </th>
                                 <th>{{ roundNumber(sumBy(materialData, 'issue_qty'), 2) }}</th>
-                                <th class="fab_total_value">{{ roundNumber(sumBy(materialData, 'issue_value'), 2) }}</th>
-                                <th class="fab_total_value">{{ matShipTotalValue }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(materialData, 'issue_value'), 2) }}</th>
+                                <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ matShipTotalValue }}</th>
                                 <th></th>
                               </tr>
 
@@ -470,19 +470,19 @@
                                 <td></td>
                                 <td></td>
 
-                                <th class="cm_column" nowrap>
+                                <th class="cm_column" @dblclick="handleDblClick($event)" nowrap>
                                   {{ other_cost.cm !== undefined ? roundNumber(other_cost.cm, 4) : '' }} / {{ preCostCM }}
                                 </th>
 
                                 <td colspan="4"></td>
 
-                                <td class="cm_column">
+                                <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="piCostCM < 0 ? 'text-red' : 'text-success'">{{ piCostCM }}</b>
                                 </td>
 
                                 <td colspan="3"></td>
 
-                                <td class="cm_column">
+                                <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ postCostCM }}</b>
                                 </td>
 
@@ -492,7 +492,7 @@
                                   <b :class="calPostCM < 0 ? 'text-red' : 'text-success'">{{ calPostCM }}</b>
                                 </td>
                                 <th>POST CM</th>
-                                <td class="cm_column">
+                                <td class="cm_column" @dblclick="handleDblClick($event)">
                                   <b :class="shipCostCM < 0 ? 'text-red' : 'text-success'">{{ shipCostCM }}</b>
                                 </td>
                               </tr>
@@ -502,21 +502,21 @@
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB</th>
                                 <td></td>
                                 <th colspan="3" class="text-center"></th>
-                                <th class="net_fob">{{ netFob }}</th>
+                                <th class="net_fob" @dblclick="handleDblClick($event)">{{ netFob }}</th>
                                 <td></td>
-                                <th class="net_value">{{ roundNumber(totalPreValue, 4) }}</th>
+                                <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalPreValue, 4) }}</th>
                                 <td></td>
                                 <td></td>
-                                <th class="net_fob">{{ piNetFob }}</th>
+                                <th class="net_fob" @dblclick="handleDblClick($event)">{{ piNetFob }}</th>
                                 <td></td>
-                                <th class="net_value">{{ roundNumber(totalPiValue, 4) }}</th>
+                                <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalPiValue, 4) }}</th>
                                 <td></td>
-                                <th class="net_fob">{{ netFob }}</th>
+                                <th class="net_fob" @dblclick="handleDblClick($event)">{{ netFob }}</th>
                                 <td></td>
-                                <th class="net_value">{{ roundNumber(totalPostValue, 4) }}</th>
+                                <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalPostValue, 4) }}</th>
                                 <td colspan="2"></td>
-                                <th class="net_value">{{ roundNumber(totalIssueValue, 4) }}</th>
-                                <th class="net_value">{{ roundNumber(totalShipValue, 4) }}</th>
+                                <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalIssueValue, 4) }}</th>
+                                <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalShipValue, 4) }}</th>
                               </tr>
 
                               <!-- Buyer Commission -->
@@ -526,22 +526,22 @@
                                 <td></td>
                                 <td></td>
                                 <td>{{ buyerCommission }}</td>
-                                <th class="buyer_commission">{{ buyerCommission }}</th>
+                                <th class="buyer_commission" @dblclick="handleDblClick($event)">{{ buyerCommission }}</th>
                                 <td colspan="4"></td>
-                                <th class="buyer_commission">{{ buyerCommission }}</th>
+                                <th class="buyer_commission" @dblclick="handleDblClick($event)">{{ buyerCommission }}</th>
                                 <td colspan="3"></td>
-                                <th class="buyer_commission">{{ buyerCommission }}</th>
+                                <th class="buyer_commission" @dblclick="handleDblClick($event)">{{ buyerCommission }}</th>
                                 <td colspan="7"></td>
                               </tr>
 
                               <!-- Buyer FOB -->
                               <tr>
                                 <th colspan="6" class="text-center">Buyer FOB</th>
-                                <th class="buyer_fob">{{ buyerFob }}</th>
+                                <th class="buyer_fob" @dblclick="handleDblClick($event)">{{ buyerFob }}</th>
                                 <td colspan="4"></td>
-                                <th class="buyer_fob">{{ buyerFob }}</th>
+                                <th class="buyer_fob" @dblclick="handleDblClick($event)">{{ buyerFob }}</th>
                                 <td colspan="3"></td>
-                                <th class="buyer_fob">{{ buyerFob }}</th>
+                                <th class="buyer_fob" @dblclick="handleDblClick($event)">{{ buyerFob }}</th>
                                 <td colspan="7"></td>
                               </tr>
 
@@ -552,22 +552,22 @@
                                 <td></td>
                                 <td></td>
                                 <td>{{ agentCommission }}</td>
-                                <th class="agent_commission">{{ agentCommission }}</th>
+                                <th class="agent_commission" @dblclick="handleDblClick($event)">{{ agentCommission }}</th>
                                 <td colspan="4"></td>
-                                <th class="agent_commission">{{ agentCommission }}</th>
+                                <th class="agent_commission" @dblclick="handleDblClick($event)">{{ agentCommission }}</th>
                                 <td colspan="3"></td>
-                                <th class="agent_commission">{{ agentCommission }}</th>
+                                <th class="agent_commission" @dblclick="handleDblClick($event)">{{ agentCommission }}</th>
                                 <td colspan="7"></td>
                               </tr>
 
                               <!-- Agent FOB -->
                               <tr>
                                 <th colspan="6" class="text-center">Agent FOB</th>
-                                <th class="agent_fob">{{ agentFob }}</th>
+                                <th class="agent_fob" @dblclick="handleDblClick($event)">{{ agentFob }}</th>
                                 <td colspan="4"></td>
-                                <th class="agent_fob">{{ agentFob }}</th>
+                                <th class="agent_fob" @dblclick="handleDblClick($event)">{{ agentFob }}</th>
                                 <td colspan="3"></td>
-                                <th class="agent_fob">{{ agentFob }}</th>
+                                <th class="agent_fob" @dblclick="handleDblClick($event)">{{ agentFob }}</th>
                                 <td colspan="7"></td>
                               </tr>
 
@@ -575,19 +575,19 @@
                               <tr>
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Total FOB</th>
                                 <td colspan="4"></td>
-                                <th class="total_fob">{{ totalFob }}</th>
+                                <th class="total_fob" @dblclick="handleDblClick($event)">{{ totalFob }}</th>
                                 <td></td>
-                                <th class="total_fob_value">{{ totalFobValueRounded }}</th>
+                                <th class="total_fob_value" @dblclick="handleDblClick($event)">{{ totalFobValueRounded }}</th>
                                 <td colspan="2"></td>
-                                <th class="total_fob">{{ totalFob }}</th>
+                                <th class="total_fob" @dblclick="handleDblClick($event)">{{ totalFob }}</th>
                                 <td></td>
-                                <th class="total_fob_value">{{ totalFobValueRounded }}</th>
+                                <th class="total_fob_value" @dblclick="handleDblClick($event)">{{ totalFobValueRounded }}</th>
                                 <td></td>
-                                <th class="total_fob">{{ totalFob }}</th>
+                                <th class="total_fob" @dblclick="handleDblClick($event)">{{ totalFob }}</th>
                                 <td></td>
-                                <th class="total_fob_value">{{ totalFobValueRounded }}</th>
+                                <th class="total_fob_value" @dblclick="handleDblClick($event)">{{ totalFobValueRounded }}</th>
                                 <td colspan="3"></td>
-                                <th class="total_fob_value">{{ totalFobShipValueRounded }}</th>
+                                <th class="total_fob_value" @dblclick="handleDblClick($event)">{{ totalFobShipValueRounded }}</th>
                                 <td></td>
                               </tr>
                             </template>
@@ -865,29 +865,49 @@ export default {
       }
       return index;
     },
-    handleDblClick(rowIndex, cellIndex) {
-      const excludeClasses = ['text-left', 'text-center', 'capitalize', 'nowrap', 'sticky-left-col'];
 
-      const cellClasses = this.tableData[rowIndex][cellIndex].classes;
+    handleDblClick(event) {
+      event.stopPropagation();
 
-      // Get first meaningful class
-      const meaningfulClass = cellClasses.find(cls => !excludeClasses.includes(cls));
-      if (!meaningfulClass) return;
+      const clickedCell = event.currentTarget;
+      const row = clickedCell.closest("tr");
 
-      // Remove previous highlight in this row (just overwrite)
-      this.$set(this.highlightedCells, rowIndex, meaningfulClass);
+      // Meaningless classes to exclude
+      const excludeClasses = [
+        "text-left",
+        "text-center",
+        "capitalize",
+        "nowrap",
+        "sticky-left-col",
+        "colspan-2"
+      ];
+
+      // Get first meaningful class from clicked cell
+      const classList = Array.from(clickedCell.classList).filter(
+        (cls) => !excludeClasses.includes(cls)
+      );
+
+      if (classList.length === 0) return;
+
+      const targetClass = classList[0];
+
+      // Remove previous highlights in the row
+      // row.querySelectorAll("th, td").forEach((cell) =>
+      //   cell.classList.remove("selected-highlight")
+      // );
+      this.clearHighlights()
+
+      // Add highlight to all cells in this row with the targetClass
+      row.querySelectorAll(`th.${targetClass}, td.${targetClass}`).forEach((cell) => {
+        cell.classList.add("selected-highlight");
+      });
     },
-
-    isCellHighlighted(rowIndex, cellIndex) {
-      const highlightedClass = this.highlightedCells[rowIndex];
-      if (!highlightedClass) return false;
-
-      const cellClasses = this.tableData[rowIndex][cellIndex].classes;
-      return cellClasses.includes(highlightedClass);
-    },
-
     clearHighlights() {
-      this.highlightedCells = {};
+      const table = document.getElementById('bomCostingTable');
+      if (!table) return;
+
+      const highlighted = table.querySelectorAll("th.selected-highlight, td.selected-highlight");
+      highlighted.forEach(cell => cell.classList.remove("selected-highlight"));
     }
 
   },

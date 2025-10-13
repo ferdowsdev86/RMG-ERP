@@ -116,7 +116,7 @@ class BudgetController extends Controller{
             $finalStatus = $allApproved ? 4 : 3;
 
             // Update the transfer record
-            DB::table('pms.cash_budget_transfer')
+            $master = DB::table('pms.cash_budget_transfer')
                 ->where('id', $cbtId)
                 ->update([
                     'budget_amount' => collect($cbtcData)->sum() ?? 0,

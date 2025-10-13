@@ -13,6 +13,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('/thread-stock', 'ThreadStockDataController@index');
     Route::get('/thread-stock-report', 'ThreadStockDataController@reportData');
     Route::post('/thread-stock-update', 'ThreadStockDataController@update');
+    Route::get('/thread-stock-report/booking-info/{id}', 'ThreadStockDataController@bookingInfo');
     // Route::get('/download-thread-stock-data-format', 'ThreadStockDataController@downloadExcelFormat');
 
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');

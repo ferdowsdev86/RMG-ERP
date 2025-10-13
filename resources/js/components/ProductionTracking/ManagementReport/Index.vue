@@ -1031,6 +1031,31 @@ export default {
                 console.warn('No matching tab found for', hash);
             }
         }
+
+        let action = false;
+        let params = window.location.search.replace("?", "").split("&").map(i => i.split("="));
+        
+        if (params.length > 0) {
+            params.map(item => {
+                if (item[0] == 'from_date') {
+                    this.fields.from_delivery_date = item[1]
+                }
+                else if (item[0] == 'to_date') {
+                    this.fields.to_delivery_date = item[1]
+                } else {
+                    this.fields[item[0]] = item[1]
+                }
+            });
+
+            action = true;
+        }
+        
+        if (action) {
+            this.$nextTick(() => {
+                this.filter();
+            });
+        }
+        
     },
 };
 </script>

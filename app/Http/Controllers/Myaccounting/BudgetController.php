@@ -80,17 +80,17 @@ class BudgetController extends Controller{
                         ->update([
                             'budget_amount' => $cbtcAmount??0,
                         ]);
-                    if(!$cbtc) {
-                        DB::rollBack();
-                        $data['message'] = "Something wrong, please reload this page and try again";
-                        return response()->json($data);
-                    }
+                    // if(!$cbtc) {
+                    //     DB::rollBack();
+                    //     $data['message'] = "Something wrong, please reload this page and try again";
+                    //     return response()->json($data);
+                    // }
                 }
             }
 
             // Get all related child IDs based on the transfer ID
             $cbtcCbtIds = DB::table('pms.cash_budget_transfer_child')
-                ->where('cash_budget_transfer_id', $id)
+                ->where('cash_budget_transfer_id', $cbtId)
                 ->pluck('id')
                 ->unique();
 
@@ -116,7 +116,7 @@ class BudgetController extends Controller{
             $finalStatus = $allApproved ? 4 : 3;
 
             // Update the transfer record
-            DB::table('pms.cash_budget_transfer')
+            $master = DB::table('pms.cash_budget_transfer')
                 ->where('id', $cbtId)
                 ->update([
                     'budget_amount' => collect($cbtcData)->sum() ?? 0,

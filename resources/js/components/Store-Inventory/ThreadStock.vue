@@ -87,13 +87,72 @@
                                             </template>
 
                                         </td>
-                                        <td class="text-center">{{ stock.booking_qty }}</td>
+                                        <td class="text-center text-primary cursor-pointer" @click="bookingInformation(stock.id)">{{ stock.booking_qty }}</td>
                                     </tr>
                                 </template>
                             </template>
 
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="bookingInfoModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-6 py-1 d-flex">
+                            <a class="view prev_btn-job" @click="bookingInfoModal=false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Booking Information </h5>
+                        </div>
+                        <div class="col-md-6 py-1 text-right">
+                             <button type="button" class="btn btn-sm btn-success" @click="excelDownload()">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="col-md-12" id="printArea">
+                            <table class="table table-bordered table-sm" border="1">
+                                <thead>
+                                    <tr class="text-center bg-primary">
+                                        <th style="text-align: center;">Sl</th>
+                                        <th style="text-align: center;">Booking No</th>
+                                        <th style="text-align: center;">Booking By</th>
+                                        <th style="text-align: center;">Booking Qty</th>
+                                        <th style="text-align: center;">Shade</th>
+                                        <th style="text-align: center;">Tex</th>
+                                        <th style="text-align: center;">Brand</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="modalLoader">
+                                        <tr><td colspan="7" class="text-center">...Loading</td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr v-for="(booking,i) in bookingData" :key="i" class="text-center">
+                                            <td style="text-align: center;">{{ i+1 }}</td>
+                                            <td style="text-align: center;">&nbsp;{{ booking.mr_booking_id }}</td>
+                                            <td style="text-align: center;">{{ booking.name }}</td>
+                                            <td style="text-align: center;">{{ booking.booking_qty }}</td>
+                                            <td style="text-align: center;">{{ booking.shade_name }}</td>
+                                            <td style="text-align: center;">{{ booking.tex_name }} ({{ booking.length }}M)</td>
+                                            <td style="text-align: center;">{{ booking.thread_brand }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="3" class="text-right" style="text-align: right;"><b>Total</b></th>
+                                            <th class="text-center" style="text-align: center;"><b>{{ bookingData.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0)  }}</b></th>
+                                            <th colspan="3"></th>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                         </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -120,7 +179,10 @@ export default {
             },
             editData: false,
             btnLoader: false,
-            btnDisable: false
+            btnDisable: false,
+            bookingData:[],
+            modalLoader:false,
+            bookingInfoModal:false
         }
     },
     computed: {
@@ -168,6 +230,18 @@ export default {
                 })
                 .finally(error => {
                     this.pageLoader = false;
+                })
+        },
+        async bookingInformation(id) {
+            this.modalLoader = true;
+            this.bookingData = [];
+            this.bookingInfoModal = true;
+            await axios.get(`/store_inventory/thread-stock-report/booking-info/${id}`)
+                .then(response => {
+                    this.bookingData = response.data;
+                })
+                .finally(error => {
+                    this.modalLoader = false;
                 })
         },
         async save() {
@@ -243,7 +317,17 @@ export default {
             // Generate Excel file
             const fileName = `ThreadStock_${new Date().toISOString().slice(0, 10)}.xlsx`;
             XLSX.writeFile(workbook, fileName);
-        }
+        },
+        excelDownload() {
+                var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "thread-booking-info.xls";
+                a.click();
+                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            }
     },
 }
 </script>
@@ -255,4 +339,5 @@ export default {
     overflow: auto;
     top: 0;
 }
+.cursor-pointer{cursor: pointer;}
 </style>

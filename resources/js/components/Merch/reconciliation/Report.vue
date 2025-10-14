@@ -109,7 +109,7 @@
                               <td style="text-align:center;">{{ order.buyer }}</td>
                               <td style="text-align:center;">{{ order.stl_no }}</td>
                               <td style="text-align:center;">
-                                <a v-if="params.mode == 'list'" @click="orderHistory(order)" style="cursor: pointer" class="text-success">
+                                <a v-if="params.mode == 'list'" @click="costinView(order)" style="cursor: pointer" class="text-success">
                                   {{ order.order_no }}
                                 </a>
                                 <p v-else>
@@ -118,7 +118,9 @@
                               </td>
                               <td style="text-align:center;">{{ order.order_qty }}</td>
                               <td style="text-align:center;" v-if="params.mode !== 'list'">
-                                <span class="badge " :class="order.order_status == 'Active'?'badge-success':'badge-warning'">{{ order.order_status }}</span>
+                                <a @click="costinView(order)"><span class="badge " :class="order.order_status == 'Active'?'badge-success':'badge-warning'">
+                                  {{ order.order_status }}
+                                </span></a>
                               </td>
                               <td style="text-align:center;">{{ order.product_class }}</td>
                               
@@ -138,9 +140,12 @@
                                 <td v-if="params.mode == 'list'" style="text-align:center;">{{ order.total_pre_cm }}</td>
                                 <td style="text-align:center;">
                                   <!-- <a :class="order.unit_post_cm >= 0?'text-success':'text-red'" target="_blank" :href="url+'/merch/orders/costingView/'+order.order_id+'/view'">{{ order.unit_post_cm }}</a> -->
-                                  <a :class="order.unit_post_cm >= 0?'text-success':'text-red'"  @click="ordPostCmModal(order)">{{ order.unit_post_cm }}</a>
+                                  <a v-if="params.mode == 'list'" :class="order.unit_post_cm >= 0?'text-success':'text-red'" @click="costinView(order)">{{ order.unit_post_cm }}</a>
+                                  <a v-else :class="order.unit_post_cm >= 0?'text-success':'text-red'"  @click="ordPostCmModal(order)">{{ order.unit_post_cm }}</a>
                                 </td>
-                                <td v-if="params.mode == 'list'" style="text-align:center;">{{ order.total_post_cm }}</td>
+                                <td v-if="params.mode == 'list'" style="text-align:center;">
+                                  {{ order.total_post_cm }}
+                                </td>
                               <template  v-if="params.mode == 'list'">
                                 <td style="text-align:center;">{{ order.cpm_ww }}</td>
                                 <td style="text-align:center;">{{ order.unit_cost }}</td>
@@ -196,12 +201,14 @@
             @hideModal="reconciliationBomFlag = false"
             @reportPreview="reportPreview"
         />
+        <OrderCostingViewModal v-if="orderCostingModal" :order_data="order_data" @hideModal="orderCostingModal = false" />
 	</div>
 </template>
 
 <script>
     import OrderSummaryModal from "./../reports/OrderSummaryModal.vue";
     import OrderReconciliationBomModal from "./BomCosting.vue";
+    import OrderCostingViewModal from "../order_costing/View";
     export default {
         name: "ReconciliationReport",
         data() {
@@ -210,6 +217,7 @@
             loader:true,
             orderSummaryFlag: false,
             reconciliationBomFlag: false,
+            orderCostingModal: false,
             result_data:[],
             isCheckAll: false,
             invoice_data:{},
@@ -221,7 +229,8 @@
         },
         components:{
           OrderSummaryModal,
-          OrderReconciliationBomModal
+          OrderReconciliationBomModal,
+          OrderCostingViewModal
         },
         props:['params', 'attributes'],
         created(){
@@ -333,6 +342,10 @@
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
           },
+          costinView(order) {
+            this.order_data = order;
+            this.orderCostingModal = true;
+          }
         },
         mounted(){
           

@@ -2558,18 +2558,41 @@ class OrderController extends Controller
                 ->get()
                 ->keyBy('obcb_id');
             // issue
-            $getIssued = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select(
-                    'si.item_id',
-                    'cpd.mr_order_bom_costing_booking_id as bom_id',
-                    DB::raw("SUM(si.issued_qty) as total_issue_qty"),
-                    DB::raw("AVG(si.unit_price) as total_issue_price")
-                )
-                ->leftJoin('cm_pi_details as cpd', 'si.pi_details_id', '=', 'cpd.id')
-                ->where('si.order_id', $id)
-                ->groupBy('cpd.mr_order_bom_costing_booking_id', 'si.item_id')
-                ->get()
-                ->keyBy('bom_id');
+            $getIssuedRaw = DB::table('mbm_store_inventory.st_inventory as si')
+                ->selectRaw("
+                    si.item_id,
+                    si.order_id,
+                    o.order_code,
+                    fcr.gi_order_id,
+                    CONCAT_WS('-', COALESCE(fcr.gi_order_id, si.order_id), si.item_id) as gi_order_item,
+                    CONCAT_WS('-', si.order_id, si.item_id) as order_item,
+                    SUM(si.issued_qty) as total_issue_qty,
+                    AVG(CASE WHEN si.unit_price > 0 THEN si.unit_price END) as total_issue_price
+                ")
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', '=', 'fcr.roll_no')
+                ->leftJoin('mr_order_entry as o', function($join) {
+                    $join->on('o.order_id', '=', DB::raw('COALESCE(fcr.gi_order_id, si.order_id)'));
+                })
+                ->where('si.order_id', '=', $id)
+                ->groupByRaw('fcr.gi_order_id, si.order_id, si.item_id, o.order_code')
+                ->get();
+
+            $getIssued = $getIssuedRaw->groupBy('order_item', true)->map(function ($items) {
+                $first = $items->first();
+
+                return [
+                    'order_item' => $first->order_item,
+                    'total_issue_qty' => $items->sum('total_issue_qty') ?? 0,
+                    'total_issue_price' => round($items->avg('total_issue_price') ?? 0, 2),
+                    'history' => $items->map(function ($item) {
+                        return [
+                            'order_no' => $item->gi_order_id ? $item->order_code : 'N/A',
+                            'total_issue_qty' => $item->total_issue_qty,
+                            'total_issue_price' => round($item->total_issue_price, 2),
+                        ];
+                    }),
+                ];
+            });
 
             // dd($fabricInventory, $fabricOrder, $trimsInventory);
             $materialCategory = collect(item_category_by_id());
@@ -2762,16 +2785,19 @@ class OrderController extends Controller
                         $q['post_price'] = $q['pi_total_price'];
                     }
                     // issued section
-                    if(isset($getIssued[$q['id']])) {
-                        $q['issue_qty'] = $getIssued[$q['id']]->total_issue_qty??0;
-                        $q['issue_price'] = $getIssued[$q['id']]->total_issue_price??0;
+                    $order_item = $q['order_id'].'-'.$q['mr_cat_item_id'];
+                    if(isset($getIssued[$order_item])) {
+                        $q['issue_qty'] = $getIssued[$order_item]['total_issue_qty']??0;
+                        $q['issue_price'] = $getIssued[$order_item]['total_issue_price']??0;
                         $q['issue_value'] = round($q['issue_qty']*$q['issue_price'], 4);
+                        $q['issue_history'] = $getIssued[$order_item]['history']??null;
                     }else {
                         $q['issue_qty'] = 0;
                         $q['issue_price'] = 0;
                         $q['issue_value'] = 0;
+                        $q['issue_history'] = null;
                     }
-                    $q['post_value'] = round($q['post_price'] * $q['post_pi_qty'], 4);
+                    $q['post_value'] = round($q['post_price'] * $order->order_qty, 4);
                     $q['ship_value'] = round($q['post_price'] * ($prodOrd->ship_qty??0), 4);
                     $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                     if($order->order_status == 'Active') {
@@ -2780,7 +2806,7 @@ class OrderController extends Controller
                     return $q;
                 });
             }
-            
+            // dd($poBomNCosting);
 
             $special_operations = DB::table("mr_order_operation_n_cost AS oc")
                 ->leftJoin(

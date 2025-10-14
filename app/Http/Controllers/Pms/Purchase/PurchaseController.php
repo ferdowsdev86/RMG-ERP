@@ -161,6 +161,7 @@ class PurchaseController extends BaseController
             DB::raw('CASE WHEN MIN(poi.vat_percentage) = MAX(poi.vat_percentage) THEN true ELSE false END as is_all_vat_same'),
             // 'po.vat',
             DB::raw('COALESCE(poa.vat, po.vat) as vat'),
+            'po.vat_percentage',
             'po.tax_percentage',
             'po.tax',
             'po.po_date',

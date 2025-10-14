@@ -388,6 +388,7 @@ export default {
             ind_supplier_total_due_bill: 0,
             unit_summary_total: 0,
             bill_types: [
+                {key:'Service Bills',value:6},
                 {key:'Local PO',value:3},
                 {key:'Local Adv',value:4},
                 {key:'Project PO',value:2},

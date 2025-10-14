@@ -122,6 +122,7 @@
                                     <tr class="text-center bg-primary">
                                         <th style="text-align: center;">Sl</th>
                                         <th style="text-align: center;">Booking No</th>
+                                        <th style="text-align: center;">Order Code</th>
                                         <th style="text-align: center;">Booking By</th>
                                         <th style="text-align: center;">Booking Qty</th>
                                         <th style="text-align: center;">Shade</th>
@@ -131,12 +132,13 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="modalLoader">
-                                        <tr><td colspan="7" class="text-center">...Loading</td></tr>
+                                        <tr><td colspan="8" class="text-center">...Loading</td></tr>
                                     </template>
                                     <template v-else>
                                         <tr v-for="(booking,i) in bookingData" :key="i" class="text-center">
                                             <td style="text-align: center;">{{ i+1 }}</td>
                                             <td style="text-align: center;">&nbsp;{{ booking.mr_booking_id }}</td>
+                                            <td style="text-align: center;">{{ booking.order_code }}</td>
                                             <td style="text-align: center;">{{ booking.name }}</td>
                                             <td style="text-align: center;">{{ booking.booking_qty }}</td>
                                             <td style="text-align: center;">{{ booking.shade_name }}</td>
@@ -144,7 +146,7 @@
                                             <td style="text-align: center;">{{ booking.thread_brand }}</td>
                                         </tr>
                                         <tr>
-                                            <th colspan="3" class="text-right" style="text-align: right;"><b>Total</b></th>
+                                            <th colspan="4" class="text-right" style="text-align: right;"><b>Total</b></th>
                                             <th class="text-center" style="text-align: center;"><b>{{ bookingData.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0)  }}</b></th>
                                             <th colspan="3"></th>
                                         </tr>

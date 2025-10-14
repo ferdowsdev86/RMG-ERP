@@ -101,9 +101,10 @@ class ThreadStockDataController extends Controller
         ->join('mr_tex_count as t','ss.tex_id','t.id')
         ->join('mr_thread_brand as tb','ss.thread_brand','tb.id')
         ->join('users as u','sb.created_by','u.id')
+        ->join('mr_order_entry as o','sb.order_id','o.order_id')
         ->where('sb.st_stock_id',$id)
         ->selectRaw("s.shade_name,t.tex_name,t.length,
-        tb.name as thread_brand,b.mr_booking_id,u.name,sb.booking_qty")
+        tb.name as thread_brand,b.mr_booking_id,u.name,sb.booking_qty,o.order_code")
         ->orderBy('sb.id','asc')
         ->get();
 

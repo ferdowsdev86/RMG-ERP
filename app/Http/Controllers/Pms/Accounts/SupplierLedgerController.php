@@ -1292,6 +1292,10 @@ class SupplierLedgerController extends Controller{
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'2')"))
             ->get();
 
+        if($bill_type && in_array($bill_type, [6])){
+            $rslt = [];
+        }
+
         $merge_qry_sum = collect($brcv)->merge($rslt)->groupBy('id')->map(function($q,$id) use($get_suppliers){            
             $data['due_30'] =  $q->sum('due_30');
             $data['due_60'] =  $q->sum('due_60');
@@ -1451,20 +1455,27 @@ class SupplierLedgerController extends Controller{
         $allKeys = [];
         if($bill_type && in_array($bill_type, [2, 3])){
             $allKeys = $unit_summary->keys();
-        } else {
+        } else if($bill_type && in_array($bill_type, [6])){
+            $allKeys = $brcv_unit_summary->keys();
+        } else {            
             $allKeys = $brcv_unit_summary->keys()->merge($unit_summary->keys())->unique();
         }
         
         $get_units = Unit::select('hr_unit_id', 'hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach ($allKeys as $key) {
-            $amountOne = 0;
+            $amountOne = $amountTwo = 0;
             if($bill_type && in_array($bill_type, [2, 3])){
 
             } else {
                 $amountOne = optional($brcv_unit_summary->get($key))->due_amount ?? 0;
             }
             
-            $amountTwo = optional($unit_summary->get($key))->due_amount ?? 0;
+            if($bill_type && in_array($bill_type, [6])){
+
+            } else {
+                $amountTwo = optional($unit_summary->get($key))->due_amount ?? 0;
+            }
+            
             // Use original key as array key, and include it in the object
             $uarr->put($key, (object)[
                 'unit' => $get_units[$key]['hr_unit_short_name'],
@@ -1732,6 +1743,10 @@ class SupplierLedgerController extends Controller{
                 'amount' => $dueAmount > 0 ? $dueAmount : 0,
             ];
         }
+
+        if(!in_array($bill_type, [6])){
+            $arr = [];
+        }
         // dd($arr);
 
         if($suptype == 2){
@@ -1779,6 +1794,10 @@ class SupplierLedgerController extends Controller{
             ->havingRaw('total > 0')
             ->groupBy('bm.id')
             ->get();
+
+            if(in_array($bill_type, [6])){
+                $rslt = [];
+            }
                 
             foreach($rslt as $rslt_ftc){
                 $dueAmount = 0;

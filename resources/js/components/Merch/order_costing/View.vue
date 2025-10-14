@@ -340,7 +340,7 @@
                                 <th :class="sumBy(fabricData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(fabricData, 'price_diff'), 4) }}
                                 </th>
-                                <th>{{ roundNumber(sumBy(fabricData, 'issue_qty'), 2) }}</th>
+                                <th class="fab_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'issue_qty'), 2) }}</th>
                                 <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'issue_value'), 2) }}</th>
                                 <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'ship_value'), 2) }}</th>
                                 <th></th>
@@ -368,7 +368,7 @@
                                 <th :class="sumBy(trimsData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(trimsData, 'price_diff'), 4) }}
                                 </th>
-                                <th>{{ roundNumber(sumBy(trimsData, 'issue_qty'), 2) }}</th>
+                                <th class="trims_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'issue_qty'), 2) }}</th>
                                 <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'issue_value'), 2) }}</th>
                                 <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'ship_value'), 2) }}</th>
                                 <th></th>

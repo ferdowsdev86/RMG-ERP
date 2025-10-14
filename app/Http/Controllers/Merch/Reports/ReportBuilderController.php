@@ -6869,6 +6869,7 @@ class ReportBuilderController extends Controller
                 'b.order_delivery_date',
                 'a.po_qty',
                 'b.order_qty',
+                'b.os_status',
                 DB::raw('COALESCE(dp_cutting.total, 0) as po_cutting'),
                 DB::raw('COALESCE(dp_sewing.total, 0) as po_sewing'),
                 DB::raw('COALESCE(dp_wash.total, 0) as po_wash'),
@@ -6913,7 +6914,7 @@ class ReportBuilderController extends Controller
         }
 
         $data = $master_data->orderBy('b.unit_id', 'asc')->get();
-
+        // dd($data);
 
         if($input['cutting_to_ship_type'] == 1)
         {
@@ -6925,8 +6926,25 @@ class ReportBuilderController extends Controller
         $getProductType = product_type_by_id();
         // dd($master_data);
         $poIdsGet = collect($master_data->get())->pluck('po_id')->unique();
-        // dd($master_data->get());
-
+        $osPoIds = collect($data)->where('os_status', 1)->pluck('po_id')->unique();
+        
+        $getGslProduction = collect(DB::table('mbm_os.os_order_color')
+            ->selectRaw('mr_order_id as order_id, po_id,
+                SUM(cutting_qty) as cutting_qty, 
+                SUM(sewing_qty) as sewing_qty,
+                SUM(wash_qty) as wash_qty, 
+                SUM(finish_qty) as finish_qty, 
+                SUM(packing_qty) as packing_qty, 
+                SUM(ship_qty) as ship_qty
+            ')
+            ->whereIn('po_id', $osPoIds)
+            ->groupBy('po_id')
+            ->get())
+            ->groupBy('order_id')
+            ->map(function ($group) {
+                return $group->keyBy('po_id');
+            });
+        // dd($getGslProduction);
 
         if(!empty($input['unit'])){
             $units = array_map('strtolower', $input['unit']);
@@ -6937,7 +6955,7 @@ class ReportBuilderController extends Controller
         $lineTargetIds =  DB::table('daily_productions as d')
         ->whereIn('d.po_id', $poIdsGet)->pluck('pt_daily_line_target_id')->unique();
 
-       $productionInfo =  DB::table('pt_sewing_daily_line_targets as a')
+        $productionInfo =  DB::table('pt_sewing_daily_line_targets as a')
         ->leftJoin('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
         ->leftJoin('mr_style as e', 'd.stl_id', '=', 'e.stl_id')
         ->select(
@@ -6969,7 +6987,7 @@ class ReportBuilderController extends Controller
         ->whereIn('d.pt_daily_line_target_id', $lineTargetIds)
         ->get()->groupBy('id');
 
-       collect($productionInfo)->map(function($a){
+        collect($productionInfo)->map(function($a){
             collect($a)->map(function($b) use($a){
                 $b->totalProdQty = collect($a)->sum('d_p_prod_qty');
                 $b->total_man_hrs = collect($a)->first()->total_man_hrs ?? 0;
@@ -6977,83 +6995,101 @@ class ReportBuilderController extends Controller
             });
             return $a;
 
-       })->values();
+        })->values();
 
-       $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
+        $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
+        
+        $master_data = collect($master_data->groupBy('a.po_id')->get())
+            ->groupBy('order_id')
+            ->map(function ($poGroup) use ($getSeason, $getProductType, $arraymarageData, $getGslProduction) {
+                $orderData = $poGroup->first();
 
+                $order = (object)[
+                    'unit'                 => $orderData->unit,
+                    'buyer'                => $orderData->buyer,
+                    'stl_no'               => $orderData->stl_no,
+                    'product_type'         => $getProductType[$orderData->prd_type_id]->prd_type_name ?? null,
+                    'season_name'          => $getSeason[$orderData->mr_season_se_id]->se_name ?? null,
+                    'order_no'             => $orderData->order_no,
+                    'order_delivery_date'  => $orderData->order_delivery_date,
+                    'order_qty'            => $orderData->order_qty,
+                ];
 
-        $master_data = collect($master_data->groupBy('a.po_id')->get())->groupBy('order_id')->map(function($q)use($getSeason, $getProductType, $arraymarageData){
-            $order_data = collect($q)->first();
-            $order = (object)[];
-            $order->unit =  $order_data->unit;
-            $order->buyer =  $order_data->buyer;
-            $order->stl_no =  $order_data->stl_no;
-            $order->product_type =  $getProductType[$order_data->prd_type_id]->prd_type_name??null;
-            $order->season_name =  $getSeason[$order_data->mr_season_se_id]->se_name??null;
-            $order->order_no =  $order_data->order_no;
-            $order->order_delivery_date =  $order_data->order_delivery_date;
-            $order->order_qty =  $order_data->order_qty;
-            $single_item_manHrs = 0;
-            $productionSmv = 0;
-            $order->po_list =  collect($q)->map(function($p) use($arraymarageData, &$single_item_manHrs, &$productionSmv){
-                    $poinfo = isset($arraymarageData[$p->po_id]) ? $arraymarageData[$p->po_id] : [];
-                    $productionSmvs = 0;
-                    $findSmvs =  collect($arraymarageData)->where('stl_id',$p->stl_id)->first();
-                    if(!empty($findSmvs)){
-                        $productionSmvList = json_decode($findSmvs->production_smv, true);
-                        $unitKey = strtolower($p->unit);
-                        $productionSmvs = $productionSmvList[$unitKey] ?? null;
-                    }
+                $osProd = $orderData->os_status == 1 ? ($getGslProduction[$orderData->order_id] ?? null) : null;
 
+                $singleOrderManHrs = 0;
+                $productionSmv = 0;
 
-                    $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
-                    $totalManHrs = $poinfo->total_man_hrs ?? 0;
-                    $totalProdQty = $poinfo->totalProdQty ?? 0;
-                    $thisPoProdQty = $p->po_sewing ?? 0;
+                $order->po_list = $poGroup->map(function ($po) use ($arraymarageData, $osProd, &$singleOrderManHrs, &$productionSmv) {
+                    $poInfo = $arraymarageData[$po->po_id] ?? null;
 
+                    // SMV logic
+                    $findSmvs = collect($arraymarageData)->where('stl_id', $po->stl_id)->first();
+                    $unitKey = strtolower($po->unit);
+                    $productionSmvs = $findSmvs ? (json_decode($findSmvs->production_smv, true)[$unitKey] ?? 0) : 0;
 
-                    $single_item_man_hrs = 0;
-                    if($totalProdQty > 0){
-                        $single_item_man_hrs = ($totalManHrs/$totalProdQty);
-                    }
-                    $p->bg_color = '';
-                    $p->single_item_man_hrs = round($thisPoProdQty*$single_item_man_hrs);
-                    $p->production_smv =   $productionSmvs;
-                    // $p->production_smv =   $poinfo->production_smv ?? 0;
-                    $single_item_manHrs += $p->single_item_man_hrs;
-                    $productionSmv =  $p->production_smv;
+                    $po->before_one_day = date('Y-m-d', strtotime($po->po_ex_fty . ' -1 day'));
 
-                    if(empty($p->po_packing_date))
-                    {
-                        $p->bg_color = 'background:#ffb7b7;';
-                    }elseif (($p->po_packing_date <= $p->before_one_day) && $p->po_ship_qty != 0) {
-                        $p->bg_color = '';
-                    }else{
-                        if($p->po_ship_qty == 0)
-                        {
-                            $p->bg_color = 'background:#ffb7b7;';
-                        }else{
-                            $p->bg_color = '';
+                    $totalManHrs   = $poInfo->total_man_hrs ?? 0;
+                    $totalProdQty  = $poInfo->totalProdQty ?? 0;
+                    $thisPoProdQty = $po->po_sewing ?? 0;
+
+                    $singleItemManHrs = $totalProdQty > 0 ? ($totalManHrs / $totalProdQty) : 0;
+                    $po->single_item_man_hrs = round($thisPoProdQty * $singleItemManHrs);
+
+                    $singleOrderManHrs += $po->single_item_man_hrs;
+                    $productionSmv = $productionSmvs;
+                    $po->production_smv = $productionSmvs;
+
+                    // Background color logic
+                    $po->bg_color = 'background:#ffb7b7;'; // default red
+                    if (!empty($po->po_packing_date)) {
+                        if ($po->po_packing_date <= $po->before_one_day && $po->po_ship_qty != 0) {
+                            $po->bg_color = '';
+                        } elseif ($po->po_ship_qty != 0) {
+                            $po->bg_color = '';
                         }
                     }
-                    return $p;
+
+                    // OS production additions
+                    if ($osProd) {
+                        $osPoData = $osProd[$po->po_id] ?? null;
+                        if ($osPoData) {
+                            $po->po_cutting   += $osPoData->cutting_qty;
+                            $po->po_sewing    += $osPoData->sewing_qty;
+                            $po->po_wash      += $osPoData->wash_qty;
+                            $po->po_finishing += $osPoData->finish_qty;
+                            $po->po_packing   += $osPoData->packing_qty;
+                        }
+                    }
+                    if($po->po_qty >= $po->po_ship_qty) {
+                        $po->bg_color = '';
+                    }
+                    return $po;
                 })->values();
 
-            $order->single_order_man_hrs = $single_item_manHrs;
-            $order->order_production_smv = round($productionSmv);
-            $order->po_qty = collect($q)->sum('po_qty')??0;
-            $order->po_count = collect($q)->count()??0;
-            $order->order_cutting =  collect($q)->sum('po_cutting');
-            $order->order_sewing =  collect($q)->sum('po_sewing');
-            $order->order_wash =  collect($q)->sum('po_wash');
-            $order->order_finishing =  collect($q)->sum('po_finishing');
-            $order->order_packing =  collect($q)->sum('po_packing');
-            $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
-            $order->rows =  collect($q)->count();
-            $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
-            return $order;
+                // Aggregate metrics
+                $order->single_order_man_hrs = $singleOrderManHrs;
+                $order->order_production_smv = round($productionSmv);
 
-        })->values();
+                $order->po_qty     = $poGroup->sum('po_qty') ?? 0;
+                $order->po_count   = $poGroup->count() ?? 0;
+                $order->rows       = $order->po_count;
+
+                // OS production sums
+                $order->order_cutting   = $poGroup->sum('po_cutting');
+                $order->order_sewing    = $poGroup->sum('po_sewing');
+                $order->order_wash      = $poGroup->sum('po_wash');
+                $order->order_finishing = $poGroup->sum('po_finishing');
+                $order->order_packing   = $poGroup->sum('po_packing');
+                $order->order_ship_qty  = $poGroup->sum('po_ship_qty');
+
+                $order->bg_color = $order->order_ship_qty < $order->po_qty ? 'background:#d9f1f7;' : '';
+
+                return $order;
+            })
+            ->values();
+
 
         // dd($master_data);
 

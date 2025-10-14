@@ -1157,15 +1157,20 @@
                                                             <th class="cm_column" nowrap>
                                                                 {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }} / {{ $preCostCM }}
                                                             </th>
-                                                            <td colspan="4"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($preCostCM * $order->order_qty, 4) }}</th>
+                                                            <td colspan="2"></td>
                                                             <td class="cm_column">
                                                                 <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $piCostCM }}</b>
                                                             </td>
-                                                            <td colspan="3"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($piCostCM * $order->order_qty, 4) }}</th>
+                                                            <td></td>
                                                             <td class="cm_column">
                                                                 <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCostCM }}</b>
                                                             </td>
-                                                            <td colspan="2"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>
                                                             @php
                                                                 $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
                                                             @endphp
@@ -1176,6 +1181,7 @@
                                                             <td class="cm_column">
                                                                 <b class="{{ $shipCostCM < 0?'text-red':'text-success' }}">{{ $shipCostCM }}</b>
                                                             </td>
+                                                            <th class="cm_value">{{ round($shipCostCM * $prodOrd->ship_qty, 4) }}</th>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB

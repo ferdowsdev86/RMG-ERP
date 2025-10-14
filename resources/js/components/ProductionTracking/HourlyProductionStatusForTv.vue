@@ -453,7 +453,7 @@ export default {
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
-                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'rtp-success';
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'trp-success';
                                     } else {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                     }

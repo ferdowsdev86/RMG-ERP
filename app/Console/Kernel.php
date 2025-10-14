@@ -149,7 +149,9 @@ class Kernel extends ConsoleKernel
         // $schedule->command('email:order-tna')
         // ->dailyAt('8:00');
         $schedule->command('email:aged-fabric ' . env('AGED_FABRIC_DAYS', 7))
-         ->dailyAt('6:00');
+            ->dailyAt('6:00');
+        $schedule->command('generage:monthly-fabric-transaction')
+            ->monthlyOn(1, '04:00');
         $schedule->command('email:stock-report')->dailyAt('8:00');
         $schedule->command('command:order-log')->dailyAt('7:55');
         $schedule->command('stl:smv-null')->dailyAt('7:00');

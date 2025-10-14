@@ -1159,7 +1159,7 @@ class BundleCutController extends Controller
                 'cpm.b_id', 'b.b_shortname', 'stl.stl_id', 'cpm.excess_cut_prctg', 
                 'stl.stl_description', 'stl.stl_no',
                 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 
-                'unit.hr_unit_short_name', 'unit.hr_unit_logo', 'moe.order_qty', 'cpms.st_sg',
+                'unit.hr_unit_short_name', 'unit.hr_unit_logo', 'moe.order_qty', 'cpms.st_sg', 'ms.se_name',
                 DB::raw('bcm.cut_no as cut_marke')
             )
             ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
@@ -1171,6 +1171,7 @@ class BundleCutController extends Controller
             ->leftJoin('mr_buyer as b', 'cpm.b_id', 'b.b_id')
             ->leftJoin('hr_unit as unit', 'bs.unit_id', 'unit.hr_unit_id')
             ->leftJoin('mr_order_entry as moe', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(cpm.order_data, '$[0].order_id'))"), '=', 'moe.order_id')
+            ->leftJoin('mr_season as ms', 'moe.mr_season_se_id', '=', 'ms.se_id')
             ->where('bs.unit_id', $unitId);
 
         // filter by order_id
@@ -1196,6 +1197,8 @@ class BundleCutController extends Controller
         }
 
         $results = $query->orderBy('bs.id', 'desc')->get();
+
+        // dd($results);
 
         return $results;
     }
@@ -1368,6 +1371,7 @@ class BundleCutController extends Controller
                 $order_qty = $sel['order_qty'];
                 $hr_unit_logo = $sel['hr_unit_logo'];
                 $st_sg = $sel['st_sg'];
+                $se_name = $sel['se_name'];
 
                 $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                     ->select(
@@ -1438,7 +1442,8 @@ class BundleCutController extends Controller
                     'hr_unit_logo' => $hr_unit_logo,
                     'st_sg'        => $st_sg,
                     'sizes'        => $sizes,
-                    'po_data'      => $po_data                
+                    'po_data'      => $po_data,
+                    'se_name'      => $se_name                
                 ];
             }
 
@@ -1599,7 +1604,7 @@ class BundleCutController extends Controller
             ->select(
                 'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'u.name as created_by',
                 'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 
-                'cpm.gsl_style', 'cpm.stl_description', 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 's.stl_no', 'cpms.st_sg',
+                'cpm.gsl_style', 'cpm.stl_description', 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 's.stl_no', 'cpms.st_sg', 'ms.se_name',
                 DB::raw("CONCAT('Line-',l.hr_line_name) as line_name"),
                 DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
             )
@@ -1609,6 +1614,8 @@ class BundleCutController extends Controller
             ->leftJoin('mr_style as s', 'cpm.stl_id', 's.stl_id')
             ->leftJoin('hr_line as l', 'bs.line_id', 'l.hr_line_id')
             ->leftJoin('users as u', 'bs.created_by', 'u.id')
+            ->leftJoin('mr_order_entry as moe', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(cpm.order_data, '$[0].order_id'))"), '=', 'moe.order_id')
+            ->leftJoin('mr_season as ms', 'moe.mr_season_se_id', '=', 'ms.se_id')
             ->whereIn('bs.id', $ids)
             ->get();
         

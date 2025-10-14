@@ -55,7 +55,7 @@
                 <td><b>Order</b></td>
                 <td>{{ $first->order_no }}</td>
                 <td><b>Description</b></td>
-                <td>{{ $first->stl_description }}</td>
+                <td colspan="3">{{ $first->stl_description }}</td>
             </tr>
             <tr>
                 <td><b>Gmt. Qty</b></td>
@@ -63,7 +63,7 @@
                 <td><b>Color</b></td>
                 <td>{{ $first->clr_name }}</td>
                 <td><b>Color Qty</b></td>
-                <td>{{ $first->clr_qty }}, <b>Excess Cut - {{ $first->excess_cut_prctg }}%</b></td>
+                <td colspan="3">{{ $first->clr_qty }}, <b>Excess Cut - {{ $first->excess_cut_prctg }}%</b></td>
             </tr>
             <tr>
                 <td><b>Line</b></td>
@@ -72,6 +72,8 @@
                 <td>{{ $first->statement_date }}</td>
                 <td><b>Style</b></td>
                 <td>{{ $first->stl_no }}</td>
+                <td><b>Season</b></td>
+                <td>{{ $first->se_name}}</td>
             </tr>
         </table>
 

@@ -211,7 +211,7 @@
                                     fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring'
                                     && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                     && fields.report_type !== 'file_wise_import_monitoring'
-                                    && fields.report_type !== 'cash_incentive_monitoring'
+                                    // && fields.report_type !== 'cash_incentive_monitoring'
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'import_export_performance'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
@@ -243,7 +243,9 @@
                                                 || fields.report_type === 'import_history'
                                                 || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'po_wise_ex_bd'
+                                                || fields.report_type === 'cash_incentive_monitoring'
                                                 || fields.report_type === 'consignment_import_monitoring'"
+
                                             v-model="fields.bank"
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -510,6 +512,7 @@
                                  || fields.report_type === 'import_history'
                                  || fields.report_type === 'import_delivery_not_done'
                                  || fields.report_type === 'import_acceptance_monitoring'
+                                 || fields.report_type === 'cash_incentive_monitoring'
                                   "
                             >
                                 <v-select
@@ -1063,10 +1066,14 @@
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'export_apparel_history' ||
+                            fields.report_type === 'cash_incentive_monitoring' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
                                     :options="fields.report_type === 'export_apparel_history' ? export_search_dates.filter(dt =>
-                                        ['ex_factory_date','vessel_sail','apparel_dad_date','paid_date','rdt'].includes(dt.value)) : export_search_dates" label="key"
+                                        ['ex_factory_date','vessel_sail','apparel_dad_date','paid_date','rdt'].includes(dt.value)) : (
+                                            fields.report_type === 'cash_incentive_monitoring' ? export_search_dates.filter(dt =>
+                                        ['vessel_sail','rdt'].includes(dt.value)) :
+                                            export_search_dates)" label="key"
                                     :reduce="
                                         (dates) => dates.value
                                     " id="dates"
@@ -1081,6 +1088,7 @@
                             fields.report_type === 'export_outstanding' ||
                             fields.report_type === 'export_apparel_history' ||
                             fields.report_type === 'erp_oracle_export_monitoring' ||
+                            fields.report_type === 'cash_incentive_monitoring' ||
                             fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">

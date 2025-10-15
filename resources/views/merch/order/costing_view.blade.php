@@ -498,7 +498,67 @@
                 display: none;
             }
         }
-
+        .pi-bg {
+            background: #1909b38f;
+            color: white;
+        }
+        .correction-bg {
+            background: #1865d3e8;
+            color: white;
+        }
+        .table-bordered thead th, .table-bordered thead td {
+            border-bottom-width: 1px;
+        }
+        .cost_making{
+            height: calc(100vh - 300px);
+            overflow: auto;
+        }
+        .sticky-bottom {
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            border-top: 1px solid #ccc;
+            z-index: 20
+        }
+        .sticky-bottom-sec {
+            position: sticky;
+            bottom: 26px;
+            background: #fff;
+            border-top: 1px solid #ccc;
+            z-index: 20
+        }
+        .sticky-left-col {
+          position: sticky;
+          background-color: #fff;
+          left: 0;
+          z-index: 2;
+        }
+        .sticky-right-col {
+          position: sticky;
+          background-color: #f0f8ff;
+          right: 0;
+          z-index: 10;
+        }
+        table#bomCostingTable tr th.sticky-left-col {
+          z-index: 12;
+        }
+        .table-bordered thead th, .table-bordered thead td {
+            border-bottom-width: 0px !important;
+        }
+        .table thead th {
+            border-bottom: 1px solid #dee2e6;
+        }
+        .selected-highlight {
+            background-color: #089bab !important;
+            color: white !important;
+            transition: background-color 0.3s ease;
+        }
+        .selected-highlight b{
+            color: white !important;
+        }
+        .table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+            border-color: #dfd46a;
+        }
     </style>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 @endpush
@@ -544,15 +604,10 @@
                 @endphp
                 <div class="panel">
                     <div class="panel-body">
-                        <h4 class="font-weight-bold text-center" >
+                        <!-- <h4 class="font-weight-bold text-center" style="position: absolute; top: 79px; left: 45%;">
                             PRE-Costing
-                            <span class="pull-right">
-                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                  <input type="checkbox" class="custom-control-input" id="qty-show" >
-                                  <label class="custom-control-label" for="qty-show">Show Receive/Issue Qty</label>
-                               </div>
-                            </span>
-                        </h4>
+                            
+                        </h4> -->
                         <hr class="mt-0">
                         <div class="row">
                             <div class="col-md-12 pl-0">
@@ -567,10 +622,20 @@
                                                         <tr class="border">
                                                             <td class="py-1 table-active font-weight-bold" >Unit&nbsp;</td>
                                                             <th class="border-right py-1">{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
-
-                                                            <td class="border-0 py-1 table-active font-weight-bold">Order Quantity&nbsp;</td>
+                                                            <td class="py-1 table-active font-weight-bold" >Order Status</td>
                                                             <th class="border-right py-1">
+                                                                @php
+                                                                    $badge = "warning";
+                                                                    if($order->order_status == 'Completed') {
+                                                                        $badge = "primary";
+                                                                    }
+                                                                @endphp
+                                                                <span class="badge badge-{{$badge}}">{{ $order->order_status }}</span>
+                                                            </th>
+                                                            <td class="border-0 py-1 table-active  fwb text-red">Order Qty&nbsp;</td>
+                                                            <th class="border-right py-1 fwb text-red">
                                                                 {{ !empty($order->order_qty) ? $order->order_qty : null }}</th>
+                                                            
                                                         </tr>
                                                         <tr class="border">
                                                             <td  class="border-0 py-1 table-active font-weight-bold">Buyer&nbsp;</td>
@@ -579,12 +644,19 @@
                                                             <th class="border-right py-1">
                                                                 {{$order->style->stl_smv}}
                                                             </th>
+                                                            <td class="border-0 py-1 table-active  fwb text-red" style="width:12%">Shipped Qty</td>
+                                                            <th class="border-right py-1 fwb text-red">
+                                                                {{ !empty($prodOrd->ship_qty) ? $prodOrd->ship_qty : 0 }}</th>
                                                         </tr>
                                                         <tr class="border">
                                                             <td class="py-1 table-active font-weight-bold">Style&nbsp;</td>
                                                             <th class="border-right py-1">{!! $order->style->stl_no ?? '' !!}</th>
                                                             <td class="py-1 table-active font-weight-bold">Season&nbsp;</td>
                                                             <th class="border-right py-1">{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
+
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Cutting Qty</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->cutting) ? $prodOrd->cutting : 0 }}</th>
                                                         </tr>
                                                         <tr class="border">
                                                             <td  class="border-0 py-1 table-active font-weight-bold">Order&nbsp;No&nbsp;</td>
@@ -592,6 +664,10 @@
                                                                 {{ !empty($order->order_code) ? $order->order_code : null }}</th>
                                                             <td class="py-1 table-active font-weight-bold">Delivery Date&nbsp;</td>
                                                             <th class="border-right py-1">{{ custom_date_format($order->order_delivery_date) }}</th>
+
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Sewing Qty</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->sewing) ? $prodOrd->sewing : 0 }}</th>
                                                         </tr>
                                                         @php
                                                             $numOfWashItems = count($order->wash_name)??null;
@@ -610,6 +686,9 @@
                                                                     @endif
                                                                 @endforeach
                                                             </th>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Wash Qty</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->wash) ? $prodOrd->wash : 0 }}</th>
                                                         </tr>
                                                         <tr class="border">
                                                             <td class="py-1 table-active font-weight-bold">File&nbsp;</td>
@@ -620,6 +699,9 @@
                                                             <th class="border-right py-1">
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                             </th>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Finishing Qty</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->finishing) ? $prodOrd->finishing : 0 }}</th>
                                                         </tr>
                                                         <tr class="border">
                                                             <td class="py-1 table-active font-weight-bold">Sales Contract&nbsp;</td>
@@ -628,8 +710,11 @@
                                                             </th>
                                                             <td class="py-1 table-active font-weight-bold">CM</td>
                                                             <th class="border-right py-1">
-                                                                {{ $other_cost->cm }}
+                                                                {{ $other_cost->cm??0 }}
                                                             </th>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Packing</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->packing) ? $prodOrd->packing : 0 }}</th>
                                                         </tr>
 
                                                         <tr class="border">
@@ -641,6 +726,9 @@
                                                             <th class="border-right py-1">
                                                                 {{ collect($special_operations)->where('opr_name', 'Wash')->pluck('unit_price')->first()??0 }}
                                                             </th>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Cut To Ship Ratio</td>
+                                                            <th class="border-right py-1">
+                                                                {{ !empty($prodOrd->cut_to_ship_ratio) ? $prodOrd->cut_to_ship_ratio : 0 }}</th>
                                                         </tr>
 
                                                     </table>
@@ -702,393 +790,443 @@
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="widget-body" style="border-radius: 2px;">
+                                        <div class="widget-body table-responsive cost_making" style="border-radius: 2px;">
                                             <table id="bomCostingTable" class="custom-font-table table table-bordered m-0" >
-                                            <thead class="sticky-top" style="background: aliceblue;">
-                                                <tr>
-                                                    <th width="5%" class="text-center">SL</th>
-                                                    <th width="6%" class="text-center">Item</th>
-                                                    <th width="20%" class="text-center">Item&nbsp;Description</th>
-                                                    <th width="9%" class="text-center">Supplier</th>
-                                                    <th width="8%" class="text-center">Article&nbsp;No</th>
-                                                    <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
-                                                    <th width="4%" class="text-center">UOM</th>
-                                                    <th nowrap width="7%" class="text-center">GMT Qty</th>
-                                                    <th width="4%" class="text-center">Unit&nbsp;Price</th>
-                                                    <th width="7%" class="text-center">Total&nbsp;Price</th>
-                                                    <th width="7%" class="text-center">Req.&nbsp;Qty</th>
-                                                    <th width="7%" class="text-center">Total&nbsp;Value</th>
-                                                    <th width="6%" class="text-center">POST&nbsp;Cons.</th>
-                                                    <th width="6%" class="text-center">PI&nbsp;Unit<br>Price</th>
-                                                    <th width="6%" class="text-center">PI&nbsp;Total<br>Price</th>
-                                                    <th width="6%" class="text-center">Savings</th>
-                                                    <th width="10%" class="text-center">PI&nbsp;</th>
-                                                    <th width="6%" class="text-center">PI&nbsp;Value</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @php $postCM = 0; $i=0; @endphp
-                                                @if (!empty($other_cost))
-                                                    @if ($other_cost->agent_fob != 0)
-                                                        @if (count($poCatMcatFabs) > 0)
+                                                <thead class="sticky-top" style="background: aliceblue;">
+                                                    <tr>
+                                                        <th width="5%" class="text-center" rowspan="2">SL</th>
+                                                        <th width="6%" class="text-center sticky-left-col" rowspan="2" style="background: #f0f8ff">Item</th>
+                                                        <th width="9%" class="text-center" rowspan="2">Supplier</th>
+                                                        <th width="4%" class="text-center" rowspan="2">UOM</th>
+                                                        <th class="text-center bg-warning border-0" colspan="5">Pre Costing</th>
+                                                        <th class="text-center bg-primary border-0" colspan="9">Booking/PI</th>
+                                                        <th class="text-center bg-success border-0" colspan="4">POST</th>
+                                                        <th class="text-left" rowspan="2">Booking/PI</th>
+                                                    </tr>
+                                                    <tr class="nowrap">
+                                                        <!-- pre costing -->
+                                                        <th width="6%" class="text-center bg-warning">Unit&nbsp;Cons.</th>
+                                                        <th width="4%" class="text-center bg-warning">Unit&nbsp;Price</th>
+                                                        <th width="7%" class="text-center bg-warning">GMT Price</th>
+                                                        <th width="7%" class="text-center bg-warning">Req.&nbsp;Qty</th>
+                                                        <th width="7%" class="text-center bg-warning">Total&nbsp;Value</th>
+                                                        <!-- booking/pi -->
+                                                        <th width="6%" class="text-center pi-bg">Unit&nbsp;Cons.</th>
+                                                        <th width="4%" class="text-center pi-bg">Unit&nbsp;Price</th>
+                                                        <th width="6%" class="text-center pi-bg">GMT Price</th>
+                                                        <th width="6%" class="text-center pi-bg">PI Qty</th>
+                                                        <th width="6%" class="text-center pi-bg">Total Value</th>
+                                                        <!-- correction -->
+                                                        <th width="10%" class="text-center correction-bg">Unit Cons.</th>
+                                                        <th width="10%" class="text-center correction-bg">GMT Price</th>
+                                                        <th width="10%" class="text-center correction-bg">PI Qty</th>
+                                                        <th width="10%" class="text-center correction-bg">Total Value</th>
+                                                        <!-- post -->
+                                                        <th width="10%" class="text-center bg-success">GMT Price Divi</th>
+                                                        <th width="10%" class="text-center bg-success">Total Issue Qty</th>
+                                                        <th width="10%" class="text-center bg-success">Total Issue Value</th>
+                                                        <th width="10%" class="text-center bg-success">Total Ship Value</th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @php $postCM = 0; $i=0; @endphp
+                                                    @if (!empty($other_cost) && $other_cost->agent_fob != 0)
+                                                        @foreach($orderBomCost as $key => $poCatMact)
                                                             @php
-                                                                $netFab = 0;
+                                                                $bomCollection = collect($poCatMact);
                                                             @endphp
-                                                            @foreach ($poCatMcatFabs as $poCatMcat)
+                                                            @foreach ($poCatMact as $poCatMcat)
                                                                 @php
-                                                                    $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    
-                                                                    $thisTotal = round($poCatMcat['total_price'],4);
-                                                                    $netFab = $netFab + $thisTotal;
-                                                                    $totalPrice = round($thisTotal,4);
+                                                                    $totalPrice = round($poCatMcat['total_price'],4);
                                                                 @endphp
                                                                 <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
                                                                     <td class="text-center">{{ ++$i }}</td>
-                                                                    <td>
+                                                                    <td class="sticky-left-col">
                                                                         {{ $poCatMcat['item_name'] }}
                                                                     </td>
-
-                                                                    <td style="font-size: 8px!important; word-wrap: break-word;">
+                                                                    <!-- <td style="font-size: 8px!important; word-wrap: break-word;">
                                                                         {{ $poCatMcat['item_description'] }} <br>
                                                                         {{ $poCatMcat['composition'] }}
                                                                         {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-                                                                    </td>
+                                                                    </td> -->
                                                                     <td width="80" style="word-wrap: break-word;">
-                                                                        {{ $poCatMcat['sup_name'] }}
-                                                                    </td>
-                                                                    <td width="80" style="word-wrap: break-word;">
-                                                                        {{ $poCatMcat['art_name'] }}
-                                                                    </td>
-
-                                                                    @php 
-                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
-                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
-                                                                    @endphp
-                                                                    <td>
-                                                                        {{ $totalConsumption }}
+                                                                        <p class="nowrap">{{ $poCatMcat['sup_name'] }}</p>
+                                                                        <p class="nowrap">{{ $poCatMcat['art_name'] }}</p>
                                                                     </td>
                                                                     <td width="80"> {{ $poCatMcat['uom'] }}</td>
-                                                                    <td>{{ $poCatMcat['garments_qty'] }}</td>
-                                                                    <td>{{ round($thisUnit,4) }}</td>
-                                                                    <th>{{ $totalPrice }}</th>
+                                                                    @php 
+                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
+                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
+                                                                        
+                                                                    @endphp
+                                                                    <td class="con_{{$poCatMcat['id']}}">
+                                                                        {{ $totalConsumption }}
+                                                                    </td>
+                                                                    
+                                                                    <!-- <td>{{ $poCatMcat['garments_qty'] }}</td> -->
+                                                                    <td class="unit_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['precost_unit_price'],4) }}</td>
+                                                                    <th class="gmt_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['total_price'],4) }}</th>
 
-                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}
+                                                                    <td class="gmt_qty_{{$poCatMcat['id']}}" width="80"> {{ $poCatMcat['precost_req_qty'] }}
                                                                         </td>
-                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
+                                                                    <td class="t_value_{{$poCatMcat['id']}}" width="80"> {{ $poCatMcat['precost_value'] }}</td>
                                                                     
-                                                                    <td>
+                                                                    <td class="con_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_consumption'] }}
                                                                     </td>
-                                                                    <td>
+                                                                    <td class="unit_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_unit_price'] }}
                                                                     </td>
-                                                                    <td>
+                                                                    <td class="gmt_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_total_price'] }}
                                                                     </td>
+                                                                    <td class="gmt_qty_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['pi_qty'] }}
+                                                                    </td>
+                                                                    <td class="t_value_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                    </td>
+                                                                    <td class="con_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['post_pi_consumption'] }}
+                                                                    </td>
+                                                                    <td class="gmt_price_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['post_price'] }}
+                                                                    </td>
+                                                                    <td class="gmt_qty_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['post_pi_qty'] }}
+                                                                    </td>
+                                                                    <td class="t_value_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['post_value'] }}
+                                                                    </td>
+
                                                                     <td>
                                                                         @php
-                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
+                                                                            $postCM += round($totalPrice - (float)$poCatMcat['post_price'], 4);
                                                                         @endphp
-                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                        @if($poCatMcat['price_diff'] == 0)
                                                                         0.0000
                                                                         @else
-                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                        <a class="{{ $poCatMcat['price_diff'] >= 0?'text-success':'text-red' }}">
+                                                                            {{ round($poCatMcat['price_diff'], 4) }}
                                                                         </a>
                                                                         @endif
                                                                     </td>
-                                                                    <td>
-                                                                        @foreach($poCatMcat['pi_info'] as $pi)
-                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
-                                                                        @endforeach
+                                                                    <td class="gmt_qty_{{$poCatMcat['id']}}">
+                                                                        @if($poCatMcat['issue_qty'] > 0)
+                                                                        <a class="preview-issue"
+                                                                           data-qty="{{ $poCatMcat['issue_qty'] }}"
+                                                                           data-item="{{ $poCatMcat['item_name'] }}"
+                                                                           data-history='@json($poCatMcat["issue_history"])'>
+                                                                            {{ $poCatMcat['issue_qty'] }}
+                                                                        </a>
+                                                                        @else
+                                                                        0
+                                                                        @endif
                                                                     </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                    <td class="t_value_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['issue_value'] }}
+                                                                    </td>
+                                                                    <td class="t_value_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['ship_value'] }}
+                                                                    </td>
+                                                                    <td nowrap>
+                                                                        @foreach($poCatMcat['pi_info'] as $pi)
+                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a>, 
+                                                                        @endforeach
                                                                     </td>
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
-                                                                <th colspan="9" class="text-center"> Total Fabric Price
-                                                                </th>
-                                                                <th>{{ round($netFab,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFabs)->sum('precost_req_qty')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFabs)->sum('precost_value')??0,4) }}</th>
                                                                 <th></th>
-                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_unit_price')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_total_price')??0,4) }}</th>
-                                                                <th colspan="2"></th>
-                                                                <th>{{ round(collect($poCatMcatFabs)->sum('pi_value')??0,4) }}</th>
+                                                                <th class="text-left capitalize nowrap sticky-left-col">{{ $key == 1 ? 'Fabric' : ($key == 2 ? 'Sewing Accessories' : 'Finishing Accessories') }} Cost
+                                                                </th>
+                                                                <th colspan="4"></th>
+                                                                <th>{{ round($bomCollection->sum('total_price')??0,4) }}</th>
+                                                                <th>{{ round($bomCollection->sum('precost_req_qty')??0,4) }}</th>
+                                                                <th>{{ round($bomCollection->sum('precost_value')??0,4) }}</th>
+                                                                <!-- pi part -->
+                                                                <th>{{ round($bomCollection->sum('pi_consumption')??0,4) }}</th>
+                                                                <td></td>
+                                                                <th>{{ round($bomCollection->sum('pi_total_price')??0,4) }}</th>
+                                                                <th>{{ round($bomCollection->sum('pi_qty')??0,2) }}</th>
+                                                                <th>{{ round($bomCollection->sum('pi_value')??0,2) }}</th>
+                                                                <!-- pi collection part -->
+                                                                <th>{{ round($bomCollection->sum('post_pi_consumption')??0,4) }}</th>
+                                                                <th>{{ round($bomCollection->sum('post_price')??0,4) }}</th>
+                                                                <th>{{ round($bomCollection->sum('post_pi_qty')??0,2) }}</th>
+                                                                <th>{{ round($bomCollection->sum('post_value')??0,2) }}</th>
+                                                                <!-- post part -->
+                                                                <th></th>
+                                                                <th></th>
+                                                                <th></th>
+                                                                <th>{{ round($bomCollection->sum('ship_value')??0,2) }}</th>
+                                                                <th></th>
                                                             </tr>
-                                                        @endif
-                                                        @if (count($poCatMcatSwings) > 0)
-                                                            @php
-                                                                $netSwings = 0;
-                                                            @endphp
-                                                            @foreach ($poCatMcatSwings as $poCatMcat)
-                                                                @php
-                                                                    $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    
-                                                                    $thisTotal = round($poCatMcat['total_price'],4);
-                                                                    $netSwings = $netSwings + $thisTotal;
-                                                                    $totalPrice = round($thisTotal,4);
-                                                                @endphp
-                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
-                                                                    <td class="text-center">{{ ++$i }}</td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['item_name'] }}</td>
+                                                        @endforeach
+                                                        <tr>
+                                                            <td colspan="20">&nbsp;</td>
+                                                        </tr>
+                                                        <!-- total trims -->
+                                                        @php
 
-                                                                    <td style="font-size: 8px!important;">
-                                                                            {{ $poCatMcat['item_description'] }} <br>
-                                                                            {{ $poCatMcat['composition'] }}
-                                                                            {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-                                                                    </td>
-                                                                    <td width="80">
-                                                                        {{ $poCatMcat['sup_name'] }}</td>
-                                                                    <td width="80">
-                                                                        {{ $poCatMcat['art_name'] }}</td>
-
-                                                                    @php 
-                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
-                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
-                                                                    @endphp
-                                                                    <td>
-                                                                        {{ $totalConsumption }}
-                                                                    </td>
-
-                                                                    <td width="80">
-                                                                        {{ $poCatMcat['uom'] }}</td>
-                                                                    <td>{{ $poCatMcat['garments_qty'] }}</td>
-                                                                    <td>{{ round($thisUnit,4) }}</td>
-                                                                    <th>{{ $totalPrice }}</th>
-                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
-                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_consumption'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_unit_price'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_total_price'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        @php
-                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
-                                                                        @endphp
-                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
-                                                                        0.0000
-                                                                        @else
-                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
-                                                                        </a>
-                                                                        @endif
-                                                                    </td>
-                                                                    <td>
-                                                                        @foreach($poCatMcat['pi_info'] as $pi)
-                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
-                                                                        @endforeach
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endforeach
+                                                            $fabricData = collect($poBomNCosting)->where('mcat_id', 1);
+                                                            $trimsData = collect($poBomNCosting)->where('mcat_id', '!=', 1);
+                                                            $materialData = collect($poBomNCosting);
+                                                            $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $totalPreValue = $materialData->sum('precost_value')??0;
+                                                            $totalPiValue = $materialData->sum('pi_value')??0;
+                                                            $totalPostValue = $materialData->sum('post_value')??0;
+                                                            $totalShipValue = $materialData->sum('ship_value')??0;
+                                                            $totalIssueValue = $materialData->sum('issue_value')??0;
                                                             
-                                                            <tr>
-                                                                <th colspan="9" class="text-center"> Total Sewing Accessories Price
-                                                                </th>
-                                                                <th>{{ round($netSwings,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatSwings)->sum('precost_req_qty')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatSwings)->sum('precost_value')??0,4) }}</th>
-                                                                <th></th>
-                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_unit_price')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_total_price')??0,4) }}</th>
-                                                                <th colspan="2"></th>
-                                                                <th>{{ round(collect($poCatMcatSwings)->sum('pi_value')??0,4) }}</th>
-                                                            </tr>
-                                                        @endif
-                                                        @if (count($poCatMcatFinishing) > 0)
-                                                            @php
-                                                                $netFinishing = 0;
-                                                            @endphp
-                                                            @foreach ($poCatMcatFinishing as $poCatMcat)
-                                                                @php
-                                                                    $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    
-                                                                    $thisTotal = round($poCatMcat['total_price'],4);
-                                                                    $netFinishing = $netFinishing + $thisTotal;
-                                                                    $totalPrice = round($thisTotal,4);
-                                                                @endphp
-                                                                <tr class="table-{{ $poCatMcat['pi_bg_color'] }}">
-                                                                    <td class="text-center">{{ ++$i }}</td>
-                                                                    <td>{{ $poCatMcat['item_name'] }}</td>
+                                                            $spTotalValue = round($summary['sp_costing'] * $order->order_qty,2);
+                                                            $spShipValue = round($summary['sp_costing'] * $prodOrd->ship_qty,2);
 
-                                                                    <td style="font-size: 8px!important;">
-                                                                        {{ $poCatMcat['item_description'] }} <br>
-                                                                        {{ $poCatMcat['composition'] }}
-                                                                        {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-                                                                    </td>
-                                                                    <td width="80">{{ $poCatMcat['sup_name'] }}
-                                                                    </td>
-                                                                    <td width="80">{{ $poCatMcat['art_name'] }}
-                                                                    </td>
-                                                                    @php 
-                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
-                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
-                                                                    @endphp
-                                                                    <td>
-                                                                        {{ $totalConsumption }}
-                                                                    </td>
-                                                                    <td width="80">{{ $poCatMcat['uom'] }}</td>
-                                                                    <td>{{ $poCatMcat['garments_qty'] }}</td>
-                                                                    <td>{{ round($thisUnit,4) }}</td>
-                                                                    <th>{{ $totalPrice }}</th>
-                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
-                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_consumption'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_unit_price'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_total_price'] }}
-                                                                    </td>
-                                                                    <td>
-                                                                        @php
-                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
-                                                                        @endphp
-                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
-                                                                        0.0000
-                                                                        @else
-                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
-                                                                        </a>
-                                                                        @endif
-                                                                    </td>
-                                                                    <td>
-                                                                        @foreach($poCatMcat['pi_info'] as $pi)
-                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
-                                                                        @endforeach
-                                                                    </td>
-                                                                    <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endforeach
-                                                            <tr>
-                                                                <th colspan="9" class="text-center">
-                                                                    Total Finishing Price
-                                                                </th>
-                                                                <th>{{ round($netFinishing,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('precost_req_qty')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('precost_value')??0,4) }}</th>
-                                                                <th></th>
-                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_unit_price')??0,4) }}</th>
-                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_total_price')??0,4) }}</th>
-                                                                <th colspan="2"></th>
-                                                                <th>{{ round(collect($poCatMcatFinishing)->sum('pi_value')??0,4) }}</th>
-                                                            </tr>
-                                                        @endif
+                                                            $extraTotalValue = round($summary['extra_costing'] * $order->order_qty,2);
+                                                            $extraShipValue = round($summary['extra_costing'] * $prodOrd->ship_qty,2);
+
+                                                            $matTotalValue = round(($materialData->sum('precost_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPiTotalValue = round(($materialData->sum('pi_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + $spTotalValue + $extraTotalValue,2);
+
+                                                            $matShipTotalValue = round(($materialData->sum('ship_value')??0) + $spShipValue + $extraShipValue,2);
+
+                                                            $totalFobValue = round($other_cost->agent_fob*$order->order_qty,2);
+                                                            $totalFobShipValue = round($other_cost->agent_fob * $prodOrd->ship_qty,2);
+
+                                                            $totalShipQty = $prodOrd->ship_qty == 0?1:$prodOrd->ship_qty;
+                                                            $totalOrdQty = $order->order_qty == 0?1:$order->order_qty;
+
+                                                            $preCostCM = round(($totalFobValue - $matTotalValue)/$order->order_qty, 4);
+                                                            $piCostCM = round(($totalFobValue - $matPiTotalValue)/$order->order_qty, 4);
+                                                            $postCostCM = round(($totalFobValue - $matPostTotalValue)/$order->order_qty, 4);
+                                                            
+                                                            $shipCostCM = round(($totalFobShipValue - $matShipTotalValue)/$totalShipQty, 4);
+                                                        @endphp
+                                                        <tr>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Fabric Cost
+                                                            </th>
+                                                            <th colspan="4"></th>
+                                                            <th class="fab_gmt_price">{{ round($fabricData->sum('total_price')??0,4) }}</th>
+                                                            <th class="fab_req_qty">{{ round($fabricData->sum('precost_req_qty')??0,4) }}</th>
+                                                            <th class="fab_total_value">{{ round($fabricData->sum('precost_value')??0,4) }}</th>
+                                                            <!-- pi part -->
+                                                            <th></th>
+                                                            <td></td>
+                                                            <th class="fab_gmt_price">{{ round($fabricData->sum('pi_total_price')??0,4) }}</th>
+                                                            <th class="fab_req_qty">{{ round($fabricData->sum('pi_qty')??0,2) }}</th>
+                                                            <th class="fab_total_value">{{ round($fabricData->sum('pi_value')??0,2) }}</th>
+                                                            <!-- pi collection part -->
+                                                            <th></th>
+                                                            <th class="fab_gmt_price">{{ round($fabricData->sum('post_price')??0,4) }}</th>
+                                                            <th class="fab_req_qty">{{ round($fabricData->sum('post_pi_qty')??0,2) }}</th>
+                                                            <th class="fab_total_value">{{ round($fabricData->sum('post_value')??0,2) }}</th>
+                                                            <!-- post part -->
+                                                            <th class="{{ $fabricData->sum('price_diff') < 0?'text-red':'text-success' }}">{{ round($fabricData->sum('price_diff')??0,4) }}</th>
+                                                            <th>
+                                                                {{ round($fabricData->sum('issue_qty')??0,2) }}
+                                                            </th>
+                                                            <th class="fab_total_value">
+                                                                {{ round($fabricData->sum('issue_value')??0,2) }}
+                                                            </th>
+                                                            <th class="fab_total_value">{{ round($fabricData->sum('ship_value')??0,2) }}</th>
+                                                            <th></th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Trims Cost
+                                                            </th>
+                                                            <th colspan="4"></th>
+                                                            <th class="trims_gmt_price">{{ round($trimsData->sum('total_price')??0,4) }}</th>
+                                                            <th class="trims_req_qty">{{ round($trimsData->sum('precost_req_qty')??0,4) }}</th>
+                                                            <th class="trims_total_value">{{ round($trimsData->sum('precost_value')??0,4) }}</th>
+                                                            <!-- pi part -->
+                                                            <th></th>
+                                                            <td></td>
+                                                            <th class="trims_gmt_price">{{ round($trimsData->sum('pi_total_price')??0,4) }}</th>
+                                                            <th class="trims_req_qty">{{ round($trimsData->sum('pi_qty')??0,2) }}</th>
+                                                            <th class="trims_total_value">{{ round($trimsData->sum('pi_value')??0,2) }}</th>
+                                                            <!-- pi collection part -->
+                                                            <th></th>
+                                                            <th class="trims_gmt_price">{{ round($trimsData->sum('post_price')??0,4) }}</th>
+                                                            <th class="trims_req_qty">{{ round($trimsData->sum('post_pi_qty')??0,2) }}</th>
+                                                            <th class="trims_total_value">{{ round($trimsData->sum('post_value')??0,2) }}</th>
+                                                            <!-- post part -->
+                                                            <th class="{{ $trimsData->sum('price_diff') < 0?'text-red':'text-success' }}">{{ round($trimsData->sum('price_diff')??0,4) }}</th>
+                                                            <th>
+                                                                {{ round($trimsData->sum('issue_qty')??0,2) }}        
+                                                            </th>
+                                                            <th class="trims_total_value">
+                                                                {{ round($trimsData->sum('issue_value')??0,2) }}
+                                                            </th>
+                                                            <th class="trims_total_value">{{ round($trimsData->sum('ship_value')??0,2) }}</th>
+                                                            <th></th>
+                                                        </tr>
                                                         @if (count($special_operations) > 0)
-                                                            @foreach ($special_operations as $special_operation)
-                                                                <tr>
-                                                                    <td colspan="6" class='text-center'>
-                                                                        {{ $special_operation->opr_name }}</td>
+                                                        @foreach ($special_operations as $special_operation)
+                                                            <tr>
+                                                                <th colspan="2" class="text-left capitalize nowrap sticky-left-col">{{ $special_operation->opr_name }} Cost
+                                                                </th>
+                                                                <td class='text-center'></td>
+                                                                <td>
+                                                                    {{ $special_operation->uom }}
+                                                                </td>
+                                                                <td></td>
+                                                                <td>
+                                                                    {{ $special_operation->unit_price }}
+                                                                </td>
 
-
-                                                                    <td>
-                                                                        {{ $special_operation->uom }}
-                                                                    </td>
-                                                                    <td></td>
-                                                                    <td>
-                                                                        {{ $special_operation->unit_price }}
-                                                                    </td>
-
-                                                                    <th>
-                                                                        {{ round($special_operation->unit_price,4) }}
-                                                                    </th>
-                                                                    <td></td>
-                                                                    <td></td>
-                                                                    <td></td>
-                                                                    <td></td>
-                                                                    <td></td>
-                                                                </tr>
-                                                            @endforeach
+                                                                <th class="sp_cost_{{$special_operation->opr_name}}">
+                                                                    {{ round($special_operation->unit_price,4) }}
+                                                                </th>
+                                                                <th>{{ $order->order_qty }}</th>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <td colspan="2"></td>
+                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
+                                                                <td></td>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <td></td>
+                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
+                                                                <td></td>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <td colspan="3"></td>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * ($prodOrd->ship_qty??0)),2) }}</th>
+                                                                <td></td>
+                                                            </tr>
+                                                        @endforeach
                                                         @endif
+                                                        
+                                                        @foreach($summary['extra'] as $key => $extra)
+                                                        @if($extra > 0)
                                                         <tr>
-                                                            <td colspan="6" class="text-center">Testing Cost
-                                                            </td>
-
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">{{ ucwords(str_replace('_', ' ', $key)) }}
+                                                            </th>
+                                                            <td></td>
                                                             <td>Piece</td>
                                                             <td></td>
                                                             <td>
-                                                                {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
+                                                                {{ $extra??0 }}
                                                             </td>
 
-                                                            <th>
-                                                                {{ isset($other_cost->testing_cost) ? round($other_cost->testing_cost,4) : '' }}
+                                                            <th class="extra_{{ $key }}">
+                                                                {{ $extra??0 }}
                                                             </th>
+                                                            <td colspan="4"></td>
+                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
+                                                            <td colspan="3"></td>
+                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
+                                                            <td colspan="7"></td>
+                                                        </tr>
+                                                        @endif
+                                                        @endforeach
+                                                        <tr>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Material Cost
+                                                            </th>
+                                                            <th colspan="4"></th>
+                                                            <th class="fab_gmt_price">{{ round($gmtPerPrice,4) }}</th>
+                                                            <th></th>
+                                                            <th class="fab_total_value">
+                                                                {{ $matTotalValue }}
+                                                            </th>
+                                                            <!-- pi part -->
+                                                            <th></th>
                                                             <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <th class="fab_gmt_price">
+                                                                {{ round($gmtPiPrice,4) }}
+                                                            </th>
+                                                            <th></th>
+                                                            <th class="fab_total_value">
+                                                                {{ $matPiTotalValue }}
+                                                            </th>
+                                                            <!-- pi collection part -->
+                                                            <th></th>
+                                                            <th class="fab_gmt_price">{{ round($gmtPostPrice,4) }}</th>
+                                                            <th></th>
+                                                            <th class="fab_total_value">{{ $matPostTotalValue }}</th>
+                                                            <!-- post part -->
+                                                            <th class="{{ $materialData->sum('price_diff') < 0?'text-red':'text-success' }}">{{ round($materialData->sum('price_diff')??0,4) }}</th>
+                                                            <th>
+                                                                {{ round($materialData->sum('issue_qty')??0,2) }}
+                                                            </th>
+                                                            <th class="fab_total_value">
+                                                                {{ round($materialData->sum('issue_value')??0,2) }}
+                                                            </th>
+                                                            <th class="fab_total_value">{{ $matShipTotalValue }}</th>
+                                                            <th></th>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="6" class="text-center">CM
-                                                            </td>
-
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">CM Cost
+                                                            </th>
+                                                            <td></td>
                                                             <td>Piece</td>
                                                             <td></td>
                                                             <td>
-                                                                {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
+                                                                
                                                             </td>
 
-                                                            <th>
-                                                                {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }}
+                                                            <th class="cm_column" nowrap>
+                                                                {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }} / {{ $preCostCM }}
                                                             </th>
                                                             <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td>{{ round($postCM,4) }}</td>
-                                                            <td class="text-center">POST CM</td>
-                                                            <td class="text-center fwb">{{ round($other_cost->cm,4) + round($postCM,4) }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="6" class="text-center">
-                                                                Commercial Cost
+                                                            <th class="cm_value">{{ round($preCostCM * $order->order_qty, 4) }}</th>
+                                                            <td colspan="2"></td>
+                                                            <td class="cm_column">
+                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $piCostCM }}</b>
                                                             </td>
                                                             <td></td>
+                                                            <th class="cm_value">{{ round($piCostCM * $order->order_qty, 4) }}</th>
                                                             <td></td>
-                                                            <td>{{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}</td>
-                                                            <th>
-                                                                {{ isset($other_cost->commercial_cost) ? round($other_cost->commercial_cost,4) : '' }}
-                                                            </th>
+                                                            <td class="cm_column">
+                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCostCM }}</b>
+                                                            </td>
                                                             <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>
+                                                            @php
+                                                                $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
+                                                            @endphp
+                                                            <td>
+                                                                <b class="{{ $calPostCM < 0?'text-red':'text-success' }}">{{ round($calPostCM,4) }}</b>
+                                                            </td>
+                                                            <th>POST CM</th>
+                                                            <td class="cm_column">
+                                                                <b class="{{ $shipCostCM < 0?'text-red':'text-success' }}">{{ $shipCostCM }}</b>
+                                                            </td>
+                                                            <th class="cm_value">{{ round($shipCostCM * $prodOrd->ship_qty, 4) }}</th>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="9" class="text-center">Net FOB
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB
                                                             </th>
-                                                            <th>
+                                                            <td></td>
+                                                            <th colspan="3" class="text-center">
+                                                            </th>
+                                                            <th class="net_fob">
                                                                 {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
                                                             </th>
                                                             <td></td>
+                                                            <th class="net_value">{{ round($totalPreValue, 4) }}</th>
                                                             <td></td>
                                                             <td></td>
+                                                            <th class="net_fob">
+                                                                {{ isset($other_cost->pi_net_fob) ? round($other_cost->pi_net_fob,4) : '' }}
+                                                            </th>
                                                             <td></td>
+                                                            <th class="net_value">{{ round($totalPiValue, 4) }}</th>
                                                             <td></td>
+                                                            <th class="net_fob">
+                                                                {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <th class="net_value">{{ round($totalPostValue, 4) }}</th>
+                                                            <td colspan="2"></td>
+                                                            <th class="net_value">{{ round($totalIssueValue, 4) }}</th>
+                                                            <th class="net_value">{{ round($totalShipValue, 4) }}</th>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="6" class="text-center">
-                                                                Buyer Commission
-                                                            </td>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Buyer Commission
+                                                            </th>
+                                                            <td></td>
                                                             <td></td>
                                                             <td></td>
                                                             <td>
@@ -1098,31 +1236,39 @@
                                                                 {{ $buyer_comm }}
                                                             </td>
 
-                                                            <th>
+                                                            <th class="buyer_commission">
                                                                 {{ round($buyer_comm,4) }}
                                                             </th>
-                                                                <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <td colspan="4"></td>
+                                                            <th class="buyer_commission">
+                                                                {{ round($buyer_comm,4) }}
+                                                            </th>
+                                                            <td colspan="3"></td>
+                                                            <th class="buyer_commission">
+                                                                {{ round($buyer_comm,4) }}
+                                                            </th>
+                                                            <td colspan="7"></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="9" class="text-center">Buyer FOB
+                                                            <th colspan="6" class="text-center">Buyer FOB
                                                             </th>
-                                                            <th>
+                                                            <th class="buyer_fob">
                                                                 {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
                                                             </th>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <td colspan="4"></td>
+                                                            <th class="buyer_fob">
+                                                                {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
+                                                            </th>
+                                                            <td colspan="3"></td>
+                                                            <th class="buyer_fob">
+                                                                {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
+                                                            </th>
+                                                            <td colspan="7"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="6" class="text-center">
-                                                                Agent Commission
-                                                            </td>
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Agent Commission
+                                                            </th>
+                                                            <td></td>
                                                             <td></td>
                                                             <td></td>
                                                             <td>
@@ -1131,59 +1277,79 @@
                                                                 @endphp
                                                                 {{ $agent_comm }}
                                                             </td>
-                                                            <th>
+                                                            <th class="agent_commission">
                                                                 {{ round($agent_comm,4) }}
                                                             </th>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <td colspan="4"></td>
+                                                            <th class="agent_commission">
+                                                                {{ round($agent_comm,4) }}
+                                                            </th>
+                                                            <td colspan="3"></td>
+                                                            <th class="agent_commission">
+                                                                {{ round($agent_comm,4) }}
+                                                            </th>
+                                                            <td colspan="7"></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="9" class="text-center">Agent FOB
+                                                            <th colspan="6" class="text-center">Agent FOB
                                                             </th>
-                                                            <th>
+                                                            <th class="agent_fob">
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                             </th>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <td colspan="4"></td>
+                                                            <th class="agent_fob">
+                                                                {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
+                                                            </th>
+                                                            <td colspan="3"></td>
+                                                            <th class="agent_fob">
+                                                                {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
+                                                            </th>
+                                                            <td colspan="7"></td>
                                                         </tr>
                                                         <tr>
-                                                            <th colspan="9" class="text-center">Total FOB
+                                                            <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Total FOB
                                                             </th>
-                                                            <th>
+                                                            <td colspan="4"></td>
+                                                            <th class="total_fob">
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                             </th>
                                                             <td></td>
+                                                            <th class="total_fob_value">
+                                                                {{ $totalFobValue }}
+                                                            </th>
+                                                            <td colspan="2"></td>
+                                                            <th class="total_fob">
+                                                                {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
+                                                            </th>
                                                             <td></td>
+                                                            <th class="total_fob_value">
+                                                                {{ $totalFobValue }}
+                                                            </th>
                                                             <td></td>
+                                                            <th class="total_fob">
+                                                                {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
+                                                            </th>
                                                             <td></td>
+                                                            <th class="total_fob_value">
+                                                                {{ $totalFobValue }}
+                                                            </th>
+                                                            <td colspan="3"></td>
+                                                            <th class="total_fob_value">
+                                                                {{ $totalFobShipValue }}
+                                                            </th>
                                                             <td></td>
                                                         </tr>
                                                     @else
                                                         <tr>
-                                                            <td colspan="15">
+                                                            <td colspan="13">
                                                                 <h4 class="text-center">No
-                                                                    Costing found for this
-                                                                    style</h4>
+                                                                    BOM & Costing found for this
+                                                                    PO</h4>
                                                             </td>
                                                         </tr>
                                                     @endif
-                                                @else
-                                                    <tr>
-                                                        <td colspan="15">
-                                                            <h4 class="text-center">No
-                                                                BOM & Costing found for this
-                                                                PO</h4>
-                                                        </td>
-                                                    </tr>
-                                                @endif
-                                            </tbody>
-                                        </table>
+                                                </tbody>
+                                            </table>
 
                                         </div>
                                     </div>
@@ -1232,6 +1398,26 @@
                 </div><!-- panel  -->
             </div> <!--/* page-content */ -->
         </div> <!-- /* main-content-inner */  -->
+        {{-- modal Rf Id --}}
+        <div class="modal fade apps-modal" id="issue-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:350px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center">Issue Details</h4>
+                        <h5 class="text-center">Item: <b id="item-no-issue"></b></h5>
+                        <h5 class="text-center">Total Qty: <b id="item-issue-qty"></b></h5>
+                    </div>
+                    <div id="issue-priority" class="pb-1" style="overflow:auto">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div id="issue-content"></div>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
     </div> <!-- /* main-content */ -->
     @push('js')
 
@@ -1273,6 +1459,75 @@
                 return true;
 
             }
+        </script>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                // Attach double-click to ALL th and td
+                document.querySelectorAll('th, td').forEach(cell => {
+                    cell.addEventListener('dblclick', function (event) {
+                        const clickedCell = this;
+                        const row = clickedCell.closest('tr');
+
+                        // Get the first meaningful class
+                        const classList = Array.from(clickedCell.classList).filter(cls =>
+                            !['text-left', 'text-center', 'capitalize', 'nowrap', 'sticky-left-col'].includes(cls)
+                        );
+
+                        if (classList.length === 0) return;
+
+                        const targetClass = classList[0];
+
+                        // Remove all highlights in the row
+                        row.querySelectorAll('th, td').forEach(cell => cell.classList.remove('selected-highlight'));
+
+                        // Add selected-highlight to matching class in that row
+                        row.querySelectorAll(`th.${targetClass}, td.${targetClass}`).forEach(cell => {
+                            cell.classList.add('selected-highlight');
+                        });
+
+                        // Stop this click from triggering the outside click handler
+                        event.stopPropagation();
+                    });
+                });
+
+                // Remove selected-highlights when clicking anywhere outside
+                document.addEventListener('click', function () {
+                    document.querySelectorAll('th.selected-highlight, td.selected-highlight').forEach(cell => {
+                        cell.classList.remove('selected-highlight');
+                    });
+                });
+            });
+        </script>
+
+        <script>
+            $(document).on('click', '.preview-issue', function (e) {
+                e.preventDefault();
+
+                const qty = $(this).data('qty');
+                const item = $(this).data('item');
+                const history = $(this).data('history');
+
+                $('#issue-modal').modal('show');
+                $("#item-issue-qty").html(qty);
+                $("#item-no-issue").html(item);
+                // $("#issue-content").html(loaderContent);
+
+                let data = '<table class="table table-bordered table-hover table-fixed preview-po"><thead><tr class="bg-success"><th>Order</th><th>Quantity</th></tr></thead><tbody>';
+                let totalQty = 0;
+
+                history.forEach(entry => {
+                    if (parseFloat(entry.total_issue_qty) !== 0) {
+                        data += `<tr><td>${entry.order_no}</td><td>${entry.total_issue_qty}</td></tr>`;
+                        totalQty += parseFloat(entry.total_issue_qty);
+                    }
+                });
+
+                data += `<tr><td><strong>Total</strong></td><td><strong>${totalQty}</strong></td></tr></tbody></table>`;
+                setTimeout(function () {
+                    $("#issue-content").html(data);
+                }, 500);
+            });
         </script>
     @endpush
 @endsection

@@ -3,7 +3,7 @@
     <div class="col-md-12">
       <div class="card card-info">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h4 class="font-weight-bold"><i class="fa fa-list"></i> Audited PO List</h4>
+          <h4 class="font-weight-bold"><i class="fa fa-list"></i> TAX/VAT Audit List</h4>
           <div class="card-tools">
             <a :href="`/accounting/po-audit`" class="btn btn-sm btn-primary">New Audit</a>
           </div>
@@ -52,6 +52,17 @@
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label">
+                <label>Bill</label>
+                <input
+                  class="form-control"
+                  type="text"
+                  placeholder="Bill Number"
+                  v-model.lazy="options.filter.bill_no"
+                />
+              </div>
+            </div>
+            <div class="col-md-1">
+              <div class="form-group has-float-label">
                 <label>From Date</label>
                 <input
                   class="form-control"
@@ -61,7 +72,7 @@
                 />
               </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
               <div class="form-group has-float-label">
                 <label>To Date</label>
                 <input
@@ -134,6 +145,7 @@
                       <th>VAT Amount</th>
                       <th>Tax %</th>
                       <th>Tax Amount</th>
+                      <th style="width: 120px;">Attachment</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -179,7 +191,7 @@
                         <td class="text-center">
                           <a class="text-primary" @click="getPoInfo(dt.id)">{{
                             dt.reference_no
-                          }}</a>
+                          }}</a> <a style="float: right;" target="_blank" :href="origin + '/pms/billing-audit/po-invoice-print/' + dt.id"><i style="font-size: 20px;" class="las la-file-invoice"></i></a>
                         </td>
                         <td class="text-center">
                           <label
@@ -229,6 +241,15 @@
                             class="form-control text-right"
                             @input="calc2(dt)"
                           />
+                        </td>
+                        <td>
+                          <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+                            <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
+                            <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
+                            <a class="btn btn-sm btn-outline-success" title="Challan" v-if="dt.g_challan" target="_blank" :href="origin + '/' + dt.g_challan"><i style="font-size: 16px;" class="las la-paperclip"></i> Challan</a>
+                          </template>
+                          
+                          <template v-else>N/a</template>
                         </td>
                       </tr>
                     </template>
@@ -321,14 +342,17 @@ export default {
           po_ref_no: "",
           audited: 1,
           po_created_by: "",
+          bill_no: "",
         },
       },
       checkAll: false,
       inputField: [],
+      origin: null,
     };
   },
   props: ["attrs"],
   mounted() {
+    this.origin = window.location.origin;
     this.units = this.attrs.units;
     this.po_created_by_ids = this.attrs.po_created_by_ids;
     this.getListData();
@@ -388,6 +412,9 @@ export default {
     "options.filter.po_ref_no": function () {
       this.getListData();
     },
+    "options.filter.bill_no": function () {
+      this.getListData();
+    },
 
     rspData: {
       handler() {
@@ -441,7 +468,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price - dt.vat) * (tax_p / 100);
+      let tax = (dt.total_price) * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

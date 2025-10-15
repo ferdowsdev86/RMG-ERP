@@ -23,7 +23,7 @@
             </div>
 
             <div class="row px-3 pb-4 filter-items-mobile" style="display: grid; grid-template-columns: repeat(6, 1fr);">
-                <div class="col pb-0">
+                <div class="col pb-0" v-if="fields.report_type != 'cutting_monitoring'">
                     <div v-if="productionDateSection" class="form-group mb-0 has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
                         <label for="incentive-date">Production Date</label>
@@ -47,23 +47,26 @@
                     </div>
                 </div>
 
-                <div class="col pb-0 " v-if="floorSection && mobileFilterSection">
-                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                        <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
-                            <template slot="no-options">
-                                Type to search unit floor ...
-                            </template>
-                        </v-select>
-                        <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
+                <template v-if="fields.report_type != 'cutting_monitoring'">
+                    <div class="col pb-0 " v-if="floorSection && mobileFilterSection">
+                        <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                            <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
+                                <template slot="no-options">
+                                    Type to search unit floor ...
+                                </template>
+                            </v-select>
+                            <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
+                        </div>
                     </div>
-                </div>
-                <div class="col pb-0">
-                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                        <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
-                        </v-select>
-                        <label for="b_id">Buyer</label>
+                    <div class="col pb-0">
+                        <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                            <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
+                            </v-select>
+                            <label for="b_id">Buyer</label>
+                        </div>
                     </div>
-                </div>
+                </template>
+
                 <div class="col pb-0 " v-if="styleSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
@@ -90,7 +93,7 @@
                         <label for="input_style_no">Style</label>
                     </div>
                 </div>
-                <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
+                <div class="col pb-0 " v-if="(orderSection && mobileFilterSection) || fields.report_type == 'cutting_monitoring'">
                     <div class="form-group mb-0 has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                             <template slot="no-options">
@@ -101,48 +104,54 @@
                         <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                     </div>
                 </div>
-                <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
-                    <div class="form-group mb-0 has-float-label">
-                        <v-select v-model="fields.os_order_id" :filterable="true" :options="os_order_list" label="os_order_code" :reduce="(order) =>order.id" id="os_order_id" @search="onGSLOrderSearch" placeholder="Search order No. ...">
-                            <template slot="no-options">
-                                Type to search Order No. ...
-                            </template>
-                        </v-select>
-                        <label for="order_id">GSL Order No.</label>
+                    
+                <template v-if="fields.report_type != 'cutting_monitoring'">
+                    <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
+                        <div class="form-group mb-0 has-float-label">
+                            <v-select v-model="fields.os_order_id" :filterable="true" :options="os_order_list" label="os_order_code" :reduce="(order) =>order.id" id="os_order_id" @search="onGSLOrderSearch" placeholder="Search order No. ...">
+                                <template slot="no-options">
+                                    Type to search Order No. ...
+                                </template>
+                            </v-select>
+                            <label for="order_id">GSL Order No.</label>
+                        </div>
                     </div>
-                </div>
-                <div class="col pb-0 " v-if="poSection && mobileFilterSection">
-                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                        <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
-                        </v-select>
-                        <label for="po_id">PO</label>
+                    <div class="col pb-0 " v-if="poSection && mobileFilterSection">
+                        <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                            <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
+                            </v-select>
+                            <label for="po_id">PO</label>
+                        </div>
                     </div>
-                </div>
-                <div class="col pb-0 " v-if="poInputSection && mobileFilterSection">
-                    <div class="form-group mb-0 has-float-label">
-                        <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
-                        <label for="input_po_id">PO</label>
+                    <div class="col pb-0 " v-if="poInputSection && mobileFilterSection">
+                        <div class="form-group mb-0 has-float-label">
+                            <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
+                            <label for="input_po_id">PO</label>
+                        </div>
                     </div>
-                </div>
-                <div class="col pb-0 " v-if="ship_flag && mobileFilterSection">
+                    <div class="col pb-0 " v-if="ship_flag && mobileFilterSection">
 
-                    <div class="custom-control custom-switch">
-                        <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input">
-                        <label for="ship_flag" class="custom-control-label">Shipment Date Range</label>
+                        <div class="custom-control custom-switch">
+                            <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input">
+                            <label for="ship_flag" class="custom-control-label">Shipment Date Range</label>
+                        </div>
                     </div>
-                </div>
+                </template>
+                
                 <!-- this.fromDate=true;
                 this.toDate = true; -->
                 <div class="col pb-0 " v-if="dateSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.from_delivery_date" class="form-control" id="from_delivery_date" autocomplete="off" />
-                        <label for="from_delivery_date">From Delivery Date</label>
+                        <label v-if="fields.report_type == 'cutting_monitoring'" for="from_delivery_date">From Date</label>
+                        <label v-else for="from_delivery_date">From Delivery Date</label>
                     </div>
                 </div>
                 <div class="col pb-0 " v-if="dateSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.to_delivery_date" class="form-control" id="to_delivery_date" autocomplete="off" />
-                        <label for="to_delivery_date">To Delivery Date</label>
+                        <label v-if="fields.report_type == 'cutting_monitoring'" for="to_delivery_date">To Date</label>
+                        <label v-else for="to_delivery_date">To Delivery Date</label>
                     </div>
                 </div>
                 <div class="col pb-0 " v-if="shiftSection && mobileFilterSection">
@@ -220,6 +229,9 @@
                 <template v-else-if="fields.report_type === 'cutting_daily_production'">
                     <CuttingReport :tableData="tableData" :fields="fields" ref="cutting" />
                 </template>
+                <template v-else-if="fields.report_type === 'cutting_monitoring'">
+                    <CuttingMonitoringReport :tableData="tableData" :fields="fields" ref="cutting-monitoring" />
+                </template>
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
                     <SewingWIPReport :tableData="tableData" :fields="fields" ref="sewing" />
                 </template>
@@ -261,6 +273,7 @@ import SewingWIPReport from "./SewingWIPReport";
 import FinishingWIPReport from "./FinishingWIPReport";
 import ShipmentStatus from "./ShipmentStatus";
 import CuttingReport from "./CuttingReport";
+import CuttingMonitoringReport from "./CuttingMonitoringReport";
 import MonthlyShipmentStatus from "./MonthlyShipmentStatus";
 const router = new VueRouter({
     mode: "history",
@@ -281,7 +294,7 @@ VueRouter.prototype.push = function push(location) {
 export default {
     name: "ProductionManagementReport",
     components:{
-        SewingWIPReport,FinishingWIPReport,ShipmentStatus,MonthlyShipmentStatus,CuttingReport
+        SewingWIPReport,FinishingWIPReport,ShipmentStatus,MonthlyShipmentStatus,CuttingReport, CuttingMonitoringReport
     },
     data() {
         return {
@@ -329,6 +342,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Cutting Daily Production Report", value: "cutting_daily_production" },
+                { key: "Cutting Monitoring Report", value: "cutting_monitoring" },
                 { key: "Sewing Line Wise Report", value: "sewing_line_wise"},
                 { key: "Finishing Line Wise Report", value: "finishing_line_wise"},
                 { key: "Wash Send & Receive Report", value: "wash_send_receive"},
@@ -337,7 +351,7 @@ export default {
                 { key: "Shipment Status", value: "shipment_status"},
                 { key: "Monthly Shipment Status", value: "monthly_shipment_status"},
             ],
-            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status'],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status', 'monthly_shipment_status'],
             dynamic_layout_reports:[],
             floorSection:true,
             shiftSection:false,
@@ -381,7 +395,6 @@ export default {
         // }
     },
     created() {
-
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
         this.indStyleSection=true;
@@ -547,7 +560,24 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
-            }else if(this.fields.report_type === 'sewing_line_wise'){
+            }else if(this.fields.report_type === 'cutting_monitoring'){
+                this.loading = true;
+                axios
+                    .post("/production/management-reports/cutting-monitoring-report", this.fields)
+                    .then((response) => {
+                            this.tableData = response.data;
+                            this.loading = false;
+                            window.scrollTo({
+                                top: 300,
+                                behavior: 'smooth'
+                            });
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+            else if(this.fields.report_type === 'sewing_line_wise'){
                 this.loading = true;
                 axios
                     .post("/production-tracking/sewing_wip_report_new", this.fields)
@@ -692,7 +722,7 @@ export default {
             // this.fields.unit_id = this.attributes.unit_id;
             this.fields.shift = '';
 
-            if(['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
+            if(['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive', 'cutting_monitoring'].includes(this.fields.report_type))
             {
                 // this.fields.production_date = this.attributes.current_date;
                 this.indStyleSection=true;
@@ -980,6 +1010,52 @@ export default {
         // }
 
         this.mobileStylings();
+
+        const hash = window.location.hash;
+        // console.log(hash)
+        if (!hash) return;
+
+        // console.log(hash);
+        if (hash) {
+            let targetTab = hash.replace('#tab_', '')
+            // console.log(targetTab)
+            this.reportChange(targetTab);
+
+            this.fields.report_type = targetTab;
+
+            const tabEl = document.querySelector(`a[href='${hash}']`);
+            if (tabEl) {
+                // Use Bootstrap's tab API
+                $(tabEl).tab('show');
+            } else {
+                console.warn('No matching tab found for', hash);
+            }
+        }
+
+        let action = false;
+        let params = window.location.search.replace("?", "").split("&").map(i => i.split("="));
+        
+        if (params.length > 0) {
+            params.map(item => {
+                if (item[0] == 'from_date') {
+                    this.fields.from_delivery_date = item[1]
+                }
+                else if (item[0] == 'to_date') {
+                    this.fields.to_delivery_date = item[1]
+                } else {
+                    this.fields[item[0]] = item[1]
+                }
+            });
+
+            action = true;
+        }
+        
+        if (action) {
+            this.$nextTick(() => {
+                this.filter();
+            });
+        }
+        
     },
 };
 </script>

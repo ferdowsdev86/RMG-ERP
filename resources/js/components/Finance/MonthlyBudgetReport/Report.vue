@@ -207,6 +207,21 @@
                                                                 style="border-left: 1px solid white;border-right: 1px solid white;height: 10px;">
                                                             </td>
                                                         </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="cursor: pointer;" @click="showLedger({id:1120,code:'5010108',name:'Discount/Penalty'})"><b>Discount/Penalty (5010108)</b></td>
+                                                            <td style="text-align: right;white-space: nowrap;font-weight: bold;border-right: none;"
+                                                                v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
+                                                                {{ numberFormat(report_data.discount_transaction[month.month_year]?.amount ?? 0) }}
+                                                            </td>
+                                                            <td
+                                                                style="text-align: right;white-space: nowrap;font-weight: bold;border-left: none;">
+                                                                {{ numberFormat(report_data.discount_transaction_total_amount) }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td :colspan="report_data.months.length+3"
+                                                                style="border-left: 1px solid white;border-right: 1px solid white;height: 10px;">
+                                                            </td>
+                                                        </tr>
                                                         <template
                                                             v-for="(ledger,i) in Object.values(report_data.cost_ledger_data.ledgers)">
                                                             <tr :key="i+'_c'" v-if="parseFloat(ledger.total_amount) > 0">
@@ -237,8 +252,7 @@
                                                         </tr>
 
                                                         <tr>
-                                                            <td colspan="2" style="background: #d2f4ff;"><b>Total
-                                                                    Earning</b></td>
+                                                            <td colspan="2" style="background: #d2f4ff;"><b>Total Earning</b></td>
                                                             <td style="background: #d2f4ff;text-align: right;white-space: nowrap;font-weight: bold;border-right: none;"
                                                                 v-for="(month,i) in report_data.months" :key="i" :style="i !== 0 ? 'border-left: none;' : ''">
                                                                 {{ numberFormat(report_data.earning_data[month.month_year]) }}</td>
@@ -552,7 +566,8 @@ export default {
         defaultSetValue()
         {
             this.fields.to_date = moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD');
-            this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.from_date = moment(this.fields.to_date).startOf('year').format('YYYY-MM-DD');
+            //this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
             this.fields.currency = 'USD';
             this.month = moment().subtract(1, 'months').format('YYYY-MM');
         },
@@ -601,7 +616,8 @@ export default {
         getFromDate()
         {
             this.fields.to_date =  moment().subtract(1, 'months').format('YYYY-MM') === this.month ? moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD') : moment(this.month, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
-            this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.from_date = moment(this.fields.to_date).startOf('year').format('YYYY-MM-DD');
+            // this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
         },
         dateFormat(date)
         {

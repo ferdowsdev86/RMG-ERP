@@ -625,7 +625,7 @@
                                                     <!-- <th nowrap class="bg-custom text-white">OS Unit</th> -->
                                                     <!-- <th class="bg-custom text-white">Buyer</th> -->
                                                     <th nowrap class="bg-custom text-white">Order Qty</th>
-                                                    <th nowrap class="bg-custom text-white">Clr Name</th>
+                                                    <th nowrap class="bg-custom text-white">GSL Clr Name</th>
                                                     <th class="bg-custom text-white">Transfer Type</th>
                                                     <th class="bg-custom text-white">CM</th>
                                                     <th class="bg-custom text-white">FOB</th>
@@ -671,7 +671,10 @@
                                                         <!-- <td>{{ item.os_unit_id }}</td> -->
                                                         <!-- <td>{{ item.buyer_id }}</td> -->
                                                         <td class="bg-custom1">{{ item.order_qty }}</td>
-                                                        <td class="bg-custom1">{{ modal_result.color_data[item.clr_id] || '-' }}</td>
+                                                        <td class="bg-custom1">
+                                                            <!-- {{ modal_result.color_data[item.clr_id] || '-' }} -->
+                                                            {{ item.clr_id }}
+                                                        </td>
                                                         <td class="bg-custom1">{{ item.type }}</td>
                                                         <td class="bg-custom1">{{ item.cm }}</td>
                                                         <td class="bg-custom1">{{ item.order_fob }}</td>

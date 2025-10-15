@@ -525,7 +525,7 @@
                                                 <th class="vertical-align" nowrap>Act PO No</th>
                                                 <th class="vertical-align" nowrap>PO No</th>
                                                 <th class="vertical-align" nowrap>Act Color Name</th>
-                                                <th class="vertical-align" nowrap style="width:22%">Color Name</th>
+                                                <th class="vertical-align" nowrap>GSL Color Name</th>
                                                 <th class="vertical-align">Qty</th>
                                                 <th class="vertical-align">Already<br>Transfer</th>
                                                 <th class="vertical-align" nowrap>Available Qty</th>
@@ -540,7 +540,7 @@
                                                     <td nowrap="">{{ clr.po_no }}</td>
                                                     <td nowrap="">{{ clr.act_clr_name }}</td>
                                                     <td>
-                                                        <div class="form-group has-required has-float-label select-search-group high-index mb-1">
+                                                        <!-- <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                             <v-select
                                                                 :disabled="clr.max_transfer_qty == 0"
                                                                 v-model="clr.clr_id"
@@ -551,11 +551,14 @@
                                                                 @input="onColorSelect(clr, order_clr.item)"
                                                             ></v-select>
                                                             <label for="transfer_type">Color</label>
-                                                        </div>
+                                                        </div> -->
+                                                        {{ clr.clr_id }}
                                                     </td>
                                                     <td>{{ clr.po_clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
-                                                    <td>{{ clr.max_transfer_qty }}</td>
+                                                    <td>
+                                                        <a class="text-success" @click="onColorSelect(clr, order_clr.item)">{{ clr.max_transfer_qty }}</a>
+                                                    </td>
                                                     <td>
                                                         <input type="number" v-model="clr.clr_qty" @input="onChangeTransQty(order_clr.item)" :disabled="clr.max_transfer_qty > 0 && parseInt(clr.clr_id) > 0 ? false : true" class="form-control" />
                                                     </td>
@@ -1098,6 +1101,7 @@ export default {
                         item.data = response.data.values.data;
                         item.summary = response.data.values.summary;
                         this.order_clr.item = item;
+                        // this.onChangeTransQty(item);
                         this.order_clr.loader = false;
                     }else {
                         $.notify(response.data.message, response.data.type);

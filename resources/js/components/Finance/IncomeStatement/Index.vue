@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <label for="unit"> Unit </label>
                                 <div class="custom-input-div">
@@ -39,7 +39,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-1 text-right">
+                        <div class="col-md-2 text-left">
                             <div class="form-group">
                                 <button type="button" class="btn btn-md btn-primary mr-3" @click="getData"
                                     title="Search"><i class="fa fa-search"></i></button>

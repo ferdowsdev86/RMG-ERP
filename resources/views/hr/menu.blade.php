@@ -676,8 +676,10 @@
             @endif
 
             @if($user->can('Bill Setup'))
-
             <li class="@if($segment3 == 'bill-setting') active @endif"><a  href="{{ url('hr/setup/bill-setting') }}"><i class="las la-comment-dollar"></i>Bill Announcement</a></li>
+            @endif
+            @if($user->can('Bill Setup'))
+            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('hr/setup/employee-allocation') }}"><i class="las la-users"></i>Employee Allocations</a></li>
             @endif
             @if($user->can('Loan Setup'))
             <li class="@if($segment3 == 'loan_type') active @endif"><a  href="{{ url('hr/setup/loan_type') }}"><i class="las la-comment-dollar"></i>Loan</a></li>
@@ -691,6 +693,7 @@
             @if($user->can('Hr Operation Setup'))
             <li class="@if($segment3 == 'operation_type') active @endif"><a  href="{{ url('hr/setup/operation') }}"><i class="las la-comment-dollar"></i>Operation Setup</a></li>
             @endif
+            
          </ul>
       </li>
       @endif

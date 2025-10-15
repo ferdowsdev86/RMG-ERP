@@ -38,15 +38,25 @@ class FinanceService
                 if(isset($json_data->random_code)){
                     $entry_check = Entry::whereRandomCode($json_data->random_code)->exists();
                 }
+
+                $fiscalDate = date('Y-m-d', strtotime($datetime));
+                $FiscalYearID = 7; //for current 2025-2026
+                if($fiscalDate){
+                    $fyId = FiscalYear::where('start', '<', $fiscalDate)->orderBy('start', 'desc')->first();
+                    if($fyId){
+                        $FiscalYearID = $fyId->id;
+                    }
+                }
+
                 // dd(collect($items)->sum('debit'), collect($items)->sum('credit'));
                 if(!$entry_check){
                     $entry = Entry::create([
                         'code' => $code,
-                        'fiscal_year_id' => 6, //@$fiscalYear->id,
+                        'fiscal_year_id' => $FiscalYearID, //@$fiscalYear->id,
                         'entry_type_id' => $entryType->id,
                         'tag_id' => $tag_id,
                         'number' => (empty($number) ? $code : $number),
-                        'date' => date('Y-m-d', strtotime($datetime)),
+                        'date' => $fiscalDate,
                         'time' => date('H:i:s', strtotime($datetime)),
                         'exchange_rate_id' => $exchange_rate_id,
                         'debit' => collect($items)->sum('debit'),

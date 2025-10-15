@@ -524,7 +524,7 @@ class SupplierPaymentService
                         'source' => null
                     ];
                     // dd($items);
-                    $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
+                    // $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
                 }
                 if($bill_type == 'PO Bill')
                 {

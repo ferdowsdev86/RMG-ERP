@@ -23,7 +23,7 @@
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-sm-9 pr-0">
-                            <div class="widget-body table-responsive" style="border-radius:5px;">
+                            <div class="widget-body" style="border-radius:5px;">
                                 <table class="m-0 table custom-font-table detailTable" cellpadding="0"
                                 cellspacing="0" border="0">
                                     <tr class="border">
@@ -130,47 +130,64 @@
                                 <table id="bomCostingTable" class="custom-font-table table table-bordered m-0 table-hover" >
                                     <thead class="sticky-top" style="background: aliceblue;">
                                         <tr>
-                                            <th width="6%" class="text-center">Item</th>
-                                            <th width="12%" class="text-center">Supplier</th>
+                                            <th rowspan="2" width="3%" class="text-center vertical-align">SL</th>
+                                            <th rowspan="2" width="6%" class="text-center vertical-align sticky-left-col" style="background: #f0f8ff;">Item</th>
+                                            <th rowspan="2" width="12%" class="text-center vertical-align">Supplier</th>
+                                            <th colspan="6" class="text-center vertical-align">Pre Costing</th>
+                                            <th colspan="8" class="text-center vertical-align">Booking/PI</th>
+                                        </tr>
+                                        <tr>
                                             <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
                                             <th width="4%" class="text-center">UOM</th>
                                             <th width="4%" class="text-center">Unit&nbsp;Price</th>
-                                            <th width="7%" class="text-center">Total&nbsp;Price</th>
+                                            <th width="7%" class="text-center">GMT&nbsp;Price</th>
                                             <th width="7%" class="text-center">Req.&nbsp;Qty</th>
                                             <th width="7%" class="text-center">Total&nbsp;Value</th>
-                                            <th width="6%" class="text-center">POST&nbsp;Cons.</th>
+                                            <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
                                             <th width="7%" class="text-center">PI&nbsp;Qty</th>
-                                            <th width="6%" class="text-center">PI&nbsp;Unit<br>Price</th>
-                                            <th width="6%" class="text-center">PI&nbsp;Total<br>Price</th>
-                                            <th width="6%" class="text-center">PI&nbsp;Total<br>Correction</th>
-                                            <th width="6%" class="text-center">Savings</th>
-                                            <th width="6%" class="text-center">PI&nbsp;Value</th>
-                                            <th width="10%" class="text-center">PI&nbsp;</th>
+                                            <th width="6%" class="text-center" nowrap>Unit Price</th>
+                                            <th width="6%" class="text-center highlight" nowrap> Per GMT Price Collection</th>
+                                            <th width="6%" class="text-center highlight-light" nowrap> Per GMT Price</th>
+                                            <th width="6%" class="text-center">Divi</th>
+                                            <th width="6%" class="text-center">Total&nbsp;Value</th>
+                                            <th width="10%" class="text-center" nowrap>Booking/PI</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-for="bom in resultData">
+                                        <template v-for="(bom, k) in resultData">
                                             <tr>
-                                                <td>{{ bom.item_name }}</td>
+                                                <td>{{ ++k }}</td>
+                                                <td class="sticky-left-col">{{ bom.item_name }}</td>
                                                 <td>
-                                                    {{ bom.sup_name }},
-                                                    {{ bom.art_name }}
+                                                    <p class="nowrap">{{ bom.sup_name }}</p>
+                                                    <p class="nowrap">{{ bom.art_name }}</p>
                                                 </td>
                                                 <td>{{ bom.consumption }}</td>
                                                 <td>{{ bom.uom }}</td>
                                                 <td>{{ bom.precost_unit_price }}</td>
-                                                <td>{{ bom.total_price }}</td>
+                                                <td class="text-right">{{ bom.total_price }}</td>
                                                 <td>{{ bom.precost_req_qty }}</td>
                                                 <td>{{ bom.precost_value }}</td>
-                                                <td>{{ bom.pi_consumption }}</td>
-                                                <td>{{ bom.pi_qty }}</td>
-                                                <td>{{ bom.pi_unit_price }}</td>
-                                                <td>{{ bom.pi_total_price }}</td>
-                                                <td>
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100px;">
+                                                <td :class="bom.pi_info.length == 0?'highlight':''">
+                                                    <template v-if="bom.pi_info.length == 0">
+                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_consumption" style="width:100px;">
+                                                    </template>
+                                                    <p v-else>{{ bom.pi_consumption }}</p>
                                                 </td>
+                                                <td :class="bom.pi_info.length == 0?'highlight':''">
+                                                    <template v-if="bom.pi_info.length == 0">
+                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_qty" style="width:100px;">
+                                                    </template>
+                                                    <p v-else>{{ bom.pi_qty }}</p>
+                                                </td>
+                                                <td>{{ bom.pi_unit_price }}</td>
+                                                
+                                                <td class="highlight">
+                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
+                                                </td>
+                                                <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
-                                                <td>{{ bom.pi_value }}</td>
+                                                <td>{{ Math.round(bom.pi_value).toFixed(2) }}</td>
                                                 <td>
                                                     <p class="nowrap" v-for="pi in bom.pi_info">
                                                         <a class="text-primary" target="_blank" :href="url+'/merch/proforma_invoice/pi_report/'+pi.id">{{ pi.pi_no }}</a>
@@ -178,6 +195,118 @@
                                                 </td>
                                             </tr>
                                         </template>
+                                        <tr>
+                                            <td class="sticky-left-col" colspan="2"><b>Fabric Cost</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.fabric_bom }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.fabric_cost }}</b></td>
+                                            <td></td>
+                                            <td>
+                                                <b :class="(summary.fabric_bom - pi_summary.fabric_cost) < 0?'text-red':'text-success'">{{ (summary.fabric_bom - pi_summary.fabric_cost).toFixed(4) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-left-col" colspan="2"><b>Trims Cost</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.trims_bom }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.trims_cost }}</b></td>
+                                            <td></td>
+                                            <td>
+                                                <b :class="(summary.trims_bom - pi_summary.trims_cost) < 0?'text-red':'text-success'">{{ (summary.trims_bom - pi_summary.trims_cost).toFixed(4) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr v-for="sp in sp_costing" v-if="sp.unit_price > 0">
+                                            <td class="sticky-left-col" colspan="2"><b>{{ sp.opr_name }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>{{ sp.uom }}</td>
+                                            <td></td>
+                                            <td class="text-right"><b>{{ sp.unit_price }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ sp.unit_price }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr class="sticky-bottom-sec">
+                                            <td class="sticky-left-col" colspan="2"><b>CM Cost</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.cm }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ post_cm }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <!-- extra -->
+                                        <tr v-for="(value, key) in summary.extra" :key="key" v-if="parseFloat(value) > 0">
+                                            <td class="sticky-left-col" colspan="2"><b>{{ formatKey(key) }}</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ value }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ value }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-left-col" colspan="2"><b>Net FOB</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.net_fob }}</b></td>
+                                            <td></td>
+                                            <td><b>{{ summary.total_value }}</b></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.net_fob }}</b></td>
+                                            <td colspan="2"></td>
+                                            <td><b>{{ pi_summary.total_value }}</b></td>
+                                            <td><b :class="(summary.total_value - pi_summary.total_value) < 0?'text-red':'text-success'">{{ (summary.total_value - pi_summary.total_value).toFixed(2) }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-left-col" colspan="2" nowrap><b>Buyer Commission</b></td>
+                                            <td colspan="3"></td>
+                                            <td>
+                                                {{ buyer_commission() }}
+                                            </td>
+                                            <td class="text-right">
+                                                <b>{{ buyer_commission() > 0?summary.buyer_fob:buyer_commission() }}</b>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.buyer_fob }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-left-col" colspan="2" nowrap><b>Agent Commission</b></td>
+                                            <td colspan="3"></td>
+                                            <td>
+                                                {{ agent_commission() }}
+                                            </td>
+                                            <td class="text-right">
+                                                <b>{{ agent_commission() > 0?summary.buyer_fob:agent_commission() }}</b>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.agent_fob }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr class="sticky-bottom">
+                                            <td class="sticky-left-col" colspan="2"><b>Total FOB</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.total_fob }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ pi_summary.total_fob }}</b></td>
+                                            <td colspan="4"></td>
+                                        </tr>
                                     </tbody>
                                 </table>
 
@@ -192,8 +321,8 @@
                                             <p><b>Pre CM</b></p>
                                         </div>
                                         <div class="info-box1 has-float-text">
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Post CM"  class="number fwb">{{ post_cm }}</a>
-                                            <p><b>Post CM</b></p>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking CM"  class="number fwb">{{ post_cm }}</a>
+                                            <p><b>Booking CM</b></p>
                                         </div>
                                     </div>
                                 </div>
@@ -225,7 +354,10 @@
                 url: window.location.origin,
                 loader:true,
                 post_cm: 0,
-                resultData:[]
+                resultData:[],
+                summary:{},
+                pi_summary:{},
+                sp_costing:[],
             }
         },
         created() {
@@ -249,6 +381,8 @@
                     if (response.data.type === "success") {
                         setTimeout(function () {
                             self.resultData = response.data.values;
+                            self.summary = response.data.summary;
+                            self.sp_costing = response.data.special_operations;
                             self.postCmCalculator();
                             self.loader = false;
                         }, 1000);
@@ -263,17 +397,132 @@
                     console.log(error);
                 });
             },
-            postCmCalculator(){
+            /*postCmCalculator(){
                 let postCM = 0;
+                let fabricCost = 0;
+                let trimsCost = 0;
+                let totalFob = 0;
                 $.each(this.resultData, function(index, val){
                     if(val.price_diff !== ''){
                         postCM += parseFloat(val.price_diff);
                     }
+
+                    if(parseFloat(val.post_price) > 0) {
+                        if(val.mcat_id == 1) {
+                            fabricCost += parseFloat(val.post_price);
+                        } else {
+                            trimsCost += parseFloat(val.post_price);
+                        }
+                        val.pi_value = (this.order.order_qty*val.post_price);
+                    }
+                    
                 });
+
                 this.post_cm = parseFloat(parseFloat(this.order.cm) + postCM).toFixed(2);
+                this.pi_summary.fabric_cost = parseFloat(fabricCost).toFixed(4);
+                this.pi_summary.trims_cost = parseFloat(trimsCost).toFixed(4);
+                this.pi_summary.net_fob = parseFloat(parseFloat(this.pi_summary.fabric_cost) + parseFloat(this.pi_summary.trims_cost) + parseFloat(this.post_cm) + parseFloat(this.summary.sp_costing) + parseFloat(this.summary.extra_costing)).toFixed(4);
+                this.pi_summary.buyer_commission = 0;
+                this.pi_summary.agent_commission = 0;
+
+                if(this.summary.buyer_comission_percent > 0) {
+                    this.pi_summary.buyer_commission = Math.round(this.pi_summary.net_fob * (this.summary.buyer_comission_percent / 100)).toFixed(2);
+                }
+                this.pi_summary.buyer_fob = parseFloat(parseFloat(this.pi_summary.net_fob)+parseFloat(this.pi_summary.buyer_commission)).toFixed(4);
+                if(this.summary.agent_comission_percent > 0) {
+                    this.pi_summary.agent_commission = Math.round(this.pi_summary.buyer_fob * (this.summary.agent_comission_percent / 100)).toFixed(2);
+                }
+                this.pi_summary.agent_fob = parseFloat(parseFloat(this.pi_summary.buyer_fob)+parseFloat(this.pi_summary.agent_commission)).toFixed(4);
+                if(this.summary.buyer_comission_percent == 0) {
+                    this.pi_summary.buyer_fob = 0;
+                }
+                if(this.summary.agent_comission_percent == 0) {
+                    this.pi_summary.agent_fob = 0;
+                }
+                this.pi_summary.total_fob = parseFloat(parseFloat(this.pi_summary.net_fob)+parseFloat(this.pi_summary.buyer_commission)+parseFloat(this.pi_summary.agent_commission)).toFixed(2);
+            },*/
+            postCmCalculator() {
+                let postCM = 0;
+                let fabricCost = 0;
+                let trimsCost = 0;
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+                let totalValue = 0;
+                this.resultData.forEach(val => {
+                    const postPrice = parseFloat(val.post_price) || 0;
+                    const priceDiff = parseFloat(val.price_diff) || 0;
+
+                    if (val.price_diff !== '') {
+                        postCM += priceDiff;
+                    }
+
+                    if (postPrice > 0) {
+                        if (val.mcat_id == 1) {
+                            fabricCost += postPrice;
+                        } else {
+                            trimsCost += postPrice;
+                        }
+
+                        // Update pi_value safely
+                        val.pi_value = (orderQty * postPrice).toFixed(4);
+                        totalValue += parseFloat(val.pi_value);
+                    }
+                });
+
+                const cm = parseFloat(this.order.cm) || 0;
+                const spCosting = parseFloat(this.summary.sp_costing) || 0;
+                const extraCosting = parseFloat(this.summary.extra_costing) || 0;
+                const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
+                const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
+
+                const postCmTotal = cm + postCM;
+                const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
+
+                // Build pi_summary
+                this.pi_summary.fabric_cost = fabricCost.toFixed(4);
+                this.pi_summary.trims_cost = trimsCost.toFixed(4);
+                this.post_cm = postCmTotal.toFixed(2);
+                this.pi_summary.net_fob = netFob.toFixed(4);
+
+                // Buyer commission
+                let buyerCommission = 0;
+                if (buyerPercent > 0) {
+                    buyerCommission = Math.round(netFob * (buyerPercent / 100));
+                }
+                this.pi_summary.buyer_commission = buyerCommission.toFixed(2);
+                this.pi_summary.buyer_fob = buyerPercent > 0 ? (netFob + buyerCommission).toFixed(4) : '0.0000';
+
+                // Agent commission
+                let agentCommission = 0;
+                if (agentPercent > 0) {
+                    agentCommission = Math.round(parseFloat(this.pi_summary.buyer_fob) * (agentPercent / 100));
+                }
+                this.pi_summary.agent_commission = agentCommission.toFixed(2);
+                this.pi_summary.agent_fob = agentPercent > 0 ? (parseFloat(this.pi_summary.buyer_fob) + agentCommission).toFixed(4) : '0.0000';
+
+                // Total FOB
+                const totalFob = netFob + buyerCommission + agentCommission;
+                this.pi_summary.total_fob = totalFob.toFixed(2);
+                this.pi_summary.total_value = totalValue.toFixed(2);
+            },
+            formatKey(key) {
+                return key
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, c => c.toUpperCase());
+            },
+            buyer_commission() {
+                if(parseFloat(this.summary.buyer_comission_percent) == 0) {
+                    return 0;
+                }
+                return Math.round(this.summary.net_fob * (this.summary.buyer_comission_percent / 100)).toFixed(2);
+            },
+            agent_commission() {
+                if(parseFloat(this.summary.agent_comission_percent) == 0) {
+                    return 0;
+                }
+                return Math.round(this.summary.buyer_fob * (this.summary.agent_comission_percent / 100)).toFixed(2);
             },
             onChangeCorrection(bom){
-                bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(2):bom.total_price;
+                bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(4):parseFloat(bom.total_price).toFixed(4);
                 this.postCmCalculator();
             },
             onClickUpdate(){
@@ -381,5 +630,47 @@
         height: 160px;
         width: auto;
         object-fit: contain;
+    }
+    .highlight-light {
+        background: #ceebee;
+    }
+
+    .modal.left .modal-body, .modal.right .modal-body {
+        padding: 15px 15px 30px;
+    }
+    .sticky-bottom {
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        border-top: 1px solid #ccc;
+        z-index: 20
+    }
+    .sticky-bottom-sec {
+        position: sticky;
+        bottom: 26px;
+        background: #fff;
+        border-top: 1px solid #ccc;
+        z-index: 20
+    }
+    .sticky-left-col {
+      position: sticky;
+      background-color: #fff;
+      left: 0;
+      z-index: 2;
+    }
+    .sticky-right-col {
+      position: sticky;
+      background-color: #fff;
+      right: 0;
+      z-index: 10;
+    }
+    table#bomCostingTable tr th.sticky-left-col {
+      z-index: 12;
+    }
+    .table-bordered thead th, .table-bordered thead td {
+        border-bottom-width: 0px !important;
+    }
+    .table thead th {
+        border-bottom: 1px solid #dee2e6;
     }
 </style>

@@ -306,7 +306,9 @@ class PIController extends Controller
                     $details = collect([]);
                     $supTexes = collect($supplier_texes)->where('tex_type',$q->item_name);
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+
                     $with_color = collect($size_details)->where('clr_id', '<>', 0);
+
                     if (count($with_color) > 0) {
                         $with_color = collect($with_color)->groupBy('clr_id')->map(function ($q) use ($supTexes,$pi_master) {
                             $sd = (object)[];
@@ -348,6 +350,7 @@ class PIController extends Controller
                             }elseif($pi_master->library_type == 2){
                                 $sd->texes = $q;
                             }else{
+                                $sd->texes = $q;
                                 // $sd->shades = collect($q)->groupBy('shade_id')->map(function ($s) {
 
                                 // });

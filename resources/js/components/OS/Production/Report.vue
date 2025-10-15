@@ -108,7 +108,10 @@
                                         <td nowrap class="bg-custom" nowrap>{{ item.prod_date }}</td>
                                         <td nowrap class="bg-custom"><a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a></td>
                                         <td nowrap class="bg-custom">{{ item.mr_order_code }}</td>
-                                        <td nowrap class="bg-custom">{{ attributes.color_list[item.clr_id] || '' }}</td>
+                                        <td nowrap class="bg-custom">
+                                            {{ item.clr_id }}
+                                            <!-- {{ attributes.color_list[item.clr_id] || '' }} -->
+                                        </td>
                                         <td class="bg-custom">{{ item.clr_qty }}</td>
                                         <td class="bg-custom">{{ item.cutting_qty }}</td>
                                         <td class="bg-custom">{{ item.sewing_qty }}</td>

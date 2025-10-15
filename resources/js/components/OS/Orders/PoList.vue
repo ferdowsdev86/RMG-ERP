@@ -213,12 +213,22 @@ export default {
                     title: "Color Name",
                     type: "text",
                     key: "clr_id",
-                    isVisible: true,
+                    isVisible: false,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
                     width: '50px',
                     render: row => this.attributes.color_list[row.clr_id]
+                },
+                {
+                    title: "GSL Color Name",
+                    type: "text",
+                    key: "clr_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '110px',
                 },
                 {
                     title: "PO No",

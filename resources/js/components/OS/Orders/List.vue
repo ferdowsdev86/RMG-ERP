@@ -492,7 +492,10 @@
                                                 <tr v-for="(clr, index) in po_breakdown.data">
                                                     <td nowrap="">{{ clr.po_no }}</td>
                                                     <td nowrap="">{{ clr.delivery_date }}</td>
-                                                    <td nowrap="">{{ attributes.color_list[clr.clr_id] }}</td>
+                                                    <td nowrap="">
+                                                        <!-- {{ attributes.color_list[clr.clr_id] }} -->
+                                                        {{ clr.clr_id }}
+                                                    </td>
                                                     <td>{{ clr.clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
                                                     <td>

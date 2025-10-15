@@ -45,7 +45,7 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115,40116];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
 
@@ -209,7 +209,6 @@ class ProfitLossReportController extends Controller
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
-
         $expense_ledgers = $expense_ledgers->whereNotIn('account_group_id',[191,205,219,190,206])->merge($bank_ledgers);
         $other_charge_ledger_ids = $expense_ledgers->whereIn('code',$other_charges_ledger_codes)->pluck('id')->toArray();
 
@@ -260,7 +259,7 @@ class ProfitLossReportController extends Controller
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', array_merge($other_charge_ledger_ids, [530]))
-            ->whereIn('e.unit_id', [1, 2, 3,8,9,17])
+            ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
             ->groupByRaw("
                 CASE
@@ -414,6 +413,7 @@ class ProfitLossReportController extends Controller
             })
             ->get()
             ->keyBy('month_year');
+
             // $foreign_cash_payment =  DB::table('pms.entry_items as ei')
             // ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             // // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
@@ -562,16 +562,34 @@ class ProfitLossReportController extends Controller
 
             foreach ($months as $month) {
                 $month_expense = 0;
+                $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
+
                 foreach ($group as $ledger) {
                     $gkey = "{$ledger->id}-{$month['month_year']}";
                     if(!empty($unit_id) && $unit_id != -1)
                     {
+                        // dd($profit_loss_report_custom_data[$month['month_year']]->ledger_data);
+                        // dd(collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id'));
 
-                        $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
+                        
                         if(empty($ledger->account_group_id))
                         {
                             // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0));
-                            $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                            if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]))
+                            {
+                                if($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0)
+                                {
+                                     $lg_exp_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
+                                }elseif ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1) {
+                                     $lg_exp_amount = 0;
+                                }else{
+                                     $lg_exp_amount = (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                                }
+                            }else{
+                                $lg_exp_amount = (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                            }
+                            
+                            // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
                             $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                         }else{
                             $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;
@@ -581,8 +599,12 @@ class ProfitLossReportController extends Controller
                                 $ledger_amount = $transactions[$gkey]->amount ?? 0;
                                 $expense_amount = 0;
                                 $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
-                                if($ledger_amount > 0)
+                                 
+                                if($ledger_amount > 0 || (isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && 
+                                ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                 $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1)))
                                 {
+                                    
                                     if($ledger->code == '501010201')//Wages
                                     {
                                         $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
@@ -590,24 +612,24 @@ class ProfitLossReportController extends Controller
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['ot_employee'] ?? 0;
                                             $ledger_amount += ($group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
-                                            // dd($ledger_amount);
                                         }else{
-                                            $unit_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_ot_employee'][$unit_id] ?? 0;
 
-                                            // dd($ledger_amount,$unit_common_wages_amount,$group_common_wages_amount);
+                                            $unit_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_ot_employee'][$unit_id] ?? 0;
                                             $ledger_amount -= $unit_common_wages_amount;
                                             $ledger_amount += $group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0);
+                                            
                                         }
-
-
-
-                                        // dd($ledger_amount,$group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0),$unit_pct_ratio[$unit_id]);
-
+                                        if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                        $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                        {
+                                            $ledger_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
+                                        }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '5020101')//Salary & allowances (Admin)
                                     {
                                         // dd($common_transactions['407-'.$month['month_year']]->amount ?? 0);
+                                        //    dd($ledger_amount,$month['month_year'],$costomData);
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
@@ -615,11 +637,13 @@ class ProfitLossReportController extends Controller
                                             $ledger_amount += (($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            // dd($ledger_amount,$unit_common_amount,$group_common_amount,$mgmt_salaries[$month['month_year']]->amount);
-                                            // $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
                                             $ledger_amount -= $unit_common_amount;
-                                            // $ledger_amount += $group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0);
                                             $ledger_amount += ($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0);
+                                        }
+                                        if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                        $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                        {
+                                            $ledger_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
@@ -634,42 +658,47 @@ class ProfitLossReportController extends Controller
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
-                                            // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'unit mkt team = '.$mkt_team_unit_wise_salary,'group common = '.$group_common_amount,'ratio = '.$unit_pct_ratio[$unit_id],'mkt group salary'.$mkt_team_group_salary,'unit mkt ratio = '.$unit_mkt_pct_ratio[$unit_id]);
                                             $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
+                                        }
+                                        if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                        $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                        {
+                                            $ledger_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                     if($ledger->code == '501010301')//Salary Prod Staff
                                     {
-
-                                        // $foreign_salary_amount = $foreign_employee_salary[$month['month_year']]['unit_wise_total'][$unit_id][$ledger->id] ?? 0;
-                                        // $foreign_salary_cash_amount = $foreign_cash_payment[$gkey]->amount ?? 0;
-
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount);
                                             $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
                                         }else{
-                                            // dd($foreign_salary_amount,$foreign_salary_cash_amount);
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount + $unit_common_amount);
-                                            // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'group common = '.$group_common_amount);
                                             $ledger_amount -= $unit_common_amount;
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
+                                        }
+                                        if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                        $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                        {
+                                            $ledger_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                     }
                                 }
 
-                            }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
-                                // dd($other_charges_ledger_codes,$unit_pct_ratio);
+                            }elseif (in_array($ledger->code,$other_charges_ledger_codes) && in_array($unit_id,[1,2,3])) {
                                 $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
                                 $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
                                 // $total_expense_amount = $ledger_expense_amount * ($unit_pct_ratio[$unit_id] ?? 0);
-                                $lg_exp_amount = isset($costomDagitta[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
+                                $lg_exp_amount = $total_expense_amount;
+                                 if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                {
+                                    $lg_exp_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
+                                }
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }else{
 
@@ -699,13 +728,15 @@ class ProfitLossReportController extends Controller
                                 {
                                     $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
                                 }
-                            //    if($ledger->code == '501010304')
-                            //    {
-                            //         dd($ledger_expense_amount,$common_expense,$fcl2_expense);
-                            //    }
-                                $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
 
-                                $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
+                                $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                $lg_exp_amount = $total_expense_amount;
+                                 if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
+                                $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
+                                {
+                                    $lg_exp_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1 ? 0 : $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
+                                }
+                               
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }
                         }
@@ -839,6 +870,34 @@ class ProfitLossReportController extends Controller
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
 
+        $data['discount_transaction'] = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->where('ei.chart_of_account_id', 1120)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->month}")->map(function($q,$month) use ($month_year_rates,$request){
+                $dollar_rate = $request->currency == 'BDT' ? 1 : ($month_year_rates[date('M-Y',strtotime($month))] ?? 0);
+                $q->amount = $request->currency == 'BDT' ? round($q->amount * $dollar_rate) : ($dollar_rate > 0 ? round($q->amount / $dollar_rate) : 0);
+                return $q;
+            });
+
         foreach ($months as $month) {
             $custom_shipment_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['shipment_ledger_data']['ledgers'] : [];
             $custom_cost_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['cost_ledger_data']['ledgers'] : [];
@@ -890,7 +949,11 @@ class ProfitLossReportController extends Controller
 
                     }else{
                         $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
-                        $lg_final_amount = isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0 ? $customData[$ledger->id]['final_amount'] : $amount;
+                        $lg_final_amount = $amount;
+                        if(isset($customData[$ledger->id]) && ($customData[$ledger->id]['final_amount'] > 0 || $customData[$ledger->id]['final_amount'] == -1))
+                        {
+                            $lg_final_amount = $customData[$ledger->id]['final_amount'] == -1 ? 0 : $customData[$ledger->id]['final_amount'];
+                        }
                         $amount = $month['rate'] > 0 ? round($lg_final_amount/$month['rate']) : 0;
                     }
 
@@ -904,9 +967,9 @@ class ProfitLossReportController extends Controller
                     }else{
                         if($unit_id != -2)
                         {
-                            if(isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0)
+                            if(isset($customData[$ledger->id]) && ($customData[$ledger->id]['final_amount'] > 0 || $customData[$ledger->id]['final_amount'] == -1))
                             {
-                                $lg_final_amount = $customData[$ledger->id]['final_amount'];
+                                $lg_final_amount = $customData[$ledger->id]['final_amount'] == -1 ? 0 : $customData[$ledger->id]['final_amount'];
                                 $amount = $lg_final_amount;
                                 $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                             }else{
@@ -917,9 +980,9 @@ class ProfitLossReportController extends Controller
                         }else{
                             if(!empty($sub_unit_id))
                             {
-                                if(isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0)
+                                if(isset($customData[$ledger->id]) && ($customData[$ledger->id]['final_amount'] > 0 || $customData[$ledger->id]['final_amount'] == -1))
                                 {
-                                    $lg_final_amount = $customData[$ledger->id]['final_amount'];
+                                    $lg_final_amount = $customData[$ledger->id]['final_amount'] == -1 ? 0 : $customData[$ledger->id]['final_amount'];
                                     $amount = $lg_final_amount;
                                     $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                                 }else{
@@ -943,7 +1006,11 @@ class ProfitLossReportController extends Controller
                     }else{
                         if($unit_id != -1)
                         {
-                            $amount = isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0 ? $customData[$ledger->id]['final_amount'] : $amount;
+                             if(isset($customData[$ledger->id]) && ($customData[$ledger->id]['final_amount'] > 0 || $customData[$ledger->id]['final_amount'] == -1))
+                            {
+                                $amount = $customData[$ledger->id]['final_amount'] == -1 ? 0 : $customData[$ledger->id]['final_amount'];
+                            }
+                           
                         }
                     }
                     $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
@@ -958,9 +1025,11 @@ class ProfitLossReportController extends Controller
                 $data[$type]['ledgers'][$ledger->id]['total_amount']  += $amount;
                 $data[$type]['total_amount'] += $amount;
             }
-            $month_wise_total_earning[$month['month_year']] = ($data['shipment_ledger_data']['months'][$month['month_year']] ?? 0) - ($data['cost_ledger_data']['months'][$month['month_year']] ?? 0);
+            $month_wise_total_earning[$month['month_year']] = ($data['shipment_ledger_data']['months'][$month['month_year']] ?? 0) - (($data['cost_ledger_data']['months'][$month['month_year']] ?? 0) + ($data['discount_transaction'][$month['month_year']]->amount ?? 0));
             $month_wise_total_profit_loss[$month['month_year']] = $month_wise_total_earning[$month['month_year']] - $month_wise_total_expense[$month['month_year']];
         }
+        
+        $data['discount_transaction_total_amount'] = collect($data['discount_transaction'])->values()->sum('amount');
         $data['months']                 = $months;
         $data['expense_data']           = $month_wise_total_expense;
         $data['earning_data']           = $month_wise_total_earning;
@@ -1083,25 +1152,26 @@ class ProfitLossReportController extends Controller
     {
         $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
         '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B','25B010171B'];
-        $temp_salary =  DB::table("hr_salary_temp as s")
-        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
-        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
-        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
-        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
-        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
-        ->where('s.emp_status', '<>', 5)
-        ->whereBetween(
-            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
-            [$startDate, $endDate]
-        )
-        ->whereIn('s.location_id', $locationIds)
-        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
-        ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
-            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
-            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
-        ")
-        ->get();
+        // dd($locationIds);
+        // $temp_salary =  DB::table("hr_salary_temp as s")
+        // ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        // ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        // ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        // ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        // ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        // ->where('s.emp_status', '<>', 5)
+        // ->whereBetween(
+        //     DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+        //     [$startDate, $endDate]
+        // )
+        // ->whereIn('s.location_id', $locationIds)
+        // ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        // ->selectRaw("
+        //     s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+        //     DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+        //     CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        // ")
+        // ->get();
 
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
@@ -1163,9 +1233,10 @@ class ProfitLossReportController extends Controller
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
-        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+        // $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
         $fcl2_month_salary = collect($fcl2_month_salary)->whereNotIn('gkey',collect($fcl2_temp_salary)->pluck('gkey')->all());
-        $salary = collect($temp_salary)->merge($month_salary);
+        $salary = $month_salary;
+        // $salary = collect($temp_salary)->merge($month_salary);
         $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
 
         $salary = $salary->merge($fcl2_salary);
@@ -1184,7 +1255,7 @@ class ProfitLossReportController extends Controller
         // </thead>
         // <tbody>";
 
-        // foreach ($salary->groupBy('month_year')['Mar-25'] as $value) {
+        // foreach ($salary->groupBy('month_year')['Sep-25'] as $value) {
         //         $table .= "<tr>
         //         <td>{$value->hr_unit_short_name}</td>
         //         <td>{$value->hr_department_name}</td>
@@ -1221,7 +1292,6 @@ class ProfitLossReportController extends Controller
 
     private function mkt_employee_salary($startDate, $endDate, $ids)
     {
-
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')

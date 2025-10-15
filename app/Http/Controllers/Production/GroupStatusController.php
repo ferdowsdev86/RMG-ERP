@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Production;
 
-use App\Http\Controllers\Controller;
-use App\Models\Hr\Line;
-use App\Models\Hr\Unit;
-use App\Repository\Hr\AttendanceRepository;
-use App\Repository\Hr\EmployeeRepository;
-use App\Services\BaseService;
-use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use DateTime;
 use DatePeriod;
 use DateInterval;
-use DB;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use App\Services\BaseService;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\AttendanceRepository;
 
 class GroupStatusController extends Controller
 {
@@ -1886,6 +1886,25 @@ class GroupStatusController extends Controller
             $params['endDate'] = $endDate;
             $params['unit'] = $unitIds;
 
+            $planEfficiencyQuery = DB::table('mbm_ie.day_efficiency_snap as de')
+                ->select("de.unit_id", "de.report_date", "de.shift_id", "ded.line_id", DB::raw("CONCAT_WS('-', de.shift_id, ded.line_id) as sl_key"), "ded.plan_target_efficiency", DB::raw("CONCAT_WS('-', de.unit_id, de.report_date, de.shift_id, ded.line_id) as grp_key"))
+                ->leftJoin('mbm_ie.day_efficiency_details as ded', 'de.id', 'ded.des_id')
+                ->where('ded.type', 1)
+                ->whereIn('de.unit_id', $unitIds)
+                ->whereBetween('de.report_date', [$startDate, $endDate])
+                // ->whereDate('de.report_date', $endDate)
+                // ->whereIn('de.unit_id', [2])
+                ->get()
+                ->groupBy('unit_id')->map(function ($item) {
+                    return $item->groupBy('report_date')->map(function ($_item) {
+                        return $_item->groupBy('sl_key')->map(function ($__item) {
+                            return $__item->first()->plan_target_efficiency;
+                        })->values()->avg();
+                    })->toArray();
+                })->toArray();
+
+            // dd($planEfficiencyQuery);
+
             $productData = DB::table('mbm_ie.day_efficiency_snap as de')
                 ->select(
                     'de.unit_id as prod_unit_id',
@@ -1917,11 +1936,17 @@ class GroupStatusController extends Controller
 
             $planDateUnit = [];
             
-            $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
-                return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date) {
+            $groupData = function ($data, $planData = null, $isMtd = false, $date = null) use ($planEfficiencyQuery) {
+                return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date, $planEfficiencyQuery) {
                     $totalManHrs = $group->sum('total_man_hrs');
                     $totalSah = $group->sum('sah');
                     $actualManPower = $group->sum('actual_man_power');
+                    if($isMtd) {
+                        $planEff = collect($planEfficiencyQuery[$unitId])->avg()??0;
+                    } else {
+                        $planEff = $planEfficiencyQuery[$unitId][$date]??0;
+                    }
+                    
                     return [
                         'total_man_hrs'     => round($totalManHrs),
                         'avg_w_h'           => ($totalManHrs > 0 && $actualManPower > 0) ? round($totalManHrs / $actualManPower, 2) : 0,
@@ -1933,7 +1958,7 @@ class GroupStatusController extends Controller
                         'actual_eff'        => $totalManHrs > 0 ? round(($totalSah / $totalManHrs) * 100, 2) : 0,
                         'plan_sah'          => round($group->sum('plan_sah'), 2),
                         'plan_man_w_h'      => round($group->sum('plan_man_w_h'), 2),
-                        'plan_eff'          => round($group->avg('plan_eff'), 2),
+                        'plan_eff'          => round($planEff, 2),
                         'costing_eff'       => round($group->avg('costing_eff'), 2),
                         'plan_target'       => round($group->sum('plan_target'), 2),
                     ];

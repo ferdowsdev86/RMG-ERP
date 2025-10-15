@@ -4,10 +4,10 @@
       <div class="col-md-12">
         <div class="card card-info">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="font-weight-bold"><i class="fa fa-list"></i> PO Audit</h4>
+            <h4 class="font-weight-bold"><i class="fa fa-list"></i> TAX/VAT Audit</h4>
             <div class="card-tools">
               <a :href="`/accounting/audited-po-list`" class="btn btn-sm btn-primary"
-                >Audited PO List</a
+                >Audited Tax/ Vat List</a
               >
             </div>
           </div>
@@ -55,6 +55,17 @@
               </div>
               <div class="col-md-2">
                 <div class="form-group has-float-label">
+                  <label>Bill</label>
+                  <input
+                    class="form-control"
+                    type="text"
+                    placeholder="Bill Number"
+                    v-model.lazy="options.filter.bill_no"
+                  />
+                </div>
+              </div>
+              <div class="col-md-1">
+                <div class="form-group has-float-label">
                   <label>From Date</label>
                   <input
                     class="form-control"
@@ -64,7 +75,7 @@
                   />
                 </div>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-1">
                 <div class="form-group has-float-label">
                   <label>To Date</label>
                   <input
@@ -136,6 +147,7 @@
                         <th>VAT Amount</th>
                         <th>Tax %</th>
                         <th>Tax Amount</th>
+                        <th style="width: 120px;">Attachment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -183,22 +195,25 @@
                           <td class="text-center">
                             <a class="text-primary" @click="getPoInfo(dt.id)">{{
                               dt.reference_no
-                            }}</a>
+                            }}</a> <a style="float: right;" target="_blank" :href="origin + '/pms/billing-audit/po-invoice-print/' + dt.id"><i style="font-size: 20px;" class="las la-file-invoice"></i></a>
                           </td>
                           <td>{{ dt.createdBy }}</td>
                           <td class="text-center">
                             <label
                               class="badge badge-danger mb-0"
                               v-if="dt.audit_stage == '0'"
-                              >No</label
+                              >Not Audited</label
                             >
                             <label
-                              class="badge badge-success mb-0"
+                              class="badge badge-warning mb-0"
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
-                              >Yes</label
+                              >Audit Pending</label
                             >
-                            <label for="" v-else class="badge badge-warning"
-                              >Bill Not Submitted</label
+                            <label for="" v-else class="badge" :class="dt.bill_status == 1 ? 'badge-info' : 'badge-warning'"
+                              >
+                              <template v-if="dt.bill_status == 1">Bill Submitted</template>
+                              <template v-if="dt.bill_status == 0">Bill Not Submitted</template>
+                            </label
                             >
                           </td>
                           <td class="text-center">{{ dt.unit }}</td>
@@ -236,6 +251,83 @@
                               @input="calc2(dt)"
                             />
                           </td>
+                          <td>
+                            <template
+                              v-if="(Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
+                                    dt.g_challan ||
+                                    (Array.isArray(dt.g_vat) && dt.g_vat.length)"
+                            >
+                              <div class="dropdown d-inline-block">
+                                <button
+                                  class="btn btn-sm btn-outline-primary dropdown-toggle"
+                                  type="button"
+                                  id="attachmentDropdown"
+                                  data-toggle="dropdown"
+                                  aria-haspopup="true"
+                                  aria-expanded="false"
+                                >
+                                  <i class="las la-paperclip"></i> Attachments
+                                </button>
+
+                                <div class="dropdown-menu" aria-labelledby="attachmentDropdown">
+                                  <!-- g_invoice array -->
+                                   <template v-if="Array.isArray(dt.g_invoice)"
+                                    v-for="(inv, i) in dt.g_invoice">
+                                    <a v-if="inv.length > 0"
+                                      :key="'inv-' + i"
+                                      class="dropdown-item text-info"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      :href="`${origin}/${inv}`"
+                                    >
+                                      <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                    </a>
+                                  </template>
+                                  
+                                  <!-- g_vat array -->
+                                  <template
+                                    v-if="Array.isArray(dt.g_vat)"
+                                    v-for="(vat, i) in dt.g_vat">
+                                    <a v-if="vat.length > 0"
+                                      :key="'vat-' + i"
+                                      class="dropdown-item text-warning"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      :href="`${origin}/${vat}`"
+                                    >
+                                      <i class="las la-file-alt"></i> VAT {{ i + 1 }}
+                                    </a>
+                                  </template>
+                                  
+
+                                  <!-- g_challan single -->
+                                  <a
+                                    v-if="dt.g_challan"
+                                    class="dropdown-item text-success"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :href="`${origin}/${dt.g_challan}`"
+                                  >
+                                    <i class="las la-file"></i> Challan
+                                  </a>
+                                </div>
+                              </div>
+                            </template>
+
+                            <template v-else>N/A</template>
+                          </td>
+
+
+
+
+                            <!-- <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+
+                              <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
+                              <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
+                              <a class="btn btn-sm btn-outline-success" title="Challan" v-if="dt.g_challan" target="_blank" :href="origin + '/' + dt.g_challan"><i style="font-size: 16px;" class="las la-paperclip"></i> Challan</a>
+                            </template>
+                            
+                            <template v-else>N/a</template> -->
                         </tr>
                       </template>
                     </tbody>
@@ -329,14 +421,17 @@ export default {
           po_ref_no: "",
           audited: 0,
           po_created_by: "",
+          bill_no: ""
         },
       },
       checkAll: false,
       inputField: [],
+      origin: null,
     };
   },
   props: ["attrs"],
   mounted() {
+    this.origin = window.location.origin;
     this.units = this.attrs.units;
     this.po_created_by_ids = this.attrs.po_created_by_ids;
     this.getListData();
@@ -396,6 +491,9 @@ export default {
     "options.filter.po_ref_no": function () {
       this.getListData();
     },
+    "options.filter.bill_no": function () {
+      this.getListData();
+    },
 
     rspData: {
       handler() {
@@ -449,7 +547,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price - dt.vat) * (tax_p / 100);
+      let tax = (dt.total_price) * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

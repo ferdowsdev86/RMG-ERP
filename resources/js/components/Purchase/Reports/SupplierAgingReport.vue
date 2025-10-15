@@ -240,14 +240,14 @@
             </div>
             <template v-if="billingData">
               <div class="form-group row">
-                <div class="col-lg-8">
+                <div class="col-lg-12">
                   <h3 class="font-weight-bold bg-aliceblue px-2 mb-2 text-center">
                     Statement of Accounts
                   </h3>
                   <h4 class="font-weight-bold">{{ supplierInfo.name }}</h4>
                   <p v-html="supplierInfo.address" class="mb-0"></p>
                 </div>
-                <div class="col-lg-4">
+                <!-- <div class="col-lg-4">
                   <label class="font-weight-bold w-100 bg-aliceblue px-2 py-1 mb-0"
                     >Account Summary</label
                   >
@@ -276,7 +276,7 @@
                       </td>
                     </tr>
                   </table>
-                </div>
+                </div> -->
               </div>
 
               <table class="table table-bordered mb-0 table-striped table-hover">
@@ -388,6 +388,7 @@ export default {
             ind_supplier_total_due_bill: 0,
             unit_summary_total: 0,
             bill_types: [
+                {key:'Service Bills',value:6},
                 {key:'Local PO',value:3},
                 {key:'Local Adv',value:4},
                 {key:'Project PO',value:2},
@@ -423,10 +424,6 @@ export default {
         this.options.getTotal = this.total;
         this.options.getUnitSummary = this.unit_summary;
         this.options.getSuppliers = this.get_suppliers;
-
-        this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
-            return sum + item.due_amount;
-        }, 0);
 
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
             return sum + item.due_amount;

@@ -100,11 +100,12 @@
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">
-                                                {{
+                                                <!-- {{
                                                   (attributes.color_list[item.clr_id] || '').length >= 10
                                                     ? (attributes.color_list[item.clr_id] || '').substring(0, 10) + '..'
                                                     : attributes.color_list[item.clr_id]
-                                                }}
+                                                }} -->
+                                                {{ item.clr_id }}
                                                 ({{ item.clr_qty }})
                                               </span>
                                               <br>
@@ -198,11 +199,12 @@
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">
-                                                {{
+                                                <!-- {{
                                                   (attributes.color_list[item.clr_id] || '').length >= 10
                                                     ? (attributes.color_list[item.clr_id] || '').substring(0, 10) + '..'
                                                     : attributes.color_list[item.clr_id]
-                                                }}
+                                                }} -->
+                                                {{ item.clr_id }}
                                               </span>
                                               <br>
                                               <span class="text-success">{{ item.po_no }}</span>
@@ -266,7 +268,11 @@
                             <div class="panel">
                                 <div class="panel-body pl-0 pr-0 pt-0">
                                     <h5 class="text-left">Style: {{ prod_entry.style }}, &nbsp; Qty: {{ prod_entry.clr_qty }}</h5>
-                                    <h5 class="text-left">Color: {{ (attributes.color_list[prod_entry.clr_id] || '') }}</h5>
+                                    <h5 class="text-left">
+                                        Color: 
+                                        {{ prod_entry.clr_id }}
+                                        <!-- {{ (attributes.color_list[prod_entry.clr_id] || '') }} -->
+                                    </h5>
                                     <h5 class="text-left">PO: {{ prod_entry.po_no }}</h5>
                                     <div class="table-responsive" >
                                         <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">

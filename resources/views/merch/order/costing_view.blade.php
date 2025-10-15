@@ -556,6 +556,9 @@
         .selected-highlight b{
             color: white !important;
         }
+        .table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+            border-color: #dfd46a;
+        }
     </style>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 @endpush
@@ -910,7 +913,16 @@
                                                                         @endif
                                                                     </td>
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}">
-                                                                        {{ $poCatMcat['issue_qty'] }}
+                                                                        @if($poCatMcat['issue_qty'] > 0)
+                                                                        <a class="preview-issue"
+                                                                           data-qty="{{ $poCatMcat['issue_qty'] }}"
+                                                                           data-item="{{ $poCatMcat['item_name'] }}"
+                                                                           data-history='@json($poCatMcat["issue_history"])'>
+                                                                            {{ $poCatMcat['issue_qty'] }}
+                                                                        </a>
+                                                                        @else
+                                                                        0
+                                                                        @endif
                                                                     </td>
                                                                     <td class="t_value_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['issue_value'] }}
@@ -1157,15 +1169,20 @@
                                                             <th class="cm_column" nowrap>
                                                                 {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }} / {{ $preCostCM }}
                                                             </th>
-                                                            <td colspan="4"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($preCostCM * $order->order_qty, 4) }}</th>
+                                                            <td colspan="2"></td>
                                                             <td class="cm_column">
                                                                 <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $piCostCM }}</b>
                                                             </td>
-                                                            <td colspan="3"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($piCostCM * $order->order_qty, 4) }}</th>
+                                                            <td></td>
                                                             <td class="cm_column">
                                                                 <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCostCM }}</b>
                                                             </td>
-                                                            <td colspan="2"></td>
+                                                            <td></td>
+                                                            <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>
                                                             @php
                                                                 $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
                                                             @endphp
@@ -1176,6 +1193,7 @@
                                                             <td class="cm_column">
                                                                 <b class="{{ $shipCostCM < 0?'text-red':'text-success' }}">{{ $shipCostCM }}</b>
                                                             </td>
+                                                            <th class="cm_value">{{ round($shipCostCM * $prodOrd->ship_qty, 4) }}</th>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Net FOB
@@ -1380,6 +1398,26 @@
                 </div><!-- panel  -->
             </div> <!--/* page-content */ -->
         </div> <!-- /* main-content-inner */  -->
+        {{-- modal Rf Id --}}
+        <div class="modal fade apps-modal" id="issue-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:350px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center">Issue Details</h4>
+                        <h5 class="text-center">Item: <b id="item-no-issue"></b></h5>
+                        <h5 class="text-center">Total Qty: <b id="item-issue-qty"></b></h5>
+                    </div>
+                    <div id="issue-priority" class="pb-1" style="overflow:auto">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div id="issue-content"></div>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
     </div> <!-- /* main-content */ -->
     @push('js')
 
@@ -1462,7 +1500,35 @@
             });
         </script>
 
+        <script>
+            $(document).on('click', '.preview-issue', function (e) {
+                e.preventDefault();
 
+                const qty = $(this).data('qty');
+                const item = $(this).data('item');
+                const history = $(this).data('history');
+
+                $('#issue-modal').modal('show');
+                $("#item-issue-qty").html(qty);
+                $("#item-no-issue").html(item);
+                // $("#issue-content").html(loaderContent);
+
+                let data = '<table class="table table-bordered table-hover table-fixed preview-po"><thead><tr class="bg-success"><th>Order</th><th>Quantity</th></tr></thead><tbody>';
+                let totalQty = 0;
+
+                history.forEach(entry => {
+                    if (parseFloat(entry.total_issue_qty) !== 0) {
+                        data += `<tr><td>${entry.order_no}</td><td>${entry.total_issue_qty}</td></tr>`;
+                        totalQty += parseFloat(entry.total_issue_qty);
+                    }
+                });
+
+                data += `<tr><td><strong>Total</strong></td><td><strong>${totalQty}</strong></td></tr></tbody></table>`;
+                setTimeout(function () {
+                    $("#issue-content").html(data);
+                }, 500);
+            });
+        </script>
     @endpush
 @endsection
 

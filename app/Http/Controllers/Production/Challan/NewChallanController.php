@@ -628,7 +628,7 @@ class NewChallanController extends Controller
                         'remarks' => $order['remarks'] ?? null,
                     ];
                     // // --- Only apply wash logic for specific unit/type
-                    if (!in_array($request->unit, [8, 17]) || $request->wash_type == 4) {
+                    if (!in_array($request->unit, [8, 17]) && $request->wash_type == 4) {
                         if($order['wash_delivery_qty'] < $order['transfer_qty'])
                         {
                             DB::rollBack();
@@ -2390,7 +2390,9 @@ class NewChallanController extends Controller
                  ->where('o.is_closed','<>',1)
                 ->groupBy(['po.mr_order_entry_order_id','po.clr_id'])
                 ->select(DB::raw("SUM(po.po_qty) as clr_qty"),'o.order_code','s.stl_no','b.b_id','b.b_name',
-                'po.po_ex_fty','o.order_id','s.stl_id','po.clr_id',DB::raw("GROUP_CONCAT(DISTINCT po.po_ex_fty SEPARATOR ', ') as order_delivery_date"),
+                'po.po_ex_fty','o.order_id','s.stl_id','po.clr_id',
+                DB::raw("GROUP_CONCAT(CONCAT(po.po_no, ':', po.po_ex_fty) SEPARATOR ', ') as po_date"),
+                DB::raw("GROUP_CONCAT(DISTINCT po.po_ex_fty SEPARATOR ', ') as order_delivery_date"),
                 DB::raw("CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_clr"),
                 'o.unit_id as hr_unit_id','mmc.clr_name','mmc.clr_code','mmc.clr_addt_name', 'mbr.br_id', 'mbr.br_name',
                 DB::raw("SUM(po.wash_receive_qty) as wash_receive_qty"),DB::raw("SUM(po.wash_delivery_qty) as wash_delivery_qty")
@@ -2430,6 +2432,7 @@ class NewChallanController extends Controller
                 'wash_receive_qty' =>  $q->wash_receive_qty ,
                 'wash_delivery_qty' => $q->wash_delivery_qty,
                 'order_delivery_date' => $q->order_delivery_date,
+                'po_date' => $q->po_date,
                 'cutting_qty' => $cuttingData[$q->order_clr] ?? 0,
                 'transfer_qty' => null,
                 'reject_qty' => null,

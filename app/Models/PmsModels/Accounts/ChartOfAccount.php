@@ -4,6 +4,7 @@ namespace App\Models\PmsModels\Accounts;
 
 use App\Models\Hr\Unit;
 use App\Models\PmsModels\CoaOb;
+use App\Models\PmsModels\CoaObAudit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -66,6 +67,10 @@ class ChartOfAccount extends Model
     public function openingBalances()
     {
         return $this->hasMany(CoaOb::class, 'coa_id', 'id');
+    }
+    public function openingBalancesAudit()
+    {
+        return $this->hasMany(CoaObAudit::class, 'coa_id', 'id');
     }
 
     public function costCentres()

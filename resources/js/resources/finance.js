@@ -45,3 +45,5 @@ Vue.component('income-statement', require('./../components/Finance/IncomeStateme
 Vue.component('bank-fund-flow-summary', require('./../components/Finance/BankingInformation/FundFlowSummary.vue').default); 
 Vue.component('po-audit', require('./../components/Finance/PO/Audit.vue').default); 
 Vue.component('audited-po', require('./../components/Finance/PO/AuditedPo.vue').default); 
+Vue.component('service-bill-audit', require('../components/Finance/ServiceBill/Audit.vue').default);
+Vue.component('service-bill-audited', require('../components/Finance/ServiceBill/Audited.vue').default);

@@ -15,6 +15,7 @@ Route::prefix('audit')->as('audit.')->group(function (){
     Route::post('entry-update', 'Audit\AuditController@entryUpdate');
     Route::post('entry-info', 'Audit\AuditController@getEntryInfo');
     Route::get('get-attributes', 'Audit\AuditController@getAttributes');
+    Route::get('coa', 'Audit\AuditController@coa');
 
     Route::prefix('report')->as('report.')->group(function (){
         Route::get('ledger-statement', 'Audit\AuditController@ledgerStatement');

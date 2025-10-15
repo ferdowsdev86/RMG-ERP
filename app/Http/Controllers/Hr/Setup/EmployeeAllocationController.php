@@ -252,6 +252,8 @@ class EmployeeAllocationController extends Controller
             ->orderBy('details.line_id')
             ->get();
 
+
+        // dd($efficiencyData, $dates, $lineId, $unitId, $shift);
         $sumAvg = $efficiencyData->sum(function($item) {
             return (float) $item->avg_efficiency;
         });

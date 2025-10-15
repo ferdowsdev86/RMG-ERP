@@ -553,7 +553,7 @@
     </div>
 
     <OrderPODetailsModal v-if="orderPoListModal" :order_data="order_data" @hideModal="orderPoListModal = false" />
-    <OrderCostingViewModal v-if="orderCostingModal" :order_data="order_data" :unit="serach_params.unit" @hideModal="orderCostingModal = false" />
+    <OrderCostingViewModal v-if="orderCostingModal" :order_data="order_data" @hideModal="orderCostingModal = false" />
 
   </div>
 </template>
@@ -857,6 +857,7 @@ export default {
     },
     showOrderCosting(order){
         this.order_data = order;
+        this.order_data.unit = this.serach_params.unit;
         this.orderCostingModal = true;
 
     },

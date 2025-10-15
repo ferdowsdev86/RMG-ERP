@@ -68,7 +68,7 @@
                                     <tr class="border">
                                       <td class="py-1 table-active font-weight-bold">Unit&nbsp;</td>
                                       <th class="border-right py-1">
-                                        {{ unit }}
+                                        {{ order_data.unit || '' }}
                                       </th>
                                       <td class="py-1 table-active font-weight-bold">Order Status</td>
                                       <th class="border-right py-1">
@@ -340,7 +340,7 @@
                                 <th :class="sumBy(fabricData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(fabricData, 'price_diff'), 4) }}
                                 </th>
-                                <th>{{ roundNumber(sumBy(fabricData, 'issue_qty'), 2) }}</th>
+                                <th class="fab_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'issue_qty'), 2) }}</th>
                                 <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'issue_value'), 2) }}</th>
                                 <th class="fab_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(fabricData, 'ship_value'), 2) }}</th>
                                 <th></th>
@@ -368,7 +368,7 @@
                                 <th :class="sumBy(trimsData, 'price_diff') < 0 ? 'text-red' : 'text-success'">
                                   {{ roundNumber(sumBy(trimsData, 'price_diff'), 4) }}
                                 </th>
-                                <th>{{ roundNumber(sumBy(trimsData, 'issue_qty'), 2) }}</th>
+                                <th class="trims_req_qty" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'issue_qty'), 2) }}</th>
                                 <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'issue_value'), 2) }}</th>
                                 <th class="trims_total_value" @dblclick="handleDblClick($event)">{{ roundNumber(sumBy(trimsData, 'ship_value'), 2) }}</th>
                                 <th></th>
@@ -615,7 +615,7 @@
 <script>
 export default {
   name: "OrderCostingView",
-  props: ["order_data", "unit"],
+  props: ["order_data"],
   data() {
     return {
       url: window.location.origin,
@@ -1024,5 +1024,8 @@ z-index: 12;
 tr,td,th {
   font-size: 11px !important;
   padding: 2px 5px !important;
+}
+.table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+  border-color: #dfd46a;
 }
 </style>

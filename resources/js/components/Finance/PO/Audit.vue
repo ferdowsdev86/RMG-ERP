@@ -147,7 +147,7 @@
                         <th>VAT Amount</th>
                         <th>Tax %</th>
                         <th>Tax Amount</th>
-                        <th style="width: 120px;">Attachment</th>
+                        <th style="width: 120px">Attachment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -195,7 +195,15 @@
                           <td class="text-center">
                             <a class="text-primary" @click="getPoInfo(dt.id)">{{
                               dt.reference_no
-                            }}</a> <a style="float: right;" target="_blank" :href="origin + '/pms/billing-audit/po-invoice-print/' + dt.id"><i style="font-size: 20px;" class="las la-file-invoice"></i></a>
+                            }}</a>
+                            <a
+                              style="float: right"
+                              target="_blank"
+                              :href="
+                                origin + '/pms/billing-audit/po-invoice-print/' + dt.id
+                              "
+                              ><i style="font-size: 20px" class="las la-file-invoice"></i
+                            ></a>
                           </td>
                           <td>{{ dt.createdBy }}</td>
                           <td class="text-center">
@@ -209,12 +217,21 @@
                               v-else-if="['1', '4'].includes(dt.audit_stage)"
                               >Audit Pending</label
                             >
-                            <label for="" v-else class="badge" :class="dt.bill_status == 1 ? 'badge-info' : 'badge-warning'"
-                              >
-                              <template v-if="dt.bill_status == 1">Bill Submitted</template>
-                              <template v-if="dt.bill_status == 0">Bill Not Submitted</template>
-                            </label
+                            <label
+                              for=""
+                              v-else
+                              class="badge"
+                              :class="
+                                dt.bill_status == 1 ? 'badge-info' : 'badge-warning'
+                              "
                             >
+                              <template v-if="dt.bill_status == 1"
+                                >Bill Submitted</template
+                              >
+                              <template v-if="dt.bill_status == 0"
+                                >Bill Not Submitted</template
+                              >
+                            </label>
                           </td>
                           <td class="text-center">{{ dt.unit }}</td>
                           <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
@@ -253,9 +270,11 @@
                           </td>
                           <td>
                             <template
-                              v-if="(Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
-                                    dt.g_challan ||
-                                    (Array.isArray(dt.g_vat) && dt.g_vat.length)"
+                              v-if="
+                                (Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
+                                dt.g_challan ||
+                                (Array.isArray(dt.g_vat) && dt.g_vat.length)
+                              "
                             >
                               <div class="dropdown d-inline-block">
                                 <button
@@ -269,26 +288,35 @@
                                   <i class="las la-paperclip"></i> Attachments
                                 </button>
 
-                                <div class="dropdown-menu" aria-labelledby="attachmentDropdown">
+                                <div
+                                  class="dropdown-menu"
+                                  aria-labelledby="attachmentDropdown"
+                                >
                                   <!-- g_invoice array -->
-                                   <template v-if="Array.isArray(dt.g_invoice)"
-                                    v-for="(inv, i) in dt.g_invoice">
-                                    <a v-if="inv.length > 0"
+                                  <template
+                                    v-if="Array.isArray(dt.g_invoice)"
+                                    v-for="(inv, i) in dt.g_invoice"
+                                  >
+                                    <a
+                                      v-if="inv.length > 0"
                                       :key="'inv-' + i"
                                       class="dropdown-item text-info"
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       :href="`${origin}/${inv}`"
                                     >
-                                      <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                      <i class="las la-file-invoice"></i> Invoice
+                                      {{ i + 1 }}
                                     </a>
                                   </template>
-                                  
+
                                   <!-- g_vat array -->
                                   <template
                                     v-if="Array.isArray(dt.g_vat)"
-                                    v-for="(vat, i) in dt.g_vat">
-                                    <a v-if="vat.length > 0"
+                                    v-for="(vat, i) in dt.g_vat"
+                                  >
+                                    <a
+                                      v-if="vat.length > 0"
                                       :key="'vat-' + i"
                                       class="dropdown-item text-warning"
                                       target="_blank"
@@ -298,7 +326,6 @@
                                       <i class="las la-file-alt"></i> VAT {{ i + 1 }}
                                     </a>
                                   </template>
-                                  
 
                                   <!-- g_challan single -->
                                   <a
@@ -317,10 +344,7 @@
                             <template v-else>N/A</template>
                           </td>
 
-
-
-
-                            <!-- <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
+                          <!-- <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
 
                               <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
                               <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
@@ -421,7 +445,7 @@ export default {
           po_ref_no: "",
           audited: 0,
           po_created_by: "",
-          bill_no: ""
+          bill_no: "",
         },
       },
       checkAll: false,
@@ -547,7 +571,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price) * (tax_p / 100);
+      let tax = dt.total_price * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

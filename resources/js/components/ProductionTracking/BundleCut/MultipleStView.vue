@@ -80,7 +80,7 @@
                         </span>
                       </td>
                       <td><b>Description</b></td>
-                      <td>{{ group[0].stl_description }}</td>
+                      <td colspan="3">{{ group[0].stl_description }}</td>
                     </tr>
                     <tr>
                       <td><b>Gmt. Qty</b></td>
@@ -92,15 +92,17 @@
                         </span>
                       </td>
                       <td><b>Color Qty</b></td>
-                      <td>{{ group[0].clr_qty }}, <b>Excess Cut - {{ group[0].excess_cut_prctg }}%</b></td>
+                      <td colspan="3">{{ group[0].clr_qty }}, <b>Excess Cut - {{ group[0].excess_cut_prctg }}%</b></td>
                     </tr>
-                    <tr>
+                    <tr>                      
                       <td><b>Line</b></td>
                       <td>{{ group[0].hr_line_name }}</td>
                       <td><b>Input Date</b></td>
                       <td>{{ group[0].statement_date }}</td>
                       <td><b>Style</b></td>
                       <td>{{ group[0].style_name }}</td>
+                      <td><b>Season</b></td>
+                      <td>{{ group[0].se_name }}</td>
                     </tr>
                   </tbody>
                 </table>

@@ -527,7 +527,8 @@ export default {
                 stl_description: item.stl_description,
                 order_qty: item.order_qty,
                 hr_unit_logo: item.hr_unit_logo,
-                st_sg: item.st_sg
+                st_sg: item.st_sg,
+                se_name: item.se_name,
             };
         },
         toggleSelectAll() {

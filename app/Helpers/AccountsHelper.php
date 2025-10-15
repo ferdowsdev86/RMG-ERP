@@ -298,6 +298,78 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
     return $data;
 }
 
+function accountGroupsAudit($groups = 0, $step = 0, $actions = true, $level = 1, $all = []){
+    if($step == 0){
+        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
+
+    $data = '';
+    if($groups->count() > 0){
+        foreach ($groups as $key => $group) {
+            if($level >= $step){
+                $childrenGroups = $all['groups']->where('parent_id', $group->id)->sortBy('code');
+                $accounts = $all['accounts']->where('account_group_id', $group->id)->sortBy('code');
+                $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) ? false : true;
+                $approval = view('accounting.backend.pages.approval',['object' => $group, 'table' => 'account_groups'])->render();
+                if(isset($group->parent->id) && $group->parent->is_approved != 'approved'){
+                    $approval = '';
+                }
+
+                $data .= '<tr class="group-'.$group->id.' levels level-'.($step+1).' coa" data-code="'.$group->code.'" data-name="'.$group->name.'">
+                <td><strong>'.spaces($step).$group->code.'</strong></td>
+                <td><strong>'.spaces($step).$group->name.'</strong></td>
+                <td class="text-center" style="text-align: center"><strong>['.($childrenGroups->count() > 0 ? ($group->group_code_starts_at.'-'.$group->group_code_ends_at) : ($group->coa_code_starts_at.'-'.$group->coa_code_ends_at)).']</strong></td>
+                <td class="text-center" style="text-align: center"><strong>Group</strong></td>
+                <td class="text-center" style="text-align: center"><strong>'.$group->accountClass->name.'</strong></td>
+                <td class="text-center" style="text-align: center">'.view('accounting.backend.pages.approval-stage',['object' => $group])->render().'</td>';
+                if($actions){
+                    $data .= '<td class="action-td text-center" style="text-align: center">';
+                    if(auth()->user()->can('account-groups-edit')){
+                        $data .= '<a class="btn btn-xs btn-primary" href="'.url('audit/account-groups/'.$group->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
+                    }
+
+                    if($delete && auth()->user()->can('account-groups-delete')){
+                        $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('audit.account-groups.destroy', $group->id).'" data-row-class="group-'.$group->id.'"><i class="la la-trash"></i></a>&nbsp;';
+                    }
+                    $data .= $approval.'      </td>';
+                }
+                $data .= '</tr>';
+
+                if($accounts->count() > 0){
+                    foreach($accounts as $key => $account){
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
+                        $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).' coa" data-code="'.$account->code.'" data-name="'.$account->name.'">
+                        <td>'.spaces($step, 1).$account->code.'</td>
+                        <td>'.spaces($step, 1).$account->name.($account->unit_id ? '('.optional($account->hr_unit)->hr_unit_short_name.')' : '').'</td>
+                        <td class="text-center" style="text-align: center"></td>
+                        <td class="text-center" style="text-align: center">Ledger</td>
+                        <td class="text-center" style="text-align: center"><strong>'.$group->accountClass->name.'</strong></td>
+                        <td class="text-center" style="text-align: center">'.view('accounting.backend.pages.approval-stage',['object' => $account])->render().'</td>';
+                        if($actions){
+                            $data .= '<td class="action-td text-center" style="text-align: center">';
+                            if(auth()->user()->can('chart-of-accounts-edit')){
+                                $data .= '<a class="btn btn-xs btn-primary" href="'.url('audit/coa/'.$account->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
+                            }
+
+                            if(auth()->user()->can('chart-of-accounts-delete')){
+                                $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('accounting.chart-of-accounts.destroy', $account->id).'" data-row-class="account-'.$account->id.'"><i class="la la-trash"></i></a>&nbsp;';
+                            }
+                            $data .= $approval.'  </td>';
+                        }
+                        $data .= '</tr>';
+                    }
+                }
+
+                if($childrenGroups->count() > 0){
+                    $data .= accountGroupsAudit($childrenGroups, $step+1, $actions, $level, $all);
+                }
+            }
+        }
+    }
+
+    return $data;
+}
+
 
 function accountGroupTree($groups = 0, $step = 0, $actions = true, $level = 1, $all = []){
     if($step == 0){

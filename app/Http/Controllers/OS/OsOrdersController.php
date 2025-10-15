@@ -495,7 +495,7 @@ class OsOrdersController extends Controller
                 $osQty = $mrOrd->os_qty+$ord['os_order_qty'];
                 $osStatus = $osQty >= $mrOrd->order_qty?1:2;
                 if($osQty > $mrOrd->order_qty) {
-                    $data['message'] = $ord['order_code'].' order qty '.$mrOrd->order_qty.' exists OS qty'.$osQty;
+                    $data['message'] = $ord['order_code'].' actual order qty '.$mrOrd->order_qty.' can not be less than OS order qty'.$osQty;
                     DB::rollback();
                     return $data;
                 }
@@ -728,7 +728,7 @@ class OsOrdersController extends Controller
                     ->exists();
 
                 if ($productionExists) {
-                    return $this->response->jsonRespond([], 'This order has already been entered into production.', 'error', 500);
+                    return $this->response->jsonRespond([], 'This order has already been entered into production.', 'error', 200);
                 }
 
                 // Update unit ID if changed
@@ -759,7 +759,7 @@ class OsOrdersController extends Controller
 
                     if (empty($order['os_unit_id']) || empty($order['month_year']) || empty($order['odd']) || empty($order['cm'])) {
                         DB::rollBack();
-                        return $this->response->jsonRespond([], 'Some fields are required for new orders', 'error', 500);
+                        return $this->response->jsonRespond([], 'Some fields are required for new orders', 'error', 200);
                     }
 
                     $insOrd = collect($order)->only([
@@ -838,7 +838,7 @@ class OsOrdersController extends Controller
 
             $osStatus = $osOrderQty === 0 ? 0 : ($osOrderQty < $mrOrderQty ? 2 : 1);
             if($osOrderQty > $mrOrderQty) {
-                return $this->response->jsonRespond([], $ordInfo['os_order_code']. ' order qty '.$mrOrderQty.' exists OS qty'.$osOrderQty, 'error', 500);
+                return $this->response->jsonRespond([], $ordInfo['os_order_code']. ' actual order qty '.$mrOrderQty.' can not be less than OS order qty '.$osOrderQty, 'error', 200);
             }
             DB::table('mr_order_entry')
                 ->where('order_id', $ordInfo['mr_order_id'])
@@ -848,7 +848,7 @@ class OsOrdersController extends Controller
             return $this->response->jsonRespond([], 'Successfully Updated Order');
         } catch (\Exception $e) {
             DB::rollback();
-            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 200);
         }
     }
 
@@ -1163,7 +1163,7 @@ class OsOrdersController extends Controller
             
             return $this->response->jsonRespond($data, null);
         } catch (\Exception $e) {
-            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 200);
         }
     }
 
@@ -1239,7 +1239,7 @@ class OsOrdersController extends Controller
             $data['clr_total'] = collect($data['clr_data'])->sum('remaining_transfer')??0;
             return $this->response->jsonRespond($data, null);
         } catch (\Exception $e) {
-            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 200);
         }
     }
 
@@ -1302,7 +1302,7 @@ class OsOrdersController extends Controller
             return $this->response->jsonRespond($data, 'Successfully Transfer Order');
         } catch (\Exception $e) {
             DB::rollback();
-            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 200);
         }
     }
 }

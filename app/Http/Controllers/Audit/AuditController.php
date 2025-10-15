@@ -35,6 +35,10 @@ class AuditController extends Controller{
     	return view('audit.index');
     }
 
+    public function coa(){
+        return view('audit.coa');
+    }
+
     public function entrySave(Request $req){
         // $req->validate([
         //     'unit_id' => 'required',

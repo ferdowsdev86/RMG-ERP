@@ -659,7 +659,7 @@ class ExportEntryController extends Controller
             epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-            epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
+            epo.discount_amount,c.cnt_name,st.stl_no,CASE WHEN o.mr_buyer_b_id = 184 THEN CONCAT(st.stl_no,' | ',m.clr_name) ELSE m.clr_name END as clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
             epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status,
             epo.actual_unit_price as actual_upx,epo.transfer_qty,epo.transfer_ctn_qty,epo.actual_value")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')

@@ -236,8 +236,8 @@
                 <div class="form-group">
                     <label for="shift" class="text-primary"><i class="fa fa-layer-group"></i> Shift</label>
                     <select id="shift" class="form-control required">
-                        <option value="2">Day</option>
-                         <option value="1">Night</option>
+                        <option value="1">Day</option>
+                         <option value="2">Night</option>
                     </select>
                 </div>
             </div>
@@ -513,53 +513,117 @@ $(document).ready(function () {
               }
 
 
+              // trades.forEach((trade, tradeIndex) => {
+              //     let tradeLevel = data.tradeLevel;
+              //     let rateAmount = 0;
+              //     let tradeRows = tradeLevel[parseInt(trade.id)] || [];
+              //     avgRate = Math.ceil(parseFloat(avgRate));
+
+              //     tradeRows.forEach(val => {
+              //         let start = parseFloat(val.percent_start);
+              //         let end = parseFloat(val.percent_end);
+              //         if (avgRate >= start && avgRate <= end) {
+
+              //           if (parseInt(data.operationType) === 2) {
+              //             console.log({val})
+              //               rateAmount = parseFloat(val.sewing_amount);
+              //               $("#line_type").text("(Sewing)");
+              //           } else if (parseInt(data.operationType) === 3) {
+              //               $("#line_type").text("(Finishing)");
+              //               rateAmount = parseFloat(val.finishing_amount);
+              //           }
+              //         }
+              //     });
+              //     console.log({rateAmount});
+              //     let total = 0;
+              //     let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}"><td class="font-weight-bold">${trade.name}</td>`;
+
+              //     selectedDates.forEach((date, dateIndex) => {
+              //         let count = 0;
+              //         if(empData[trade.id] && empData[trade.id][date]) count = empData[trade.id][date];
+              //         total += count;
+
+
+              //         row += `
+              //           <td>
+              //             <div class="employee-count-container">
+              //               <span class="employee-count">${count}</span>
+              //               <button type="button" class="edit-employee-btn"
+              //                       data-trade-id="${trade.id}"
+              //                       data-trade-name="${trade.name}"
+              //                       data-date="${date}"
+              //                       data-row-index="${tradeIndex}"
+              //                       data-cell-index="${dateIndex + 1}">
+              //                 <i class="fa fa-edit"></i>
+              //               </button>
+              //             </div>
+              //           </td>`;
+              //     });
+
+              //     let amount = (total * rateAmount).toFixed(2);
+
+              //     row += `
+              //         <td class="font-weight-bold text-primary">${total}</td>
+              //         <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
+              //         <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
+              //         <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
+              //     </tr>`;
+
+              //     $('#allocationTable tbody').append(row);
+              // });
+
+
+              avgRate = Math.ceil(parseFloat(avgRate)) || 0;
+
+              avgRate = Math.ceil(parseFloat(avgRate)) || 0;
+
               trades.forEach((trade, tradeIndex) => {
                   let tradeLevel = data.tradeLevel;
                   let rateAmount = 0;
                   let tradeRows = tradeLevel[parseInt(trade.id)] || [];
-                  avgRate = Math.ceil(parseFloat(avgRate));
 
-                  tradeRows.forEach(val => {
 
-                      let start = parseFloat(val.percent_start);
-                      let end = parseFloat(val.percent_end);
-                      if (avgRate >= start && avgRate <= end) {
-                        if (parseInt(data.operationType) === 2) {
-                            rateAmount = parseFloat(val.sewing_amount);
-                            $("#line_type").text("(Sewing)");
-                        } else if (parseInt(data.operationType) === 3) {
-                            $("#line_type").text("(Finishing)");
-                            rateAmount = parseFloat(val.finishing_amount);
-                        } else {
-                            rateAmount = 0;
-                        }
-
-                      }
+                  let matchedRate = tradeRows.find(val => {
+                      let start = parseFloat(val.percent_start) || 0;
+                      let end = parseFloat(val.percent_end) || 0;
+                      return avgRate >= start && avgRate <= end;
                   });
 
+                  if (matchedRate) {
+                      if (parseInt(data.operationType) === 2) {
+                          rateAmount = parseFloat(matchedRate.sewing_amount) || 0;
+                          $("#line_type").text("(Sewing)");
+                      } else if (parseInt(data.operationType) === 3) {
+                          rateAmount = parseFloat(matchedRate.finishing_amount) || 0;
+                          $("#line_type").text("(Finishing)");
+                      }
+                  }
+
+                  console.log({trade: trade.name, rateAmount}); // Check first matched rate
+
+                  // Generate table row
                   let total = 0;
-                  let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}"><td class="font-weight-bold">${trade.name}</td>`;
+                  let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}">
+                              <td class="font-weight-bold">${trade.name}</td>`;
 
                   selectedDates.forEach((date, dateIndex) => {
-                      let count = 0;
-                      if(empData[trade.id] && empData[trade.id][date]) count = empData[trade.id][date];
+                      let count = (empData[trade.id] && empData[trade.id][date]) ? empData[trade.id][date] : 0;
                       total += count;
 
-
                       row += `
-                        <td>
-                          <div class="employee-count-container">
-                            <span class="employee-count">${count}</span>
-                            <button type="button" class="edit-employee-btn"
-                                    data-trade-id="${trade.id}"
-                                    data-trade-name="${trade.name}"
-                                    data-date="${date}"
-                                    data-row-index="${tradeIndex}"
-                                    data-cell-index="${dateIndex + 1}">
-                              <i class="fa fa-edit"></i>
-                            </button>
-                          </div>
-                        </td>`;
+                          <td>
+                            <div class="employee-count-container">
+                              <span class="employee-count">${count}</span>
+                              <button type="button" class="edit-employee-btn"
+                                      data-trade-id="${trade.id}"
+                                      data-trade-name="${trade.name}"
+                                      data-date="${date}"
+                                      data-row-index="${tradeIndex}"
+                                      data-cell-index="${dateIndex + 1}">
+                                <i class="fa fa-edit"></i>
+                              </button>
+                            </div>
+                          </td>`;
                   });
 
                   let amount = (total * rateAmount).toFixed(2);
@@ -573,6 +637,8 @@ $(document).ready(function () {
 
                   $('#allocationTable tbody').append(row);
               });
+
+
 
 
               $(document).on('input', '.rate', function () {
@@ -1033,7 +1099,7 @@ $(document).ready(function () {
                             timer: 2000, // ⏱ auto-close after 2 seconds
                             timerProgressBar: true, // optional progress bar
                         });
-                        console.log('Saved/Updated records:', response.data);
+
                         } else {
                         Swal.fire({
                             icon: 'error',

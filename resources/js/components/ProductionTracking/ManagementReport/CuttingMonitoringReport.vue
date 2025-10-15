@@ -98,7 +98,7 @@
                                     <td class="text-center text-nowrap">{{ item['S/S Input Date'] }}</td>
                                     <td class="text-center text-nowrap" style="background-color: #ceebee;">{{ item['plan_ftl_date'] }}</td>
                                     <td class="text-center text-nowrap">{{ item['FTL Input Date'] }}</td>
-                                    <td class="text-center text-nowrap" style="background-color: #ceebee;">{{ item['plan_bank_in_date'] }}</td>
+                                    <td class="text-center text-nowrap" style="background-color: #ceebee;">{{ item['plan_start_in_date'] }}</td>
                                     <td class="text-center text-nowrap">{{ item['Input start date'] }}</td>
                                     <td class="text-center text-nowrap" style="background-color: #ceebee;">{{ item['plan_last_in_date'] }}</td>
                                     <td class="text-center text-nowrap">{{ item['Last Input date'] }}</td>
@@ -142,7 +142,7 @@
                         </div>
 
                         <div class="form-group mb-3 has-float-label">
-                            <input type="date" v-model="editingRow['plan_bank_in_date']" class="form-control" />
+                            <input type="date" v-model="editingRow['plan_start_in_date']" class="form-control" />
                             <label>Plan Input Start Date</label>
                         </div>
 

@@ -119,7 +119,7 @@ class CuttingMonitoringReportController extends Controller
             cmr.remarks2,
             cmr.plan_s_s_date,
             cmr.plan_ftl_date,
-            cmr.plan_bank_in_date,
+            cmr.plan_start_in_date,
             cmr.plan_last_in_date
         FROM
             bundle_enriched be
@@ -160,7 +160,7 @@ class CuttingMonitoringReportController extends Controller
     public function updateRemarks()
     {
         // dd(request()->all());
-        // try {
+        try {
             $stl_id  = request()->stl_id;
             $order_id = request()->order_id;
             $clr_id  = request()->clr_id;
@@ -171,7 +171,7 @@ class CuttingMonitoringReportController extends Controller
             // Date 
             $plan_s_s_date = request()->plan_s_s_date;
             $plan_ftl_date = request()->plan_ftl_date;
-            $plan_bank_in_date = request()->plan_bank_in_date;
+            $plan_start_in_date = request()->plan_start_in_date;
             $plan_last_in_date = request()->plan_last_in_date;
 
             // $column = $type == 1 ? 'remarks1' : 'remarks2';
@@ -188,7 +188,7 @@ class CuttingMonitoringReportController extends Controller
                     'remarks2'     => $remarks2,
                     'plan_s_s_date' => $plan_s_s_date,
                     'plan_ftl_date' => $plan_ftl_date,
-                    'plan_bank_in_date' => $plan_bank_in_date,
+                    'plan_start_in_date' => $plan_start_in_date,
                     'plan_last_in_date' => $plan_last_in_date,
                     'updated_at' => now(),
                     'created_at' => now(),
@@ -202,13 +202,13 @@ class CuttingMonitoringReportController extends Controller
                 'message' => 'Remarks saved successfully!'
             ], 200);
 
-        // } catch (Exception $ex) {
-        //     return response()->json([
-        //         'status' => 'error',
-        //         'message' => 'Something went wrong!',
-        //         'error' => $ex->getMessage(),
-        //     ], 400);
-        // }
+        } catch (Exception $ex) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong!',
+                'error' => $ex->getMessage(),
+            ], 400);
+        }
     }
 
 }

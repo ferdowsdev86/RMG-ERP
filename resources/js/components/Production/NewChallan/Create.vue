@@ -1786,7 +1786,7 @@ export default {
                 req_type: null,
                 outside_receive_type:1
             },
-            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return',value:4}],
+            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             remarks_types: [

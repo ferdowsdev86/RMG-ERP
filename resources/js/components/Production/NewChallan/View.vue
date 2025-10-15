@@ -292,7 +292,7 @@
                                     </td>
                                     <td>
                                         <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : (parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' :  (parseInt(resultData.master_data.wash_type) === 3 ? 'Rhinestone' : 'Return Production')) }}
                                         </template> 
                                     </td>
                                 </tr>

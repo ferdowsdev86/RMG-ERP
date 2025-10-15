@@ -82,7 +82,7 @@
 
                         <tbody>
                             <template v-if="tableData.details.length > 0">
-                                <tr v-for="(item, i) in tableData.details" :key="i">
+                                <tr v-for="(item, i) in tableData.details" :key="i" @click="openRemarksInputModal(item, 'remarks2', i)">
                                     <td class="text-nowrap">{{ item.Line }}</td>
                                     <td class="text-nowrap">{{ item.Style }}</td>
                                     <td class="text-nowrap">{{ item.Color }}</td>
@@ -102,7 +102,7 @@
                                     <td class="text-center text-nowrap">{{ item['Input start date'] }}</td>
                                     <td class="text-center text-nowrap" style="background-color: #ceebee;">{{ item['plan_last_in_date'] }}</td>
                                     <td class="text-center text-nowrap">{{ item['Last Input date'] }}</td>
-                                    <td class="text-center text-nowrap" @click="openRemarksInputModal(item, 'remarks2', i)">
+                                    <td class="text-center text-nowrap">
                                         {{ item.remarks2 }}
                                     </td>
                                 </tr>

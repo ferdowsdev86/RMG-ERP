@@ -89,7 +89,7 @@
                                     <template v-for="(pi,i) in fields.pi_data">
                                         <div class="card border" style="z-index:999;overflow: visible !important;">
                                             <div class="card-header bg-white py-1 border d-flex justify-content-between">
-                                                <strong>PI NO. : {{ pi.pi_no }}</strong>
+                                                <strong>PI NO. : <a target="_blank" :href="base_url+'/merch/proforma_invoice/pi_report/'+pi.pi_id">{{ pi.pi_no }}</a></strong>
                                                 <button @click="pi.expand = !pi.expand" type="button" class="btn btn-sm" :class="pi.expand ? 'btn-outline-danger' : 'btn-outline-success'"><i class="fa" :class="pi.expand ? 'fa-angle-up' : 'fa-angle-down'"></i></button>
                                             </div>
                                             <div class="card-body p-2" v-show="pi.expand">
@@ -591,6 +591,7 @@ export default {
     },
     data() {
         return {
+            base_url: window.location.origin,
             loading:true,
             btnLoader:false,
             shades:[],

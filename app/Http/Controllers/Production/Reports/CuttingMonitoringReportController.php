@@ -116,7 +116,11 @@ class CuttingMonitoringReportController extends Controller
             MIN(CASE WHEN be.production_type = 4 THEN be.statement_date END) AS `FTL Input Date`,
             MIN(CASE WHEN be.production_type = 2 THEN be.statement_date END) AS `Input start date`,
             MAX(be.statement_date) AS `Last Input date`,
-            cmr.remarks2
+            cmr.remarks2,
+            cmr.plan_s_s_date,
+            cmr.plan_ftl_date,
+            cmr.plan_bank_in_date,
+            cmr.plan_last_in_date
         FROM
             bundle_enriched be
         LEFT JOIN requisition_totals rt ON rt.order_id = be.order_id AND rt.clr_id = be.clr_id
@@ -155,13 +159,20 @@ class CuttingMonitoringReportController extends Controller
 
     public function updateRemarks()
     {
-        try {
+        // dd(request()->all());
+        // try {
             $stl_id  = request()->stl_id;
             $order_id = request()->order_id;
             $clr_id  = request()->clr_id;
             // $type    = request()->type;
             $remarks1 = request()->remarks1;
             $remarks2 = request()->remarks2;
+
+            // Date 
+            $plan_s_s_date = request()->plan_s_s_date;
+            $plan_ftl_date = request()->plan_ftl_date;
+            $plan_bank_in_date = request()->plan_bank_in_date;
+            $plan_last_in_date = request()->plan_last_in_date;
 
             // $column = $type == 1 ? 'remarks1' : 'remarks2';
 
@@ -175,24 +186,29 @@ class CuttingMonitoringReportController extends Controller
                 [
                     'remarks1'     => $remarks1,
                     'remarks2'     => $remarks2,
+                    'plan_s_s_date' => $plan_s_s_date,
+                    'plan_ftl_date' => $plan_ftl_date,
+                    'plan_bank_in_date' => $plan_bank_in_date,
+                    'plan_last_in_date' => $plan_last_in_date,
                     'updated_at' => now(),
                     'created_at' => now(),
                     'created_by' => auth()->user()->id
                 ]
             );
+            
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Remarks saved successfully!'
             ], 200);
 
-        } catch (Exception $ex) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Something went wrong!',
-                'error' => $ex->getMessage(),
-            ], 400);
-        }
+        // } catch (Exception $ex) {
+        //     return response()->json([
+        //         'status' => 'error',
+        //         'message' => 'Something went wrong!',
+        //         'error' => $ex->getMessage(),
+        //     ], 400);
+        // }
     }
 
 }

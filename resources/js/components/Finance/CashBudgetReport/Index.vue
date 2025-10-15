@@ -102,7 +102,11 @@
                     <tbody>
                       <tr v-for="(dt, i) in report_data" :key="i">
                         <td class="text-center">{{ i + 1 }}</td>
-                        <td class="font-weight-bold">{{ dt.coa_name }}</td>
+                        <td>
+                          <a class="text-primary" @click="getCoaDetails(dt)">{{
+                            dt.coa_name
+                          }}</a>
+                        </td>
                         <template v-if="parseFloat(unit_cost_centers.length)">
                           <td
                             v-for="(dt2, j) in unit_cost_centers"
@@ -141,18 +145,122 @@
         </div>
       </div>
     </div>
+
+    <div
+      v-if="details_data_modal_loader"
+      id="right_modal_item"
+      role="dialog"
+      aria-labelledby="right_modal_item"
+      class="modal right fade show"
+      aria-modal="true"
+      style="display: block; background: rgba(0, 0, 0, 0.5)"
+    >
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header align-items-center">
+            <h5 class="modal-title capitalize" id="modal-title-right">Cash Budget</h5>
+            <a @click="details_data_modal_loader = false">
+              <i class="fa fa-times-circle text-danger fa-2x"></i>
+            </a>
+          </div>
+          <div class="modal-body pt-0">
+            <div class="modal-content-result content-result" id="body_result_section">
+              <div class="row" v-if="details_data_loader">
+                <div class="col">
+                  <div class="panel">
+                    <div class="panel-body pt-5">
+                      <div class="pageload report-section-fixed">
+                        <div class="animationLoading">
+                          <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                          </div>
+                          <div id="four"></div>
+                          <div id="five"></div>
+                          <div id="six"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row" v-else>
+                <div class="col-md-12 pt-3">
+                  <table class="table table-bordered" id="exportExcelData">
+                    <thead>
+                      <tr class="bg-primary text-center">
+                        <td>Sl</td>
+                        <td>Unit</td>
+                        <td>Ledger Head</td>
+                        <td>Date</td>
+                        <td>Code</td>
+                        <td>Amount</td>
+                      </tr>
+                    </thead>
+                    <tbody v-for="(row, k) in details_data" :key="k">
+                      <!-- Cost Center Header -->
+                      <tr class="bg-gray font-weight-bold">
+                        <td colspan="6">{{ row.cost_center }}</td>
+                      </tr>
+
+                      <!-- Entries -->
+                      <tr v-for="(dt, i) in row.entries" :key="`${k}-${i}`">
+                        <td class="text-center">{{ i + 1 }}</td>
+                        <td class="text-center">{{ dt.unit }}</td>
+                        <td class="text-center">{{ dt.coa_name }}</td>
+                        <td class="text-center">{{ dt.date }}</td>
+                        <td class="text-center">
+                          <a class="text-primary" @click="journalView(dt.id)">{{
+                            dt.code
+                          }}</a>
+                        </td>
+                        <td class="text-right">{{ parseFloat(dt.amount).toFixed(2) }}</td>
+                      </tr>
+
+                      <!-- Total -->
+                      <tr class="font-weight-bold">
+                        <td colspan="5" class="text-right">Total</td>
+                        <td class="text-right">
+                          {{ parseFloat(row.total_amount).toFixed(2) }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <PaymentJournal
+      v-if="journalModal"
+      :item="journal_data"
+      :entry_ids="entry_ids"
+      :vat_tax="vat_tax_journal_data"
+      @hideModal="journalModal = false"
+    />
   </div>
 </template>
 
 <script>
 import * as XLSX from "xlsx";
 import moment from "moment";
+import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
 export default {
   name: "MonthlyBudgetReport",
+  components: { PaymentJournal },
   data() {
     return {
+      journalModal: false,
+      entryData: [],
       data_loader: false,
       report_data: [],
+      details_data_loader: false,
+      details_data_modal_loader: false,
+      details_data: [],
       unit_cost_centers: [],
       cash_bank_filters: ["Cash", "Bank"],
       fields: {
@@ -201,6 +309,28 @@ export default {
     },
   },
   methods: {
+    journalView(data) {
+      this.entry_ids = [data];
+      this.vat_tax_journal_data = 0;
+      this.journalModal = true;
+      this.journal_data = data;
+    },
+    async getCoaDetails(dt) {
+      console.log(dt);
+      this.details_data_loader = this.details_data_modal_loader = true;
+      this.details_data = [];
+      await axios
+        .get("/accounting/cash-budget-data/" + dt.coa_id, { params: this.fields })
+        .then((res) => {
+          console.log(res);
+          this.details_data = res.data;
+          console.log(this.details_data);
+          this.details_data_loader = false;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    },
     getUnitCostCenter() {
       this.unit_cost_centers = this.cost_centers.filter(
         (item) => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id)
@@ -250,7 +380,7 @@ export default {
       const sheetData = [];
 
       // Title row
-      sheetData.push(["Cash Budget Report"]);
+      sheetData.push(["Cash Budget"]);
 
       // Empty row
       sheetData.push([]);

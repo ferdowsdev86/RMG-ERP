@@ -3,6 +3,13 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //service bill audit for AIT provision
+    Route::get('service-bill-audit', 'BillTracking\BillTrackingController@sc_bill_audit');
+    Route::get('service-bill-audited', 'BillTracking\BillTrackingController@sc_bill_audited');
+    Route::post('service-bill-audit', 'BillTracking\BillTrackingController@sc_bill_audit_save');
+    Route::get('service-bill-audit-data', 'BillTracking\BillTrackingController@sc_bill_audit_data');
+
+    //po bill audit for AIT provision
     Route::get('audited-po-list', 'Pms\Purchase\PurchaseController@audited_po');
     Route::get('po-audit', 'Pms\Purchase\PurchaseController@po_audit');
     Route::get('po-audit-data', 'Pms\Purchase\PurchaseController@po_audit_data');
@@ -18,6 +25,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
     Route::get('cash-budget', 'Myaccounting\BudgetController@index');
     Route::get('cash-budget-data', 'Myaccounting\BudgetController@getData');
+    Route::get('cash-budget-data/{coa_id}', 'Myaccounting\BudgetController@getDataDetails');
     Route::post('cash-budget/data-transfer', 'Myaccounting\BudgetController@dataTransfer');
     Route::post('cash-budget/data-input', 'Myaccounting\BudgetController@dataInput');
     Route::get('budget/dept-budget-data/{id}', 'Myaccounting\BudgetController@deptBudgetData');

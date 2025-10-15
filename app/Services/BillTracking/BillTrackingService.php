@@ -1579,6 +1579,7 @@ class BillTrackingService
 
     public function payable_create_journal($billReceive)
     {
+        // dd(3);
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -1608,6 +1609,59 @@ class BillTrackingService
                     'root_currency' => $billReceive->currency
                 ]);
             }
+
+            //ait provision code start
+            $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
+            $ait_entry_data = [];
+            $ait_entry_data[] = [
+                'cost_centre_id' => $cost_center,
+                'chart_of_account_id' => $mbm_bt->coa_id,
+                'debit' => $billReceive->tax_amount + $billReceive->vat_amount,
+                'credit' => 0,
+                'narration' => 'AIT Provision',
+                'type' => 'po-bill-ait-provision',
+                'source' => $billReceive->id
+            ];
+            if($billReceive->vat_amount > 0){
+                $ait_entry_data[] = [
+                    'cost_centre_id' => $cost_center,
+                    'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
+                    'debit' => 0,
+                    'credit' => $billReceive->vat_amount,
+                    'narration' => 'AIT Provision',
+                    'type' => 'service-bill-ait-provision',
+                    'source' => $billReceive->id
+                ];
+            }
+            if($billReceive->tax_amount > 0){
+                $ait_entry_data[] = [
+                    'cost_centre_id' => $cost_center,
+                    'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
+                    'debit' => 0,
+                    'credit' => $billReceive->tax_amount,
+                    'narration' => 'AIT Provision',
+                    'type' => 'service-bill-ait-provision',
+                    'source' => $billReceive->id
+                ];
+            }
+
+            $ait_json_data = (object)[
+                'source_point' => 'Service BILL',
+                'show_json_data' => 1,
+                'compliance' => $billReceive->compliance_status,
+                'details' => [
+                    ['key'=> 'Invoice NO.','value'=> $billReceive->invoice_no],
+                    // ['key'=> 'SUPPLIER','value'=> $billReceive->supplier->name],
+                    ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill_amount,2,'.',',')],
+                    ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($billReceive->vat_amount,2,'.',',')],
+                    ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($billReceive->tax_amount,2,'.',',')],
+                    ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill_amount,2,'.',',')],
+                    ['key'=> 'DATE','value'=> date('d-M-y',strtotime($billReceive->bill_of_date))],
+                ],
+                'subject_id' => $billReceive->id,
+                'subject_type' => 'service-bill-ait-provision',
+            ];
+            //ait provision code end
 
             $debit_acc_id = $credit_acc_id = '';
             // if(in_array($billReceive->bill_receive_type,[13]))//Insurance charge (import)
@@ -1760,6 +1814,24 @@ class BillTrackingService
                     ]);
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                    if($billReceive->compliance_status == 1){
+                        saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $item_data, $exchangeRateId, 0, 0, 0, 0,$json_data);
+                    }
+
+                    if(($billReceive->vat_amount + $billReceive->tax_amount) > 0){
+                        if(collect($ait_entry_data)->sum('debit') != collect($ait_entry_data)->sum('credit')){
+                            DB::rollback();
+                            $data['status'] = 'error';
+                            $data['message'] = 'Debit and credit amount mismatch on AIT Provision!';
+                            return response()->json($data);
+                        }
+
+                        saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchangeRateId, 0, 0, 0, 0, $ait_json_data);
+                        if($billReceive->compliance_status == 1){
+                            saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchangeRateId, 0, 0, 0, 0, $ait_json_data);
+                        }
+                    }
+
                     if($billReceive->supplier_id)
                     {
                         if($billReceive->bill_receive_type == 1 && $billReceive->tr_bill_type->ledger == 1)

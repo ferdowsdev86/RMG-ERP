@@ -627,6 +627,7 @@ class BudgetController extends Controller{
             $row = [
                 'coa_name' => $coa_name,
                 'coa_code' => $items->first()->coa_code ?? '',
+                'coa_id' => $items->first()->id ?? '',
                 'total' => 0,
             ];
 
@@ -644,5 +645,86 @@ class BudgetController extends Controller{
             return $row;
         })->values(); // reset keys
         return $report_data;
+    }
+
+    public function getDataDetails(Request $req, $coa_id){
+        $unit_id = $req->unit_id;
+        $from_date = $req->from_date ?? '2024-11-01';
+        $to_date = $req->to_date ?? date('Y-m-t');
+        $coa_ids = [647,913,914,915,916,919,920,921,1011,1012,1016,1115];
+        $bank_n_hand_cash = [156,157];
+
+        $cost_centers = CostCentre::where('hr_unit_id', $unit_id)->pluck('id')->toArray();
+        // Fetch all cost centers to know which columns to build
+        $costCenters = CostCentre::where('hr_unit_id', $unit_id)
+            ->select('id', 'name')
+            ->get();
+        $entry_ids = DB::table('pms.entry_items as ei')
+        ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+        ->join('pms.entries as e','ei.entry_id', 'e.id')
+        ->where('ei.debit_credit', 'C')
+        ->where('ei.amount', '>', 0)
+        ->whereBetween('e.date', [$from_date, $to_date])
+        ->when($unit_id,function($q) use ($unit_id){
+            $q->where('ei.unit_id', $unit_id);
+        })
+        ->whereIn('ei.cost_centre_id', $cost_centers)
+        ->when($req->cash_bank_filter, function($q) use ($req, $coa_ids, $bank_n_hand_cash){
+            if($req->cash_bank_filter == 'Cash'){
+                $q->whereIn('ei.chart_of_account_id', $coa_ids);
+            } else if($req->cash_bank_filter == 'Bank'){
+                $q->whereIn('coa.account_group_id', $bank_n_hand_cash);
+            }
+        })
+        ->pluck('ei.entry_id')
+        ->unique();
+
+        $qry = DB::table('pms.chart_of_accounts as coa')
+            ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
+            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
+            ->leftJoin('hr_unit as un', 'un.hr_unit_id', 'e.unit_id')
+            ->select(
+                'e.date',
+                'e.code',
+                'e.id',
+                'cc.name as cost_center',
+                'cc.id as cost_center_id',
+                'ei.amount',
+                'un.hr_unit_short_name as unit',
+                'coa.name as coa_name'
+            )
+            ->havingRaw('amount > 0')
+            ->where('ei.debit_credit', 'D')
+            ->whereIn('ei.cost_centre_id', $cost_centers)
+            ->where('ei.chart_of_account_id', $coa_id)
+            ->whereIn('ei.entry_id', $entry_ids)
+            ->whereBetween('e.date', [$from_date, $to_date])
+            ->when($unit_id,function($q) use ($unit_id){
+                $q->where('ei.unit_id', $unit_id);
+            })
+            ->orderBy('cc.name', 'asc')
+            ->orderBy('e.date', 'asc')
+            ->get()
+            ->groupBy('cost_center')
+            ->map(function($group){
+                return [
+                    'cost_center' => $group->first()->cost_center,
+                    'cost_center_id' => $group->first()->cost_center_id,
+                    'total_amount' => $group->sum('amount'),
+                    'entries' => $group->map(function($row){
+                        return [
+                            'date' => $row->date,
+                            'code' => $row->code,
+                            'id' => $row->id,
+                            'amount' => $row->amount,
+                            'unit' => $row->unit,
+                            'coa_name' => $row->coa_name,
+                        ];
+                    })
+                ];
+            })
+            ->values();
+        return $qry;
     }
 }

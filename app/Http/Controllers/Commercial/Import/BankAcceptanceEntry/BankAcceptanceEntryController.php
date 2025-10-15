@@ -820,6 +820,9 @@ class BankAcceptanceEntryController extends Controller
                     }
 
 
+                }else{
+                    DB::rollBack();
+                    return ['status' => false,'message' => 'Supplier payable account missing'];
                 }
             }else{
                 $accpt_jnl_flag = true;
@@ -902,6 +905,7 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }
                 $accpt_comm_accounts = $data->acceptance_commission_accounts;
+
                 foreach ($accpt_comm_accounts as $key => &$value) {
 
                     if(!in_array($value['id'],$not_changed))

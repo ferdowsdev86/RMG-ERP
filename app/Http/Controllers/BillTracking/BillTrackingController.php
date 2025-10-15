@@ -72,22 +72,22 @@ class BillTrackingController extends Controller{
         ->where('verify_status', $e->audited)
         //BillReceive::where('verify_status', $e->audited)
         ->when($e->audited === 0, function($q){
-            $q->whereNotIn('status', [9, 16]);
+            $q->whereNotIn('br.status', [9, 16]);
         })
         ->when($e->unit_id, function($q) use ($e){
-            $q->whereIn('unit_id', $e->unit_id);
+            $q->whereIn('br.unit_id', $e->unit_id);
         })
         ->when($e->from_date, function($q) use ($e){
-            $q->whereDate('created_at', '>', $e->from_date);
+            $q->whereDate('br.created_at', '>', $e->from_date);
         })
         ->when($e->from_date && $e->to_date, function($q) use ($e){
-            $q->whereBetween('created_at', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
+            $q->whereBetween('br.created_at', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
         })
         ->when($e->bill_created_by, function($q) use ($e){
-            $q->where('author_id', $e->bill_created_by);
+            $q->where('br.author_id', $e->bill_created_by);
         })
         ->when($e->invoice_no, function($q) use ($e){
-            $q->where('invoice_no', $e->invoice_no);
+            $q->where('br.invoice_no', $e->invoice_no);
         })
         ->select(
             'br.id', 

@@ -58,7 +58,7 @@ class NewChallanController extends Controller
 
     public function index()
     {
-        $data['unit']       = Unit::where('hr_unit_id','<>',5)->get();
+        $data['unit']       = !auth()->user()->hasRole('Super Admin') && !auth()->user()->can("GSL Challan") ? Unit::whereNotIn('hr_unit_id',[5,16])->get() : Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer']      = buyer_4_select();
         $data['items']      = collect(item_by_id())
                     ->filter(fn($item) => in_array($item->mcat_id, [2, 3]))
@@ -76,7 +76,7 @@ class NewChallanController extends Controller
         $data['uom']        = uom_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['req_type']   = request()->has('type') ? request()->type : '';
-        $data['os_units']        = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
+        $data['os_units']   = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
 
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
@@ -226,6 +226,12 @@ class NewChallanController extends Controller
             })
             ->when(auth()->user()->id == 425, function ($q) {
                 $q->where("pcm.unit_id", 2);
+            })
+            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->can("GSL Challan"),function($q){
+                $q->whereNull('pcm.os_unit_id')
+                ->where(function($p){
+                    $p->where("unit_id",'<>',16)->orWhere('to_unit_id','<>',16);
+                });
             })
             ->get();
 

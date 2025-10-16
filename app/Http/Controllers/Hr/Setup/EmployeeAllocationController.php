@@ -166,26 +166,52 @@ class EmployeeAllocationController extends Controller
         //     ->groupBy('emp.trade_id', 'att.in_date')
         //     ->get();
 
+        // $attendanceEmployees = DB::table("{$tableName} as att")
+        //     ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
+        //     ->select(
+        //         'emp.trade_id',
+        //         'att.in_date as date',
+        //         DB::raw('COUNT(emp.as_id) as total_employees'),
+        //         DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees"),
+        //         // DB::raw($shift == 1 ? "'Night'" : "'Day' as shift")
+        //     )
+        //     ->whereNotNull('emp.trade_id')
+        //     // ->when($shift == 1, function($query) {
+        //     //     $query->where('night_flag', 1);
+        //     // }, function($query) {
+        //     //     $query->where('night_flag', '!=', 1);
+        //     // })
+        //     // ->where('emp.as_unit_id', $unitId)
+        //     ->where('att.line_id', $lineId)
+        //     ->whereIn('att.in_date', $dates)
+        //     ->groupBy('emp.trade_id', 'att.in_date')
+        //     ->get();
+
         $attendanceEmployees = DB::table("{$tableName} as att")
             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
             ->select(
                 'emp.trade_id',
                 'att.in_date as date',
                 DB::raw('COUNT(emp.as_id) as total_employees'),
-                DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees"),
-                // DB::raw($shift == 1 ? "'Night'" : "'Day' as shift")
+                DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees")
             )
             ->whereNotNull('emp.trade_id')
-            // ->when($shift == 1, function($query) {
-            //     $query->where('night_flag', 1);
-            // }, function($query) {
-            //     $query->where('night_flag', '!=', 1);
-            // })
-            // ->where('emp.as_unit_id', $unitId)
             ->where('att.line_id', $lineId)
             ->whereIn('att.in_date', $dates)
+            // Filter employees present on all selected dates
+            ->whereIn('emp.as_id', function($query) use ($dates, $lineId, $tableName) {
+                $query->select('emp.as_id')
+                    ->from("{$tableName} as att_sub")
+                    ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att_sub.as_id')
+                    ->where('att_sub.line_id', $lineId)
+                    ->whereIn('att_sub.in_date', $dates)
+                    ->groupBy('emp.as_id')
+                    ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
+            })
             ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
+
+
 
 
         $finalEmployees = collect();

@@ -209,7 +209,14 @@
         </div>
     </div>
     <script src="{{ asset('js/audit.js') }}"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/jstree.min.js"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
+    <style>
+      .jstree-anchor{
+         pointer-events: none !important;
+      }
+    </style>
     <script>
         var count = 0;
         var refreshIntervalId = setInterval(function(){
@@ -226,6 +233,16 @@
                 jQuery("#loading").fadeOut("");
             }
         }, 300);
+
+        $(document).ready(function() {
+            var myTree = $('#jstree').jstree({
+                  "themes" : { "stripes" : true },
+                  "plugins" : [ "wholerow" ]
+            })
+            .bind("ready.jstree", function (event, data) {
+                  $(this).jstree("open_all");
+            });
+         });
     </script>
     <script>
         var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';

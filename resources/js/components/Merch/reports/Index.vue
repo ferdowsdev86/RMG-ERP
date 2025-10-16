@@ -814,6 +814,33 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row" v-if="productionDateRangeSection">
+
+                                <div class="col">
+                                    <div class="form-group has-float-label select-search-group mb-1">
+                                        <input type="date"
+                                            v-model="fields.production_from"
+                                            class="report_date datepicker form-control"
+                                            id="to_date_from"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off" @input="dateChange('production_from', 'production_to')"
+                                        />
+                                        <label for="production_from">Production Date From</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label select-search-group mb-1">
+                                        <input type="date"
+                                            v-model="fields.production_to"
+                                            class="report_date datepicker form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="production_to">Production Date To</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="form-group has-float-label select-search-group" v-if="productionDateSection">
                                 <input type="date"
                                     v-model="fields.ex_factory_date"
@@ -1049,6 +1076,7 @@ export default {
             garmentTypeSection: false,
             exFactoryDateSection: false,
             productionDateSection: false,
+            productionDateRangeSection: false,
             columnSection: true,
             poSection: false,
             achievementSection: false,
@@ -1676,6 +1704,7 @@ export default {
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
             this.productionDateSection = false;
+            this.productionDateRangeSection = false;
             this.poSection = false;
             this.achievementSection = false;
             this.unitCatFlag = false;
@@ -2325,6 +2354,7 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.monthSection = true;
+                this.productionDateRangeSection = true;
                 this.fields.date_type = 'range';
                 this.fields.range_type = 'po';
                 this.availableColumn = [];

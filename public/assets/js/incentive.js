@@ -117,6 +117,15 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
 				$('#department_'+id[1]).val(item.department);
 				$('#line_'+id[1]).val(item.line);
 				$('#floor_'+id[1]).val(item.floor);
+				if (item.entry_type > 0) {
+				    $('#amount_' + id[1])
+				        .val(item.amount)
+				        .prop('readonly', true);
+				} else {
+				    $('#amount_' + id[1])
+				        .val(item.amount)
+				        .prop('readonly', false);
+				}
 				$('#amount_'+id[1]).val(item.amount);
 				$('#intime_'+id[1]).val(item.in_time);
 				$('#outtime_'+id[1]).val(item.out_time);

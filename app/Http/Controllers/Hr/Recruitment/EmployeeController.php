@@ -1500,7 +1500,6 @@ class EmployeeController extends Controller
     {
         $id=$request->associate_id;
 
-
         $get_as_id = Employee::where('associate_id', $id)->first(['as_id']);
         $m_restriction=  auth()->user()->management_permissions(); //dd($m_restriction);
         $as_id=$get_as_id->as_id;
@@ -1513,6 +1512,13 @@ class EmployeeController extends Controller
         else{
 
             $employee  = get_employee_by_id($id);
+
+            $getTradeList = DB::table('hr_trade')
+                ->select('id', 'name')
+                ->where('unit_id', $employee->as_unit_id)
+                ->where('status', 1)
+                ->pluck('name', 'id');
+
             if($employee->shift_roaster_status == 1){
                 $employee->day_off = DB::table('hr_roaster_holiday')->where('as_id' , $employee->as_id)->first()->day??'';
             }
@@ -1570,7 +1576,8 @@ class EmployeeController extends Controller
                 'designationList',
                 'cost_mapping_unit_status',
                 'cost_mapping_area_status',
-                'locationList'
+                'locationList',
+                'getTradeList'
             ));
       }
     }

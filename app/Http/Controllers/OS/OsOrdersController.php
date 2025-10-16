@@ -494,11 +494,11 @@ class OsOrdersController extends Controller
                 $mrOrd = $getMrOrds[$ord['order_id']];
                 $osQty = $mrOrd->os_qty+$ord['os_order_qty'];
                 $osStatus = $osQty >= $mrOrd->order_qty?1:2;
-                if($osQty > $mrOrd->order_qty) {
-                    $data['message'] = $ord['order_code'].' actual order qty '.$mrOrd->order_qty.' can not be less than OS order qty'.$osQty;
-                    DB::rollback();
-                    return $data;
-                }
+                // if($osQty > $mrOrd->order_qty) {
+                //     $data['message'] = $ord['order_code'].' actual order qty '.$mrOrd->order_qty.' can not be less than OS order qty'.$osQty;
+                //     DB::rollback();
+                //     return $data;
+                // }
                 $updateMrOrd[] = [
                     'data' => [
                         'os_status' =>  $osStatus,
@@ -837,9 +837,9 @@ class OsOrdersController extends Controller
                 ->value('order_qty') ?? 0;
 
             $osStatus = $osOrderQty === 0 ? 0 : ($osOrderQty < $mrOrderQty ? 2 : 1);
-            if($osOrderQty > $mrOrderQty) {
-                return $this->response->jsonRespond([], $ordInfo['os_order_code']. ' actual order qty '.$mrOrderQty.' can not be less than OS order qty '.$osOrderQty, 'error', 200);
-            }
+            // if($osOrderQty > $mrOrderQty) {
+            //     return $this->response->jsonRespond([], $ordInfo['os_order_code']. ' actual order qty '.$mrOrderQty.' can not be less than OS order qty '.$osOrderQty, 'error', 200);
+            // }
             DB::table('mr_order_entry')
                 ->where('order_id', $ordInfo['mr_order_id'])
                 ->update(['os_status' => $osStatus, 'os_qty' => $osOrderQty]);

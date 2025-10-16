@@ -158,12 +158,12 @@
                                 <table class="table table-bordered table-sm custom-table">
                                     <thead>
                                         <tr class="bg-primary sticky-top text-center">
-                                            <th>#</th>
-                                            <th>Delivery Date</th>
+                                            <th>SL</th>
+                                            <!-- <th>Delivery Date</th> -->
                                             <th>Unit</th>
                                             <th>GSL Order No</th>
                                             <th>MBM Order No</th>
-                                            <th>Order Qty</th>
+                                            <!-- <th>Order Qty</th> -->
                                             <th>Style</th>
                                             <th>Original Style</th>
                                             <th>Original Clr Name</th>
@@ -174,11 +174,11 @@
                                     <tbody>
                                         <tr v-for="(item, index) in result_data.data" :key="index">
                                             <td class="bg-custom">{{ index + 1 }}</td>
-                                            <td class="bg-custom">{{ item.odd }}</td>
+                                            <!-- <td class="bg-custom">{{ item.odd }}</td> -->
                                             <td class="bg-custom">{{ item.shortcode }}</td>
                                             <td class="bg-custom">{{ item.os_order_code }}</td>
                                             <td class="bg-custom">{{ item.mr_order_code }}</td>
-                                            <td class="bg-custom">{{ item.order_qty }}</td>
+                                            <!-- <td class="bg-custom">{{ item.order_qty }}</td> -->
                                             <td class="bg-custom">{{ item.style }}</td>
                                             <td class="bg-custom">{{ item.mr_style }}</td>
                                             <td class="bg-custom">{{ item.clr_name }}</td>
@@ -308,12 +308,12 @@ export default {
 
             const worksheet = XLSX.utils.json_to_sheet(
                 this.result_data.data.map((item, index) => ({
-                    "#": index + 1,
-                    "Delivery Date": item.odd,
+                    "SL": index + 1,
+                    // "Delivery Date": item.odd,
                     "Unit": item.shortcode,
                     "GSL Order No": item.os_order_code,
                     "MBM Order No": item.mr_order_code,
-                    "Order Qty": item.order_qty,
+                    // "Order Qty": item.order_qty,
                     "Style": item.style,
                     "Original Style": item.mr_style,
                     "Original Clr Name": item.clr_name,

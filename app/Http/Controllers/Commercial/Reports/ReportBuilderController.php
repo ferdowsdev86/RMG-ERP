@@ -3231,7 +3231,7 @@ class ReportBuilderController extends Controller
                     $value = json_decode($value);
                 }
                 $cash_incentive_invoices = $cash_incentive_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
-                    $column = $value->search_key != 'vsl_sail' ? "cic.vsl_sail" : "cic.rdt";
+                    $column = $value->search_key == 'rdt' ? "cic.rdt" : "cic.vsl_sail";
                     $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
                 });
             }
@@ -3355,6 +3355,7 @@ class ReportBuilderController extends Controller
                             $status = 'Work In Process';
                         }
                     }
+                   
                     $diiferents_amount = $incentive_value - $application_amount;
                     $invoices[$key]['4']['incentive_type'] = 4;
                     $invoices[$key]['4']['rim_value'] = $rim_value;

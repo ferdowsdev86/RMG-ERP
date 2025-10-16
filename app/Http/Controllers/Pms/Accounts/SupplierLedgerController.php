@@ -751,6 +751,7 @@ class SupplierLedgerController extends Controller{
 
         // dd($date);
         $get_suppliers = $this->getSuppliers(1);
+        $get_units = Unit::select('hr_unit_id', 'hr_unit_short_name')->get()->keyBy('hr_unit_id');
         $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
         $sup_type = '';
         if($supplier_id){
@@ -780,27 +781,197 @@ class SupplierLedgerController extends Controller{
             $date = '2024-10-30';
             $_30days = $_30days1 = $_60days = $_60days1 = $_90days = $date;
         } else {
-            $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
-            if($_30days <= '2024-10-30'){
-                $_30days = '2024-10-30';
-            }
-            $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
-            if($_30days1 <= '2024-10-30'){
-                $_30days1 = '2024-10-30';
-            }
-            $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
-            if($_60days <= '2024-10-30'){
-                $_60days = '2024-10-30';
-            }
-            $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
-            if($_60days1 <= '2024-10-30'){
-                $_60days1 = '2024-10-30';
-            }
-            $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
-            if($_90days <= '2024-10-30'){
-                $_90days = '2024-10-30';
+            if(in_array($bill_type, [7, 8, 9])){
+                $_30days = $date ? date('Y-m-d', strtotime('30 days', strtotime($date))) : date('Y-m-d', strtotime('30 days'));
+                $_30days1 = $date ? date('Y-m-d', strtotime('31 days', strtotime($date))) : date('Y-m-d', strtotime('31 days'));
+                $_60days = $date ? date('Y-m-d', strtotime('60 days', strtotime($date))) : date('Y-m-d', strtotime('60 days'));
+                $_60days1 = $date ? date('Y-m-d', strtotime('61 days', strtotime($date))) : date('Y-m-d', strtotime('61 days'));
+                $_90days = $date ? date('Y-m-d', strtotime('90 days', strtotime($date))) : date('Y-m-d', strtotime('90 days'));
+            } else {
+                $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
+                if($_30days <= '2024-10-30'){
+                    $_30days = '2024-10-30';
+                }
+                $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
+                if($_30days1 <= '2024-10-30'){
+                    $_30days1 = '2024-10-30';
+                }
+                $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
+                if($_60days <= '2024-10-30'){
+                    $_60days = '2024-10-30';
+                }
+                $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
+                if($_60days1 <= '2024-10-30'){
+                    $_60days1 = '2024-10-30';
+                }
+                $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
+                if($_90days <= '2024-10-30'){
+                    $_90days = '2024-10-30';
+                }
             }
         }  
+
+        if(in_array($bill_type, [7, 8, 9])){
+            $po_bills = DB::table('pms.supplier_payments as sp')
+            ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
+            ->whereDate('sp.pay_date', '>=', date('Y-m-d'))
+            ->where('sp.bill_type', 'po-advance')
+            ->whereIn('sp.payment_status', ['0', '1'])
+            ->whereNotIn('sp.supplier_id', [0, 12])
+            ->when($supplier_id, function($q) use($supplier_id){
+                $q->where('sp.supplier_id', $supplier_id);
+            })
+            ->when($date, function($q) use($date){
+                $q->whereDate('sp.pay_date', '>=', $date);
+            })
+            ->when($units, function($q) use ($units){
+                $q->whereIn('po.hr_unit_id', $units);
+            })
+            ->when($bill_type && in_array($bill_type, [7, 8]), function($q) use($bill_type){
+                if($bill_type == 7){
+                    $q->where('po.project_id', '>', 0);
+                } else if($bill_type == 8){
+                    $q->where('po.project_id', 0);
+                }
+            })
+            ->select(
+                DB::raw("CONCAT_WS('_', supplier_id, 2) as id"),
+                DB::raw('sum(sp.pay_amount) as bill_amount'),
+                DB::raw("'0' as paid_amount"),
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". date('Y-m-d') ."' AND DATE(sp.pay_date) <= '". $_30days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_30"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_30days1 ."' AND DATE(sp.pay_date) <= '". $_60days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_60"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_60days1 ."' AND DATE(sp.pay_date) <= '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_90"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) > '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_120"),
+                DB::raw('sum(sp.pay_amount) as total')
+            )
+            ->havingRaw('total > 0')
+            ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'2')"))
+            ->get();
+
+            $grouped = collect($po_bills)->groupBy('id')->map(function($q,$id) use($get_suppliers){
+                $data['id'] = $id;
+                $data['name'] = $get_suppliers[$id]['name'];
+                $data['due_30'] =  $q->sum('due_30');
+                $data['due_60'] =  $q->sum('due_60');
+                $data['due_90'] = $q->sum('due_90');
+                $data['due_120'] = $q->sum('due_120');
+                $data['bill_amount'] = $q->sum('bill_amount');
+                $data['paid_amount'] =  $q->sum('paid_amount');
+                $data['total'] = $data['due_30'] + $data['due_60'] + $data['due_90'] + $data['due_120'];
+                return $data;
+            })->values();
+            
+            $total_due_30 = $grouped->sum('due_30');
+            $total_due_60 = $grouped->sum('due_60');
+            $total_due_90 = $grouped->sum('due_90');
+            $total_due_gt_90 = $grouped->sum('due_120');
+            $total_due = $grouped->sum('total');
+
+            $merge_qry_sum = $grouped->toArray();
+            usort($merge_qry_sum, function ($a, $b) {
+                return strcmp($a['name'], $b['name']);
+            });
+
+            $data['rslt'] = $merge_qry_sum;
+            $data['total'] = [
+                'total_due' => $total_due,
+                'due_30' => $total_due_30,
+                'due_60' => $total_due_60,
+                'due_90' => $total_due_90,
+                'due_120' => $total_due_gt_90,
+            ];
+
+            //unit summary
+            $unit_summary_po_bills = DB::table('pms.supplier_payments as sp')
+            ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
+            ->whereDate('sp.pay_date', '>=', date('Y-m-d'))
+            ->where('sp.bill_type', 'po-advance')
+            ->whereIn('sp.payment_status', ['0', '1'])
+            ->whereNotIn('sp.supplier_id', [0, 12])
+            ->when($supplier_id, function($q) use($supplier_id){
+                $q->where('sp.supplier_id', $supplier_id);
+            })
+            ->when($date, function($q) use($date){
+                $q->whereDate('sp.pay_date', '>=', $date);
+            })
+            ->when($units, function($q) use ($units){
+                $q->whereIn('po.hr_unit_id', $units);
+            })
+            ->when($bill_type && in_array($bill_type, [7, 8]), function($q) use($bill_type){
+                if($bill_type == 7){
+                    $q->where('po.project_id', '>', 0);
+                } else if($bill_type == 8){
+                    $q->where('po.project_id', 0);
+                }
+            })
+            ->select(
+                'po.hr_unit_id',
+                DB::raw("CONCAT_WS('_', supplier_id, 2) as id"),
+                DB::raw('sum(sp.pay_amount) as bill_amount'),
+                DB::raw("'0' as paid_amount"),
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". date('Y-m-d') ."' AND DATE(sp.pay_date) <= '". $_30days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_30"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_30days1 ."' AND DATE(sp.pay_date) <= '". $_60days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_60"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_60days1 ."' AND DATE(sp.pay_date) <= '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_90"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) > '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_120"),
+                DB::raw('sum(sp.pay_amount) as total')
+            )
+            ->havingRaw('total > 0')
+            ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'2')"))
+            ->get()
+            ->groupBy('hr_unit_id')
+            ->map(function($q){
+                $br_sum = 0;
+                $br_sum += $q->sum('due_30');
+                $br_sum += $q->sum('due_60');
+                $br_sum += $q->sum('due_90');
+                $br_sum += $q->sum('due_120');
+
+                return (Object) ['due_amount' => $br_sum];
+            });
+
+            $unit_wise_adv_arr = [];
+            foreach($unit_summary_po_bills as $k => $unit_wise_advance){
+                $unit_wise_adv_arr[] = [
+                    'unit' => $get_units[$k]->hr_unit_short_name,
+                    'due_amount' => $unit_wise_advance->due_amount
+                ];
+            }
+
+            $data['unit_summary'] = $unit_wise_adv_arr; 
+            $data['unit_summary_total'] = collect($unit_wise_adv_arr)->sum('due_amount');
+            
+            return $data;
+        }
         
         //local/project advance
         if(in_array($bill_type, [4, 5])){
@@ -1461,7 +1632,6 @@ class SupplierLedgerController extends Controller{
             $allKeys = $brcv_unit_summary->keys()->merge($unit_summary->keys())->unique();
         }
         
-        $get_units = Unit::select('hr_unit_id', 'hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach ($allKeys as $key) {
             $amountOne = $amountTwo = 0;
             if($bill_type && in_array($bill_type, [2, 3])){
@@ -1532,27 +1702,109 @@ class SupplierLedgerController extends Controller{
             $date = '2024-10-30';
             $_30days = $_30days1 = $_60days = $_60days1 = $_90days = $date;
         } else {
-            $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
-            if($_30days <= '2024-10-30'){
-                $_30days = '2024-10-30';
-            }
-            $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
-            if($_30days1 <= '2024-10-30'){
-                $_30days1 = '2024-10-30';
-            }
-            $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
-            if($_60days <= '2024-10-30'){
-                $_60days = '2024-10-30';
-            }
-            $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
-            if($_60days1 <= '2024-10-30'){
-                $_60days1 = '2024-10-30';
-            }
-            $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
-            if($_90days <= '2024-10-30'){
-                $_90days = '2024-10-30';
-            }
+            if(in_array($bill_type, [7, 8, 9])){
+                $_30days = $date ? date('Y-m-d', strtotime('30 days', strtotime($date))) : date('Y-m-d', strtotime('30 days'));
+                $_30days1 = $date ? date('Y-m-d', strtotime('31 days', strtotime($date))) : date('Y-m-d', strtotime('31 days'));
+                $_60days = $date ? date('Y-m-d', strtotime('60 days', strtotime($date))) : date('Y-m-d', strtotime('60 days'));
+                $_60days1 = $date ? date('Y-m-d', strtotime('61 days', strtotime($date))) : date('Y-m-d', strtotime('61 days'));
+                $_90days = $date ? date('Y-m-d', strtotime('90 days', strtotime($date))) : date('Y-m-d', strtotime('90 days'));
+            } else {
+                $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
+                if($_30days <= '2024-10-30'){
+                    $_30days = '2024-10-30';
+                }
+                $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
+                if($_30days1 <= '2024-10-30'){
+                    $_30days1 = '2024-10-30';
+                }
+                $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
+                if($_60days <= '2024-10-30'){
+                    $_60days = '2024-10-30';
+                }
+                $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
+                if($_60days1 <= '2024-10-30'){
+                    $_60days1 = '2024-10-30';
+                }
+                $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
+                if($_90days <= '2024-10-30'){
+                    $_90days = '2024-10-30';
+                }    
+            }            
         }  
+
+        if(in_array($bill_type, [7, 8, 9])){
+            // dd(date('Y-m-d').'-'.$_30days, $_30days1.'-'.$_60days, $_60days1.'-'.$_90days);
+            $po_bills = DB::table('pms.supplier_payments as sp')
+            ->join('pms.purchase_orders as p', 'p.id', 'sp.purchase_order_id')
+            ->whereDate('sp.pay_date', '>', date('Y-m-d'))
+            ->where('sp.bill_type', 'po-advance')
+            ->whereIn('sp.payment_status', ['0', '1'])
+            ->whereNotIn('sp.supplier_id', [0, 12])
+            ->where('sp.supplier_id', $supplier_id)
+            ->when($units, function($q) use ($units){
+                $q->whereIn('p.hr_unit_id', $units);
+            })
+            ->when($bill_type && in_array($bill_type, [7, 8]), function($q) use($bill_type){
+                if($bill_type == 7){
+                    $q->where('p.project_id', '>', 0);
+                } else if($bill_type == 8){
+                    $q->where('p.project_id', 0);
+                }
+            })
+            ->select(
+                'sp.id',                
+                "sp.bill_number as notes",
+                "p.reference_no as po_no",
+                "p.project_id",
+                DB::raw("DATE_FORMAT(sp.pay_date, '%Y-%m-%d') as date"),
+                DB::raw('sum(sp.pay_amount) as bill_amount'),
+                DB::raw("'po' as type"),
+                DB::raw("'0' as paid_amount"),
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". date('Y-m-d') ."' AND DATE(sp.pay_date) <= '". $_30days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_30"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_30days1 ."' AND DATE(sp.pay_date) <= '". $_60days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_60"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) >= '". $_60days1 ."' AND DATE(sp.pay_date) <= '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_90"),
+
+                DB::raw("SUM(CASE 
+                    WHEN DATE(sp.pay_date) > '". $_90days ."' 
+                    THEN sp.pay_amount ELSE 0 END
+                ) as due_120"),
+                DB::raw('sum(sp.pay_amount) as amount')
+            )
+            ->havingRaw('amount > 0')
+            ->groupBy('sp.id')
+            ->orderBy('sp.pay_date', 'desc')
+            ->get();
+            
+            $total_due_30 = $po_bills->sum('due_30');
+            $total_due_60 = $po_bills->sum('due_60');
+            $total_due_90 = $po_bills->sum('due_90');
+            $total_due_gt_90 = $po_bills->sum('due_120');
+            $total_due = $po_bills->sum('total');
+
+            $merge_qry_sum = $po_bills->toArray();
+
+            $data['rslt'] = $merge_qry_sum;
+            $data['total'] = [
+                'total_due' => $total_due,
+                'due_30' => $total_due_30,
+                'due_60' => $total_due_60,
+                'due_90' => $total_due_90,
+                'due_120' => $total_due_gt_90,
+            ];
+            
+            return $data;
+        }
 
         //local/project advance
         if(in_array($bill_type, [4, 5])){

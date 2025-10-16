@@ -4625,6 +4625,18 @@ class DashboardController extends Controller
         ->get();
         $poIds = $purchaseOrders->pluck('po_id')->all();
 
+        $planTargetFinishing = DB::table('pythondb.ie_finish_eff_report_finishingefficiency as f')
+            ->whereIn('f.unit_id', $params['unit'])
+            ->whereBetween('f.date', [$params['startDate'], $params['endDate']])
+            ->groupBy('f.unit_id')
+            ->selectRaw("
+                f.unit_id,
+                SUM(CASE WHEN f.date = ? THEN plan_target ELSE 0 END) AS daily_finish_plan,
+                SUM(CASE WHEN f.date BETWEEN ? AND ? THEN plan_target ELSE 0 END) AS mtd_finish_plan
+            ", [$params['date'], $params['startDate'], $params['endDate']])
+            ->get()
+            ->keyBy('unit_id');
+
         foreach ($planTarget as $unitId => $q) {
             $cuttingPercent = $unitId == 1 ? 0.05 : 0.03;
 
@@ -4632,12 +4644,16 @@ class DashboardController extends Controller
             $q->mtd_cutting_plan = round($q->mtd_sewing_plan * (1 + $cuttingPercent));
             $q->daily_wash_plan = 0;
             $q->mtd_wash_plan = 0;
-            $q->daily_finishing_plan = round($q->daily_sewing_plan * 1.03);
-            $q->mtd_finishing_plan = round($q->mtd_sewing_plan * 1.03);
+            $finishTarget = $planTargetFinishing[$unitId]??null;
+            if($finishTarget != null && $finishTarget->daily_finish_plan > 0) {
+                $q->daily_finishing_plan = round($finishTarget->daily_finish_plan);
+                $q->mtd_finishing_plan = round($finishTarget->mtd_finish_plan);
+            }else {
+                $q->daily_finishing_plan = round($q->daily_sewing_plan * 1.03);
+                $q->mtd_finishing_plan = round($q->mtd_sewing_plan * 1.03);
+            }
         }
-
-
-
+        
         $productionData = DB::table('daily_productions')
             ->whereIn('prod_unit_id', $params['unit'])
             ->whereIn('mr_operation_type_id', [1, 2, 9,3])

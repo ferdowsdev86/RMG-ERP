@@ -6881,7 +6881,7 @@ class ReportBuilderController extends Controller
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->join('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->join('hr_unit as e', 'b.prod_unit', '=', 'e.hr_unit_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 1 GROUP BY po_id) as dp_cutting"), 'a.po_id', '=', 'dp_cutting.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 2 GROUP BY po_id) as dp_sewing"), 'a.po_id', '=', 'dp_sewing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty - rewash_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 9 AND wash_send_unit_id NOT IN (17, 8) GROUP BY po_id) as dp_wash"), 'a.po_id', '=', 'dp_wash.po_id')
@@ -7027,7 +7027,6 @@ class ReportBuilderController extends Controller
                     $findSmvs = collect($arraymarageData)->where('stl_id', $po->stl_id)->first();
                     $unitKey = strtolower($po->unit);
                     $productionSmvs = $findSmvs ? (json_decode($findSmvs->production_smv, true)[$unitKey] ?? 0) : 0;
-
                     $po->before_one_day = date('Y-m-d', strtotime($po->po_ex_fty . ' -1 day'));
 
                     $totalManHrs   = $poInfo->total_man_hrs ?? 0;

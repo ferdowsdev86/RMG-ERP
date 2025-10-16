@@ -3447,7 +3447,7 @@
 
                             <table class="table table-bordered table-hover table-sm example-test" border="1" cellpadding="5" id="example">
                                 <thead>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" nowrap>Prod Unit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Product</th>
@@ -3513,7 +3513,7 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.po_qty }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.po_count }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" nowrap>{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
                                                         {{ po.po_ex_fty }}
                                                         <!-- <br>BF1-{{ po.before_one_day }}<br>PD-{{ po.po_packing_date }} -->

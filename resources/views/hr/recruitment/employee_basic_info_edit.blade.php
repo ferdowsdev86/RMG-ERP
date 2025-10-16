@@ -166,6 +166,10 @@
                                             <label  for="as_oracle_code"> Oracle Code </label>
                                         </div> --}}
                                         <input name="as_oracle_code" type="hidden" id="as_oracle_code" placeholder="Oracle Code" class="form-control"  value="{{ $employee->as_oracle_code }}"  />
+                                        <div class="form-group has-float-label select-search-group mb-0">
+                                            {{ Form::select('trade_id', $getTradeList, $employee->trade_id, ['placeholder'=>'Select Trade', 'id'=>'trade_id']) }}  
+                                            <label for="trade_id"> Trade </label>
+                                        </div>
                                     </div>
                                     
                                     <div class="col-sm-6">
@@ -208,7 +212,7 @@
                                             <textarea name="as_remarks" id="as_remarks" class="form-control" style="height: 68px;">{{ $employee->as_remarks }}</textarea>
                                             <label  for="as_remarks"> Remarks </label>           
                                         </div>
-                                        <div class="form-group text-right">
+                                        <div class="form-group text-right mb-0">
                                             <button type="submit" class="btn btn-special">Update</button>
                                         </div>
                                     </div>

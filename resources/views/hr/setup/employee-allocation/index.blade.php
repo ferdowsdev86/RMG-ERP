@@ -402,11 +402,25 @@ $(document).ready(function () {
       let shift = $('#shift').val();
       let dates = $('#dates').val();
 
+      let datesArray = dates ? dates.split(',') : [];
+
       if (!unit || !line || !dates || !shift) {
           Swal.fire({
               icon: 'warning',
               title: 'Missing Information',
-              text: 'Please select unit, line and dates',
+              text: 'Please select unit, line, shift, and dates',
+              confirmButtonColor: '#089bab',
+              background: '#f8f9fa',
+              iconColor: '#089bab'
+          });
+          return;
+      }
+
+      if (datesArray.length !== 3) {
+          Swal.fire({
+              icon: 'warning',
+              title: 'Invalid Dates',
+              text: 'You must select exactly 3 dates',
               confirmButtonColor: '#089bab',
               background: '#f8f9fa',
               iconColor: '#089bab'
@@ -599,8 +613,7 @@ $(document).ready(function () {
                       }
                   }
 
-                  console.log({trade: trade.name, rateAmount}); // Check first matched rate
-
+                  rateAmount = rateAmount/datesArray.length
                   // Generate table row
                   let total = 0;
                   let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}">
@@ -608,7 +621,8 @@ $(document).ready(function () {
 
                   selectedDates.forEach((date, dateIndex) => {
                       let count = (empData[trade.id] && empData[trade.id][date]) ? empData[trade.id][date] : 0;
-                      total += count;
+                      // total += count;
+                       total = count;
 
                       row += `
                           <td>

@@ -45,6 +45,7 @@ class CutPlanController extends Controller
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
         $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
         $data['current_date'] = date('Y-m-d');
+        $data['cutting_po_lock_status'] = auth()->user()->canany(['Cutting PO Lock/UnLock']);
         return view('production.cut-plan.index',compact('data'));
     }
 
@@ -346,7 +347,7 @@ class CutPlanController extends Controller
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
         ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty', 'po.mr_order_entry_order_id as order_id',
-        'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
+        'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country', 'po.cutting_status')
         ->where('cps.cpm_id',$id)
         ->orderBy('cps.serial','asc')
         ->orderBy('cps.id','asc')
@@ -378,6 +379,7 @@ class CutPlanController extends Controller
             $po->total_qty = $po_data->total_qty;
             $po->delivery_dt = $po_data->delivery_dt;
             $po->country = $po_data->country;
+            $po->cutting_status = $po_data->cutting_status;
             $po->total_extra_qty = collect($q)->sum('size_extra_qty');
             if($excelCategory == 1){
                 $po->sizes = collect($q)->groupBy('size_no', true)->map(function($sn)use($po_data){
@@ -712,7 +714,7 @@ class CutPlanController extends Controller
                 ->when(count($po_id) > 0, function($query) use ($po_id){
                     return $query->whereIn('osc.po_id',$po_id);
                 })
-                ->select('po.po_id','po.mr_order_entry_order_id as order_id',
+                ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id',
                 DB::raw("(CASE WHEN po.po_type = 'regular' THEN osc.po_no ELSE CONCAT(osc.po_no,' ','(PPK)') END) as po_no"),
                 DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)")
                 ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
@@ -730,7 +732,7 @@ class CutPlanController extends Controller
                     ->when(count($po_id) > 0, function($query) use ($po_id){
                         return $query->whereIn('po.po_id',$po_id);
                     })
-                    ->select('po.po_id','po.mr_order_entry_order_id as order_id',
+                    ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id',
                     DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
                     DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
                     'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
@@ -916,6 +918,7 @@ class CutPlanController extends Controller
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
+                    'cutting_status'=> $value->cutting_status,
                     'po_no'=> $value->po_no,
                     'ref_po_no'=> $value->ref_po_no,
                     'ref_po_qty'=> $value->ref_po_qty,
@@ -965,6 +968,7 @@ class CutPlanController extends Controller
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
                     'po_no'=> $value->po_no,
+                    'cutting_status'=> $value->cutting_status,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
                     'po_cnt'=> $value->po_cnt,

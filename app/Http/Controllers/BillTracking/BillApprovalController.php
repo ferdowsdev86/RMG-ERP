@@ -83,6 +83,7 @@ class BillApprovalController extends Controller
         $data['get_buyers'] = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name")->orderBy('b_name', 'asc')->get();
         $data['custom_column'] = auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['search_text'] = $request->search_text;
+        $data['req_sc'] = request()->has('sc');
 
         $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->get()->toArray();
         $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
@@ -113,19 +114,22 @@ class BillApprovalController extends Controller
 
     public function dataTable(Request $request)
     {
+        // dd($request->all());
         $season = json_decode($request->season);
         $sts = 0;
         if($request->billStatus && $request->billStatus == 'approved'){
             $sts = 1;
         }
+        
         $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no'])
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head'])
-        // ->where('notified_id','LIKE',"%".auth()->user()->id."%")
-        ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
-        ->when($request->filled('search'), function ($q) use ($request) {
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head','Sub Contract Bill Bill Settle']);
+        if(!auth()->user()->hasRole('Super Admin')){
+            $query = $query->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id]);
+        }
+        $query = $query->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
                     $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
@@ -133,6 +137,9 @@ class BillApprovalController extends Controller
                     });
                 });
             });
+        })
+        ->when(isset($request->req_sc) && $request->req_sc, function($q){
+            $q->where('approval_name', 'sub_contract_bill_approval');
         })
         ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){

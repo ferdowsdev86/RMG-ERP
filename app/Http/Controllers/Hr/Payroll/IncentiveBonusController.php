@@ -218,8 +218,10 @@ class IncentiveBonusController extends Controller
             $getData = collect($getEmployee)->map(function($q) use ($incentive, $department, $designation, $line, $floor, $att){
                 $p = (object)[];
                 $p->amount = 0;
+                $p->entry_type = 0;
                 if(isset($incentive[$q->as_id])){
                     $p->amount = $incentive[$q->as_id]->amount??0;
+                    $p->entry_type = $incentive[$q->as_id]->hr_line_incentive_id??0;
                 }
                 $p->as_id = $q->as_id;
                 $p->associate = $q->associate_id;

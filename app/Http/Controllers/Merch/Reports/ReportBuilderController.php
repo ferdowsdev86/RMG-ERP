@@ -6768,76 +6768,6 @@ class ReportBuilderController extends Controller
     public function cuttingToShipReport($input)
     {
         // dd($input);
-        /*$from_date = '';
-        $to_date = '';
-        if (isset($input['from_date']) && $input['from_date'] != '' && isset($input['to_date']) && $input['to_date'] != '') {
-            $from_date = date('Y-m-d', strtotime($input['from_date']));
-            $to_date = date('Y-m-d', strtotime($input['to_date']));
-        }
-        $master_data = DB::table('mr_purchase_order as a')
-        ->select(
-            'e.hr_unit_short_name as unit',
-            'd.b_name as buyer',
-            'c.stl_no',
-            'b.order_code as order_no',
-            'a.po_no',
-            'b.unit_id',
-            'b.mr_buyer_b_id as b_id',
-            'c.stl_id',
-            'c.prd_type_id',
-            'b.mr_season_se_id',
-            'b.order_id',
-            'a.po_id',
-            'a.po_ex_fty',
-            'b.order_delivery_date',
-            'a.po_qty',
-            'b.order_qty',
-            DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
-            DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
-            DB::raw("(SELECT SUM(dp.prod_qty - dp.rewash_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8')) as po_wash"),
-            DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
-            DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
-            DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
-            DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty"),
-        )
-        ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
-        ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-        ->join('mr_buyer as d', 'b.mr_buyer_b_id', 'd.b_id')
-        ->join('hr_unit as e', 'b.unit_id', 'e.hr_unit_id')
-        ->whereNotNull('a.po_no')
-        ->whereNotNull('a.po_qty')
-        ->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
-            $q->whereIn('e.hr_unit_short_name', $input['unit']);
-        })
-        ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-            $q->whereIn('b.mr_buyer_b_id', $input['buyer']);
-        })
-        ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
-            $q->whereIn('c.stl_id', $input['style']);
-        })
-        ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
-            $q->where('b.order_id', $input['order']);
-        })
-        ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
-            $q->where('a.po_no', $input['po_no']);
-        });
-        if(isset($input['range_type']) && $input['range_type'] == 'export-po'){
-            $master_data->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.po_id', '=', 'ecpi.mr_purchase_order_id')
-            ->leftJoin('mbmcomm.export_master as em', 'ecpi.export_master_id', '=', 'em.id')
-            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-                $q->whereBetween('em.ex_factory_date', [$from_date, $to_date]);
-            });
-        }else{
-            $master_data->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
-                if(isset($input['range_type']) && $input['range_type'] == 'order'){
-                    $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
-                }else{
-                    $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-                }
-            });
-        }
-
-        $master_data->orderBy('b.unit_id','asc')->get();*/
         
         $from_date = !empty($input['from_date']) ? date('Y-m-d', strtotime($input['from_date'])) : null;
         $to_date   = !empty($input['to_date']) ? date('Y-m-d', strtotime($input['to_date'])) : null;
@@ -6850,6 +6780,46 @@ class ReportBuilderController extends Controller
             })
             ->select('dp.po_id', DB::raw('SUM(dp.shift_qty) as total'))
             ->groupBy('dp.po_id');
+
+        $from = $input['production_from'] ?? null;
+        $to = $input['production_to'] ?? null;
+
+        // Optional date filter string
+        $dateFilter = '';
+        if (!empty($from) && !empty($to)) {
+            $dateFilter = "AND prod_date BETWEEN '$from' AND '$to'";
+        }
+
+        // Dynamically build the subqueries
+        $dpCutting = "
+            (SELECT po_id, SUM(prod_qty) as total 
+             FROM daily_productions 
+             WHERE status = 'Out' AND mr_operation_type_id = 1 $dateFilter 
+             GROUP BY po_id
+            ) as dp_cutting";
+
+        $dpSewing = "
+            (SELECT po_id, SUM(prod_qty) as total 
+             FROM daily_productions 
+             WHERE status = 'Out' AND mr_operation_type_id = 2 $dateFilter 
+             GROUP BY po_id
+            ) as dp_sewing";
+
+        $dpWash = "
+            (SELECT po_id, SUM(prod_qty - rewash_qty) as total 
+             FROM daily_productions 
+             WHERE status = 'Out' AND mr_operation_type_id = 9 
+             AND wash_send_unit_id NOT IN (17, 8) $dateFilter 
+             GROUP BY po_id
+            ) as dp_wash";
+
+        $dpFinishing = "
+            (SELECT po_id, SUM(prod_qty) as total 
+             FROM daily_productions 
+             WHERE status = 'Out' AND mr_operation_type_id = 3 $dateFilter 
+             GROUP BY po_id
+            ) as dp_finishing";
+
 
         $master_data = DB::table('mr_purchase_order as a')
             ->select(
@@ -6881,11 +6851,15 @@ class ReportBuilderController extends Controller
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->join('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 1 GROUP BY po_id) as dp_cutting"), 'a.po_id', '=', 'dp_cutting.po_id')
+            ->join('hr_unit as e', 'b.prod_unit', '=', 'e.hr_unit_id')
+            /*->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 1 GROUP BY po_id) as dp_cutting"), 'a.po_id', '=', 'dp_cutting.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 2 GROUP BY po_id) as dp_sewing"), 'a.po_id', '=', 'dp_sewing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty - rewash_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 9 AND wash_send_unit_id NOT IN (17, 8) GROUP BY po_id) as dp_wash"), 'a.po_id', '=', 'dp_wash.po_id')
-            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 3 GROUP BY po_id) as dp_finishing"), 'a.po_id', '=', 'dp_finishing.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 3 GROUP BY po_id) as dp_finishing"), 'a.po_id', '=', 'dp_finishing.po_id')*/
+            ->leftJoin(DB::raw($dpCutting), 'a.po_id', '=', 'dp_cutting.po_id')
+            ->leftJoin(DB::raw($dpSewing), 'a.po_id', '=', 'dp_sewing.po_id')
+            ->leftJoin(DB::raw($dpWash), 'a.po_id', '=', 'dp_wash.po_id')
+            ->leftJoin(DB::raw($dpFinishing), 'a.po_id', '=', 'dp_finishing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(packing_qty) as total FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing"), 'a.po_id', '=', 'dp_packing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, MIN(DATE_FORMAT(packing_date,'%Y-%m-%d')) as first_date FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing_date"), 'a.po_id', '=', 'dp_packing_date.po_id')
             ->leftJoinSub($shipmentSub, 'dp_ship', function ($join) {
@@ -6928,7 +6902,7 @@ class ReportBuilderController extends Controller
         $poIdsGet = collect($master_data->get())->pluck('po_id')->unique();
         $osPoIds = collect($data)->where('os_status', 1)->pluck('po_id')->unique();
         
-        $getGslProduction = collect(DB::table('mbm_os.os_order_color')
+        $getGslProduction = collect(DB::table('mbm_os.os_daily_productions')
             ->selectRaw('mr_order_id as order_id, po_id,
                 SUM(cutting_qty) as cutting_qty, 
                 SUM(sewing_qty) as sewing_qty,
@@ -6938,7 +6912,10 @@ class ReportBuilderController extends Controller
                 SUM(ship_qty) as ship_qty
             ')
             ->whereIn('po_id', $osPoIds)
-            ->groupBy('po_id')
+            ->when(!empty($from) && !empty($to), function($q) use ($from, $to) {
+                $q->whereBetween('prod_date', [$from, $to]);
+            })
+            ->groupBy('mr_order_id', 'po_id')
             ->get())
             ->groupBy('order_id')
             ->map(function ($group) {
@@ -7027,7 +7004,6 @@ class ReportBuilderController extends Controller
                     $findSmvs = collect($arraymarageData)->where('stl_id', $po->stl_id)->first();
                     $unitKey = strtolower($po->unit);
                     $productionSmvs = $findSmvs ? (json_decode($findSmvs->production_smv, true)[$unitKey] ?? 0) : 0;
-
                     $po->before_one_day = date('Y-m-d', strtotime($po->po_ex_fty . ' -1 day'));
 
                     $totalManHrs   = $poInfo->total_man_hrs ?? 0;

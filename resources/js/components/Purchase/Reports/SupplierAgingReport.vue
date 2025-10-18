@@ -393,7 +393,10 @@ export default {
                 {key:'Local Adv',value:4},
                 {key:'Project PO',value:2},
                 {key:'Project Adv',value:5},
-                {key:'Both Local & Project PO',value:1}
+                {key:'Both Local & Project PO',value:1},
+                {key:'Adv Payable (Local)',value:7},
+                {key:'Adv Payable (Project)',value:8},
+                {key:'Adv Payable (Local & Project)',value:9},
             ],
             filter:{
                 date: '',

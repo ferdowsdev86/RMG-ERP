@@ -24,41 +24,59 @@ class ApprovalSectionController extends Controller
             ->where('status', 0)
             ->get();
 
-        // if(!auth()->user()->hasRole('Super Admin')){
-        //     $getData = collect($getData)->map(function($q){
-        //         $notiEx = explode(',', $q->notified_id);
-        //         if((in_array(auth()->user()->id, $notiEx))){
-        //             return $q;
-        //         }
-        //     })->filter();
-        // }
-        // dd( $getData);
-
         $getData = collect($getData)->groupBy('approval_name', true)
             ->map(function($q, $k){
+                $category = 10;
+                $category_name = 'Others';
+
                 $url = url("merch/approval-section/$k");
                 if($k == 'style_costing'){
                     $url = url('merch/style/style-approval-list');
+                    $category = 2;
+                    $category_name = 'Merchandising';
                 }elseif($k == 'order_costing'){
                     $url = url('merch/order/costing-approval-list');
+                    $category = 2;
+                    $category_name = 'Merchandising';
                 }elseif($k == 'os_orders'){
                     $url = url('os-order-cm-approval-list');
+                    $category = 3;
+                    $category_name = 'GSL';
                 }elseif($k == 'courier_document_approval'){
                     $url = url('accounting/courier-document-approval');
+                    $category = 4;
+                    $category_name = 'Finance';
                 }elseif($k == 'sub_contract_audit'){
                     $url = url('merch/sub-contract-approval');
+                    $category = 3;
+                    $category_name = 'GSL';
                 }elseif($k == 'sales_contract_amend'){
                     $url = url('merch/sales_contract/sales_contract_list');
+                    $category = 2;
+                    $category_name = 'Merchandising';
                 }elseif($k == 'pi_tt_payment'){
                     $url = url('merch/proforma-invoice/tt-payment-approval-list');
-                }elseif($k == 'bill_approval' || $k == 'sub_contract_bill_approval'){
+                    $category = 2;
+                    $category_name = 'Merchandising';
+                }elseif($k == 'bill_approval'){
+                    $url = url('/bill-tracking-approval');
+                    $category = 1;
+                    $category_name = 'Bill Tracking';
+
+                }elseif($k == 'sub_contract_bill_approval'){
                     $url = url('/bill-tracking-approval'. ($k == 'sub_contract_bill_approval' ? '?sc' : ''));
+                    $category = 3;
+                    $category_name = 'GSL';
 
                 }elseif($k == 'tt_rtgs_bill'){
                     $url = url('/bill-tracking-approval?search_text=tt_rtgs');
+                    $category = 1;
+                    $category_name = 'Bill Tracking TT/RTGS';
                 }
                 $p = (object)[];
                 $p->url = $url;
+                $p->category = $category;
+                $p->category_name = $category_name;
                 $p->count = $q->count();
                 if($k == 'pi_tt_payment'){
                     $name = "Row Materials TT/RTGS";
@@ -68,8 +86,10 @@ class ApprovalSectionController extends Controller
                     $name = 'Courier Document';
                 }elseif($k == 'sub_contract_audit'){
                     $name = 'Sub Contract';
-                }elseif($k == 'bill_approval' || $k == 'sub_contract_bill_approval'){
-                    $name = ($k == 'sub_contract_bill_approval' ? 'Sub Contract Bill Approval' : 'Bill Tracking');
+                }elseif($k == 'bill_approval'){
+                    $name = 'Bill Tracking';
+                }elseif($k == 'sub_contract_bill_approval'){
+                    $name ='Sub Contract Bill Tracking';
                 }elseif($k == 'tt_rtgs_bill'){
                     $name = 'Bill Tracking TT/RTGS';
                 }elseif($k == 'os_orders'){
@@ -188,7 +208,31 @@ class ApprovalSectionController extends Controller
 
         }
         $chequeRegister = ChequeRegister::where('approval_status',0)->count();
-        return view('merch/approval_section.index', compact('getData','chequeRegister'));
+        
+        if ($chequeRegister > 0) {
+            $chequeApproval = collect([
+                'cheque_register' => (object)[
+                    'name' => 'Cheque Register',
+                    'url' => url('/accounting/cheque-register'),
+                    'count' => $chequeRegister,
+                    'category' => 4,
+                    'category_name' => 'Finance',
+                ]
+            ]);
+
+            $getData = $getData->isNotEmpty()
+                ? $getData->merge($chequeApproval)
+                : $chequeApproval;
+        }
+        $categoryWiseData = collect($getData)->sortBy('category')->groupBy('category')
+            ->map(function($q){
+                return [
+                    'name' => $q->first()->category_name,
+                    'data' => $q
+                ];
+            });
+
+        return view('merch/approval_section.index', compact('categoryWiseData'));
     }
 
     public function typeWise($type)

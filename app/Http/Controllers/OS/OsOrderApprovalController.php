@@ -29,11 +29,12 @@ class OsOrderApprovalController extends Controller
         ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
         ->select(
             'mca.id as mca_id','pd.label_name',
-            'ord.id', 'ord.mr_order_code as order_code', 'ord.mr_order_id as order_id', 'ord.cm', 'ord.order_fob', 'ord.style', 'ord.season', 'ord.product_type', 'ord.os_unit_id', 'ord.month_year', 'ord.order_qty', 'ord.odd'
+            'ord.id', 'ord.mr_order_code as order_code', 'ord.mr_order_id as order_id', 'ord.cm', 'ord.order_fob', 'ord.style', 'ord.season', 'ord.product_type', 'ord.os_unit_id', 'ord.month_year', 'ord.order_qty', 'ord.odd', 'mca.subject_id as id'
         )
         ->where([['mca.status',0],['mca.approval_name','os_orders']])
         ->orderBy('mca.id','desc')
         ->get();
+        
         $orderIds = collect($orders)->pluck('order_id');
         $orderCost = DB::table('mr_order_bom_other_costing')
             ->select('mr_order_entry_order_id', 'cm')
@@ -58,6 +59,7 @@ class OsOrderApprovalController extends Controller
             }
             return $q;
         })->all();
+        // dd($benefitApproval,$orders);
         $orders = collect($orders)->map(function($q){
             if(count($q->process) > 0){
                 foreach($q->process as $pp){

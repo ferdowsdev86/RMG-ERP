@@ -44,7 +44,7 @@ class ChallanReceiveController extends Controller
             ->leftJoin('hr_unit as h','pcm.to_unit_id','h.hr_unit_id')
             ->leftJoin('users as us','pcm.created_by','us.id')
             ->select('pcm.*','u.hr_unit_short_name as from_name','h.hr_unit_short_name as to_unit','us.name as sender',
-            DB::raw('(SELECT SUM(cg.shift_qty) FROM mbm_production.pr_challan_child_general as cg WHERE cg.pr_challan_master_id=pcm.id) as shift_qty'))
+            DB::raw('(SELECT SUM(cg.shift_qty) FROM mbm_production.pr_challan_wash_colors as cg WHERE cg.pr_challan_master_id=pcm.id) as shift_qty'))
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })

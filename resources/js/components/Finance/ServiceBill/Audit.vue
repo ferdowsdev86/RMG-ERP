@@ -183,10 +183,9 @@
                             >
                           </td>
                           <td class="text-center">
-                            {{ dt.invoice_no }}
-                            <!-- <a class="text-primary" @click="getPoInfo(dt.id)">{{
+                            <a class="text-primary" @click="fileView(dt.files)">{{
                               dt.invoice_no
-                            }}</a> -->
+                            }}</a>
                           </td>
                           <td>{{ dt.bill_author }}</td>
                           <td class="text-center">
@@ -261,7 +260,7 @@
         <div class="modal-content">
           <div class="modal-header align-items-center">
             <h5 class="modal-title capitalize" id="modal-title-right">
-              <i class="fa fa-edit"></i> PO Details View
+              <i class="fa fa-edit"></i> Bill Details View
             </h5>
             <a @click="poViewModal = false">
               <i class="fa fa-times-circle text-danger fa-2x"></i>
@@ -289,7 +288,30 @@
               </div>
             </div>
             <div class="row">
-              <div class="col-lg-12" v-html="modalBodyContent"></div>
+              <div class="col-lg-12">
+                <div v-for="(file, index) in bill_files" :key="index" class="file-item">
+                  <!-- Image Preview -->
+                  <img
+                    v-if="isImage(file)"
+                    :src="file"
+                    alt="Image file"
+                    class="preview-img"
+                  />
+
+                  <!-- PDF Preview -->
+                  <iframe
+                    v-else-if="isPDF(file)"
+                    :src="file"
+                    class="pdf-viewer"
+                    frameborder="0"
+                  ></iframe>
+
+                  <!-- Unsupported -->
+                  <div v-else class="unsupported">
+                    File type not supported: {{ file }}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -310,6 +332,7 @@ export default {
       dataLoading: false,
       submitLoading: false,
       modalBodyContent: "",
+      bill_files: [],
       units: [],
       bill_created_by_ids: [],
       rspData: [],
@@ -410,18 +433,16 @@ export default {
     },
   },
   methods: {
-    async getPoInfo(po_id) {
-      this.poViewModal = this.poViewLoading = true;
-      this.modalBodyContent = "";
-      try {
-        await axios.get(`/pms/purchase/order-list/${po_id}/show`).then((rsp) => {
-          console.log(rsp);
-          this.modalBodyContent = rsp.data.body;
-          this.poViewLoading = false;
-        });
-      } catch (e) {
-        console.log(e);
-      }
+    async fileView(files) {
+      this.poViewModal = true;
+      this.bill_files = files;
+      console.log(this.bill_files);
+    },
+    isImage(file) {
+      return /\.(jpg|jpeg|png|gif|webp)$/i.test(file);
+    },
+    isPDF(file) {
+      return /\.pdf$/i.test(file);
     },
     async save() {
       try {
@@ -531,5 +552,27 @@ thead th {
 
 .custom-height-select >>> input {
   height: 25px !important;
+}
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.file-item {
+  text-align: center;
+}
+.preview-img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.pdf-viewer {
+  width: 100%;
+  height: 600px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+.unsupported {
+  color: red;
+  font-weight: bold;
 }
 </style>

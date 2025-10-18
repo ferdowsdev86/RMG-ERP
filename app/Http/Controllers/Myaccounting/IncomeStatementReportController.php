@@ -617,6 +617,7 @@ class IncomeStatementReportController extends Controller
                 'expand' => $request->show_ledger == 'true' ? true : false
             ];
             $ledgers = $ledgersIncomeStatementGroupWise[$group->id] ?? [];
+
             foreach ($months as $month) {
                 $month_expense = 0;
                 if(count($ledgers) > 0)
@@ -790,10 +791,7 @@ class IncomeStatementReportController extends Controller
                 $group_data['months'][$month['month_year']] = ($group_data['months'][$month['month_year']] ?? 0) + $month_expense;
                 $group_data['total_expense'] += $month_expense;
             }
-            // if($group->id == 5)
-            // {
-            //     dd($group_data);
-            // }
+
             $incomeGroups[] = $group_data;
         }
 
@@ -1103,10 +1101,15 @@ class IncomeStatementReportController extends Controller
                     'months' => $incomeGroups['financial_expenses']['months'],
                     'total_amount' => $incomeGroups['financial_expenses']['total_expense']
                 ],
+                'investment_in_fixed_assets' => [
+                    'name' => $incomeGroups['investment_in_fixed_assets']['name'],  
+                    'months' => $incomeGroups['investment_in_fixed_assets']['months'],
+                    'total_amount' => $incomeGroups['investment_in_fixed_assets']['total_expense']
+                ],
             ],
             'months' => [],
             'total_amount' => $incomeGroups['administrative_expenses']['total_expense'] + $incomeGroups['marketing_&_selling_expenses']['total_expense']
-             + $incomeGroups['freight_charges']['total_expense'] + $incomeGroups['financial_expenses']['total_expense']
+             + $incomeGroups['freight_charges']['total_expense'] + $incomeGroups['financial_expenses']['total_expense'] +  $incomeGroups['investment_in_fixed_assets']['total_expense']
         ];
         $operating_expense_data['months'] = array_reduce(
             array_column($operating_expense_data['ledgers'], 'months'),

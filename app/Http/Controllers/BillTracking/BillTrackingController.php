@@ -101,7 +101,8 @@ class BillTrackingController extends Controller{
             'br.created_at',
             'u.name as bill_author',
             'un.hr_unit_short_name as bill_unit'
-        );
+        )
+        ->orderBy('id', 'desc');
         if ($e->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
         } else if ($e->per_page == 'All' && $qry->count() == 0) {

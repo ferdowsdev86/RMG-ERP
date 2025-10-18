@@ -293,7 +293,7 @@
                   <!-- Image Preview -->
                   <img
                     v-if="isImage(file)"
-                    :src="file"
+                    :src="`/` + file"
                     alt="Image file"
                     class="preview-img"
                   />
@@ -301,7 +301,7 @@
                   <!-- PDF Preview -->
                   <iframe
                     v-else-if="isPDF(file)"
-                    :src="file"
+                    :src="`/` + file"
                     class="pdf-viewer"
                     frameborder="0"
                   ></iframe>
@@ -567,7 +567,7 @@ thead th {
 }
 .pdf-viewer {
   width: 100%;
-  height: 600px;
+  height: 800px;
   border: 1px solid #ccc;
   border-radius: 8px;
 }

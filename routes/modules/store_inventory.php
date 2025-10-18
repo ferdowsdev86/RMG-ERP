@@ -549,6 +549,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 
     Route::get('issue-list', 'StoreIssueController@dataTable');
+    Route::get('issue-list-details-pdf-download/{id}', 'StoreIssueController@issueListDetailsPDFDownload');
 
     Route::get('issue-disposal-list', 'StoreIssueController@issueDisposalList');
     Route::get('issue-disposal-list-data', 'StoreIssueController@issueDisposalListData');

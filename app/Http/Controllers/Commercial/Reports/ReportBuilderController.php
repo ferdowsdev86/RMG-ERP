@@ -3257,7 +3257,7 @@ class ReportBuilderController extends Controller
             DB::raw("null as incentive_value"),'c.hr_unit_short_name as unit','f.file_no',
             'em.shipping_bill_no as ship_bill_no','em.shipping_bill_date as ship_bill_date',
             DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank"),
-                'g.b_shortname as buyer','em.exp_no',DB::raw("(CASE 
+                'g.b_shortname as buyer',DB::raw("(CASE 
                 WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type = 4 THEN '4'
                 WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type <> 4 THEN '1'
                 WHEN em.vessel_sail BETWEEN '2024-02-01' AND '2024-06-30' AND des.incentive_type = 4 THEN '3'

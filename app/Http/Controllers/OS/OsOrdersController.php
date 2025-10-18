@@ -216,8 +216,16 @@ class OsOrdersController extends Controller
         $unit_list = collect(DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->pluck('shortcode', 'id'));
         $buyer_list = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $color_list = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        $allOrder = $query->get();
+        
+        $ordIds = collect($allOrder)->pluck('mr_order_id')->unique()->values();
+        $originalCM = DB::table('mr_order_bom_other_costing')
+            ->select('cm', 'mr_order_entry_order_id')
+            ->whereIn('mr_order_entry_order_id', $ordIds)
+            ->pluck('cm', 'mr_order_entry_order_id');
+            
         $filename = $category.'-list.xlsx';
-        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($unit_list, $buyer_list, $color_list, $category) 
+        $exportedFilePath = (new FastExcel($allOrder))->export($filename, function($row) use ($unit_list, $buyer_list, $color_list, $category, $originalCM) 
         {
             $dataEx = [
                 'MR Order No' => $row->ref_order_no,
@@ -230,6 +238,7 @@ class OsOrdersController extends Controller
                 'Season' => $row->season,
                 'Product' => $row->product_type,
                 'Qty' => $row->order_qty,
+                'Original CM' => $originalCM[$row->mr_order_id]??0,
                 'CM' => $row->cm,
                 'Month Year' => $row->month_year,
                 'ODD' => $row->odd,

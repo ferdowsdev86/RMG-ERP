@@ -617,6 +617,7 @@ class IncomeStatementReportController extends Controller
                 'expand' => $request->show_ledger == 'true' ? true : false
             ];
             $ledgers = $ledgersIncomeStatementGroupWise[$group->id] ?? [];
+
             foreach ($months as $month) {
                 $month_expense = 0;
                 if(count($ledgers) > 0)
@@ -790,6 +791,7 @@ class IncomeStatementReportController extends Controller
                 $group_data['months'][$month['month_year']] = ($group_data['months'][$month['month_year']] ?? 0) + $month_expense;
                 $group_data['total_expense'] += $month_expense;
             }
+
             $incomeGroups[] = $group_data;
         }
 
@@ -1099,10 +1101,15 @@ class IncomeStatementReportController extends Controller
                     'months' => $incomeGroups['financial_expenses']['months'],
                     'total_amount' => $incomeGroups['financial_expenses']['total_expense']
                 ],
+                'investment_in_fixed_assets' => [
+                    'name' => $incomeGroups['investment_in_fixed_assets']['name'],  
+                    'months' => $incomeGroups['investment_in_fixed_assets']['months'],
+                    'total_amount' => $incomeGroups['investment_in_fixed_assets']['total_expense']
+                ],
             ],
             'months' => [],
             'total_amount' => $incomeGroups['administrative_expenses']['total_expense'] + $incomeGroups['marketing_&_selling_expenses']['total_expense']
-             + $incomeGroups['freight_charges']['total_expense'] + $incomeGroups['financial_expenses']['total_expense']
+             + $incomeGroups['freight_charges']['total_expense'] + $incomeGroups['financial_expenses']['total_expense'] +  $incomeGroups['investment_in_fixed_assets']['total_expense']
         ];
         $operating_expense_data['months'] = array_reduce(
             array_column($operating_expense_data['ledgers'], 'months'),
@@ -1551,25 +1558,25 @@ class IncomeStatementReportController extends Controller
     {
         $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
         '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B','25B010171B'];
-        $temp_salary =  DB::table("hr_salary_temp as s")
-        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
-        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
-        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
-        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
-        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
-        ->where('s.emp_status', '<>', 5)
-        ->whereBetween(
-            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
-            [$startDate, $endDate]
-        )
-        ->whereIn('s.location_id', $locationIds)
-        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
-        ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
-            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
-            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
-        ")
-        ->get();
+        // $temp_salary =  DB::table("hr_salary_temp as s")
+        // ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        // ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        // ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        // ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        // ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        // ->where('s.emp_status', '<>', 5)
+        // ->whereBetween(
+        //     DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+        //     [$startDate, $endDate]
+        // )
+        // ->whereIn('s.location_id', $locationIds)
+        // ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        // ->selectRaw("
+        //     s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+        //     DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+        //     CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        // ")
+        // ->get();
 
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
@@ -1631,9 +1638,10 @@ class IncomeStatementReportController extends Controller
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
-        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+        // $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
         $fcl2_month_salary = collect($fcl2_month_salary)->whereNotIn('gkey',collect($fcl2_temp_salary)->pluck('gkey')->all());
-        $salary = collect($temp_salary)->merge($month_salary);
+        $salary = $month_salary;
+        // $salary = collect($temp_salary)->merge($month_salary);
         $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
 
         $salary = $salary->merge($fcl2_salary);

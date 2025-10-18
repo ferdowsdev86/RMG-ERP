@@ -330,6 +330,8 @@
                         <h4 class="font-weight-bold text-center">
                          Roll Info
                         <a class="btn btn-sm btn-outline-primary" @click="printFunction('roll-details-data')"><i class="las la-print"></i></a>
+                        <a target="_blank" class="btn btn-sm btn-danger ml-3" :href="pdfUrl(dbdata.id)"><i
+                    class="fa fa-file-pdf-o text-white"></i></a>
                         </h4>
                         <hr>
                         <div class="item_section row" id="roll-details-data">
@@ -420,6 +422,9 @@ import SimplePrint from "simple-print";
         },
         computed: {},
         methods: {
+            pdfUrl(id) {
+                return `/store_inventory/issue-list-details-pdf-download/${id}`;
+            },
             currentDate() {
                 const current = new Date();
                 const date = `${current.getDate()}-${current.getMonth() + 1}-${current.getFullYear()}`;

@@ -69,8 +69,7 @@ class BillTrackingController extends Controller{
         $qry = DB::table('mbm_bt.bill_receive as br')
         ->join('users as u', 'u.id', 'br.author_id')
         ->join('hr_unit as un', 'un.hr_unit_id', 'br.unit_id')
-        ->where('verify_status', $e->audited)
-        //BillReceive::where('verify_status', $e->audited)
+        ->where('br.verify_status', $e->audited)
         ->when($e->audited === 0, function($q){
             $q->whereNotIn('br.status', [9, 16]);
         })
@@ -112,6 +111,13 @@ class BillTrackingController extends Controller{
         }
 
         $qry = $qry->paginate($per_page);
+        $qry->getCollection()->transform(function ($item) {
+            $item->files = DB::table('mbm_bt.bill_receive_file')
+                ->where('bill_receive_id', $item->id)
+                ->pluck('file_path')
+                ->toArray();
+            return $item;
+        });
         return new QueryBuilderBaseDataTableCollection($qry);
     }
     

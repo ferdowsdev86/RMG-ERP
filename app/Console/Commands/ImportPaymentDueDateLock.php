@@ -18,21 +18,21 @@ class ImportPaymentDueDateLock extends Command{
         DB::beginTransaction();
         try {
             DB::table('mbmcomm.cm_bank_acceptance_imp')
-            ->whereRaw('DATE_ADD(due_date, INTERVAL 5 DAY) < CURDATE()')
+            ->whereRaw('DATE_ADD(due_date, INTERVAL 3 DAY) < CURDATE()')
             ->where('dad_status', '<>', 1)
             ->update([
                 'dad_lock_status' => 1
             ]);
 
             DB::table('mbmcomm.export_master')
-            ->whereRaw('DATE_ADD(statement_date, INTERVAL 5 DAY) < CURDATE()')
+            ->whereRaw('DATE_ADD(statement_date, INTERVAL 3 DAY) < CURDATE()')
             ->where('dad_status', '<>', 1)
             ->update([
                 'dad_lock_status' => 1
             ]);
 
             DB::table('mbmcomm.export_master')
-            ->whereRaw('DATE_ADD(vessel_sail, INTERVAL 5 DAY) < CURDATE()')
+            ->whereRaw('DATE_ADD(vessel_sail, INTERVAL 3 DAY) < CURDATE()')
             ->where('vessel_sail_approve_status', 'pending')
             ->update([
                 'vessel_sail_lock_status' => 1

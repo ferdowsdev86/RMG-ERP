@@ -269,6 +269,15 @@
                             />
                           </td>
                           <td>
+                            <a v-if="
+                                (Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
+                                dt.g_challan ||
+                                (Array.isArray(dt.g_vat) && dt.g_vat.length)
+                              "
+                              class="text-primary"
+                              @click="fileView(dt.g_invoice, dt.g_vat, dt.g_challan)"
+                              >View Files</a
+                            >
                             <template
                               v-if="
                                 (Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
@@ -276,7 +285,8 @@
                                 (Array.isArray(dt.g_vat) && dt.g_vat.length)
                               "
                             >
-                              <div class="dropdown d-inline-block">
+                              <div class="dropdown d-done" style="display: none">
+                              <!-- <div class="dropdown d-inline-block"> -->
                                 <button
                                   class="btn btn-sm btn-outline-primary dropdown-toggle"
                                   type="button"
@@ -341,7 +351,7 @@
                               </div>
                             </template>
 
-                            <template v-else>N/A</template>
+                            <!-- <template v-else>N/A</template> -->
                           </td>
 
                           <!-- <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
@@ -405,6 +415,86 @@
               </div>
             </div>
             <div class="row">
+              <div class="col-lg-12" v-if="parseFloat(invoice_fiels.length) > 0">   
+                Invoices: <br />
+                <div
+                  v-for="(file, index) in invoice_fiels"
+                  :key="index"
+                  class="file-item"
+                >
+                  <!-- Image Preview -->
+                  <img
+                    v-if="isImage(file)"
+                    :src="`/` + file"
+                    alt="Image file"
+                    class="preview-img"
+                  />
+
+                  <!-- PDF Preview -->
+                  <iframe
+                    v-else-if="isPDF(file)"
+                    :src="`/` + file"
+                    class="pdf-viewer"
+                    frameborder="0"
+                  ></iframe>
+
+                  <!-- Unsupported -->
+                  <div v-else class="unsupported">
+                    File type not supported: {{ file }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-12" v-if="parseFloat(vat_files.length) > 0">
+                VAT Files: </br>
+                <div v-for="(file, index) in vat_files" :key="index" class="file-item">
+                  <!-- Image Preview -->
+                  <img
+                    v-if="isImage(file)"
+                    :src="`/` + file"
+                    alt="Image file"
+                    class="preview-img"
+                  />
+
+                  <!-- PDF Preview -->
+                  <iframe
+                    v-else-if="isPDF(file)"
+                    :src="`/` + file"
+                    class="pdf-viewer"
+                    frameborder="0"
+                  ></iframe>
+
+                  <!-- Unsupported -->
+                  <div v-else class="unsupported">
+                    File type not supported: {{ file }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-12" v-if="parseFloat(challan_file.length) > 0">
+                Challan File: <br>
+                <div v-for="(file, index) in challan_file" :key="index" class="file-item">
+                  <!-- Image Preview -->
+                  <img
+                    v-if="isImage(file)"
+                    :src="`/` + file"
+                    alt="Image file"
+                    class="preview-img"
+                  />
+
+                  <!-- PDF Preview -->
+                  <iframe
+                    v-else-if="isPDF(file)"
+                    :src="`/` + file"
+                    class="pdf-viewer"
+                    frameborder="0"
+                  ></iframe>
+
+                  <!-- Unsupported -->
+                  <div v-else class="unsupported">
+                    File type not supported: {{ file }}
+                  </div>
+                </div>
+              </div>
+
               <div class="col-lg-12" v-html="modalBodyContent"></div>
             </div>
           </div>
@@ -426,6 +516,9 @@ export default {
       dataLoading: false,
       submitLoading: false,
       modalBodyContent: "",
+      invoice_fiels: [],
+      vat_files: [],
+      challan_file: [],
       units: [],
       po_created_by_ids: [],
       rspData: [],
@@ -528,9 +621,25 @@ export default {
     },
   },
   methods: {
+    async fileView(invoice, vat, challan) {
+      this.invoice_fiels = invoice ?? [];
+      this.vat_files = vat ?? [];
+      this.challan_file = challan ? [challan] : [];
+      this.poViewModal = true;
+      console.log(this.invoice_fiels);
+      console.log(this.vat_files);
+      console.log(this.challan_file);
+    },
+    isImage(file) {
+      return /\.(jpg|jpeg|png|gif|webp)$/i.test(file);
+    },
+    isPDF(file) {
+      return /\.pdf$/i.test(file);
+    },
     async getPoInfo(po_id) {
       this.poViewModal = this.poViewLoading = true;
       this.modalBodyContent = "";
+      this.bill_files = [];
       try {
         await axios.get(`/pms/purchase/order-list/${po_id}/show`).then((rsp) => {
           console.log(rsp);
@@ -647,5 +756,22 @@ thead th {
 
 .custom-height-select >>> input {
   height: 25px !important;
+}
+.file-item {
+  text-align: center;
+}
+.preview-img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.pdf-viewer {
+  width: 100%;
+  height: 800px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+.unsupported {
+  color: red;
+  font-weight: bold;
 }
 </style>

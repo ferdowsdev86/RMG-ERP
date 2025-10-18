@@ -39,82 +39,39 @@
                 <li class="active">Approval</li>
             </ul>
         </div>
-        <div class="iq-card1 iq-card-block iq-card-stretch iq-card-height">
-            <div class="iq-card1-body pb-0">
-               <div class="row">
-
-                    <div class="col-lg-12">
-                     <div class="iq-card1">
-
-                        <div class="iq-card-body p-0">
-                          <div class="hr-section">
-                            <section id="features">
-                              <div class="container-fluid p-0">
-                                  <div class="row">
-                                      @foreach($getData as $k=> $data)
-                                      <div class="col-md-3">
-                                        <a class="approval" href="{{ $data->url }}" data-count="{{ $data->count??0 }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                                              <div class="feature-i iq-bg-success">
-                                                <i class="las la-external-link-alt"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  @php
-                                                    $dName = str_replace('_', ' ', $data->name);
-                                                    $name = $dName;
-                                                    if (strlen($name) > 25){
-                                                      $name = substr($name, 0, 25) . '...';
-                                                    }
-                                                  @endphp
-                                                  <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $dName }}">{{ ucwords($name) }}</h5>
-                                                  <span class="text-xs text-gray-600">Pending: {{ $data->count??0 }}</span>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endforeach
-                                      <div class="col-md-3">
-                                        <a class="approval" href="{{ url('accounting/cheque-register') }}" data-count="{{ $data->count??0 }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                                              <div class="feature-i iq-bg-success">
-                                                <i class="las la-external-link-alt"></i>
-                                              </div>
-                                              <div class="feature-icon">
-
-                                                  <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="Cheque Register">Cheque Register</h5>
-                                                  <span class="text-xs text-gray-600">Pending: {{ $chequeRegister }}</span>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                  </div>
-                                  @if(count($getData) == 0)
-                                  <div class="row">
-                                    <div class="col-sm-12">
-                                      <div class="iq-card">
-                                          <div class="iq-card-body pt-2 pb-2 pr-2">
-                                            <div class="row justify-content-center">
-                                              <div class="col-sm-8 text-center">
-                                                <div class="iq-comingsoon-info">
-                                                  <a class="btn filter" style="font-size: 50px; color: rgb(2, 117, 129);"><i class="fa fa-exclamation-circle"></i></a>
-                                                  <h2 class="mb-4">No Approval Process Found!</h2>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  @endif
-                                </div>
-                            </section>
-                          </div>
+        <div class="row">
+                @foreach($categoryWiseData as $category)
+                <div class="card1 col-sm-3 pr-1">
+                  <div class="card-header bg-primary">
+                    <h4 class=" text-white text-center">{{ $category['name'] }}</h4>
+                  </div>
+                  <ul class="list-group list-group-flush">
+                    @foreach($category['data'] as $k=> $data)
+                    <li class="list-group-item">
+                      <a class="approval" href="{{ $data->url }}" data-count="{{ $data->count??0 }}">
+                        <div class="feature-effect-box wow fadeInUp mb-0" data-wow-duration="1s">
+                            <div class="feature-i iq-bg-success">
+                              <i class="las la-external-link-alt"></i>
+                            </div>
+                            <div class="feature-icon">
+                                @php
+                                  $dName = str_replace('_', ' ', $data->name);
+                                  $name = $dName;
+                                  if (strlen($name) > 25){
+                                    $name = substr($name, 0, 25) . '...';
+                                  }
+                                @endphp
+                                <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $dName }}">{{ ucwords($name) }}</h5>
+                                <span class="text-xs text-gray-600">Pending: {{ $data->count??0 }}</span>
+                            </div>
                         </div>
-                     </div>
-                    </div>
-               </div>
-            </div>
-         </div>
+                      </a>
+                    </li>
+                    @endforeach
+                  </ul>
+                </div>
+                @endforeach
+              </div>
       </div>
    </div>
 @push('js')

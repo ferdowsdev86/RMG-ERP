@@ -3010,6 +3010,7 @@ class StoreIssueController extends Controller
                                     'shrinkage_group' => $issueRoll['shrinkage_group'],
                                     'fab_width' => $issueRoll['width'],
                                     'roll_stage' => $issueRoll['roll_stage'],
+                                    'package' => $issueRoll['package'],
                                 ];
                                 // dd($rData);
 

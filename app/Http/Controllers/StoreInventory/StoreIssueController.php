@@ -961,6 +961,8 @@ class StoreIssueController extends Controller
                 return $q;
             });
 
+            // dd($details->toArray());
+
             $totalRolls = [];
             $rollInfo = array_column($details->toArray(), 'roll_data');
             foreach ($rollInfo as $rolls) {
@@ -983,6 +985,7 @@ class StoreIssueController extends Controller
             $issue->total_require_qty = collect($details)->sum('issue_req_qty') ?? 0;
             $issue->total_qty = collect($totalRolls)->sum('qty') ?? 0;
             $issue->total_stock = collect($totalRolls)->sum('stock') ?? 0;
+            $issue->color_name = collect($details)->pluck('color_name')->unique()->implode(',') ?? '';
 
             // dd($issue);
 

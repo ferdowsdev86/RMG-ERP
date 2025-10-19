@@ -22,13 +22,13 @@
     <!-- Order Info Section -->
     <table class="info-table">
         <tr>
-            <td><strong>Order:</strong> {{ $issue->order_no ?? '-' }}</td>
-            <td><strong>Style:</strong> {{ $issue->style_no ?? '-' }}</td>
+            <td><strong>Order:</strong> {{ $issue->order_no ?? '' }}</td>
+            <td><strong>Style:</strong> {{ $issue->style_no ?? '' }}</td>
         </tr>
         <tr>
-            <td><strong>Buyer:</strong> {{ $issue->buyer_name ?? '-' }}</td>
+            <td><strong>Buyer:</strong> {{ $issue->buyer_name ?? '' }}</td>
             <td><strong>Color:</strong> 
-                {{ $issue->roll_data[0]->shade ?? '-' }}
+                {{ $issue->color_name ?? '' }}
             </td>
         </tr>
     </table>
@@ -38,6 +38,7 @@
         <thead>
             <tr>
                 <th>Roll</th>
+                <th>Pkg</th>
                 <th>Sup Roll</th>
                 <th>Shrinkage</th>
                 <th>Width</th>
@@ -49,7 +50,8 @@
             @foreach($issue->roll_data as $roll)
                 <tr>
                     <td>{{ $roll->roll ?? '' }}</td>
-                    <td>{{ $issue->roll_wise_sup_roll[$roll->roll] ?? '-' }}</td>
+                    <td>{{ $roll->package ?? '' }}</td>
+                    <td>{{ $issue->roll_wise_sup_roll[$roll->roll] ?? '' }}</td>
                     <td>{{ $roll->shrinkage_group ?? '' }}</td>
                     <td>{{ $roll->fab_width ?? '' }}</td>
                     <td>{{ $roll->shade ?? '' }}</td>
@@ -59,7 +61,7 @@
             <tr class="summary-row">
                 <td colspan="2">Total Rolls</td>
                 <td>{{ number_format($issue->total_rolls, 2) }}</td>
-                <td colspan="2">Total Yds</td>
+                <td colspan="3">Total Yds</td>
                 <td>{{ number_format($issue->total_qty, 2) }}</td>
             </tr>
         </tbody>

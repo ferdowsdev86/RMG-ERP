@@ -191,7 +191,7 @@
              class="modal right fade show" aria-modal="true" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
-                    <div class="modal-header d-flex justify-content-between align-items-center py-1">
+                    <div class="modal-header d-flex justify-content-between align-items-center py-1" style="z-index: 999999;">
                         <div class="col-md-7 py-1 d-flex">
                             <a class="view prev_btn-job" @click="dialog = false ;duplicateThread = {}" data-toggle="tooltip"
                             data-dismiss="modal"

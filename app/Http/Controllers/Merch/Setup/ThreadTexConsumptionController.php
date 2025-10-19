@@ -220,31 +220,15 @@ class ThreadTexConsumptionController extends Controller
         }
         DB::beginTransaction();
         try {
-            // $commonShadeIds = collect($request->commons)->pluck('shade_id');
-            // $duplicates = $commonShadeIds->duplicates();
-         
-            // if ($duplicates->isNotEmpty()) {
-            //     // Duplicate shades found
-            //     return response()->json([
-            //         'status'  => 'error',
-            //         'message' => 'In common duplicate shade(s) found'
-            //     ]);
-            // }
-            // $additionalShadeIds = collect($request->additional)->pluck('shade_id');
-            // $duplicates = $additionalShadeIds->duplicates();
-
-            // if ($duplicates->isNotEmpty()) {
-            //     // Duplicate shades found
-            //     return response()->json([
-            //         'status'  => 'error',
-            //         'message' => 'In additional duplicate shade(s) found'
-            //     ]);
-            // }
+        
             $old_master_ids = explode(',', $request->ids);
             $new_master_ids = array_merge(collect($request->commons)->pluck('id')->toArray(),collect($request->additional)->pluck('id')->toArray());
             $deleted_master_ids = array_diff($old_master_ids, $new_master_ids);
             ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $deleted_master_ids)->delete();
             ThreadTexConsumptionMaster::whereIn('id', $deleted_master_ids)->delete();
+
+            $oldChildIds = ThreadTexConsumptionChild::whereIn('t_t_c_master_id',$old_master_ids)->pluck("id")->toArray();
+            $newChildIds = [];
             if(count($request->commons) > 0)
             {
                 foreach ($request->commons as $key => $common) {
@@ -269,6 +253,11 @@ class ThreadTexConsumptionController extends Controller
                                 'consumption' => $t_a_c['consumption'] ?? null,
                             ]
                         );
+                        if(isset($t_a_c['id']) && !empty($t_a_c['id']))
+                        {
+                            $newChildIds[] = $t_a_c['id'];
+                        }
+                        
                     }
                 }
             }
@@ -297,8 +286,17 @@ class ThreadTexConsumptionController extends Controller
                                 'consumption' => $t_a_c['consumption'] ?? null,
                             ]
                         );
+                        if(isset($t_a_c['id']) && !empty($t_a_c['id']))
+                        {
+                            $newChildIds[] = $t_a_c['id'];
+                        }
                     }
                 }
+            }
+            $removeChildIds = array_diff($oldChildIds,$newChildIds);
+            if(count($removeChildIds) > 0)
+            {
+                ThreadTexConsumptionChild::whereIn('id',$removeChildIds)->delete();
             }
             DB::commit();
             $data["status"] = 'success';

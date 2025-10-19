@@ -57,6 +57,14 @@ class ChallanReceiveController extends Controller
             ->when(isset($request->wash_type) && !empty($request->wash_type), function ($q) use ($request) {
                 $q->where('pcm.wash_type', $request->wash_type);
             })
+            ->when(isset($request->receive_status) && !empty($request->receive_status), function ($q) use ($request) {
+                if($request->receive_status == 1)
+                {
+                    $q->where('pcm.receive_status',1);
+                }elseif ($request->receive_status == 2) {
+                    $q->where('pcm.receive_status', '<>',1);
+                }
+            })
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
@@ -83,14 +91,16 @@ class ChallanReceiveController extends Controller
             }else if($request->csv == 'true'){
                 $filename = 'challan-receive-report.csv';
             }
-            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) {
+             $wash_type = [1=>'Wash',2=>'Rewash',3=>'Reinstone',4=>'Return Production'];
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use($wash_type) {
                 return [
                     'Challan No.' => $row->challan_no,
                     'Challan Date' => $row->challan_date,
                     'From Unit' => $row->from_name,
                     'To Unit' => $row->to_unit,
-                    'Total Qty' => $row->shift_qty,
-                    'Challan Type' => $row->wash_type == 2 ? 'Wash' : ($row->wash_type == 2 ? 'Rewash' : 'Reinstone'),
+                    'Total Qty' => (int) $row->shift_qty,
+                    'Challan Type' => isset($wash_type[$row->wash_type]) ? $wash_type[$row->wash_type] : null,
+                    'Status' => $row->receive_status == 1 ? 'Received' : 'Pending',
                     'Send By' => $row->sender,
 
                 ];

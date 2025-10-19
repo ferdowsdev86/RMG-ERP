@@ -2352,10 +2352,13 @@ class NewChallanController extends Controller
                 ->when(!empty($input->buyer_id), function ($q) use ($input) {
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
                 })
+                ->when(!empty($input->wash_type), function ($q) use ($input) {
+                    $q->where('a.wash_type',  $input->wash_type);
+                })
                 ->when(!empty($input->unit_id), function ($q) use ($input) {
-                    if(in_array($input->challan_type,[2,4,5]) && $input->send_receive == 2)
+                    if($input->challan_type == 2 && $input->send_receive == 2)
                     {
-                        $q->whereIn('a.to_unit_id',  $input->unit_id)->where('receive_status',1);
+                        $q->whereIn('a.to_unit_id',  $input->unit_id)->where("a.receive_status",1);
                     }else{
                         $q->whereIn('a.unit_id',  $input->unit_id);
                     }
@@ -2378,7 +2381,7 @@ class NewChallanController extends Controller
                 ->get();
             // dd($challan_master);
             $challan_master_ids = $challan_master->pluck('id')->all();
-            if(!in_array($input->challan_type,[1,2,4,5]))
+            if(!in_array($input->challan_type,[1,2,3]))
             {
                 $challan_child = DB::table('mbm_production.pr_challan_child as a')
                     ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
@@ -2402,6 +2405,44 @@ class NewChallanController extends Controller
                         'f.cnt_name'
                     )
                     ->get()->groupBy('pr_challan_master_id');
+
+            }elseif ($input->challan_type == 2) {
+                $challan_child = DB::table('mbm_production.pr_challan_wash_colors as wc')
+                ->leftJoin('mr_order_entry as o','wc.order_id','o.order_id')
+                ->leftJoin('mbm_production.pr_challan_child_general as c','wc.pr_challan_master_id','c.pr_challan_master_id')
+                ->whereIn('wc.pr_challan_master_id', $challan_master_ids)
+                ->when(!empty($input->order_id),function($q) use ($input){
+                    $q->where('wc.order_id',$input->order_id);
+                })
+                ->when(!empty($input->buyer_id),function($q) use ($input){
+                    $q->where('o.mr_buyer_b_id',$input->buyer_id);
+                })
+                ->selectRaw("wc.pr_challan_master_id,wc.order_id,wc.clr_id,wc.order_code,wc.clr_name,wc.shift_qty,wc.received_qty,wc.reject_qty,wc.clr_qty,wc.stl_no,c.po_no,c.po_qty,c.po_id,
+                c.received_qty as po_received_qty,c.reject_qty as po_reject_qty,CONCAT_WS('_',wc.order_id,wc.clr_id) as order_clr,o.mr_buyer_b_id as b_id,wc.remarks")
+                ->orderBy('wc.pr_challan_master_id','asc')
+                ->get()->groupBy('pr_challan_master_id')->map(function($q){
+                    $i = 1;
+                    $data = $q->groupBy('order_clr')->map(function($q) use (&$i){
+                        $order_color = $q->first();
+                        return (Object)[
+                            'stl_no' => $order_color->stl_no,
+                            'order_code' => $order_color->order_code,
+                            'clr_name' => $order_color->clr_name,
+                            'clr_qty' => $order_color->clr_qty,
+                            'b_id' => $order_color->b_id,
+                            'shift_qty' => $order_color->shift_qty,
+                            'received_qty' => $order_color->received_qty,
+                            'reject_qty' => $order_color->reject_qty,
+                            'po_data' => $q->where('po_id','>',0)->values()->map(function($p) use (&$i){
+                                $p->serial = $i;
+                                $i++;
+                                return $p;
+                            }),
+                            'rowspan' => $q->where('po_id','>',0)->count() > 0 ? $q->where('po_id','>',0)->count() : 1
+                        ];
+                    })->values();
+                    return $data;
+                });
 
             }else{
                 $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')

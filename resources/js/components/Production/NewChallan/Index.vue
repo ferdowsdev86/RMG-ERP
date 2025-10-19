@@ -190,7 +190,17 @@
                                                                 &#8593; &#8595;
                                                             </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 7">
+                                                         <template v-else-if="column.orderable && index == 7">
+                                                            <v-select v-model="options.filter.wash_type"
+                                                                :options="wash_challan_types"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="wash_type"
+                                                                placeholder="Select Wash Type"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
+
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 8">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.destination" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -202,10 +212,10 @@
                                                                 &#8593; &#8595;
                                                             </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 10">
+                                                        <template v-else-if="column.orderable && index == 11">
                                                             <input type="text" name="filter" id="order_code_search" v-model="options.filter.order_code" @keyup.enter="getListData" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px; justify-self: center;">
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 11">
+                                                        <template v-else-if="column.orderable && index == 12">
                                                             <input type="text" name="filter" id="po_no_search" v-model="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -217,7 +227,7 @@
                                                                 &#8593; &#8595;
                                                             </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 12">
+                                                        <template v-else-if="column.orderable && index == 13">
                                                             <input type="text" name="filter" id="created_by" v-model="options.filter.created_by" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                         </template>
                                                         <template v-else-if="column.orderable">
@@ -253,6 +263,9 @@
                                                                 <template v-else-if="column.key === 'dispatch_by'">
                                                                     {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
                                                                 </template>
+                                                                 <template v-else-if="column.key === 'wash_type'">
+                                                                {{ wash_challan_types.find(item => parseInt(item.value) === parseInt(row.wash_type))?.key }} <span v-if="parseInt(row.challan_type) === 2" :class="parseInt(row.receive_status) === 1 ? 'text-success' : 'text-danger'">({{ parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }})</span>
+                                                            </template>
                                                                 <template v-else-if="column.key === 'po_numbers'">
                                                                     <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">
                                                                         {{ val }}<span v-if="i !== getVisibleValues(row, row_index).length - 1">, </span>
@@ -450,6 +463,7 @@ import moment from "moment-timezone";
                 checkPerPage: "",
                 oldRowIndex: "",
                 challan_types:[{key:'Export', value:0},{key:'General/Get Pass',value:1},{key:'Wash',value:2},{key:'RM/Garments',value:3}],
+                wash_challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/newchallan/challan_list",
 
@@ -510,6 +524,14 @@ import moment from "moment-timezone";
                             title: "Challan Type",
                             type: "text",
                             key: "challan_type_name",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Wash Type",
+                            type: "text",
+                            key: "wash_type",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -608,7 +630,8 @@ import moment from "moment-timezone";
                         to_date:'',
                         order_code: '',
                         po_no: '',
-                        created_by:''
+                        created_by:'',
+                        wash_type:''
                     },
                 },
                 tableData: [],
@@ -668,6 +691,7 @@ import moment from "moment-timezone";
                 this.debouncedGetListData()
             },
             "options.filter.challan_type_name": "delayedGetListData",
+            "options.filter.wash_type": "delayedGetListData",
             "options.filter.shipping_mode_name": "delayedGetListData",
             "options.filter.created_by": "delayedGetListData",
             "options.filter.destination": "delayedGetListData",

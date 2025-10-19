@@ -173,6 +173,9 @@ class NewChallanController extends Controller
             ->when($request->filled('challan_type_name'), function ($q) use ($request) {
                 $q->where('pcm.challan_type', $request->challan_type_name);
             })
+            ->when($request->filled('wash_type'), function ($q) use ($request) {
+                $q->where('pcm.wash_type', $request->wash_type);
+            })
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
@@ -377,16 +380,18 @@ class NewChallanController extends Controller
             }else if($request->csv == 'true'){
                 $filename = 'challan-report.csv';
             }
-            $exportedFilePath = (new FastExcel($query))->export($filename, function($row) {
+            $wash_type = [1=>'Wash',2=>'Rewash',3=>'Reinstone',4=>'Return Production'];
+            $exportedFilePath = (new FastExcel($query))->export($filename, function($row) use ($wash_type) {
                 return [
                     'Challan No.' => $row->challan_no,
                     'Unit' => $row->hr_unit_short_name,
                     'Buyer' => $row->b_name,
                     'Ship Mode' => $row->shipping_mode_name,
                     'Challan Type' => $row->challan_type_name,
+                    'Wash Type' => isset($wash_type[$row->wash_type]) ? $wash_type[$row->wash_type].' ('.($row->receive_status == 1 ? 'Received' : 'Pending').')' : null,
                     'Destination' => $row->destination,
-                    'Total Shipped Qty' => $row->total_shift_qty,
-                    'Total Carton Qty' => $row->total_carton_qty,
+                    'Total Shipped Qty' => (int) $row->total_shift_qty,
+                    'Total Carton Qty' => (int) $row->total_carton_qty,
                     'Challan Date' => $row->challan_date,
                     'Input Date' => $row->create_time,
                     'PO Numbers' => $row->po_numbers

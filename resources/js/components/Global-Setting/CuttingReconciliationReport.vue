@@ -55,16 +55,35 @@
                         </div>
                         <div style="width:240px;padding-top: 5px;margin-right:15px;">
                             <div class="form-group has-float-label">
-                                <label>Shipment Date</label>
+                                <label>Order Delivery Date</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
-                                        <input class="form-control text-right" id="cut_from_start_date" type="date"
+                                        <input class="form-control text-right" id="from_order_delivery_date" type="date"
+                                            v-model="fields.from_order_delivery_date" @change="clearOthersDate()"
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
+                                        <span class="amount-head">From</span>
+                                    </div>
+                                    <div style="position: relative;">
+                                        <input class="form-control text-right" id="to_order_delivery_date" type="date"
+                                            v-model="fields.to_order_delivery_date" @change="clearOthersDate()"
+                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
+                                        <span class="amount-head">To</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="width:240px;padding-top: 5px;margin-right:15px;">
+                            <div class="form-group has-float-label">
+                                <label>PO Ex-Fty Date</label>
+                                <div class="custom-input-div">
+                                    <div style="position: relative;margin-right: 5px;">
+                                        <input class="form-control text-right" id="from_shipment_date" type="date"
                                             v-model="fields.from_shipment_date" @change="clearOthersDate()"
                                             style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
-                                        <input class="form-control text-right" id="cut_to_start_date" type="date"
+                                        <input class="form-control text-right" id="to_shipment_date" type="date"
                                             v-model="fields.to_shipment_date" @change="clearOthersDate()"
                                             style="height: 28px !important;margin-top: 5px;width: 100px;" />
                                         <span class="amount-head">To</span>
@@ -226,6 +245,7 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Buyer</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Style</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Delivery Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order Qty</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color Qty (Pcs)
@@ -287,6 +307,8 @@
                                                                     {{ oc.stl_no }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">
                                                                     {{ oc.order_code }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">
+                                                                    {{ oc.order_delivery_date }}</td>
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
                                                                 <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
                                                                     :title="oc.clr_name">{{ oc.clr_name }}</td>
@@ -390,7 +412,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="26" style="text-align: center;color: red;">
+                                                                <td colspan="27" style="text-align: center;color: red;">
                                                                     No Data Available</td>
                                                             </tr>
                                                         </template>
@@ -506,6 +528,8 @@ export default {
                 clr_id:null,
                 from_shipment_date:null,
                 to_shipment_date:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null
             },
             styleList:[],
             order_list:[],

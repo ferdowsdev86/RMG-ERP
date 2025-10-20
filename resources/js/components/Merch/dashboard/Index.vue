@@ -65,6 +65,33 @@
                                 </a>
                             </div>
                         </div>
+                        <div class="card border flex-grow-1 m-2" style="max-width: 300px;">
+                            <div class="card-header bg-primary">
+                                <h5 class="font-weight-bold text-white">Cutting</h5>
+                            </div>
+                            <div class="card-body" style="align-items: center;display: flex;justify-content: center;flex-direction: column;">
+                                <a :href="`/cutting-reconciliation-report`" class="w-100">
+                                    <div class="feature-effect-box wow fadeInUp cutting-div border" data-wow-duration="0.4s">
+                                        <div class="feature-i-small iq-bg-success d-block custom-menu-item-mobile cutting-icon">
+                                            <i class="las la-file-invoice"></i>
+                                        </div>
+                                        <div class="feature-icon-small">
+                                            <strong class="ml-2 text-black">Fabric Reconciliation Report</strong>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a :href="`/production/management-reports/builder?unit_id=${unit_id}&from_date=${cutting_monitoring_start_date}&to_date=${cutting_monitoring_end_date}#tab_cutting_monitoring`" class="w-100 mt-3">
+                                    <div class="feature-effect-box wow fadeInUp cutting-div border" data-wow-duration="0.4s">
+                                        <div class="feature-i-small iq-bg-warning d-block custom-menu-item-mobile cutting-icon">
+                                            <i class="las la-file-invoice"></i>
+                                        </div>
+                                        <div class="feature-icon-small">
+                                            <strong class="ml-2 text-black">Cutting Monitoring</strong>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- <div class="row">
@@ -232,7 +259,10 @@ export default {
             daily_production_params:{},
             units:[],
             unit_bom_orders:[],
-            bomOrder:{}
+            bomOrder:{},
+            cutting_monitoring_start_date:null,
+            cutting_monitoring_end_date:null,
+            unit_id:null,
         };
     },
     // props: ["attributes"],
@@ -255,6 +285,9 @@ export default {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
                     this.units = this.attributes.units;
+                    this.cutting_monitoring_start_date = this.attributes.cutting_monitoring_start_date;
+                    this.cutting_monitoring_end_date = this.attributes.cutting_monitoring_end_date;
+                    this.unit_id = this.attributes.unit_id;
                     this.unitWiseSummary();
                     this.ordersBOMIncompleteSummary();
                     this.pageLoader = false;
@@ -360,5 +393,16 @@ export default {
 };
 </script>
 <style scoped>
-
+.cutting-div{
+    display: flex;
+    align-items: center;
+    padding: 5px;
+}
+.cutting-icon{
+    width: 40px;
+    height: 40px;
+    align-content: baseline;
+    padding: 10px 13px;
+    border-radius: 50%;
+}
 </style>

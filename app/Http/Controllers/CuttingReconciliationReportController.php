@@ -74,7 +74,7 @@ class CuttingReconciliationReportController extends Controller
                          FROM mbm_production.bundle_cut_master bcm2
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
-        ->selectRaw("o.order_id,o.order_code,o.order_qty,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,cc.created_at as close_date,
+        ->selectRaw("o.order_id,o.order_code,o.order_qty,o.order_delivery_date,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,cpps.cpm_id,cc.created_at as close_date,
             cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,
             CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
             c.clr_name as color_name,
@@ -87,6 +87,9 @@ class CuttingReconciliationReportController extends Controller
             bcm.id as first_bundle_id,cpm.replaced_qty as part_replaced_qty,
             bcm.created_at as start_date,o.mr_buyer_b_id as buyer_id
         ")
+        ->when($request->from_order_delivery_date && $request->to_order_delivery_date,function($q) use ($request){
+            $q->whereBetween('o.order_delivery_date',[$request->from_order_delivery_date,$request->to_order_delivery_date]);
+        })
         ->when($unit_id != -1,function($q) use ($unit_id){
             $q->where('cpm.unit_id',$unit_id);
         })

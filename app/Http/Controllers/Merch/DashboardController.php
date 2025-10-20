@@ -172,7 +172,10 @@ class DashboardController extends Controller
                 'to_date'=> date('Y-m-t'),
                 'month_first_date'=> date('Y-m-01'),
                 'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all(),
-                'action_perform' => auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false
+                'action_perform' => auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')  ? true : false,
+                'cutting_monitoring_start_date' => date('Y-m-01'),
+                'cutting_monitoring_end_date' => date('Y-m-t'),
+                'unit_id' => auth()->user()->employee->as_unit_id
             ];
             $result['values'] = $data;
             $result['type'] = 'success';

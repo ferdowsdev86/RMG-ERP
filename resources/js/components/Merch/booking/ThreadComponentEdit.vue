@@ -526,7 +526,7 @@ export default {
             let orderPo = {};
             let new_row;
             orderPo = JSON.parse(JSON.stringify(orderDetails.orderPo[0]));
-            if (this.fields.buyer_id === '68') {
+            if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
                 for (let inx = 0; inx < orderPos.length; inx++) {
                     if (orderPos[inx].shades && orderPos[inx].shades[0].shade_id && orderPos[inx].checked) {
                         orderPo = JSON.parse(JSON.stringify(orderPos[inx]));

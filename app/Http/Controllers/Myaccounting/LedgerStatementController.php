@@ -38,45 +38,6 @@ class LedgerStatementController extends Controller{
     public function dailyTransactionDetails($date){
         $unit  = request()->has('unit') ? request()->unit : '';
         $opt  = request()->has('opt') ? request()->opt : '';
-
-        // $entry_items = EntryItem::with(['entry', 'chartOfAccount'])->whereIn('unit_id', $unit)
-        // ->where('amount', '>', 0)
-        // ->when($opt, function($q) use($opt){
-        //     if($opt == 'Cash in Hand'){
-        //         $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
-        //     }
-
-        //     if($opt == 'Cash at Bank'){
-        //         $q->whereHas('chartOfAccount', function($p){
-        //             $p->whereIn('account_group_id', [156, 157]);
-        //         });
-        //     }
-
-        //     if($opt == 'Advance to Employee'){
-        //         $q->whereIn('chart_of_account_id', [229]);
-        //     }
-        // })
-        // ->when($date, function($q) use ($date){
-        //     $q->whereHas('entry', function($p) use ($date){
-        //         $p->where('date', $date);
-        //     });
-        // });
-
-        // if($unit){
-        //     $entry_items = $entry_items->whereIn('unit_id', $unit);
-        // }
-        // $getQuery = $entry_items->get();
-
-        // $debitCredit = collect($getQuery)->groupBy('debit_credit', true)->map(function($d){
-        //     return $d->sum('amount')??0;
-        // });
-        
-        // $data['dr'] = number_format($debitCredit['D'], 2)??0;
-        // $data['cr'] = number_format($debitCredit['C'], 2)??0;
-        // $data['qry'] = $getQuery;
-        // $data['date'] = $date;
-        // return $data;
-
         $qry = Entry::with([
             'unit',
             'items',

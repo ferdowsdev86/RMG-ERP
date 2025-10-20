@@ -926,11 +926,17 @@ class AuditController extends Controller{
 
         //insert into audit entry items table
         $columns = Schema::connection('pms')->getColumnListing('entry_items');
+        // Remove 'id' from column list
+        $columns = array_filter($columns, fn($col) => $col !== 'id');
         // Step 2: Fetch all rows with those columns
         $rows = DB::table('pms.entry_items')->select($columns)->whereIn('entry_id', $ids)->get();
         // Step 3: Insert into target table
         foreach ($rows as $row1) {
-            DB::table('pms.audit_entry_items')->insert((array) $row1);
+            $data = (array) $row1;
+            $exists = DB::table('pms.audit_entry_items')->where('entry_id', $row1->entry_id)->exists();
+            if (!$exists) {
+                DB::table('pms.audit_entry_items')->insert($data);
+            }
         }
 
         DB::table('pms.entries')->whereIn('id', $ids)->update([

@@ -52,30 +52,17 @@
                     <div class="col-2 py-0 my-0">
                         <div class="form-group has-float-label ">
                             <v-select id="challan_type" class="select-data has-required" v-model="fields.challan_type"
-                                :options="[
-                                    {
-                                        key: 0,
-                                        label: 'Export',
-                                    },
-                                    {
-                                        key: 1,
-                                        label: 'General',
-                                    },
-                                    {
-                                        key: 2,
-                                        label: 'Wash',
-                                    },
-                                    {
-                                        key: 4,
-                                        label: 'Rewash',
-                                    },
-                                    {
-                                        key: 5,
-                                        label: 'GSL production',
-                                    },
-                                ]" label="label" :reduce="(label) => label.key" @input="resetData()" placeholder="Select Challan Type...">
+                                :options="challan_types" label="key" :reduce="(label) => label.value" @input="resetData()" placeholder="Select Challan Type...">
                             </v-select>
                             <label for="challan_type">Challan Type</label>
+                        </div>
+                    </div>
+                    <div class="col-2 py-0 my-0" v-if="parseInt(fields.challan_type) === 2">
+                        <div class="form-group has-float-label ">
+                            <v-select id="wash_type" class="select-data has-required" v-model="fields.wash_type"
+                                :options="wash_challan_types" label="key" :reduce="(label) => label.value" placeholder="Select Wash Type...">
+                            </v-select>
+                            <label for="wash_type">Wash Type</label>
                         </div>
                     </div>
                     <div class="col-2 py-0 my-0" v-if="fields.challan_type && [2,4,5].includes(parseInt(fields.challan_type))">
@@ -166,9 +153,11 @@ export default {
                 buyer_id: [],
                 unit_id: [],
                 challan_type: null,
+                wash_type: null,
                 send_receive:'',
-            }
-
+            },
+            challan_types:[{key:'Export', value:0},{key:'General/Get Pass',value:1},{key:'Wash',value:2},{key:'RM/Garments',value:3}],
+            wash_challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4}],
         };
     },
     props: ["data"],
@@ -209,7 +198,7 @@ export default {
                 if (this.fields.to_date == "") {
                     $.notify("To date is required", "error");
                 }
-            } else if(![0,1,2,4,5].includes(this.fields.challan_type)){
+            } else if(![0,1,2,3].includes(this.fields.challan_type)){
                 $.notify("Challan type is required", "error");
             } else if(parseInt(this.fields.challan_type) === 2 && !this.fields.send_receive){
                 $.notify("Status is required", "error");

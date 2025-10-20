@@ -66,6 +66,19 @@ class SubContractController extends Controller
         ->join('mbm_os.os_orders as o', 'o.id', 'odp.os_order_id')
         ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
         ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
+        ->join('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
+        ->where('odp.sub_contract_invoice_id', $id)
+        ->where('odp.finish_qty', '>', 0)
+        ->select(
+            'odp.*',
+            'o.os_order_code',
+            'o.mr_order_code',
+            'o.style as os_style',
+            'o.cm',
+            'moe.order_code as mr_order_code',
+            'clr.clr_name',
+            'po.po_no'
+        )
         ->get();
         return $qry;
     }

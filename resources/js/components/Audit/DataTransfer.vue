@@ -387,7 +387,7 @@ export default {
         inc_dec: 0,
       },
       checkPerPage: "",
-      showPerPage: [10, 20, 30, 50, 100, "All"],
+      showPerPage: [100, 300, 800, 1500, 3500, "All"],
       options: {
         meta: {},
         links: {},
@@ -418,9 +418,6 @@ export default {
       this.getEntryList();
     },
     "options.filter.unit_id": function () {
-      this.getEntryList();
-    },
-    "options.filter.from_date": function () {
       this.getEntryList();
     },
     "options.filter.to_date": function () {

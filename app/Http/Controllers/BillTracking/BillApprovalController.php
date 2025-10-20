@@ -138,7 +138,7 @@ class BillApprovalController extends Controller
                 });
             });
         })
-        ->when(isset($request->req_sc) && $request->req_sc, function($q){
+        ->when(isset($request->req_sc) && $request->req_sc == "true", function($q){
             $q->where('approval_name', 'sub_contract_bill_approval');
         })
         ->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){

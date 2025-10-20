@@ -262,10 +262,10 @@ class EntryController extends Controller
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('unit_id', $e->unit_id);
         })
-        ->when($e->from_date, function($q) use ($e){
-            $q->where('date', $e->from_date.'%');
+        ->when($e->comp_status, function($q) use ($e){
+            $q->where('compliance_status', $e->comp_status);
         })
-        ->when($e->from_date && $e->date, function($q) use ($e){
+        ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })
         ->when(isset($e->is_audit), function($q) use ($e){
@@ -665,29 +665,42 @@ class EntryController extends Controller
         }
 
         try{
-            $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-            $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-            $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-            $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
-            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-            $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
-            $mr_buyer = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
-            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
-            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
-            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+            $sup_1 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' as supplier_type"))->get()->toArray();
+            $sup_2 = Suppliers::select('id', 'name', DB::raw("'2' as supplier_type"))->get()->toArray();
+            $sup_3 = TrSupplier::select('id', 'name', DB::raw("'3' as supplier_type"))->get()->toArray();
+            $sup_4 = ShippingCompany::select('id', 'short_name as name', DB::raw("'4' as supplier_type"))->get()->toArray();
+            $sup_5 = ExportForwarder::select('id', 'name', DB::raw("'5' as supplier_type"))->get()->toArray();
+            $sup_6 = InsuranceCompany::select('id', 'company_name as name', DB::raw("'6' as supplier_type"))->get()->toArray();
+            $sup_7 = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+            $sup_8 = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
+            $sup_9 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
+            $sup_10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->get()->toArray();
+            $sup_11 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
+            $sup_12 = Utilities::select('id', 'name', DB::raw("'12' as supplier_type"))->get()->toArray();
+            $sup_13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
+            $sup_15 = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->get()->toArray();
 
-            $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
-            //return $general_suppliers;
+            $csups = array_merge($sup_1, $sup_2, $sup_3, $sup_4, $sup_5, $sup_6, $sup_7, $sup_8, $sup_9, $sup_10, $sup_11, $sup_12, $sup_13, $sup_15);
 
-            $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
+            $general_suppliers = [];
+            foreach($csups as $csup){
+                $general_suppliers[] = [
+                    'id' => $csup['id'],
+                    'name' => ltrim($csup['name'], ' '),
+                    'supplier_type' => $csup['supplier_type'],
+                ];
+            }
+
+            usort($general_suppliers, function ($a, $b) {
+                return strcmp($a['name'], $b['name']);
+            });
+
+            // $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
             $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
             $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
             //$rcv_lcl_sups = ReceivableLocalSupplier::select('id', 'name', 'code')->selectRaw("'14' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
             //$combine_suppliers = array_merge($fcl_customers, $rcv_lcl_sups);
-            $utilities = Utilities::all();
+            // $utilities = Utilities::all();
 
             $unit = Unit::where('hr_unit_id', $hr_unit_id)->first();
             $cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit->hr_unit_id);
@@ -715,9 +728,8 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
-            $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);
-            $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
+            // $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+            // $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);
 
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
             $data = [
@@ -736,8 +748,8 @@ class EntryController extends Controller
                 'vehicles' => $vehicles,
                 //'fcl_customers' => $fcl_customers,
                 'general_suppliers' => $general_suppliers,
-                'utilities' => $utilities,
-                'employees' => $employees,
+                // 'utilities' => $utilities,
+                'employees' => User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']),
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
@@ -752,10 +764,10 @@ class EntryController extends Controller
                 //     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 // })->get(),
                 'advanceCategories' => AdvanceCategory::all(),
-                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
+                // 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
                 'subContractSuppliers' => $subContractSuppliers,
                 'combine_suppliers' => $combine_suppliers,
-                'combine_suppliers2' => $combine_suppliers2,
+                // 'combine_suppliers2' => $combine_suppliers2,
                 'cash_point_id' => $cash_point_id
             ];
 

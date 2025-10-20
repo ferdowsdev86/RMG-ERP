@@ -61,6 +61,15 @@ class SubContractController extends Controller
         return $qry;
     }
 
+    public function getInvoiceDetails($id){
+        $qry = DB::table('mbm_os.os_daily_productions as odp')
+        ->join('mbm_os.os_orders as o', 'o.id', 'odp.os_order_id')
+        ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
+        ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
+        ->get();
+        return $qry;
+    }
+
     public function getContractList($inv_no){
         $qry =  SubContractInvoice::with(['sc_order', 'sc_order.order', 'bill_receive'])->where('invoice_no', $inv_no)->get();
         return $qry;
@@ -132,13 +141,7 @@ class SubContractController extends Controller
             'sci.invoice_date',
             'u.shortcode',
             'b.b_shortname as buyer',
-            'br.status as br_status',
-            DB::raw('(SELECT JSON_ARRAYAGG(JSON_OBJECT(
-                "id", odp.id,
-                "date", odp.prod_date,
-                "qty", odp.finish_qty
-            )) FROM mbm_os.os_daily_productions as odp
-            WHERE odp.finish_qty > 0 AND odp.sub_contract_invoice_id = sci.id) as productions')
+            'br.status as br_status'
         )
         ->where('os_unit_id', '>', 0)
         ->get();

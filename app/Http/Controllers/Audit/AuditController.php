@@ -918,8 +918,8 @@ class AuditController extends Controller{
         $rows = DB::table($sourceTable)->select($columnsToCopy)->whereIn('id', $ids)->get();
         // Step 3: Insert into target table
         foreach ($rows as $row) {
-            $cq = DB::table($targetTable)->whereIn("id", $ids)->first();
-            if($cq && !in_array($cq->id, $cq)){
+            $cq = DB::table($targetTable)->where("id", $row->id)->exists();
+            if(!$cq){
                 DB::table($targetTable)->insert((array) $row);
             }
         }

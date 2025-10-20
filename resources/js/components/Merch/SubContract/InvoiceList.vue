@@ -316,7 +316,7 @@
               </template>
               <template v-else>
                 <div class="row">
-                  <table class="table table-bordered">
+                  <!-- <table class="table table-bordered">
                     <tr>
                       <th class="bg-aliceblue" width="125">Unit</th>
                       <td>{{ inv_info.unit }}</td>
@@ -325,47 +325,34 @@
                       <th class="bg-aliceblue" width="125">Supplier</th>
                       <td>{{ inv_info.supplier }}</td>
                     </tr>
-                  </table>
+                  </table> -->
 
                   <table class="table table-bordered">
                     <thead>
                       <tr class="text-center bg-aliceblue">
                         <th>Sl</th>
                         <th>Order Code</th>
-                        <th>Billed Qty</th>
-                        <th>Order CM</th>
-                        <th>Billed Value</th>
-                        <th>Received Qty</th>
-                        <th>Received Value</th>
+                        <th>Color</th>
+                        <th>Style</th>
+                        <th>CM</th>
+                        <th>Qty</th>
+                        <th>Value</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-for="(dt, k) in modalData" :key="k">
                         <td class="text-center">{{ k + 1 }}</td>
-                        <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
-                        <td class="text-center" width="125">{{ dt.qty }}</td>
-                        <td class="text-center" width="125">
-                          {{ dt.sc_order.order_cm }}
-                        </td>
-                        <td class="text-center" width="125">
-                          {{ dt.sc_order.order_cm * dt.qty }}
-                        </td>
-                        <td class="text-center" width="125">
-                          <label v-if="qty_received">
-                            {{ dt.received_qty }}
-                          </label>
-                          <input
-                            v-else-if="bill_paid == 16"
-                            type="text"
-                            class="form-control text-center"
-                            style="width: 100px"
-                            v-model="dt.received_qty"
-                            @input="rowCalculate(dt)"
-                          />
-                        </td>
-                        <td class="text-right" width="125">
-                          {{ dt.received_qty * dt.sc_order.order_cm }}
-                        </td>
+                        <td class="text-center">{{ dt.os_order_code }}</td>
+                        <td class="text-center">{{ dt.clr_name }}</td>
+                        <td class="text-center">{{ dt.os_style }}</td>
+                        <td class="text-center">{{ dt.cm }}</td>
+                        <td class="text-center">{{ dt.finish_qty }}</td>
+                        <td class="text-right">{{ dt.cm * dt.finish_qty }}</td>
+                      </tr>
+                      <tr class="font-weight-bold">
+                        <th colspan="5">Total</th>
+                        <th class="text-center">{{ total_invd_qty }}</th>
+                        <th class="text-right">{{ total_invd_value }}</th>
                       </tr>
                     </tbody>
                   </table>
@@ -1143,6 +1130,21 @@ export default {
   },
 
   computed: {
+    total_invd_qty() {
+      return this.modalData
+        .reduce((sum, row) => {
+          return sum + (parseFloat(row.finish_qty) || 0);
+        }, 0)
+        .toFixed(2);
+    },
+    total_invd_value() {
+      return this.modalData
+        .reduce((sum, row) => {
+          return sum + (parseFloat(row.finish_qty) * parseFloat(row.cm) || 0);
+        }, 0)
+        .toFixed(2);
+    },
+
     total_inv_qty() {
       return this.fields.order_list
         .reduce((sum, row) => {
@@ -1331,29 +1333,29 @@ export default {
       //this.total_rcvd_value = this.modalData.reduce((total,order) => parseFloat(total) + parseFloat(order.received_value||0),0);
     },
     async invoice_show_modal(row) {
-      console.log(row);
-      //   this.modalLoader = true;
-      //   this.modalData = [];
-      //   this.dataModal = true;
-      //   this.inv_info.no = row.invoice_no;
-      //   this.inv_info.unit = row.unit;
-      //   this.inv_info.supplier = row.supplier;
-      //   this.qty_received = false;
-      //   this.bill_paid = "";
-      //   await axios
-      //     .get("/merch/sub-contract/get-invoice-wise-contract-list/" + row.invoice_no)
-      //     .then((res) => {
-      //       console.log(res.data);
-      //       this.qty_received = res.data[0].received_qty;
-      //       this.bill_paid = res.data[0].bill_receive.status;
-      //       console.log(this.qty_received + ", " + this.bill_paid);
-      //       this.modalLoader = false;
-      //       this.modalData = res.data;
-      //       //console.log(this.modalData);
-      //     })
-      //     .catch((err) => {
-      //       console.log(err);
-      //     });
+      //   console.log(row);
+      this.modalLoader = true;
+      this.modalData = [];
+      this.dataModal = true;
+      // this.inv_info.no = row.invoice_no;
+      // this.inv_info.unit = row.unit;
+      // this.inv_info.supplier = row.supplier;
+      // this.qty_received = false;
+      // this.bill_paid = "";
+      await axios
+        .get("/merch/sub-contract/get-invoice-details/" + row.id)
+        .then((res) => {
+          console.log(res.data);
+          // this.qty_received = res.data[0].received_qty;
+          // this.bill_paid = res.data[0].bill_receive.status;
+          // console.log(this.qty_received + ", " + this.bill_paid);
+          this.modalLoader = false;
+          this.modalData = res.data;
+          //console.log(this.modalData);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
     },
     //Start::DataTable
     async getListData(url) {

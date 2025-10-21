@@ -471,6 +471,8 @@ class DirectGateInController extends Controller
                                 WHEN a.foc_type = 0 THEN 'Bulk'
                                 WHEN a.foc_type = 1 THEN 'FOC Bulk'
                                 WHEN a.foc_type = 2 THEN 'Sample'
+                                WHEN a.foc_type = 10 THEN 'Replenishment'
+                                WHEN a.foc_type = 11 THEN 'Development'
                                 ELSE 'Unknown'
                             END AS foc_type_name
                         ")

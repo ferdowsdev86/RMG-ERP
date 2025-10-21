@@ -597,9 +597,6 @@ export default {
     "options.filter.unit_id": function () {
       this.getEntryList();
     },
-    "options.filter.from_date": function () {
-      this.getEntryList();
-    },
     "options.filter.to_date": function () {
       this.getEntryList();
     },

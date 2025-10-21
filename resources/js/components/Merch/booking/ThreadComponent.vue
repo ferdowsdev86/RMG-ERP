@@ -550,7 +550,7 @@ export default {
 
         
         this.onLoadTotalCalculation();
-        if (this.fields.buyer_id === '68') {
+        if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
             this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index, true))
         }
         
@@ -722,7 +722,7 @@ export default {
             const orderPos = orderDetails.orderPo;
             let orderPo = {}
 
-            if (this.fields.buyer_id === '68') {
+            if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
                 if (oldValue) {
                     for (let inx = 0; inx < orderPos.length; inx++) {
                         if (orderPos[inx].additional_shades && orderPos[inx].additional_shades[0]?.shade_id && orderPos[inx].checked) {

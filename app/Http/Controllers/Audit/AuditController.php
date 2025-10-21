@@ -875,9 +875,6 @@ class AuditController extends Controller{
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('unit_id', $e->unit_id);
         })
-        ->when($e->from_date, function($q) use ($e){
-            $q->where('date', $e->from_date);
-        })
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })
@@ -926,6 +923,8 @@ class AuditController extends Controller{
 
         //insert into audit entry items table
         $columns = Schema::connection('pms')->getColumnListing('entry_items');
+        // Remove 'id' from column list
+        $columns = array_filter($columns, fn($col) => $col !== 'id');
         // Step 2: Fetch all rows with those columns
         $rows = DB::table('pms.entry_items')->select($columns)->whereIn('entry_id', $ids)->get();
         // Step 3: Insert into target table

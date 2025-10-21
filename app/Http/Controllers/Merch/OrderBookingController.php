@@ -2902,7 +2902,7 @@ class OrderBookingController extends Controller
                                     if($libraryType == 1)
                                     {
                                         
-                                        if ($booking_buyer_id == 68) {
+                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
                                             $shades = isset($common_shades_library[$cs->clr_id]) ? $common_shades_library[$cs->clr_id] : [];
                                             $additional_shades = isset($additional_shades_library[$cs->clr_id]) ? $additional_shades_library[$cs->clr_id] : [];
                                         } else {
@@ -2914,8 +2914,8 @@ class OrderBookingController extends Controller
                                                     ->orderBy('bd.id', 'asc')->pluck('bd.shade_id')->unique();
                                             }
                                         }
-                                       
-                                        if ($booking_buyer_id == 68) {
+                              
+                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
@@ -2932,7 +2932,7 @@ class OrderBookingController extends Controller
                                                         foreach ($shade_tex as $tkey => $tx) {
                                                             $t_e_x = (object)[];
                                                             $t_e_x = clone $tx;
-                                                            if ($booking_buyer_id == 68) {
+                                                            if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
                                                                 if ($shade->remarks) {
                                                                     $tex = collect($color_shades_texes)
                                                                         ->where('clr_id', $clr_id)
@@ -3044,11 +3044,12 @@ class OrderBookingController extends Controller
                                                 ];
                                             }
 
-                                            if (count($additional_shades) > 0 && $booking_buyer_id == 68) {
+                                            if (count($additional_shades) > 0 && ($booking_buyer_id == 68 || $booking_buyer_id == 196)) {
                                                 $cs->additional_shades = [];
                                                 $clr_id = $cs->clr_id;
                                                 $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
                                                 $additional_shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                                
                                                 if (count($additional_shade_tex) > 0) {
                                                     foreach ($additional_shades as $key => $shade) {
                                                         $s_Tex = [];
@@ -3271,8 +3272,8 @@ class OrderBookingController extends Controller
                                                     'total_value' => 0,
                                                 ];
                                             }
-
-                                            if (count($additional_shades) > 0 && $booking_buyer_id == 68) {
+                                            
+                                            if (count($additional_shades) > 0 ) {
 
                                                 $cs->additional_shades = [];
                                                 $clr_id = $cs->clr_id;
@@ -3507,7 +3508,6 @@ class OrderBookingController extends Controller
                                         $cs->texCount = 1;
                                         $cs->totalTexCount = 1;
                                     }
-
                                     $cs->checked = true;
                                 }
                                 // dd($cs);

@@ -929,11 +929,7 @@ class AuditController extends Controller{
         $rows = DB::table('pms.entry_items')->select($columns)->whereIn('entry_id', $ids)->get();
         // Step 3: Insert into target table
         foreach ($rows as $row1) {
-            $data = (array) $row1;
-            $exists = DB::table('pms.audit_entry_items')->where('entry_id', $row1->entry_id)->exists();
-            if (!$exists) {
-                DB::table('pms.audit_entry_items')->insert($data);
-            }
+            DB::table('pms.audit_entry_items')->insert((array) $row1);
         }
 
         DB::table('pms.entries')->whereIn('id', $ids)->update([

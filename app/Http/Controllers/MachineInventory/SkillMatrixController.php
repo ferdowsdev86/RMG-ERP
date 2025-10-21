@@ -1244,13 +1244,15 @@ class SkillMatrixController extends Controller
                             {
                                 $start_date = date("Y-m-d",strtotime($hrStation->start_date));
                                 $end_date = $start_date == date("Y-m-d") ? date("Y-m-d 00:00:00") : date("Y-m-d 00:00:00",strtotime('-1 day'));
-                                DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date]);
+                                DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')]);
                                 DB::table('hr_station')->insert([
                                 'associate_id' => $request->employee_id,
                                 'unit_id' => $lineData->hr_line_unit_id,
                                 'changed_floor' => $lineData->hr_line_floor_id,
                                 'changed_line' => $lineData->hr_line_id,
-                                'start_date' => date('Y-m-d 00:00:00')
+                                'start_date' => date('Y-m-d 00:00:00'),
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                                 ]);
                             }else{
                                 DB::table('hr_station')->insert([
@@ -1258,7 +1260,9 @@ class SkillMatrixController extends Controller
                                 'unit_id' => $lineData->hr_line_unit_id,
                                 'changed_floor' => $lineData->hr_line_floor_id,
                                 'changed_line' => $lineData->hr_line_id,
-                                'start_date' => date('Y-m-d 00:00:00')
+                                'start_date' => date('Y-m-d 00:00:00'),
+                                'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                                 ]);
                             }
                         }
@@ -1377,13 +1381,15 @@ class SkillMatrixController extends Controller
                         {
                             $start_date = date("Y-m-d",strtotime($hrStation->start_date));
                             $end_date = $start_date == date("Y-m-d") ? date("Y-m-d 00:00:00") : date("Y-m-d 00:00:00",strtotime('-1 day'));
-                            DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date]);
+                            DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')]);
                             DB::table('hr_station')->insert([
                                'associate_id' => $request->employee_id,
                                'unit_id' => $lineData->hr_line_unit_id,
                                'changed_floor' => $lineData->hr_line_floor_id,
                                'changed_line' => $lineData->hr_line_id,
-                               'start_date' => date('Y-m-d 00:00:00')
+                               'start_date' => date('Y-m-d 00:00:00'),
+                               'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                             ]);
                         }else{
                             DB::table('hr_station')->insert([
@@ -1391,7 +1397,9 @@ class SkillMatrixController extends Controller
                                'unit_id' => $lineData->hr_line_unit_id,
                                'changed_floor' => $lineData->hr_line_floor_id,
                                'changed_line' => $lineData->hr_line_id,
-                               'start_date' => date('Y-m-d 00:00:00')
+                               'start_date' => date('Y-m-d 00:00:00'),
+                               'created_by'=>auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                             ]);
                         }
                     }
@@ -1706,13 +1714,15 @@ class SkillMatrixController extends Controller
                         {
                             $start_date = date("Y-m-d",strtotime($hrStation->start_date));
                             $end_date = $start_date == date("Y-m-d") ? date("Y-m-d 00:00:00") : date("Y-m-d 00:00:00",strtotime('-1 day'));
-                            DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date]);
+                            DB::table('hr_station')->where('station_id',$hrStation->station_id)->update(['end_date' => $end_date,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')]);
                             DB::table('hr_station')->insert([
                                'associate_id' => $master->employee_id,
                                'unit_id' => $lineData->hr_line_unit_id,
                                'changed_floor' => $lineData->hr_line_floor_id,
                                'changed_line' => $lineData->hr_line_id,
-                               'start_date' => date('Y-m-d 00:00:00')
+                               'start_date' => date('Y-m-d 00:00:00'),
+                               'created_by'=>auth()->user()->id,
+                               'created_at' => date('Y-m-d H:i:s')
                             ]);
                         }else{
                             DB::table('hr_station')->insert([
@@ -1720,7 +1730,9 @@ class SkillMatrixController extends Controller
                                'unit_id' => $lineData->hr_line_unit_id,
                                'changed_floor' => $lineData->hr_line_floor_id,
                                'changed_line' => $lineData->hr_line_id,
-                               'start_date' => date('Y-m-d 00:00:00')
+                               'start_date' => date('Y-m-d 00:00:00'),
+                               'created_by'=>auth()->user()->id,
+                               'created_at' => date('Y-m-d H:i:s')
                             ]);
                         }
                     }

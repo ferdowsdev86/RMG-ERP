@@ -1417,6 +1417,7 @@ class SupplierLedgerController extends Controller{
         ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,suptype)"))
         ->get();
         // ->keyBy('id');
+        // dd($bill_type);
         if($bill_type && in_array($bill_type, [2, 3])){
             $brcv = [];
         }
@@ -1438,10 +1439,10 @@ class SupplierLedgerController extends Controller{
             ->when($units, function($q) use ($units){
                 $q->whereIn('po.hr_unit_id', $units);
             })
-            ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
+            ->when($bill_type && in_array($bill_type, [2, 3, 10]), function($q) use($bill_type){
                 if($bill_type == 2){
                     $q->where('po.project_id', '>', 0);
-                } else if($bill_type == 3){
+                } else if(in_array($bill_type, [3, 10])){
                     $q->where('po.project_id', 0);
                 }
             })
@@ -1587,10 +1588,10 @@ class SupplierLedgerController extends Controller{
             ->when($units, function($q) use ($units){
                 $q->whereIn('po.hr_unit_id', $units);
             })
-            ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
+            ->when($bill_type && in_array($bill_type, [2, 3, 10]), function($q) use($bill_type){
                 if($bill_type == 2){
                     $q->where('po.project_id', '>', 0);
-                } else if($bill_type == 3){
+                } else if(in_array($bill_type, [3, 10])){
                     $q->where('po.project_id', 0);
                 }
             })
@@ -1988,7 +1989,7 @@ class SupplierLedgerController extends Controller{
             ];
         }
 
-        if($bill_type && !in_array($bill_type, [6])){
+        if($bill_type && !in_array($bill_type, [6, 10])){
             $arr = [];
         }
         
@@ -2010,10 +2011,10 @@ class SupplierLedgerController extends Controller{
             ->when($units, function($q) use ($units){
                 $q->whereIn('po.hr_unit_id', $units);
             })
-            ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
+            ->when($bill_type && in_array($bill_type, [2, 3, 10]), function($q) use($bill_type){
                 if($bill_type == 2){
                     $q->where('po.project_id', '>', 0);
-                } else if($bill_type == 3){
+                } else if(in_array($bill_type, [3, 10])){
                     $q->where('po.project_id', 0);
                 }
             })

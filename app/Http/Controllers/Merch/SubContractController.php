@@ -64,6 +64,9 @@ class SubContractController extends Controller
     public function getInvoiceDetails($id){
         $qry = DB::table('mbm_os.os_daily_productions as odp')
         ->join('mbm_os.os_orders as o', 'o.id', 'odp.os_order_id')
+        ->join('sub_contract_invoices as sci', 'sci.id', 'odp.sub_contract_invoice_id')
+        ->join('mbm_os.os_units as unit', 'unit.id', 'sci.os_unit_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'sci.buyer_id')
         ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
         ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
         ->join('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
@@ -77,7 +80,10 @@ class SubContractController extends Controller
             'o.cm',
             'moe.order_code as mr_order_code',
             'clr.clr_name',
-            'po.po_no'
+            'po.po_no',
+            'sci.invoice_no',
+            'unit.shortcode as unit',
+            'buyer.b_shortname as buyer'
         )
         ->get();
         return $qry;

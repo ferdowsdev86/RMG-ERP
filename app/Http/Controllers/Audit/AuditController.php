@@ -875,9 +875,6 @@ class AuditController extends Controller{
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('unit_id', $e->unit_id);
         })
-        ->when($e->from_date, function($q) use ($e){
-            $q->where('date', $e->from_date);
-        })
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })

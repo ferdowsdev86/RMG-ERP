@@ -269,7 +269,43 @@
                             />
                           </td>
                           <td>
-                            <a v-if="
+                            <!-- Check if any file exists -->
+                            <template v-if="(Array.isArray(dt.g_invoice) && dt.g_invoice.length) || dt.g_challan || (Array.isArray(dt.g_vat) && dt.g_vat.length)">
+
+                              <a
+                                v-if="dt.g_challan"
+                                class="text-primary"
+                                @click="viewFile(dt.g_challan)"
+                              >
+                                <i class="las la-image"></i> Challan
+                              </a> <hr class="my-1">
+                              
+                              <!-- Invoices -->
+                              <template v-if="Array.isArray(dt.g_invoice)">
+                                <a
+                                  v-for="(inv, i) in dt.g_invoice"
+                                  :key="'inv-' + i"
+                                  class="text-primary border-right pr-2"
+                                  @click="viewFile(inv)"
+                                >
+                                  <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                </a><hr class="my-1">
+                              </template>
+
+                              <!-- VAT files -->
+                              <template v-if="Array.isArray(dt.g_vat)">
+                                <a
+                                  v-for="(vat, i) in dt.g_vat"
+                                  :key="'vat-' + i"
+                                  class="text-primary border-right pr-2"
+                                  @click="viewFile(vat)"
+                                >
+                                  <i class="las la-file-alt"></i> VAT {{ i + 1 }}
+                                </a>
+                              </template>
+                            </template>
+
+                            <!-- <a v-if="
                                 (Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
                                 dt.g_challan ||
                                 (Array.isArray(dt.g_vat) && dt.g_vat.length)
@@ -277,17 +313,17 @@
                               class="text-primary"
                               @click="fileView(dt.g_invoice, dt.g_vat, dt.g_challan)"
                               >View Files</a
-                            >
-                            <template
+                            > -->
+                            <!-- <template
                               v-if="
                                 (Array.isArray(dt.g_invoice) && dt.g_invoice.length) ||
                                 dt.g_challan ||
                                 (Array.isArray(dt.g_vat) && dt.g_vat.length)
                               "
-                            >
-                              <div class="dropdown d-done" style="display: none">
+                            > -->
+                              <!-- <div class="dropdown d-done" style="display: none"> -->
                               <!-- <div class="dropdown d-inline-block"> -->
-                                <button
+                                <!-- <button
                                   class="btn btn-sm btn-outline-primary dropdown-toggle"
                                   type="button"
                                   id="attachmentDropdown"
@@ -301,9 +337,9 @@
                                 <div
                                   class="dropdown-menu"
                                   aria-labelledby="attachmentDropdown"
-                                >
+                                > -->
                                   <!-- g_invoice array -->
-                                  <template
+                                  <!-- <template
                                     v-if="Array.isArray(dt.g_invoice)"
                                     v-for="(inv, i) in dt.g_invoice"
                                   >
@@ -315,13 +351,13 @@
                                       rel="noopener noreferrer"
                                       :href="`${origin}/${inv}`"
                                     >
-                                      <i class="las la-file-invoice"></i> Invoice
+                                      <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
                                       {{ i + 1 }}
                                     </a>
-                                  </template>
+                                  </template> -->
 
                                   <!-- g_vat array -->
-                                  <template
+                                  <!-- <template
                                     v-if="Array.isArray(dt.g_vat)"
                                     v-for="(vat, i) in dt.g_vat"
                                   >
@@ -335,10 +371,10 @@
                                     >
                                       <i class="las la-file-alt"></i> VAT {{ i + 1 }}
                                     </a>
-                                  </template>
+                                  </template> -->
 
                                   <!-- g_challan single -->
-                                  <a
+                                  <!-- <a
                                     v-if="dt.g_challan"
                                     class="dropdown-item text-success"
                                     target="_blank"
@@ -346,10 +382,10 @@
                                     :href="`${origin}/${dt.g_challan}`"
                                   >
                                     <i class="las la-file"></i> Challan
-                                  </a>
-                                </div>
+                                  </a> -->
+                                <!-- </div>
                               </div>
-                            </template>
+                            </template> -->
 
                             <!-- <template v-else>N/A</template> -->
                           </td>
@@ -501,6 +537,51 @@
         </div>
       </div>
     </div>
+
+    <div
+      v-if="fileViewModal"
+      id="right_modal_item"
+      role="dialog"
+      aria-labelledby="right_modal_item"
+      class="modal right fade show"
+      aria-modal="true"
+      style="display: block; background: rgba(0, 0, 0, 0.5)"
+    >
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header align-items-center">
+            <h5 class="modal-title capitalize" id="modal-title-right">
+              <i class="fa fa-edit"></i> File View Modal
+            </h5>
+            <a @click="fileViewModal = false">
+              <i class="fa fa-times-circle text-danger fa-2x"></i>
+            </a>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="file-item">
+                  <!-- Image Preview -->
+                  <img
+                    v-if="imgViewFile"
+                    :src="imgViewFileSrc"
+                    alt="Image file"
+                    class="preview-img w-50"
+                  />
+                  
+                  <iframe
+                    v-else-if="pdfViewFile"
+                    :src="pdfViewFileSrc"
+                    class="pdf-viewer"
+                    frameborder="0"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -512,6 +593,11 @@ export default {
     const today = new Date().toISOString().split("T")[0];
     return {
       poViewModal: false,
+      fileViewModal: false,
+      imgViewFile: false,
+      imgViewFileSrc: "",
+      pdfViewFile: false,
+      pdfViewFileSrc: "",
       poViewLoading: false,
       dataLoading: false,
       submitLoading: false,
@@ -621,6 +707,20 @@ export default {
     },
   },
   methods: {
+    viewFile(dt){
+      this.fileViewModal = true;
+      this.imgViewFile = this.pdfViewFile = false;
+      this.imgViewFileSrc = this.pdfViewFileSrc = "";
+      if(this.isImage(dt)){
+        this.imgViewFile = true;
+        this.imgViewFileSrc = 'https://erp.mbm.group/'+ dt;
+      }
+
+      if(this.isPDF(dt)){
+        this.pdfViewFile = true;
+        this.pdfViewFileSrc = 'https://erp.mbm.group/'+ dt;
+      }      
+    },
     async fileView(invoice, vat, challan) {
       this.invoice_fiels = invoice ?? [];
       this.vat_files = vat ?? [];

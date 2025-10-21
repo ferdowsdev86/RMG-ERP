@@ -316,16 +316,16 @@
               </template>
               <template v-else>
                 <div class="row">
-                  <!-- <table class="table table-bordered">
+                  <table class="table table-bordered">
                     <tr>
-                      <th class="bg-aliceblue" width="125">Unit</th>
-                      <td>{{ inv_info.unit }}</td>
-                      <th class="bg-aliceblue" width="125">Invoice No</th>
-                      <td>{{ inv_info.no }}</td>
-                      <th class="bg-aliceblue" width="125">Supplier</th>
-                      <td>{{ inv_info.supplier }}</td>
+                      <th class="bg-aliceblue">Unit</th>
+                      <td>{{ modalData[0]?.unit }}</td>
+                      <th class="bg-aliceblue">Invoice No</th>
+                      <td>{{ modalData[0]?.invoice_no }}</td>
+                      <th class="bg-aliceblue">Buyer</th>
+                      <td>{{ modalData[0]?.buyer }}</td>
                     </tr>
-                  </table> -->
+                  </table>
 
                   <table class="table table-bordered">
                     <thead>

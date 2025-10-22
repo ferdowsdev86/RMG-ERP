@@ -375,7 +375,7 @@ class GSLChallanController extends Controller
         ->leftJoin('mr_order_entry as gio','fcr.gi_order_id','gio.order_id')
         ->leftJoin('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
         ->selectRaw("fcr.id as fcr_id,fcr.gi_id,fcr.unit_id,fcr.roll_no,fcr.sup_roll_no,fcr.act_yds,fcr.inv_yds,g.challan_no,COALESCE(inv.art_id,fcr.art_id) as art_id,
-        COALESCE(inv.qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
+        COALESCE(inv.remaining_qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
         COALESCE(o.order_id,gio.order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
         null as os_order_id,null as os_order_code,
@@ -411,7 +411,7 @@ class GSLChallanController extends Controller
         $styles = DB::table('mr_style')->whereIn('stl_id',$stl_ids)->pluck("stl_no","stl_id")->toArray();
         $articles = DB::table('mr_article')->whereIn('id',$articleIds)->pluck("art_name","id")->toArray();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$colorIds)->selectRaw("clr_id,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")->get()->keyBy('clr_id');
-        $rolls = $rolls->unique('roll_no')->map(function($q) use ($colors, $articles,$styles){
+        $rolls = $rolls->unique('roll_no')->where('transfer_qty','>',0)->map(function($q) use ($colors, $articles,$styles){
             $q->clr_name = $colors[$q->final_clr_id]->clr_name ?? null;
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             $q->art_name =  $articles[$q->art_id] ?? null;

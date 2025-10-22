@@ -464,7 +464,7 @@ class SubContractController extends Controller
 
     public function invoiceStore(Request $e){
         $data['status'] = 'error';
-        // dd($e->all());
+        dd($e->all());
         DB::beginTransaction();
         try {
             $os_unit_id = $e->unit_id;
@@ -507,6 +507,7 @@ class SubContractController extends Controller
             $bill = BillReceive::insertGetId($billData);
             $sub_contract_invoice = DB::table('sub_contract_invoices')->insertGetId([
                 'invoice_no' => $invoice_no,
+                'qty' => collect($order_list)->sum('rcv_qty'),
                 'value' => $value,
                 'bill_receive_id' => $bill,
                 'created_at' => now(),
@@ -517,12 +518,58 @@ class SubContractController extends Controller
             ]);
 
             $odp_ids = collect($order_list)->pluck('id');
-            DB::table('mbm_os.os_daily_productions')
+            $odp_qry = DB::table('mbm_os.os_daily_productions')
             ->whereIn('os_order_id', $odp_ids)
             ->whereBetween('prod_date', [$e->from_date, $e->to_date])
-            ->update([
-                'sub_contract_invoice_id' => $sub_contract_invoice
-            ]);
+            ->where('remaining_qty', '>', 0)
+            ->orderBy('id', 'asc')
+            ->get();
+            $iouAmount = collect($odp_qry)->map(function($i){
+                return $i->finish_qty - ($i->invoice_qty ?? 0);
+            })->sum();
+
+            $opr_ins = [];
+            foreach($odp_qry as $ftc){
+                foreach($order_list as $ol){
+                    if($ftc->os_order_id == $ol->id){
+                        $adj_amount = $ol['rcv_qty'];
+                        $odp_data = DB::table('mbm_os.os_daily_productions')->where('id', $ftc->id)->first();
+                        $rem_qty = $odp_data->finish_qty - ($odp_data->invoice_qty ?? 0);
+                        $adjusted_amount = $rem_qty == $adj_amount ? $adj_amount : ($rem_qty > $adj_amount ? $adj_amount : $rem_qty);
+                        $adj_amount -= $adjusted_amount;
+                        $odp_data->update([
+                            'invoice_qty' => $odp_data->invoice_qty + $adjusted_amount,
+                            'remaining_qty' => $rem_qty
+                        ]);
+
+                        $opr_ins[] = [
+                            'os_daily_productions_id' => $id,
+                        ];
+                    }
+                }
+            }
+
+            // ->update([
+            //     'sub_contract_invoice_id' => $sub_contract_invoice
+            // ]);
+            // $opr_ins = [];
+            // foreach($qry as $ftc){
+            //     foreach($order_list as $ol){
+            //         if($ftc->os_order_id == $ol->id){
+            //             $odp_cq = DB::table('mbm_os.os_daily_productions')->where('id', $ftc->id);
+            //             $odp_cq_info = $odp_cq->first();
+            //             if($ftc->remaining_qty > 0 && $ftc->remaining_qty > $ol->rcv_qty){
+            //                 $remaining_qty = $ftc->finish_qty
+            //             }
+            //             $invoice_qty = $odp_cq_info->invoice_qty + $ol->rcv_qty;
+            //             $opr_ins[] = [
+            //                 'os_daily_productions_id' => $id,
+            //             ];
+            //         }
+            //     }
+            // }
+            
+            DB::table('mbm_os.os_production_receive')->insert($opr_ins);
 
             $data['status'] = 'success';
             $data['message'] = 'Sub Contract Invoice Successfully Created!';

@@ -86,7 +86,7 @@
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                         <template v-if="column.orderable && index == 1">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -130,14 +130,14 @@
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 3">
                                                             <v-select
-                                                :options="attributes.units"
-                                                label="hr_unit_short_name"
-                                                :placeholder="column.title"
-                                                class="table-select text-custom"
-                                                            :reduce="(unit) => unit.hr_unit_id"
-                                                :style="{ width: column.width || '100%' }"
-                                                v-model="options.filter.from_unit"
-                                            ></v-select>
+                                                                :options="attributes.units"
+                                                                label="hr_unit_short_name"
+                                                                :placeholder="column.title"
+                                                                class="table-select text-custom"
+                                                                            :reduce="(unit) => unit.hr_unit_id"
+                                                                :style="{ width: column.width || '100%' }"
+                                                                v-model="options.filter.from_unit"
+                                                            ></v-select>
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.from_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
 
                                                         </template>
@@ -164,6 +164,16 @@
                                                             </v-select>
 
                                                         </template>
+                                                        <template v-else-if="column.orderable && index == 7">
+                                                            <v-select v-model="options.filter.receive_status"
+                                                                :options="status"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="receive_status"
+                                                                placeholder="Select Status"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
+
+                                                        </template>
                                                         <template v-else>
                                                             {{ column.title }}
                                                         </template>
@@ -186,6 +196,9 @@
                                                             </template>
                                                             <template v-else-if="column.key === 'shift_qty'">
                                                                 {{  row.total_shift_qty ?? row.shift_qty }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'receive_status'">
+                                                                <strong :class="parseInt(row.receive_status) === 1 ? 'text-success' : 'text-danger'">{{  parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }}</strong>
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -300,7 +313,8 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3}],
+                challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4}],
+                status:[{key:'Receive',value:1},{key:'Pending',value:2}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",
 
@@ -366,6 +380,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Status",
+                            type: "text",
+                            key: "receive_status",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Send By",
                             type: "text",
                             key: "sender",
@@ -403,7 +425,8 @@
                         to_date: "",
                         from_unit: "",
                         to_unit: "",
-                        wash_type:""
+                        wash_type:"",
+                        receive_status:""
                     },
                 },
                 tableData: [],
@@ -438,6 +461,9 @@
                 this.getListData();
             },
             "options.filter.wash_type": function () {
+                this.getListData();
+            },
+            "options.filter.receive_status": function () {
                 this.getListData();
             }
         },
@@ -533,17 +559,16 @@
             printFunction(url) {
                 window.open(url, "_blank", "height=600,width=800");
             },
-            refreshTable() {
+           refreshTable() {
                 this.options.request.search = "";
                 for (let keyIndex in this.options.filter) {
                     if (this.options.filter.hasOwnProperty(keyIndex)) {
-                        if (keyIndex === "status") {
-                            this.options.filter[keyIndex] = 1;
-                        } else {
-                            this.options.filter[keyIndex] = "";
-                        }
+                        
+                        this.options.filter[keyIndex] = "";
+                        
                     }
                 }
+                this.getListData();
             },
             orderable(column) {
                 if (this.defaultOrder === "") {

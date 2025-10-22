@@ -154,6 +154,7 @@ class SupplierPaymentService
                     $bill->checked = false;
                     $bill->sub_total_amount = $item->amount;
                     $bill->paid_amount = 0;
+                    $bill->compliance_status = $item->compliance_status;
                     $bill->adjustment = $adjustment->exists() && $adjustment->first()->amount > 0 ? $adjustment->first()->amount : 0;
                     $data[] = $bill;
                 }
@@ -245,6 +246,7 @@ class SupplierPaymentService
                 $bill->advance_adjustment = $item->advance_adjustment;
                 $bill->checked = false;
                 $bill->adjustment = 0;
+                $bill->compliance_status = $item->relPurchaseOrder->compliance_status;
                 if($bill_type == 'po' && $request->adv_adj){
                     if($bill->advance_amount > 0){
                         $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment;
@@ -524,7 +526,7 @@ class SupplierPaymentService
                         'source' => null
                     ];
                     // dd($items);
-                    $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
+                    // $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
                 }
                 if($bill_type == 'PO Bill')
                 {
@@ -543,7 +545,8 @@ class SupplierPaymentService
                         'type' => 'supplier-payment',
                         'source' => null
                     ];
-                    $this->ait_provision_journal($request->bills, 'po-bill', $request->supplier_id, $exchangeRateId);
+                    // $this->ait_provision_journal($request->bills, 'po-bill', $request->supplier_id, $exchangeRateId);
+                    //unhide this function if you want to adjust the ait on payment stage, this has been hide as currently provision is making based on bill rather to po amount, if provision make as per po amount then you need this function to adjust at payment stage
                 }
 
                 $adjusted_amount = 0;

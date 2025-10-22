@@ -187,12 +187,12 @@ class WashColorAssignController extends Controller
                         'order_id' => $ord->order_id,
                         'order_qty' => $ord->order_qty,
                         'po_no' => $item->po_no ?? '',
-                        'clr_id' => $item->clr_id,
+                        'clr_id' => $item->clr_id?? '',
                         'delivery_date' => $item->delivery_date ?? null,
                         'qty' => $item->clr_qty ?? $item->qty,
                         'consumption' => $orderKeyList[$ord->order_id]->consumption ?? 0,
-                        'clr_name' => $getColor[$item->clr_id]->clr_name ?? null,
-                        'addt_clr_name' => $getColor[$item->clr_id]->clr_addt_name ?? null,
+                        'clr_name' => isset($item->clr_id) && $item->clr_id != ''?($getColor[$item->clr_id]->clr_name ?? null):null,
+                        'addt_clr_name' => isset($item->clr_id) && $item->clr_id != ''?($getColor[$item->clr_id]->clr_addt_name ?? null):null,
                         'po_id' => $pi != null ? $piKeyBy[$pi] : null,
                     ];
                 }

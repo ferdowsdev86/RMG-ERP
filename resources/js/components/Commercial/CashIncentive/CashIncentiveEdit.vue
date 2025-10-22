@@ -585,11 +585,8 @@ export default {
             users:[],
             status:[
                     {name:'Work In Progress',value:1},
-                    {name:'At Bank',value:2},
-                    {name:'Observation Received',value:3},
-                    {name:'Waiting For Certificate',value:4},
+                    {name:'Bank Observation',value:2},
                     {name:'Certificate Received',value:5},
-                    {name:'Submitted To Bangladesh Bank',value:6},
                     {name:'Payment Received',value:7}
                 ]
         };

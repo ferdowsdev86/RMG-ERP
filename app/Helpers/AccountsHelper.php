@@ -5,10 +5,12 @@ use App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\PmsModels\Accounts\Company;
 use \App\Models\PmsModels\Accounts\EntryItem;
+use \App\Models\PmsModels\Accounts\EntryType;
 use \App\Models\PmsModels\Accounts\AuditEntryItem;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use \App\Models\PmsModels\Accounts\CostCentre;
 use \App\Models\PmsModels\Accounts\AccountGroup;
+use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use \App\Models\PmsModels\Accounts\ChartOfAccount;
@@ -17,6 +19,8 @@ use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use \App\Models\PmsModels\Accounts\AccountDefaultSettings;
+use App\Models\PmsModels\Accounts\AuditEntry;
+use \App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 use App\Models\PmsModels\CoaOb;
 use App\Models\PmsModels\CoaObAudit;
@@ -286,6 +290,78 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
 
                 if($childrenGroups->count() > 0){
                     $data .= accountGroups($childrenGroups, $step+1, $actions, $level, $all);
+                }
+            }
+        }
+    }
+
+    return $data;
+}
+
+function accountGroupsAudit($groups = 0, $step = 0, $actions = true, $level = 1, $all = []){
+    if($step == 0){
+        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
+
+    $data = '';
+    if($groups->count() > 0){
+        foreach ($groups as $key => $group) {
+            if($level >= $step){
+                $childrenGroups = $all['groups']->where('parent_id', $group->id)->sortBy('code');
+                $accounts = $all['accounts']->where('account_group_id', $group->id)->sortBy('code');
+                $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) ? false : true;
+                $approval = view('accounting.backend.pages.approval',['object' => $group, 'table' => 'account_groups'])->render();
+                if(isset($group->parent->id) && $group->parent->is_approved != 'approved'){
+                    $approval = '';
+                }
+
+                $data .= '<tr class="group-'.$group->id.' levels level-'.($step+1).' coa" data-code="'.$group->code.'" data-name="'.$group->name.'">
+                <td><strong>'.spaces($step).$group->code.'</strong></td>
+                <td><strong>'.spaces($step).$group->name.'</strong></td>
+                <td class="text-center" style="text-align: center"><strong>['.($childrenGroups->count() > 0 ? ($group->group_code_starts_at.'-'.$group->group_code_ends_at) : ($group->coa_code_starts_at.'-'.$group->coa_code_ends_at)).']</strong></td>
+                <td class="text-center" style="text-align: center"><strong>Group</strong></td>
+                <td class="text-center" style="text-align: center"><strong>'.$group->accountClass->name.'</strong></td>
+                <td class="text-center" style="text-align: center">'.view('accounting.backend.pages.approval-stage',['object' => $group])->render().'</td>';
+                if($actions){
+                    $data .= '<td class="action-td text-center" style="text-align: center">';
+                    if(auth()->user()->can('account-groups-edit')){
+                        $data .= '<a class="btn btn-xs btn-primary" href="'.url('audit/account-groups/'.$group->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
+                    }
+
+                    if($delete && auth()->user()->can('account-groups-delete')){
+                        $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('audit.account-groups.destroy', $group->id).'" data-row-class="group-'.$group->id.'"><i class="la la-trash"></i></a>&nbsp;';
+                    }
+                    $data .= $approval.'      </td>';
+                }
+                $data .= '</tr>';
+
+                if($accounts->count() > 0){
+                    foreach($accounts as $key => $account){
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
+                        $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).' coa" data-code="'.$account->code.'" data-name="'.$account->name.'">
+                        <td>'.spaces($step, 1).$account->code.'</td>
+                        <td>'.spaces($step, 1).$account->name.($account->unit_id ? '('.optional($account->hr_unit)->hr_unit_short_name.')' : '').'</td>
+                        <td class="text-center" style="text-align: center"></td>
+                        <td class="text-center" style="text-align: center">Ledger</td>
+                        <td class="text-center" style="text-align: center"><strong>'.$group->accountClass->name.'</strong></td>
+                        <td class="text-center" style="text-align: center">'.view('accounting.backend.pages.approval-stage',['object' => $account])->render().'</td>';
+                        if($actions){
+                            $data .= '<td class="action-td text-center" style="text-align: center">';
+                            if(auth()->user()->can('chart-of-accounts-edit')){
+                                $data .= '<a class="btn btn-xs btn-primary" href="'.url('audit/coa/'.$account->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
+                            }
+
+                            if(auth()->user()->can('chart-of-accounts-delete')){
+                                $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('accounting.chart-of-accounts.destroy', $account->id).'" data-row-class="account-'.$account->id.'"><i class="la la-trash"></i></a>&nbsp;';
+                            }
+                            $data .= $approval.'  </td>';
+                        }
+                        $data .= '</tr>';
+                    }
+                }
+
+                if($childrenGroups->count() > 0){
+                    $data .= accountGroupsAudit($childrenGroups, $step+1, $actions, $level, $all);
                 }
             }
         }
@@ -753,7 +829,7 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
 }
 
 function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
-    //$fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
+    //$fiscalYear = FiscalYear::find($fiscal_year_id);
     $opening_balance = 0;
     $debit = 0;
     $credit = 0;
@@ -1271,12 +1347,12 @@ function reviewStatus($object, $user = false){
 }
 
 function getCostCentreCompany($id){
-    $costCentre = \App\Models\PmsModels\Accounts\CostCentre::find($id);
+    $costCentre = CostCentre::find($id);
     return isset($costCentre->company_id) ? $costCentre->company_id : 0;
 }
 
 function getActiveFiscalYear($company_id = 0){
-    return \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+    return FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
         return $query->where('company_id', ($company_id == 0 ? (isset(auth()->user()->costCentre->company_id) ? auth()->user()->costCentre->company_id : 0) : $company_id));
     })
     ->orderBy('id', 'desc')->first();
@@ -1289,11 +1365,19 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     }
 
     if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
+        if(collect($items)->sum('debit') != collect($items)->sum('credit')){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => 'Debit and credit amount mismatch'
+            ];
+        }
+        
         //dd(collect($items)->sum('debit')+collect($items)->sum('credit'));
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try{
-            $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
-            $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+            $entryType = EntryType::findOrFail($entry_type_id);
+            $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
                 return $query->where('company_id', $company_id);
             })
             ->first();
@@ -1311,14 +1395,23 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
 
             //dd($entry_check);
 
+            $fiscalDate = date('Y-m-d', strtotime($datetime));
+            $FiscalYearID = 7; //for current 2025-2026
+            if($fiscalDate){
+                $fyId = FiscalYear::where('start', '<', $fiscalDate)->orderBy('start', 'desc')->first();
+                if($fyId){
+                    $FiscalYearID = $fyId->id;
+                }
+            }
+
             if(!$entry_check){
-                $entry = \App\Models\PmsModels\Accounts\Entry::create([
+                $entry = Entry::create([
                     'code' => $code,
-                    'fiscal_year_id' => $fiscalYear->id,
+                    'fiscal_year_id' => $FiscalYearID, //$fiscalYear->id,
                     'entry_type_id' => $entryType->id,
                     'tag_id' => $tag_id,
                     'number' => (empty($number) ? $code : $number),
-                    'date' => date('Y-m-d', strtotime($datetime)),
+                    'date' => $fiscalDate,
                     'time' => date('H:i:s', strtotime($datetime)),
                     'exchange_rate_id' => $exchange_rate_id,
                     'debit' => collect($items)->sum('debit'),
@@ -1351,7 +1444,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                     }
 
                     if($item['debit'] > 0 || $item['credit'] > 0){
-                        \App\Models\PmsModels\Accounts\EntryItem::create([
+                        EntryItem::create([
                             'entry_id' => $entry->id,
                             'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
                             'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
@@ -1389,7 +1482,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 ];
             }
         }catch (\Throwable $th){
-            \DB::rollback();
+            DB::rollback();
             return [
                 'success' => false,
                 'message' => $th->getMessage()
@@ -1403,6 +1496,135 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     ];
 }
 
+function saveComplianceEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$optional_data = null){
+
+    if($company_id == 0){
+        $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
+    }
+
+    if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
+        if(collect($items)->sum('debit') != collect($items)->sum('credit')){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => 'Debit and credit amount mismatch'
+            ];
+        }
+        
+        //dd(collect($items)->sum('debit')+collect($items)->sum('credit'));
+        DB::beginTransaction();
+        try{
+            $entryType = EntryType::findOrFail($entry_type_id);
+            $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+                return $query->where('company_id', $company_id);
+            })
+            ->first();
+            $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            if(DB::table('pms.entries')->where('code',$code )->exists())
+            {
+                $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
+            }
+
+            $entry_check = false;
+            $random_code = isset($optional_data->random_code) ? $optional_data->random_code : NULL;
+            if(isset($optional_data->random_code)){
+                $entry_check = AuditEntry::whereRandomCode($optional_data->random_code)->exists();
+            }
+
+            //dd($entry_check);
+
+            $fiscalDate = date('Y-m-d', strtotime($datetime));
+            $FiscalYearID = 7; //for current 2025-2026
+            if($fiscalDate){
+                $fyId = FiscalYear::where('start', '<', $fiscalDate)->orderBy('start', 'desc')->first();
+                if($fyId){
+                    $FiscalYearID = $fyId->id;
+                }
+            }
+
+            if(!$entry_check){
+                $entry = AuditEntry::create([
+                    'code' => $code,
+                    'fiscal_year_id' => $FiscalYearID, //$fiscalYear->id,
+                    'entry_type_id' => $entryType->id,
+                    'tag_id' => $tag_id,
+                    'number' => (empty($number) ? $code : $number),
+                    'date' => $fiscalDate,
+                    'time' => date('H:i:s', strtotime($datetime)),
+                    'exchange_rate_id' => $exchange_rate_id,
+                    'debit' => collect($items)->sum('debit'),
+                    'credit' => collect($items)->sum('credit'),
+                    'is_advance' => $is_advance,
+                    'advance_category_id' => $advance_category_id,
+                    'notes' => (empty($notes) ? $code : $notes),
+                    'is_manual' => $is_manual,
+                    'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
+                    'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
+                    'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
+                    'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
+                    'json_details' => isset($optional_data->details) ? $optional_data->details : '',
+                    'compliance_status' => isset($optional_data->compliance) ? $optional_data->compliance : 0,
+                    'prepared_by' => auth()->user()->id,
+                    'reviewed_by' => auth()->user()->id,
+                    'assessed_by' => auth()->user()->id,
+                    'approved_by' => auth()->user()->id,
+                    'is_reviewed' => 'approved',
+                    'is_assessed' => 'approved',
+                    'is_approved' => 'approved',
+                    'random_code' => $random_code
+                ]);
+                //reviewStatus($entry, true);
+
+                $unit_id = isset($optional_data->unit_id) ? $optional_data->unit_id : NULL;
+                foreach($items as $key => $item){
+                    if($unit_id == NULL && isset($item['cost_centre_id'])){
+                        $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
+                    }
+
+                    if($item['debit'] > 0 || $item['credit'] > 0){
+                        AuditEntryItem::create([
+                            'entry_id' => $entry->id,
+                            'cost_centre_id' => isset($item['cost_centre_id']) ? $item['cost_centre_id'] : 0,
+                            'sub_cost_center_id' => isset($item['sub_cost_center_id']) ? $item['sub_cost_center_id'] : 0,
+                            'chart_of_account_id' => $item['chart_of_account_id'],
+                            'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
+                            'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
+                            'narration' => isset($item['narration']) ? $item['narration'] : '',
+                            'type' => isset($item['type']) ? $item['type'] : '',
+                            'source' => isset($item['source']) ? $item['source'] : '',
+                            'unit_id' => $unit_id,
+                            'supplier_id' => isset($item['supplier_id']) ? $item['supplier_id'] : NULL,
+                            'supplier_type' => isset($item['supplier_type']) ? $item['supplier_type'] : NULL,
+                        ]);
+                    }
+                }
+
+                AuditEntry::where('id', $entry->id)->update([
+                    'unit_id' => $unit_id
+                ]);
+
+                DB::commit();
+                return [
+                    'success' => true,
+                    'message' => "Entry Has been saved successfully.",
+                    'entry' => $entry,
+                    'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                ];
+            }
+        }catch (\Throwable $th){
+            DB::rollback();
+            return [
+                'success' => false,
+                'message' => $th->getMessage()
+            ];
+        }
+    }
+
+    return [
+        'success' => false,
+        'message' => "No Items Available!"
+    ];
+}
 function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '',
  $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false,$entry_id =null, $get_coa_id = null){
     $opening_balance = supplierOpeningBalance($supplier_id);
@@ -1546,11 +1768,11 @@ function systemMoneyFormat($amount = 0, $symbol = ''){
 }
 
 function getExchangeRates($currency_id, $date = false, $time = false, $id = false){
-    $currency = \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    $currency = Currency::find($currency_id);
 
     $date = ($date ? $date : date('Y-m-d'));
     $time = ($time ? $time : date('H:i:s'));
-    $rate = \App\Models\PmsModels\Accounts\ExchangeRate::where('currency_id', $currency_id)
+    $rate = ExchangeRate::where('currency_id', $currency_id)
     ->when($id, function($query) use($id){
         return $query->where('id', $id);
     })
@@ -1566,7 +1788,7 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
         if(is_array($exchangeRates) && count($exchangeRates) > 0){
             $rates = [];
             foreach($exchangeRates as $this_currency_id => $this_rate){
-                $this_currency = \App\Models\PmsModels\Accounts\Currency::find($this_currency_id);
+                $this_currency = Currency::find($this_currency_id);
                 if(isset($this_currency->id)){
                     $rates[$this_currency_id] = [
                         'currency' => $this_currency,
@@ -1589,11 +1811,11 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
 }
 
 function getDailyExchangeRates($currency_id, $date = false, $time = false, $id = false){
-    $currency = \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    $currency = Currency::find($currency_id);
 
     $date = ($date ? $date : date('Y-m-d'));
     $time = ($time ? $time : date('H:i:s'));
-    $rate = \App\Models\PmsModels\Accounts\ExchangeRate::where('currency_id', $currency_id)
+    $rate = ExchangeRate::where('currency_id', $currency_id)
     ->when($id, function($query) use($id){
         return $query->where('id', $id);
     })
@@ -1609,7 +1831,7 @@ function getDailyExchangeRates($currency_id, $date = false, $time = false, $id =
         if(is_array($exchangeRates) && count($exchangeRates) > 0){
             $rates = [];
             foreach($exchangeRates as $this_currency_id => $this_rate){
-                $this_currency = \App\Models\PmsModels\Accounts\Currency::find($this_currency_id);
+                $this_currency = Currency::find($this_currency_id);
                 if(isset($this_currency->id)){
                     $rates[$this_currency->code] = [
                         'currency' => $this_currency,
@@ -1639,7 +1861,7 @@ function systemCurrency($currency_id = 0, $accountDefaultSettings = false){
     if($currency_id == 0){
         $currency_id = $accountDefaultSettings['currency_id'];
     }
-    return \App\Models\PmsModels\Accounts\Currency::find($currency_id);
+    return Currency::find($currency_id);
 }
 
 function exchangeRate($exchangeRate, $currency_id){

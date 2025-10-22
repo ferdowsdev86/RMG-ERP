@@ -368,7 +368,7 @@
                 <ul id="order-reconciliation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     <li v-if="canAny(['Order Close'])" :class="{ active: isActive('reconciliation', 'create') }">
                         <a :href="`${url}/merch/reconciliation?mode=close_open`">
-                            <i class="las la-folder-open"></i> Order Close/Open
+                            <i class="las la-folder-open"></i> Entry
                         </a>
                     </li>
                     <li v-if="canAny(['Order Reconciliation'])" :class="{ active: isActive('style-sample', 'list') }">

@@ -59,6 +59,9 @@
             vertical-align: top;
             padding: 3px 10px;
         }
+        .nowrap{
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
@@ -171,7 +174,12 @@
                     <th>Ex-Factory Date</th>
                     <th>FOB Price (US$)</th>
                     <th>FOR RFID TAG</th>
-                    <th>FOB With RFID Price (US$)</th>
+                    <th>
+                        <span class="nowrap">FOB With </span>
+                        <br>
+                        <span class="nowrap">RFID Price</span>
+                        (US$)
+                    </th>
                     <th>Total Amount in (US$)</th>
                 </tr>
             </thead>
@@ -185,11 +193,11 @@
                     <tr>
                         <td>{{ $item->stl_no }}</td>
                         <td>{{ $item->stl_garment_description??'' }}</td>
+                        <td>{{ $item->fabric_supplier??'' }}</td>
+                        <td>{{ $item->fabric_art_name??'' }}</td>
+                        <td class="text-right">{{ number_format($item->order_qty,0,'.',',') }}</td>
                         <td></td>
-                        <td></td>
-                        <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
-                        <td></td>
-                        <td class="text-center">{{ isset($item->order_exfactory_date)?date('d-m-Y',strtotime($item->order_exfactory_date)):'' }}</td>
+                        <td class="text-center" nowrap>{{ isset($item->order_exfactory_date)?date('d-m-Y',strtotime($item->order_exfactory_date)):'' }}</td>
                         <td class="text-right">${{ $item->contract_fob }}</td>
                         <td class="text-right"></td>
                         <td class="text-right"></td>

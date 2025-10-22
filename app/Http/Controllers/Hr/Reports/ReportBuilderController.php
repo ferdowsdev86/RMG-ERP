@@ -567,6 +567,10 @@ class ReportBuilderController extends Controller
 
         if(isset($input['min_sal']) && isset($input['max_sal']) && $input['min_sal'] != null && $input['max_sal'] != null){
             $collection = collect($collection)->whereBetween('salary', [$input['min_sal'], $input['max_sal']]);
+        } elseif(isset($input['min_sal']) && $input['min_sal'] != null) {
+            $collection = collect($collection)->where('salary', '>=', $input['min_sal']);
+        }elseif(isset($input['max_sal']) && $input['max_sal'] != null) {
+            $collection = collect($collection)->where('salary', '<=', $input['max_sal']);
         }
 
         if(isset($input['area']) && $input['area'] != null){
@@ -597,11 +601,11 @@ class ReportBuilderController extends Controller
         }
 
         if(isset($input['min_len']) && $input['min_len'] != null){
-            $collection = collect($collection)->where('service_length', '>=', $input['min_len']);
+            $collection = collect($collection)->where('service_count', '>=', $input['min_len']);
         }
 
         if(isset($input['max_len']) && $input['max_len'] != null){
-            $collection = collect($collection)->where('service_length', '<=', $input['max_len']);
+            $collection = collect($collection)->where('service_count', '<=', $input['max_len']);
         }
 
         if(isset($input['from_doj']) && $input['from_doj'] != null){

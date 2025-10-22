@@ -262,10 +262,10 @@ class EntryController extends Controller
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('unit_id', $e->unit_id);
         })
-        ->when($e->from_date, function($q) use ($e){
-            $q->where('date', $e->from_date.'%');
+        ->when($e->comp_status, function($q) use ($e){
+            $q->where('compliance_status', $e->comp_status);
         })
-        ->when($e->from_date && $e->date, function($q) use ($e){
+        ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })
         ->when(isset($e->is_audit), function($q) use ($e){
@@ -651,8 +651,7 @@ class EntryController extends Controller
         // return $arr;
     }
 
-    public function create($id = null)
-    {
+    public function create($id = null){
         $hr_unit_id     = request()->get('unit');
         $company_id     = request()->get('company');
         $journal_type   = request()->get('type');
@@ -768,6 +767,139 @@ class EntryController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
+
+    //new version will apply using this codes
+    // public function create($id = null){
+    //     //old version
+
+    //     //new version
+    //     $hr_unit_id     = request()->get('unit');
+    //     $company_id     = request()->get('company');
+    //     $journal_type   = request()->get('type');
+
+    //     if($id){
+    //         $info = Entry::with(['unit', 'entryType'])->find($id);
+    //         $hr_unit_id     = $info->unit->hr_unit_id;
+    //         $company_id     = $info->unit->company_id;
+    //         $journal_type   = $info->entryType->label;
+    //     }
+
+    //     try{
+    //         $sup_1 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' as supplier_type"))->get()->toArray();
+    //         $sup_2 = Suppliers::select('id', 'name', DB::raw("'2' as supplier_type"))->get()->toArray();
+    //         $sup_3 = TrSupplier::select('id', 'name', DB::raw("'3' as supplier_type"))->get()->toArray();
+    //         $sup_4 = ShippingCompany::select('id', 'short_name as name', DB::raw("'4' as supplier_type"))->get()->toArray();
+    //         $sup_5 = ExportForwarder::select('id', 'name', DB::raw("'5' as supplier_type"))->get()->toArray();
+    //         $sup_6 = InsuranceCompany::select('id', 'company_name as name', DB::raw("'6' as supplier_type"))->get()->toArray();
+    //         $sup_7 = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+    //         $sup_8 = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
+    //         $sup_9 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
+    //         $sup_10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->get()->toArray();
+    //         $sup_11 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
+    //         $sup_12 = Utilities::select('id', 'name', DB::raw("'12' as supplier_type"))->get()->toArray();
+    //         $sup_13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
+    //         $sup_15 = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->get()->toArray();
+
+    //         $csups = array_merge($sup_1, $sup_2, $sup_3, $sup_4, $sup_5, $sup_6, $sup_7, $sup_8, $sup_9, $sup_10, $sup_11, $sup_12, $sup_13, $sup_15);
+
+    //         $general_suppliers = [];
+    //         foreach($csups as $csup){
+    //             $general_suppliers[] = [
+    //                 'id' => $csup['id'],
+    //                 'name' => ltrim($csup['name'], ' '),
+    //                 'supplier_type' => $csup['supplier_type'],
+    //             ];
+    //         }
+
+    //         usort($general_suppliers, function ($a, $b) {
+    //             return strcmp($a['name'], $b['name']);
+    //         });
+
+    //         // $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
+    //         $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
+    //         $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
+    //         //$rcv_lcl_sups = ReceivableLocalSupplier::select('id', 'name', 'code')->selectRaw("'14' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
+    //         //$combine_suppliers = array_merge($fcl_customers, $rcv_lcl_sups);
+    //         // $utilities = Utilities::all();
+
+    //         $unit = Unit::where('hr_unit_id', $hr_unit_id)->first();
+    //         $cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit->hr_unit_id);
+    //         $cash_point_id = "";
+    //         if($cash_point->exists()){
+    //             $cash_point_id = $cash_point->first()->id;
+    //         }
+    //         if(!$unit){
+    //             return redirect('accounting/entries');
+    //         }
+    //         $company = Company::where('id', $company_id)->first();
+    //         if(!isset($company->id)){
+    //             return redirect('accounting/entries');
+    //         }
+
+    //         $entryType = EntryType::where('label', $journal_type)->first();
+    //         if(!isset($entryType->id)){
+    //             return redirect('accounting/entries');
+    //         }
+
+    //         // $purchaseOrders = [];
+    //         // if($journal_type == "payment"){
+    //         //     $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
+    //         // }
+
+    //         $accountDefaultSettings = accountDefaultSettings();
+    //         $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+    //         // $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+    //         // $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);
+
+    //         $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
+    //         $data = [
+    //             'title' => 'New '.$entryType->name.' Entry',
+    //             'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
+    //             ->where([
+    //                 'approved_by' => 'management-approved',
+    //                 'status' => 'Active'
+    //             ])->get(),
+    //             'accountDefaultSettings' => $accountDefaultSettings,
+    //             'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
+    //             'unit' => $unit,
+    //             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
+    //             'company' => $company,
+    //             'entryType' => $entryType,
+    //             'vehicles' => $vehicles,
+    //             //'fcl_customers' => $fcl_customers,
+    //             'general_suppliers' => $general_suppliers,
+    //             // 'utilities' => $utilities,
+    //             'employees' => User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']),
+    //             'tags' => Tag::all(),
+    //             'fiscalYear' => getActiveFiscalYear($company->id),
+    //             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
+    //             'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
+    //             'mdSirCostCentres' => getMDSirCostCentres(),
+    //             'mdSirCoa' => Entry::MD_SIR_COA,
+    //             'subCostCentres' => $cc,
+    //             //'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), $hr_unit_id, 'nospace'),
+    //             'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers(), '', 'nospace'),
+    //             // 'purchaseOrders' => $purchaseOrders,
+    //             // 'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
+    //             //     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
+    //             // })->get(),
+    //             'advanceCategories' => AdvanceCategory::all(),
+    //             // 'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
+    //             'subContractSuppliers' => $subContractSuppliers,
+    //             'combine_suppliers' => $combine_suppliers,
+    //             // 'combine_suppliers2' => $combine_suppliers2,
+    //             'cash_point_id' => $cash_point_id
+    //         ];
+
+    //         // if($id){
+    //         //     return $data;
+    //         // }
+
+    //         return view('accounting.backend.pages.entries.create', $data);
+    //     }catch (\Throwable $th){
+    //         return $this->backWithError($th->getMessage());
+    //     }
+    // }
 
     public function store(Request $request)
     {

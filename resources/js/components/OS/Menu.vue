@@ -31,8 +31,19 @@
             <li v-if="canAny(['OS Production Manage'])">
                 <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-entry' }" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></router-link>
             </li>
-            <li v-if="canAny(['OS Production Manage'])">
-                <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-report' }" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></router-link>
+            <li v-if="canAny(['OS Production Manage'])" :class="{ active: isActive('reports') }">
+                <a href="#report" @click.prevent="toggleCollapse('report')" :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('report') }]" :aria-expanded="isSubMenuVisible('report')" data-toggle="collapse">
+                    <i class="las la-file-invoice"></i><span>Reports</span>
+                    <i class="las la-angle-right iq-arrow-right"></i>
+                </a>
+                <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('report')">
+                    <li v-if="canAny(['OS Production Manage'])" :class="{ active: $route.name === 'os-production-report' }">
+                        <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-production-report' }" class="iq-waves-effect"><i class="las la-arrow-right"></i> Os Production Report  </router-link>
+                    </li>
+                    <li v-if="canAny(['OS Production Manage'])" :class="{ active: $route.name === 'os-order-color-report' }">
+                        <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-order-color-report' }" class="iq-waves-effect"><i class="las la-arrow-right"></i> Color Wise Report </router-link>
+                    </li>
+                </ul>
             </li>
             <li v-if="canAny(['Cut Plan'])">
                 <!-- <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'os-cut-plan' }" class="iq-waves-effect"><i class="lab la-cuttlefish"></i><span>Cut Plan</span></router-link> -->

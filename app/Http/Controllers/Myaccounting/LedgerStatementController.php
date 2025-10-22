@@ -38,45 +38,6 @@ class LedgerStatementController extends Controller{
     public function dailyTransactionDetails($date){
         $unit  = request()->has('unit') ? request()->unit : '';
         $opt  = request()->has('opt') ? request()->opt : '';
-
-        // $entry_items = EntryItem::with(['entry', 'chartOfAccount'])->whereIn('unit_id', $unit)
-        // ->where('amount', '>', 0)
-        // ->when($opt, function($q) use($opt){
-        //     if($opt == 'Cash in Hand'){
-        //         $q->whereIn('chart_of_account_id', [647,913,914,915,916,919,920,921,1011,1012,1016]);
-        //     }
-
-        //     if($opt == 'Cash at Bank'){
-        //         $q->whereHas('chartOfAccount', function($p){
-        //             $p->whereIn('account_group_id', [156, 157]);
-        //         });
-        //     }
-
-        //     if($opt == 'Advance to Employee'){
-        //         $q->whereIn('chart_of_account_id', [229]);
-        //     }
-        // })
-        // ->when($date, function($q) use ($date){
-        //     $q->whereHas('entry', function($p) use ($date){
-        //         $p->where('date', $date);
-        //     });
-        // });
-
-        // if($unit){
-        //     $entry_items = $entry_items->whereIn('unit_id', $unit);
-        // }
-        // $getQuery = $entry_items->get();
-
-        // $debitCredit = collect($getQuery)->groupBy('debit_credit', true)->map(function($d){
-        //     return $d->sum('amount')??0;
-        // });
-        
-        // $data['dr'] = number_format($debitCredit['D'], 2)??0;
-        // $data['cr'] = number_format($debitCredit['C'], 2)??0;
-        // $data['qry'] = $getQuery;
-        // $data['date'] = $date;
-        // return $data;
-
         $qry = Entry::with([
             'unit',
             'items',
@@ -644,8 +605,18 @@ class LedgerStatementController extends Controller{
             $opBalances = DB::table('hr_unit as u')
             ->join('pms.entries as e','e.unit_id', 'u.hr_unit_id')
             ->join('pms.entry_items as ei','ei.entry_id', 'e.id')
+            ->join('pms.chart_of_accounts as coa','ei.chart_of_account_id', 'coa.id')
             ->select('u.hr_unit_short_name as unit', 'u.hr_unit_name as unit_full_name', 'u.hr_unit_id as unit_id')
-            ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
+            // ->selectRaw('SUM(CASE WHEN ei.debit_credit = "D" THEN ei.amount ELSE -ei.amount END) as opening_balance')
+            ->selectRaw('
+                SUM(
+                    CASE 
+                        WHEN LEFT(coa.code, 1) IN ("4", "5") THEN 0
+                        WHEN ei.debit_credit = "D" THEN ei.amount
+                        ELSE -ei.amount
+                    END
+                ) as opening_balance
+            ')
             ->where('e.date', '<=', $from)
             ->where('e.date', '>=', '2024-11-01')
             ->whereIn('e.unit_id', $hr_unit_id)
@@ -707,7 +678,12 @@ class LedgerStatementController extends Controller{
                 $unit_closing_balance = 0;
                 $sl = 0;
                 $total_debit = $total_credit = 0;
-                $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $chart_of_account_id, 1)['opening_balance'];
+                if (strpos($account->code, '4') === 0 || strpos($account->code, '5') === 0) {
+                    $op_bal = 0;
+                }else{
+                    $op_bal = unit_opening_balance($opBalance->unit_id, '', date('Y-m-d', strtotime($from)), $chart_of_account_id, 1)['opening_balance'];
+                }
+                
                 foreach($entries1 as $kk => $entry){
                     //if($entry->items[0]->costCentre->hr_unit_id == $opBalance->unit_id) {
                     if($entry->unit_id == $opBalance->unit_id) {

@@ -13,6 +13,7 @@ use App\Http\Controllers\BaseController;
 use App\Models\PmsModels\SupplierPayment;
 use Illuminate\Support\Facades\Validator;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use App\Models\PmsModels\PurchaseOrderAmend;
@@ -934,50 +935,80 @@ class BillingMasterController extends BaseController
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
                         $products = collect($products);
-                        $null_acc = $products->whereNull('service_account_id');
-                        $zero_acc = $products->where('service_account_id', 0);
-                        $t_err = count($null_acc) + count($zero_acc);
-                        if($t_err > 0)
-                        {
-                            DB::rollback();
-                            $data['status'] = 'error';
-                            $data['message'] = 'Some products ledger account head is missing!';
-                            return response()->json($data);
-                        }else{
+                        // $null_acc = $products->whereNull('service_account_id');
+                        // $zero_acc = $products->where('service_account_id', 0);
+                        // $get_products_info = Product::whereIn('id', $products->pluck('product_id'));
+                        // $t_err = count($null_acc) + count($zero_acc);
+                        // if($t_err > 0)
+                        // {
+                        //     DB::rollback();
+                        //     $data['status'] = 'error';
+                        //     $data['message'] = 'Some products ledger account head is missing!';
+                        //     return response()->json($data);
+                        // }else{
                             foreach ($products as $product) {
+                                $service_account_id = $product->service_account_id;
+                                $product_info = Product::find($product->product_id);
+                                if($service_account_id == 0 || $service_account_id == '' || $service_account_id == null){
+                                    if($product_info){
+                                        $service_account_id = $product_info->expense_account_id;
+                                    }
+                                }
+
+                                if($service_account_id == 0 || $service_account_id == '' || $service_account_id == null){
+                                    DB::rollback();
+                                    $data['status'] = 'error';
+                                    $data['message'] = 'No expense ledger find for some products of this service PO';
+                                    return response()->json($data);
+                                }
+                                $po_append = PurchaseOrderAppend::where('po_id', $product->po_id)->first();
                                 $entry_data[] = [
                                     'cost_centre_id' => $po->cost_centre_id,
                                     'chart_of_account_id' => $product->service_account_id,
-                                    'debit' => $product->total_price,
+                                    'debit' => $po_append ? $po_append->amount : $product->total_price,
                                     'credit' => 0,
                                     'narration' => 'Bill Approval :: Service Debit',
                                     'type' => 'po-bill',
                                     'source' => $bill->id
                                 ];
                             }
-                        }
+                        // }
                     }
 
-                    $ait_amount = 0;
+                    $ait_amount = $ait_vat = $ait_tax = 0;
                     if($bill->purchase_order->vat > 0){
-                        $ait_amount += $bill->purchase_order->vat;
+                        $ait_vat = $bill->purchase_order->vat;
+                        if($bill->purchase_order->vat_percentage > 0){
+                            $ait_vat = $bill->bill_amount * ($bill->purchase_order->vat_percentage/100);
+                        } else if($bill->bill_amount <> $bill->purchase_order->total_price){
+                            $ait_vat = ($bill->purchase_order->vat / $bill->purchase_order->total_price) * $bill->bill_amount;
+                        }
+
+                        $ait_amount += $ait_vat;
                         $ait_entry_data[] = [
                             'cost_centre_id' => $po->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
                             'debit' => 0,
-                            'credit' => $bill->purchase_order->vat,
+                            'credit' => $ait_vat,
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $bill->id
                         ];    
                     }
                     if($bill->purchase_order->tax > 0){
-                        $ait_amount += $bill->purchase_order->tax;
+                        $ait_tax = $bill->purchase_order->tax;
+                        if($bill->purchase_order->tax_percentage > 0){
+                            $ait_tax = $bill->bill_amount * ($bill->purchase_order->tax_percentage/100);
+                        } else if($bill->bill_amount <> $bill->purchase_order->total_price){
+                            $ait_tax = ($bill->purchase_order->tax / $bill->purchase_order->total_price) * $bill->bill_amount;
+                        }
+
+                        $ait_amount += $ait_tax;
                         $ait_entry_data[] = [
                             'cost_centre_id' => $po->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
                             'debit' => 0,
-                            'credit' => $bill->purchase_order->tax,
+                            'credit' => $ait_tax,
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $bill->id
@@ -1005,8 +1036,10 @@ class BillingMasterController extends BaseController
                                 ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
                                 ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
                                 ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
-                                ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->vat,2,'.',',')],
+                                ['key'=> 'PO VAT AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->vat,2,'.',',')],
+                                ['key'=> 'Bill VAT AMOUNT','value'=> 'BDT '.number_format($ait_vat,2,'.',',')],
                                 ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->tax,2,'.',',')],
+                                ['key'=> 'Bill Tax AMOUNT','value'=> 'BDT '.number_format($ait_tax,2,'.',',')],
                                 ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
                                 ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
                             ],
@@ -1028,11 +1061,31 @@ class BillingMasterController extends BaseController
                         ];    
                     }
                     
+                    if(collect($entry_data)->sum('debit') != collect($entry_data)->sum('credit')){
+                        DB::rollback();
+                        $data['status'] = 'error';
+                        $data['message'] = 'Debit and credit amount mismatch!';
+                        return response()->json($data);
+                    }
 
                     $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
-                    if($ait_amount > 0){
-                        $ait_entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
+                    if($po->compliance_status == 1){
+                        saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     }
+                    if($ait_amount > 0){
+
+                        if(collect($ait_entry_data)->sum('debit') != collect($ait_entry_data)->sum('credit')){
+                            DB::rollback();
+                            $data['status'] = 'error';
+                            $data['message'] = 'Debit and credit amount mismatch on AIT Provision!';
+                            return response()->json($data);
+                        }
+
+                        $ait_entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
+                        if($po->compliance_status == 1){
+                            saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
+                        }
+                    }   
                     if ($entry['success']) {                        
                         $bm = BillingMaster::find($bill->id);
                         $bm->audit_entry_id = $entry['entry']->id;

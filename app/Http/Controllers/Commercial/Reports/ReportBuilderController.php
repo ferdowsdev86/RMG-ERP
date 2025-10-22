@@ -3210,112 +3210,578 @@ class ReportBuilderController extends Controller
     public function cash_incentive_monitoring_report($input)
     {
         $file_id = isset($input['file_id']) ? $input['file_id'] : '';
-
-        $incentive_one_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
-        ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
-        ->join('cm_file as f', 'em.file_id', 'f.id')
-        ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','1') as file_incentive"))
-        ->where('em.incentive_1','0')
-        ->whereNotNull('bac.rim_value')
-        ->when(!empty($file_id),function($q) use ($file_id){
-            $q->where('em.file_id',$file_id);
-        })
-        ->get();
-
-        if(!$incentive_one_not_submitted_invoices->isEmpty())
+        $bank_id = isset($input['bank']) ? $input['bank'] : '';
+        $unit_id = isset($input['unit']) ? $input['unit'] : '';
+        $cash_incentive_invoices = DB::table('mbmcomm.cm_cash_incentive_child as cic')
+        ->join("mbmcomm.cm_cash_incentive_master as cim","cic.cash_incentive_master_id","cim.id")
+        ->selectRaw("cic.invoice_no,cic.fread_amount,cic.insurance_amount,cic.net_fob_value,cic.incentive_value,cic.invoice_value,
+        cim.incentive_type,cim.bs_dt,cim.cr_dt,cim.fc_dt,cim.afn,CONCAT_WS('_',cic.invoice_no,cim.incentive_type) as group_key,cic.rim_value,
+        cim.total_incentive_value,cim.rcv_amount_bdt")
+        ->when($file_id,fn($q) => $q->where('cim.file_id',$file_id))
+        ->when($unit_id,fn($q) => $q->where('cim.unit_id',$unit_id))
+        ->when($bank_id,fn($q) => $q->where('cim.lean_bank_id',$bank_id))
+        ->where('cic.invoice_source',1);
+        if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
         {
-            $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
-                return collect($q)->count();
-            });
-        }else{
-            $incentive_one_not_submitted_invoices = collect([]);
+            foreach ($input['export_search_dates'] as $value) {
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $value = json_decode(collect($value));
+                }else{
+                    $value = json_decode($value);
+                }
+                $cash_incentive_invoices = $cash_incentive_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
+                    $column = $value->search_key == 'rdt' ? "cic.rdt" : "cic.vsl_sail";
+                    $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                });
+            }
         }
+         $cash_incentive_invoices = $cash_incentive_invoices->orderBy('cic.id','desc')
+        ->get()->keyBy('group_key');
 
-        $incentive_four_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
-        ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
-        ->join('cm_file as f', 'em.file_id', 'f.id')
-        ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
-        ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','4') as file_incentive"))
-        ->where('des.incentive_type',4)
-        ->where('em.incentive_4','0')
-        ->whereNotNull('bac.rim_value')
-        ->when(!empty($file_id),function($q) use ($file_id){
-            $q->where('em.file_id',$file_id);
-        })
-        ->get();
-
-        if(!$incentive_four_not_submitted_invoices->isEmpty())
+        $export_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+            ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+            ->join('cm_file as f', 'em.file_id', 'f.id')
+            ->join('hr_unit as c', 'f.hr_unit', 'c.hr_unit_id')
+            ->join('mr_buyer as g', 'em.buyer_id', 'g.b_id')
+            ->leftJoin('cm_sales_contract as b', 'em.cm_sales_contract_id', 'b.id')
+            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', 'lean_bnk.id')
+            ->leftJoin('mbmcomm.elc as elc', 'em.elc_id', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', 'leanb.id')
+            ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+            ->when($file_id,fn($q) => $q->where('em.file_id',$file_id))
+            ->when($unit_id,fn($q) => $q->where('f.hr_unit',$unit_id))
+            ->when($bank_id,fn($q) => $q->whereRaw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) = ? ",[$bank_id]))
+            ->select('em.invoice_no','em.invoice_date','em.exp_no','em.exp_date','em.elc_no','em.total_invoice_qty as invoice_qty','em.total_invoice_value as invoice_value',
+            'des.cnt_name as country','em.vessel_sail as vsl_sail','bac.rim_value','bac.rdt','em.feeder_dollar_amount as fread_amount','em.insurance_dollar_amount as insurance_amount',
+            DB::raw("null as incentive_value"),'c.hr_unit_short_name as unit','f.file_no',
+            'em.shipping_bill_no as ship_bill_no','em.shipping_bill_date as ship_bill_date',
+            DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank"),
+                'g.b_shortname as buyer',DB::raw("(CASE 
+                WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type = 4 THEN '4'
+                WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type <> 4 THEN '1'
+                WHEN em.vessel_sail BETWEEN '2024-02-01' AND '2024-06-30' AND des.incentive_type = 4 THEN '3'
+                WHEN em.vessel_sail BETWEEN '2024-02-01' AND '2024-06-30' AND des.incentive_type <> 4 THEN '0.5'
+                WHEN em.vessel_sail >= '2024-07-01' AND des.incentive_type = 4 THEN '2'
+                WHEN em.vessel_sail >= '2024-07-01' AND des.incentive_type <> 4 THEN '0.3' END) as incentive_type
+                "),
+                DB::raw("bac.rim_value - (IFNULL(em.feeder_dollar_amount,0)+IFNULL(em.insurance_dollar_amount,0)) AS net_fob_value")
+            );
+        if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
         {
-            $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
-                return collect($q)->count();
-            });
-        }else{
-            $incentive_four_not_submitted_invoices = collect([]);
+            foreach ($input['export_search_dates'] as $value) {
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $value = json_decode(collect($value));
+                }else{
+                    $value = json_decode($value);
+                }
+                $export_invoices = $export_invoices->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
+                    $column = ($value->search_key != 'rdt' ? "em." : "bac.").$value->search_key;
+                    $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                });
+            }
         }
-
-        $incentives = DB::table('mbmcomm.cm_cash_incentive_master as cim')
-        ->leftJoin('cm_file as f','cim.file_id','f.id')
-        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
-        ->leftJoin('bank as bnk','cim.lean_bank_id','bnk.id')
-        ->select('cim.id','cim.code','cim.total_rim_value','cim.total_fread_value','cim.total_insurance_value','cim.total_net_fob_value',
-        'cim.total_incentive_value','f.file_no','cim.incentive_type',
-        DB::raw("(CASE WHEN bnk.short_code='DBL' THEN 'DBM' WHEN bnk.short_code='HSBC' THEN 'HBC' ELSE bnk.short_code END) as bank"),
-        DB::raw("(CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
-        WHEN b.b_shortname = 'H&M' THEN 'HNM'
-        WHEN b.b_shortname = 'G-STAR' THEN 'GST'
-        WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
-        WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
-        WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
-        WHEN b.b_shortname = 'Next' THEN 'NXT'
-         ELSE b.b_shortname END) as buyer"),
-         DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
-          cc.cash_incentive_master_id = cim.id) as total_invoice_value"),
-         DB::raw("(SELECT DATE_FORMAT(cc.vsl_sail,'%d-%b-%y') FROM mbmcomm.cm_cash_incentive_child as cc WHERE cc.cash_incentive_master_id = cim.id ORDER BY cc.vsl_sail ASC LIMIT 1) as first_shipped_dt"),
-         DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
-         DB::raw("DATE_FORMAT(cim.bs_dt,'%d-%b-%y') as bs_dt"),
-         DB::raw("DATE_FORMAT(cim.cr_dt,'%d-%b-%y') as cr_dt"),
-         DB::raw("DATE_FORMAT(cim.fc_dt,'%d-%b-%y') as fc_dt"),
-         'cim.rcv_amount_bdt','cim.afn',
-         DB::raw("(CASE WHEN cim.status = 1 THEN 'Work In Process' WHEN cim.status = 2 THEN  'At Bank'
-         WHEN cim.status = 3 THEN 'Observation Received' WHEN cim.status = 4 THEN 'Waiting For Certificate' WHEN cim.status = 5 THEN 'Certificate Received' ELSE NULL END) as status")
-        )
-        ->when(!empty($file_id),function($q) use ($file_id){
-            $q->where('cim.file_id',$file_id);
-        })
-        ->orderBy('id','asc')
+        $invoices = [];
+        $export_invoices = $export_invoices->orderBy('em.id','desc')
         ->get();
 
-        $data['incentives'] = collect($incentives)->groupBy('file_no')->map(function($q,$file_no) use ($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices){
-            $file = (object)[];
-            $file->file_no = $file_no;
-            $file_data = collect($q)->first();
-            $file->buyer = $file_data->buyer;
-            $file->bank = $file_data->bank;
-            $file->total_invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.',',');
-            $file->total_rim_value = number_format(collect($q)->sum('total_rim_value'),2,'.',',');
-            $file->total_fread_value = number_format(collect($q)->sum('total_fread_value'),2,'.',',');
-            $file->total_insurance_value = number_format(collect($q)->sum('total_insurance_value'),2,'.',',');
-            $file->total_net_fob_value = number_format(collect($q)->sum('total_net_fob_value'),2,'.',',');
-            $file->total_incentive_value = number_format(collect($q)->sum('total_incentive_value'),2,'.',',');
-            $file->total_rcv_amount_bdt = number_format(collect($q)->sum('rcv_amount_bdt'),2,'.',',');
-            $file->incentive_one_under_process = isset($incentive_one_not_submitted_invoices[$file_no.'_1']) ? $incentive_one_not_submitted_invoices[$file_no.'_1'] : 0;
-            $file->incentive_four_under_process = isset($incentive_four_not_submitted_invoices[$file_no.'_4']) ? $incentive_four_not_submitted_invoices[$file_no.'_4'] : 0;
-            $file->applied_incentives = collect($q)->values();
-            $file->rowspan = collect($q)->count();
-            return $file;
-        })->values();
+        $data['total_invoice_value'] = number_format($export_invoices->sum('invoice_value'),2,'.','');
+        $data['total_rim_value'] = number_format($export_invoices->sum('rim_value'),2,'.','');
+        $data['total_net_fob_value'] = number_format($export_invoices->sum('net_fob_value'),2,'.','');
 
-        $data['total_invoice_value'] = number_format(collect($incentives)->sum('total_invoice_value'),2,'.',',');
-        $data['total_rim_value'] = number_format(collect($incentives)->sum('total_rim_value'),2,'.',',');
-        $data['total_fread_value'] = number_format(collect($incentives)->sum('total_fread_value'),2,'.',',');
-        $data['total_insurance_value'] = number_format(collect($incentives)->sum('total_insurance_value'),2,'.',',');
-        $data['total_net_fob_value'] = number_format(collect($incentives)->sum('total_net_fob_value'),2,'.',',');
-        $data['total_incentive_value'] = number_format(collect($incentives)->sum('total_incentive_value'),2,'.',',');
-        $data['total_rcv_amount_bdt'] = number_format(collect($incentives)->sum('rcv_amount_bdt'),2,'.',',');
-        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        foreach ($export_invoices as $key => $value) {
+            $invoice = [
+                'unit' => $value->unit,
+                'bank' => $value->bank,
+                'file_no' => $value->file_no,
+                'buyer' => $value->buyer,
+                'exp_no' => $value->exp_no,
+                'country' => $value->country,
+                'invoice_no' => $value->invoice_no,
+                'invoice_value' => $value->invoice_value,
+                'rim_value' => null,
+                'rdt' => $value->rdt,
+                'vsl_sail' => $value->vsl_sail,
+                'net_fob_value' =>  null,
+                'incentive_type' => null,
+                'incentive_value' =>  null,
+                'application_amount' =>  null,
+                'application_date' =>  null,
+                'diiferents_amount' =>  null,
+                'certificate_rcv_amount_bdt' =>  null,
+                'certificate_rcv_amount_usd' =>  null,
+                'certificate_rcv_date' =>  null,
+                'fund_credit_date' =>  null,
+                'audit_firm' =>  null,
+                'status' => null
+            ];
+            if(in_array($value->incentive_type,[2,3,4]))
+            {
+                 $rim_value = $value->rim_value;
+                if($value->incentive_type == 4)
+                {
+                    $invoices[$key]['4'] = $invoice;
+                    $groupKey = $value->invoice_no.'_4';
+                   
+                    // $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                    $net_fob_value = $value->net_fob_value;
+                    $incentive_value = number_format($net_fob_value * (4/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $rim_value = $cash_incentive_invoices[$groupKey]->rim_value;
+                        $net_fob_value = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount = $incentive_value;
+                        $application_date = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate =  $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                   
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['4']['incentive_type'] = 4;
+                    $invoices[$key]['4']['rim_value'] = $rim_value;
+                    $invoices[$key]['4']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['4']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['4']['application_amount'] = $application_amount;
+                    $invoices[$key]['4']['application_date'] = $application_date;
+                    $invoices[$key]['4']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['4']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['4']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['4']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['4']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['4']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['4']['status'] = $status;
+
+                    $invoices[$key]['1'] = $invoice;
+                    $groupKey = $value->invoice_no.'_1';
+                    $incentive_value = number_format($net_fob_value * (1/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = $certificate_rcv_amount_usd = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $rim_value = $cash_incentive_invoices[$groupKey]->rim_value;
+                        $net_fob_value                = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value              = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount           = $incentive_value;
+                        $application_date             = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date         = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date             = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm                   = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate                = $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt   = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd   = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['1']['incentive_type'] = 1;
+                    $invoices[$key]['1']['rim_value'] = $rim_value;
+                    $invoices[$key]['1']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['1']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['1']['application_amount'] = $application_amount;
+                    $invoices[$key]['1']['application_date'] = $application_date;
+                    $invoices[$key]['1']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['1']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['1']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['1']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['1']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['1']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['1']['status'] = $status;
+                }
+                if($value->incentive_type == 3)
+                {
+                    $invoices[$key]['3'] = $invoice;
+                    $groupKey = $value->invoice_no.'_3';
+                    $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                    $incentive_value = number_format($net_fob_value * (3/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $rim_value = $cash_incentive_invoices[$groupKey]->rim_value;
+                        $net_fob_value = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount = $incentive_value;
+                        $application_date = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate =  $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['3']['incentive_type'] = 3;
+                    $invoices[$key]['3']['rim_value'] = $rim_value;
+                    $invoices[$key]['3']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['3']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['3']['application_amount'] = $application_amount;
+                    $invoices[$key]['3']['application_date'] = $application_date;
+                    $invoices[$key]['3']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['3']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['3']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['3']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['3']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['3']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['3']['status'] = $status;
+
+                    $invoices[$key]['0.5'] = $invoice;
+                    $groupKey = $value->invoice_no.'_0.5';
+                    $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                    $incentive_value = number_format($net_fob_value * (0.5/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = $certificate_rcv_amount_usd = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $net_fob_value                = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value              = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount           = $incentive_value;
+                        $application_date             = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date         = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date             = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm                   = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate                = $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt   = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd   = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['0.5']['incentive_type'] = 0.5;
+                    $invoices[$key]['0.5']['rim_value'] = $rim_value;
+                    $invoices[$key]['0.5']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['0.5']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['0.5']['application_amount'] = $application_amount;
+                    $invoices[$key]['0.5']['application_date'] = $application_date;
+                    $invoices[$key]['0.5']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['0.5']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['0.5']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['0.5']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['0.5']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['0.5']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['0.5']['status'] = $status;
+                }
+                if($value->incentive_type == 2)
+                {
+                    $invoices[$key]['2'] = $invoice;
+                    $groupKey = $value->invoice_no.'_2';
+                    $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                    $incentive_value = number_format($net_fob_value * (2/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $rim_value = $cash_incentive_invoices[$groupKey]->rim_value;
+                        $net_fob_value = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount = $incentive_value;
+                        $application_date = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate =  $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['2']['incentive_type'] = 2;
+                    $invoices[$key]['2']['rim_value'] = $rim_value;
+                    $invoices[$key]['2']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['2']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['2']['application_amount'] = $application_amount;
+                    $invoices[$key]['2']['application_date'] = $application_date;
+                    $invoices[$key]['2']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['2']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['2']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['2']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['2']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['2']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['2']['status'] = $status;
+
+                    $invoices[$key]['0.3'] = $invoice;
+                    $groupKey = $value->invoice_no.'_0.3';
+                    $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                    $incentive_value = number_format($net_fob_value * (0.3/100),2,'.','');
+                    $application_amount = $certificate_rcv_amount_bdt = $certificate_rcv_amount_usd = 0;
+                    $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                    $status = 'Pending';
+                    if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                    {
+                        $net_fob_value                = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                        $incentive_value              = $cash_incentive_invoices[$groupKey]->incentive_value;
+                        $application_amount           = $incentive_value;
+                        $application_date             = $cash_incentive_invoices[$groupKey]->bs_dt;
+                        $certificate_rcv_date         = $cash_incentive_invoices[$groupKey]->cr_dt;
+                        $fund_credit_date             = $cash_incentive_invoices[$groupKey]->fc_dt;
+                        $audit_firm                   = $cash_incentive_invoices[$groupKey]->afn;
+                        $exchange_rate                = $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                        $certificate_rcv_amount_bdt   = number_format($incentive_value *  $exchange_rate,2,'.','');
+                        // $certificate_rcv_amount_usd   = $incentive_value;
+
+                        if($fund_credit_date)
+                        {
+                            $status = 'Payment Setteled';
+                        }elseif ($certificate_rcv_date) {
+                            $status = 'Certificate Received';
+                        }elseif ($application_date) {
+                            $status = 'Bank Observation';
+                        }else{
+                            $status = 'Work In Process';
+                        }
+                    }
+                    $diiferents_amount = $incentive_value - $application_amount;
+                    $invoices[$key]['0.3']['incentive_type'] = 0.3;
+                    $invoices[$key]['0.3']['rim_value'] = $rim_value;
+                    $invoices[$key]['0.3']['net_fob_value'] = $net_fob_value;
+                    $invoices[$key]['0.3']['incentive_value'] = $incentive_value;
+                    $invoices[$key]['0.3']['application_amount'] = $application_amount;
+                    $invoices[$key]['0.3']['application_date'] = $application_date;
+                    $invoices[$key]['0.3']['diiferents_amount'] = $diiferents_amount;
+                    $invoices[$key]['0.3']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                    // $invoices[$key]['0.3']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                    $invoices[$key]['0.3']['certificate_rcv_date'] = $certificate_rcv_date;
+                    $invoices[$key]['0.3']['fund_credit_date'] = $fund_credit_date;
+                    $invoices[$key]['0.3']['audit_firm'] = $audit_firm;
+                    $invoices[$key]['0.3']['status'] = $status;
+                }
+            }else{
+                // dd($value);
+                 $rim_value = $value->rim_value;
+                $invoices[$key]['0'] = $invoice;
+                $groupKey = $value->invoice_no.'_'.$value->incentive_type;
+                $net_fob_value = $value->rim_value - (($value->fread_amount ?? 0) + ($value->insurance_amount ?? 0));
+                $incentive_value = number_format($net_fob_value * ((float) $value->incentive_type/100),2,'.','');
+                $application_amount = $certificate_rcv_amount_bdt = 0;
+                $application_date = $certificate_rcv_date = $fund_credit_date = $audit_firm = null;
+                $status = 'Pending';
+                if(isset($cash_incentive_invoices[$groupKey]->net_fob_value))
+                {
+                    $rim_value = $cash_incentive_invoices[$groupKey]->rim_value;
+                    $net_fob_value = $cash_incentive_invoices[$groupKey]->net_fob_value;
+                    $incentive_value = $cash_incentive_invoices[$groupKey]->incentive_value;
+                    $application_amount = $incentive_value;
+                    $application_date = $cash_incentive_invoices[$groupKey]->bs_dt;
+                    $certificate_rcv_date = $cash_incentive_invoices[$groupKey]->cr_dt;
+                    $fund_credit_date = $cash_incentive_invoices[$groupKey]->fc_dt;
+                    $audit_firm = $cash_incentive_invoices[$groupKey]->afn;
+                    $exchange_rate =  $cash_incentive_invoices[$groupKey]->rcv_amount_bdt > 0 ? ($cash_incentive_invoices[$groupKey]->rcv_amount_bdt/$cash_incentive_invoices[$groupKey]->total_incentive_value) : 0;
+                    $certificate_rcv_amount_bdt = number_format($incentive_value *  $exchange_rate,2,'.','');
+                    // $certificate_rcv_amount_usd = $incentive_value;
+
+                    if($fund_credit_date)
+                    {
+                        $status = 'Payment Setteled';
+                    }elseif ($certificate_rcv_date) {
+                        $status = 'Certificate Received';
+                    }elseif ($application_date) {
+                        $status = 'Bank Observation';
+                    }else{
+                        $status = 'Work In Process';
+                    }
+                }
+                $diiferents_amount = $incentive_value - $application_amount;
+                $invoices[$key]['0']['incentive_type'] = $value->incentive_type;
+                $invoices[$key]['0']['rim_value'] = $rim_value;
+                $invoices[$key]['0']['net_fob_value'] = $net_fob_value;
+                $invoices[$key]['0']['incentive_value'] = $incentive_value;
+                $invoices[$key]['0']['application_amount'] = $application_amount;
+                $invoices[$key]['0']['application_date'] = $application_date;
+                $invoices[$key]['0']['diiferents_amount'] = $diiferents_amount;
+                $invoices[$key]['0']['certificate_rcv_amount_bdt'] = $certificate_rcv_amount_bdt;
+                // $invoices[$key]['0']['certificate_rcv_amount_usd'] = $certificate_rcv_amount_usd;
+                $invoices[$key]['0']['certificate_rcv_date'] = $certificate_rcv_date;
+                $invoices[$key]['0']['fund_credit_date'] = $fund_credit_date;
+                $invoices[$key]['0']['audit_firm'] = $audit_firm;
+                $invoices[$key]['0']['status'] = $status;
+            }
+        }
+   
+        $invoices = collect($invoices);
+        $data['invoices']=$invoices->values();
+        $mergedData = $invoices->flatMap(function($q){
+            return $q;
+        });
+        
+        $data['total_incentive_value'] = number_format($mergedData->sum('incentive_value'),2,'.','');
+        $data['total_application_amount'] = number_format($mergedData->sum('application_amount'),2,'.','');
+        $data['total_certificate_rcv_amount_bdt'] = number_format($mergedData->sum('certificate_rcv_amount_bdt'),2,'.','');
+        // $data['total_certificate_rcv_amount_usd'] = number_format($mergedData->sum('certificate_rcv_amount_usd'),2,'.','');
+        $data['total_diiferents_amount'] = number_format($data['total_incentive_value'] - $data['total_application_amount'],2,'.','');
         return $data;
     }
+
+    // public function cash_incentive_monitoring_report($input)
+    // {
+    //     $file_id = isset($input['file_id']) ? $input['file_id'] : '';
+
+    //     $incentive_one_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+    //     ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+    //     ->join('cm_file as f', 'em.file_id', 'f.id')
+    //     ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+    //     ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','1') as file_incentive"))
+    //     ->where('em.incentive_1','0')
+    //     ->whereNotNull('bac.rim_value')
+    //     ->when(!empty($file_id),function($q) use ($file_id){
+    //         $q->where('em.file_id',$file_id);
+    //     })
+    //     ->get();
+
+    //     if(!$incentive_one_not_submitted_invoices->isEmpty())
+    //     {
+    //         $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
+    //             return collect($q)->count();
+    //         });
+    //     }else{
+    //         $incentive_one_not_submitted_invoices = collect([]);
+    //     }
+
+    //     $incentive_four_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+    //     ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+    //     ->join('cm_file as f', 'em.file_id', 'f.id')
+    //     ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+    //     ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','4') as file_incentive"))
+    //     ->where('des.incentive_type',4)
+    //     ->where('em.incentive_4','0')
+    //     ->whereNotNull('bac.rim_value')
+    //     ->when(!empty($file_id),function($q) use ($file_id){
+    //         $q->where('em.file_id',$file_id);
+    //     })
+    //     ->get();
+
+    //     if(!$incentive_four_not_submitted_invoices->isEmpty())
+    //     {
+    //         $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
+    //             return collect($q)->count();
+    //         });
+    //     }else{
+    //         $incentive_four_not_submitted_invoices = collect([]);
+    //     }
+
+    //     $incentives = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+    //     ->leftJoin('cm_file as f','cim.file_id','f.id')
+    //     ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+    //     ->leftJoin('bank as bnk','cim.lean_bank_id','bnk.id')
+    //     ->select('cim.id','cim.code','cim.total_rim_value','cim.total_fread_value','cim.total_insurance_value','cim.total_net_fob_value',
+    //     'cim.total_incentive_value','f.file_no','cim.incentive_type',
+    //     DB::raw("(CASE WHEN bnk.short_code='DBL' THEN 'DBM' WHEN bnk.short_code='HSBC' THEN 'HBC' ELSE bnk.short_code END) as bank"),
+    //     DB::raw("(CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+    //     WHEN b.b_shortname = 'H&M' THEN 'HNM'
+    //     WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+    //     WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+    //     WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+    //     WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+    //     WHEN b.b_shortname = 'Next' THEN 'NXT'
+    //      ELSE b.b_shortname END) as buyer"),
+    //      DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
+    //       cc.cash_incentive_master_id = cim.id) as total_invoice_value"),
+    //      DB::raw("(SELECT DATE_FORMAT(cc.vsl_sail,'%d-%b-%y') FROM mbmcomm.cm_cash_incentive_child as cc WHERE cc.cash_incentive_master_id = cim.id ORDER BY cc.vsl_sail ASC LIMIT 1) as first_shipped_dt"),
+    //      DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
+    //      DB::raw("DATE_FORMAT(cim.bs_dt,'%d-%b-%y') as bs_dt"),
+    //      DB::raw("DATE_FORMAT(cim.cr_dt,'%d-%b-%y') as cr_dt"),
+    //      DB::raw("DATE_FORMAT(cim.fc_dt,'%d-%b-%y') as fc_dt"),
+    //      'cim.rcv_amount_bdt','cim.afn',
+    //      DB::raw("(CASE WHEN cim.status = 1 THEN 'Work In Process' WHEN cim.status = 2 THEN  'At Bank'
+    //      WHEN cim.status = 3 THEN 'Observation Received' WHEN cim.status = 4 THEN 'Waiting For Certificate' WHEN cim.status = 5 THEN 'Certificate Received' ELSE NULL END) as status")
+    //     )
+    //     ->when(!empty($file_id),function($q) use ($file_id){
+    //         $q->where('cim.file_id',$file_id);
+    //     })
+    //     ->orderBy('id','asc')
+    //     ->get();
+
+    //     $data['incentives'] = collect($incentives)->groupBy('file_no')->map(function($q,$file_no) use ($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices){
+    //         $file = (object)[];
+    //         $file->file_no = $file_no;
+    //         $file_data = collect($q)->first();
+    //         $file->buyer = $file_data->buyer;
+    //         $file->bank = $file_data->bank;
+    //         $file->total_invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.',',');
+    //         $file->total_rim_value = number_format(collect($q)->sum('total_rim_value'),2,'.',',');
+    //         $file->total_fread_value = number_format(collect($q)->sum('total_fread_value'),2,'.',',');
+    //         $file->total_insurance_value = number_format(collect($q)->sum('total_insurance_value'),2,'.',',');
+    //         $file->total_net_fob_value = number_format(collect($q)->sum('total_net_fob_value'),2,'.',',');
+    //         $file->total_incentive_value = number_format(collect($q)->sum('total_incentive_value'),2,'.',',');
+    //         $file->total_rcv_amount_bdt = number_format(collect($q)->sum('rcv_amount_bdt'),2,'.',',');
+    //         $file->incentive_one_under_process = isset($incentive_one_not_submitted_invoices[$file_no.'_1']) ? $incentive_one_not_submitted_invoices[$file_no.'_1'] : 0;
+    //         $file->incentive_four_under_process = isset($incentive_four_not_submitted_invoices[$file_no.'_4']) ? $incentive_four_not_submitted_invoices[$file_no.'_4'] : 0;
+    //         $file->applied_incentives = collect($q)->values();
+    //         $file->rowspan = collect($q)->count();
+    //         return $file;
+    //     })->values();
+
+    //     $data['total_invoice_value'] = number_format(collect($incentives)->sum('total_invoice_value'),2,'.',',');
+    //     $data['total_rim_value'] = number_format(collect($incentives)->sum('total_rim_value'),2,'.',',');
+    //     $data['total_fread_value'] = number_format(collect($incentives)->sum('total_fread_value'),2,'.',',');
+    //     $data['total_insurance_value'] = number_format(collect($incentives)->sum('total_insurance_value'),2,'.',',');
+    //     $data['total_net_fob_value'] = number_format(collect($incentives)->sum('total_net_fob_value'),2,'.',',');
+    //     $data['total_incentive_value'] = number_format(collect($incentives)->sum('total_incentive_value'),2,'.',',');
+    //     $data['total_rcv_amount_bdt'] = number_format(collect($incentives)->sum('rcv_amount_bdt'),2,'.',',');
+    //     $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+    //     return $data;
+    // }
 
     public function export_monitoring_report($input)
     {

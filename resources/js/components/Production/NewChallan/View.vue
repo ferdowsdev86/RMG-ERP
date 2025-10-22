@@ -19,9 +19,15 @@
                             <i class="las la-print"></i>
                         </button>
 
-                        <a target="_blank" class="btn btn-sm btn-danger ml-2" :href="pdfUrl">
+                        <a
+                            v-if="resultData.master_data && resultData.master_data.os_unit_id"
+                            target="_blank"
+                            class="btn btn-sm btn-danger ml-2"
+                            :href="pdfUrl"
+                        >
                             <i class="fa fa-file-pdf-o text-white"></i>
                         </a>
+
 
                         <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
                             data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
@@ -223,8 +229,8 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        Color:
-                                        {{ resultData.master_data.clr_name }}
+                                        <!-- Color:
+                                        {{ resultData.master_data.clr_name }} -->
                                     </td>
                                     <td colspan="2">
                                         <!-- Article: {{resultData.master_data.art_name}} -->
@@ -247,11 +253,11 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>
+                                    <!-- <td>
                                         Color:
                                         {{ resultData.master_data.clr_name }}
-                                    </td>
-                                    <td colspan="2">
+                                    </td> -->
+                                    <td colspan="3">
                                         Type: {{resultData.acc_challan_type}}
                                     </td>
                                 </tr>
@@ -286,7 +292,7 @@
                                     </td>
                                     <td>
                                         <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : (parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' :  (parseInt(resultData.master_data.wash_type) === 3 ? 'Rhinestone' : 'Return Production')) }}
                                         </template> 
                                     </td>
                                 </tr>
@@ -598,7 +604,7 @@
                                     <th scope="col" style="text-align: center;">Order No</th>
                                     <th scope="col" style="text-align: center;" v-if="!resultData.master_data.os_unit_id">Po No</th>
                                     <!-- <th scope="col" style="text-align: center;">Country</th> -->
-                                    <th scope="col" style="text-align: center;" v-if="!resultData.master_data.os_unit_id">Color</th>
+                                    <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
                                     <th scope="col" style="text-align: center;">Remarks</th>
@@ -618,13 +624,13 @@
                                     <td class="text-center">{{ order_item.order_code }}</td>
                                     <td class="text-center" v-if="!resultData.master_data.os_unit_id">{{ order_item.po_no }}</td>
                                     <!-- <td class="text-center">{{ order_item.cnt_name }}</td> -->
-                                    <td class="text-center" v-if="!resultData.master_data.os_unit_id">{{ order_item.clr_name }}</td>
+                                    <td class="text-center">{{ order_item.clr_id }}</td>
                                     <td class="text-center">{{ order_item.po_qty }}</td>
                                     <td class="text-center">{{ order_item.shift_qty }}</td>
                                     <td class="text-center">{{ order_item.remarks }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="font-weight: 600 !important;text-align: right;" :colspan="resultData.master_data.os_unit_id ? 4 : 6">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" :colspan="resultData.master_data.os_unit_id ? 5 : 6">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                     <td></td>
@@ -637,6 +643,7 @@
                                     <th style="text-align: center;">Sl</th>
                                     <th style="text-align: center;">Roll No.</th>
                                     <th style="text-align: center;">Supplier Roll No.</th>
+                                    <th style="text-align: center;">Color</th>
                                     <th style="text-align: center;">Shade</th>
                                     <th style="text-align: center;">Pattern</th>
                                     <th style="text-align: center;">Package</th>
@@ -649,6 +656,7 @@
                                         <td style="text-align: center;">{{i+1}}</td>
                                         <td style="text-align: center;">{{roll.roll_no}}</td>
                                         <td style="text-align: center;">{{roll.sup_roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.final_clr_id}}</td>
                                         <td style="text-align: center;">{{roll.shade}}</td>
                                         <td style="text-align: center;">{{roll.shrinkage_group}}</td>
                                         <td style="text-align: center;">{{roll.package}}</td>

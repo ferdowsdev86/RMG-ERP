@@ -469,7 +469,11 @@
                                                 <tbody is="draggable" :list="fields.po_sizes" v-bind:element="'tbody'" :options="{ handle: '.drag-handle' }" v-on:move="rowMoved" :move="checkMove">
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
                                                         <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
-                                                            <td colspan="2" class="text-center">{{ i+1 }}</td>
+                                                            <td colspan="2" class="text-center" nowrap="">
+                                                                <a v-if="data.cutting_po_lock_status" @click="onClickPoManage(item)"><span class="badge" :class="item.cutting_status == 1?'badge-danger':'badge-success'">{{ item.cutting_status == 1?'Lock':'Open'}}</span></a>
+                                                                <span v-else><span class="badge" :class="item.cutting_status == 0?'badge-success':'badge-danger'">{{ item.cutting_status == 0?'Open':'Lock'}}</span></span>
+                                                                {{ i+1 }}
+                                                            </td>
                                                             <td>
                                                                 {{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
                                                                 <span v-if="fields.order_id.length > 1">- {{ item.order_code }}</span>
@@ -3697,6 +3701,14 @@ export default {
                     $.notify(res.data.message, res.data.type)
                 }
             });
+        },
+        onClickPoManage(po) {
+            console.log(po)
+            if(po.cutting_status == 0) {
+                po.cutting_status = 1;
+            }else {
+                po.cutting_status = 0;
+            }
         }
     }
 }

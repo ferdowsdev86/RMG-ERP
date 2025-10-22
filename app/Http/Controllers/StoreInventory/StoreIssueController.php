@@ -881,6 +881,124 @@ class StoreIssueController extends Controller
         }
     }
 
+    public function issueListDetailsPDFDownload($id)
+    {
+        try {
+            // Fetch all related data (same as in show())
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = item_by_id();
+            $color = material_color_by_id();
+            $article = article_by_id();
+            $department = department_by_id();
+            $tapeColor = tape_color_by_id();
+            $getShade = thread_shade_by_id();
+            $size = size_by_id();
+
+            $issue = StoreInventoryIssue::with('details', 'requisition')->findOrFail($id);
+            $issue->requisition_category = requisition_category_by_type($issue->requisition->requisition_type);
+
+            if ($issue->requisition->item_type == 1) {
+                $issue->requisition_item = 'Fabric';
+            } elseif ($issue->requisition->item_type == 2) {
+                $issue->requisition_item = 'Accessories';
+            } else {
+                $issue->requisition_item = 'Both';
+            }
+
+            $issue->order_ref_no = DB::table('mr_order_entry')
+                ->where('order_id', $issue->ref_order_id)
+                ->pluck('order_code')
+                ->first() ?? '';
+
+            $buyer_get = DB::table("mr_buyer as mb")
+                ->select("mb.b_shortname")
+                ->where('b_id', $issue->buyer_id)
+                ->first();
+
+            $createdBy = $issue->requisition['created_by'] ?? null;
+            $approvedBy = $issue->requisition['approve_by'] ?? null;
+            $userIds[] = $createdBy;
+            $userIds[] = $approvedBy;
+            $empId = $issue['employee_id'] ?? null;
+            $userIds[] = $issue['created_by'] ?? null;
+
+            $user = DB::table("users")
+                ->whereIn('id', array_filter($userIds))
+                ->pluck('name', 'id');
+
+            $issue->req_created_by = $createdBy != null ? ($user[$createdBy] ?? null) : null;
+            $issue->approve_by = $approvedBy != null ? ($user[$approvedBy] ?? null) : null;
+            $issue->issued_by = $issue['created_by'] != null ? ($user[$issue['created_by']] ?? null) : null;
+            $issue->receive_by = $empId != null ? (DB::table('hr_as_basic_info')->select('as_name')->where('as_id', $empId)->pluck('as_name')->first()) : null;
+            $issue->buyer_name = $buyer_get->b_shortname ?? '';
+
+            $details = collect($issue->details)->map(function ($q) use ($uom, $item, $color, $article, $tapeColor, $getShade) {
+                $requisitionDetails = StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
+                $q->item_name = $item[$requisitionDetails->item_id]->item_name;
+                $q->color_name = $color[$requisitionDetails->clr_id]->clr_name ?? '';
+                $q->article_name = $article[$requisitionDetails->art_id]->art_name ?? '';
+                $q->order_qty = $q->order_qty > 0 ? $q->order_qty : $requisitionDetails->garment_qty;
+                $q->issue_req_qty = $q->req_qty ?? '';
+                $q->total_issue_qty = $q->qty ?? '';
+                $q->total_issue_stock = $q->stock ?? '';
+                $q->total_issue_booking = $q->booking_qty ?? '';
+                $q->available_qty = $requisitionDetails->available_qty ?? '';
+                $q->total_qty = $requisitionDetails->qty ?? '';
+                $q->today_issue = $q->qty ?? '';
+                $seg = [];
+                if ($q->qty_seg == null) {
+                    $q->roll_qty = 1;
+                } else {
+                    $seg = json_decode($q->qty_seg) ?? [];
+                    $q->roll_qty = count($seg) ?? '';
+                }
+                $q->roll_data = $seg;
+                $q->shade_name = $getShade[$requisitionDetails->shade_id]->shade_name ?? '';
+                $q->tape_color = $tapeColor[$requisitionDetails->tape_id]->tape_color ?? '';
+                $q->size_length = $requisitionDetails->size_length ?? '';
+                $q->remarks = $requisitionDetails->remarks ?? '';
+                return $q;
+            });
+
+            // dd($details->toArray());
+
+            $totalRolls = [];
+            $rollInfo = array_column($details->toArray(), 'roll_data');
+            foreach ($rollInfo as $rolls) {
+                $totalRolls = array_merge($totalRolls, $rolls);
+            }
+
+            $getRollNo = collect($totalRolls)->pluck('roll');
+            if (count($getRollNo) > 0) {
+                $rollWiseSupRoll = DB::table('mbm_store_inventory.fabric_color_rolls')
+                    ->select('sup_roll_no', 'roll_no')
+                    ->whereIn('roll_no', $getRollNo)
+                    ->pluck('sup_roll_no', 'roll_no');
+            } else {
+                $rollWiseSupRoll = collect([]);
+            }
+
+            $issue->roll_wise_sup_roll = $rollWiseSupRoll;
+            $issue->roll_data = $totalRolls;
+            $issue->total_rolls = count($totalRolls) ?? 0;
+            $issue->total_require_qty = collect($details)->sum('issue_req_qty') ?? 0;
+            $issue->total_qty = collect($totalRolls)->sum('qty') ?? 0;
+            $issue->total_stock = collect($totalRolls)->sum('stock') ?? 0;
+            $issue->color_name = collect($details)->pluck('color_name')->unique()->implode(',') ?? '';
+
+            // dd($issue);
+
+            $pdf = Pdf::loadView('store_inventory.issue.issue-details-pdf', compact('issue'))
+                ->setPaper('a4', 'portrait');
+
+            return $pdf->download('Issue_Details_' . $id . '.pdf');
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()]);
+        }
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -2895,6 +3013,7 @@ class StoreIssueController extends Controller
                                     'shrinkage_group' => $issueRoll['shrinkage_group'],
                                     'fab_width' => $issueRoll['width'],
                                     'roll_stage' => $issueRoll['roll_stage'],
+                                    'package' => $issueRoll['package'],
                                 ];
                                 // dd($rData);
 

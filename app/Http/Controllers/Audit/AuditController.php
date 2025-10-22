@@ -35,6 +35,10 @@ class AuditController extends Controller{
     	return view('audit.index');
     }
 
+    public function coa(){
+        return view('audit.coa');
+    }
+
     public function entrySave(Request $req){
         // $req->validate([
         //     'unit_id' => 'required',
@@ -374,7 +378,7 @@ class AuditController extends Controller{
         usort($leadger_heads, function($a1, $b1) {
             return strcasecmp($a1->code, $b1->code);
         });
-
+        
         $openingBalances = DB::table('pms.audit_coa_opening_balances as cob')
             ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
             ->select(
@@ -438,9 +442,9 @@ class AuditController extends Controller{
             ->get()
             ->keyBy('id');
         
-        $tpl = SupplierLedgers::with(['entry.unit'])
+        $tpl = SupplierLedgers::with(['audit_entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
-                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                $q->whereHas('audit_entry.unit', function($r) use ($unit_id){
                     $r->whereIn('unit_id', $unit_id);
                 });
             })
@@ -454,9 +458,9 @@ class AuditController extends Controller{
             ->groupBy('supplier_id')
             ->get();
 
-        $tpl1 = SupplierLedgers::with(['entry.unit'])
+        $tpl1 = SupplierLedgers::with(['audit_entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
-                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                $q->whereHas('audit_entry.unit', function($r) use ($unit_id){
                     $r->whereIn('unit_id', $unit_id);
                 });
             })
@@ -472,9 +476,9 @@ class AuditController extends Controller{
         
         $tpl = collect($tpl)->sum('outstanding') + collect($tpl1)->sum('outstanding');
 
-        $tpp = SupplierLedgers::with(['entry.unit'])
+        $tpp = SupplierLedgers::with(['audit_entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
-                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                $q->whereHas('audit_entry.unit', function($r) use ($unit_id){
                     $r->whereIn('unit_id', $unit_id);
                 });
             })
@@ -488,9 +492,9 @@ class AuditController extends Controller{
             ->groupBy('supplier_id')
             ->get();
 
-        $tpp1 = SupplierLedgers::with(['entry.unit'])
+        $tpp1 = SupplierLedgers::with(['audit_entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
-                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                $q->whereHas('audit_entry.unit', function($r) use ($unit_id){
                     $r->whereIn('unit_id', $unit_id);
                 });
             })
@@ -503,7 +507,8 @@ class AuditController extends Controller{
             ->selectRaw("SUM(debit - credit) as outstanding")
             ->groupBy('supplier_id')
             ->get();
-        $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');        
+        $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
+        
         $units = "";
         if(!in_array(-1, $unit_id)){
             $uni = Unit::whereIn('hr_unit_id', $unit_id)->pluck('hr_unit_short_name');
@@ -515,19 +520,20 @@ class AuditController extends Controller{
         // dd($opBals);
         return response()->json([
             'accounts' => $leadger_heads,
+            // 'op_bal' => $op_bal,
             'openingBalances' => $opBals,
             'transactions' => $transactions,
-            'unit_id'   => rtrim($units, ', '),
+            'unit_id'   => rtrim($units, ', '),//$request->unit_id,
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
             'genrated_at' => date('d F, Y h:i: A'),
-            'trade_payable_local_balance' => 0, //$tpl ?? 0,
-            'trade_payable_project_balance' => 0, //$tpp ?? 0
+            'trade_payable_local_balance' => $tpl ?? 0,
+            'trade_payable_project_balance' => $tpp ?? 0
         ]);
     }
 
     public function getData(){
-        $coa_ids = DB::table('pms.entry_items as ei')
+        $coa_ids = DB::table('pms.audit_entry_items as ei')
         ->join('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
         ->select(
             'coa.id',
@@ -871,9 +877,6 @@ class AuditController extends Controller{
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('unit_id', $e->unit_id);
         })
-        ->when($e->from_date, function($q) use ($e){
-            $q->where('date', $e->from_date);
-        })
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })
@@ -914,11 +917,16 @@ class AuditController extends Controller{
         $rows = DB::table($sourceTable)->select($columnsToCopy)->whereIn('id', $ids)->get();
         // Step 3: Insert into target table
         foreach ($rows as $row) {
-            DB::table($targetTable)->insert((array) $row);
+            $cq = DB::table($targetTable)->where("id", $row->id)->exists();
+            if(!$cq){
+                DB::table($targetTable)->insert((array) $row);
+            }
         }
 
         //insert into audit entry items table
         $columns = Schema::connection('pms')->getColumnListing('entry_items');
+        // Remove 'id' from column list
+        $columns = array_filter($columns, fn($col) => $col !== 'id');
         // Step 2: Fetch all rows with those columns
         $rows = DB::table('pms.entry_items')->select($columns)->whereIn('entry_id', $ids)->get();
         // Step 3: Insert into target table

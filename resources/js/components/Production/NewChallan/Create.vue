@@ -79,7 +79,16 @@
                                 <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <v-select id="challan_type" class="select-data has-required"
-                                            @input="changeChalanType" v-model="inputField.challan_type" :options="[
+                                            @input="changeChalanType" v-model="inputField.challan_type" :options="inputField.req_type === 'os' ? [
+                                                 {
+                                                    value: 1,
+                                                    label: 'General/Get Pass',
+                                                },
+                                                {
+                                                    value: 3,
+                                                    label: 'RM/Garments',
+                                                }
+                                            ] : [
                                                 {
                                                     value: 0,
                                                     label: 'Export',

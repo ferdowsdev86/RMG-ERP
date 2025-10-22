@@ -85,7 +85,7 @@
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                         <template v-if="column.orderable && index == 1">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -97,7 +97,7 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 2">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.unit_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.unit_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -148,7 +148,7 @@
                                                             </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -201,7 +201,7 @@
 
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 8">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.destination" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.destination" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -213,10 +213,10 @@
                                                             </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 11">
-                                                            <input type="text" name="filter" id="order_code_search" v-model="options.filter.order_code" @keyup.enter="getListData" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px; justify-self: center;">
+                                                            <input type="text" name="filter" id="order_code_search" v-model.lazy="options.filter.order_code" @keyup.enter="getListData" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px; justify-self: center;">
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 12">
-                                                            <input type="text" name="filter" id="po_no_search" v-model="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
+                                                            <input type="text" name="filter" id="po_no_search" v-model.lazy="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                             <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -228,7 +228,7 @@
                                                             </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 13">
-                                                            <input type="text" name="filter" id="created_by" v-model="options.filter.created_by" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
+                                                            <input type="text" name="filter" id="created_by" v-model.lazy="options.filter.created_by" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                         </template>
                                                         <template v-else-if="column.orderable">
                                                             {{ column.title }}

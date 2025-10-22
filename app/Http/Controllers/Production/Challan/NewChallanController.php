@@ -139,9 +139,11 @@ class NewChallanController extends Controller
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
             ->when($request->req_type && $request->req_type == 'os', function($q){
-                $q->where('pcm.os_unit_id', '>', 0)
-                ->orWhereNotNull('pcm.os_unit_id')
-                ->orWhere('pcm.os_unit_id', '!=', '');
+                $q->where(function($sub) {
+                    $sub->where('pcm.os_unit_id', '>', 0)
+                        ->orWhereNotNull('pcm.os_unit_id')
+                        ->orWhere('pcm.os_unit_id', '!=', '');
+                });
             })
             ->when($request->filled('destination'), function ($q) use ($request) {
                 $q->where(function($s)  use ($request){

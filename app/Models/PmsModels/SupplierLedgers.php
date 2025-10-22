@@ -7,6 +7,8 @@ use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\Accounts\AuditEntry;
+use App\Models\PmsModels\Accounts\AuditEntryItem;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SupplierLedgers extends Model
@@ -49,6 +51,15 @@ class SupplierLedgers extends Model
     public function items()
     {
         return $this->belongsTo(EntryItem::class,'entry_id','entry_id');
+    }
+    public function audit_entry()
+    {
+        return $this->belongsTo(AuditEntry::class,'entry_id','id');
+    }
+
+    public function audit_items()
+    {
+        return $this->belongsTo(AuditEntryItem::class,'entry_id','entry_id');
     }
 
     public function coa(){

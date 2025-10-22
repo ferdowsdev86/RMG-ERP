@@ -74,22 +74,7 @@ class TrialBalanceController extends Controller
         usort($leadger_heads, function($a1, $b1) {
             return strcasecmp($a1->code, $b1->code);
         });
-        // dd($leadger_heads);
-        // Fetch opening balances
-        // $op_bal = unit_opening_balance($unit_id, '', date('Y-m-d', strtotime($startDate)), 197, 1)['opening_balance'];
-        //cash in hand coa ids: 647,913,914,915,916,919,920,921,1011,1012,1016,1115
-        // dd($unit_id);
-        // $op_bal = CoaOb::whereIn('unit_id', $unit_id)
-        // ->select(
-        //     'id', 
-        //     'coa_id', 
-        //     'balance_type',
-        //     DB::raw("sum(case when balance_type = 'D' then amount else -amount end) as amount")
-        // )
-        // ->groupBy('coa_id')
-        // ->get()
-        // ->keyBy('coa_id');
-        // return $op_bal;
+        
         $openingBalances = DB::table('pms.coa_opening_balances as cob')
             ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
             ->select(
@@ -152,33 +137,6 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
-
-        // $trade_payable_local = SupplierLedgers::with(['entry'])
-        // ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
-        //     $q->whereHas('entry', function($r) use ($unit_id){
-        //         $r->whereIn('unit_id', $unit_id);
-        //     });
-        // })
-        // ->whereDate('date', '<', $request->from_date)
-        // ->whereDate('date', '>=', $openingDate)
-        // ->where('coa_id', 181)
-        // ->selectRaw(
-        //     DB::raw("sum(debit - credit) as outstanding")
-        // )->first();
-
-        // $trade_payable_local = SupplierLedgers::with(['entry.unit'])
-        //     ->when($unit_id, function($q) use ($unit_id){
-        //         $q->whereHas('entry.unit', function($r) use ($unit_id){
-        //             $r->whereIn('unit_id', $unit_id);
-        //         });
-        //     })
-        //     ->whereDate('date', '<', $request->from_date)
-        //     ->where('date', '>=', '2024-10-31')
-        //     ->whereNotIn('supplier_type', [7, 11])
-        //     ->where('supplier_id', '>', 0)
-        //     ->where('entry_id', '>', 0)
-        //     ->selectRaw("SUM(debit)-SUM(credit) as opening")
-        //     ->first();
         
         $tpl = SupplierLedgers::with(['entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
@@ -214,22 +172,6 @@ class TrialBalanceController extends Controller
         
         $tpl = collect($tpl)->sum('outstanding') + collect($tpl1)->sum('outstanding');
 
-        // dd($tpl ?? 0);
-        // dd($trade_payable_local);
-        // dd(collect($trade_payable_local)->sum('opening'), collect($trade_payable_local1)->sum('opening'), collect($trade_payable_local)->sum('opening') + collect($trade_payable_local1)->sum('opening'));
-
-        // $trade_payable_project = SupplierLedgers::with(['entry'])
-        // ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
-        //     $q->whereHas('entry', function($r) use ($unit_id){
-        //         $r->whereIn('unit_id', $unit_id);
-        //     });
-        // })
-        // ->whereDate('date', '<', $request->from_date)
-        // ->where('coa_id', 182)
-        // ->selectRaw(
-        //     DB::raw("sum(debit - credit) as outstanding")
-        // )->first();
-
         $tpp = SupplierLedgers::with(['entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
                 $q->whereHas('entry.unit', function($r) use ($unit_id){
@@ -262,8 +204,6 @@ class TrialBalanceController extends Controller
             ->groupBy('supplier_id')
             ->get();
         $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
-        
-        // $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
         
         $units = "";
         if(!in_array(-1, $unit_id)){

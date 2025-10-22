@@ -6,28 +6,58 @@
           <div class="row">
             <div class="col-md-4">
               <div class="form-group has-float-label select-search-group has-required">
-                <v-select v-model="fields.unit_id" multiple :options="units" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit..."></v-select>
+                <v-select
+                  v-model="fields.unit_id"
+                  multiple
+                  :options="units"
+                  label="hr_unit_short_name"
+                  :reduce="(unit) => unit.hr_unit_id"
+                  placeholder="Choose Unit..."
+                ></v-select>
                 <label for="unit"> Unit </label>
               </div>
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <input type="date" v-model="fields.from_date" :max="current_date" id="form_date" class="form-control" />
+                <input
+                  type="date"
+                  v-model="fields.from_date"
+                  :max="current_date"
+                  id="form_date"
+                  class="form-control"
+                />
                 <label for="form_date">From Date </label>
               </div>
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <input type="date" v-model="fields.to_date" :max="current_date" id="to_date" @change="setToDate" class="form-control" />
+                <input
+                  type="date"
+                  v-model="fields.to_date"
+                  :max="current_date"
+                  id="to_date"
+                  @change="setToDate"
+                  class="form-control"
+                />
                 <label for="to_date">To Date </label>
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group">
-                <button type="button" class="btn btn-md btn-primary mr-3" @click="getTrialBalanceData" title="Search">
+                <button
+                  type="button"
+                  class="btn btn-md btn-primary mr-3"
+                  @click="getTrialBalanceData"
+                  title="Search"
+                >
                   <i class="fa fa-search"></i> Generate
                 </button>
-                <button type="button" class="btn btn-md btn-danger" @click="refreshTable" title="Reset">
+                <button
+                  type="button"
+                  class="btn btn-md btn-danger"
+                  @click="refreshTable"
+                  title="Reset"
+                >
                   <i class="fa fa-undo"></i> Reset
                 </button>
               </div>
@@ -54,25 +84,42 @@
                 </div>
               </div>
               <div v-else class="row">
-                <div class="col-md-12" v-if="reportData.flatMap((chunk) => chunk).length > 0">
+                <div
+                  class="col-md-12"
+                  v-if="reportData.flatMap((chunk) => chunk).length > 0"
+                >
                   <div class="panel">
                     <div class="panel-body" id="report-section">
                       <div class="headline">
-                        <table class="table table-borderless table-sm" style="width: 100%">
+                        <table
+                          class="table table-borderless table-sm"
+                          style="width: 100%"
+                        >
                           <tbody>
                             <tr>
                               <td style="width: 28%; text-align: left">
-                                <button type="button" class="btn btn-md btn-warning mr-2 hidden-print" @click="printReport">
+                                <button
+                                  type="button"
+                                  class="btn btn-md btn-warning mr-2 hidden-print"
+                                  @click="printReport"
+                                >
                                   <i class="fa fa-print"></i>
                                 </button>
-                                <button type="button" class="btn btn-md btn-success mr-2 hidden-print" @click="excelDownload">
+                                <button
+                                  type="button"
+                                  class="btn btn-md btn-success mr-2 hidden-print"
+                                  @click="excelDownload"
+                                >
                                   <i class="fa fa-file-excel-o"></i>
                                 </button>
                                 <!-- <button type="button" class="btn btn-md text-white hidden-print" style="background: darkred;"><i class="fa fa-file-pdf-o"></i></button> -->
                               </td>
                               <td style="text-align: center; padding: 0; width: 50%">
                                 <!-- <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4> -->
-                                <h4 class="unit_name" style="font-weight: bold; margin: 0">
+                                <h4
+                                  class="unit_name"
+                                  style="font-weight: bold; margin: 0"
+                                >
                                   {{ report_data.unit_id }}
                                 </h4>
                               </td>
@@ -81,7 +128,10 @@
                             <tr>
                               <td></td>
                               <td style="text-align: center; padding: 0">
-                                <h5 class="report_name" style="font-weight: bold; margin: 0">
+                                <h5
+                                  class="report_name"
+                                  style="font-weight: bold; margin: 0"
+                                >
                                   Trial Balance
                                 </h5>
                               </td>
@@ -89,7 +139,10 @@
                             </tr>
                             <tr>
                               <td style="padding: 0; text-align: left">
-                                <h6 class="date_time" style="font-weight: bold; margin: 0 0 5px 0">
+                                <h6
+                                  class="date_time"
+                                  style="font-weight: bold; margin: 0 0 5px 0"
+                                >
                                   Generated At: {{ report_data.genrated_at }}
                                 </h6>
                               </td>
@@ -218,12 +271,27 @@
                                   <!-- <td style="text-align: left;white-space: nowrap;">
                                                                         {{ data.code }}
                                                                     </td>  -->
-                                  <td style="text-align: left; white-space: nowrap" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">{{ data.name }}</td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ data.opening_balance > 0 ? numberFormat(data.opening_balance) : 0 }}
+                                  <td
+                                    style="text-align: left; white-space: nowrap"
+                                    :style="
+                                      data.ledgers.length > 0 ? 'font-weight:bold;' : ''
+                                    "
+                                  >
+                                    {{ data.name }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{ data.opening_balance < 0 ? numberFormat(-data.opening_balance) : 0 }}
+                                    {{
+                                      data.opening_balance > 0
+                                        ? numberFormat(data.opening_balance)
+                                        : 0
+                                    }}
+                                  </td>
+                                  <td style="text-align: right; white-space: nowrap">
+                                    {{
+                                      data.opening_balance < 0
+                                        ? numberFormat(-data.opening_balance)
+                                        : 0
+                                    }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
                                     {{ numberFormat(data.debit) }}
@@ -232,10 +300,18 @@
                                     {{ numberFormat(data.credit) }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{ data.closing_balance > 0 ? numberFormat(data.closing_balance) : 0 }}
+                                    {{
+                                      data.closing_balance > 0
+                                        ? numberFormat(data.closing_balance)
+                                        : 0
+                                    }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{ data.closing_balance < 0 ? numberFormat(-data.closing_balance) : 0 }}
+                                    {{
+                                      data.closing_balance < 0
+                                        ? numberFormat(-data.closing_balance)
+                                        : 0
+                                    }}
                                   </td>
                                 </tr>
                               </template>
@@ -352,62 +428,57 @@ export default {
               let opening_balance = 0;
               let unit_op_bal = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
-                // if (account.id == 181) {
-                //   opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
-                // } else if (account.id == 182) {
-                //   opening_balance = Math.round(
-                //     this.report_data.tradePayableProjectBalance
-                //   );
-                // } else {
+                if (account.id == 181) {
+                  opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
+                } else if (account.id == 182) {
+                  opening_balance = Math.round(
+                    this.report_data.tradePayableProjectBalance
+                  );
+                } else {
                   if (account.ledgers.length > 0) {
-                    opening_balance =
-                      Math.round(
-                        Object.values(this.report_data.openingBalances)
-                          .filter((item) => account.ledgers.includes(item.id))
-                          .reduce(
-                            (total, { opening_balance }) =>
-                              parseFloat(total) + parseFloat(opening_balance || 0),
-                            0
-                          )
-                      );
+                    opening_balance = Math.round(
+                      Object.values(this.report_data.openingBalances)
+                        .filter((item) => account.ledgers.includes(item.id))
+                        .reduce(
+                          (total, { opening_balance }) =>
+                            parseFloat(total) + parseFloat(opening_balance || 0),
+                          0
+                        )
+                    );
                   } else {
-                    opening_balance =
-                      Math.round(
-                        this.report_data.openingBalances[account.id]?.opening_balance || 0
-                      );
+                    opening_balance = Math.round(
+                      this.report_data.openingBalances[account.id]?.opening_balance || 0
+                    );
                   }
-                // }
+                }
               }
               let debit = 0;
               if (account.ledgers.length > 0) {
-                debit = 
-                  Object.values(this.report_data.transactions)
-                    .filter((item) => account.ledgers.includes(item.id))
-                    .reduce(
-                      (total, { debit }) => parseFloat(total) + parseFloat(debit || 0),
-                      0
-                    );
+                debit = Object.values(this.report_data.transactions)
+                  .filter((item) => account.ledgers.includes(item.id))
+                  .reduce(
+                    (total, { debit }) => parseFloat(total) + parseFloat(debit || 0),
+                    0
+                  );
               } else {
                 debit = this.report_data.transactions[account.id]?.debit || 0;
               }
               let credit = 0;
               if (account.ledgers.length > 0) {
-                credit = 
-                  Object.values(this.report_data.transactions)
-                    .filter((item) => account.ledgers.includes(item.id))
-                    .reduce(
-                      (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
-                      0
-                    );
+                credit = Object.values(this.report_data.transactions)
+                  .filter((item) => account.ledgers.includes(item.id))
+                  .reduce(
+                    (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
+                    0
+                  );
               } else {
                 credit = this.report_data.transactions[account.id]?.credit || 0;
               }
-              const closing_balance =
-                  Math.round(
-                    parseFloat(opening_balance || 0) +
-                      parseFloat(debit || 0) -
-                      parseFloat(credit || 0)
-                  );
+              const closing_balance = Math.round(
+                parseFloat(opening_balance || 0) +
+                  parseFloat(debit || 0) -
+                  parseFloat(credit || 0)
+              );
               return {
                 ...account,
                 opening_balance,
@@ -641,8 +712,9 @@ td {
 .text-center {
   text-align: center !important;
 }
-.form-control, .vs__dropdown-toggle{
-    border-radius: 5px !important;
-    height: 34px !important;
+.form-control,
+.vs__dropdown-toggle {
+  border-radius: 5px !important;
+  height: 34px !important;
 }
 </style>

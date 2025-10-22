@@ -20,6 +20,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
         //
         Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
+        Route::get('/reports/po-unit-wise-production-history','Reports\ManagementReportBuilderController@poUnitBaseProduction');
         Route::post('/reports/po-wise-production-update','Reports\ManagementReportBuilderController@poProdUpdate');
         Route::get('/reports/production-date-wise-pt-data','Reports\ManagementReportBuilderController@ptData');
         Route::get('/gsl-order-list','Reports\ManagementReportBuilderController@gslOrderList');

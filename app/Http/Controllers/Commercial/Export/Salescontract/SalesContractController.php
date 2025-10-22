@@ -1077,6 +1077,7 @@ class SalesContractController extends Controller
                 'sc.lc_contract_type',
                 'sca.amend_no',
                 'sca.id as sca_id',
+                'sca.sending_date',
                 DB::raw("
                     CASE
                         WHEN sca.lsa_value IS NOT NULL AND sca.lsa_value != 0 THEN sca.lsa_value
@@ -1126,7 +1127,7 @@ class SalesContractController extends Controller
             {
                 $previousAmendNo = $amend_no - 1;
                 $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
-                    ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
+                    ->selectRaw("amend_no, sending_date, CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
                     ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$previousAmendNo]])
                     ->orderBy('amend_no','asc')
                     ->first();
@@ -1291,7 +1292,7 @@ class SalesContractController extends Controller
                 $sales_contract->sales_contract_amend = DB::table('cm_sales_contract_amend')
                 ->where('cm_sales_contract_id', $sales_contract->id)
                 ->whereIn('amend_no', $amend_list)
-                ->select('amend_no', DB::raw("
+                ->select('amend_no', 'sending_date', DB::raw("
                     CASE
                         WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value
                         ELSE contract_value
@@ -1303,7 +1304,7 @@ class SalesContractController extends Controller
                     $prev_amend_no = $q->amend_no - 1;
 
                     $prev = DB::table('cm_sales_contract_amend')
-                        ->selectRaw("amend_no, CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
+                        ->selectRaw("amend_no, sending_date, CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
                         ->where([
                             ['cm_sales_contract_id', $sales_contract->id],
                             ['amend_no', $prev_amend_no]
@@ -1396,6 +1397,7 @@ class SalesContractController extends Controller
             'sc.lsa_status',
             'sc.lc_contract_type',
             'sca.amend_no',
+            'sca.sending_date',
             DB::raw("
                 CASE
                     WHEN sca.lsa_value IS NOT NULL AND sca.lsa_value != 0 THEN sca.lsa_value
@@ -1428,7 +1430,7 @@ class SalesContractController extends Controller
 
                 $previousAmendNo = $q->amend_no - 1;
                 $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
-                    ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
+                    ->selectRaw("amend_no,sending_date,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
                     ->where([['cm_sales_contract_id',$q->id],['amend_no',$previousAmendNo]])
                     ->orderBy('amend_no','asc')
                     ->first();

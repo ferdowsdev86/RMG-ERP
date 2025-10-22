@@ -86,7 +86,7 @@
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                         <template v-if="column.orderable && index == 1">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" name="filter" id="filter_category" v-model.lazy="options.filter.challan_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>

@@ -573,14 +573,15 @@
         <table class="table table-sm table-bordered mt-2" style="display: table">
             <thead>
                 <tr>
-                    <th scope="col" class="text-center">SL#</th>
+                    <th scope="col" class="text-center">SL</th>
                     <th scope="col" class="text-center">Buyer</th>
                     <th scope="col" class="text-center">Style No</th>
                     <th scope="col" class="text-center">Order No</th>
                     @if (!$data['master_data']->os_unit_id)
                         <th scope="col" class="text-center">Po No</th>
-                        <th scope="col" class="text-center">Color</th>
+                       
                     @endif
+                     <th scope="col" class="text-center">Color</th>
                     <th scope="col" class="text-center">PO Qty</th>
                     <th scope="col" class="text-center">Shipped Qty</th>
                     <th scope="col" class="text-center">Remarks</th>
@@ -597,8 +598,9 @@
                         <td class="text-center">{{ $order_item->order_code }}</td>
                         @if (!$data['master_data']->os_unit_id)
                             <td class="text-center">{{ $order_item->po_no }}</td>
-                            <td class="text-center">{{ $order_item->clr_name }}</td>
+                            
                         @endif
+                        <td class="text-center">{{ $order_item->clr_id }}</td>
                         <td class="text-center">{{ $order_item->po_qty }}</td>
                         <td class="text-center">{{ $order_item->shift_qty }}</td>
                         <td class="text-center">{{ $order_item->remarks }}</td>
@@ -611,7 +613,7 @@
 
                 {{-- Totals --}}
                 <tr>
-                    <td colspan="{{ $data['master_data']->os_unit_id ? 4 : 6 }}" class="text-end fw-bold">Total</td>
+                    <td colspan="{{ $data['master_data']->os_unit_id ? 5 : 6 }}" class="text-end fw-bold">Total</td>
                     <td class="text-center fw-bold">
                         {{ $data['child_general_data']->sum('po_qty') }}
                     </td>
@@ -635,6 +637,7 @@
                     <th style="text-align: center;">Sl</th>
                     <th style="text-align: center;">Roll No.</th>
                     <th style="text-align: center;">Supplier Roll No.</th>
+                    <th style="text-align: center;">Color</th>
                     <th style="text-align: center;">Shade</th>
                     <th style="text-align: center;">Pattern</th>
                     <th style="text-align: center;">Package</th>
@@ -648,6 +651,7 @@
                             <td style="text-align: center;">{{ $i + 1 }}</td>
                             <td style="text-align: center;">{{ $roll->roll_no }}</td>
                             <td style="text-align: center;">{{ $roll->sup_roll_no }}</td>
+                            <td style="text-align: center;">{{ $roll->final_clr_id }}</td>
                             <td style="text-align: center;">{{ $roll->shade }}</td>
                             <td style="text-align: center;">{{ $roll->shrinkage_group }}</td>
                             <td style="text-align: center;">{{ $roll->package }}</td>

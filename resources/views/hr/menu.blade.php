@@ -18,44 +18,45 @@
       <li>
          <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
       </li>
-      
+
       <li class="{{ $segment2 == ''?'active':'' }}">
          <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR Dashboard</span></a>
       </li>
       @if($user->hasRole('Account Executive 1'))
-      
+
       <li class="@if($segment2 == 'payroll') active @endif">
          <a href="#payroll" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-money-check-alt"></i><span>Payroll</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="payroll" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-            
+
             @if($user->can('Incentive Bonus Operation'))
             <li class="@if($segment3 == 'incentive-bonus') active @endif">
                <a href="{{ url('hr/payroll/incentive-bonus') }}"><i class="las la-file-invoice-dollar"></i>Incentive Bonus</a>
             </li>
             @endif
-           
+
+
          </ul>
       </li>
       <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation1" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation1" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-            
+
             @if($user->can('Incentive Bonus'))
             <li class="@if($segment3 == 'incentive-bonus') active @endif">
                <a href="{{ url('hr/operation/incentive-bonus') }}"><i class="las la-address-card"></i>Incentive Bonus</a>
             </li>
             @endif
-           
+
          </ul>
       </li>
       <li class="@if($segment2 == 'reports') active @endif">
          <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-            
+
             @if($user->can('Incentive Bonus'))
             <li class="@if($segment3 == 'incentive-bonus') active @endif"><a href="{{ url('hr/reports/incentive-bonus') }}"><i class="las la-file-alt"></i>Incentive Bonus </a></li>
             @endif
-            
+
          </ul>
       </li>
       @endif
@@ -78,7 +79,7 @@
                <a href="{{ url('/hr/recruitment/recruit') }}"><i class="las la-list-ol"></i>Recruit List</a>
             </li>
             @endif
-            
+
             @if($user->can('ID Card'))
             <li class="@if($segment4 == 'idcard') active @endif">
                <a href="{{ url('hr/recruitment/employee/idcard') }}"><i class="las la-list-ul"></i>ID Card</a>
@@ -248,6 +249,15 @@
                <a href="{{ url('hr/payroll/incentive-bonus') }}"><i class="las la-file-invoice-dollar"></i>Incentive Bonus</a>
             </li>
             @endif
+
+
+            @if($user->can('Incentive Bonus Operation'))
+            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('hr/setup/employee-allocation') }}"><i class="las la-users"></i>Incentive Allocations</a></li>
+            @endif
+
+            @if($user->can('Incentive Bonus Operation'))
+            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('/incentive-allocations-list') }}"><i class="las la-users"></i>Incentive Allocations List</a></li>
+            @endif
          </ul>
       </li>
       @endif
@@ -369,7 +379,7 @@
                <a href="{{ url('hrm/operation/payslip') }}"><i class="las la-file-invoice-dollar"></i>Pay Slip</a>
             </li>
             @endif --}}
-            
+
             @if($user->can('Bill Announcement'))
             <li class="@if($segment3 == 'bill-announcement') active @endif">
                <a href="{{ url('hr/operation/bill-announcement') }}"><i class="las la-address-card"></i>Bill Announcement</a>
@@ -425,7 +435,7 @@
                <a href="{{ url('hr/operation/partial-salary-approve') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Approval</a>
             </li>
             @endif
-            
+
             @if($user->can('Station Card'))
             <li class="@if($segment3 == 'line-change') active @endif">
                <a href="{{ url('hr/operation/line-change') }}"><i class="las la-list-ul"></i>Line Change</a>
@@ -454,15 +464,15 @@
             @if($user->can('Attendance Operation'))
               <li class="@if($segment3 == 'attendance-form') active @endif"><a href="{{ url('hr/operation/attendance-form') }}"><i class="las la-calendar-alt"></i>Attendance Form</a></li>
             @endif
-            
+
             @if($user->can('Complain'))
               <li class="@if($segment3 == 'complain') active @endif"><a href="{{ url('hr/operation/complain') }}"><i class="las la-comment-alt"></i>Complain</a></li>
             @endif
-            
+
             @if($user->can('Top Complain'))
               <li class="@if($segment3 == 'complain') active @endif"><a href="{{ url('hr/operation/complain-top') }}"><i class="las la-comment-alt"></i>Top Complain</a></li>
             @endif
-            
+
             @if($user->can('Announcement'))
               <li class="@if($segment3 == 'announcement') active @endif"><a href="{{ url('hr/operation/announcement') }}"><i class="las la-comment-alt"></i>Announcement</a></li>
             @endif
@@ -503,13 +513,13 @@
             <li class="@if($segment3 == 'monthly-attendance-activity') active @endif"><a href="{{ url('hr/reports/monthly-attendance-activity') }}"><i class="las la-fingerprint"></i>Monthly Attendance</a></li>
             @endif
             @if($user->can('Salary Report'))
-            
+
             <li class="@if($segment3 == 'salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
-            
+
             @endif
             @if($user->hasRole('Super Admin') || $user->can('Salary Report'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
-            
+
             @endif
             @if($user->canany(['Attendance Report']))
             <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('hr/reports/builder') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
@@ -580,7 +590,7 @@
             @endif
 
             <!--  route create menu -->
-          
+
 
             @if($user->id == 17)
             <li class="@if($segment3 == 'monthly-salary-sheet') active @endif"><a href="{{ url('hr/reports/monthly-salary-sheet') }}"><i class="las la-calendar-alt"></i>Salary  Excel</a></li>
@@ -678,9 +688,7 @@
             @if($user->can('Bill Setup'))
             <li class="@if($segment3 == 'bill-setting') active @endif"><a  href="{{ url('hr/setup/bill-setting') }}"><i class="las la-comment-dollar"></i>Bill Announcement</a></li>
             @endif
-            @if($user->can('Bill Setup'))
-            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('hr/setup/employee-allocation') }}"><i class="las la-users"></i>Employee Allocations</a></li>
-            @endif
+
             @if($user->can('Loan Setup'))
             <li class="@if($segment3 == 'loan_type') active @endif"><a  href="{{ url('hr/setup/loan_type') }}"><i class="las la-comment-dollar"></i>Loan</a></li>
             @endif
@@ -693,11 +701,11 @@
             @if($user->can('Hr Operation Setup'))
             <li class="@if($segment3 == 'operation_type') active @endif"><a  href="{{ url('hr/setup/operation') }}"><i class="las la-comment-dollar"></i>Operation Setup</a></li>
             @endif
-            
+
          </ul>
       </li>
       @endif
-      
+
    </ul>
 </nav>
 @endif

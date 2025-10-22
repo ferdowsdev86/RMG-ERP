@@ -612,6 +612,7 @@
                         <th>Order Qty</th>
                         <th>CM</th>
                         <th>Prod Qty</th>
+                        <th>RCV Qty</th>
                         <th>Value</th>
                         <th>
                           <a class="text-white" @click="removeAllOrder()">
@@ -633,9 +634,16 @@
                           <td>{{ data.order_qty }}</td>
                           <td>{{ data.order_cm }}</td>
                           <td>{{ data.total_prod_qty }}</td>
+                          <td>
+                            <input
+                              type="number"
+                              class="form-control text-center"
+                              v-model="data.rcv_qty"
+                            />
+                          </td>
                           <td class="text-right">
                             {{
-                              parseFloat(data.total_prod_qty * data.order_cm).toFixed(2)
+                              parseFloat((data.rcv_qty ?? 0) * data.order_cm).toFixed(2)
                             }}
                           </td>
                           <td>
@@ -655,7 +663,7 @@
                             <i class="fa fa-th-list"></i>
                           </button>
                         </td>
-                        <td colspan="3" class="text-right"><b>Total</b></td>
+                        <td colspan="4" class="text-right"><b>Total</b></td>
                         <td class="text-center font-weight-bold">{{ total_inv_qty }}</td>
                         <td></td>
                         <td class="text-right font-weight-bold">{{ total_inv_value }}</td>
@@ -1155,7 +1163,7 @@ export default {
     total_inv_value() {
       return this.fields.order_list
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.total_prod_qty * row.order_cm) || 0);
+          return sum + (parseFloat(row.rcv_qty * row.order_cm) || 0);
         }, 0)
         .toFixed(2);
     },

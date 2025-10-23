@@ -853,7 +853,9 @@ class ManagementReportBuilderController extends Controller
                     pcm.challan_no,
                     pcm.challan_date as `prod_date`,
                     pcm.unit_id,
+                    pcm.created_at,
                     pcm.to_unit_id,
+                    u.name,
                     'G-FLOOR' AS floor_name,
                     'WS' AS line_name,
                     SUM(pccg.received_qty) AS total_received_qty,
@@ -869,6 +871,8 @@ class ManagementReportBuilderController extends Controller
                     ON pcm.id = pccg.pr_challan_master_id
                 LEFT JOIN cuttingedgedb.mr_purchase_order AS mpo 
                     ON mpo.po_id = pccg.po_id
+                LEFT JOIN cuttingedgedb.users AS u
+                    ON u.id = pcm.created_by
                 WHERE 
                     pccg.po_id = :po_id
                     AND pcm.wash_type = 1
@@ -929,10 +933,12 @@ class ManagementReportBuilderController extends Controller
                     'clr_name' => $clr_name,
                     'wash_receive_qty' => $wash_receive_qty,
                     'prod_qty' => $wash_receive_qty,
-                    'prod_date' => "2025-10-14",
+                    'prod_date' => '2025-10-14',
                     'status' => 'IN',
                     'floor_name' => 'G-FLOOR',
                     'line_name' => 'WS',
+                    'name' => 'KAMRAN HOSEN',
+                    'created_at' => '2025-10-14'
                 ];
                 $grouped['IN']['total'] = $wash_receive_qty;
             } else {
@@ -947,6 +953,8 @@ class ManagementReportBuilderController extends Controller
                     'status' => 'IN',
                     'floor_name' => 'G-FLOOR',
                     'line_name' => 'WS',
+                    'name' => 'KAMRAN HOSEN',
+                    'created_at' => '2025-10-14'
                 ];
                 $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
             }
@@ -963,6 +971,8 @@ class ManagementReportBuilderController extends Controller
                     'status' => 'OUT',
                     'floor_name' => 'G-FLOOR',
                     'line_name' => 'WS',
+                    'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+                    'created_at' => '2025-10-14'
                 ];
                 $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
             }

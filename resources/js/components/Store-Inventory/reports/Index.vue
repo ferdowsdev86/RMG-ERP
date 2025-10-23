@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -148,7 +148,16 @@
                                 </div>
                             </template> -->
 
-
+                            <div v-if="['fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.type"
+                                    :options="[{'label': 'As of', 'value': 'as_of'}, {'label': 'Date Range', 'value': 'date_range'}]"
+                                    :filterable="false"
+                                    label="label"
+                                    :reduce="(item) => item.value"
+                                    placeholder="Please select a type">
+                                </v-select>
+                                <label for="type">Type</label>
+                            </div>
 
                             <div v-if="['order_status', 'challan_monitoring','fabric_return'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize" :class="fields.report_type !== 'fabric_return' ? 'has-required' : ''">
                                 <v-select v-model="fields.order_id"
@@ -185,7 +194,7 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
+                                v-if="['erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"
                             >
 
                                 
@@ -333,9 +342,9 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type)">
+                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type) || ['date_range'].includes(fields.type)">
                                 <div class="col">
-                                    <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
+                                    <div v-if="!['fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
                                             type="date"
                                             v-model="fields.from_date"
@@ -349,6 +358,22 @@
                                         <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln From Date</label>
                                         <label for="from_bill_date" v-else>From Date</label>
                                     </div>
+                                    <template v-else>
+                                        <div v-if="fields.type=='date_range'"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
+                                            <input
+                                                type="date"
+                                                v-model="fields.from_date"
+                                                @change="setFromDate"
+                                                class="report_date datepicker form-control"
+                                                id="from_due_date"
+                                                placeholder="Y-m-d"
+                                                autocomplete="off"
+                                            />
+                                            <label for="from_bill_date" v-if="fields.report_type === 'updated_roll_details'">From Delivery Date</label>
+                                            <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln From Date</label>
+                                            <label for="from_bill_date" v-else>From Date</label>
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="col">
                                     <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
@@ -503,10 +528,11 @@ const router = new VueRouter({
     mode: "history",
     routes: [
         {
-            path: "/?:report_type",
+            path: "/store_inventory/reports/builder/?:report_type",
             name: "filterStoreInventoryReport",
             component: Report,
             props: true,
+            // props: route => ({ report_type: route.query.report_type }),
         },
     ],
     linkActiveClass: "active",
@@ -602,6 +628,8 @@ export default {
                 { key: "ERP Stock", value: "erp_stock" },
                 { key: "ERP Return", value: "erp_return" },
                 { key: "Fabric Current Inventory", value: "fabric_current_inventory" },
+                { key: "Fabric Reconcilition Report", value: "fabric_reconcilition_report" },
+                { key: "Monthy Fabric Transaction Report", value: "fabric_transaction_report" },
             ],
             items:[],
             category:[
@@ -774,7 +802,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

@@ -688,6 +688,70 @@
                 </div>
             </div>
 
+            <div v-else-if="fields.report_type === 'fabric_reconcilition_report'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <FabricReconcilitionReport
+                            :data="getData.data"
+                            :fields="fields"
+                        ></FabricReconcilitionReport>
+                    </div>
+                </div>
+            </div>
+
+            <div v-else-if="fields.report_type === 'fabric_transaction_report'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <FabricTransactionReport
+                            :data="getData.data"
+                            :fields="fields"
+                        ></FabricTransactionReport>
+                    </div>
+                </div>
+            </div>
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -947,6 +1011,8 @@ import WarehouseFabricSummary from "./WarehouseFabricSummary";
 import FabricReturn from "./FabricReturn";
 import FabricCurrentInventorySummary from "./FabricCurrentInventorySummary";
 import FabricDeliveryReport from "./FabricDeliveryReport.vue";
+import FabricReconcilitionReport from "./FabricReconcilitionReport.vue";
+import FabricTransactionReport from "./FabricTransactionReport.vue";
 
 export default {
     name: "filterReport",
@@ -965,7 +1031,9 @@ export default {
         UpdatedRollDetailsReport,
         ERPStock,
         ERPReturnReport,
-        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn,FabricCurrentInventorySummary
+        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn,FabricCurrentInventorySummary,
+        FabricReconcilitionReport,
+        FabricTransactionReport
     },
     data() {
         return {

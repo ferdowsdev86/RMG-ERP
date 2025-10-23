@@ -412,6 +412,7 @@
                                 </button>
                             </div>
                             <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <strong>{{ fields.st_ls }}</strong>
                                 <div class="form-group has-float-label has-required mr-2">
                                     <input type="date" class="form-control bg-white font-weight-bold text-right"
                                         style="width:100px;" id="laysheet_date" v-model="fields.laysheet_date"  />
@@ -1131,6 +1132,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Cut SL",
+                        type: "text",
+                        key: "st_ls",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Cut Qty",
                         type: "text",
                         key: "total_fabric_cutting_qty",
@@ -1765,6 +1774,7 @@ export default {
                 this.fields.marker_efficiency = marker.st_m_eff;
                 this.fields.pattern_group = marker.st_pattern;
                 this.fields.parimeter = marker.parimeter;
+                this.fields.st_ls = marker.st_ls;
                 // if(parseFloat(this.fields.lay_length_yds) > 0 && parseFloat(this.fields.lay_length_inch) > 0)
                 // {
                     this.fields.marker_length_yds = parseFloat(this.fields.lay_length_yds);
@@ -2100,6 +2110,7 @@ export default {
                 table_no:this.attributes.cutting_tables[row.cp_table_id].type,
                 marker_no:row.marker_no,
                 cut_no:row.cut_no,
+                st_ls:row.st_ls,
                 marker_width:row.marker_width,
                 marker_length_yds:row.marker_length_yds,
                 marker_length_inch:row.marker_length_inch,

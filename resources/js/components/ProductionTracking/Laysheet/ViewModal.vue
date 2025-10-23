@@ -80,7 +80,9 @@
                                                 {{ JSON.parse(item.clr_data).length > 0 ? (parseInt(item.mr_buyer_b_id) === 68 ? JSON.parse(item.clr_data).map(c => c.clr_addt_name).join(', ') : JSON.parse(item.clr_data).map(c => c.clr_name).join(', ') ): '' }}
                                             </td>
                                             <td><b>CUTTING NO</b></td>
-                                            <td><b>:</b> {{ item.cut_no }}</td>
+                                            <td><b>:</b> {{ item.cut_no }}/
+                                                <strong>{{ item.st_ls }}</strong>
+                                            </td>
                                             <td><b>TABLE</b></td>
                                             <td><b>:</b>
                                                 {{ item.cp_table_id ? $parent.attributes.cutting_tables[item.cp_table_id].type : null }}

@@ -32,7 +32,7 @@
 <table id="customers" class="table table-bordered" style="font-size: 7px;">
     <thead>
         <tr colspan="6" style="text-align: left;">{{ $data['stl_remark'] }} | {{ $data['po_remarks'] }}</tr>
-        <tr colspan="6" style="text-align: left;">Cut No. {{ $data['cut_no'] }}</tr>
+        <tr colspan="6" style="text-align: left;">Cut No. {{ $data['cut_no'] }}/CL#{{$data['st_ls']}}</tr>
         <tr>
             <th colspan="5" style="text-align: left;">
                 Number of Layers: {{ $data['num_of_item'] }}

@@ -20,7 +20,7 @@
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Bundle
                                     Record - {{ item.stl_remark }} | {{ item.po_remarks }}</h5>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Cut No. {{ item.cut_no }}, &nbsp; &nbsp;{{ item.sg }}</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Cut No. {{ item.cut_no }} / CL#{{ bundle_recode.st_ls }}, &nbsp; &nbsp;{{ item.sg }}</h5>
                                 <button v-if="item.laysheet_status == 2" class="btn btn-sm btn-info ml-3" @click="isEdit = true;"><i class="las la-save"></i> Edit</button>
                                 <span class="ml-2 text-red" v-else>Laysheet Pending</span>
                             </div>

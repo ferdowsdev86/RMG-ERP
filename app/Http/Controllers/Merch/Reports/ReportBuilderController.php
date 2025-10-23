@@ -5939,12 +5939,12 @@ class ReportBuilderController extends Controller
         try {
 
             $prodPo = DB::table('mr_purchase_order as a')
-                ->select('b.order_code as order_no', 'a.po_no', 'b.unit_id', 'b.mr_buyer_b_id as b_id','b.order_id', 'a.po_id', 'a.po_ex_fty', 'b.order_delivery_date', 'a.po_qty', 'b.order_qty','a.clr_id',
+                ->select('b.order_code as order_no', 'a.po_no', 'b.unit_id', 'b.mr_buyer_b_id as b_id','b.order_id', 'a.po_id', 'a.po_ex_fty', 'b.order_delivery_date', 'a.po_qty', 'b.order_qty','a.clr_id', 'a.wash_receive_qty as wash_in', 'a.wash_delivery_qty as po_wash',
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '2') as sewing_in"),
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
-                    DB::raw("(SELECT SUM(dp.prod_qty - dp.rewash_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8')) as wash_in"),
-                    DB::raw("(SELECT SUM(dp.prod_qty - dp.rewash_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8')) as po_wash"),
+                    // DB::raw("(SELECT SUM(dp.prod_qty - dp.rewash_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8')) as wash_in"),
+                    // DB::raw("(SELECT SUM(dp.prod_qty - dp.rewash_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8')) as po_wash"),
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '3') as finishing_in"),
                     DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),

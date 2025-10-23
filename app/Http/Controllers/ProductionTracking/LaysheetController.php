@@ -610,7 +610,7 @@ class LaysheetController extends Controller
             $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
 
             $laysheet = Laysheet::create(collect($request->all())->except([
-                "table_no","marker_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
+                "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
                 "marker_sizes","marker_total_plies","marker_total_cut_qty"
             ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
             'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
@@ -1118,7 +1118,7 @@ class LaysheetController extends Controller
             $removedRolls = array_diff($previousRolls,$newRolls);
 
             $laysheet->update(collect($request->all())->except([
-                "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
+                "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
                 "marker_sizes","marker_total_plies","marker_total_cut_qty","st_total_plies"
             ])->merge([
             'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,

@@ -2416,7 +2416,7 @@ class SalesContractController extends Controller
                                     $dValue['order_fob'] = $request->order_fob[$i] != null
                                     ? $request->order_fob[$i]
                                     : 0;
-                                    if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
+                                    if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5,7,9])){
                                         if(isset($request->lsa_status) && $request->lsa_status[$i] == 'LSA') {
                                             $percentage = 3;
                                             $calLess = ($percentage / 100) * $dValue['contract_fob'];
@@ -2597,7 +2597,7 @@ class SalesContractController extends Controller
                                         $dValue['order_fob'] = $request->order_fob[$i] != null
                                         ? $request->order_fob[$i]
                                         : 0;
-                                        if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
+                                        if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5,7,9])){
                                             if(isset($request->lsa_status) && $request->lsa_status[$i] == 'LSA') {
                                                 $percentage = 3;
                                                 $calLess = ($percentage / 100) * $dValue['contract_fob'];
@@ -3629,7 +3629,7 @@ class SalesContractController extends Controller
                 ->where("co.cm_sales_contract_id", $id)
                 ->where("co.cm_sales_contract_amend_id", $last_amend_id)
                 // ->where("co.order_type",'!=', 2)
-                ->whereIn("co.order_type", [1,3,5])
+                ->whereIn("co.order_type", [1,3,5,7,9])
                 ->get();
 
         } else {

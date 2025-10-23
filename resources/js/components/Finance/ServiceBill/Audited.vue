@@ -172,14 +172,13 @@
                             />
                           </td>
                           <td class="text-center">
-                            <input
-                              type="checkbox"
-                              :value="dt"
-                              v-model="dt.compliance_status_selected"
-                              :id="'compliance-' + dt.id"
-                            />
-                            <label class="mb-0" :for="'compliance-' + dt.id"
-                              >Compliance</label
+                            <a
+                              class="badge badge-success"
+                              v-if="dt.compliance_status == 1"
+                              >Yes</a
+                            >
+                            <a class="badge badge-danger" v-if="dt.compliance_status == 0"
+                              >No</a
                             >
                           </td>
                           <td class="text-center">

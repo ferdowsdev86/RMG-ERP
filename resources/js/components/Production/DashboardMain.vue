@@ -5,6 +5,21 @@
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
                         <h6 >Production</h6>
+                        <div>
+                            <a href="/store_inventory/gate-in-to-inventory" class="btn btn-sm btn-info mr-2" target="_blank">
+                                Stock Report
+                            </a>
+                            <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success mr-2" target="_blank">
+                                Cutting Reconciliation
+                            </a>
+                            <a
+                            :href="`/production/management-reports/builder?unit_id=1&from_date=${startOfTheMonth}&to_date=${currentDate}#tab_cutting_monitoring`"
+                            class="btn btn-sm btn-warning"
+                            target="_blank"
+                            >
+                            Cutting Monitoring
+                            </a>
+                        </div>
                         <div class="float-right prod-unit">
                             <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
                                 <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange">
@@ -1962,7 +1977,9 @@ export default {
                 data: [],
                 summary: [],
                 largest_nth_hour: null
-            }
+            },
+            startOfTheMonth: '',
+            currentDate: ''
         };
     },
     created() {
@@ -2011,6 +2028,9 @@ export default {
         // this.barChart(this.barChartData);
         // this.lineChartMonthly(this.lineChartDataMonthly);
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
+
+        this.startOfTheMonth = formatDate(start);
+        this.currentDate = formatDate(today);
     },
     methods: {
         urlEncode(){

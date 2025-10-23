@@ -338,6 +338,7 @@ class EmployeeAllocationController extends Controller
                 'avg_efficiency' => $avgEfficiency,
                 'bill_date' => $request['bill_date'],
                 'shift' => $request['shift'],
+                'dates' => $datesText
             ];
 
             $existing = DB::table('hr_line_incentive_list')
@@ -358,7 +359,7 @@ class EmployeeAllocationController extends Controller
 
             $totalAmount = 0;
             foreach ($allocations as $allocationData) {
-                $amount = ($allocationData['rate'] * $allocationData['total_employees'])/3;
+                $amount = ($allocationData['rate'] * $allocationData['total_employees']);
                 $totalAmount += $amount;
 
                 $payload = [
@@ -393,24 +394,27 @@ class EmployeeAllocationController extends Controller
                     $savedCount++;
                 }
 
+                if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
 
-                // if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
-                //     foreach ($allocationData['employees'] as $emp) {
-                //         DB::table('hr_incentive_bonus')->updateOrInsert(
-                //             [
-                //                 'as_id' => $emp['associate_id'] ?? $emp['id'],
-                //                 'line_id' => $allocationData['line_id'],
-                //                 'date' => $allocationData['date'],
-                //             ],
-                //             [
-                //                 'amount' => $allocationData['rate'],
-                //                 'hr_line_incentive_id' => $allocationId,
-                //                 'updated_at' => now(),
-                //                 'created_at' => now(),
-                //             ]
-                //         );
-                //     }
-                // }
+                    foreach ($allocationData['employees'] as $emp) {
+                             if (!is_array($emp) || !isset($emp['id'])) {
+                                continue; // skip invalid entries
+                            }
+                        DB::table('hr_incentive_bonus')->updateOrInsert(
+                            [
+                                'as_id' => $emp['id'],
+                                'line_id' => (int) $allocationData['line_id'],
+                                'date' => $allocationData['date'],
+                            ],
+                            [
+                                'amount' => $allocationData['rate'],
+                                'hr_line_incentive_id' => $allocationId,
+                                'updated_at' => now(),
+                                'created_at' => now(),
+                            ]
+                        );
+                    }
+                }
             }
 
             DB::table('hr_line_incentive_list')->where('id', $listId)->update(['total_amount'=> $totalAmount]);

@@ -284,7 +284,7 @@ class MonthlyTransactionService
         $keys1 = collect($data1)->pluck('grp_key');
         $keys2 = collect($data2)->pluck('grp_key');
 
-        $keys = $keys1->merge($keys2);
+        $keys = $keys1->merge($keys2)->unique();
 
         $data = [];
 
@@ -638,7 +638,7 @@ class MonthlyTransactionService
         $runningKeys = $runningDataForOpening->pluck('grp_key');
         
         $data = [];
-        $openingKeys->merge($runningKeys)->map(function ($key) use (&$data, $opening, $runningDataForOpening) {
+        $openingKeys->merge($runningKeys)->unique()->map(function ($key) use (&$data, $opening, $runningDataForOpening) {
             $data[$key] = [
                 "unit_id" => null,
                 "stl_no" => null,

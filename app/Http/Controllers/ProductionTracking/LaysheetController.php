@@ -183,7 +183,7 @@ class LaysheetController extends Controller
         ->leftJoin('users as c','l.created_by','c.id')
         ->leftJoin('users as cc','l.causer_id','cc.id')
         ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
-        CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
+        CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no, CONCAT('CL#', cpms.st_ls) as st_ls,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
         ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
         l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
         l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
@@ -313,7 +313,7 @@ class LaysheetController extends Controller
             $data['status'] = 'success';
             $data['markers'] = DB::table('mbm_production.cut_plan_marker_statement as cpms')
             ->leftJoin('mbm_production.cut_plan_marker as cpm','cpms.cp_marker_id','cpm.id')
-            ->selectRaw("cpms.id,cpms.cp_marker_id,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as cut_no,cpm.total_cut_qty,
+            ->selectRaw("cpms.id,cpms.cp_marker_id, CONCAT('CL#', cpms.st_ls) as st_ls,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as cut_no,cpm.total_cut_qty,
             (cpm.total_plies - IFNULL(cpm.used_plies,0)) as total_plies,cpms.st_marker_cw,cpms.st_yds,cpms.st_inches,cpms.st_net_yds,
                                 cpms.st_net_yds_extra,cpms.st_m_eff,cpms.st_pattern,cpms.parimeter")
             // ->where([['cpms.cad_status',2],['cpms.laysheet_status','<>',1]])

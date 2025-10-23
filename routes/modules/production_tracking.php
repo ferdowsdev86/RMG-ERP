@@ -296,6 +296,10 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('cut-plan-order-color-achieve-consumption/{id}','CutPlanController@orderColorAchieveConsumption');
     Route::post('cut-plan-order-color-achieve-consumption-data-store','CutPlanController@orderColorAchieveConsumptionStore');
 
+    // 
+    Route::post('cut-plan-po-status-update','CutPlanController@poStatusUpdate');
+
+
     Route::get('po-production-tracking', 'TrackingController@poProductionGet');
     Route::post('po-production-tracking', 'TrackingController@poProductionPost');
 

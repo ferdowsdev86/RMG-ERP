@@ -225,7 +225,7 @@
                 </div>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="form-group">
                     <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Select Dates</label>
                     <input type="text" id="dates" class="form-control" placeholder="Select multiple dates">
@@ -239,6 +239,13 @@
                         <option value="1">Day</option>
                          <option value="2">Night</option>
                     </select>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Bill Date</label>
+                    <input type="text" id="bill_date" class="form-control" placeholder="Select bill date">
                 </div>
             </div>
 
@@ -299,7 +306,7 @@
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">
+        <h5 class="modal-title text-white">
           <i class="fa fa-users"></i> Manage Employees -
           <span id="modalTradeName" class="font-weight-bold"></span> -
           <span id="modalDate" class="font-weight-bold"></span>
@@ -360,7 +367,7 @@ $(document).ready(function () {
   let employeeDetails = {};
   let buyers = ''
   let style_nos = ''
-
+  let efficiency = ''
 
   let currentModalContext = {
     tradeId: null,
@@ -373,6 +380,14 @@ $(document).ready(function () {
 
   $('#dates').datepicker({
     multidate: true,
+    format: 'yyyy-mm-dd',
+    autoclose: false,
+    todayHighlight: true
+  });
+
+
+  $('#bill_date').datepicker({
+    multidate: false,
     format: 'yyyy-mm-dd',
     autoclose: false,
     todayHighlight: true
@@ -470,7 +485,8 @@ $(document).ready(function () {
 
               let empData = {};
               employeeDetails = {};
-
+              efficiency = data.efficiencyData
+              console.log({data});
               data.employees.forEach(item => {
                   if(!empData[item.trade_id]) empData[item.trade_id] = {};
                   if(!employeeDetails[item.trade_id]) employeeDetails[item.trade_id] = {};
@@ -527,68 +543,6 @@ $(document).ready(function () {
               }
 
 
-              // trades.forEach((trade, tradeIndex) => {
-              //     let tradeLevel = data.tradeLevel;
-              //     let rateAmount = 0;
-              //     let tradeRows = tradeLevel[parseInt(trade.id)] || [];
-              //     avgRate = Math.ceil(parseFloat(avgRate));
-
-              //     tradeRows.forEach(val => {
-              //         let start = parseFloat(val.percent_start);
-              //         let end = parseFloat(val.percent_end);
-              //         if (avgRate >= start && avgRate <= end) {
-
-              //           if (parseInt(data.operationType) === 2) {
-              //             console.log({val})
-              //               rateAmount = parseFloat(val.sewing_amount);
-              //               $("#line_type").text("(Sewing)");
-              //           } else if (parseInt(data.operationType) === 3) {
-              //               $("#line_type").text("(Finishing)");
-              //               rateAmount = parseFloat(val.finishing_amount);
-              //           }
-              //         }
-              //     });
-              //     console.log({rateAmount});
-              //     let total = 0;
-              //     let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}"><td class="font-weight-bold">${trade.name}</td>`;
-
-              //     selectedDates.forEach((date, dateIndex) => {
-              //         let count = 0;
-              //         if(empData[trade.id] && empData[trade.id][date]) count = empData[trade.id][date];
-              //         total += count;
-
-
-              //         row += `
-              //           <td>
-              //             <div class="employee-count-container">
-              //               <span class="employee-count">${count}</span>
-              //               <button type="button" class="edit-employee-btn"
-              //                       data-trade-id="${trade.id}"
-              //                       data-trade-name="${trade.name}"
-              //                       data-date="${date}"
-              //                       data-row-index="${tradeIndex}"
-              //                       data-cell-index="${dateIndex + 1}">
-              //                 <i class="fa fa-edit"></i>
-              //               </button>
-              //             </div>
-              //           </td>`;
-              //     });
-
-              //     let amount = (total * rateAmount).toFixed(2);
-
-              //     row += `
-              //         <td class="font-weight-bold text-primary">${total}</td>
-              //         <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
-              //         <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
-              //         <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
-              //     </tr>`;
-
-              //     $('#allocationTable tbody').append(row);
-              // });
-
-
-              avgRate = Math.ceil(parseFloat(avgRate)) || 0;
-
               avgRate = Math.ceil(parseFloat(avgRate)) || 0;
 
               trades.forEach((trade, tradeIndex) => {
@@ -621,8 +575,7 @@ $(document).ready(function () {
 
                   selectedDates.forEach((date, dateIndex) => {
                       let count = (empData[trade.id] && empData[trade.id][date]) ? empData[trade.id][date] : 0;
-                      // total += count;
-                       total = count;
+                      total = count;
 
                       row += `
                           <td>
@@ -680,40 +633,38 @@ $(document).ready(function () {
   });
 
 
-  $(document).on('click', '.edit-employee-btn', function () {
-    currentModalContext.tradeId = $(this).data('trade-id');
-    currentModalContext.tradeName = $(this).data('trade-name');
-    currentModalContext.date = $(this).data('date');
-    currentModalContext.rowIndex = $(this).data('row-index');
-    currentModalContext.cellIndex = $(this).data('cell-index');
+  // Helper function to get employees for a specific date
+  function getCurrentEmployeesArrayForDate(tradeId, date) {
+    if (!employeeDetails[tradeId] || !employeeDetails[tradeId][date]) {
+      return [];
+    }
 
+    let employees = employeeDetails[tradeId][date];
 
-    $('#modalTradeName').text(currentModalContext.tradeName);
-    $('#modalDate').text(currentModalContext.date);
+    if (typeof employees === 'string') {
+      try {
+        employees = JSON.parse(employees);
+      } catch (e) {
+        console.error('Error parsing employees:', e);
+        employees = [];
+      }
+    }
 
-
-    loadCurrentEmployees();
-
-
-    $('#searchResults').html('<div class="text-muted text-center p-3">Search for employees to add</div>');
-    $('#employeeSearch').val('');
-
-    $('#employeeModal').modal('show');
-  });
-
+    return Array.isArray(employees) ? employees : [];
+  }
 
   function loadCurrentEmployees() {
-    let employees = getCurrentEmployeesArray();
+    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
     let employeesList = $('#currentEmployeesList');
     employeesList.empty();
 
     if (employees.length === 0) {
-      employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned</div>');
+      employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned for this date</div>');
     } else {
       employees.forEach((emp, index) => {
-
-        let empId = emp.associate_id || emp.id || 'N/A';
+        // FIXED: Always use associate_id instead of id
+        let empId = emp.associate_id || 'N/A';
         let empName = emp.as_name || emp.name || 'Unknown';
 
         employeesList.append(`
@@ -732,44 +683,96 @@ $(document).ready(function () {
     $('#currentEmployeeCount').text(employees.length);
   }
 
+  function updateAllDateCountsForTrade() {
+    let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
 
-  function getCurrentEmployeesArray() {
-    if (!employeeDetails[currentModalContext.tradeId] ||
-        !employeeDetails[currentModalContext.tradeId][currentModalContext.date]) {
-      return [];
-    }
+    // Update counts for all dates
+    selectedDates.forEach((date, index) => {
+      let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+      let count = employees.length;
 
-    let employees = employeeDetails[currentModalContext.tradeId][currentModalContext.date];
+      let cell = row.find(`td:eq(${index + 1})`);
+      cell.find('.employee-count').text(count);
+    });
 
-
-    if (typeof employees === 'string') {
-      try {
-        employees = JSON.parse(employees);
-      } catch (e) {
-        console.error('Error parsing employees:', e);
-        employees = [];
-      }
-    }
-
-    return Array.isArray(employees) ? employees : [];
+    // Update total
+    updateRowTotal(row);
   }
+
+  function updateRowTotal(row) {
+    let total = 0;
+    row.find('td').slice(1, selectedDates.length + 1).each(function() {
+      total += parseInt($(this).find('.employee-count').text()) || 0;
+    });
+
+    total = total/3
+
+    row.find(`td:eq(${selectedDates.length + 1})`).text(total);
+
+    let rate = parseFloat(row.find('.rate').val()) || 0;
+    let amount = (total * rate).toFixed(2);
+    row.find('.amount').val(amount);
+  }
+
+
+  $(document).on('click', '.edit-employee-btn', function () {
+    currentModalContext.tradeId = $(this).data('trade-id');
+    currentModalContext.tradeName = $(this).data('trade-name');
+    currentModalContext.date = $(this).data('date');
+    currentModalContext.rowIndex = $(this).data('row-index');
+    currentModalContext.cellIndex = $(this).data('cell-index');
+
+    $('#modalTradeName').text(currentModalContext.tradeName);
+    $('#modalDate').text(currentModalContext.date);
+
+    loadCurrentEmployees();
+
+    $('#searchResults').html('<div class="text-muted text-center p-3">Search for employees to add</div>');
+    $('#employeeSearch').val('');
+
+    $('#employeeModal').modal('show');
+  });
 
 
   $(document).on('click', '.remove-employee-btn', function () {
     let index = $(this).data('index');
-    let employees = getCurrentEmployeesArray();
+    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
     if (index >= 0 && index < employees.length) {
+      let removedEmployee = employees[index];
+
+      // Remove from current date
       employees.splice(index, 1);
-
-
-      if (!employeeDetails[currentModalContext.tradeId]) {
-        employeeDetails[currentModalContext.tradeId] = {};
-      }
       employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
 
+      // Remove from all other dates for this trade
+      let allDates = currentData.dates || [];
+      allDates.forEach(date => {
+        if (date !== currentModalContext.date && employeeDetails[currentModalContext.tradeId] && employeeDetails[currentModalContext.tradeId][date]) {
+          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+          // FIXED: Use associate_id for comparison
+          let employeeIndex = dateEmployees.findIndex(emp =>
+            emp.associate_id === removedEmployee.associate_id
+          );
+
+          if (employeeIndex !== -1) {
+            dateEmployees.splice(employeeIndex, 1);
+            employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+          }
+        }
+      });
+
       loadCurrentEmployees();
-      updateEmployeeCountInTable();
+      updateAllDateCountsForTrade();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Employee Removed',
+        text: `Employee removed from all dates`,
+        confirmButtonColor: '#28a745',
+        timer: 1500,
+        showConfirmButton: false
+      });
     }
   });
 
@@ -796,7 +799,8 @@ $(document).ready(function () {
       if (response.success && response.employees && response.employees.length > 0) {
         let resultsHtml = '';
         response.employees.forEach(emp => {
-          let empId = emp.associate_id || emp.id;
+          // FIXED: Always use associate_id instead of id
+          let empId = emp.associate_id;
           let empName = emp.as_name || emp.name;
 
           resultsHtml += `
@@ -828,88 +832,51 @@ $(document).ready(function () {
     let empId = $(this).data('emp-id');
     let empName = $(this).data('emp-name');
 
-
-    if (!employeeDetails[currentModalContext.tradeId]) {
-      employeeDetails[currentModalContext.tradeId] = {};
-    }
-
-    let currentEmployees = getCurrentEmployeesArray();
-
-
-    let exists = currentEmployees.some(emp =>
-      (emp.associate_id === empId || emp.id === empId)
-    );
-
-    if (!exists) {
-
-      currentEmployees.push({
-        associate_id: empId,
-        as_name: empName
-      });
-
-
-      employeeDetails[currentModalContext.tradeId][currentModalContext.date] = currentEmployees;
-
-      loadCurrentEmployees();
-      updateEmployeeCountInTable();
-
-
-      $(this).closest('.employee-list-item').remove();
-
-
-      let remainingResults = $('#searchResults .employee-list-item').length;
-      if (remainingResults === 0) {
-        $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
+    // Add employee to ALL selected dates for this trade
+    let allDates = currentData.dates || [];
+    allDates.forEach(date => {
+      if (!employeeDetails[currentModalContext.tradeId]) {
+        employeeDetails[currentModalContext.tradeId] = {};
       }
 
+      // Get current employees for this date or initialize empty array
+      let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
 
-      Swal.fire({
-          icon: 'success',
-          title: 'Employee Added',
-          text: `${empName} (${empId}) added successfully`,
-          confirmButtonColor: '#28a745',
-          timer: 1500,
-          showConfirmButton: false
-      });
-    } else {
-      Swal.fire({
-          icon: 'warning',
-          title: 'Already Added',
-          text: 'Employee is already in the list',
-          confirmButtonColor: '#ffc107'
-      });
-    }
-  });
+      // Check if employee already exists for this date
+      // FIXED: Use associate_id for comparison
+      let exists = dateEmployees.some(emp =>
+        emp.associate_id === empId
+      );
 
-
-  function updateEmployeeCountInTable() {
-    let employees = getCurrentEmployeesArray();
-    let count = employees.length;
-
-
-    let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
-    let cell = row.find(`td:eq(${currentModalContext.cellIndex})`);
-    cell.find('.employee-count').text(count);
-
-
-    updateRowTotal(row);
-  }
-
-
-  function updateRowTotal(row) {
-    let total = 0;
-    row.find('td').slice(1, selectedDates.length + 1).each(function() {
-      total += parseInt($(this).find('.employee-count').text()) || 0;
+      // Add employee if not exists
+      if (!exists) {
+        dateEmployees.push({
+          associate_id: empId,
+          as_name: empName
+        });
+        employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+      }
     });
 
+    loadCurrentEmployees();
+    updateAllDateCountsForTrade();
 
-    row.find(`td:eq(${selectedDates.length + 1})`).text(total);
+    $(this).closest('.employee-list-item').remove();
 
+    let remainingResults = $('#searchResults .employee-list-item').length;
+    if (remainingResults === 0) {
+      $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
+    }
 
-    let rate = parseFloat(row.find('.rate').val()) || 0;
-    let amount = (total * rate).toFixed(2);
-    row.find('.amount').val(amount);
-  }
+    Swal.fire({
+        icon: 'success',
+        title: 'Employee Added',
+        text: `${empName} (${empId}) added to all dates successfully`,
+        confirmButtonColor: '#28a745',
+        timer: 1500,
+        showConfirmButton: false
+    });
+  });
 
 
   $('#saveEmployeesBtn').on('click', function () {
@@ -966,7 +933,7 @@ $(document).ready(function () {
 
                   let employeesForDate = [];
                   if (employeeDetails[tradeId] && employeeDetails[tradeId][date]) {
-                    employeesForDate = getEmployeesArray(tradeId, date);
+                    employeesForDate = getCurrentEmployeesArrayForDate(tradeId, date);
                   }
 
 
@@ -1074,45 +1041,49 @@ $(document).ready(function () {
                       allocations: allocations,
                       unit_id: currentData.unit_id,
                       line_id: currentData.line_id,
-                      dates: currentData.dates
+                      dates: currentData.dates,
+                      bill_date: $('#bill_date').val(),
+                      shift: $('#shift').val(),
+                      efficiency: efficiency
                   },
                   success: function(response) {
+                        console.log({response});
                         $('.spinner').hide();
                         if (response.success) {
-                        Swal.fire({
-                            title: '<div class="text-center"><i class="fa fa-check-circle text-success mb-3" style="font-size: 4rem;"></i></div>',
-                            html: `
-                            <div class="text-center">
-                                <h4 class="text-success mb-3">Allocation Saved Successfully!</h4>
-                                <div class="mt-4 p-4 border rounded bg-light">
-                                <div class="row">
-                                    <div class="col-6">
-                                    <div class="text-center">
-                                        <div class="h2 text-primary">${response.data.saved || 0}</div>
-                                        <small class="text-muted">New Records</small>
-                                    </div>
-                                    </div>
-                                    <div class="col-6">
-                                    <div class="text-center">
-                                        <div class="h2 text-success">${response.data.updated || 0}</div>
-                                        <small class="text-muted">Updated Records</small>
-                                    </div>
-                                    </div>
-                                </div>
-                                </div>
-                                <p class="mt-4 text-muted">Total records processed: <strong class="text-dark">${(response.data.saved || 0) + (response.data.updated || 0)}</strong></p>
-                            </div>
-                            `,
-                            confirmButtonText: '<i class="fa fa-thumbs-up"></i> Great!',
-                            confirmButtonColor: '#28a745',
-                            width: '550px',
-                            background: '#ffffff',
-                            showClass: {
-                            popup: 'animate__animated animate__bounceIn'
-                            },
-                            timer: 2000, // ⏱ auto-close after 2 seconds
-                            timerProgressBar: true, // optional progress bar
-                        });
+                          Swal.fire({
+                              title: '<div class="text-center"><i class="fa fa-check-circle text-success mb-3" style="font-size: 4rem;"></i></div>',
+                              html: `
+                              <div class="text-center">
+                                  <h4 class="text-success mb-3">Allocation Saved Successfully!</h4>
+                                  <div class="mt-4 p-4 border rounded bg-light">
+                                  <div class="row">
+                                      <div class="col-6">
+                                      <div class="text-center">
+                                          <div class="h2 text-primary">${response.data.saved || 0}</div>
+                                          <small class="text-muted">New Records</small>
+                                      </div>
+                                      </div>
+                                      <div class="col-6">
+                                      <div class="text-center">
+                                          <div class="h2 text-success">${response.data.updated || 0}</div>
+                                          <small class="text-muted">Updated Records</small>
+                                      </div>
+                                      </div>
+                                  </div>
+                                  </div>
+                                  <p class="mt-4 text-muted">Total records processed: <strong class="text-dark">${(response.data.saved || 0) + (response.data.updated || 0)}</strong></p>
+                              </div>
+                              `,
+                              confirmButtonText: '<i class="fa fa-thumbs-up"></i> Great!',
+                              confirmButtonColor: '#28a745',
+                              width: '550px',
+                              background: '#ffffff',
+                              showClass: {
+                              popup: 'animate__animated animate__bounceIn'
+                              },
+                              timer: 2000, // ⏱ auto-close after 2 seconds
+                              timerProgressBar: true, // optional progress bar
+                          });
 
                         } else {
                         Swal.fire({
@@ -1139,27 +1110,6 @@ $(document).ready(function () {
           }
       });
   });
-
-
-  function getEmployeesArray(tradeId, date) {
-    if (!employeeDetails[tradeId] || !employeeDetails[tradeId][date]) {
-      return [];
-    }
-
-    let employees = employeeDetails[tradeId][date];
-
-
-    if (typeof employees === 'string') {
-      try {
-        employees = JSON.parse(employees);
-      } catch (e) {
-        console.error('Error parsing employees:', e);
-        employees = [];
-      }
-    }
-
-    return Array.isArray(employees) ? employees : [];
-  }
 
 });
 </script>

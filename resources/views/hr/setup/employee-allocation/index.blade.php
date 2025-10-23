@@ -486,6 +486,7 @@ $(document).ready(function () {
               let empData = {};
               employeeDetails = {};
               efficiency = data.efficiencyData
+              console.log({data});
               data.employees.forEach(item => {
                   if(!empData[item.trade_id]) empData[item.trade_id] = {};
                   if(!employeeDetails[item.trade_id]) employeeDetails[item.trade_id] = {};
@@ -662,7 +663,8 @@ $(document).ready(function () {
       employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned for this date</div>');
     } else {
       employees.forEach((emp, index) => {
-        let empId = emp.associate_id || emp.id || 'N/A';
+        // FIXED: Always use associate_id instead of id
+        let empId = emp.associate_id || 'N/A';
         let empName = emp.as_name || emp.name || 'Unknown';
 
         employeesList.append(`
@@ -748,6 +750,7 @@ $(document).ready(function () {
       allDates.forEach(date => {
         if (date !== currentModalContext.date && employeeDetails[currentModalContext.tradeId] && employeeDetails[currentModalContext.tradeId][date]) {
           let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+          // FIXED: Use associate_id for comparison
           let employeeIndex = dateEmployees.findIndex(emp =>
             emp.associate_id === removedEmployee.associate_id
           );
@@ -796,8 +799,8 @@ $(document).ready(function () {
       if (response.success && response.employees && response.employees.length > 0) {
         let resultsHtml = '';
         response.employees.forEach(emp => {
-          console.log({emp});
-          let empId = emp.associate_id || emp.id;
+          // FIXED: Always use associate_id instead of id
+          let empId = emp.associate_id;
           let empName = emp.as_name || emp.name;
 
           resultsHtml += `
@@ -840,8 +843,9 @@ $(document).ready(function () {
       let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
 
       // Check if employee already exists for this date
+      // FIXED: Use associate_id for comparison
       let exists = dateEmployees.some(emp =>
-        (emp.associate_id === empId || emp.id === empId)
+        emp.associate_id === empId
       );
 
       // Add employee if not exists

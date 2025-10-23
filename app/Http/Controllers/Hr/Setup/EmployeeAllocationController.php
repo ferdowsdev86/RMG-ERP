@@ -150,11 +150,12 @@ class EmployeeAllocationController extends Controller
     public function getEmployees(Request $request)
     {
         $unitId   = $request->unit_id;
-        $shift   = $request->shift;
+        $shift    = $request->shift;
         $lineId   = $request->line_id;
         $dates    = explode(',', $request->dates);
         $tableName = get_att_table($unitId);
 
+        // Get existing allocations
         $existingAllocations = DB::table('hr_line_incentive')
             ->where('unit_id', $unitId)
             ->where('line_id', $lineId)
@@ -167,56 +168,23 @@ class EmployeeAllocationController extends Controller
             )
             ->get();
 
-        // $attendanceEmployees = DB::table("{$tableName} as att")
-        //     ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
-        //     ->select(
-        //         'emp.trade_id',
-        //         'att.in_date as date',
-        //         DB::raw('COUNT(emp.as_id) as total_employees'),
-        //         DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees")
-        //     )
-        //     ->whereNotNull('emp.trade_id')
-        //     ->where('night_flag', $shift)
-        //     ->where('emp.as_unit_id', $unitId)
-        //     ->where('att.line_id', $lineId)
-        //     ->whereIn('att.in_date', $dates)
-        //     ->groupBy('emp.trade_id', 'att.in_date')
-        //     ->get();
-
-        // $attendanceEmployees = DB::table("{$tableName} as att")
-        //     ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
-        //     ->select(
-        //         'emp.trade_id',
-        //         'att.in_date as date',
-        //         DB::raw('COUNT(emp.as_id) as total_employees'),
-        //         DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees"),
-        //         // DB::raw($shift == 1 ? "'Night'" : "'Day' as shift")
-        //     )
-        //     ->whereNotNull('emp.trade_id')
-        //     // ->when($shift == 1, function($query) {
-        //     //     $query->where('night_flag', 1);
-        //     // }, function($query) {
-        //     //     $query->where('night_flag', '!=', 1);
-        //     // })
-        //     // ->where('emp.as_unit_id', $unitId)
-        //     ->where('att.line_id', $lineId)
-        //     ->whereIn('att.in_date', $dates)
-        //     ->groupBy('emp.trade_id', 'att.in_date')
-        //     ->get();
-
+        // Get attendance-based employees with associate_id included
         $attendanceEmployees = DB::table("{$tableName} as att")
             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
             ->select(
-                'emp.associate_id',
                 'emp.trade_id',
                 'att.in_date as date',
                 DB::raw('COUNT(emp.as_id) as total_employees'),
-                DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees")
+                DB::raw("JSON_ARRAYAGG(JSON_OBJECT(
+                    'id', emp.as_id,
+                    'associate_id', emp.associate_id,
+                    'name', emp.as_name
+                )) as employees")
             )
             ->whereNotNull('emp.trade_id')
             ->where('att.line_id', $lineId)
             ->whereIn('att.in_date', $dates)
-            // Filter employees present on all selected dates
+            // Include only employees present on all selected dates
             ->whereIn('emp.as_id', function($query) use ($dates, $lineId, $tableName) {
                 $query->select('emp.as_id')
                     ->from("{$tableName} as att_sub")
@@ -229,12 +197,10 @@ class EmployeeAllocationController extends Controller
             ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
 
-
-
-
+        // Merge attendance and existing allocations
         $finalEmployees = collect();
-
         $allocationMap = [];
+
         foreach ($existingAllocations as $alloc) {
             $key = $alloc->trade_id . '_' . $alloc->date;
             $allocationMap[$key] = $alloc;
@@ -268,6 +234,7 @@ class EmployeeAllocationController extends Controller
 
         $finalEmployees = $finalEmployees->sortBy('date')->sortBy('trade_id')->values();
 
+        // Efficiency data
         $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
             ->join('mbm_ie.day_efficiency_details as details', function($join) {
                 $join->on('snap.id', '=', 'details.des_id');
@@ -286,7 +253,7 @@ class EmployeeAllocationController extends Controller
             ->where('details.line_id', $lineId)
             ->whereIn('snap.report_date', $dates)
             ->where('details.type', 1)
-             ->when($shift == 1, function($query) {
+            ->when($shift == 1, function($query) {
                 $query->where('snap.shift_id', 1);
             }, function($query) {
                 $query->where('snap.shift_id', '!=', 1);
@@ -296,37 +263,28 @@ class EmployeeAllocationController extends Controller
             ->orderBy('details.line_id')
             ->get();
 
-
-        // dd($efficiencyData, $dates, $lineId, $unitId, $shift);
-        $sumAvg = $efficiencyData->sum(function($item) {
-            return (float) $item->avg_efficiency;
-        });
-
+        $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
         $length = $efficiencyData->count();
-
         $rate = $length > 0 ? $sumAvg / $length : 0;
 
         $lineData = DB::table('hr_line')->where('hr_line_id', $lineId)->first();
 
         $tradeLevel = DB::table('hr_trade_eff_leave')
-                ->where('status', 1)
-                ->get()
-                ->groupBy('trade_id')
-                ->map(function($group) {
-                    return $group->values();
-                })
-                ->mapWithKeys(function($group, $tradeId) {
-                    return [(string)$tradeId => $group];
-                });
+            ->where('status', 1)
+            ->get()
+            ->groupBy('trade_id')
+            ->map(fn($group) => $group->values())
+            ->mapWithKeys(fn($group, $tradeId) => [(string)$tradeId => $group]);
 
         return response()->json([
-            'employees'=> $finalEmployees,
+            'employees' => $finalEmployees,
             'efficiencyData' => $efficiencyData,
             'rate' => $rate,
-            'operationType' => $lineData->opr_id,
+            'operationType' => $lineData->opr_id ?? null,
             'tradeLevel' => $tradeLevel
         ]);
     }
+
 
 
     /**

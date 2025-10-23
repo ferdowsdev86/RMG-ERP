@@ -1,0 +1,406 @@
+@extends('hr.layout')
+@section('title', 'View Allocation Details')
+
+@section('main-content')
+@push('css')
+<style>
+  .spinner { display:none; text-align:center; padding:20px; }
+  .spinner i { font-size:24px; color:#089bab; }
+
+  .report-title {
+    font-weight:bold;
+    font-size:1.5rem;
+    color:#343a40;
+    text-align:center;
+    margin-bottom:10px;
+    background: linear-gradient(135deg, #089bab 0%, #28a745 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 10px;
+  }
+
+  .report-info {
+      padding:15px 20px;
+      border-radius:10px;
+      border:2px solid #1a1919;
+      margin-bottom:20px;
+      display:flex;
+      justify-content:space-between;
+      font-weight:500;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  #efficiency-details .eff-block {
+    display:block;
+    padding:8px 12px;
+    border:1px solid #089bab;
+    border-radius:6px;
+    margin-bottom:5px;
+    background: white;
+    font-weight: 500;
+  }
+
+  table#allocationTable {
+    width:100%;
+    table-layout:auto;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  table#allocationTable th, table#allocationTable td {
+    text-align:center;
+    vertical-align:middle;
+    white-space:nowrap;
+    padding: 12px 8px;
+  }
+
+  table#allocationTable thead {
+    color:#000;
+    font-weight: 600;
+  }
+
+  table#allocationTable tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+  }
+
+  table#allocationTable tbody tr:hover {
+    background-color: #e3f2fd;
+  }
+
+  .employee-count-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .employee-count {
+    font-weight: bold;
+    font-size: 12px;
+    color: #089bab;
+    min-width: 30px;
+  }
+
+  .grand-total-row {
+    color: white;
+    font-weight: bold;
+    font-size: 1.1em;
+  }
+
+  .grand-total-row td {
+    border: none !important;
+    padding: 15px 8px !important;
+  }
+
+  .text-display {
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+  }
+
+  .amount-display {
+    font-weight: bold;
+    color: #28a745;
+    font-size: 1.1em;
+  }
+
+  .header-section {
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  @media print {
+      .no-print {
+          display: none !important;
+      }
+      .iq-footer{
+        display: none !important;
+      }
+      #content-page{
+        background: #fff !important;
+      }
+      body {
+          -webkit-print-color-adjust: exact;
+          background: #fff;
+      }
+  }
+
+</style>
+@endpush
+
+<div class="main-content bg-white">
+  <div class="main-content-inner">
+    <div class="page-content">
+
+      <div class="header-section">
+        <div class="text-center">
+            <div style="font-weight:bold; font-size:32px">{{$tradeData[0]->hr_unit_name}}</div>
+            <div>{{$tradeData[0]->hr_unit_address}}</div>
+            <div style="font-weight:bold; font-size:28px">Production Incentive Bill</div>
+        </div>
+
+      </div>
+
+
+      <div class="report-info">
+          <div class="d-flex justify-content-between align-items-start flex-wrap w-100">
+              <!-- Left Side -->
+              <div class="flex-grow-1 me-4">
+                  <div class="d-flex gap-1 mb-2">
+                      <i class="fa fa-industry text-primary"></i>
+                      Line No: <span class="text-success">{{ $incentiveData->hr_line_name ?? '-' }}</span>
+                  </div>
+                  <div class="mb-2">
+                      <i class="fa fa-users text-primary"></i> Buyer Name: <span class="text-success">{{ $incentiveData->buyers ?? '-' }}</span>
+                  </div>
+                  <div class="mb-2">
+                      <i class="fa fa-tag text-primary"></i> Style No: <span class="text-success">{{ $incentiveData->style_nos ?? '-' }}</span>
+                  </div>
+                  <div class="mb-2">
+                      <i class="fa fa-calendar text-primary"></i> Bill Period: <span class="text-success">{{ $incentiveData->dates ?? '-' }}</span>
+                  </div>
+              </div>
+
+              <!-- Right Side -->
+              <div class="flex-shrink-0 text-end">
+                  @php
+                      $efficiencies = json_decode($incentiveData->efficiency_info, true);
+                      $totalAvg = 0;
+                      $count = 0;
+                  @endphp
+
+                  @if(!empty($efficiencies))
+                      <div class="eff-block-wrapper">
+                          @foreach($efficiencies as $eff)
+                              <div class="eff-block">
+                                  {{ \Carbon\Carbon::parse($eff['report_date'])->format('d-m-y') }} : {{ number_format($eff['avg_efficiency'], 2) }}%
+                              </div>
+                              @php
+                                  $totalAvg += $eff['avg_efficiency'];
+                                  $count++;
+                              @endphp
+                          @endforeach
+                          <div class="eff-block mt-2">
+                              <strong>Avg Efficiency :</strong> {{ $count ? number_format($totalAvg / $count, 2) : 0 }}%
+                          </div>
+                      </div>
+                  @else
+                      <div class="eff-block">
+                          <strong>No efficiency data available</strong>
+                      </div>
+                  @endif
+              </div>
+          </div>
+      </div>
+
+
+
+      <div class="text-right" style="margin-bottom:20px"><strong>Bill Date : {{ $incentiveData->bill_date}}</strong><div>
+      {{-- Spinner --}}
+      <div class="spinner"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
+
+      <div class="table-responsive">
+        <table id="allocationTable" class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Trade</th>
+              <th>N0. Of Employee</th>
+              <th>Days</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if(isset($tradeData) && count($tradeData) > 0)
+              @php
+                $grandTotalEmployees = 0;
+                $grandTotalAmount = 0;
+                $key = 1
+              @endphp
+
+              @foreach($tradeData as $trade)
+                @php
+                  $tradeTotal = 0;
+                  $tradeAmount = 0;
+                  $amount = $trade->rate * $trade->total_employees;
+                @endphp
+                <tr>
+                  <td>{{$key++}}</td>
+                  <td>{{$trade->name}}</td>
+                  <td>{{$trade->total_employees}}</td>
+                   <td>3</td>
+                    <td>{{$trade->rate}}</td>
+                     <td>{{$amount}}</td>
+
+                  <td>
+                    {{ $trade->remark ?? '-' }}
+                  </td>
+                </tr>
+                @php
+                  $grandTotalEmployees += $trade->total_employees;
+                   $grandTotalAmount += $amount;
+                @endphp
+              @endforeach
+
+              {{-- Grand Total Row --}}
+              <tr>
+                <td colspan="2" class="text-end">
+                  <strong>GRAND TOTAL:</strong>
+                </td>
+                <td><strong>{{ $grandTotalEmployees }}</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td><strong>৳ {{ number_format($grandTotalAmount, 2) }}</strong></td>
+                <td>-</td>
+              </tr>
+            @else
+              <tr>
+                <td colspan="{{ (isset($dates) ? count($dates) : 0) + 5 }}" class="text-center py-4">
+                  <div class="empty-state">
+                    <i class="fa fa-info-circle fa-2x text-muted mb-2"></i>
+                    <div class="text-muted">No allocation data found</div>
+                  </div>
+                </td>
+              </tr>
+            @endif
+          </tbody>
+        </table>
+
+      </div>
+      @php
+          $whole = floor($grandTotalAmount);
+          $decimal = round(($grandTotalAmount - $whole) * 100);
+      @endphp
+
+      <div class="text-left" style="margin-top:30px; font-size: 16px"><strong>Inwords</strong> :
+          {{ numberToWords($whole) }} Taka
+          @if($decimal > 0)
+              and {{ numberToWords($decimal) }} Paisa
+          @endif
+      </div>
+
+      <div class="d-flex justify-content-between" style="margin-top:250px">
+          <div class="text-center mx-2">
+              <div class="d-inline-block border-top border-dotted pt-2 px-2">Prepared By</div>
+          </div>
+          <div class="text-center mx-2">
+              <div class="d-inline-block border-top border-dotted pt-2 px-2">DMG (Production)</div>
+          </div>
+          <div class="text-center mx-2">
+              <div class="d-inline-block border-top border-dotted pt-2 px-2">DGM (HRD & M)</div>
+          </div>
+          <div class="text-center mx-2">
+              <div class="d-inline-block border-top border-dotted pt-2 px-2">GM (IE)</div>
+          </div>
+      </div>
+
+      <div class="d-flex justify-content-start "  style="margin-top:20px">
+          <div class="text-center">
+              <div class="d-inline-block  pt-2 px-2">Received By: </div>
+          </div>
+      </div>
+
+      <div class="row mt-4 no-print">
+          <div class="col-md-12 text-center">
+              <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
+                  <i class="fa fa-arrow-left"></i> Back to List
+              </a>
+              <button type="button" class="btn btn-success btn-lg px-5 py-3" onclick="window.print()">
+                  <i class="fa fa-print"></i> Print Report
+              </button>
+          </div>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+
+@php
+function numberToWords($number) {
+    $hyphen      = ' ';
+    $conjunction = ' and ';
+    $separator   = ' ';
+    $negative    = 'Negative ';
+    $decimal     = ' point ';
+    $dictionary  = [
+        0                   => 'Zero',
+        1                   => 'One',
+        2                   => 'Two',
+        3                   => 'Three',
+        4                   => 'Four',
+        5                   => 'Five',
+        6                   => 'Six',
+        7                   => 'Seven',
+        8                   => 'Eight',
+        9                   => 'Nine',
+        10                  => 'Ten',
+        11                  => 'Eleven',
+        12                  => 'Twelve',
+        13                  => 'Thirteen',
+        14                  => 'Fourteen',
+        15                  => 'Fifteen',
+        16                  => 'Sixteen',
+        17                  => 'Seventeen',
+        18                  => 'Eighteen',
+        19                  => 'Nineteen',
+        20                  => 'Twenty',
+        30                  => 'Thirty',
+        40                  => 'Forty',
+        50                  => 'Fifty',
+        60                  => 'Sixty',
+        70                  => 'Seventy',
+        80                  => 'Eighty',
+        90                  => 'Ninety',
+        100                 => 'Hundred',
+        1000                => 'Thousand',
+        1000000             => 'Million',
+        1000000000          => 'Billion',
+    ];
+
+    if (!is_numeric($number)) {
+        return false;
+    }
+
+    if (($number >= 0 && (int)$number < 21)) {
+        return $dictionary[(int)$number];
+    } elseif ($number < 100) {
+        $tens   = ((int)($number / 10)) * 10;
+        $units  = $number % 10;
+        return $dictionary[$tens] . ($units ? $hyphen . $dictionary[$units] : '');
+    } elseif ($number < 1000) {
+        $hundreds  = (int)($number / 100);
+        $remainder = $number % 100;
+        return $dictionary[$hundreds] . ' Hundred' . ($remainder ? $conjunction . numberToWords($remainder) : '');
+    } else {
+        foreach ([1000000000 => 'Billion', 1000000 => 'Million', 1000 => 'Thousand'] as $value => $name) {
+            if ($number >= $value) {
+                $quotient  = (int)($number / $value);
+                $remainder = $number % $value;
+                return numberToWords($quotient) . ' ' . $name . ($remainder ? $separator . numberToWords($remainder) : '');
+            }
+        }
+    }
+}
+@endphp
+
+
+@push('js')
+<script>
+$(document).ready(function () {
+  // Hide spinner when page loads
+  $('.spinner').hide();
+});
+</script>
+@endpush
+@endsection

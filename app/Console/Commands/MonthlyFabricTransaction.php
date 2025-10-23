@@ -16,7 +16,7 @@ class MonthlyFabricTransaction extends Command
      *
      * @var string
      */
-    protected $signature = 'generage:monthly-fabric-transaction';
+    protected $signature = 'generate:monthly-fabric-transaction';
 
     /**
      * The console command description.
@@ -44,7 +44,11 @@ class MonthlyFabricTransaction extends Command
     {
         $service = new MonthlyTransactionService();
 
-        foreach ([1,2,3] as $unit) {
+        foreach ([
+            1,
+            2,
+            3
+        ] as $unit) {
             $mtId = $this->_makeRecord(
                 $service, 
                 $unit, 
@@ -98,18 +102,49 @@ class MonthlyFabricTransaction extends Command
                         "a.id as art_id",
                         "i.id as item_id",
                         "f.unit_id as roll_unit_id",
+                        DB::raw("CASE 
+                            WHEN MIN(f.order_id) IS NULL OR MIN(f.gi_order_id) IS NULL THEN NULL 
+                            WHEN MIN(f.order_id) = MIN(f.gi_order_id) THEN FALSE 
+                            ELSE TRUE 
+                        END AS is_order_changed"),
 
+                        DB::raw("
+                            CASE 
+                                WHEN MIN(f.order_id) IS NULL OR MIN(f.gi_order_id) IS NULL OR MIN(f.order_id) = MIN(f.gi_order_id) THEN NULL
+                                ELSE 
+                                    JSON_ARRAYAGG(
+                                        JSON_OBJECT(
+                                            'gi_order_id', f.gi_order_id,
+                                            'type',
+                                                CASE
+                                                    WHEN f.is_liability = TRUE THEN 'liability'
+                                                    WHEN f.is_headcut = FALSE AND f.is_liability = FALSE AND f.roll_type IN (1,2,3) THEN 'inprocess'
+                                                    WHEN f.is_headcut = TRUE AND f.is_liability = FALSE AND f.roll_type IN (1,2,3) THEN 'non_qc'
+                                                    WHEN f.roll_type = 2 THEN 'claim'
+                                                    ELSE 'unknown'
+                                                END,
+                                            'yards', COALESCE(NULLIF(f.act_yds,0), f.inv_yds),
+                                            'rolls', 1,
+                                            'roll_no', f.roll_no
+                                        )
+                                    ) 
+                            END AS source_history
+                        "),
                         // Liability fabric count
                         DB::raw("SUM(CASE WHEN f.is_liability = true THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as liability"),
+                        DB::raw("SUM(CASE WHEN f.is_liability = true THEN 1 ELSE 0 END) as liability_count"),
                         
                         // Inprocess qty
                         DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess"),
+                        DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 ELSE 0 END) as inprocess_count"),
                         
                         // Inventory Non QC
                         DB::raw("SUM(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as non_qc"),
+                        DB::raw("SUM(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 ELSE 0 END) as non_qc_count"),
                         
                         // Claimed qty and roll count
                         DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claim"),
+                        DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN 1 ELSE 0 END) as claim_count"),
                         
                         // Gate-in details
                         DB::raw("GROUP_CONCAT(DISTINCT gi.id SEPARATOR ', ') as gi_ids")
@@ -170,29 +205,51 @@ class MonthlyFabricTransaction extends Command
                 $grpKey[] = $_key;
             }
 
+            $srcHistory = !is_null($row->source_history) ? collect(json_decode($row->source_history))->groupBy('gi_order_id')->map(function($item, $key) {
+                return [
+                    'gi_order_id' => $key,
+                    'roll_count' => $item->sum('rolls'),
+                    'yards' => $item->sum('yards'),
+                    'rolls' => implode(',', $item->pluck('roll_no')->toArray())
+                ];
+            })->values()->toArray() : null;
+
             $groupedData[$key] = [
-                'issue_key'         => $_key,
-                'unit_id'           => $row->unit_id,
-                'roll_unit_id'      => $row->roll_unit_id,
-                'item_id'           => $row->item_id,
-                'order_id'          => $row->order_id,
-                'art_id'            => $row->art_id,
-                'clr_id'            => $row->clr_id,
-                'liability'         => $row->liability,
-                'inprocess'         => round((float) $row->inprocess, 2),
-                'claim'             => round((float) $row->claim, 2),
-                'non_qc'            => round((float) $row->non_qc, 2),
-                'qc'                => (float) 0,
-                'shade_approved'    => (float) 0,
-                'stock'             => (float) 0,
-                'leftover'          => (float) 0,
-                'issue'             => 0
+                'issue_key'             => $_key,
+                'is_order_changed'      => $row->is_order_changed,
+                'source_history'        => $srcHistory,
+                'unit_id'               => $row->unit_id,
+                'roll_unit_id'          => $row->roll_unit_id,
+                'item_id'               => $row->item_id,
+                'order_id'              => $row->order_id,
+                'art_id'                => $row->art_id,
+                'clr_id'                => $row->clr_id,
+                'liability'             => $row->liability,
+                'liability_count'       => $row->liability_count,
+                'inprocess'             => round((float) $row->inprocess, 2),
+                'inprocess_count'       => $row->inprocess_count,
+                'claim'                 => round((float) $row->claim, 2),
+                'claim_count'           => $row->claim_count,
+                'non_qc'                => round((float) $row->non_qc, 2),
+                'non_qc_count'          => $row->non_qc_count,
+                'qc'                    => (float) 0,
+                'qc_count'              => 0,
+                'shade_approved'        => (float) 0,
+                'shade_approved_count'  => 0,
+                'stock'                 => (float) 0,
+                'stock_count'           => 0,
+                'leftover'              => (float) 0,
+                'leftover_count'        => 0,
+                'issue'                 => 0,
+                'issue_as_rcv'          => 0,
+                'issue_as_rcv_count'    => 0,
             ];
         }
         
         // performing inventory
         $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
                     ->select(
+                        "f.gi_order_id",
                         "inv.unit_id",
                         "inv.order_id",
                         "mo.order_id",
@@ -200,24 +257,131 @@ class MonthlyFabricTransaction extends Command
                         "a.id as art_id",
                         "i.id as item_id",
                         "inv.unit_id as roll_unit_id",
+
+                        DB::raw("CASE 
+                            WHEN f.order_id IS NULL OR f.gi_order_id IS NULL THEN NULL 
+                            WHEN f.order_id = f.gi_order_id THEN FALSE 
+                            ELSE TRUE 
+                        END AS is_order_changed"),
+
+                        DB::raw("
+                            CASE
+                                WHEN MAX(CASE WHEN f.order_id IS NULL OR f.gi_order_id IS NULL OR f.order_id = f.gi_order_id THEN 1 ELSE 0 END) = 1 THEN NULL
+                                ELSE
+                                    JSON_ARRAYAGG(
+                                        JSON_OBJECT(
+                                            'gi_order_id', f.gi_order_id,
+                                            'type',
+                                                CASE
+                                                    WHEN f.is_liability = TRUE THEN 'liability'
+                                                    WHEN f.is_liability = FALSE AND inv.roll_stage = 1 AND inv.is_shade_approve = TRUE THEN 'shade_approved'
+                                                    WHEN f.is_liability = FALSE AND inv.roll_stage = 1 AND inv.is_shade_approve = FALSE THEN 'qc'
+                                                    WHEN f.is_liability = FALSE AND inv.roll_stage = 2 THEN 'stock'
+                                                    WHEN f.is_liability = FALSE AND inv.roll_stage = 3 THEN 'leftover'
+                                                    WHEN f.is_liability = FALSE AND inv.issued_qty IS NOT NULL AND inv.issued_qty <> 0 THEN 'issue_as_rcv'
+                                                    WHEN f.roll_type = 2 THEN 'claim'
+                                                    ELSE 'unknown'
+                                                END,
+                                            'yards', COALESCE(NULLIF(f.act_yds, 0), f.inv_yds),
+                                            'rolls', 1,
+                                            'roll_no', inv.roll
+                                        )
+                                    )
+                            END AS source_history
+                        "),
+
                         DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claim"),
+                        DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN 1 ELSE 0 END) as claim_count"),
                         
                         // Liability order fabric count
                         DB::raw("SUM(CASE WHEN f.is_liability = true THEN inv.remaining_qty ELSE 0 END) as liability"),
+                        DB::raw("SUM(CASE WHEN f.is_liability = true THEN 1 ELSE 0 END) as liability_count"),
                         
                         DB::raw("0 as non_qc_inv"),
 
                         // shade approve inv qty
-                        DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN inv.remaining_qty ELSE 0 END) as shade_approved"),
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 1 
+                                        AND COALESCE(inv.is_shade_approve, 0) = 1 
+                                    THEN COALESCE(inv.remaining_qty, 0) 
+                                    ELSE 0 
+                                END
+                            ) AS shade_approved
+                        "),
+
+                        // Shade Approved (Count)
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 1 
+                                        AND COALESCE(inv.is_shade_approve, 0) = 1 
+                                    THEN 1 
+                                    ELSE 0 
+                                END
+                            ) AS shade_approved_count
+                        "),
                         
-                        // shade not approve inv qty
-                        DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as qc"),
+                        // QC (Yards — Shade Not Approved)
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 1 
+                                        AND COALESCE(inv.is_shade_approve, 0) = 0 
+                                    THEN COALESCE(inv.remaining_qty, 0) 
+                                    ELSE 0 
+                                END
+                            ) AS qc
+                        "),
+
+                        // QC (Count)
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 1 
+                                        AND COALESCE(inv.is_shade_approve, 0) = 0 
+                                    THEN 1 
+                                    ELSE 0 
+                                END
+                            ) AS qc_count
+                        "),
                         
-                        // Stock qty and roll count
-                        DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock"),
+                        // Stock (Yards)
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 2 
+                                    THEN COALESCE(inv.remaining_qty, 0) 
+                                    ELSE 0 
+                                END
+                            ) AS stock
+                        "),
+
+                        // Stock (Count)
+                        DB::raw("
+                            SUM(
+                                CASE 
+                                    WHEN COALESCE(f.is_liability, 0) = 0 
+                                        AND COALESCE(inv.roll_stage, 0) = 2 
+                                    THEN 1 
+                                    ELSE 0 
+                                END
+                            ) AS stock_count
+                        "),
 
                         // Leftover
                         DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
+                        DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN 1 ELSE 0 END) as leftover_count"),
+                        
+                        // Show issued roll as received
+                        DB::raw("SUM(CASE WHEN inv.issued_qty IS NOT NULL AND inv.issued_qty <> 0 THEN inv.issued_qty ELSE 0 END) as issue_as_rcv"),
+                        DB::raw("SUM(CASE WHEN inv.issued_qty IS NOT NULL AND inv.issued_qty <> 0 THEN 1 ELSE 0 END) as issue_as_rcv_count"),
                         
                         // issued qty and roll count
                         DB::raw("SUM(inv.issued_qty) as issue"),
@@ -254,15 +418,10 @@ class MonthlyFabricTransaction extends Command
                     ->where("f.unit_id", $unit)
                     ->where("inv.unit_id", $unit)
                     ->whereNotNull("inv.roll")
-                    ->when($remainingGreaterThenZeroChcek, function ($q) {
-                        // Case TRUE: Must have remaining > 0, only stages 1,2,3
-                        $q->where("inv.remaining_qty", ">", 0)
-                        ->whereIn("inv.roll_stage", [1, 2, 3]);
-                    }, function ($q) {
-                        // Case FALSE: No remaining check, stages 1,2,3,99 allowed
-                        $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
-                    })
+                    ->whereIn("inv.roll_stage", [1, 2, 3, 99])
                     ->where("inv.inspection_type", 'Fabric')
+                    // ->where("gi_order_id", 7254)
+                    // ->whereIn("inv.order_id", [22739])
                     ->where('gi.packing_status', 2);
                     
                     $invQuery = $invQuery->groupBy(
@@ -274,7 +433,6 @@ class MonthlyFabricTransaction extends Command
                     )
                     ->get();
 
-        
         foreach ($invQuery as $row) {
             $key = implode('-', [
                 $row->order_id ?? '-',
@@ -298,32 +456,56 @@ class MonthlyFabricTransaction extends Command
                 $grpKey[] = $_key;
             }
 
+            $srcHistory = !is_null($row->source_history) ? collect(json_decode($row->source_history))->groupBy('gi_order_id')->map(function($item, $key) {
+                return [
+                    'gi_order_id' => $key,
+                    'roll_count' => $item->sum('rolls'),
+                    'yards' => $item->sum('yards'),
+                    'rolls' => implode(',', $item->pluck('roll_no')->toArray())
+                ];
+            })->values()->toArray() : null;
+
             if (!isset($groupedData[$key])) {
                 $groupedData[$key] = [
-                    'issue_key'         => $_key,
-                    'unit_id'           => $row->unit_id,
-                    'roll_unit_id'      => $row->roll_unit_id,
-                    'item_id'           => $row->item_id,
-                    'order_id'          => $row->order_id,
-                    'art_id'            => $row->art_id,
-                    'clr_id'            => $row->clr_id,
-                    'liability'         => $row->liability,
-                    'shade_approved'    => $row->shade_approved,
-                    'qc'                => $row->qc,
-                    'inprocess'         => (float) 0,
-                    'non_qc'            => (float) 0,
-                    'claim'             => (float) $row->claim,
-                    'issue'             => $row->issue,
+                    'issue_key'             => $_key,
+                    'is_order_changed'      => $row->is_order_changed,
+                    'source_history'        => $srcHistory,
+                    'unit_id'               => $row->unit_id,
+                    'roll_unit_id'          => $row->roll_unit_id,
+                    'item_id'               => $row->item_id,
+                    'order_id'              => $row->order_id,
+                    'art_id'                => $row->art_id,
+                    'clr_id'                => $row->clr_id,
+                    'liability'             => $row->liability,
+                    'liability_count'       => $row->liability_count,
+                    'inprocess'             => (float) 0,
+                    'inprocess_count'       => 0,
+                    'non_qc'                => (float) 0,
+                    'non_qc_count'          => 0,
+                    'qc'                    => $row->qc,
+                    'qc_count'              => $row->qc_count,
+                    'shade_approved'        => $row->shade_approved,
+                    'shade_approved_count'  => $row->shade_approved_count,
+                    'stock'                 => $row->stock,
+                    'stock_count'           => $row->stock_count,
+                    'leftover'              => $row->leftover,
+                    'leftover_count'        => $row->leftover_count,
+                    'claim'                 => (float) $row->claim,
+                    'claim_count'           => $row->claim_count,
+                    'issue'                 => $row->issue,
+                    'issue_as_rcv'          => $row->issue_as_rcv,
+                    'issue_as_rcv_count'    => $row->issue_as_rcv_count,
                 ];
             }
 
+            
             if (isset($groupedData[$key])) {
-                if(!isset($groupedData[$key]['leftover'])){
-                    $groupedData[$key]['leftover'] = 0;
-                }
-                if(!isset($groupedData[$key]['stock'])){
-                    $groupedData[$key]['stock'] = 0;
-                }
+                // if(!isset($groupedData[$key]['leftover'])){
+                //     $groupedData[$key]['leftover'] = 0;
+                // }
+                // if(!isset($groupedData[$key]['stock'])){
+                //     $groupedData[$key]['stock'] = 0;
+                // }
                 
                 $groupedData[$key]['liability']         = round((float)$row->liability, 2);
                 $groupedData[$key]['shade_approved']    = round((float)$row->shade_approved, 2);
@@ -331,8 +513,12 @@ class MonthlyFabricTransaction extends Command
                 $groupedData[$key]['stock']             += round((float)$row->stock, 2);
                 $groupedData[$key]['leftover']          += round((float)$row->leftover, 2);
                 $groupedData[$key]['issue']             = round((float)$row->issue, 2);
-            }   
+            }  
+                    // Log::debug( print_r($groupedData, true)); 
         }
+
+        // Log::debug(print_r($groupedData, true));
+        // die();
 
         return $groupedData;
     }

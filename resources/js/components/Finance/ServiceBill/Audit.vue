@@ -183,9 +183,13 @@
                             >
                           </td>
                           <td class="text-center">
-                            <a class="text-primary" @click="fileView(dt.files)">{{
-                              dt.invoice_no
-                            }}</a>
+                            <a
+                              class="text-primary"
+                              v-if="parseFloat(dt.files.length) > 0"
+                              @click="fileView(dt.files)"
+                              >{{ dt.invoice_no }}</a
+                            >
+                            <span v-else>{{ dt.invoice_no }}</span>
                           </td>
                           <td>{{ dt.bill_author }}</td>
                           <td class="text-center">

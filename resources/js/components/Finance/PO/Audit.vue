@@ -281,27 +281,25 @@
                               </a> <hr class="my-1">
                               
                               <!-- Invoices -->
-                              <template v-if="Array.isArray(dt.g_invoice)">
-                                <a
-                                  v-for="(inv, i) in dt.g_invoice"
+                              <template v-if="Array.isArray(dt.g_invoice) && dt.g_invoice.length">
+                                <label for="" v-for="(inv, i) in dt.g_invoice"
                                   :key="'inv-' + i"
                                   class="text-primary border-right pr-2"
-                                  @click="viewFile(inv)"
-                                >
-                                  <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
-                                </a><hr class="my-1">
+                                  @click="viewFile(inv)">
+                                  <a v-if="inv">
+                                    <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
+                                  </a><hr class="my-1">
+                                </label>
+                                
                               </template>
-
                               <!-- VAT files -->
-                              <template v-if="Array.isArray(dt.g_vat)">
-                                <a
-                                  v-for="(vat, i) in dt.g_vat"
-                                  :key="'vat-' + i"
-                                  class="text-primary border-right pr-2"
-                                  @click="viewFile(vat)"
-                                >
-                                  <i class="las la-file-alt"></i> VAT {{ i + 1 }}
-                                </a>
+                              <template v-if="Array.isArray(dt.g_vat) && dt.g_vat.length">
+                                <label for="" v-for="(vat, i) in dt.g_vat"
+                                  :key="'vat-' + i" @click="viewFile(vat)" class="text-primary border-right pr-2">
+                                  <a v-if="vat">
+                                    <i class="las la-file-alt"></i> {{ vat }} {{ i + 1 }}
+                                  </a>
+                                </label>
                               </template>
                             </template>
 

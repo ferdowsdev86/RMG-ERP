@@ -598,7 +598,7 @@ $(document).ready(function () {
                   row += `
                       <td class="font-weight-bold text-primary">${total}</td>
                       <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
-                      <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
+                      <td><input type="number" class="form-control amount" value="${amount*3}" name="amount[${trade.id}]" readonly></td>
                       <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
                   </tr>`;
 
@@ -1084,6 +1084,10 @@ $(document).ready(function () {
                               timer: 2000, // ⏱ auto-close after 2 seconds
                               timerProgressBar: true, // optional progress bar
                           });
+
+                          window.location.href = "{{ url('incentive-allocations-list') }}";
+
+
 
                         } else {
                         Swal.fire({

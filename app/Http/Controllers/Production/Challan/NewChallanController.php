@@ -1702,7 +1702,9 @@ class NewChallanController extends Controller
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
             // $po_orders = $this->_getPoOrder($data['master_data']->unit_id, $data['master_data']->mr_buyer_b_id)['value'] ?? null;
             $data['child_data'] = DB::table('mbm_production.pr_challan_child as c')
-                ->select("c.*", "br.br_name as brand", 's.stl_no', 's.stl_description', 'd.clr_name', 'po.po_delivery_country', 'po.po_no', 'po.po_qty', 'o.order_code')
+                ->select("c.*", "br.br_name as brand", 's.stl_no', 's.stl_description', 'd.clr_name',
+                 DB::raw("CASE WHEN po.po_delivery_country = 105 THEN 195 ELSE po.po_delivery_country END as po_delivery_country"),
+                  'po.po_no', 'po.po_qty', 'o.order_code')
                 ->leftJoin('mr_purchase_order as po', 'po.po_id','c.po_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id','po.mr_order_entry_order_id')
                 ->leftJoin('mr_brand as br', 'br.br_id', 'o.mr_brand_br_id')

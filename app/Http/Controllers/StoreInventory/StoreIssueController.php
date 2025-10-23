@@ -962,10 +962,6 @@ class StoreIssueController extends Controller
                 return $q;
             });
 
-            $issue->article_name = $details->first()->article_name ?? '';
-            $issue->order_qty = $details->first()->order_qty ?? '';
-            $issue->approved_consumption = $details->first()->approved_consumption ?? '';
-
             // dd($details->toArray());
 
             $totalRolls = [];
@@ -991,6 +987,10 @@ class StoreIssueController extends Controller
             $issue->total_qty = collect($totalRolls)->sum('qty') ?? 0;
             $issue->total_stock = collect($totalRolls)->sum('stock') ?? 0;
             $issue->color_name = collect($details)->pluck('color_name')->unique()->implode(',') ?? '';
+            $issue->item_name = collect($details)->pluck('item_name')->unique()->implode(',') ?? '';
+            $issue->article_name = collect($details)->pluck('article_name')->unique()->implode(',') ?? '';
+            $issue->order_qty = collect($details)->pluck('order_qty')->unique()->implode(',') ?? '';
+            $issue->approved_consumption = collect($details)->pluck('approved_consumption')->unique()->implode(',') ?? '';
 
             // dd($issue);
 

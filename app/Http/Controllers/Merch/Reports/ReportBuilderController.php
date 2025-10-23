@@ -6805,13 +6805,13 @@ class ReportBuilderController extends Controller
              GROUP BY po_id
             ) as dp_sewing";
 
-        $dpWash = "
-            (SELECT po_id, SUM(prod_qty - rewash_qty) as total 
-             FROM daily_productions 
-             WHERE status = 'Out' AND mr_operation_type_id = 9 
-             AND wash_send_unit_id NOT IN (17, 8) $dateFilter 
-             GROUP BY po_id
-            ) as dp_wash";
+        // $dpWash = "
+        //     (SELECT po_id, SUM(prod_qty - rewash_qty) as total 
+        //      FROM daily_productions 
+        //      WHERE status = 'Out' AND mr_operation_type_id = 9 
+        //      AND wash_send_unit_id NOT IN (17, 8) $dateFilter 
+        //      GROUP BY po_id
+        //     ) as dp_wash";
 
         $dpFinishing = "
             (SELECT po_id, SUM(prod_qty) as total 
@@ -6840,9 +6840,10 @@ class ReportBuilderController extends Controller
                 'a.po_qty',
                 'b.order_qty',
                 'b.os_status',
+                'a.wash_delivery_qty as po_wash',
                 DB::raw('COALESCE(dp_cutting.total, 0) as po_cutting'),
                 DB::raw('COALESCE(dp_sewing.total, 0) as po_sewing'),
-                DB::raw('COALESCE(dp_wash.total, 0) as po_wash'),
+                // DB::raw('COALESCE(dp_wash.total, 0) as po_wash'),
                 DB::raw('COALESCE(dp_finishing.total, 0) as po_finishing'),
                 DB::raw('COALESCE(dp_packing.total, 0) as po_packing'),
                 DB::raw('dp_packing_date.first_date as po_packing_date'),
@@ -6858,7 +6859,7 @@ class ReportBuilderController extends Controller
             ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 3 GROUP BY po_id) as dp_finishing"), 'a.po_id', '=', 'dp_finishing.po_id')*/
             ->leftJoin(DB::raw($dpCutting), 'a.po_id', '=', 'dp_cutting.po_id')
             ->leftJoin(DB::raw($dpSewing), 'a.po_id', '=', 'dp_sewing.po_id')
-            ->leftJoin(DB::raw($dpWash), 'a.po_id', '=', 'dp_wash.po_id')
+            // ->leftJoin(DB::raw($dpWash), 'a.po_id', '=', 'dp_wash.po_id')
             ->leftJoin(DB::raw($dpFinishing), 'a.po_id', '=', 'dp_finishing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, SUM(packing_qty) as total FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing"), 'a.po_id', '=', 'dp_packing.po_id')
             ->leftJoin(DB::raw("(SELECT po_id, MIN(DATE_FORMAT(packing_date,'%Y-%m-%d')) as first_date FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing_date"), 'a.po_id', '=', 'dp_packing_date.po_id')

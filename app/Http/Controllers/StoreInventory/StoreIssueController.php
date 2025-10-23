@@ -946,6 +946,7 @@ class StoreIssueController extends Controller
                 $q->available_qty = $requisitionDetails->available_qty ?? '';
                 $q->total_qty = $requisitionDetails->qty ?? '';
                 $q->today_issue = $q->qty ?? '';
+                $q->approved_consumption = $q->approved_consumption ?? '';
                 $seg = [];
                 if ($q->qty_seg == null) {
                     $q->roll_qty = 1;
@@ -960,6 +961,10 @@ class StoreIssueController extends Controller
                 $q->remarks = $requisitionDetails->remarks ?? '';
                 return $q;
             });
+
+            $issue->article_name = $details->first()->article_name ?? '';
+            $issue->order_qty = $details->first()->order_qty ?? '';
+            $issue->approved_consumption = $details->first()->approved_consumption ?? '';
 
             // dd($details->toArray());
 

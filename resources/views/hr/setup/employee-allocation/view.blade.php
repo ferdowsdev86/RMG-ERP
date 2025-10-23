@@ -116,6 +116,11 @@
     margin-bottom: 20px;
   }
 
+  .report-info {
+    width: 100%;
+  }
+
+
   @media print {
       .no-print {
           display: none !important;
@@ -148,57 +153,63 @@
 
       </div>
 
-
       <div class="report-info">
-          <div class="d-flex justify-content-between align-items-start flex-wrap w-100">
-              <!-- Left Side -->
-              <div class="flex-grow-1 me-4">
-                  <div class="d-flex gap-1 mb-2">
-                      <i class="fa fa-industry text-primary"></i>
-                      Line No: <span class="text-success">{{ $incentiveData->hr_line_name ?? '-' }}</span>
-                  </div>
-                  <div class="mb-2">
-                      <i class="fa fa-users text-primary"></i> Buyer Name: <span class="text-success">{{ $incentiveData->buyers ?? '-' }}</span>
-                  </div>
-                  <div class="mb-2">
-                      <i class="fa fa-tag text-primary"></i> Style No: <span class="text-success">{{ $incentiveData->style_nos ?? '-' }}</span>
-                  </div>
-                  <div class="mb-2">
-                      <i class="fa fa-calendar text-primary"></i> Bill Period: <span class="text-success">{{ $incentiveData->dates ?? '-' }}</span>
-                  </div>
-              </div>
-
-              <!-- Right Side -->
-              <div class="flex-shrink-0 text-end">
-                  @php
-                      $efficiencies = json_decode($incentiveData->efficiency_info, true);
-                      $totalAvg = 0;
-                      $count = 0;
-                  @endphp
-
-                  @if(!empty($efficiencies))
-                      <div class="eff-block-wrapper">
-                          @foreach($efficiencies as $eff)
-                              <div class="eff-block">
-                                  {{ \Carbon\Carbon::parse($eff['report_date'])->format('d-m-y') }} : {{ number_format($eff['avg_efficiency'], 2) }}%
-                              </div>
-                              @php
-                                  $totalAvg += $eff['avg_efficiency'];
-                                  $count++;
-                              @endphp
-                          @endforeach
-                          <div class="eff-block mt-2">
-                              <strong>Avg Efficiency :</strong> {{ $count ? number_format($totalAvg / $count, 2) : 0 }}%
-                          </div>
-                      </div>
-                  @else
-                      <div class="eff-block">
-                          <strong>No efficiency data available</strong>
-                      </div>
-                  @endif
-              </div>
+        <div class="d-flex justify-content-between align-items-start w-100 flex-nowrap">
+          <!-- Left Side -->
+          <div class="pe-4 flex-grow-1">
+            <div class="d-flex gap-1 mb-2">
+              <i class="fa fa-industry text-primary"></i>
+              Line No: <span class="text-success">{{ $incentiveData->hr_line_name ?? '-' }}</span>
+            </div>
+            <div class="mb-2">
+              <i class="fa fa-users text-primary"></i> Buyer Name:
+              <span class="text-success">{{ $incentiveData->buyers ?? '-' }}</span>
+            </div>
+            <div class="mb-2">
+              <i class="fa fa-tag text-primary"></i> Style No:
+              <span class="text-success">{{ $incentiveData->style_nos ?? '-' }}</span>
+            </div>
+            <div class="mb-2">
+              <i class="fa fa-calendar text-primary"></i> Bill Period:
+              <span class="text-success">{{ $incentiveData->dates ?? '-' }}</span>
+            </div>
           </div>
+
+          <!-- Right Side -->
+          <div class="text-end" style="width: 280px;">
+            @php
+                $efficiencies = json_decode($incentiveData->efficiency_info, true);
+                $totalAvg = 0;
+                $count = 0;
+            @endphp
+
+            @if(!empty($efficiencies))
+              <div class="eff-block-wrapper">
+                @foreach($efficiencies as $eff)
+                  <div class="eff-block">
+                    {{ \Carbon\Carbon::parse($eff['report_date'])->format('d-m-y') }} :
+                    {{ number_format($eff['avg_efficiency'], 2) }}%
+                  </div>
+                  @php
+                    $totalAvg += $eff['avg_efficiency'];
+                    $count++;
+                  @endphp
+                @endforeach
+                <div class="eff-block mt-2">
+                  <strong>Avg Efficiency :</strong>
+                  {{ $count ? number_format($totalAvg / $count, 2) : 0 }}%
+                </div>
+              </div>
+            @else
+              <div class="eff-block">
+                <strong>No efficiency data available</strong>
+              </div>
+            @endif
+          </div>
+        </div>
       </div>
+
+
 
 
 
@@ -231,7 +242,7 @@
                 @php
                   $tradeTotal = 0;
                   $tradeAmount = 0;
-                  $amount = $trade->rate * $trade->total_employees;
+                  $amount = $trade->rate * $trade->total_employees*3;
                 @endphp
                 <tr>
                   <td>{{$key++}}</td>

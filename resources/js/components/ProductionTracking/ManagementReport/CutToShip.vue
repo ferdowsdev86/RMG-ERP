@@ -86,8 +86,8 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.product_type }}</td>
-                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
-                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center; cursor:pointer" class="text-success" @click="orderHistory(order)">
+                                                    <td nowrap v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.season_name }}</td>
+                                                    <td nowrap v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center; cursor:pointer" class="text-success" @click="orderHistory(order)">
                                                         <a data-toggle="tooltip" data-placement="top" title="Order Details" data-original-title="">
                                                             {{ order.order_no }}
                                                         </a>
@@ -131,13 +131,13 @@
                                                         <a v-else>0</a>
                                                     </td>
                                                     <td style="text-align:center;" :style="po.po_opr_color == '9'?'background:#f7f7d9;':''">
-                                                        <a v-if="Math.abs(po.po_wash) > 0 || viewType == 'edit'" class="cursor-pointer" @click="onClickProductionHistory(po, '9')" style="text-align:center;" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_wash) > parseInt(po.po_sewing)?'text-red fwb':''">
+                                                        <a v-if="Math.abs(po.po_wash) > 0 || viewType == 'edit'" class="cursor-pointer" @click="onClickWashHistory(po, '9')" style="text-align:center;" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_wash) > parseInt(po.po_sewing)?'text-red fwb':''">
                                                             {{ Math.abs(po.po_wash) > 0 ? po.po_wash : 0 }}
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">
-                                                        <a v-if="Math.abs(po.wash_wip) > 0 || viewType == 'edit'"  class="cursor-pointer" @click="onClickProductionHistory(po, '9')">
+                                                        <a v-if="Math.abs(po.wash_wip) > 0 || viewType == 'edit'"  class="cursor-pointer" @click="onClickWashHistory(po, '9')">
                                                             {{ Math.abs(po.wash_wip) > 0 ? po.wash_wip : 0 }}
                                                         </a>
                                                         <a v-else>0</a>
@@ -232,7 +232,7 @@
                                                         <b v-if="viewInfo.opr == '9'">Wash </b>
                                                         <b v-if="viewInfo.opr == '1'">Cutting </b>
                                                         {{ key }} &nbsp; &nbsp;
-                                                        <div v-if="viewType == 'edit'" class="add_item_new">
+                                                        <div v-if="viewType == 'edit' && viewInfo.opr != '9'" class="add_item_new">
                                                             <button @click="onClickEntryProd(key, lists.values)" class="btn btn-sm btn-outline-primary"><i class="ace-icon fa fa-plus f-14"></i> Add New {{ key }}</button>
                                                         </div>
                                                     </th>
@@ -243,7 +243,7 @@
                                                 <tr v-for="(d,j) in lists.values">
                                                     <td>{{ ++j }}</td>
                                                     <td>
-                                                        <input @input="onInputProdDate(d)" v-if="viewType == 'edit' && d.edit_category == 'new'" type="date" class="form-control" v-model="d.prod_date">
+                                                        <input @input="onInputProdDate(d)" v-if="viewType == 'edit' && d.edit_category == 'new' && viewInfo.opr != '9'" type="date" class="form-control" v-model="d.prod_date">
                                                         <p v-else>{{ d.prod_date }}</p>
                                                     </td>
                                                     <td>
@@ -251,7 +251,7 @@
                                                     </td>
                                                     <td>
                                                         <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ viewInfo.opr == 9 && key == 'OUT' && viewInfo.out_line ? viewInfo.out_line.line : d.line_name }}</p>
-                                                        <template v-else-if="viewType == 'edit' && d.edit_category == 'new'">
+                                                        <template v-else-if="viewType == 'edit' && d.edit_category == 'new' && viewInfo.opr != '9'">
                                                             <p v-if="d.loader_date_flag" class="text-red" v-html="d.loader_date_msg"></p>
                                                             <v-select v-else v-model="d.pt_daily_line_target_id" label="line_name" :reduce="line => line.pt_daily_line_target_id" :options="d.line_list" id="pt_line" placeholder="Type to search line ...">
                                                             </v-select>
@@ -260,7 +260,7 @@
                                                     <td>{{ d.e_clr_name }}</td>
                                                     <td>
                                                         <p v-if="viewType == 'view'">{{ d.prod_qty }}</p>
-                                                        <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="d.prod_qty" @input="onInputQty(lists)" :disabled="d.is_edit_disable || d.pt_daily_line_target_id == null">
+                                                        <input v-if="viewType == 'edit' && viewInfo.opr != '9'" type="number" class="form-control" v-model="d.prod_qty" @input="onInputQty(lists)" :disabled="d.is_edit_disable || d.pt_daily_line_target_id == null">
                                                     </td>
                                                     <td>
                                                         <a class="text-success" v-if="d.history != null" @click="modifyHistory(d.id)">
@@ -293,7 +293,7 @@
                                           </tbody>
                                        </table>
                                     </div>
-                                    <div class="panel-footer" v-if="viewType == 'edit'">
+                                    <div class="panel-footer" v-if="viewType == 'edit' && viewInfo.opr != '9'">
                                         <div class="btn-section">
                                             <div class="submit-invoice invoice-save-btn pull-left p-2">
                                                 <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button>
@@ -418,6 +418,39 @@ export default {
             $("#viewModal").modal('show');
             self.prod_date = null;
             axios.get("/production/reports/po-wise-production-history", {
+                params: {
+                    po_id: data.po_id,
+                    opr_id: opr,
+                    view_type: self.viewType,
+                    prod_unit_id: self.fields.unit_id
+                },
+            })
+            .then((response) => {
+                // console.log(response.data)
+                if (response.data.type === "success") {
+                    self.viewInfo.info = response.data.values;
+                    self.viewInfo.out_line = response.data.out_line
+                    if(self.viewType == 'edit'){
+                        self.viewInfo.data = data;
+                    }
+                    self.viewInfo.loader = false;
+                } else {
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        onClickWashHistory(data, opr){
+            let self = this;
+            self.viewInfo.opr = opr;
+            self.viewInfo.prod_unit_id = self.fields.unit_id
+            self.viewInfo.po_no = data.po_no;
+            self.viewInfo.loader = true;
+            $("#viewModal").modal('show');
+            self.prod_date = null;
+            axios.get("/production/reports/po-unit-wise-production-history", {
                 params: {
                     po_id: data.po_id,
                     opr_id: opr,

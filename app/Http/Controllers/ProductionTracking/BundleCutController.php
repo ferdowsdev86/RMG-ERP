@@ -423,7 +423,7 @@ class BundleCutController extends Controller
     public function getRecords(int $id)
     {
         $records = DB::table('mbm_production.bundle_cut_size_shade AS csz')
-            ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'm.stl_id', 'ms.stl_no',
+            ->select('csz.id as ssid', 'm.id', 'm.code', 'm.cut_no', 'cpms.st_ls', 'm.stl_id', 'ms.stl_no',
             'csz.po_id', 'm.body', 'm.start_no','m.bundle_category','csz.po_info',
              'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
               'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
@@ -489,6 +489,7 @@ class BundleCutController extends Controller
         $data['num_of_item'] = $records->first()->num_of_item;
         $data['code'] = $records->first()->code;
         $data['cut_no'] = $records->first()->cut_no;
+        $data['st_ls'] = $records->first()->st_ls??'-';
         $data['stl_id'] = $records->first()->stl_id;
         $data['po_id'] = $records->first()->po_id;
         // $data['clr_name'] = $records->first()->clr_name;

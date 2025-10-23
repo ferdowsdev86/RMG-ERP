@@ -470,8 +470,15 @@
                                                     <template v-if="Object.values(fields.po_sizes).length > 0">
                                                         <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
                                                             <td colspan="2" class="text-center" nowrap="">
-                                                                <a v-if="data.cutting_po_lock_status" @click="onClickPoManage(item)"><span class="badge" :class="item.cutting_status == 1?'badge-danger':'badge-success'">{{ item.cutting_status == 1?'Lock':'Open'}}</span></a>
-                                                                <span v-else><span class="badge" :class="item.cutting_status == 0?'badge-success':'badge-danger'">{{ item.cutting_status == 0?'Open':'Lock'}}</span></span>
+                                                                <template v-if="modalType == 'Edit'">
+                                                                    <a v-if="data.cutting_po_lock_status && item.cutting_status != 2" @click="onClickPoManage(item)"><span class="badge" :class="item.cutting_status == 1?'badge-danger':'badge-success'">
+                                                                        {{ item.cutting_status == 0 ? 'Open' : (item.cutting_status == 2 ? 'Completed' : 'Lock') }}
+                                                                    </span></a>
+                                                                    <span v-else><span class="badge" :class="item.cutting_status == 0?'badge-success':'badge-danger'">
+                                                                        {{ item.cutting_status == 0 ? 'Open' : (item.cutting_status == 2 ? 'Completed' : 'Lock') }}
+
+                                                                    </span></span>
+                                                                </template>
                                                                 {{ i+1 }}
                                                             </td>
                                                             <td>
@@ -658,7 +665,7 @@
 
                                                                 <tr  v-for="(st,j) in item.statements" :key="i+'_'+j+'_mark_st'">
                                                                     <td>
-                                                                        <span v-if="typeof statements_sl[st.id] !== 'undefined'">CL#{{ parseInt(statements_sl[st.id]+1) }}</span>
+                                                                        <span v-if="st.st_ls != null">CL#{{ st.st_ls }}</span>
                                                                     </td>
                                                                     <td class="text-center p-0" style="white-space:nowrap !important;">
                                                                          <template v-if="parseInt(st.cad_status) === 0">
@@ -3703,11 +3710,29 @@ export default {
             });
         },
         onClickPoManage(po) {
-            console.log(po)
+            // console.log(po)
+            let poStatus = 'Open';
             if(po.cutting_status == 0) {
-                po.cutting_status = 1;
-            }else {
-                po.cutting_status = 0;
+                poStatus = 'Lock';
+            }
+
+            if (confirm(`Are you sure you want to  '${poStatus}' this PO '${po.po_no}'?`)) {
+                axios.post(this.base_url+`/production/cut-plan-po-status-update`, {'po_id':po.po_id})
+                    .then(res => {
+                        // console.log(res)
+                        $.notify(res.data.message, res.data.type);
+                        if (res.data.type == 'success') {
+                            po.cutting_status = res.data.value;
+                        }
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data) {
+                            $.notify(err.response.data.message, err.response.data.type);
+                        } else {
+                            // fallback error message
+                            $.notify('Something went wrong', 'error');
+                        }
+                    });
             }
         }
     }

@@ -102,7 +102,7 @@
                                         <table class="table table-bordered table-sm" style="width:100%;">
                                             <thead>
                                                 <tr>
-                                                    <th width="20px">{{ bundle_recode.cut_no }}{{ bundle_recode.st_marker_no }}</th>
+                                                    <th width="20px" nowrap>{{ bundle_recode.cut_no }}{{ bundle_recode.st_marker_no }} / CL#{{bundle_recode.st_ls}}</th>
                                                     <th style="text-align: center;">PO</th>
                                                     <th style="text-align: center;" v-for="size in item.bundle_sizes" :key="size.size_no">
                                                         {{ size.size_no }}

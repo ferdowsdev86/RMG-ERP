@@ -21,17 +21,21 @@ use App\Services\StoreInventory\StoreService;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\InspectionResult;
 use App\Exports\BillReceive\ReportBuilderExport;
+use App\Services\StoreInventory\MonthlyTransactionService;
 use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
 class ReportBuilderController extends Controller
 {
     protected $storeService;
 
-    public function __construct(StoreService $storeService)
+    protected $fabricTransactionService;
+
+    public function __construct(StoreService $storeService, MonthlyTransactionService $fabricTransactionService)
     {
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 3000);
         $this->storeService = $storeService;
+        $this->fabricTransactionService = $fabricTransactionService;
     }
 
 
@@ -379,7 +383,43 @@ class ReportBuilderController extends Controller
                 // }
 
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'fabric_reconcilition_report') {
+
+                $urldata = http_build_query($input) . "\n";
+                // $input['columns']  = collect($input['columns'])->sortBy('sl');
+
+                $result['input']    = $input;
+
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (request()->type == 'as_of') {
+                    $result['data'] = $this->fabricTransactionService->getMonthlyFabricTransactionAsOf(request()->unit, request()->to_date, request()->orders, MonthlyTransactionService::REPORT_TYPE_AUDIT);
+
+                    return response()->json($result, 200);
+                }
+                if (request()->type == 'date_range') {
+                    $result['data'] = $this->fabricTransactionService->getMonthlyFabricTransactionByDateRange(request()->unit, request()->from_date, request()->to_date, request()->orders, MonthlyTransactionService::REPORT_TYPE_AUDIT);
+
+                    return response()->json($result, 200);
+                }
+            } elseif ($input['report_type'] == 'fabric_transaction_report') {
+                $urldata = http_build_query($input) . "\n";
+                // $input['columns']  = collect($input['columns'])->sortBy('sl');
+
+                $result['input']    = $input;
+
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (request()->type == 'as_of') {
+                    $result['data'] = $this->fabricTransactionService->getMonthlyFabricTransactionAsOf(request()->unit, request()->to_date, request()->orders, MonthlyTransactionService::REPORT_TYPE_STORE);
+
+                    return response()->json($result, 200);
+                }
+                if (request()->type == 'date_range') {
+                    $result['data'] = $this->fabricTransactionService->getMonthlyFabricTransactionByDateRange(request()->unit, request()->from_date, request()->to_date, request()->orders, MonthlyTransactionService::REPORT_TYPE_STORE);
+
+                    return response()->json($result, 200);
+                }
             }
+
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');

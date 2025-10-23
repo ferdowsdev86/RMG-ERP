@@ -163,7 +163,7 @@ class MonthlyTransactionService
         if ($isStartOfMonth) {
             // month year snapshot is the opening
             $opening = $openingOrPreOpening;
-            $runningData = $this->_gatherDataByDateRange($units, $fromDate, $toDate, $orders)->toArray();
+            $runningData = $this->_gatherDataByDateRange($units, $fromDate, $toDate, $orders, $type)->toArray();
             if ($type == MonthlyTransactionService::REPORT_TYPE_AUDIT) {
                 $runningData = $this->_stuffingPrecostingNRate($runningData);
             }
@@ -179,12 +179,12 @@ class MonthlyTransactionService
             $dateEnd = Carbon::parse($fromDate)->subDay();
             
             $opening = $openingOrPreOpening;
-            $runningDataForOpening = $this->_gatherDataByDateRange($units, $dateStart, $dateEnd, $orders);
+            $runningDataForOpening = $this->_gatherDataByDateRange($units, $dateStart, $dateEnd, $orders, $type);
 
             $opening = $this->_mergeOpeningNRunningForOpening($opening, $runningDataForOpening, $type);
 
             // dump($opening);
-            $runningData = $this->_gatherDataByDateRange($units, $fromDate, $toDate, $orders);
+            $runningData = $this->_gatherDataByDateRange($units, $fromDate, $toDate, $orders, $type);
             if ($type == MonthlyTransactionService::REPORT_TYPE_AUDIT) {
                 $runningData = $this->_stuffingPrecostingNRate($runningData->toArray());
             }
@@ -267,7 +267,7 @@ class MonthlyTransactionService
             $firstDate = Carbon::createFromFormat('Y-m', $maxMonthYear)->startOfMonth()->format("Y-m-d");
         }
 
-        $runningData = $this->_gatherDataByDateRange($units, $firstDate, $toDate, $orders)->toArray();
+        $runningData = $this->_gatherDataByDateRange($units, $firstDate, $toDate, $orders, $type)->toArray();
 
         $opening = null;
         $opening = $openingOrPreOpening;
@@ -284,7 +284,7 @@ class MonthlyTransactionService
         $keys1 = collect($data1)->pluck('grp_key');
         $keys2 = collect($data2)->pluck('grp_key');
 
-        $keys = $keys1->merge($keys2);
+        $keys = $keys1->merge($keys2)->unique();
 
         $data = [];
 
@@ -422,6 +422,10 @@ class MonthlyTransactionService
                         'opening' => 0,
                         'received' => $data1[$key]['closing']
                     ]);
+
+                    // if ($data1[$key]['issue'] > 0) {
+                    //     $item['received'] += $data1[$key]['issue'];
+                    // }
                 }
             }
 
@@ -454,6 +458,13 @@ class MonthlyTransactionService
             // if ($item['issue'] > 0 && $item['opening'] == 0) {
             //     $item['received'] += $item['issue'];
             // }
+
+            if ($for == 'as_of') {
+                if ($data1[$key]['issue'] > 0) {
+                    $item['received'] += $item['issue'];
+                }
+            }
+
             if ($item['issue'] > 0 && $item['opening'] != 0) {
                 $item['opening'] += $item['issue'];
             }
@@ -627,7 +638,7 @@ class MonthlyTransactionService
         $runningKeys = $runningDataForOpening->pluck('grp_key');
         
         $data = [];
-        $openingKeys->merge($runningKeys)->map(function ($key) use (&$data, $opening, $runningDataForOpening) {
+        $openingKeys->merge($runningKeys)->unique()->map(function ($key) use (&$data, $opening, $runningDataForOpening) {
             $data[$key] = [
                 "unit_id" => null,
                 "stl_no" => null,
@@ -744,7 +755,7 @@ class MonthlyTransactionService
      * @param $orders
      * @return Collection
      */
-    private function _gatherDataByDateRange(array $unit, $fromDate, $toDate, $orders = []): Collection
+    private function _gatherDataByDateRange(array $unit, $fromDate, $toDate, $orders = [], $type): Collection
     {
         // dd($unit, $fromDate, $toDate, $orders);
         $groupedData = [];
@@ -1050,7 +1061,7 @@ class MonthlyTransactionService
                 $groupedData[$key]['closing']               = $row->closing;
                 $groupedData[$key]['received']              = ($row->liability + $row->shade_approved + $row->qc + $row->stock + $row->leftover + $row->additional_rcv);
                 $groupedData[$key]['received_from_others']  = $row->received_from_others;
-            }   
+            }
 
             // dump($groupedData[$key]);
         }

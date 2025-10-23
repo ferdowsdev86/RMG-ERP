@@ -264,7 +264,7 @@
                                             <td colspan="3"></td>
                                             <td class="text-right"><b>{{ pi_summary.net_fob }}</b></td>
                                             <td colspan="2"></td>
-                                            <td><b>{{ pi_summary.total_value }}</b></td>
+                                            <td><b>{{ pi_summary.net_fob }}</b></td>
                                             <td><b :class="(summary.total_value - pi_summary.total_value) < 0?'text-red':'text-success'">{{ (summary.total_value - pi_summary.total_value).toFixed(2) }}</b></td>
                                         </tr>
                                         <tr>
@@ -279,7 +279,7 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ pi_summary.buyer_fob }}</b></td>
+                                            <td class="text-right"><b>{{ buyer_commission() > 0?summary.buyer_fob:buyer_commission() }}</b></td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
@@ -294,7 +294,7 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ pi_summary.agent_fob }}</b></td>
+                                            <td class="text-right"><b>{{ agent_commission() > 0?summary.buyer_fob:agent_commission() }}</b></td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr class="sticky-bottom">
@@ -304,7 +304,7 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ pi_summary.total_fob }}</b></td>
+                                            <td class="text-right"><b>{{ summary.total_fob }}</b></td>
                                             <td colspan="4"></td>
                                         </tr>
                                     </tbody>
@@ -476,11 +476,12 @@
 
                 const postCmTotal = cm + postCM;
                 const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
-
+                let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
-                this.post_cm = postCmTotal.toFixed(2);
+                // this.post_cm = postCmTotal.toFixed(2);
+                this.post_cm = postCalCM.toFixed(4);
                 this.pi_summary.net_fob = netFob.toFixed(4);
 
                 // Buyer commission

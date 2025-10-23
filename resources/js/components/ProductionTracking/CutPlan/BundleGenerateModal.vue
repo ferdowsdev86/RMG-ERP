@@ -35,6 +35,7 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center">Cut No</th>
+                                            <th class="text-center">Cut SL</th>
                                             <th class="text-center">Code</th>
                                             <th class="text-center">Cutting No</th>
                                             <th class="text-center">Shrinkage</th>
@@ -59,6 +60,7 @@
                                                     </div>
                                                     <strong v-else>{{ cut.cut_no }}</strong>
                                                 </td>
+                                                <td class="text-center">CL#{{marker.st_ls}}</td>
                                                 <td class="text-center">
                                                     {{ marker.code }}
                                                 </td>
@@ -147,7 +149,7 @@
                                             </tr>
                                         </template>
                                         <tr v-if="marker_statements.cuts.length === 0">
-                                            <td colspan="10"><h4 class="text-center">No data found!</h4></td>
+                                            <td colspan="11"><h4 class="text-center">No data found!</h4></td>
                                         </tr>
                                     </tbody>
                                 </table>

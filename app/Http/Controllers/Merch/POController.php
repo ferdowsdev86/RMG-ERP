@@ -691,22 +691,25 @@ class POController extends Controller
                     'hanger_status',
                     'ship_priority_flag',
                     'vendor_code',
-                    'seller'
+                    'seller',
+                    'cutting_status'
                 ],
                 "desc"
             );
+
             $polist = collect($polist)->sortBy('po_ex_fty');
             $poIds = collect($polist)->pluck("id");
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
             $checkProdIds = $polist->pluck('id')->unique();
             // dd($polist, $checkProdIds);
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                /*$poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
                     ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
                     ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
                     ->whereIn('cpps.po_id', $checkProdIds)
                     ->get()
-                    ->keyBy('po_id');
+                    ->keyBy('po_id');*/
+                $poCutting = [];
 
                 // check production
                 $poProduction = DB::table('daily_productions')
@@ -721,21 +724,21 @@ class POController extends Controller
             $polist = collect($polist)->map(function ($q) use ($poFile, $poCutting, $poProduction) {
                 $q->files = $poFile[$q->id] ?? [];
                 $q->po_plan = 0;
-                if(isset($poProduction[$q->id])){
-                    $q->error_message = 'This PO has already completed cutting';
-                    $q->po_plan = 3;
-                }elseif(isset($poCutting[$q->id])){
-                    if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
-                        $q->error_message = 'This PO has already completed cut marker';
-                    $q->po_plan = 2;
+                if($q->cutting_status != 0){
+                    if($q->cutting_status == 2){
+                        $q->error_message = 'This PO has already completed cutting';
+                        $q->po_plan = 2;
                     }else{
                         $q->error_message = 'This PO is already planning to cut';
                         $q->po_plan = 1;
                     }
+                }elseif(isset($poProduction[$q->id])){
+                    $q->error_message = 'This PO has already completed cutting';
+                    $q->po_plan = 3;
                 }
                 return $q;
             });
-
+            // dd($polist);
             $totalPoQty = collect($polist)->sum("po_qty") ?? 0;
 
             $getColor = collect(material_color_by_id())->pluck(
@@ -1193,6 +1196,7 @@ class POController extends Controller
             $getPurchase = DB::table("mr_purchase_order")
                 ->select("po_id")
                 ->where("mr_order_entry_order_id", $request->order_id)
+                ->where("cutting_status", 0)
                 ->where("sent_commercial", "!=", 1)
                 ->where("lock_status", "!=", 1)
                 ->get();

@@ -130,7 +130,7 @@ class CuttingMonitoringReportController extends Controller
         GROUP BY
             COALESCE(h.hr_line_name, 'Unknown'), s.stl_no, rt.clr_name, rt.clr_addt_name, rt.order_qty, rt.required_fabric_yds, rt.issued_fabric_yds, rt.balance_yds, rt.order_delivery_date
         ORDER BY
-            COALESCE(h.hr_line_name, 'Unknown'), s.stl_no, CONCAT(rt.clr_name, ' - ', rt.clr_addt_name)
+            h.serial, s.stl_no, CONCAT(rt.clr_name, ' - ', rt.clr_addt_name)
         ";
 
         $data = collect(DB::select($sql, $bindings));

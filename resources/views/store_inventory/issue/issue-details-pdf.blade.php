@@ -24,7 +24,7 @@
         <tr>
             <td><strong>Order:</strong> {{ $issue->order_no ?? '' }}</td>
             <td><strong>Style:</strong> {{ $issue->style_no ?? '' }}</td>
-            <td><strong>Item:</strong> {{ $issue->requisition_item ?? '' }}</td>
+            <td><strong>Item:</strong> {{ $issue->item_name ?? '' }}</td>
         </tr>
         <tr>
             <td><strong>Buyer:</strong> {{ $issue->buyer_name ?? '' }}</td>

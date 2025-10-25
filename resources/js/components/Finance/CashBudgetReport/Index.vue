@@ -250,7 +250,7 @@ import * as XLSX from "xlsx";
 import moment from "moment";
 import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
 export default {
-  name: "MonthlyBudgetReport",
+  name: "CashBudget",
   components: { PaymentJournal },
   data() {
     return {

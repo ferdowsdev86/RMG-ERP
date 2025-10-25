@@ -5,7 +5,7 @@
 <div class="main-content">
     <div class="main-content-inner">
         @include('inc/message')
-        <cash-budget-report :units="{{ json_encode($units) }}" :cost_centers="{{ json_encode($cost_centers) }}" />
+        <cash-budget :units="{{ json_encode($units) }}" :cost_centers="{{ json_encode($cost_centers) }}" />
     </div>
 </div>
 @endsection

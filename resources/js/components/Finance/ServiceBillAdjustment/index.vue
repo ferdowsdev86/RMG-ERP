@@ -1206,10 +1206,7 @@
                   <template v-if="attributes.finance_user">
                     <div
                       class="col-lg-12 pt-2 pb-0"
-                      v-if="
-                        fieldsConfirm.bill_receive_type != '22' &&
-                        fieldsConfirm.compliance_status === 0
-                      "
+                      v-if="fieldsConfirm.bill_receive_type != '22'"
                     >
                       <label class="font-weight-bold" for="vat_amount_check"
                         ><input
@@ -1219,7 +1216,7 @@
                           @change="calculateTotalBill"
                           v-model="vat_apply_checked"
                         />
-                        VAT {{ fieldsConfirm.compliance_status }}</label
+                        VAT</label
                       >
                       <label class="font-weight-bold" for="tax_amount_check"
                         ><input
@@ -1506,6 +1503,16 @@
                                   class="form-control text-right"
                                   placeholder="VAT"
                                   v-model="fieldsConfirm.vat_amount"
+                                  v-if="this.fieldsConfirm.compliance_status === 1"
+                                  :disabled="true"
+                                />
+                                <input
+                                  v-else
+                                  type="number"
+                                  @input="calculateTotalBill"
+                                  class="form-control text-right"
+                                  placeholder="VAT"
+                                  v-model="fieldsConfirm.vat_amount"
                                 />
                               </div>
                             </td>
@@ -1518,6 +1525,15 @@
                                   fieldsConfirm.currency.currency_name
                                 }}</b>
                                 <input
+                                  type="number"
+                                  class="form-control text-right"
+                                  placeholder="TAX"
+                                  v-model="fieldsConfirm.tax_percentage"
+                                  v-if="this.fieldsConfirm.compliance_status === 1"
+                                  :disabled="true"
+                                />
+                                <input
+                                  v-else
                                   type="number"
                                   @input="getTaxPercentage"
                                   class="form-control text-right"
@@ -1536,6 +1552,16 @@
                                   fieldsConfirm.currency.currency_name
                                 }}</b>
                                 <input
+                                  type="number"
+                                  @input="getTaxAmount"
+                                  class="form-control text-right"
+                                  placeholder="TAX Amount"
+                                  v-model="fieldsConfirm.tax_amount"
+                                  v-if="this.fieldsConfirm.compliance_status === 1"
+                                  :disabled="true"
+                                />
+                                <input
+                                  v-else
                                   type="number"
                                   @input="getTaxAmount"
                                   class="form-control text-right"
@@ -3077,13 +3103,18 @@ export default {
           currency_id: item.subject.currency,
           department_id: item.subject.department_id,
           bill_amount: item.subject?.amount,
-          vat_amount: 0,
-          tax_pct: 0,
-          tax_amount: 0,
+          vat_amount: item.subject?.vat_amount,
+          tax_pct: item.subject?.tax_pct,
+          tax_amount: item.subject?.tax_amount,
           actual_paid_amount: item.subject?.amount,
           paid_amount: item.subject?.amount,
           compliance_status: item.subject?.compliance_status,
         }));
+
+      this.inputFields.bills.forEach((bill) => {
+        this.billRowCalculation(bill);
+      });
+
       this.calculateAllBillSum();
       this.dialog = true;
       this.cheque_number = "";
@@ -3577,7 +3608,14 @@ export default {
       this.fieldsConfirm.index = k;
       this.fieldsConfirm.payment_date = null;
       this.fieldsConfirm.compliance_status = parseInt(data.subject.compliance_status);
+      this.fieldsConfirm.vat_amount = data.subject.vat_amount;
+      this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
+      this.fieldsConfirm.tax_amount = data.subject.tax_amount;
       console.log(this.fieldsConfirm.compliance_status);
+      if (this.fieldsConfirm.compliance_status == 1) {
+        this.vat_apply_checked = true;
+        this.tax_apply_checked = true;
+      }
 
       if (parseInt(data.subject.bill_receive_type) == 22) {
         axios
@@ -3622,7 +3660,6 @@ export default {
               this.fieldsConfirm.cnf_amount_paid = this.cnf_charges;
             }
             // console.log(this.cnf_charges);
-
             this.confirmDialog = true;
           })
           .catch((err) => {

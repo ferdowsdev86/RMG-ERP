@@ -34,7 +34,12 @@
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label select-search-group">
-                <input type="month" class="form-control" v-model="filter.budget_month" />
+                <input
+                  type="month"
+                  class="form-control"
+                  v-model="filter.budget_month"
+                  @change="getMonthYear"
+                />
                 <label>For Month</label>
               </div>
             </div>
@@ -77,7 +82,9 @@
                     <th class="text-center py-1 bg-primary" rowspan="2">Unit</th>
                     <th class="text-center py-1 bg-primary" rowspan="2">Department</th>
                     <th class="text-center py-1 bg-primary" rowspan="2">Ledger Head</th>
-                    <th class="text-center py-1 bg-primary" colspan="3">October 25</th>
+                    <th class="text-center py-1 bg-primary" colspan="3">
+                      {{ selectedMonth }}
+                    </th>
                   </tr>
                   <tr>
                     <th class="text-center py-1 bg-info">Budget</th>
@@ -126,6 +133,7 @@ export default {
       modalLoader: false,
       dataSubmitLoader: false,
       budgetMonth: "",
+      selectedMonth: "",
       budgetUnit: "",
       budgetCostCenter: "",
       dept_cash_budget_month: "",
@@ -205,6 +213,13 @@ export default {
         .toFixed(2);
     },
   },
+  mounted() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    this.selectedMonth = `${year}-${month}`;
+    this.getMonthYear();
+  },
   methods: {
     async getData() {
       this.dept_budget_loader = true;
@@ -220,7 +235,14 @@ export default {
           console.log(err);
         });
     },
-
+    getMonthYear() {
+      if (this.filter.budget_month) {
+        const [year, month] = this.filter.budget_month.split("-");
+        const date = new Date(year, month - 1);
+        const monthName = date.toLocaleString("en-US", { month: "long" });
+        this.selectedMonth = `${monthName} ${year}`;
+      }
+    },
     canEditBudget(dt) {
       if (this.attrs.superadmin) {
         return true;

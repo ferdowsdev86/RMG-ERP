@@ -27,6 +27,7 @@ use App\Models\PmsModels\Accounts\AuditEntry;
 use App\Models\PmsModels\Accounts\AuditEntryItem;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\SupplierLedgers;
 
 use DB, Auth, Schema;
@@ -892,6 +893,22 @@ class AuditController extends Controller{
         $qry = $qry->paginate($per_page);
         
         return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function auditHeadChange(Request $e){
+        // dd($e->from_id[0], $e->ids, $e->dr_coa_id);
+        $ex = 'From: '.$e->from_id[0].' to '.$e->dr_coa_id;
+        if(isset($e->from_id[0])){
+            $qry = AuditEntryItem::where('debit_credit', 'D')
+            ->whereIn('entry_id', $e->ids)
+            ->where('chart_of_account_id', $e->from_id[0])
+            ->update([
+                'chart_of_account_id' => $e->dr_coa_id
+            ]);
+            // dd($qry, $ex);
+            return 1;
+        }
+        return 0;
     }
 
     public function dataDelete(Request $req){

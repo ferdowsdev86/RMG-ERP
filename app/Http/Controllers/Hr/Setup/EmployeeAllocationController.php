@@ -322,21 +322,34 @@ class EmployeeAllocationController extends Controller
 
             // Convert data formats
             $datesText = is_array($dates) ? implode(',', $dates) : $dates;
-
+            $buyers = collect($allocations)
+                ->pluck('buyers')
+                ->filter()
+                ->unique()
+                ->values()
+                ->implode(',');
+            $style_nos = collect($allocations)
+                ->pluck('style_nos')
+                ->filter()
+                ->unique()
+                ->values()
+                ->implode(',');
             $payloadForMaster = [
                 'unit_id' => $allocations[0]['unit_id'],
                 'line_id' => $allocations[0]['line_id'],
                 'total_employee' => $allocations[0]['total_employees'],
                 'total_days' => 3,
                 'rate' => $allocations[0]['rate'],
-                'buyers' => $allocations[0]['buyers'],
-                'style_nos' => $allocations[0]['style_nos'],
-                'bill_date' => $allocations[0]['bill_date'] ?? ' ',
+                // 'buyers' => $allocations[0]['buyers'],
+                // 'style_nos' => $allocations[0]['style_nos'],
+                'buyers' => $buyers,
+                'style_nos' => $style_nos,
+                'bill_date' => $allocations[0]['bill_date'] ?? 'null',
                 'created_by' => auth()->id() ?? 1,
                 'updated_at' => now(),
                 'efficiency_info' => json_encode($efficiencyData),
                 'avg_efficiency' => $avgEfficiency,
-                'bill_date' => $request['bill_date'],
+                // 'bill_date' => $request['bill_date'],
                 'shift' => $request['shift'],
                 'dates' => $datesText
             ];
@@ -373,8 +386,8 @@ class EmployeeAllocationController extends Controller
                     'total_employees' => $allocationData['total_employees'],
                     'rate' => $allocationData['rate'],
                     'remark' => $allocationData['remark'],
-                    'buyers' => $allocationData['buyers'],
-                    'style_nos' => $allocationData['style_nos'],
+                    'buyers' => $buyers,
+                    'style_nos' => $style_nos,
                     'hr_line_incentive_list_id' => $listId,
                 ];
 
@@ -397,12 +410,12 @@ class EmployeeAllocationController extends Controller
                 if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
 
                     foreach ($allocationData['employees'] as $emp) {
-                             if (!is_array($emp) || !isset($emp['id'])) {
-                                continue; // skip invalid entries
+                            if (!is_array($emp) || !isset($emp['id'])) {
+                                $check = DB::table('hr_as_basic_info')->where('associate_id', $emp['associate_id'])->first();
                             }
                         DB::table('hr_incentive_bonus')->updateOrInsert(
                             [
-                                'as_id' => $emp['id'],
+                                'as_id' => $emp['id'] ?? $check->as_id,
                                 'line_id' => (int) $allocationData['line_id'],
                                 'date' => $allocationData['date'],
                             ],

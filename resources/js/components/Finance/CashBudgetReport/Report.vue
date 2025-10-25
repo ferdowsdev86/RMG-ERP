@@ -122,7 +122,7 @@
 import * as XLSX from "xlsx";
 import moment from "moment";
 export default {
-  name: "MonthlyBudgetReport",
+  name: "CashBudgetReport",
   data() {
     return {
       deptDataSubmitLoader: false,

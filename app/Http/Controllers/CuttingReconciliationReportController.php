@@ -493,7 +493,7 @@ class CuttingReconciliationReportController extends Controller
             if ($result) {
                 $poIds = MrPurchaseOrder::where(['mr_order_entry_order_id' => $request->order_id,'clr_id' => $request->clr_id])->pluck('po_id')->toArray();
 
-                MrPurchaseOrder::whereIn('po_id',$poIds)->update(['cutting_close_status' => 1]);
+                MrPurchaseOrder::whereIn('po_id',$poIds)->update(['cutting_close_status' => 1,'cutting_status' => 2]);
                 foreach ($poIds as $po_id) {
                     PoOperationClose::updateOrCreate(['po_id'=>$po_id],[
                         'po_id' => $po_id,

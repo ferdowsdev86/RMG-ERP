@@ -7,6 +7,7 @@ Route::prefix('audit')->as('audit.')->group(function (){
     Route::get('data-transfer', 'Audit\AuditController@dataTransfer');
     Route::post('data-transfer', 'Audit\AuditController@dataTransferStore');
     Route::post('data-delete', 'Audit\AuditController@dataDelete');
+    Route::post('entry-head-change', 'Audit\AuditController@auditHeadChange');
     Route::get('get-data', 'Audit\AuditController@getData');
     Route::get('get-audit-data', 'Audit\AuditController@getAuditData');
     Route::get('entries/{id}/edit', 'Audit\AuditController@journalEdit');

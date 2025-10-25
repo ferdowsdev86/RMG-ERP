@@ -13,7 +13,7 @@ Vue.component('loan-ltl', require('./../components/Finance/Loan/LTL/Index.vue').
 Vue.component('service-bill-adjustment', require('./../components/Finance/ServiceBillAdjustment/index.vue').default);
 Vue.component('vat-tax-payment', require('./../components/Finance/VatTax/Index.vue').default);
 Vue.component('product-coa-setup', require('./../components/Finance/ProductCOA/Index.vue').default);
-Vue.component('cash-budget-report', require('./../components/Finance/CashBudgetReport/Index.vue').default);
+Vue.component('cash-budget', require('./../components/Finance/CashBudgetReport/Index.vue').default);
 Vue.component('cash-budget-transfer', require('./../components/Finance/CashBudgetReport/Transfer.vue').default);
 Vue.component('cash-budget-input', require('./../components/Finance/CashBudgetReport/Input.vue').default);
 Vue.component('cash-budget-report', require('./../components/Finance/CashBudgetReport/Report.vue').default);

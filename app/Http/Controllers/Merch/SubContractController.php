@@ -543,7 +543,7 @@ class SubContractController extends Controller
                         ]);
 
                         $opr_ins[] = [
-                            'os_daily_productions_id' => $id,
+                            'os_daily_productions_id' => $ftc->id,
                         ];
                     }
                 }

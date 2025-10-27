@@ -507,6 +507,16 @@ export default {
                     width: '60px'
                 },
                 {
+                    title: "Item Name",
+                    type: "text",
+                    key: "item_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px'
+                },
+                {
                     title: "Req. Qty",
                     type: "text",
                     key: "requisition_qty",

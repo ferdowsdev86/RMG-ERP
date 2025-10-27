@@ -1749,6 +1749,7 @@ class BundleCutController extends Controller
                 ->where('bundle_id', $id)
                 ->pluck('po_info')
                 ->first() ?? null;
+
             $sizeNos = [];
             if ($getPoInfo != null) {
                 $getPoInfo = json_decode($getPoInfo);
@@ -1756,8 +1757,9 @@ class BundleCutController extends Controller
                 $sizesHeading = $getHeading->sizes ?? [];
 
                 // Get size_no
-                $sizeNos = collect($sizesHeading)->pluck('size_no', 'size_index')->all();
+                $sizeNos = collect($sizesHeading)->pluck('actual_size', 'size_index')->all();
             }
+
             // bundle info
             $getBundle = DB::table('mbm_production.bundle_cut_size_shade as csz')
                 ->select('csz.id', 'csz.bundle_category', 'csz.po_info', 'csz.po_id', 'csz.bc_size_id', 's.qty', 'm.cpm_id', 'm.id as bcm_id', 'cpms.cp_marker_id', 'cpms.id as cpms_id', 'bcs.size_no', 
@@ -1849,7 +1851,11 @@ class BundleCutController extends Controller
                 ];
                 return $po;
             })->values();
-            // dd($sizeNos);
+            $getPoInfo = collect($getPoInfo)->map(function($q) {
+                $q->sizes = collect($q->sizes)->keyBy('size_index');
+                return $q;
+            });
+            
             $data['data'] = [
                 'po_data' => $getPoInfo,
                 'po_sizes' => $sizeNos,

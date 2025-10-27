@@ -251,7 +251,6 @@
                                     v-model="payment.vat_amount"
                                     @input="setVatAmount(payment)"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>
@@ -260,7 +259,6 @@
                                     @input="setTax(payment)"
                                     v-model="payment.tax_pct"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>
@@ -269,7 +267,6 @@
                                     v-model="payment.tax_amount"
                                     @input="setTaxAmount(payment)"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>

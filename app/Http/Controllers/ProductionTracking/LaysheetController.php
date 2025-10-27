@@ -109,6 +109,7 @@ class LaysheetController extends Controller
                 }
                 if($is_approved)
                 {
+                    $bundle_cut_size_shade = [];
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
                     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
                     ->where('bcm.st_marker_id',$laysheet->cpms_id)

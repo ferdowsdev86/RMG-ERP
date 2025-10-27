@@ -471,10 +471,10 @@
                                                         <tr v-for="(item,i) in Object.values(fields.po_sizes)" :key="i" class="drag-handle" :class="{ 'no-drag': item.fixed }" style="cursor:move;">
                                                             <td colspan="2" class="text-center" nowrap="">
                                                                 <template v-if="modalType == 'Edit'">
-                                                                    <a v-if="data.cutting_po_lock_status && item.cutting_status != 2" @click="onClickPoManage(item)"><span class="badge" :class="item.cutting_status == 1?'badge-danger':'badge-success'">
+                                                                    <a v-if="data.cutting_po_lock_status && item.cutting_status != 2" @click="onClickPoStatusModal(item)"><span class="badge" :class="item.cutting_status == 1?'badge-danger':'badge-success'">
                                                                         {{ item.cutting_status == 0 ? 'Open' : (item.cutting_status == 2 ? 'Completed' : 'Lock') }}
                                                                     </span></a>
-                                                                    <span v-else><span class="badge" :class="item.cutting_status == 0?'badge-success':'badge-danger'">
+                                                                    <span v-else><span class="badge" :class="item.cutting_status == 0?'badge-success':(item.cutting_status == 2?'badge-warning':'badge-danger')">
                                                                         {{ item.cutting_status == 0 ? 'Open' : (item.cutting_status == 2 ? 'Completed' : 'Lock') }}
 
                                                                     </span></span>
@@ -1174,6 +1174,40 @@
             </div>
           </div>
         </div>
+        <!--  -->
+        <div class="modal fade apps-modal" id="po-status-update" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:220px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center">PO Status Update</h4>
+                        <h5 class="text-center">PO No: <b>{{ modifyStatusPo?.po_info?.po_no || null }}</b></h5>
+                        <h5 class="text-center">Current Status: <b>
+                            {{ modifyStatusPo.current_status == 0 ? 'Open' : (modifyStatusPo.current_status == 2 ? 'Completed' : 'Lock') }}
+                        </b></h5>
+                    </div>
+                    <div id="po-priority" class="pb-1" style="overflow:auto">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <div class="col pb-0">
+                                        <div>
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                <v-select v-model="modifyStatusPo.update_status" :options="po_cutting_status" label="label" :reduce="(po) =>po.value" id="po-status" placeholder="Select Status ...">
+                                                </v-select>
+                                                <label for="po-status"> Update Status </label>
+                                            </div>
+                                            <br>
+                                            <button @click="onClickPoManage()" type="button" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -1419,6 +1453,16 @@ export default {
                 items: [],
                 selected: [],
             },
+            modifyStatusPo: {
+                po_info:{},
+                current_status:null,
+                update_status:null
+            },
+            po_cutting_status:[
+                {label: 'Open', value: '0'},
+                {label: 'Lock', value: '1'},
+                {label: 'Completed', value: '2'},
+            ],
             search: {
                 po: null,
             },
@@ -1579,63 +1623,63 @@ export default {
         // onDragOver(event, index) {
         //     event.preventDefault();
         // },
-        // onDrop(event, index) {
-        //     if (this.draggedIndex !== null) {
-        //         // Reorder fields.sizes
-        //         const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
-        //         this.fields.sizes.splice(index, 0, movedSize);
+        /*onDrop(event, index) {
+            if (this.draggedIndex !== null) {
+                // Reorder fields.sizes
+                const movedSize = this.fields.sizes.splice(this.draggedIndex, 1)[0];
+                this.fields.sizes.splice(index, 0, movedSize);
 
-        //         // Update size_index in fields.sizes
-        //         this.updateSizeIndex();
+                // Update size_index in fields.sizes
+                this.updateSizeIndex();
 
-        //         // Reorder sizes in all items in fields.po_sizes
-        //         this.fields.po_sizes.forEach((item) => {
-        //         const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
-        //         item.sizes.splice(index, 0, movedItemSize);
-        //         });
+                // Reorder sizes in all items in fields.po_sizes
+                this.fields.po_sizes.forEach((item) => {
+                const movedItemSize = item.sizes.splice(this.draggedIndex, 1)[0];
+                item.sizes.splice(index, 0, movedItemSize);
+                });
 
-        //         // Reorder sizes in all items in fields.markers
-        //         this.fields.markers.forEach((marker) => {
-        //         const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
-        //         marker.sizes.splice(index, 0, movedMarkerSize);
+                // Reorder sizes in all items in fields.markers
+                this.fields.markers.forEach((marker) => {
+                const movedMarkerSize = marker.sizes.splice(this.draggedIndex, 1)[0];
+                marker.sizes.splice(index, 0, movedMarkerSize);
 
-        //         // Reorder sizes in all statements in fields.markers (if statements exist)
-        //         if (marker.statements && marker.statements.length > 0) {
-        //             marker.statements.forEach((statement) => {
-        //             const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
-        //             statement.sizes.splice(index, 0, movedStatementSize);
-        //             });
-        //         }
-        //         });
+                // Reorder sizes in all statements in fields.markers (if statements exist)
+                if (marker.statements && marker.statements.length > 0) {
+                    marker.statements.forEach((statement) => {
+                    const movedStatementSize = statement.sizes.splice(this.draggedIndex, 1)[0];
+                    statement.sizes.splice(index, 0, movedStatementSize);
+                    });
+                }
+                });
 
-        //         // Update size_index in item.sizes for all items in fields.po_sizes
-        //         this.updateItemSizesIndex(this.fields.po_sizes);
+                // Update size_index in item.sizes for all items in fields.po_sizes
+                this.updateItemSizesIndex(this.fields.po_sizes);
 
-        //         // Update size_index in item.sizes for all items in fields.markers
-        //         this.updateItemSizesIndex(this.fields.markers);
+                // Update size_index in item.sizes for all items in fields.markers
+                this.updateItemSizesIndex(this.fields.markers);
 
-        //         // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
-        //         this.fields.markers.forEach((marker) => {
-        //         if (marker.statements && marker.statements.length > 0) {
-        //             this.updateItemSizesIndex(marker.statements);
-        //         }
-        //         });
+                // Update size_index in statement.sizes for all statements in fields.markers (if statements exist)
+                this.fields.markers.forEach((marker) => {
+                if (marker.statements && marker.statements.length > 0) {
+                    this.updateItemSizesIndex(marker.statements);
+                }
+                });
 
-        //         this.draggedIndex = null;
-        //     }
-        // },
-        // updateSizeIndex() {
-        //     this.fields.sizes.forEach((size, index) => {
-        //         size.size_index = index;
-        //     });
-        // },
-        // updateItemSizesIndex(items) {
-        //     items.forEach((item) => {
-        //         item.sizes.forEach((size, index) => {
-        //         size.size_index = index;
-        //         });
-        //     });
-        // },
+                this.draggedIndex = null;
+            }
+        },*/
+        /*updateSizeIndex() {
+            this.fields.sizes.forEach((size, index) => {
+                size.size_index = index;
+            });
+        },
+        updateItemSizesIndex(items) {
+            items.forEach((item) => {
+                item.sizes.forEach((size, index) => {
+                size.size_index = index;
+                });
+            });
+        },*/
         achieveConsumption(item)
         {
             this.consumptionData = item;
@@ -3709,20 +3753,24 @@ export default {
                 }
             });
         },
-        onClickPoManage(po) {
+        onClickPoStatusModal(po) {
+            this.modifyStatusPo.po_info = po;
+            this.modifyStatusPo.current_status = po.cutting_status;
+            this.modifyStatusPo.update_status = po.cutting_status;
+            $("#po-status-update").modal('show');
+        },
+        onClickPoManage() {
             // console.log(po)
-            let poStatus = 'Open';
-            if(po.cutting_status == 0) {
-                poStatus = 'Lock';
-            }
-
-            if (confirm(`Are you sure you want to  '${poStatus}' this PO '${po.po_no}'?`)) {
-                axios.post(this.base_url+`/production/cut-plan-po-status-update`, {'po_id':po.po_id})
+            let poStatus = this.modifyStatusPo.update_status == 0?'Open':(this.modifyStatusPo.update_status == 2?'Completed':'Lock');
+            if (confirm(`Are you sure you want to  '${poStatus}' this PO '${this.modifyStatusPo.po_info.po_no}'?`)) {
+                axios.post(this.base_url+`/production/cut-plan-po-status-update`, {po_id: this.modifyStatusPo.po_info.po_id, cutting_status: this.modifyStatusPo.update_status})
                     .then(res => {
                         // console.log(res)
                         $.notify(res.data.message, res.data.type);
                         if (res.data.type == 'success') {
-                            po.cutting_status = res.data.value;
+                            this.modifyStatusPo.po_info.cutting_status = res.data.value;
+                            $("#po-status-update").modal('hide');
+
                         }
                     })
                     .catch(err => {

@@ -946,6 +946,7 @@ class StoreIssueController extends Controller
                 $q->available_qty = $requisitionDetails->available_qty ?? '';
                 $q->total_qty = $requisitionDetails->qty ?? '';
                 $q->today_issue = $q->qty ?? '';
+                $q->approved_consumption = $q->approved_consumption ?? '';
                 $seg = [];
                 if ($q->qty_seg == null) {
                     $q->roll_qty = 1;
@@ -986,6 +987,10 @@ class StoreIssueController extends Controller
             $issue->total_qty = collect($totalRolls)->sum('qty') ?? 0;
             $issue->total_stock = collect($totalRolls)->sum('stock') ?? 0;
             $issue->color_name = collect($details)->pluck('color_name')->unique()->implode(',') ?? '';
+            $issue->item_name = collect($details)->pluck('item_name')->unique()->implode(',') ?? '';
+            $issue->article_name = collect($details)->pluck('article_name')->unique()->implode(',') ?? '';
+            $issue->order_qty = collect($details)->pluck('order_qty')->unique()->implode(',') ?? '';
+            $issue->approved_consumption = collect($details)->pluck('approved_consumption')->unique()->implode(',') ?? '';
 
             // dd($issue);
 
@@ -1457,6 +1462,8 @@ class StoreIssueController extends Controller
 
     public function issueOrdPendingListdata(Request $request)
     {
+
+        // dd($request->all());
         $searchStyleId = collect();
         $searchOrderId = collect();
         $searchOsOrderId = collect();
@@ -1582,6 +1589,9 @@ class StoreIssueController extends Controller
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         $itemCat = item_category_by_id();
+        $item = item_by_id();
+
+        // dd($item);
         $colors = material_color_by_id();
         $user = DB::table('users')->pluck('name', 'id');
 
@@ -1638,7 +1648,7 @@ class StoreIssueController extends Controller
             ->keyBy('ord_clr');
 
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $getIssue, $colors) {
+        $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $item, $getIssue, $colors) {
             $seg = json_decode('[' . $q->qty_seg_array . ']', true);
             $q->rolls_no = [];
             if($q->requisition_type == 2 && is_array($seg)){
@@ -1692,6 +1702,7 @@ class StoreIssueController extends Controller
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? '';
             $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
             $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->item_name = $item[$q->item_id]->item_name ?? '';
             $q->approval_name = $user[$q->approve_by] ?? '';
             if($q->issue_qty == 0){
                 $q->delivery_status = 0;
@@ -1710,6 +1721,8 @@ class StoreIssueController extends Controller
             }
             return $q;
         });
+
+        // dd($results->toArray());
 
         return new QueryBuilderBaseDataTableCollection($results);
     }

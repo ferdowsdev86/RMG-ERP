@@ -20,13 +20,14 @@ class IOUMonitoringController extends Controller
 
     private function employees(Request $request)
     {
+        // dd(auth()->user()->can('IOU Monitoring Special'));
         $ids = [];
         if(isset($request->ids))
         {
             $ids =  $request->ids;
         }else{
-            if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->hasRole('Accounts-Reviewer') && auth()->user()->hasRole('Central Cashier'))
-            {
+            if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Bill Tracking Finance Head') && !auth()->user()->hasRole('Accounts-Reviewer') && !auth()->user()->can('IOU Monitoring Special')){
+                // dd('yes');
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);
                 })->pluck('id')->toArray();
@@ -35,9 +36,18 @@ class IOUMonitoringController extends Controller
                     array_push($includeUsers, '344');
                 }
                 $ids = $includeUsers;
+            } 
+            else if(auth()->user()->can('IOU Monitoring Special')){
+                $includeUsers = User::with('employee')->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                if(auth()->user()->id == '345'){  // 345=ruhul, 344=kangkar
+                    array_push($includeUsers, '344');
+                }
+                $ids = $includeUsers;
             }
         }
-        return DB::table('users as u')
+        
+        $qry = DB::table('users as u')
         ->join('hr_as_basic_info as i', 'u.associate_id', 'i.associate_id')
         ->join('hr_department as d', 'i.as_department_id', 'd.hr_department_id')
         ->join('hr_designation as ds', 'i.as_designation_id', 'ds.hr_designation_id')
@@ -52,6 +62,7 @@ class IOUMonitoringController extends Controller
         ->groupBy('u.id')
         ->havingRaw('SUM(el.debit) - SUM(el.credit) > 0')
         ->get();
+        return $qry;
     }
 
     public function iou_monitoring_data(Request $request)

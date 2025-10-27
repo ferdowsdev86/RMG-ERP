@@ -159,6 +159,37 @@
             </div>
           </div>
 
+          <div
+            class="row"
+            v-if="
+              parseFloat(this.approvalData.ids.length) > 0 &&
+              parseFloat(this.options.filter.coa_id.length) === 1
+            "
+          >
+            <div class="col-md-2">
+              <div class="form-group has-float-label">
+                <v-select
+                  :options="attributes.coa_ids"
+                  label="name"
+                  placeholder="Select Please"
+                  id="dr_coa_id"
+                  :reduce="(coa) => coa.id"
+                  v-model="ledger_change.dr_coa_id"
+                ></v-select>
+                <label for="dr_coa_id">Debit Ledger</label>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <button
+                class="btn btn-primary"
+                @click="headChange"
+                :disabled="headChangeLoader"
+              >
+                <i class="fa fa-spin fa-spinner" v-if="headChangeLoader"></i> Submit
+              </button>
+            </div>
+          </div>
+
           <div class="row">
             <div class="col-lg-12">
               <table class="table table-bordered table-hover table-striped mb-0">
@@ -540,6 +571,7 @@ export default {
     const today = new Date().toISOString().split("T")[0];
     return {
       saveBtnLoader: false,
+      headChangeLoader: false,
       saveBtnDisable: false,
       createVoucherModal: false,
       createVoucherModalLoader: false,
@@ -547,6 +579,7 @@ export default {
       journalModal: false,
       dataLoading: false,
       entryData: [],
+      ledger_change: {},
       unit_cost_centers: [],
       journalTypes: [
         { label: "Journal", value: 5 },
@@ -638,6 +671,28 @@ export default {
     },
   },
   methods: {
+    async headChange() {
+      this.headChangeLoader = true;
+      this.ledger_change.ids = this.approvalData.ids;
+      this.ledger_change.from_id = this.options.filter.coa_id;
+      await axios
+        .post("/audit/entry-head-change", this.ledger_change)
+        .then((rsp) => {
+          console.log(rsp);
+          if (rsp.data == 1) {
+            this.getEntryList();
+            this.ledger_change = {};
+          } else {
+            $.notify("Something wrong, please try later", "error");
+          }
+
+          this.headChangeLoader = false;
+        })
+        .catch((err) => {
+          this.headChangeLoader = false;
+          console.log(err);
+        });
+    },
     async newVoucherCreate() {
       this.createVoucherModal = true;
     },
@@ -704,6 +759,7 @@ export default {
     async getEntryList(url) {
       this.dataLoading = true;
       this.entryData = [];
+
       await axios
         .get(url ? url : "/audit/get-audit-data", {
           params: Object.assign(this.options.request, this.options.filter),

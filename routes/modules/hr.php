@@ -919,8 +919,12 @@ Route::middleware(['permission:Basic Setup'])->group( function () {
 	Route::post('hr/setup/subsection_update','Hr\Setup\SubsectionController@subsectionUpdateStore');
 });
 // bill-announce-setting
+Route::get('/incentive-allocation/view/{id}', 'Hr\Setup\EmployeeAllocationController@view')->name('employee.allocation.view');
+
+
 Route::get('/search-employees', 'Hr\Setup\EmployeeAllocationController@searchEmployees')->name('search.employees');
 Route::post('/employee-allocations/store', 'Hr\Setup\EmployeeAllocationController@store')->name('employee.allocations.store');
+Route::get('/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
 Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees')->name('get.employees');
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');

@@ -139,6 +139,8 @@ class ManagementReportBuilderController extends Controller
                 'a.clr_id',
                 'a.po_ex_fty',
                 'a.po_qty',
+                'a.wash_receive_qty',
+                'a.wash_delivery_qty',
                 DB::raw("'0' as stl_flag"),
                 // DB::raw("'1' as ord_flag"),
                 DB::raw("'0' as po_cutting"),
@@ -214,14 +216,16 @@ class ManagementReportBuilderController extends Controller
                 'a.po_ex_fty',
                 'a.po_qty',
                 'dp.e_stl_no as stl_no',
+                'a.wash_receive_qty as wash_in',
+                'a.wash_delivery_qty as po_wash',
                 DB::raw("'0' as stl_flag"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '1' THEN dp.prod_qty ELSE 0 END) as po_cutting"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as sewing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as finishing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '3' THEN dp.prod_qty ELSE 0 END) as po_finishing"),
-                DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8') THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as wash_in"),
-                DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8') THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as po_wash"),
+                // DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8') THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as wash_in"),
+                // DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' AND dp.wash_send_unit_id NOT IN ('17', '8') THEN (dp.prod_qty - dp.rewash_qty) ELSE 0 END) as po_wash"),
                 DB::raw("(SELECT SUM(packing_qty) FROM mbm_production.pr_po_packing WHERE po_id = a.po_id AND lock_status = '1') as po_packing"),
                 DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty"),
                 'a.po_delivery_country'
@@ -837,6 +841,165 @@ class ManagementReportBuilderController extends Controller
         return response()->json($data);
     }
 
+    // public function poUnitBaseProduction(Request $request)
+    // {
+    //     try {
+    //         $po_id = $request->input('po_id');
+    //         $unit_id = $request->input('prod_unit_id');
+
+    //         $results = DB::select("
+    //             SELECT 
+    //                 pccg.po_no,
+    //                 pccg.order_code,
+    //                 pccg.stl_no,
+    //                 pccg.clr_name,
+    //                 pccg.received_qty as `prod_qty`,
+    //                 pcm.challan_no,
+    //                 pcm.challan_date as `prod_date`,
+    //                 pcm.unit_id,
+    //                 pcm.created_at,
+    //                 pcm.to_unit_id,
+    //                 u.name,
+    //                 'G-FLOOR' AS floor_name,
+    //                 'WS' AS line_name,
+    //                 SUM(pccg.received_qty) AS total_received_qty,
+    //                 mpo.wash_receive_qty,
+    //                 mpo.wash_delivery_qty,
+    //                 CASE 
+    //                     WHEN pcm.unit_id = :unit_id THEN 'IN'
+    //                     WHEN pcm.to_unit_id = :unit_id THEN 'OUT'
+    //                     ELSE 'OTHER'
+    //                 END AS status
+    //             FROM mbm_production.pr_challan_child_general AS pccg
+    //             LEFT JOIN mbm_production.pr_challan_master AS pcm 
+    //                 ON pcm.id = pccg.pr_challan_master_id
+    //             LEFT JOIN cuttingedgedb.mr_purchase_order AS mpo 
+    //                 ON mpo.po_id = pccg.po_id
+    //             LEFT JOIN cuttingedgedb.users AS u
+    //                 ON u.id = pcm.created_by
+    //             WHERE 
+    //                 pccg.po_id = :po_id
+    //                 AND pcm.wash_type = 1
+    //                 AND pcm.challan_type = 2
+    //                 AND (pcm.unit_id = :unit_id OR pcm.to_unit_id = :unit_id)
+    //                 AND pcm.challan_date >= '2025-10-15'
+    //             GROUP BY pcm.challan_no
+    //         ", [
+    //             'po_id' => $po_id,
+    //             'unit_id' => $unit_id
+    //         ]);
+
+    //         $grouped = [
+    //             'IN' => [
+    //                 'values' => [],
+    //                 'total' => 0
+    //             ],
+    //             'OUT' => [
+    //                 'values' => [],
+    //                 'total' => 0
+    //             ]
+    //         ];
+
+    //         $total_in_received_qty_all = 0;
+    //         $total_out_received_qty_all = 0;
+    //         $has_in = false;
+    //         $has_out = false;
+    //         $po_no = $results[0]->po_no ?? null;
+    //         $order_code = $results[0]->order_code ?? null;
+    //         $stl_no = $results[0]->stl_no ?? null;
+    //         $clr_name = $results[0]->clr_name ?? null;
+    //         $wash_receive_qty = $results[0]->wash_receive_qty ?? null;
+    //         $wash_delivery_qty =  $results[0]->wash_delivery_qty ?? null;
+
+    //         foreach ($results as $row) {
+    //             if ($row->status === 'IN') {
+    //                 $grouped['IN']['values'][] = $row;
+    //                 $total_in_received_qty_all += $row->total_received_qty;
+    //                 $has_in = true;
+    //             } elseif ($row->status === 'OUT') {
+    //                 $grouped['OUT']['values'][] = $row;
+    //                 $total_out_received_qty_all += $row->total_received_qty;
+    //                 $has_out = true;
+    //             }
+    //         }
+
+    //         // Calculate the final totals based on presence of IN or OUT
+    //         $total_in = $has_in ? ($wash_receive_qty - $total_in_received_qty_all) : null;
+    //         $total_out = $has_out ? ($wash_delivery_qty - $total_out_received_qty_all) : null;
+
+    //         // dd($total_in);
+
+    //         if ($total_in == null){
+    //             $grouped['IN']['values'][] = (object)[
+    //                 'po_no' => $po_no,
+    //                 'order_code' => $order_code,
+    //                 'stl_no' => $stl_no,
+    //                 'clr_name' => $clr_name,
+    //                 'wash_receive_qty' => $wash_receive_qty,
+    //                 'prod_qty' => $wash_receive_qty,
+    //                 'prod_date' => '2025-10-14',
+    //                 'status' => 'IN',
+    //                 'floor_name' => 'G-FLOOR',
+    //                 'line_name' => 'WS',
+    //                 'name' => 'KAMRAN HOSEN',
+    //                 'created_at' => '2025-10-14'
+    //             ];
+    //             $grouped['IN']['total'] = $wash_receive_qty;
+    //         } else {
+    //             $grouped['IN']['values'][] = (object)[
+    //                 'po_no' => $po_no,
+    //                 'order_code' => $order_code,
+    //                 'stl_no' => $stl_no,
+    //                 'clr_name' => $clr_name,
+    //                 'wash_receive_qty' => $wash_receive_qty,
+    //                 'prod_qty' => $total_in,
+    //                 'prod_date' => "2025-10-14",
+    //                 'status' => 'IN',
+    //                 'floor_name' => 'G-FLOOR',
+    //                 'line_name' => 'WS',
+    //                 'name' => 'KAMRAN HOSEN',
+    //                 'created_at' => '2025-10-14'
+    //             ];
+    //             $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+    //         }
+
+    //         if ($has_out) {
+    //             $grouped['OUT']['values'][] = (object)[
+    //                 'po_no' => $po_no,
+    //                 'order_code' => $order_code,
+    //                 'stl_no' => $stl_no,
+    //                 'clr_name' => $clr_name,
+    //                 'wash_delivery_qty' => $wash_delivery_qty,
+    //                 'prod_qty' => $total_out,
+    //                 'prod_date' => "2025-10-14",
+    //                 'status' => 'OUT',
+    //                 'floor_name' => 'G-FLOOR',
+    //                 'line_name' => 'WS',
+    //                 'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+    //                 'created_at' => '2025-10-14'
+    //             ];
+    //             $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+    //         }
+
+    //         $out_line = [
+    //             'floor' => 'WASHING FLOOR',
+    //             'line' => 'WASHING LINE'
+    //         ];
+
+    //         return response()->json([
+    //             'type' => 'success',
+    //             'values' => $grouped,
+    //             'out_line' => $out_line
+    //         ], 200);
+
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'type' => 'error',
+    //             'message' => $e->getMessage(),
+    //         ], 500);
+    //     }
+    // }
+
     public function poUnitBaseProduction(Request $request)
     {
         try {
@@ -853,7 +1016,9 @@ class ManagementReportBuilderController extends Controller
                     pcm.challan_no,
                     pcm.challan_date as `prod_date`,
                     pcm.unit_id,
+                    pcm.created_at,
                     pcm.to_unit_id,
+                    u.name,
                     'G-FLOOR' AS floor_name,
                     'WS' AS line_name,
                     SUM(pccg.received_qty) AS total_received_qty,
@@ -869,6 +1034,8 @@ class ManagementReportBuilderController extends Controller
                     ON pcm.id = pccg.pr_challan_master_id
                 LEFT JOIN cuttingedgedb.mr_purchase_order AS mpo 
                     ON mpo.po_id = pccg.po_id
+                LEFT JOIN cuttingedgedb.users AS u
+                    ON u.id = pcm.created_by
                 WHERE 
                     pccg.po_id = :po_id
                     AND pcm.wash_type = 1
@@ -882,26 +1049,21 @@ class ManagementReportBuilderController extends Controller
             ]);
 
             $grouped = [
-                'IN' => [
-                    'values' => [],
-                    'total' => 0
-                ],
-                'OUT' => [
-                    'values' => [],
-                    'total' => 0
-                ]
+                'IN' => ['values' => [], 'total' => 0],
+                'OUT' => ['values' => [], 'total' => 0]
             ];
 
             $total_in_received_qty_all = 0;
             $total_out_received_qty_all = 0;
             $has_in = false;
             $has_out = false;
+
             $po_no = $results[0]->po_no ?? null;
             $order_code = $results[0]->order_code ?? null;
             $stl_no = $results[0]->stl_no ?? null;
             $clr_name = $results[0]->clr_name ?? null;
             $wash_receive_qty = $results[0]->wash_receive_qty ?? null;
-            $wash_delivery_qty =  $results[0]->wash_delivery_qty ?? null;
+            $wash_delivery_qty = $results[0]->wash_delivery_qty ?? null;
 
             foreach ($results as $row) {
                 if ($row->status === 'IN') {
@@ -915,56 +1077,116 @@ class ManagementReportBuilderController extends Controller
                 }
             }
 
-            // Calculate the final totals based on presence of IN or OUT
+            // Calculate totals
             $total_in = $has_in ? ($wash_receive_qty - $total_in_received_qty_all) : null;
             $total_out = $has_out ? ($wash_delivery_qty - $total_out_received_qty_all) : null;
 
-            // dd($total_in);
+            // 🔹 When both IN and OUT not found or results are empty, fetch from mr_purchase_order
+            if ((!$has_in && !$has_out) || empty($results)) {
+                $po_info = DB::table('cuttingedgedb.mr_purchase_order as mpo')
+                    ->leftJoin('cuttingedgedb.mr_order_entry as moe', 'moe.order_id', '=', 'mpo.mr_order_entry_order_id')
+                    ->leftJoin('cuttingedgedb.mr_style as ms', 'moe.mr_style_stl_id', '=', 'ms.stl_id')
+                    ->leftJoin('cuttingedgedb.mr_style_color as msc', 'ms.stl_id', '=', 'msc.stl_id')
+                    ->leftJoin('cuttingedgedb.mr_material_color as mmc', 'mmc.clr_id', '=', 'msc.clr_id')
+                    ->where('mpo.po_id', $po_id)
+                    ->select(
+                        'mpo.po_no',
+                        'mpo.wash_receive_qty',
+                        'mpo.wash_delivery_qty',
+                        'moe.order_code',
+                        'ms.stl_no',
+                        'mmc.clr_name'
+                    )
+                    ->first();
 
-            if ($total_in == null){
-                $grouped['IN']['values'][] = (object)[
-                    'po_no' => $po_no,
-                    'order_code' => $order_code,
-                    'stl_no' => $stl_no,
-                    'clr_name' => $clr_name,
-                    'wash_receive_qty' => $wash_receive_qty,
-                    'prod_qty' => $wash_receive_qty,
-                    'prod_date' => "2025-10-14",
-                    'status' => 'IN',
-                    'floor_name' => 'G-FLOOR',
-                    'line_name' => 'WS',
-                ];
-                $grouped['IN']['total'] = $wash_receive_qty;
+
+                if ($po_info) {
+                    $grouped['IN']['values'][] = (object)[
+                        'po_no' => $po_info->po_no,
+                        'order_code' => $po_info->order_code,
+                        'stl_no' => $po_info->stl_no,
+                        'clr_name' => $po_info->clr_name,
+                        'wash_receive_qty' => $po_info->wash_receive_qty,
+                        'prod_qty' => $po_info->wash_receive_qty,
+                        'prod_date' => '2025-10-14',
+                        'status' => 'IN',
+                        'floor_name' => 'G-FLOOR',
+                        'line_name' => 'WS',
+                        'name' => 'KAMRAN HOSEN',
+                        'created_at' => '2025-10-14'
+                    ];
+                    $grouped['IN']['total'] = $po_info->wash_receive_qty;
+
+                    $grouped['OUT']['values'][] = (object)[
+                        'po_no' => $po_info->po_no,
+                        'order_code' => $po_info->order_code,
+                        'stl_no' => $po_info->stl_no,
+                        'clr_name' => $po_info->clr_name,
+                        'wash_delivery_qty' => $po_info->wash_delivery_qty,
+                        'prod_qty' => $po_info->wash_delivery_qty,
+                        'prod_date' => '2025-10-14',
+                        'status' => 'OUT',
+                        'floor_name' => 'G-FLOOR',
+                        'line_name' => 'WS',
+                        'name' => 'KAMRAN HOSEN',
+                        'created_at' => '2025-10-14'
+                    ];
+                    $grouped['OUT']['total'] = $po_info->wash_delivery_qty;
+                }
             } else {
-                $grouped['IN']['values'][] = (object)[
-                    'po_no' => $po_no,
-                    'order_code' => $order_code,
-                    'stl_no' => $stl_no,
-                    'clr_name' => $clr_name,
-                    'wash_receive_qty' => $wash_receive_qty,
-                    'prod_qty' => $total_in,
-                    'prod_date' => "2025-10-14",
-                    'status' => 'IN',
-                    'floor_name' => 'G-FLOOR',
-                    'line_name' => 'WS',
-                ];
-                $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
-            }
+                // Existing logic for IN
+                if ($total_in == null) {
+                    $grouped['IN']['values'][] = (object)[
+                        'po_no' => $po_no,
+                        'order_code' => $order_code,
+                        'stl_no' => $stl_no,
+                        'clr_name' => $clr_name,
+                        'wash_receive_qty' => $wash_receive_qty,
+                        'prod_qty' => $wash_receive_qty,
+                        'prod_date' => '2025-10-14',
+                        'status' => 'IN',
+                        'floor_name' => 'G-FLOOR',
+                        'line_name' => 'WS',
+                        'name' => 'KAMRAN HOSEN',
+                        'created_at' => '2025-10-14'
+                    ];
+                    $grouped['IN']['total'] = $wash_receive_qty;
+                } else {
+                    $grouped['IN']['values'][] = (object)[
+                        'po_no' => $po_no,
+                        'order_code' => $order_code,
+                        'stl_no' => $stl_no,
+                        'clr_name' => $clr_name,
+                        'wash_receive_qty' => $wash_receive_qty,
+                        'prod_qty' => $total_in,
+                        'prod_date' => "2025-10-14",
+                        'status' => 'IN',
+                        'floor_name' => 'G-FLOOR',
+                        'line_name' => 'WS',
+                        'name' => 'KAMRAN HOSEN',
+                        'created_at' => '2025-10-14'
+                    ];
+                    $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+                }
 
-            if ($has_out) {
-                $grouped['OUT']['values'][] = (object)[
-                    'po_no' => $po_no,
-                    'order_code' => $order_code,
-                    'stl_no' => $stl_no,
-                    'clr_name' => $clr_name,
-                    'wash_delivery_qty' => $wash_delivery_qty,
-                    'prod_qty' => $total_out,
-                    'prod_date' => "2025-10-14",
-                    'status' => 'OUT',
-                    'floor_name' => 'G-FLOOR',
-                    'line_name' => 'WS',
-                ];
-                $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                // Existing logic for OUT
+                if ($has_out) {
+                    $grouped['OUT']['values'][] = (object)[
+                        'po_no' => $po_no,
+                        'order_code' => $order_code,
+                        'stl_no' => $stl_no,
+                        'clr_name' => $clr_name,
+                        'wash_delivery_qty' => $wash_delivery_qty,
+                        'prod_qty' => $total_out,
+                        'prod_date' => "2025-10-14",
+                        'status' => 'OUT',
+                        'floor_name' => 'G-FLOOR',
+                        'line_name' => 'WS',
+                        'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+                        'created_at' => '2025-10-14'
+                    ];
+                    $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                }
             }
 
             $out_line = [
@@ -986,7 +1208,6 @@ class ManagementReportBuilderController extends Controller
         }
     }
 
-    
     public function ptData(Request $request)
     {
         $data['type'] = 'error';

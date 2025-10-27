@@ -109,6 +109,7 @@ class LaysheetController extends Controller
                 }
                 if($is_approved)
                 {
+                    $bundle_cut_size_shade = [];
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
                     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
                     ->where('bcm.st_marker_id',$laysheet->cpms_id)
@@ -116,6 +117,7 @@ class LaysheetController extends Controller
                     ->whereNotNull('bcs.po_id')
                     ->groupBy('bcs.po_id')
                     ->get();
+
                     if(!$bundle_cut_size->isEmpty())
                     {
                         foreach ($bundle_cut_size as $key => $value) {
@@ -157,6 +159,15 @@ class LaysheetController extends Controller
                         }
                     }
                 }
+                $po_ids = collect($bundle_cut_size)->pluck('po_id')->unique()->values();
+                $cutSizePo = collect($bundle_cut_size_shade)->pluck('po_id')->unique()->values();
+                $allPoIds = collect($po_ids)->merge($cutSizePo);
+                
+                if(count($allPoIds) > 0) {
+                    DB::table('mr_purchase_order')
+                        ->whereIn('po_id', $allPoIds)
+                        ->update(['cutting_status' => 1]);
+                }
                 $data['status'] = 'success';
                 $data['message'] = $type == 1 ? 'Back to pending stage successfully':'Back to draft stage successfully';
             }else{
@@ -183,7 +194,7 @@ class LaysheetController extends Controller
         ->leftJoin('users as c','l.created_by','c.id')
         ->leftJoin('users as cc','l.causer_id','cc.id')
         ->selectRaw("cpm.order_data,cpm.clr_data,cpm.stl_id,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
-        CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
+        CONCAT_WS('',cpmr.cut_no,cpms.st_marker_no) as cut_no, CONCAT('CL#', cpms.st_ls) as st_ls,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
         ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,l.marker_type,
         l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
         l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
@@ -313,7 +324,7 @@ class LaysheetController extends Controller
             $data['status'] = 'success';
             $data['markers'] = DB::table('mbm_production.cut_plan_marker_statement as cpms')
             ->leftJoin('mbm_production.cut_plan_marker as cpm','cpms.cp_marker_id','cpm.id')
-            ->selectRaw("cpms.id,cpms.cp_marker_id,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as cut_no,cpm.total_cut_qty,
+            ->selectRaw("cpms.id,cpms.cp_marker_id, CONCAT('CL#', cpms.st_ls) as st_ls,CONCAT_WS('',cpm.cut_no,cpms.st_marker_no) as cut_no,cpm.total_cut_qty,
             (cpm.total_plies - IFNULL(cpm.used_plies,0)) as total_plies,cpms.st_marker_cw,cpms.st_yds,cpms.st_inches,cpms.st_net_yds,
                                 cpms.st_net_yds_extra,cpms.st_m_eff,cpms.st_pattern,cpms.parimeter")
             // ->where([['cpms.cad_status',2],['cpms.laysheet_status','<>',1]])
@@ -610,7 +621,7 @@ class LaysheetController extends Controller
             $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
 
             $laysheet = Laysheet::create(collect($request->all())->except([
-                "table_no","marker_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
+                "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
                 "marker_sizes","marker_total_plies","marker_total_cut_qty"
             ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
             'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
@@ -953,6 +964,7 @@ class LaysheetController extends Controller
                                 'e_clr_name' => $clr_name,
                                 'cutting_history' => json_encode($cutting_history)
                             ];
+
                             $dproduction = DailyProduction::create($daily_production);
                             if($dproduction)
                             {
@@ -989,6 +1001,34 @@ class LaysheetController extends Controller
 
                     if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
                     {
+                        // get po wise production and cut plan qty
+                        // Fetch plan quantity (sum by PO)
+                        $planPoQty = DB::table('mbm_production.cut_plan_po_size')
+                            ->select('po_id', DB::raw('SUM(size_extra_qty) as po_plan_qty'))
+                            ->whereIn('po_id', $po_ids)
+                            ->groupBy('po_id');
+                        $achievePoQty = DB::table('daily_productions')
+                            ->select('po_id', DB::raw('SUM(prod_qty) as po_achieve_qty'))
+                            ->whereIn('po_id', $po_ids)
+                            ->where([
+                                ['mr_operation_type_id', 1],
+                                ['status', 'Out']
+                            ])
+                            ->groupBy('po_id');
+
+                        // Join and compare directly
+                        $closedPos = DB::query()
+                            ->fromSub($planPoQty, 'plan')
+                            ->leftJoinSub($achievePoQty, 'achieve', fn($join) => $join->on('plan.po_id', '=', 'achieve.po_id'))
+                            ->whereRaw('COALESCE(achieve.po_achieve_qty, 0) >= COALESCE(plan.po_plan_qty, 0)')
+                            ->pluck('plan.po_id')
+                            ->toArray();
+                        if ($closedPos) {
+                            DB::table('mr_purchase_order')
+                                ->whereIn('po_id', $closedPos)
+                                ->update(['cutting_status' => 2]);
+                        }
+                        //
                         DB::commit();
                         $data['status'] = 'success';
                         $data['message'] = 'Status updated successfully';
@@ -1118,7 +1158,7 @@ class LaysheetController extends Controller
             $removedRolls = array_diff($previousRolls,$newRolls);
 
             $laysheet->update(collect($request->all())->except([
-                "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "po_no","start_time","end_time","rolls",
+                "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
                 "marker_sizes","marker_total_plies","marker_total_cut_qty","st_total_plies"
             ])->merge([
             'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,

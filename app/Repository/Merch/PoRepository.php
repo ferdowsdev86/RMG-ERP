@@ -62,6 +62,10 @@ class PoRepository implements PoInterface
         }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
+            if ($getPo->cutting_status == 1) {
+                $result['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department!';
+                return $result;
+            }
             if(in_array((int)$buyerId, [68, 49, 51, 159, 157, 134])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
@@ -313,13 +317,13 @@ class PoRepository implements PoInterface
                     $message = 'This PO '.$po->po_no.' has already completed cutting';
                 }
                 if($checkFlag == 0){
-                    $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    /*$poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
                         ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
                         ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
                         ->where('cpps.po_id', $poId)
                         ->whereNotNull('cpms.st_total_plies')
-                        ->exists();
-                    if($poCutting){
+                        ->exists();*/
+                    if($po->cutting_status == 2){
                         $checkFlag = 1;
                         $message = 'This PO '.$po->po_no.' has already completed cut marker';
                     }
@@ -755,10 +759,10 @@ class PoRepository implements PoInterface
     {
         $poId = $po->po_id;
         $flag = 0;
-        $poCutting = DB::table('mbm_production.cut_plan_po_size')
-            ->where('po_id', $poId)
-            ->exists();
-        if($poCutting){
+        // $poCutting = DB::table('mbm_production.cut_plan_po_size')
+        //     ->where('po_id', $poId)
+        //     ->exists();
+        if($po->cutting_status != 0){
             $flag = 1;
         }else{
             $poProduction = DB::table('daily_productions')

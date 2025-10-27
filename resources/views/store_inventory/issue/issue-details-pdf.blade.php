@@ -24,12 +24,19 @@
         <tr>
             <td><strong>Order:</strong> {{ $issue->order_no ?? '' }}</td>
             <td><strong>Style:</strong> {{ $issue->style_no ?? '' }}</td>
+            <td><strong>Item:</strong> {{ $issue->item_name ?? '' }}</td>
         </tr>
         <tr>
             <td><strong>Buyer:</strong> {{ $issue->buyer_name ?? '' }}</td>
             <td><strong>Color:</strong> 
                 {{ $issue->color_name ?? '' }}
             </td>
+            <td><strong>Category:</strong> {{ $issue->requisition_category ?? '' }}</td>
+        </tr>
+        <tr>
+            <td><strong>Article:</strong> {{ $issue->article_name ?? '' }}</td>
+            <td><strong>Order Qty:</strong> {{ $issue->order_qty ?? '' }}</td>
+            <td><strong>App Cons:</strong> {{ $issue->approved_consumption ?? '' }}</td>
         </tr>
     </table>
 
@@ -38,8 +45,8 @@
         <thead>
             <tr>
                 <th>Roll</th>
-                <th>Pkg</th>
                 <th>Sup Roll</th>
+                <th>Pkg</th>
                 <th>Shrinkage</th>
                 <th>Width</th>
                 <th>Shade</th>
@@ -50,8 +57,8 @@
             @foreach($issue->roll_data as $roll)
                 <tr>
                     <td>{{ $roll->roll ?? '' }}</td>
-                    <td>{{ $roll->package ?? '' }}</td>
                     <td>{{ $issue->roll_wise_sup_roll[$roll->roll] ?? '' }}</td>
+                    <td>{{ $roll->package ?? '' }}</td>
                     <td>{{ $roll->shrinkage_group ?? '' }}</td>
                     <td>{{ $roll->fab_width ?? '' }}</td>
                     <td>{{ $roll->shade ?? '' }}</td>
@@ -67,5 +74,40 @@
         </tbody>
     </table>
 
+    {{-- footer --}}
+     <div style="margin-top: 20px;">
+        <table class="info-table">
+            <tr>
+                <td style="width: 25%; text-align: center;">
+                    {{ $issue->req_created_by ?? '' }}<br><br>
+
+                    <hr style="margin: 3px;">
+
+                    <strong>
+                        @if($issue->requisition_item == 'Fabric')
+                            Cutting In Charge
+                        @else
+                            Prepared By
+                        @endif
+                    </strong>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    {{ $issue->approve_by ?? '' }}<br><br>
+                    <hr style="margin: 3px;">
+                    <strong>Approved By</strong>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    {{ $issue->receive_by ?? '' }}<br><br>
+                    <hr style="margin: 3px;">
+                    <strong>Received By</strong>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    {{ $issue->issued_by ?? '' }}<br><br>
+                    <hr style="margin: 3px;">
+                    <strong>Issued By</strong>
+                </td>
+            </tr>
+        </table>
+    </div>
 </body>
 </html>

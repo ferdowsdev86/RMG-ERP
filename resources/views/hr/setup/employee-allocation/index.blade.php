@@ -56,6 +56,15 @@
   }
   table#allocationTable tbody tr:nth-child(even) { background-color: #f8f9fa; }
   table#allocationTable tbody tr:hover { background-color: #e3f2fd; }
+  table#allocationTable tfoot {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    font-weight: bold;
+  }
+  table#allocationTable tfoot td {
+    font-size: 1.1em;
+    padding: 15px 8px;
+  }
 
   .spinner { text-align:center; padding:20px; }
 
@@ -175,6 +184,16 @@
     background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);
     border: none;
   }
+  .btn-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    border: none;
+    color: white;
+  }
+  .btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    border: none;
+    color: white;
+  }
   .btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
@@ -194,6 +213,50 @@
     font-size: 0.75em;
     padding: 0.4em 0.6em;
     border-radius: 4px;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .export-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .export-dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 200px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .export-dropdown-content a {
+    color: #333;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    transition: background-color 0.3s;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  .export-dropdown-content a:hover {
+    background-color: #f1f1f1;
+  }
+
+  .export-dropdown-content a:last-child {
+    border-bottom: none;
+  }
+
+  .export-dropdown:hover .export-dropdown-content {
+    display: block;
   }
 </style>
 @endpush
@@ -225,7 +288,7 @@
                 </div>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="form-group">
                     <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Select Dates</label>
                     <input type="text" id="dates" class="form-control" placeholder="Select multiple dates">
@@ -242,10 +305,33 @@
                 </div>
             </div>
 
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Bill Date</label>
+                    <input type="text" id="bill_date" class="form-control" placeholder="Select bill date">
+                </div>
+            </div>
+
             <div class="col-md-2" style="margin-top:30px">
-                <button type="button" id="syncBtn" class="btn btn-primary w-100 py-2">
-                    <i class="las la-sync"></i> Process Data
-                </button>
+                <div class="button-group">
+                    <button type="button" id="syncBtn" class="btn btn-primary w-100 py-2">
+                        <i class="las la-sync"></i> Process Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-2" style="margin-top:30px">
+                <div class="button-group">
+                    <div class="export-dropdown">
+                        <button type="button" id="exportDropdownBtn" class="btn btn-warning w-100 py-2" style="display:none;">
+                            <i class="fa fa-file-excel"></i> Export <i class="fa fa-caret-down"></i>
+                        </button>
+                        <div class="export-dropdown-content">
+                            <a href="#" id="exportSummaryBtn"><i class="fa fa-table"></i> Export Summary</a>
+                            <a href="#" id="exportEmployeeListBtn"><i class="fa fa-users"></i> Export Employee List</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
       </div>
@@ -277,6 +363,16 @@
             </tr>
           </thead>
           <tbody></tbody>
+          <tfoot>
+            <tr id="grandTotalRow" style="display:none;">
+              <td class="font-weight-bold">Grand Total</td>
+              {{-- Dynamic date totals will be inserted here --}}
+              <td class="font-weight-bold" id="grandTotalEmployees">0</td>
+              <td></td>
+              <td class="font-weight-bold" id="grandTotalAmount">0.00</td>
+              <td></td>
+            </tr>
+          </tfoot>
         </table>
       </div>
 
@@ -299,7 +395,7 @@
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">
+        <h5 class="modal-title text-white">
           <i class="fa fa-users"></i> Manage Employees -
           <span id="modalTradeName" class="font-weight-bold"></span> -
           <span id="modalDate" class="font-weight-bold"></span>
@@ -353,6 +449,7 @@
 @push('js')
 <script src="{{ asset('assets/js/bootstrap-datepicker.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 $(document).ready(function () {
   let selectedDates = [];
@@ -360,7 +457,7 @@ $(document).ready(function () {
   let employeeDetails = {};
   let buyers = ''
   let style_nos = ''
-
+  let efficiency = ''
 
   let currentModalContext = {
     tradeId: null,
@@ -373,6 +470,14 @@ $(document).ready(function () {
 
   $('#dates').datepicker({
     multidate: true,
+    format: 'yyyy-mm-dd',
+    autoclose: false,
+    todayHighlight: true
+  });
+
+
+  $('#bill_date').datepicker({
+    multidate: false,
     format: 'yyyy-mm-dd',
     autoclose: false,
     todayHighlight: true
@@ -470,7 +575,8 @@ $(document).ready(function () {
 
               let empData = {};
               employeeDetails = {};
-
+              efficiency = data.efficiencyData
+              console.log({data});
               data.employees.forEach(item => {
                   if(!empData[item.trade_id]) empData[item.trade_id] = {};
                   if(!employeeDetails[item.trade_id]) employeeDetails[item.trade_id] = {};
@@ -527,68 +633,6 @@ $(document).ready(function () {
               }
 
 
-              // trades.forEach((trade, tradeIndex) => {
-              //     let tradeLevel = data.tradeLevel;
-              //     let rateAmount = 0;
-              //     let tradeRows = tradeLevel[parseInt(trade.id)] || [];
-              //     avgRate = Math.ceil(parseFloat(avgRate));
-
-              //     tradeRows.forEach(val => {
-              //         let start = parseFloat(val.percent_start);
-              //         let end = parseFloat(val.percent_end);
-              //         if (avgRate >= start && avgRate <= end) {
-
-              //           if (parseInt(data.operationType) === 2) {
-              //             console.log({val})
-              //               rateAmount = parseFloat(val.sewing_amount);
-              //               $("#line_type").text("(Sewing)");
-              //           } else if (parseInt(data.operationType) === 3) {
-              //               $("#line_type").text("(Finishing)");
-              //               rateAmount = parseFloat(val.finishing_amount);
-              //           }
-              //         }
-              //     });
-              //     console.log({rateAmount});
-              //     let total = 0;
-              //     let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}"><td class="font-weight-bold">${trade.name}</td>`;
-
-              //     selectedDates.forEach((date, dateIndex) => {
-              //         let count = 0;
-              //         if(empData[trade.id] && empData[trade.id][date]) count = empData[trade.id][date];
-              //         total += count;
-
-
-              //         row += `
-              //           <td>
-              //             <div class="employee-count-container">
-              //               <span class="employee-count">${count}</span>
-              //               <button type="button" class="edit-employee-btn"
-              //                       data-trade-id="${trade.id}"
-              //                       data-trade-name="${trade.name}"
-              //                       data-date="${date}"
-              //                       data-row-index="${tradeIndex}"
-              //                       data-cell-index="${dateIndex + 1}">
-              //                 <i class="fa fa-edit"></i>
-              //               </button>
-              //             </div>
-              //           </td>`;
-              //     });
-
-              //     let amount = (total * rateAmount).toFixed(2);
-
-              //     row += `
-              //         <td class="font-weight-bold text-primary">${total}</td>
-              //         <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
-              //         <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
-              //         <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
-              //     </tr>`;
-
-              //     $('#allocationTable tbody').append(row);
-              // });
-
-
-              avgRate = Math.ceil(parseFloat(avgRate)) || 0;
-
               avgRate = Math.ceil(parseFloat(avgRate)) || 0;
 
               trades.forEach((trade, tradeIndex) => {
@@ -621,8 +665,7 @@ $(document).ready(function () {
 
                   selectedDates.forEach((date, dateIndex) => {
                       let count = (empData[trade.id] && empData[trade.id][date]) ? empData[trade.id][date] : 0;
-                      // total += count;
-                       total = count;
+                      total = count;
 
                       row += `
                           <td>
@@ -645,21 +688,24 @@ $(document).ready(function () {
                   row += `
                       <td class="font-weight-bold text-primary">${total}</td>
                       <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
-                      <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
+                      <td><input type="number" class="form-control amount" value="${amount*3}" name="amount[${trade.id}]" readonly></td>
                       <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
                   </tr>`;
 
                   $('#allocationTable tbody').append(row);
               });
 
-
-
+              // Update grand total row
+              updateGrandTotalRow();
+              $('#grandTotalRow').show();
+              $('#exportDropdownBtn').show();
 
               $(document).on('input', '.rate', function () {
                   let row = $(this).closest('tr');
                   let total = parseInt(row.find('td').eq(selectedDates.length + 1).text());
                   let rate = parseFloat($(this).val()) || 0;
                   row.find('.amount').val((total * rate).toFixed(2));
+                  updateGrandTotalRow();
               });
 
               $('.spinner').hide();
@@ -679,41 +725,324 @@ $(document).ready(function () {
       });
   });
 
+  // Function to update grand total row
+  function updateGrandTotalRow() {
+      let dateTotals = Array(selectedDates.length).fill(0);
+      let totalEmployees = 0;
+      let totalAmount = 0;
 
-  $(document).on('click', '.edit-employee-btn', function () {
-    currentModalContext.tradeId = $(this).data('trade-id');
-    currentModalContext.tradeName = $(this).data('trade-name');
-    currentModalContext.date = $(this).data('date');
-    currentModalContext.rowIndex = $(this).data('row-index');
-    currentModalContext.cellIndex = $(this).data('cell-index');
+      $('#allocationTable tbody tr').each(function() {
+          // Calculate date-wise totals
+          $(this).find('td').slice(1, selectedDates.length + 1).each(function(index) {
+              let count = parseInt($(this).find('.employee-count').text()) || 0;
+              dateTotals[index] += count;
+          });
 
+          // Calculate total employees and amount
+          let rowTotal = parseInt($(this).find('td').eq(selectedDates.length + 1).text()) || 0;
+          let rowAmount = parseFloat($(this).find('.amount').val()) || 0;
 
-    $('#modalTradeName').text(currentModalContext.tradeName);
-    $('#modalDate').text(currentModalContext.date);
+          totalEmployees += rowTotal;
+          totalAmount += rowAmount;
+      });
 
+      // Update grand total row
+      let grandTotalRow = $('#grandTotalRow');
+      grandTotalRow.empty();
 
-    loadCurrentEmployees();
+      grandTotalRow.append('<td class="font-weight-bold">Grand Total</td>');
 
+      // Add date-wise totals
+      dateTotals.forEach(total => {
+          grandTotalRow.append(`<td class="font-weight-bold">${total}</td>`);
+      });
 
-    $('#searchResults').html('<div class="text-muted text-center p-3">Search for employees to add</div>');
-    $('#employeeSearch').val('');
+      // Add remaining columns
+      grandTotalRow.append(`
+          <td class="font-weight-bold" id="grandTotalEmployees">${totalEmployees}</td>
+          <td></td>
+          <td class="font-weight-bold" id="grandTotalAmount">${totalAmount.toFixed(2)}</td>
+          <td></td>
+      `);
+  }
 
-    $('#employeeModal').modal('show');
+  // Export Summary functionality
+  $('#exportSummaryBtn').on('click', function(e) {
+      e.preventDefault();
+      if ($('#allocationTable tbody tr').length === 0) {
+          Swal.fire({
+              icon: 'warning',
+              title: 'No Data',
+              text: 'No data available to export',
+              confirmButtonColor: '#089bab'
+          });
+          return;
+      }
+
+      $('.spinner').show();
+
+      try {
+          // Prepare data for Excel
+          let excelData = [];
+
+          // Add headers
+          let headers = ['Trade'];
+          selectedDates.forEach(date => {
+              headers.push(date);
+          });
+          headers.push('Total Employees', 'Rate', 'Amount', 'Remark');
+          excelData.push(headers);
+
+          // Add trade rows
+          $('#allocationTable tbody tr').each(function() {
+              let rowData = [];
+
+              // Trade name
+              rowData.push($(this).find('td:first').text().trim());
+
+              // Date-wise employee counts
+              $(this).find('td').slice(1, selectedDates.length + 1).each(function() {
+                  let count = $(this).find('.employee-count').text().trim();
+                  rowData.push(count);
+              });
+
+              // Total, Rate, Amount, Remark
+              $(this).find('td').slice(selectedDates.length + 1).each(function(index) {
+                  if (index === 0) { // Total
+                      rowData.push($(this).text().trim());
+                  } else if (index === 1) { // Rate
+                      rowData.push($(this).find('input').val().trim());
+                  } else if (index === 2) { // Amount
+                      rowData.push($(this).find('input').val().trim());
+                  } else if (index === 3) { // Remark
+                      rowData.push($(this).find('input').val().trim());
+                  }
+              });
+
+              excelData.push(rowData);
+          });
+
+          // Add grand total row
+          let grandTotalRow = ['Grand Total'];
+          $('#grandTotalRow td').slice(1, selectedDates.length + 1).each(function() {
+              grandTotalRow.push($(this).text().trim());
+          });
+          grandTotalRow.push(
+              $('#grandTotalEmployees').text().trim(),
+              '',
+              $('#grandTotalAmount').text().trim(),
+              ''
+          );
+          excelData.push(grandTotalRow);
+
+          // Create workbook and worksheet
+          const ws = XLSX.utils.aoa_to_sheet(excelData);
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Allocation Summary');
+
+          // Generate file name
+          const unitName = $('#global_unit option:selected').text().replace(/\s+/g, '_');
+          const lineName = $('#global_line option:selected').text().replace(/\s+/g, '_');
+          const fileName = `Allocation_Summary_${unitName}_${lineName}_${selectedDates[0]}.xlsx`;
+
+          // Export to Excel
+          XLSX.writeFile(wb, fileName);
+
+          $('.spinner').hide();
+
+          Swal.fire({
+              icon: 'success',
+              title: 'Export Successful!',
+              text: `Summary file "${fileName}" downloaded successfully`,
+              confirmButtonColor: '#28a745',
+              timer: 2000,
+              showConfirmButton: false
+          });
+
+      } catch (error) {
+          $('.spinner').hide();
+          console.error('Export error:', error);
+          Swal.fire({
+              icon: 'error',
+              title: 'Export Failed',
+              text: 'Error occurred while exporting summary data',
+              confirmButtonColor: '#dc3545'
+          });
+      }
   });
 
+  // Export Employee List functionality
+  $('#exportEmployeeListBtn').on('click', function(e) {
+      e.preventDefault();
+      if (Object.keys(employeeDetails).length === 0) {
+          Swal.fire({
+              icon: 'warning',
+              title: 'No Employee Data',
+              text: 'No employee data available to export',
+              confirmButtonColor: '#089bab'
+          });
+          return;
+      }
+
+      $('.spinner').show();
+
+      try {
+          // Prepare data for Excel - Create multiple worksheets
+          const wb = XLSX.utils.book_new();
+
+          // Worksheet 1: Employee List by Trade and Date
+          let employeeListData = [['Trade', 'Date', 'Associate ID', 'Employee Name']];
+
+          Object.keys(employeeDetails).forEach(tradeId => {
+              let tradeName = $(`tr[data-trade-id="${tradeId}"] td:first`).text().trim();
+
+              selectedDates.forEach(date => {
+                  let employees = getCurrentEmployeesArrayForDate(tradeId, date);
+
+                  if (employees.length > 0) {
+                      employees.forEach(emp => {
+                          employeeListData.push([
+                              tradeName,
+                              date,
+                              emp.associate_id || 'N/A',
+                              emp.as_name || emp.name || 'Unknown'
+                          ]);
+                      });
+                  } else {
+                      // Show empty row for trades with no employees on specific dates
+                      employeeListData.push([tradeName, date, 'No employees', '']);
+                  }
+              });
+          });
+
+          const employeeWs = XLSX.utils.aoa_to_sheet(employeeListData);
+          XLSX.utils.book_append_sheet(wb, employeeWs, 'Employee List');
+
+          // Worksheet 2: Trade-wise Summary
+          let tradeSummaryData = [['Trade', 'Total Employees', 'Rate', 'Total Amount']];
+
+          $('#allocationTable tbody tr').each(function() {
+              let tradeName = $(this).find('td:first').text().trim();
+              let totalEmployees = $(this).find('td').eq(selectedDates.length + 1).text().trim();
+              let rate = $(this).find('.rate').val().trim();
+              let amount = $(this).find('.amount').val().trim();
+
+              tradeSummaryData.push([tradeName, totalEmployees, rate, amount]);
+          });
+
+          // Add grand total to summary
+          tradeSummaryData.push([
+              'GRAND TOTAL',
+              $('#grandTotalEmployees').text().trim(),
+              '',
+              $('#grandTotalAmount').text().trim()
+          ]);
+
+          const summaryWs = XLSX.utils.aoa_to_sheet(tradeSummaryData);
+          XLSX.utils.book_append_sheet(wb, summaryWs, 'Trade Summary');
+
+          // Worksheet 3: Date-wise Employee Count
+          let dateWiseData = [['Trade'].concat(selectedDates).concat(['Total'])];
+
+          $('#allocationTable tbody tr').each(function() {
+              let rowData = [$(this).find('td:first').text().trim()];
+
+              // Date-wise counts
+              $(this).find('td').slice(1, selectedDates.length + 1).each(function() {
+                  rowData.push($(this).find('.employee-count').text().trim());
+              });
+
+              // Total
+              rowData.push($(this).find('td').eq(selectedDates.length + 1).text().trim());
+
+              dateWiseData.push(rowData);
+          });
+
+          // Add grand total row
+          let grandTotalRow = ['Grand Total'];
+          $('#grandTotalRow td').slice(1, selectedDates.length + 1).each(function() {
+              grandTotalRow.push($(this).text().trim());
+          });
+          grandTotalRow.push($('#grandTotalEmployees').text().trim());
+          dateWiseData.push(grandTotalRow);
+
+          const dateWs = XLSX.utils.aoa_to_sheet(dateWiseData);
+          XLSX.utils.book_append_sheet(wb, dateWs, 'Date-wise Count');
+
+          // Generate file name
+          const unitName = $('#global_unit option:selected').text().replace(/\s+/g, '_');
+          const lineName = $('#global_line option:selected').text().replace(/\s+/g, '_');
+          const fileName = `Employee_Allocation_Details_${unitName}_${lineName}_${selectedDates[0]}.xlsx`;
+
+          // Export to Excel
+          XLSX.writeFile(wb, fileName);
+
+          $('.spinner').hide();
+
+          Swal.fire({
+              icon: 'success',
+              title: 'Export Successful!',
+              html: `
+                  <div class="text-left">
+                      <p>Employee list file "<strong>${fileName}</strong>" downloaded successfully!</p>
+                      <div class="mt-3 p-3 border rounded bg-light">
+                          <h6 class="text-primary mb-2">File contains:</h6>
+                          <ul class="mb-0 pl-3">
+                              <li><strong>Employee List:</strong> Detailed employee assignments by trade and date</li>
+                              <li><strong>Trade Summary:</strong> Summary of employees, rates, and amounts by trade</li>
+                              <li><strong>Date-wise Count:</strong> Employee counts by trade for each date</li>
+                          </ul>
+                      </div>
+                  </div>
+              `,
+              confirmButtonColor: '#28a745',
+              width: '600px'
+          });
+
+      } catch (error) {
+          $('.spinner').hide();
+          console.error('Export error:', error);
+          Swal.fire({
+              icon: 'error',
+              title: 'Export Failed',
+              text: 'Error occurred while exporting employee list',
+              confirmButtonColor: '#dc3545'
+          });
+      }
+  });
+
+  // Helper function to get employees for a specific date
+  function getCurrentEmployeesArrayForDate(tradeId, date) {
+    if (!employeeDetails[tradeId] || !employeeDetails[tradeId][date]) {
+      return [];
+    }
+
+    let employees = employeeDetails[tradeId][date];
+
+    if (typeof employees === 'string') {
+      try {
+        employees = JSON.parse(employees);
+      } catch (e) {
+        console.error('Error parsing employees:', e);
+        employees = [];
+      }
+    }
+
+    return Array.isArray(employees) ? employees : [];
+  }
 
   function loadCurrentEmployees() {
-    let employees = getCurrentEmployeesArray();
+    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
     let employeesList = $('#currentEmployeesList');
     employeesList.empty();
 
     if (employees.length === 0) {
-      employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned</div>');
+      employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned for this date</div>');
     } else {
       employees.forEach((emp, index) => {
-
-        let empId = emp.associate_id || emp.id || 'N/A';
+        // FIXED: Always use associate_id instead of id
+        let empId = emp.associate_id || 'N/A';
         let empName = emp.as_name || emp.name || 'Unknown';
 
         employeesList.append(`
@@ -732,44 +1061,97 @@ $(document).ready(function () {
     $('#currentEmployeeCount').text(employees.length);
   }
 
+  function updateAllDateCountsForTrade() {
+    let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
 
-  function getCurrentEmployeesArray() {
-    if (!employeeDetails[currentModalContext.tradeId] ||
-        !employeeDetails[currentModalContext.tradeId][currentModalContext.date]) {
-      return [];
-    }
+    // Update counts for all dates
+    selectedDates.forEach((date, index) => {
+      let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+      let count = employees.length;
 
-    let employees = employeeDetails[currentModalContext.tradeId][currentModalContext.date];
+      let cell = row.find(`td:eq(${index + 1})`);
+      cell.find('.employee-count').text(count);
+    });
 
-
-    if (typeof employees === 'string') {
-      try {
-        employees = JSON.parse(employees);
-      } catch (e) {
-        console.error('Error parsing employees:', e);
-        employees = [];
-      }
-    }
-
-    return Array.isArray(employees) ? employees : [];
+    // Update total
+    updateRowTotal(row);
+    updateGrandTotalRow();
   }
+
+  function updateRowTotal(row) {
+    let total = 0;
+    row.find('td').slice(1, selectedDates.length + 1).each(function() {
+      total += parseInt($(this).find('.employee-count').text()) || 0;
+    });
+
+    // total = total/3
+
+    row.find(`td:eq(${selectedDates.length + 1})`).text(total/3);
+
+    let rate = parseFloat(row.find('.rate').val()) || 0;
+    let amount = (total * rate).toFixed(2);
+    row.find('.amount').val(amount);
+  }
+
+
+  $(document).on('click', '.edit-employee-btn', function () {
+    currentModalContext.tradeId = $(this).data('trade-id');
+    currentModalContext.tradeName = $(this).data('trade-name');
+    currentModalContext.date = $(this).data('date');
+    currentModalContext.rowIndex = $(this).data('row-index');
+    currentModalContext.cellIndex = $(this).data('cell-index');
+
+    $('#modalTradeName').text(currentModalContext.tradeName);
+    $('#modalDate').text(currentModalContext.date);
+
+    loadCurrentEmployees();
+
+    $('#searchResults').html('<div class="text-muted text-center p-3">Search for employees to add</div>');
+    $('#employeeSearch').val('');
+
+    $('#employeeModal').modal('show');
+  });
 
 
   $(document).on('click', '.remove-employee-btn', function () {
     let index = $(this).data('index');
-    let employees = getCurrentEmployeesArray();
+    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
     if (index >= 0 && index < employees.length) {
+      let removedEmployee = employees[index];
+
+      // Remove from current date
       employees.splice(index, 1);
-
-
-      if (!employeeDetails[currentModalContext.tradeId]) {
-        employeeDetails[currentModalContext.tradeId] = {};
-      }
       employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
 
+      // Remove from all other dates for this trade
+      let allDates = currentData.dates || [];
+      allDates.forEach(date => {
+        if (date !== currentModalContext.date && employeeDetails[currentModalContext.tradeId] && employeeDetails[currentModalContext.tradeId][date]) {
+          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+          // FIXED: Use associate_id for comparison
+          let employeeIndex = dateEmployees.findIndex(emp =>
+            emp.associate_id === removedEmployee.associate_id
+          );
+
+          if (employeeIndex !== -1) {
+            dateEmployees.splice(employeeIndex, 1);
+            employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+          }
+        }
+      });
+
       loadCurrentEmployees();
-      updateEmployeeCountInTable();
+      updateAllDateCountsForTrade();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Employee Removed',
+        text: `Employee removed from all dates`,
+        confirmButtonColor: '#28a745',
+        timer: 1500,
+        showConfirmButton: false
+      });
     }
   });
 
@@ -796,7 +1178,8 @@ $(document).ready(function () {
       if (response.success && response.employees && response.employees.length > 0) {
         let resultsHtml = '';
         response.employees.forEach(emp => {
-          let empId = emp.associate_id || emp.id;
+          // FIXED: Always use associate_id instead of id
+          let empId = emp.associate_id;
           let empName = emp.as_name || emp.name;
 
           resultsHtml += `
@@ -828,88 +1211,51 @@ $(document).ready(function () {
     let empId = $(this).data('emp-id');
     let empName = $(this).data('emp-name');
 
-
-    if (!employeeDetails[currentModalContext.tradeId]) {
-      employeeDetails[currentModalContext.tradeId] = {};
-    }
-
-    let currentEmployees = getCurrentEmployeesArray();
-
-
-    let exists = currentEmployees.some(emp =>
-      (emp.associate_id === empId || emp.id === empId)
-    );
-
-    if (!exists) {
-
-      currentEmployees.push({
-        associate_id: empId,
-        as_name: empName
-      });
-
-
-      employeeDetails[currentModalContext.tradeId][currentModalContext.date] = currentEmployees;
-
-      loadCurrentEmployees();
-      updateEmployeeCountInTable();
-
-
-      $(this).closest('.employee-list-item').remove();
-
-
-      let remainingResults = $('#searchResults .employee-list-item').length;
-      if (remainingResults === 0) {
-        $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
+    // Add employee to ALL selected dates for this trade
+    let allDates = currentData.dates || [];
+    allDates.forEach(date => {
+      if (!employeeDetails[currentModalContext.tradeId]) {
+        employeeDetails[currentModalContext.tradeId] = {};
       }
 
+      // Get current employees for this date or initialize empty array
+      let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
 
-      Swal.fire({
-          icon: 'success',
-          title: 'Employee Added',
-          text: `${empName} (${empId}) added successfully`,
-          confirmButtonColor: '#28a745',
-          timer: 1500,
-          showConfirmButton: false
-      });
-    } else {
-      Swal.fire({
-          icon: 'warning',
-          title: 'Already Added',
-          text: 'Employee is already in the list',
-          confirmButtonColor: '#ffc107'
-      });
-    }
-  });
+      // Check if employee already exists for this date
+      // FIXED: Use associate_id for comparison
+      let exists = dateEmployees.some(emp =>
+        emp.associate_id === empId
+      );
 
-
-  function updateEmployeeCountInTable() {
-    let employees = getCurrentEmployeesArray();
-    let count = employees.length;
-
-
-    let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
-    let cell = row.find(`td:eq(${currentModalContext.cellIndex})`);
-    cell.find('.employee-count').text(count);
-
-
-    updateRowTotal(row);
-  }
-
-
-  function updateRowTotal(row) {
-    let total = 0;
-    row.find('td').slice(1, selectedDates.length + 1).each(function() {
-      total += parseInt($(this).find('.employee-count').text()) || 0;
+      // Add employee if not exists
+      if (!exists) {
+        dateEmployees.push({
+          associate_id: empId,
+          as_name: empName
+        });
+        employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+      }
     });
 
+    loadCurrentEmployees();
+    updateAllDateCountsForTrade();
 
-    row.find(`td:eq(${selectedDates.length + 1})`).text(total);
+    $(this).closest('.employee-list-item').remove();
 
+    let remainingResults = $('#searchResults .employee-list-item').length;
+    if (remainingResults === 0) {
+      $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
+    }
 
-    let rate = parseFloat(row.find('.rate').val()) || 0;
-    let amount = (total * rate).toFixed(2);
-    row.find('.amount').val(amount);
-  }
+    Swal.fire({
+        icon: 'success',
+        title: 'Employee Added',
+        text: `${empName} (${empId}) added to all dates successfully`,
+        confirmButtonColor: '#28a745',
+        timer: 1500,
+        showConfirmButton: false
+    });
+  });
 
 
   $('#saveEmployeesBtn').on('click', function () {
@@ -966,7 +1312,7 @@ $(document).ready(function () {
 
                   let employeesForDate = [];
                   if (employeeDetails[tradeId] && employeeDetails[tradeId][date]) {
-                    employeesForDate = getEmployeesArray(tradeId, date);
+                    employeesForDate = getCurrentEmployeesArrayForDate(tradeId, date);
                   }
 
 
@@ -1074,45 +1420,53 @@ $(document).ready(function () {
                       allocations: allocations,
                       unit_id: currentData.unit_id,
                       line_id: currentData.line_id,
-                      dates: currentData.dates
+                      dates: currentData.dates,
+                      bill_date: $('#bill_date').val(),
+                      shift: $('#shift').val(),
+                      efficiency: efficiency
                   },
                   success: function(response) {
+                        console.log({response});
                         $('.spinner').hide();
                         if (response.success) {
-                        Swal.fire({
-                            title: '<div class="text-center"><i class="fa fa-check-circle text-success mb-3" style="font-size: 4rem;"></i></div>',
-                            html: `
-                            <div class="text-center">
-                                <h4 class="text-success mb-3">Allocation Saved Successfully!</h4>
-                                <div class="mt-4 p-4 border rounded bg-light">
-                                <div class="row">
-                                    <div class="col-6">
-                                    <div class="text-center">
-                                        <div class="h2 text-primary">${response.data.saved || 0}</div>
-                                        <small class="text-muted">New Records</small>
-                                    </div>
-                                    </div>
-                                    <div class="col-6">
-                                    <div class="text-center">
-                                        <div class="h2 text-success">${response.data.updated || 0}</div>
-                                        <small class="text-muted">Updated Records</small>
-                                    </div>
-                                    </div>
-                                </div>
-                                </div>
-                                <p class="mt-4 text-muted">Total records processed: <strong class="text-dark">${(response.data.saved || 0) + (response.data.updated || 0)}</strong></p>
-                            </div>
-                            `,
-                            confirmButtonText: '<i class="fa fa-thumbs-up"></i> Great!',
-                            confirmButtonColor: '#28a745',
-                            width: '550px',
-                            background: '#ffffff',
-                            showClass: {
-                            popup: 'animate__animated animate__bounceIn'
-                            },
-                            timer: 2000, // ⏱ auto-close after 2 seconds
-                            timerProgressBar: true, // optional progress bar
-                        });
+                          Swal.fire({
+                              title: '<div class="text-center"><i class="fa fa-check-circle text-success mb-3" style="font-size: 4rem;"></i></div>',
+                              html: `
+                              <div class="text-center">
+                                  <h4 class="text-success mb-3">Allocation Saved Successfully!</h4>
+                                  <div class="mt-4 p-4 border rounded bg-light">
+                                  <div class="row">
+                                      <div class="col-6">
+                                      <div class="text-center">
+                                          <div class="h2 text-primary">${response.data.saved || 0}</div>
+                                          <small class="text-muted">New Records</small>
+                                      </div>
+                                      </div>
+                                      <div class="col-6">
+                                      <div class="text-center">
+                                          <div class="h2 text-success">${response.data.updated || 0}</div>
+                                          <small class="text-muted">Updated Records</small>
+                                      </div>
+                                      </div>
+                                  </div>
+                                  </div>
+                                  <p class="mt-4 text-muted">Total records processed: <strong class="text-dark">${(response.data.saved || 0) + (response.data.updated || 0)}</strong></p>
+                              </div>
+                              `,
+                              confirmButtonText: '<i class="fa fa-thumbs-up"></i> Great!',
+                              confirmButtonColor: '#28a745',
+                              width: '550px',
+                              background: '#ffffff',
+                              showClass: {
+                              popup: 'animate__animated animate__bounceIn'
+                              },
+                              timer: 2000, // ⏱ auto-close after 2 seconds
+                              timerProgressBar: true, // optional progress bar
+                          });
+
+                          window.location.href = "{{ url('incentive-allocations-list') }}";
+
+
 
                         } else {
                         Swal.fire({
@@ -1139,27 +1493,6 @@ $(document).ready(function () {
           }
       });
   });
-
-
-  function getEmployeesArray(tradeId, date) {
-    if (!employeeDetails[tradeId] || !employeeDetails[tradeId][date]) {
-      return [];
-    }
-
-    let employees = employeeDetails[tradeId][date];
-
-
-    if (typeof employees === 'string') {
-      try {
-        employees = JSON.parse(employees);
-      } catch (e) {
-        console.error('Error parsing employees:', e);
-        employees = [];
-      }
-    }
-
-    return Array.isArray(employees) ? employees : [];
-  }
 
 });
 </script>

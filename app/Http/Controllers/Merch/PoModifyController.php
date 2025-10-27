@@ -107,7 +107,10 @@ class PoModifyController extends Controller
             $modifyPO->po_no = trim($modifyPO->po_no);
             // dd($modifyPO);
             $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
-            
+            if ($getPo->cutting_status == 1) {
+                $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department!';
+                return $data;
+            }
             if ($getPo->sent_commercial == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already sent to commercial, if you change anything please PO back to the commercial side!';
                 return $data;
@@ -541,7 +544,10 @@ class PoModifyController extends Controller
             $modifyPO->po_no = trim($modifyPO->po_no);
 
             $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
-            
+            if ($getPo->cutting_status == 1) {
+                $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department';
+                return $data;
+            }
             if ($getPo->sent_commercial == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already sent to commercial, if you change anything please PO back to the commercial side!';
                 return $data;

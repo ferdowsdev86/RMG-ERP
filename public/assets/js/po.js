@@ -141,6 +141,12 @@ $(document).on('click','.po-quick-updated', function(){
     var shipmentStatus = $(this).data('po-ship-flag');
     var poNo = $(this).data('po-no');
     var poQty = $(this).data('po-qty');
+    var seasonCode = $(this).data('season-code');
+    var shipMode = $(this).data('ship-mode');
+    var incoTerm = $(this).data('inco-term');
+    var vendorCode = $(this).data('vendor-code');
+    var sellingFob = $(this).data('selling-fob');
+    var buyerContract = $(this).data('buyer-contract');
     $("#quick-po-no").html(poNo);
     $("#quick-po-total-qty").html(poQty);
     $("#quick-priority-flag").val(poDelayCode).change();
@@ -148,6 +154,12 @@ $(document).on('click','.po-quick-updated', function(){
     $("#quick-hanger-status").val(hangerStatus).change();
     $("#quick-shipment-status").val(shipmentStatus).change();
     $("#quick-seller").val(seller).change();
+    $("#quick-season-code").val(seasonCode).change();
+    $("#quick-ship-mode").val(shipMode).change();
+    $("#quick-inco-term").val(incoTerm).change();
+    $("#quick-vendor-code").val(vendorCode).change();
+    $("#quick-selling-fob").val(sellingFob).change();
+    $("#quick-buyer-contract").val(buyerContract).change();
     $("#po-updated-id").val(poId);
 });
 

@@ -78,13 +78,15 @@ class NewChallanController extends Controller
         $data['req_type']   = request()->has('type') ? request()->type : '';
         $data['os_units']   = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
-
+        $data['wash_challan'] = false;
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add']    = true;
             $data['edit']   = true;
             $data['view']   = true;
             $data['delete'] = true;
+        } else { 
+            $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
         }
         if(auth()->user()->canany(['Challan Add']))
         {
@@ -1692,9 +1694,9 @@ class NewChallanController extends Controller
                 'u.associate_id'
             )
             ->first();
-            // dd($data['master_data']);
 
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
+            $data['master_data']->to_unit_short_name = $units[$data['master_data']->to_unit_id]['hr_unit_short_name'] ?? null;
             $data['master_data']->factory_information = $units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->os_unit_info = $os_units[$data['master_data']->os_unit_id] ?? null;
             // dd($data['master_data']->factory_information);
@@ -1803,21 +1805,22 @@ class NewChallanController extends Controller
                 $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)->get()->toArray();
                 $data['acc_challan_type'] = collect($data['accessories'])->where('st_inv_id','>',0)->count() > 0 ? 'System' : 'Custom';
             }
-             $data['wash_colors'] = [];
+            $data['wash_colors'] = [];
             if($data['master_data']->challan_type == 2)
             {
                 $data['wash_colors'] = DB::table('mbm_production.pr_challan_wash_colors as wc')
                 ->join('mr_order_entry as o','wc.order_id','o.order_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
                 ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
+                ->leftJoin('mr_material_color as c', 'wc.clr_id', 'c.clr_id')
                 ->where('wc.pr_challan_master_id',$id)
-                ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name")
+                ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name, c.clr_name as color")
                 ->get()
                 ->toArray();
             }
             $data['value'] = $data;
             $data['type'] = 'success';
-
+            // dd($data);
             return response()->json($data);
         } catch (\Exception $e) {
             // dd($e->getMessage());

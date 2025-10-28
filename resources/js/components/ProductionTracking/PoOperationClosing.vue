@@ -8,6 +8,12 @@
                             <div class="col-2 pb-0 pr-0">
                                 <span class="header-title"> PO Closing </span>
                             </div>
+                            <div class="col-8 pb-0 pr-0">
+                                &nbsp;
+                            </div>
+                            <div class="col-2 pb-0 pr-0">
+                                <button @click="isNewPoCloseModalOpen = true" type="button" class="btn btn-sm btn-outline-primary float-right" style="margin-right: 20px; margin-bottom: 15px;">Close New PO</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -154,6 +160,118 @@
             </div>
         </div>
 
+        <div v-if="isNewPoCloseModalOpen" class="modal fade bd-example-modal-lg show" id="exampleModal" tabindex="-1" aria-modal="true" role="dialog" style="display: block;">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel1">PO Closing Modal</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="isNewPoCloseModalOpen = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-horizontal cust-form-elements">
+                            <div class="form-group row">
+                                <label class="control-label col-sm-2 align-self-center mb-0" for="po_no">PO:</label>
+                                <div class="col-sm-10 ">
+                                    <input 
+                                        v-model="newPo.po"
+                                        @keyup.enter="getPoOperationClosingInformation"
+                                        type="text" 
+                                        style="width: 100%" 
+                                        class="form-control my-2" 
+                                        id="po_no" 
+                                        placeholder="enter po no">
+                                    <small><em>After Writting the PO, <span style="font-weight: 700; color: crimson;">Press Enter</span></em></small>
+                                </div>
+                            </div>
+                            <div class="row" v-if="poSelectables.length > 0">
+                                <em style="margin-left: 20px; font-weight: 700;">Please Select a PO</em>
+                            </div>
+                            <div class="row">
+                                <div :data-po-id="po.id" class="col-md-6 po-card" v-for="(po, p) in poSelectables" :key="p">
+                                    <span v-if="po.selected" style="" class="text-success po-selection-badge">
+                                        <i style="font-size: 30px;" class="las la-check-circle"></i>
+                                    </span>
+                                    <span v-else style="color: gray;" class="po-selection-badge">
+                                        <i style="font-size: 30px;" class="las la-circle"></i>
+                                    </span>
+                                    <ul @click="setSelectionOfPo(po)" style="list-style: none; border: 1px solid #efefef; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                                        <li><b>Style: </b>{{ po.stl_no }}</li>
+                                        <li><b>Order: </b>{{ po.order_code }}</li>
+                                        <li><b>PO: </b>{{ po.po_no }}</li>
+                                        <li><b>Color: </b>{{ po.clr_name }} | {{ po.clr_addt_name }}</li>
+                                        <li><b>PO QTY: </b>{{ po.po_qty }}</li>
+                                        <li><b>PO EX FTY: </b>{{ po.po_ex_fty }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                <img src="/assets/images/operation/cutting-opr-clr.png" alt="cutting"/>
+                                                <label class="custom-checkbox-lg">
+                                                    <input type="checkbox" v-model="newPo.is_cutting_close">
+                                                    <span class="checkmark" :class="{ checked: newPo.is_cutting_close }"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                <img src="/assets/images/operation/sewing-opr-clr.png" alt="sewing"/>
+                                                <label class="custom-checkbox-lg">
+                                                    <input type="checkbox" v-model="newPo.is_sewing_close">
+                                                    <span class="checkmark" :class="{ checked: newPo.is_sewing_close }"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                <img src="/assets/images/operation/washing-opr-clr.png" alt="washing"/>
+                                                <label class="custom-checkbox-lg">
+                                                    <input type="checkbox" v-model="newPo.is_washing_close">
+                                                    <span class="checkmark" :class="{ checked: newPo.is_washing_close }"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                <img src="/assets/images/operation/finishing-opr-clr.png" alt="finishing"/>
+                                                <label class="custom-checkbox-lg">
+                                                    <input type="checkbox" v-model="newPo.is_finishing_close">
+                                                    <span class="checkmark" :class="{ checked: newPo.is_finishing_close }"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                <img src="/assets/images/operation/packing-opr-clr.png" alt="packing"/>
+                                                <label class="custom-checkbox-lg">
+                                                    <input type="checkbox" v-model="newPo.is_packing_close">
+                                                    <span class="checkmark" :class="{ checked: newPo.is_packing_close }"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                                
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col">
+                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal" @click="closeModal">Close</button>
+                            </div>
+                            <div class="col">
+                                <button @click="saveSinglePoClosing" type="button" class="btn btn-outline-success">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -180,6 +298,18 @@ export default {
             links: {},
             meta: {},
             loading: false,
+            isNewPoCloseModalOpen: false,
+            newPo: {
+                po_id: null,
+                po: null,
+                is_cutting_close: false,
+                is_sewing_close: false,
+                is_washing_close: false,
+                is_finishing_close: false,
+                is_packing_close: false
+            },
+            selectedPo: null,
+            poSelectables: [],
         }
     },
     computed: {
@@ -202,6 +332,78 @@ export default {
         this.getPoOperationCloses();
     },
     methods: {
+        setSelectionOfPo(po) {
+            this.poSelectables = this.poSelectables.map(item => {
+                item.selected = false;
+
+                return item;
+            });
+
+            this.newPo = po;
+            let idx = this.poSelectables.findIndex(item => item.po_id == po.po_id);
+
+            console.log(idx)
+
+            if (idx != -1) {
+                this.poSelectables[idx].selected = true;
+            }
+        },
+        async getPoOperationClosingInformation() {
+            await axios.get(`/production-tracking/get-po-operation-closes/${this.newPo.po}`)
+                .then(res => {
+                    this.poSelectables = res.data;
+                    console.log(res)
+                })
+                .catch(err => {
+                    if (err && err.response && err.response.status && err.response.status == 400) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                })
+        },
+        async saveSinglePoClosing() {
+            await axios.post('/production-tracking/save-single-po-operation-closes', this.newPo)
+                .then(res => {
+                    if (res.status == 200 || res.status == 201) {
+                        $.notify("Operation Successful!", "success");
+                    }
+                    this.poSelectables = false;
+
+                    this.newPo = {
+                        po_id: null,
+                        po: null,
+                        is_cutting_close: false,
+                        is_sewing_close: false,
+                        is_washing_close: false,
+                        is_finishing_close: false,
+                        is_packing_close: false
+                    };
+
+                    this.isNewPoCloseModalOpen = false;
+
+                    // console.log(res.data);
+                })
+                .catch(err => {
+                    if (err && err.response && err.response.status && err.response.status == 400) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                })
+        },
+
+        closeModal() {
+            this.poSelectables = false;
+
+            this.newPo = {
+                po_id: null,
+                po: null,
+                is_cutting_close: false,
+                is_sewing_close: false,
+                is_washing_close: false,
+                is_finishing_close: false,
+                is_packing_close: false
+            };
+
+            this.isNewPoCloseModalOpen = false;
+        },
         async getPoOperationCloses() {
             this.searching = true;
             await axios.get('/production-tracking/get-po-operation-closes', {
@@ -418,4 +620,64 @@ td {
   top: 10px;
   right: 10px;
 }
+
+.custom-checkbox-lg {
+  position: relative;
+  top: 5px;
+  width: 50px;
+  height: 50px;
+  border: 2px solid #444;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.custom-checkbox-lg input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.custom-checkbox-lg > .checkmark {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.custom-checkbox-lg > .checkmark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+}
+
+.custom-checkbox-lg > .checkmark.checked {
+    font-family: 'Line Awesome Free';
+    font-weight: 900;
+}
+
+.custom-checkbox-lg > .checkmark.checked::after {
+  content: "\f00d";
+  font-size: 48px;
+  color: red;
+  display: block;
+  line-height: 50px;
+  top: 23px;
+  right: 0px;
+}
+
+.po-card > .po-selection-badge {
+    position: absolute; 
+    top: 15px; 
+    right: 10px;
+}
+
+.po-card:last-child > .po-selection-badge {
+    position: absolute; 
+    top: 15px; 
+    right: 25px;
+}
+
 </style>

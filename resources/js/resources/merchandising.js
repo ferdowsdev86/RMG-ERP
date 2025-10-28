@@ -106,3 +106,5 @@ Vue.component('sample-requisition-create', require('./../components/Merch/Requis
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
 //stone setup
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);
+
+Vue.component('new-booking-create', require('./../components/Merch/new-booking/Create.vue').default);

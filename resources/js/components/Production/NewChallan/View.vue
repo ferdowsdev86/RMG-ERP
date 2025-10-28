@@ -219,7 +219,7 @@
                                         {{ resultData.master_data.driver_name }}
                                     </td>
                                     <td>
-                                        Shiping Mode :
+                                        Shipping Mode :
                                         {{
                                                 resultData.master_data
                                                     .shipping_mode_name
@@ -232,7 +232,7 @@
                                         {{ resultData.master_data.transport_name }}
                                     </td>
                                     <td>
-                                        Drever Licence No :
+                                        Driver License No :
                                         {{ resultData.master_data.licence_no }}
                                     </td>
                                     <td>
@@ -258,7 +258,7 @@
                                 <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && (parseInt(resultData.master_data.to_unit_id) === 16  || resultData.master_data.os_unit_id)">
                                     <tr>
                                         <td>
-                                            Vechicle No :
+                                            Vehicle No :
                                             {{ resultData.master_data.vehicle_no }}
                                         </td>
                                         <td>
@@ -280,35 +280,45 @@
                                         </td>
                                     </tr>
                                 </template>
-                                <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 2 && (parseInt(resultData.master_data.to_unit_id) === 16 || resultData.master_data.os_unit_id)">
-                                    <tr>
-                                        <td>
-                                            Vechicle No :
-                                            {{ resultData.master_data.vehicle_no }}
-                                        </td>
-                                        <td>
-                                            Order No. :
-                                            {{ resultData.master_data.order_code }}
-                                        </td>
-                                        <td>
-                                            Style No. :
-                                            {{ resultData.master_data.style_no }}
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <!-- <td>
-                                            Color:
-                                            {{ resultData.master_data.clr_name }}
-                                        </td> -->
-                                        <td colspan="3">
-                                            Type: {{resultData.acc_challan_type}}
-                                        </td>
-                                    </tr>
+                                <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 2">
+                                    <template v-if="(parseInt(resultData.master_data.to_unit_id) === 16 || resultData.master_data.os_unit_id)">
+                                        <tr>
+                                            <td>
+                                                Vehicle No :
+                                                {{ resultData.master_data.vehicle_no }}
+                                            </td>
+                                            <td>
+                                                Order No. :
+                                                {{ resultData.master_data.order_code }}
+                                            </td>
+                                            <td>
+                                                Style No. :
+                                                {{ resultData.master_data.style_no }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3">
+                                                Type: {{resultData.acc_challan_type}}
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td>
+                                                Vehicle No :
+                                                {{ resultData.master_data.vehicle_no }}
+                                            </td>
+                                             <td colspan="2">
+                                                Type: {{resultData.acc_challan_type}}
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    
                                 </template>
                                 <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16 && !resultData.master_data.os_unit_id">
                                     <tr>
                                          <td>
-                                            Vechicle No :
+                                            Vehicle No :
                                             {{ resultData.master_data.vehicle_no }}
                                         </td>
                                     <td>
@@ -330,7 +340,7 @@
                                             {{ resultData.master_data.destination }}
                                         </td>
                                         <td>
-                                            Vechicle No :
+                                            Vehicle No :
                                             {{ resultData.master_data.vehicle_no }}
                                         </td>
                                         <td>
@@ -812,7 +822,7 @@
                                         </td>
                                         <td width="25%" style="text-align: center;">
                                             <p class="signature-height" style="margin: 0 auto;"></p>
-                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                            <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorized By</p>
                                         </td>
                                     </tr>
                                 </table>
@@ -839,7 +849,7 @@
                                             </td>
                                             <td width="25%" style="text-align: center;">
                                                 <p style="margin: 0 auto;height: 45px;"></p>
-                                                <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                                <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorized By</p>
                                             </td>   
                                         </template>
                                         <template v-else>
@@ -857,7 +867,7 @@
                                             </td>
                                             <td width="25%" style="text-align: center;">
                                                 <p style="margin: 0 auto;height: 45px;"></p>
-                                                <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                                <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorized By</p>
                                             </td>   
                                         </template>
                                         

@@ -1164,6 +1164,7 @@
                                                     <th>UOM</th>
                                                     <th v-if="inputField.custom_data === 2">Stock Qty</th>
                                                     <th>Transfer Qty</th>
+                                                    <th>Remarks</th>
                                                 </tr>
                                                 <tr v-if="inputField.custom_data === 1" class="table-warning">
                                                     <td colspan="2"></td>
@@ -1185,7 +1186,7 @@
                                                     <td>
                                                         <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                     </td>
-                                                    <td></td>
+                                                    <td colspan="2"></td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1236,6 +1237,9 @@
                                                         <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
                                                         <td>
                                                             <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model.number="acc.remarks" style="min-width:100px;" :id="`remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
                                                 </template>

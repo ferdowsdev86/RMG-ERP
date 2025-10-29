@@ -779,13 +779,13 @@
                                                 <template  v-if="acc.tape_color"><strong>Tape Color:</strong> {{ acc.tape_color }}</template>
                                                 <template  v-if="acc.size_length"><strong>Measurement:</strong> {{ acc.size_length }} (Inch)</template>
                                             </td>
-                                            <td style="text-align: right;">{{ acc.transfer_qty }}</td>
+                                            <td style="text-align: center;">{{ acc.transfer_qty }}</td>
                                             <td style="text-align: center;text-transform: uppercase;">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
-                                            <td></td>
+                                            <td style="text-align: center;">{{ acc.remarks }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="text-align: right;"><b>Total</b></td>
-                                            <td style="text-align: right;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
                                             <td colspan="2"></td>
                                         </tr>
                                     </template>

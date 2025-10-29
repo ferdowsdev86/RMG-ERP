@@ -396,6 +396,22 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Gate Send At",
+                            type: "text",
+                            key: "gate_sent_at",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Gate Receive At",
+                            type: "text",
+                            key: "gate_receive_at",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Action",
                             type: "action",
                             key: "actions",

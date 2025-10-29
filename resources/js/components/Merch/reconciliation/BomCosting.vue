@@ -134,7 +134,7 @@
                                             <th rowspan="2" width="6%" class="text-center vertical-align sticky-left-col" style="background: #f0f8ff;">Item</th>
                                             <th rowspan="2" width="12%" class="text-center vertical-align">Supplier</th>
                                             <th colspan="6" class="text-center vertical-align">Pre Costing</th>
-                                            <th colspan="8" class="text-center vertical-align">Booking/PI</th>
+                                            <th colspan="9" class="text-center vertical-align">Booking/PI</th>
                                         </tr>
                                         <tr>
                                             <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
@@ -149,7 +149,8 @@
                                             <th width="6%" class="text-center highlight" nowrap> Per GMT Price Collection</th>
                                             <th width="6%" class="text-center highlight-light" nowrap> Per GMT Price</th>
                                             <th width="6%" class="text-center">Divi</th>
-                                            <th width="6%" class="text-center">Total&nbsp;Value</th>
+                                            <th width="6%" class="text-center highlight" nowrap>Total Value Collection</th>
+                                            <th width="6%" class="text-center" nowrap>Total Value</th>
                                             <th width="10%" class="text-center" nowrap>Booking/PI</th>
                                         </tr>
                                     </thead>
@@ -187,6 +188,7 @@
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
+                                                <td class="highlight">{{ Math.round(bom.post_value).toFixed(2) }}</td>
                                                 <td>{{ Math.round(bom.pi_value).toFixed(2) }}</td>
                                                 <td>
                                                     <p class="nowrap" v-for="pi in bom.pi_info">
@@ -461,10 +463,8 @@
                         } else {
                             trimsCost += postPrice;
                         }
-
-                        // Update pi_value safely
-                        val.pi_value = (orderQty * postPrice).toFixed(4);
-                        totalValue += parseFloat(val.pi_value);
+                        
+                        totalValue += parseFloat(val.post_value);
                     }
                 });
 
@@ -476,12 +476,20 @@
 
                 const postCmTotal = cm + postCM;
                 const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
-                let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
+                const matPostTotalValue = parseFloat(totalValue + parseFloat(spCosting * orderQty) + parseFloat(extraCosting* orderQty)); 
+                const totalFobValue = this.summary.agent_fob * orderQty; 
+                const postCalCM = parseFloat((totalFobValue-matPostTotalValue)/orderQty).toFixed(4);
+                console.log(totalFobValue)
+                console.log(totalValue)
+                console.log(parseFloat(spCosting * orderQty))
+                console.log(parseFloat(extraCosting* orderQty))
+                console.log(matPostTotalValue)
+                console.log(orderQty)
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
                 // this.post_cm = postCmTotal.toFixed(2);
-                this.post_cm = postCalCM.toFixed(4);
+                this.post_cm = postCalCM;
                 this.pi_summary.net_fob = netFob.toFixed(4);
 
                 // Buyer commission
@@ -524,6 +532,15 @@
             },
             onChangeCorrection(bom){
                 bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(4):parseFloat(bom.total_price).toFixed(4);
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+                if(bom.pi_consumption == 0) {
+                    bom.pi_consumption = parseFloat(bom.pi_qty/orderQty).toFixed(4);
+                }
+                const postPrice = parseFloat(bom.post_price) || 0;
+                bom.pi_unit_price = parseFloat(postPrice/bom.pi_consumption).toFixed(4)
+                // Update pi_value safely
+                bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                // bom.pi_value = (orderQty * postPrice).toFixed(4);
                 this.postCmCalculator();
             },
             onClickUpdate(){

@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers\Production\Challan;
 
-use App\User;
-use Validator;
-use App\Models\Hr\Unit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Services\Finance\FinanceService;
-use App\Models\Production\DailyProduction;
 use App\Exceptions\UserDisplayableException;
-use App\Models\BillTracking\TrackingBooking;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\BillTracking\TrackingBooking;
 use App\Models\Commercial\ExportMaster;
+use App\Models\Hr\Unit;
+use App\Models\Production\DailyProduction;
+use App\Models\Production\PrChallanMaster;
+use App\Services\Finance\FinanceService;
+use App\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator;
 
 class ChallanController extends Controller
 {
@@ -1964,4 +1965,133 @@ class ChallanController extends Controller
         return response()->json($data);
     }
 
+    public function washGateInOut()
+    {
+        $units = auth()->user()->unit_permissions??auth()->user()->employee->as_unit_id;
+        if($units == null) {
+            return back();
+        }
+        $data['unit_id'] = explode(',', $units)[0];
+        $unitList = collect(DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name', 'hr_unit_name')->get());
+        $data['unit_list'] = $unitList->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitName = $unitList->where('hr_unit_id', $data['unit_id'])->first();
+        $data['unit_name'] = $unitName->hr_unit_name;
+        $data['unit_short_name'] = $unitName->hr_unit_short_name;
+
+        return view('production.challan.gate_in_out', compact('data'));
+    }
+
+    public function gateInOutChallan(Request $request)
+    {
+        $response = ['type' => 'error', 'message' => 'Something went wrong.'];
+
+        try {
+            $challan = PrChallanMaster::findOrFail($request->id);
+
+            // Validate unit
+            if (!in_array($request->unit_id, [$challan->unit_id, $challan->to_unit_id])) {
+                return response()->json([
+                    'type' => 'error',
+                    'message' => 'Invalid challan. This challan is being scanned at the wrong unit for gate in/out.'
+                ]);
+            }
+
+            $now = now();
+            $userId = auth()->id();
+            $message = '';
+            if ($request->unit_id == $challan->unit_id) {
+                // Gate out (sending unit)
+                if ($challan->gate_sent_at) {
+                    return response()->json([
+                        'type' => 'error',
+                        'message' => "This challan ({$challan->challan_no}) has already been gate sent."
+                    ]);
+                }
+
+                $challan->update([
+                    'gate_sent_at' => $now,
+                    'gate_sent_by' => $userId,
+                ]);
+
+                $message = "This challan ({$challan->challan_no}) has been successfully gate sent.";
+            } elseif ($request->unit_id == $challan->to_unit_id) {
+                // Gate in (receiving unit)
+                if ($challan->gate_sent_at == null) {
+                    return response()->json([
+                        'type' => 'error',
+                        'message' => "This challan ({$challan->challan_no}) no gate sent."
+                    ]);
+                }
+                if ($challan->gate_receive_at) {
+                    return response()->json([
+                        'type' => 'error',
+                        'message' => "This challan ({$challan->challan_no}) has already been gate received."
+                    ]);
+                }
+
+                $challan->update([
+                    'gate_receive_at' => $now,
+                    'gate_receive_by' => $userId,
+                ]);
+
+                $message = "This challan ({$challan->challan_no}) has been successfully gate received.";
+            }
+
+            $response = [
+                'type' => 'success',
+                'message' => $message,
+            ];
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            $response['message'] = 'Challan not found.';
+        } catch (\Throwable $e) {
+            $response['message'] = $e->getMessage();
+        }
+
+        return response()->json($response);
+    }
+
+    public function gateInOutList(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $unitId = $request->unit_id;
+            $getChallan = DB::table('mbm_production.pr_challan_master')
+                ->select(
+                    'id',
+                    'challan_no',
+                    'challan_date',
+                    'gate_sent_at',
+                    'gate_receive_at',
+                    'unit_id',
+                    'to_unit_id',
+                    'total_shift_qty as challan_qty',
+                    DB::raw("CASE 
+                                WHEN unit_id = $unitId THEN 'sent'
+                                WHEN to_unit_id = $unitId THEN 'received'
+                             END as category")
+                )
+                ->where(function ($query) {
+                    $query->whereDate('challan_date', date('Y-m-d'))
+                        ->orWhereDate('gate_sent_at', date('Y-m-d'))
+                        ->orWhereDate('gate_receive_at', date('Y-m-d'));
+                })
+                ->where(function ($query) use ($unitId) {
+                    $query->where('unit_id', $unitId)
+                        ->orWhere('to_unit_id', $unitId);
+                })
+                ->where('ship_mode_id', 12)
+                ->where('challan_type', 2)
+                ->orderByRaw('CASE WHEN gate_sent_at IS NULL OR gate_receive_at IS NULL THEN 0 ELSE 1 END')
+                ->orderByDesc('id')
+                ->get();
+            $data['values'] = [
+                'sent_list' => collect($getChallan)->where('category', 'sent'),
+                'received_list' => collect($getChallan)->where('category', 'received'),
+            ];
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

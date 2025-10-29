@@ -107,8 +107,10 @@ Route::group(['prefix' => 'production'], function () {
             Route::get('/', 'ChallanController@report');
             Route::get('get_challan_data', 'ChallanController@get_challan_data');
         });
-
-
+        // gate in/out
+        Route::get('/gate-in-out', 'ChallanController@washGateInOut');
+        Route::get('/gate-in-out-list', 'ChallanController@gateInOutList');
+        Route::post('/gate-in-out-challan', 'ChallanController@gateInOutChallan');
     });
     Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
         Route::post('get-new-challan-no', 'NewChallanController@getChallanNo');

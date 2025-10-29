@@ -2,7 +2,7 @@
 @section('title', 'Audit')
 @section('main-content')
 <div class="main-content">
-    <div class="main-content-inner">
+    <div class="main-content-inner no-print">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>

@@ -186,7 +186,7 @@
                     @yield('main-content')
                   </div>
                 <!-- Footer -->
-                <footer class="bg-white iq-footer mr-0">
+                <footer class="bg-white iq-footer mr-0 no-print">
                    <div class="container-fluid">
                       <div class="row">
                          <div class="col-lg-6">
@@ -286,5 +286,13 @@
     <link rel="stylesheet" href="{{asset('assets/js/jquery-confirm/jquery-confirm.min.css')}}" />
     <script src="{{asset('assets/js/jquery-confirm/jquery-confirm.min.js')}}"></script>
     @yield('page-script')
+    <style>      
+      @media print {
+         .no-print {
+            display: none;
+         }
+         a{text-decoration: none; color: #000;}
+      }
+    </style>
 </body>
 </html>

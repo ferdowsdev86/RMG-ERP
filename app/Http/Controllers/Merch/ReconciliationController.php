@@ -28,6 +28,19 @@ class ReconciliationController extends Controller
         if(!isset($input['mode']) || (!in_array($input['mode'], ['close_open', 'list']))){
             $input['mode'] = 'list';
         }
+        $input['users'] = DB::table('users as u')
+            ->select('id', 'name')
+            ->leftJoin('hr_as_basic_info as b', 'u.associate_id', 'b.associate_id')
+            ->where('as_status', 1)
+            ->get();
+        // $input['users'] = DB::table('users as u')
+        //     ->select('u.id', 'u.name')
+        //     ->leftJoin('hr_as_basic_info as b', 'u.associate_id', '=', 'b.associate_id')
+        //     ->join('model_has_roles as mp', 'mp.model_id', '=', 'u.id')
+        //     ->whereIn('mp.role_id', [38, 40])
+        //     ->where('b.as_status', 1)
+        //     ->where('mp.model_type', App\Models\User::class)
+        //     ->pluck('u.name', 'u.id');
         return view('merch/reconciliation/index', compact('input'));
     }
 
@@ -227,52 +240,100 @@ class ReconciliationController extends Controller
                     $order_year = (int)$input['date_data'];
                 }
             }
+            $from_date = $input['ex_factory_from'] ?? null;
+            $to_date   = $input['ex_factory_to'] ?? null;
 
             $queryOrder = DB::table('mr_order_entry as a')
-                ->select('a.unit_id as unit', 'a.unit_change_status','a.order_id', 'a.bom_status','a.costing_status', 'a.order_code as order_no', 'a.order_qty', 'a.order_id', 'a.order_delivery_date as ex_factory_date', 'a.mr_season_se_id as season', 'c.stl_no', 'c.stl_img_link', 'a.mr_brand_br_id as brand', 'c.stl_smv as s_smv','c.production_smv as p_smv', 'bc.cm as unit_pre_cm', 'bc.post_cm as unit_post_cm', 'bc.agent_fob as unit_fob', 'a.order_month as month', 'a.order_year', 'a.lsa_status', 'a.pcd as pcd_date', DB::raw('substring(a.order_year,3,2) as year'), 'a.mr_buyer_b_id as buyer', 'a.order_id', 'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id','c.gender', 'c.stl_description as style_description', 'a.sales_contract_id', 'c.unit_wise_stl_smv as stl_smv',
+                ->select([
+                    'a.unit_id as unit',
+                    'a.unit_change_status',
+                    'a.order_id',
+                    'a.bom_status',
+                    'a.costing_status',
+                    'a.order_code as order_no',
+                    'a.order_qty',
+                    'a.order_delivery_date as ex_factory_date',
+                    'a.mr_season_se_id as season',
+                    'c.stl_no',
+                    'c.stl_img_link',
+                    'a.mr_brand_br_id as brand',
+                    'c.stl_smv as s_smv',
+                    'c.production_smv as p_smv',
+                    'bc.cm as unit_pre_cm',
+                    'bc.post_cm as unit_post_cm',
+                    'bc.agent_fob as unit_fob',
+                    'a.order_month as month',
+                    'a.order_year',
+                    'a.lsa_status',
+                    'a.pcd as pcd_date',
+                    DB::raw('substring(a.order_year, 3, 2) as year'),
+                    'a.mr_buyer_b_id as buyer',
+                    'c.stl_id',
+                    'c.prd_type_id',
+                    'c.gmt_id',
+                    'c.gender',
+                    'c.stl_description as style_description',
+                    'a.sales_contract_id',
+                    'c.unit_wise_stl_smv as stl_smv',
                     'c.unit_wise_production_smv as production_smv',
-                    'a.order_status'
-                )
+                    'a.order_status',
+                    'a.created_by'
+                ])
                 ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 ->whereIn('a.unit_id', auth()->user()->unit_permissions())
                 ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
-            if(isset($request->mode) && $request->mode == 'list'){
+            if(!empty($input['users']) && count($input['users']) > 0) {
+                $queryOrder->whereIn('a.created_by', $input['users']);
+            }
+            // Mode-based filtering
+            if ($request->mode === 'list') {
                 $queryOrder->whereIn('a.order_status', ['Closed', 'Completed']);
             }
-            $queryOrder->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
-                    $q->whereIn('a.unit_id', $input['unit']);
-                })
-                ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-                    $q->whereIn('a.mr_buyer_b_id', $input['buyer']);
-                })
-                ->when(isset($input['brand']) && count($input['brand']) > 0, function ($q) use ($input) {
-                    $q->whereIn('a.mr_brand_br_id', $input['brand']);
-                })
-                ->when(isset($input['brand_id']) && $input['brand_id'] != null, function ($q) use ($input) {
-                    $q->where('a.mr_brand_br_id', $input['brand_id']);
-                })
-                ->when(isset($input['stl_id']) && $input['stl_id'] != null, function ($q) use ($input) {
-                    $q->where('a.mr_style_stl_id', $input['stl_id']);
-                })
-                ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
-                    $q->where('a.order_id', $input['order_id']);
-                })
-                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
-                    $q->whereBetween('a.order_delivery_date', [$input['ex_factory_from'], $input['ex_factory_to']]);
-                })
-                ->when($order_year, function ($q) use ($order_year) {
-                    $q->where('a.order_year', $order_year);
-                })
-                ->when($order_month, function ($q) use ($order_month) {
-                    $q->where('a.order_month', $order_month);
-                })
+
+            // Dynamic filters
+            $queryOrder
+                ->when(!empty($input['unit']), fn($q) => $q->whereIn('a.unit_id', $input['unit']))
+                ->when(!empty($input['buyer']), fn($q) => $q->whereIn('a.mr_buyer_b_id', $input['buyer']))
+                ->when(!empty($input['brand']), fn($q) => $q->whereIn('a.mr_brand_br_id', $input['brand']))
+                ->when(!empty($input['brand_id']), fn($q) => $q->where('a.mr_brand_br_id', $input['brand_id']))
+                ->when(!empty($input['stl_id']), fn($q) => $q->where('a.mr_style_stl_id', $input['stl_id']))
+                ->when(!empty($input['order_id']), fn($q) => $q->where('a.order_id', $input['order_id']))
+                ->when(!empty($order_year), fn($q) => $q->where('a.order_year', $order_year))
+                ->when(!empty($order_month), fn($q) => $q->where('a.order_month', $order_month));
+
+            // Date-range and type logic
+            if (!empty($from_date) && !empty($to_date)) {
+                switch ($input['ex_fty_type'] ?? null) {
+                    case 'export':
+                        $queryOrder
+                            ->leftJoin('mr_purchase_order as po', 'a.order_id', '=', 'po.mr_order_entry_order_id')
+                            ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'po.po_id', '=', 'ecpi.mr_purchase_order_id')
+                            ->leftJoin('mbmcomm.export_master as em', 'ecpi.export_master_id', '=', 'em.id')
+                            ->whereBetween('em.ex_factory_date', [$from_date, $to_date]);
+                        break;
+
+                    case 'po':
+                        $queryOrder
+                            ->leftJoin('mr_purchase_order as po', 'a.order_id', '=', 'po.mr_order_entry_order_id')
+                            ->whereBetween('po.po_ex_fty', [$from_date, $to_date]);
+                        break;
+
+                    default:
+                        $queryOrder->whereBetween('a.order_delivery_date', [$from_date, $to_date]);
+                        break;
+                }
+            }
+
+            // Sorting & Execution
+            $erpOrders = $queryOrder
                 ->orderBy('a.mr_buyer_b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
-                ->orderBy('a.order_month', 'desc');
-            $erpOrders = $queryOrder->get();
+                ->orderBy('a.order_month', 'desc')
+                ->get();
+
             $getOrdIds = collect($erpOrders)->pluck('order_id')->unique()->values();
             if(count($getOrdIds) > 0){
                 $exportOrdIds = DB::table('mbmcomm.export_child_po_info')
@@ -280,8 +341,13 @@ class ReconciliationController extends Controller
                     ->pluck('mr_order_entry_order_id')->unique()->values();
                 $erpOrders = collect($erpOrders)->whereIn('order_id', $exportOrdIds)->all();
             }
-            
-            $orderData = collect($erpOrders)->map(function ($q) use ($input,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
+            $userIds = collect($erpOrders)->pluck('created_by')->unique()->values();
+            $users = DB::table('users')
+                ->select('id', 'name')
+                ->whereIn('id', $userIds)
+                ->pluck('name', 'id');
+
+            $orderData = collect($erpOrders)->map(function ($q) use ($input,$units,$brands,$buyers,$seasons, $productType, $gmtType, $users) {
                 $q->unit_id = $q->unit;
                 $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
                 $q->unit_name = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_name'] : $q->unit;
@@ -301,6 +367,7 @@ class ReconciliationController extends Controller
                 $q->cm = $q->unit_pre_cm;
                 $q->total_order_cm = round($q->order_qty * $q->cm, 2);
                 $q->month_year = $q->month.'-'.$q->year;
+                $q->created_by = $users[$q->created_by]??null;
                 if(file_exists( public_path().$q->stl_img_link)){
                     $q->stl_img_link = $q->stl_img_link;
                 }

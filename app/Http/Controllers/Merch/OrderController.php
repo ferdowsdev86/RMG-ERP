@@ -3035,7 +3035,7 @@ class OrderController extends Controller
                             }else{
                                 $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
                             }
-
+                            $q['pi_consumption'] = round($q['pi_consumption'], 4);
                             if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
                                 $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
                             }

@@ -2497,6 +2497,7 @@ class NewChallanController extends Controller
     {
         $data = [];
         $purchase_orders = [];
+        $from_unit = $request->from_unit;
         $po_no        = isset($request->po_no) ? $request->po_no : null;
         $stl_no       = isset($request->stl_no) ? $request->stl_no : null;
         $order_code   = isset($request->order_code) ? $request->order_code : null;
@@ -2555,9 +2556,15 @@ class NewChallanController extends Controller
         ->pluck('cutting_qty','order_clr')
         ->toArray();
 
-        $data = collect($purchase_orders)->map(function($q) use ($cuttingData,$unit_id){
+        $data = collect($purchase_orders)->map(function($q) use ($cuttingData,$unit_id,$from_unit){
             $clr = $q->clr_name.($q->clr_code ? ' | '.$q->clr_code : '').($q->clr_addt_name ? ' | '.$q->clr_addt_name : '');
-            return [
+            $flag = true;
+            if(in_array($from_unit,[8,17]))
+            {
+                $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
+                $flag = $balance == 0 ? false : true;
+            }
+            return $flag ? [
                 'order_id' => $q->order_id,
                 'stl_id' => $q->stl_id,
                 'clr_id' => $q->clr_id,
@@ -2580,8 +2587,8 @@ class NewChallanController extends Controller
                 'reject_qty' => null,
                 'remarks' => null,
                 'po_id' => $q->stl_id.'_'.$q->order_id.'_'.$q->clr_id
-            ];
-        })->values()->toArray();
+            ] : null;
+        })->filter()->values()->toArray();
 
         return response()->json($data);
 

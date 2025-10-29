@@ -61,15 +61,19 @@
                                         <th class="bg-primary text-white">Date</th>
                                         <th class="bg-primary text-white">Unit</th>
                                         <th class="bg-primary text-white">Buyer</th>
+                                        <th class="bg-primary text-white">Challan</th>
+                                        <th class="bg-primary text-white">Package</th>
                                         <th class="bg-primary text-white">Factory Roll No</th>
                                         <!-- <th class="bg-primary text-white">Sup Roll No</th> -->
                                         <!-- <th class="bg-primary text-white">PKG</th> -->
                                         <th class="bg-primary text-white">Style</th>
                                         <th class="bg-primary text-white">Order</th>
                                         <th class="bg-primary text-white">Color</th>
+                                        <th class="bg-primary text-white">Article</th>
                                         <!-- <th class="bg-primary text-white">Article</th>
                                         <th class="bg-primary text-white">Stage</th> -->
                                         <th class="bg-primary text-white">Qty (Yds)</th>
+                                        <th class="bg-primary text-white">Qty (Mtr)</th>
                                         <!-- <th class="bg-primary text-white">Qty (Mtr)</th> -->
                                         <th class="bg-primary text-white">Created By</th>
                                     </tr>
@@ -80,8 +84,9 @@
                                     </template>
                                     <template v-else>
                                         <tr style="background: #d5ffd6;" class="sticky-head2">
-                                            <td colspan="9" style="text-align: right;"><b>Total</b></td>
+                                            <td colspan="12" style="text-align: right;"><b>Total</b></td>
                                             <td style="text-align: center;"><b>{{ item.total_qty }}</b></td>
+                                            <td style="text-align: center;"><b>{{ item.total_qty_mtr }}</b></td>
                                             <td></td>
                                         </tr>
                                         <tr v-for="(row, index) in flatRollsWithIndex" :key="`${index}_${row.roll.roll_no}`">
@@ -92,12 +97,15 @@
                                             <td style="text-align: center;">
                                             {{ $parent.attributes.buyers.find(b => parseInt(b.b_id) === parseInt(row.ord.buyer_id))?.b_name }}
                                             </td>                                            
+                                            <td style="text-align: center;">{{ row.roll.challan_no }}</td>
+                                            <td style="text-align: center;">{{ row.roll.package }}</td>
                                             <td style="text-align: center;">{{ row.roll.roll_no }}</td>
                                             <!-- <td style="text-align: center;">{{ row.roll.sup_roll_no }}</td>
                                             <td style="text-align: center;">{{ row.ord.package }}</td> -->
                                             <td style="text-align: center;">{{ row.ord.stl_no }}</td>
                                             <td style="text-align: center;">{{ row.ord.order_code }}</td>
                                             <td style="text-align: center;">{{ row.ord.clr_name }}</td>
+                                            <td style="text-align: center;">{{ row.roll.art_name }}</td>
                                             <!-- <td style="text-align: center;">{{ row.ord.art_name }}</td>
                                             <td style="text-align: center;">
                                                 <span v-if="row.ord.roll_stage == 0">In Process</span>
@@ -108,6 +116,7 @@
                                             </td> -->
 
                                             <td style="text-align: center;">{{ row.roll.qty }}</td>
+                                            <td style="text-align: center;">{{ numberFormat(parseFloat(row.roll.qty) * 0.9144, 2, '.', ',') }}</td>
                                             <!-- <td style="text-align: center;">{{ row.ord.inv_mtr }}</td> -->
                                             <td style="text-align: center;">{{ row.ord.inputBy }}</td>
                                         </tr>
@@ -149,6 +158,7 @@ export default {
                     result.push({ ord, roll });
                 });
             });
+            console.log(result);
             return result;
         }
     },

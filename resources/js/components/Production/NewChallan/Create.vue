@@ -66,7 +66,7 @@
                         <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) !== 16 && !inputField.os_unit_id">
                             <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white ml-2" :disabled="btnDisableTransfer"
                                 @click="save(2)">
-                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Tranfer With Current Data
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer With Current Data
                             </button>
                         </template>
 
@@ -624,7 +624,7 @@
                                                     <th class="bg-primary sticky-head text-center">Delivery Date</th>
                                                     <template v-if="parseInt(inputField.wash_type) !== 3">
                                                         <template v-if="[8,17].includes(inputField.unit)">
-                                                            <th class="bg-primary sticky-head text-center">Wash Recieve Qty</th>
+                                                            <th class="bg-primary sticky-head text-center">Wash Receive Qty</th>
                                                             <th class="bg-primary sticky-head text-center">Wash Delivery Qty</th>
                                                         </template>
                                                         <template v-else>
@@ -661,7 +661,7 @@
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
                                                             <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`reject_qty_${po.po_id}`">
                                                         </td>
-                                                         <td class="text-center table-warning">{{po.order_delivery_date}}</td>
+                                                         <td nowrap class="text-center table-warning">{{po.order_delivery_date}}</td>
                                                         <template v-if="parseInt(inputField.wash_type) !== 3">
 
                                                         
@@ -1164,6 +1164,7 @@
                                                     <th>UOM</th>
                                                     <th v-if="inputField.custom_data === 2">Stock Qty</th>
                                                     <th>Transfer Qty</th>
+                                                    <th>Remarks</th>
                                                 </tr>
                                                 <tr v-if="inputField.custom_data === 1" class="table-warning">
                                                     <td colspan="2"></td>
@@ -1185,7 +1186,7 @@
                                                     <td>
                                                         <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                     </td>
-                                                    <td></td>
+                                                    <td colspan="2"></td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1236,6 +1237,9 @@
                                                         <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
                                                         <td>
                                                             <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model.number="acc.remarks" style="min-width:100px;" :id="`remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -1329,16 +1333,15 @@
                         </div>
                     </form>
                 </div>
-
                 <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-                    class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-                    <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 70px;left: 0%;width: 95% !important;height: 600px;">
+                    class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll; z-index:1056" aria-modal="true">
+                    <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 10px;left: 0%;width: 95% !important;height: 600px;">
                         <div class="modal-content">
                             <div class="modal-header pb-0">
                                 <div class="col-md-5 d-flex">
                                     
                                     <h4 class="modal-title text-primary" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
-                                    <h4 class="modal-title text-primary" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessries Information</h4>
+                                    <h4 class="modal-title text-primary" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessories Information</h4>
                                     <h4 class="modal-title text-primary" v-else>{{ parseInt(inputField.challan_type) !== 2 ? 'PO Information' : 'Color Information' }}</h4>
                                 </div>
                                 <div class="col-md-7">
@@ -1680,14 +1683,14 @@
                                                     <tbody>
                                                         <template v-if="orderLoader">
                                                             <tr>
-                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 8 : 12">
+                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 12 : 12">
                                                                     <i class="fa fa-spinner fa-spin text-primary fa-2x"></i> Loading...
                                                                 </td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
                                                         <tr>
-                                                            <td :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 9 : 12" style="text-align: center" v-if="order.length == 0">
+                                                            <td :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 12 : 12" style="text-align: center" v-if="order.length == 0">
                                                                 No Data Available
                                                             </td>
                                                         </tr>
@@ -1888,10 +1891,23 @@ export default {
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         }
 
-        console.log(this.$parent.attributes.os_units);
+        console.log(this.$parent.attributes.wash_challan);
         if(this.$parent.attributes.req_type == 'os'){
             this.inputField.challan_type = 3;
             this.inputField.req_type = 'os';
+        }
+        if (this.$parent?.attributes?.wash_challan) {
+            this.inputField.challan_type = 2;
+            this.inputField.wash_type = 1;
+
+            const userUnitId = parseInt(this.$parent.attributes.user_unit_id, 10);
+            this.inputField.unit = userUnitId;
+
+            if ([2, 8, 16].includes(userUnitId)) {
+                this.inputField.ship_mode = '12';
+            }
+
+            this.get_challan_no();
         }
     },
     computed: {

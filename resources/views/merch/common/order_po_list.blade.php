@@ -146,7 +146,7 @@
                                 @if($po->sent_commercial == 1)
                                     <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @else
-                                    <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-seller="{{ $po->seller }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
+                                    <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-seller="{{ $po->seller }}" data-season-code="{{ $po->season_code }}" data-ship-mode="{{ $po->ship_mode }}" data-inco-term="{{ $po->inco_term }}" data-vendor-code="{{ $po->vendor_code }}" data-selling-fob="{{ $po->selling_fob }}" data-buyer-contract="{{ $po->buyer_contract }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
                                     @if($po->cutting_status != 1)
                                     <a href="{{url('merch/po-modify/').'/'.$po->id}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Modify"><i class="fa fa-refresh"></i></a>
                                     @endif
@@ -339,7 +339,7 @@
 {{-- modal quick  --}}
 <div class="modal fade apps-modal" id="po-quick-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="height:320px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+        <div class="modal-content" style="height:470px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             <div class="content-area pt-4 pl-4 pb-0">
                 <h4 class="font-weight-bold text-center">PO Quick Modify <b id="po-total-qty"></b></h4>
@@ -349,7 +349,8 @@
             <div id="po-quick" class="pb-1" style="overflow:auto">
                 <div class="panel">
                     <div class="panel-body">
-                        <form role="form" method="get" action="{{ url('merch/po-quick-status-update')}}">
+                        <form role="form" method="get" action="{{ url('merch/po-quick-status-update')}}" enctype="multipart/form-data">
+                            {{ csrf_field() }} 
                             <input type="hidden" name="po_id" value="" id="po-updated-id">
                             <div class="row">
                                 <div class="col">
@@ -391,6 +392,49 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="season_code" id="quick-season-code" >
+                                        <label for="quick-season-code"> Season Code </label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="ship_mode" id="quick-ship-mode" >
+                                        <label for="quick-ship-mode"> Ship Mode </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="inco_term" id="quick-inco-term" >
+                                        <label for="quick-inco-term"> Inco Term </label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="vendor_code" id="quick-cendor-code" >
+                                        <label for="quick-cendor-code"> Vendor Code </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="selling_fob" id="quick-selling-fob" >
+                                        <label for="quick-selling-fob"> Selling Fob </label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="text" class="form-control" value="" name="buyer_contract" id="quick-buyer-contract" >
+                                        <label for="quick-buyer-contract"> Buyer Contract </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
                             @if(in_array($order->mr_buyer_b_id, [68]))
                             <div class="row">
                                 <div class="col">
@@ -401,6 +445,14 @@
                                 </div>
                             </div>
                             @endif
+                            <!-- <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-required file-zone">
+                                        <label for="file"> PO File Upload </label> 
+                                        <input type="file" name="size_color_file" id="file" class="">
+                                    </div>
+                                </div>
+                            </div> -->
                             <hr>
                             <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
                         </form>

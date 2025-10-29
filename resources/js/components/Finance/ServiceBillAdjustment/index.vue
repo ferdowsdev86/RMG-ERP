@@ -3330,20 +3330,21 @@ export default {
         : this.fieldsConfirm.receive_amount;
 
       if (this.vat_apply_checked === false) {
-        this.fieldsConfirm.vat_amount = 0;
+        this.fieldsConfirm.vat_amount = this.fieldsConfirm.vat_amount ?? 0;
       }
-
+      console.log(this.fieldsConfirm.tax_percentage, this.fieldsConfirm.tax_amount);
       if (this.tax_apply_checked === false) {
-        this.fieldsConfirm.tax_percentage = 0;
-        this.fieldsConfirm.tax_amount = 0;
+        this.fieldsConfirm.tax_percentage = this.fieldsConfirm.tax_percentage;
+        this.fieldsConfirm.tax_amount = this.fieldsConfirm.tax_amount;
       }
       let after_vat_amount =
         parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
-      let tax_amount = pass_val
-        ? this.fieldsConfirm.tax_amount
-        : this.fieldsConfirm.tax_percentage > 0
-        ? Math.ceil(after_vat_amount * (this.fieldsConfirm.tax_percentage / 100))
-        : 0;
+      let tax_amount =
+        pass_val || this.fieldsConfirm.compliance_status == 1
+          ? this.fieldsConfirm.tax_amount
+          : this.fieldsConfirm.tax_percentage > 0
+          ? Math.ceil(after_vat_amount * (this.fieldsConfirm.tax_percentage / 100))
+          : 0;
       let receive_amount = parseFloat(this.fieldsConfirm.receive_amount);
       let total_iou_amount = parseFloat(this.fieldsConfirm.total_iou_amount);
       let amount = parseFloat(this.fieldsConfirm.amount);
@@ -3608,12 +3609,15 @@ export default {
       this.fieldsConfirm.index = k;
       this.fieldsConfirm.payment_date = null;
       this.fieldsConfirm.compliance_status = parseInt(data.subject.compliance_status);
+
       this.fieldsConfirm.vat_amount = data.subject.vat_amount;
       this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
       this.fieldsConfirm.tax_amount = data.subject.tax_amount;
-      console.log(this.fieldsConfirm.compliance_status);
+      // console.log(this.fieldsConfirm.tax_amount, this.fieldsConfirm.compliance_status);
       if (this.fieldsConfirm.compliance_status == 1) {
-        this.vat_apply_checked = true;
+        if (data.subject.vat_amount > 0) {
+          this.vat_apply_checked = true;
+        }
         this.tax_apply_checked = true;
       }
 

@@ -1,10 +1,18 @@
 <template>
   <div class="card">
-    <div class="card-header py-1">
+    <div class="card-header py-1 d-flex align-items-center justify-content-between">
       <h3 class="card-title mb-0">Ledger Statement</h3>
+      <div class="card-toolbar">
+        <button class="btn btn-success no-print btn-sm" @click="downloadXlsx">
+          <i class="fa fa-download"></i>
+        </button>
+        <a class="btn btn-primary no-print btn-sm" @click="doPrint"
+          ><i class="fa fa-print"></i
+        ></a>
+      </div>
     </div>
     <div class="card-body pb-0">
-      <div class="form-group row">
+      <div class="form-group row no-print">
         <div class="col-lg-2">
           <div class="form-group has-float-label select-search-group">
             <v-select
@@ -97,7 +105,7 @@
 
       <div class="form-group row">
         <div class="col-lg-12">
-          <div class="row" v-if="loader">
+          <div class="row no-print" v-if="loader">
             <div class="col">
               <div class="panel">
                 <div class="panel-body pt-5">
@@ -245,6 +253,7 @@
   </div>
 </template>
 <script>
+import * as XLSX from "xlsx";
 import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
 export default {
   name: "AuditLedgerStatement",
@@ -339,6 +348,24 @@ export default {
         .catch((err) => {
           console.log(err);
         });
+    },
+    doPrint() {
+      window.print();
+    },
+    downloadXlsx() {
+      // If using npm import: const wb = XLSX.utils.table_to_book(...)
+      // If using CDN: XLSX is global
+      const table = document.getElementById("export_data_excel");
+      if (!table) {
+        return alert('Table not found (id="export_data_excel")');
+      }
+
+      // Convert table DOM to workbook
+      const wb = XLSX.utils.table_to_book(table, { raw: true });
+
+      // Trigger file download (filename can be changed)
+      XLSX.writeFile(wb, "ledger-statement.xlsx");
+      // nothing else — just a direct download
     },
   },
 };

@@ -4097,14 +4097,9 @@ class CutPlanController extends Controller
             if($po->cutting_status == 2) {
                 $data['message'] = "This PO already cutting completed, you can not update IT. ";
             } else {
-                if($po->cutting_status == 0) {
-                    $status = 1;
-                } else{
-                    $status = 0;
-                }
-                $po->update(['cutting_status' => $status]);
+                $po->update(['cutting_status' => $request->cutting_status]);
                 $data['type'] = 'success';
-                $data['value'] = $status;
+                $data['value'] = $request->cutting_status;
                 $data['message'] = "Successfully updated";
             }
         } catch (\Exception $e) {

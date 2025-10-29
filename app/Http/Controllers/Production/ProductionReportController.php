@@ -316,7 +316,7 @@ class ProductionReportController extends Controller
                         // {
                         //     return null;
                         // }
-                        if($po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
+                        if(!empty($po_data) && !empty($po_data->is_sewing_close) && $po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                         {
                             return null;
                         }

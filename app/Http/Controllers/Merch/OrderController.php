@@ -2797,7 +2797,15 @@ class OrderController extends Controller
                         $q['issue_value'] = 0;
                         $q['issue_history'] = null;
                     }
-                    $q['post_value'] = round($q['post_price'] * $order->order_qty, 4);
+                    // $q['post_value'] = round($q['post_price'] * $order->order_qty, 4);
+                    /*$q['post_unit_price'] = 0;
+                    if($q['pi_consumption'] == 0) {
+                        $q['pi_consumption'] = round($q['pi_qty']/$order->order_qty, 4);
+                    }
+                    if($q['post_price'] > 0) {
+                        $q['post_unit_price'] = $q['post_price']/$q['pi_consumption'];
+                    }
+                    $q['post_value'] = round($q['post_unit_price'] * $q['pi_qty'], 4);*/
                     $q['ship_value'] = round($q['post_price'] * ($prodOrd->ship_qty??0), 4);
                     $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                     if($order->order_status == 'Active') {
@@ -2986,12 +2994,11 @@ class OrderController extends Controller
                 $q["clr_name"] = $materialColor[$q["clr_id"]]->clr_name ?? "";
                 $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                 $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
+                $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
                 if($orderStatus != 'Active') {
-                    $q['pi_value'] = round($q['post_price']*$q['garments_qty'],4)??0;
                     $q['pi_total_price'] = $q['post_price'];
                     $q['pi_unit_price'] = ($q['post_price'] != 0 && $q['pi_consumption'] != 0)?(round($q['post_price']/$q['pi_consumption'], 4)??0):0;
                 }else{
-                    $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
                     $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
                     $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
                     $q['pi_unit_price'] = 0;
@@ -3042,8 +3049,9 @@ class OrderController extends Controller
                     }
                     $q['post_price'] = $q['pi_total_price'];
                 }
-                
-                
+                if($q['post_value'] == 0 && $q['post_price'] > 0) {
+                    $q['post_value'] = $q['pi_value'];
+                }
                 $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
@@ -3122,7 +3130,8 @@ class OrderController extends Controller
                     'data' => [
                         'post_price' => $bom['post_price'],
                         'pi_consumption' => $bom['pi_consumption'],
-                        'pi_qty' => $bom['pi_qty']
+                        'pi_qty' => $bom['pi_qty'],
+                        'post_value' => $bom['post_value']
                     ],
                     'keyval' => $bom['id']
                 ];

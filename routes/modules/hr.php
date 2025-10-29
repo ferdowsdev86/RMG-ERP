@@ -89,6 +89,8 @@ Route::get('hr/user/pdf', 'Hr\ProfileController@employeeProfile');
 Route::get('hr/user/attendance_calendar/{as_id}', 'Hr\ProfileController@attendanceCalendar');
 Route::post('hr/employee-status-update', 'Hr\Recruitment\EmployeeController@statusUpdate');
 
+Route::post('hr/save-stage-history', 'Hr\HrLineIncentiveStageController@saveStageHistory')->name('hr.save-stage-history');
+
 Route::get('hr/get-associates-by', 'Hr\Recruitment\EmployeeController@getAssociateBy');
 
 Route::get('hr/associate-info', 'Hr\Operation\LocationChangeController@getUnit');

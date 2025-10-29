@@ -132,7 +132,7 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Sub Contract Wash Challan List', 'Wash Balance Update', 'Production Challan Receive List']))
+        @if(auth()->user()->canany(['Sub Contract Wash Challan List', 'Wash Balance Update', 'Production Challan Receive List', 'Production Challan Gate']))
         <li class="@if($segment1=='production' && $segment2 == 'packing') active @endif">
             <a href="#wash-operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-dumpster"></i><span>Wash</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="wash-operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -144,6 +144,11 @@ $segment5 = request()->segment(5);
                 @if($user->can('Wash Balance Update'))
                     <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
                         <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
+                    </li>
+                @endif
+                @if($user->can('Production Challan Gate'))
+                    <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'gate-in-out') active @endif">
+                        <a href="{{ url('/production/challan/gate-in-out') }}" class="iq-waves-effect"><i class="las la-tractor"></i><span>Challan Gate In/Out</span></a>
                     </li>
                 @endif
                 @if($user->can('Production Challan Receive List'))

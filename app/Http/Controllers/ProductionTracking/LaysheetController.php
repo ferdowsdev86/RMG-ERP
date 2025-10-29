@@ -107,6 +107,8 @@ class LaysheetController extends Controller
                     }
                     StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
                 }
+                $bundle_cut_size_shade = [];
+                $bundle_cut_size = [];
                 if($is_approved)
                 {
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
@@ -116,6 +118,7 @@ class LaysheetController extends Controller
                     ->whereNotNull('bcs.po_id')
                     ->groupBy('bcs.po_id')
                     ->get();
+
                     if(!$bundle_cut_size->isEmpty())
                     {
                         foreach ($bundle_cut_size as $key => $value) {
@@ -156,6 +159,15 @@ class LaysheetController extends Controller
                             }
                         }
                     }
+                }
+                $po_ids = collect($bundle_cut_size)->pluck('po_id')->unique()->values();
+                $cutSizePo = collect($bundle_cut_size_shade)->pluck('po_id')->unique()->values();
+                $allPoIds = collect($po_ids)->merge($cutSizePo);
+                
+                if(count($allPoIds) > 0) {
+                    DB::table('mr_purchase_order')
+                        ->whereIn('po_id', $allPoIds)
+                        ->update(['cutting_status' => 1]);
                 }
                 $data['status'] = 'success';
                 $data['message'] = $type == 1 ? 'Back to pending stage successfully':'Back to draft stage successfully';
@@ -953,6 +965,7 @@ class LaysheetController extends Controller
                                 'e_clr_name' => $clr_name,
                                 'cutting_history' => json_encode($cutting_history)
                             ];
+
                             $dproduction = DailyProduction::create($daily_production);
                             if($dproduction)
                             {
@@ -989,6 +1002,34 @@ class LaysheetController extends Controller
 
                     if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
                     {
+                        // get po wise production and cut plan qty
+                        // Fetch plan quantity (sum by PO)
+                        $planPoQty = DB::table('mbm_production.cut_plan_po_size')
+                            ->select('po_id', DB::raw('SUM(size_extra_qty) as po_plan_qty'))
+                            ->whereIn('po_id', $po_ids)
+                            ->groupBy('po_id');
+                        $achievePoQty = DB::table('daily_productions')
+                            ->select('po_id', DB::raw('SUM(prod_qty) as po_achieve_qty'))
+                            ->whereIn('po_id', $po_ids)
+                            ->where([
+                                ['mr_operation_type_id', 1],
+                                ['status', 'Out']
+                            ])
+                            ->groupBy('po_id');
+
+                        // Join and compare directly
+                        $closedPos = DB::query()
+                            ->fromSub($planPoQty, 'plan')
+                            ->leftJoinSub($achievePoQty, 'achieve', fn($join) => $join->on('plan.po_id', '=', 'achieve.po_id'))
+                            ->whereRaw('COALESCE(achieve.po_achieve_qty, 0) >= COALESCE(plan.po_plan_qty, 0)')
+                            ->pluck('plan.po_id')
+                            ->toArray();
+                        if ($closedPos) {
+                            DB::table('mr_purchase_order')
+                                ->whereIn('po_id', $closedPos)
+                                ->update(['cutting_status' => 2]);
+                        }
+                        //
                         DB::commit();
                         $data['status'] = 'success';
                         $data['message'] = 'Status updated successfully';

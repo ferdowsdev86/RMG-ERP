@@ -1643,7 +1643,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', '']))
+                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', 'Production Challan Gate']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1756,6 +1756,7 @@
                                                 </a>
                                               </div>
                                               @endif
+                                            @if($user->can('Production Management Report'))
                                             <div class="col-sm-25 ml-4 mr-0">
                                             @php
                                                 $unit = auth()->user()->employee->as_unit_id??1;
@@ -1798,6 +1799,7 @@
                                                 </div>
                                               </a>
                                             </div>
+                                            @endif
                                             @if($user->can('Cutting Production Report'))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('production-tracking/cutting_production_report') }}">
@@ -1907,7 +1909,20 @@
                                               </a>
                                             </div>
                                             @endif
-
+                                            @if($user->can('Production Challan Gate'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('/production/challan/gate-in-out') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                    <i class="las la-tractor"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Gate IN/OUT</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
                                         </div>
                                       </div>
                                   </section>

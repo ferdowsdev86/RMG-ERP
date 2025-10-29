@@ -100,7 +100,8 @@ class SupplierPaymentService
 
             $payment_list = $payment_list->orderBy('id','asc')->get();
             //return $payment_list;
-        } else if($bill_type = 'sub-contract'){
+        } 
+        else if($bill_type = 'sub-contract'){
             $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
                 ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
 
@@ -190,7 +191,7 @@ class SupplierPaymentService
             foreach ($payment_list as $key => $item) {
                 $adv_vat_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_vat'] : 0;
                 $adv_tax_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_tax'] : 0;
-                $vat_amount = $tax_amount = 0;
+                $vat_amount = $tax_amount = $tax_pct = 0;
                 if($item->bill_type == 'po-advance'){
                     $vat_amount = $item->vat_amount;
                     $tax_amount = $item->tax_amount;
@@ -198,6 +199,31 @@ class SupplierPaymentService
                     $vat_amount = $item->vat_amount ? $item->vat_amount - $adv_vat_amount : 0;
                     $tax_amount = $item->tax_amount ? $item->tax_amount - $adv_tax_amount : 0;
                 }
+
+                if((int) $item->relPurchaseOrder->compliance_status === 1){
+                    $po_inf = $item->relPurchaseOrder;
+                    $purchase_price = $po_inf->total_price;
+                    $tax_p = $po_inf->tax_percentage;
+                    $tax_a = $po_inf->tax;
+                    $vat_a = $po_inf->vat;
+                    if($tax_p > 0){
+                        $tax_pct = $tax_p;
+                    }
+                    if($tax_a > 0){
+                        $tax_amount = $tax_a;
+                        if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
+                            $tax_amount = ($tax_a / $purchase_price) * $item->sub_total_amount;
+                        }
+                    }
+
+                    if($vat_a > 0){
+                        $vat_amount = $vat_a;
+                        if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
+                            $vat_amount = ($vat_a / $purchase_price) * $item->sub_total_amount;
+                        }
+                    }                    
+                }
+
                 $bill = (Object)[];
                 $bill->id =  $item->id;
                 $bill->unit =  $item->relPurchaseOrder->unit->hr_unit_name;
@@ -211,11 +237,11 @@ class SupplierPaymentService
                 $bill->bill_no =  $item->bill_type == 'po-advance' ? $item->relPurchaseOrder->reference_no : (isset($item->bill) ? $item->bill->bill_no : null);
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
                 $bill->sub_total_amount = $item->sub_total_amount;
-                $bill->vat = $item->vat_amount ?? 0;
+                $bill->vat = $vat_amount ?? 0;
                 $bill->vat_amount = $vat_amount;
                 $bill->vat_paid = $item->vat_paid ?? 0;
-                $bill->tax_pct = null;
-                $bill->tax = $item->tax_amount ?? 0;
+                $bill->tax_pct = $tax_pct;
+                $bill->tax = $tax_amount ?? 0;
                 $bill->tax_amount = $tax_amount;
                 $bill->tax_paid = $item->tax_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
@@ -244,6 +270,7 @@ class SupplierPaymentService
                     }
                 }
                 $bill->advance_adjustment = $item->advance_adjustment;
+                $bill->payable_amount = $bill->payable_amount > 0 ? $bill->payable_amount : 0;
                 $bill->checked = false;
                 $bill->adjustment = 0;
                 $bill->compliance_status = $item->relPurchaseOrder->compliance_status;

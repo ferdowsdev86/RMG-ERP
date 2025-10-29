@@ -66,7 +66,7 @@
                     <div v-else>
                         <!-- slip section -->
                         <div id="slip_print_area" v-if="parseInt(resultData.master_data.challan_type) === 2" class="hide" style="margin:5px;">
-                            <table class="table table-bordered" style="width:50mm; border:1px solid #000;">
+                            <table class="table table-bordered" style="width:55mm; border:1px solid #000; margin-top: 20px; margin-left:20px;">
                                 
                                 <tr>
                                     <td class="w-50" style="padding:2px; 5px;">
@@ -883,7 +883,6 @@
         <v-app> </v-app>
     </div>
 </template>
-
 <script>
 import SimplePrint from "simple-print";
 
@@ -918,6 +917,11 @@ export default {
     },
      mounted() {
         window.addEventListener("keydown", this.preventPrintShortcut);
+        window.addEventListener("beforeunload", () => {
+          if (qz && qz.websocket.isActive()) {
+            qz.websocket.disconnect();
+          }
+        });
     },
     beforeDestroy() { // use beforeUnmount in Vue 3
         window.removeEventListener("keydown", this.preventPrintShortcut);
@@ -966,7 +970,6 @@ export default {
                         );
                     }
 
-                    console.log(this.resultData.master_data);
                     if(parseInt(this.resultData.master_data.challan_type) === 1){
                         const keyFieldMap = {
                             // item: 'item_name',
@@ -998,6 +1001,11 @@ export default {
                         });
                     }
                     this.loader = false;
+                    if(this.resultData && this.resultData.master_data && this.resultData.master_data.ship_mode_id == '12') {
+                        this.$nextTick(() => {
+                            this.autoPosPrint();
+                        });
+                    }
                 }
             });
     },
@@ -1042,7 +1050,7 @@ export default {
         },
     },
     methods: {
-    preventPrintShortcut(e) {
+        preventPrintShortcut(e) {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
             e.preventDefault();
             e.stopPropagation();
@@ -1094,6 +1102,56 @@ export default {
             }
 
 
+        },
+        ensureQzConnection() {
+          if (typeof qz === 'undefined') {
+            return Promise.reject("QZ Tray library not loaded");
+          }
+          if (qz.websocket.isActive()) {
+            return Promise.resolve();
+          }
+          return qz.websocket.connect();
+        },
+        autoPosPrint() {
+          const slipArea = document.getElementById('slip_print_area');
+          if (!slipArea) {
+            console.error("Slip print area not found!");
+            return;
+          }
+
+          // Grab your HTML
+          const slipHtml = slipArea.outerHTML;
+
+          // Add CSS links inside a <style> or <link>
+          const baseUrl = window.location.origin;
+          const htmlWithStyles = `
+            <html>
+              <head>
+                <link rel="stylesheet" href="${baseUrl}/assets/css/bootstrap-5-2-0.css">
+                <link rel="stylesheet" href="${baseUrl}/assets/css/fontawesome.css">
+                <link rel="stylesheet" href="${baseUrl}/assets/css/print/production/challanview.css">
+                <style>
+                  /* Optional inline CSS overrides */
+                  body { font-size: 11px; }
+                </style>
+              </head>
+              <body>${slipHtml}</body>
+            </html>
+          `;
+
+          this.ensureQzConnection()
+            .then(() => qz.printers.getDefault())
+            .then(printer => {
+              const config = qz.configs.create(printer);
+              const data = [{
+                type: 'html',
+                format: 'plain',
+                data: htmlWithStyles
+              }];
+              return qz.print(config, data);
+            })
+            .then(() => console.log(" Printed successfully!"))
+            .catch(err => console.error(" Print failed:", err));
         },
 
         printExcelFunction()

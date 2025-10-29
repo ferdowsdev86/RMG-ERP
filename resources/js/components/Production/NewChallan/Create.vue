@@ -649,11 +649,11 @@
                                                     </tr>
                                                     <tr v-for="(po,i) in inputField.order" :key="i">
                                                         <td class="text-center">{{i+1}}</td>
-                                                        <td class="text-center">{{po.b_name}}</td>
-                                                        <td class="text-center">{{po.br_name}}</td>
-                                                        <td class="text-center">{{po.stl_no}}</td>
-                                                        <td class="text-center">{{po.order_code}}</td>
-                                                        <td class="text-center">{{po.clr_name}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.b_name}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.br_name}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.stl_no}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.order_code}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.clr_qty}}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`transfer_qty_${po.po_id}`">
@@ -661,16 +661,11 @@
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
                                                             <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`reject_qty_${po.po_id}`">
                                                         </td>
-                                                         <td nowrap class="text-center table-warning">{{po.order_delivery_date}}</td>
+                                                         <td class="text-center table-warning" style="white-space: nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.order_delivery_date}}</td>
                                                         <template v-if="parseInt(inputField.wash_type) !== 3">
-
-                                                        
-                                                            
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ po.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ po.wash_delivery_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #E1F5FE;">{{ parseInt(po.wash_receive_qty || 0) - parseInt(po.wash_delivery_qty || 0) }}</td>
-                                                           
-
                                                             <td class="text-center table-success">{{po.cutting_qty}}</td>
                                                         </template>
                                                         <td class="text-center">
@@ -1713,7 +1708,7 @@
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ parseInt(inputField.challan_type) === 2 ? order_item.clr_qty : order_item.po_qty }}</td>
                                                             <template  v-if="parseInt(inputField.challan_type) === 2 && parseInt(inputField.wash_type) !== 3">
-                                                                <td style="white-space: nowrap;" class="text-center table-warning">{{ order_item.order_delivery_date }}</td>
+                                                                <td style="white-space: nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;" class="text-center table-warning">{{ order_item.order_delivery_date }}</td>
                                                                 
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
@@ -2619,7 +2614,8 @@ export default {
                     this.order = [];
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date } }
+                        data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,
+                        'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date ,'from_unit' : this.inputField.unit} }
                         const unit_id = [8,17].includes(this.inputField.unit) ? this.inputField.to_unit : this.inputField.unit;
                         axios.get(`/production/newchallan/wash-transfer-po-list/${unit_id}`, data)
                         .then((response) => {

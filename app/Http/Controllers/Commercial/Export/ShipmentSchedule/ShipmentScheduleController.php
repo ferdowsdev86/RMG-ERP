@@ -99,6 +99,7 @@ class ShipmentScheduleController extends Controller
             $country_ids = $request->has('country_ids') && !empty($request->country_ids) ? $request->country_ids : [];
             $sent_date = $request->has('sent_date') && $request->sent_date!=''? $request->sent_date : null;
             $comments = $request->has('comments') && !empty($request->comments) ? $request->comments : [];
+            $ctnQtyStatus = $request->has('carton_status') && !empty($request->carton_status) ? $request->carton_status : [];
             // dd($request->all());
             // dd($unit, $buyer,$brand,$style,$order,$po_id);
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
@@ -211,6 +212,9 @@ class ShipmentScheduleController extends Controller
             })
             ->when($comments, function($q) use ($comments){
                 $q->where('a.comments',$comments);
+            })
+            ->when($ctnQtyStatus, function($q) use ($ctnQtyStatus){
+                $q->where('a.carton_status',$ctnQtyStatus);
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');

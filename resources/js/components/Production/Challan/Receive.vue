@@ -313,7 +313,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4}],
+                challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4},{key:'Return Sewing',value:5}],
                 status:[{key:'Receive',value:1},{key:'Pending',value:2}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",

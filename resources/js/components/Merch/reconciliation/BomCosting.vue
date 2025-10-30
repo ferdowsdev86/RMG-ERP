@@ -171,20 +171,25 @@
                                                 <td>{{ bom.precost_value }}</td>
                                                 <td :class="bom.pi_info.length == 0?'highlight':''">
                                                     <template v-if="bom.pi_info.length == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_consumption" style="width:100px;">
+                                                        <input type="text" class="form-control" @input="onChangeConsumption(bom)" v-model="bom.pi_consumption" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_consumption }}</p>
                                                 </td>
                                                 <td :class="bom.pi_info.length == 0?'highlight':''">
-                                                    <template v-if="bom.pi_info.length == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_qty" style="width:100px;">
+                                                    <template >
+                                                        <input type="text" class="form-control" @input="onChangeQty(bom)" v-model="bom.pi_qty" style="width:100px;">
                                                     </template>
-                                                    <p v-else>{{ bom.pi_qty }}</p>
+                                                    <!-- <p v-else>{{ bom.pi_qty }}</p> -->
                                                 </td>
-                                                <td>{{ bom.pi_unit_price }}</td>
+                                                <td class="highlight">
+                                                    <template v-if="bom.pi_info.length == 0">
+                                                        <input type="text" class="form-control" @input="onChangeUnitPrice(bom)" v-model="bom.pi_unit_price" style="width:100px;">
+                                                    </template>
+                                                    <p v-else>{{ bom.pi_unit_price }}</p>
+                                                </td>
                                                 
                                                 <td class="highlight">
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
+                                                    <input type="text" class="form-control" @input="onChangeGmtPrice(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
@@ -450,9 +455,9 @@
                 const orderQty = parseFloat(this.order.order_qty) || 0;
                 let totalValue = 0;
                 this.resultData.forEach(val => {
+                    val.price_diff = parseFloat(val.post_price) > 0?parseFloat(val.total_price - val.post_price).toFixed(4):parseFloat(val.total_price).toFixed(4);
                     const postPrice = parseFloat(val.post_price) || 0;
                     const priceDiff = parseFloat(val.price_diff) || 0;
-
                     if (val.price_diff !== '') {
                         postCM += priceDiff;
                     }
@@ -479,12 +484,7 @@
                 const matPostTotalValue = parseFloat(totalValue + parseFloat(spCosting * orderQty) + parseFloat(extraCosting* orderQty)); 
                 const totalFobValue = this.summary.agent_fob * orderQty; 
                 const postCalCM = parseFloat((totalFobValue-matPostTotalValue)/orderQty).toFixed(4);
-                console.log(totalFobValue)
-                console.log(totalValue)
-                console.log(parseFloat(spCosting * orderQty))
-                console.log(parseFloat(extraCosting* orderQty))
-                console.log(matPostTotalValue)
-                console.log(orderQty)
+                
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
@@ -541,6 +541,46 @@
                 // Update pi_value safely
                 bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
                 // bom.pi_value = (orderQty * postPrice).toFixed(4);
+                this.postCmCalculator();
+            },
+            onChangeConsumption(bom){
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+                if(bom.pi_consumption > 0) {
+                    bom.pi_qty = parseFloat(orderQty*bom.pi_consumption).toFixed(2);
+                    if(bom.pi_unit_price > 0) {
+                        bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                    } else{
+                        bom.post_value = 0;
+                    }
+                }else{
+                    bom.pi_qty = 0;
+                    bom.pi_unit_price = 0;
+                    bom.post_price = 0;
+                    bom.post_value = 0;
+                }
+                
+                this.postCmCalculator();
+            },
+            onChangeQty(bom){
+                if(bom.pi_qty > 0 && bom.pi_unit_price > 0) {
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }else {
+                    bom.post_value = 0;
+                }
+                this.postCmCalculator();
+            },
+            onChangeUnitPrice(bom){
+                if(bom.pi_unit_price > 0 && bom.pi_consumption > 0) {
+                    bom.post_price = parseFloat(bom.pi_unit_price * bom.pi_consumption).toFixed(4);
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }
+                this.postCmCalculator();
+            },
+            onChangeGmtPrice(bom){
+                if(bom.post_price > 0 && bom.pi_consumption > 0) {
+                    bom.pi_unit_price = parseFloat(bom.post_price / bom.pi_consumption).toFixed(4);
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }
                 this.postCmCalculator();
             },
             onClickUpdate(){

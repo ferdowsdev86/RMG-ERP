@@ -345,7 +345,7 @@
                                         </td>
                                         <td>
                                             <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                            Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : (parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' :  (parseInt(resultData.master_data.wash_type) === 3 ? 'Rhinestone' : 'Return Production')) }}
+                                            Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
                                             </template> 
                                         </td>
                                     </tr>
@@ -912,7 +912,14 @@ export default {
                 { key: 'uom', title: 'PKG UOM', isVisible: false,textAlign:'center' },
                 { key: 'invoice', title: 'Invoice', isVisible: false,textAlign:'left' },
                 { key: 'rmks', title: 'Remarks', isVisible: true,textAlign:'left'  }
-            ]
+            ],
+            wash_types:{
+                1:'Wash',
+                2:'Rewash',
+                3:'Rhinestone',
+                4:'Return Production',
+                5:'Return Sewing',
+            }
         };
     },
      mounted() {

@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button @click="slipPrint()" v-if="resultData.master_data && resultData.master_data.ship_mode_id == '12'" class="mr-5 btn btn-sm btn-secondary"><i class="las la-print"></i> Slip Print </button>
+                    <button @click="slipPrint()" v-if="resultData.master_data && resultData.master_data.challan_type == '2'" class="mr-5 btn btn-sm btn-secondary"><i class="las la-print"></i> Slip Print </button>
                     <!-- <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16"> -->
                     <template v-if="Object.keys(resultData).length">
                         <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
@@ -1001,7 +1001,7 @@ export default {
                         });
                     }
                     this.loader = false;
-                    if(this.resultData && this.resultData.master_data && this.resultData.master_data.ship_mode_id == '12' && typeof qz === 'undefined') {
+                    if(this.resultData && this.resultData.master_data && this.resultData.master_data.challan_type == '2' && typeof qz !== 'undefined') {
                         this.$nextTick(() => {
                             this.autoPosPrint();
                         });

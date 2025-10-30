@@ -4526,7 +4526,7 @@ export default {
             'exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date',
             'assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date',
             'courier_date','doc_sub_to_buyer','payment_sub_date','bl_surrender_date','bank_sub_date','rdt','payment_due_date','unit','item',
-            'supplier_payment_term','applicant_payment_term_at_bank','tenor','fabric_qty','payment_date','currency','status','type'],
+            'supplier_payment_term','applicant_payment_term_at_bank','tenor','fabric_qty','payment_date','currency','status','type','po_wise_ex_fty'],
             sort: {
                 field: "",
                 format: "text",

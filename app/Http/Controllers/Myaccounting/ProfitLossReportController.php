@@ -322,6 +322,7 @@ class ProfitLossReportController extends Controller
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
             if($unit_id == -2 && !empty($sub_unit_id))
             {
                 $wash_salary = $this->wash_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds,$sub_unit_id);
@@ -729,8 +730,15 @@ class ProfitLossReportController extends Controller
                                     $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
                                 }
 
-                                $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                if($unit_id == -2 && !empty($sub_unit_id))
+                                {
+                                    $total_expense_amount = ((($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0))) * ($sub_unit_id == 8 ? 0.55 : 0.45)) + $ledger_expense_amount;
+                                }else{
+                                    $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                }
+                                
                                 $lg_exp_amount = $total_expense_amount;
+                                // dd($lg_exp_amount);
                                  if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ||
                                 $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1))
                                 {

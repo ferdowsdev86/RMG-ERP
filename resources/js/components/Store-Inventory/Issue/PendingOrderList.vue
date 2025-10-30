@@ -495,6 +495,7 @@ export default {
                     type: "select",
                     options: [
                         { value: 4, label: 'FTL' },
+                        { value: 5, label: 'Sample' },
                         { value: 3, label: 'Size Side' },
                         { value: 0, label: 'Bulk' },
                     ],

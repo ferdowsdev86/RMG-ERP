@@ -246,12 +246,14 @@ class OrderController extends Controller
                 $input["res_month"] = $input["order_month"];
                 $input["res_year"] = $input["order_year"];
             }
-
-            $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
-
-            $orderQty = $order->sum ?? 0;
+            if($input["res_id"] > 0) {
+                $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
+                $orderQty = $order->sum ?? 0;
+            } else {
+                $orderQty = 0;
+            }
             if (!in_array($input['order_type'], ['2', '11'])) {
-                $input["res_quantity"] = $input["res_quantity"] + $orderQty;
+                // $input["res_quantity"] = $input["res_quantity"] + $orderQty;
                 // check reservation exists
                 if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
                     $input['prd_type_id'] = $request->new_prd_type_id;
@@ -260,9 +262,11 @@ class OrderController extends Controller
                 // dd($getRes, $input);
                 if ($getRes != null) {
                     $input["res_id"] = $getRes->id;
+                    $input["res_quantity"] = ($input["res_quantity"] + $orderQty);
                     $up = Reservation::findOrFail($input["res_id"]);
                     $up->update($input);
                 } else {
+                    $input["res_quantity"] = $input["res_quantity"];
                     // create reservation
                     $input["res_id"] = Reservation::create($input)->id;
                 }

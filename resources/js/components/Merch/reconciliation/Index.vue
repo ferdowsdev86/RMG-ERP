@@ -40,6 +40,16 @@
                                     ></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.users"
+                                        :options="attributes.users"
+                                        label="name"
+                                        :reduce="(user) => user.id"
+                                        placeholder="Choose Users..."
+                                        multiple
+                                    ></v-select>
+                                    <label for="user">Users</label>
+                                </div>
                             </div>
 
                             <div class="col-sm-4">
@@ -84,18 +94,55 @@
                             </div>
                             <div class="col-sm-4">
                                 <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-inline mb-3">
+                                            <div class="custom-control custom-radio custom-control-inline">
+                                                <input
+                                                    type="radio"
+                                                    id="form-order"
+                                                    class="date_type custom-control-input"
+                                                    v-model="fields.ex_fty_type"
+                                                    value="order"
+                                                    checked/>
+                                                <label class="custom-control-label cursor-pointer" for="form-order">
+                                                    Order
+                                                </label>
+                                            </div>
+
+                                            <div class="custom-control custom-radio custom-control-inline">
+                                                <input type="radio"
+                                                    id="form-po"
+                                                    class="date_type custom-control-input"
+                                                    v-model="fields.ex_fty_type"
+                                                    value="po" />
+                                                <label class="custom-control-label cursor-pointer" for="form-po">
+                                                    PO
+                                                </label>
+                                            </div>
+                                            <div class="custom-control custom-radio custom-control-inline">
+                                                <input type="radio"
+                                                    id="form-export"
+                                                    class="date_type custom-control-input"
+                                                    v-model="fields.ex_fty_type"
+                                                    value="export" />
+                                                <label class="custom-control-label cursor-pointer" for="form-export">
+                                                    Export
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="col">
                                         <div class="form-group has-float-label select-search-group" >
                                             <input type="date" v-model="fields.ex_factory_from" class="report_date datepicker form-control" id="to_date_from" placeholder="Y-m-d" autocomplete="off" @input="dateChange('ex_factory_from', 'ex_factory_to')"
                                             />
-                                            <label for="ex_factory_from">Order Ex Factory From</label>
+                                            <label for="ex_factory_from">Ex Factory From</label>
                                         </div>
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label select-search-group">
                                             <input type="date" v-model="fields.ex_factory_to" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off"
                                             />
-                                            <label for="ex_factory_to">Order Ex Factory To</label>
+                                            <label for="ex_factory_to">Ex Factory To</label>
                                         </div>
                                     </div>
                                 </div>
@@ -194,7 +241,8 @@
                     ex_factory_to:'',
                     order_id:'',
                     stl_id:'',
-                    date_type:'month'
+                    date_type:'month',
+                    ex_fty_type:'order'
                 },
                 title:'Reconciliation Close / Open',
                 orders:[],

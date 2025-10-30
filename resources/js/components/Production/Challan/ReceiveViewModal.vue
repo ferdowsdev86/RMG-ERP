@@ -166,7 +166,7 @@
                                 </td>
                                 <td>
                                         <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
                                         </template> 
                                     </td>
                                 <td>
@@ -332,7 +332,14 @@ export default {
             resultData: null,
             total_shift_qty: null,
             total_carton_qty: null,
-            view_type:'print'
+            view_type:'print',
+            wash_types:{
+                1:'Wash',
+                2:'Rewash',
+                3:'Rhinestone',
+                4:'Return Production',
+                5:'Return Sewing',
+            }
         };
     },
     created() {

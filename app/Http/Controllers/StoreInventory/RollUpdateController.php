@@ -1136,6 +1136,7 @@ class RollUpdateController extends Controller
                 ->select('order_id', 'clr_id', DB::raw('SUM(receive_qty) as stock_qty'))
                 ->whereIn('order_id', $ordIds)
                 ->where('unit_id', $request->unit_id)
+                ->whereIn('item_id', $itemIds)
                 ->groupBy('order_id', 'clr_id')
                 ->get();
             $ordStock = $getStock->reduce(function ($carry, $item) {

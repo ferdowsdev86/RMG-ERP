@@ -2858,6 +2858,7 @@ export default {
                 os_order_id: null,
                 os_order_code: null,
                 style: null,
+                remarks:null
             };
 
             this.inputField.accessories.push(newAcc);

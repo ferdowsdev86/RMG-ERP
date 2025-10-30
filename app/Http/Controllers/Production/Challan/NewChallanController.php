@@ -651,6 +651,14 @@ class NewChallanController extends Controller
                             return $data;
                         }
                     }
+                    if (in_array($request->unit, [8, 17]) && $request->wash_type == 5) {
+                        if($order['wash_receive_qty'] < $order['transfer_qty'])
+                        {
+                            DB::rollBack();
+                            $data['message'] = "Order ".$order['order_code'].": Total received quantity (".$order['wash_receive_qty'].") is less than the return quantity (".$order['transfer_qty']."). Please ensure all pending challans are received before proceeding.";
+                            return $data;
+                        }
+                    }
 
                     // // --- Update OrderEntry wash summary
                     // $orderData = OrderEntry::find($order['order_id']);

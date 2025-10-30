@@ -1886,7 +1886,7 @@ export default {
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         }
 
-        console.log(this.$parent.attributes.wash_challan);
+        // console.log(this.$parent.attributes.wash_challan);
         if(this.$parent.attributes.req_type == 'os'){
             this.inputField.challan_type = 3;
             this.inputField.req_type = 'os';
@@ -1894,12 +1894,16 @@ export default {
         if (this.$parent?.attributes?.wash_challan) {
             this.inputField.challan_type = 2;
             this.inputField.wash_type = 1;
-
+            this.inputField.transport_name = 'MBM TRANSPORT';
+            this.inputField.vehicle_no = 'FORK LIFT';
+            this.inputField.transport_in_date = this.inputField.challan_date;
             const userUnitId = parseInt(this.$parent.attributes.user_unit_id, 10);
             this.inputField.unit = userUnitId;
 
-            if ([2, 8, 16].includes(userUnitId)) {
-                this.inputField.ship_mode = '12';
+            if ([8, 16].includes(userUnitId)) {
+                this.inputField.ship_mode = '9';
+            } else if(userUnitId == 2){
+                this.inputField.ship_mode = '9';
             }
 
             this.get_challan_no();

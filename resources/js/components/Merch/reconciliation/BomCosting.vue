@@ -163,7 +163,7 @@
                                                     <p class="nowrap">{{ bom.sup_name }}</p>
                                                     <p class="nowrap">{{ bom.art_name }}</p>
                                                 </td>
-                                                <td>{{ bom.consumption }}</td>
+                                                <td>{{ bom.unit_consumption }}</td>
                                                 <td>{{ bom.uom }}</td>
                                                 <td>{{ bom.precost_unit_price }}</td>
                                                 <td class="text-right">{{ bom.total_price }}</td>
@@ -193,8 +193,8 @@
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
-                                                <td class="highlight">{{ Math.round(bom.post_value).toFixed(2) }}</td>
-                                                <td>{{ Math.round(bom.pi_value).toFixed(2) }}</td>
+                                                <td class="highlight">{{ parseFloat(bom.post_value).toFixed(2) }}</td>
+                                                <td>{{ parseFloat(bom.pi_value).toFixed(2) }}</td>
                                                 <td>
                                                     <p class="nowrap" v-for="pi in bom.pi_info">
                                                         <a class="text-primary" target="_blank" :href="url+'/merch/proforma_invoice/pi_report/'+pi.id">{{ pi.pi_no }}</a>

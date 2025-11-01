@@ -17,7 +17,7 @@
                             data-placement="top"
                             title="Excel Export" 
                             data-original-title="Excel Export" 
-                            @click="exportTableToExcel">
+                            @click="excelDownload">
                             <i class="las la-file-excel"></i>
                         </button>
                     </div>
@@ -104,6 +104,8 @@
 </template>
 
 <script>
+    import * as XLSX from "xlsx";
+    
     export default {
         name: "FabricTransactionReport",
         props: ['data', 'fields'],
@@ -242,6 +244,140 @@
                     URL.revokeObjectURL(url);
                 });
             },
+
+            excelDownload() {
+                const wb = XLSX.utils.book_new();
+
+                // Table headers
+                const headers = [
+                    "Serial","Buyer","Style","Order","Color","Article","Item","Ex Fty Date",
+                    "Opening","Received","Received From Other","Issue","Closing"
+                ];
+
+                const wsData = [headers];
+
+                // Add total row first (optional, like your table)
+                wsData.push([
+                    "", "", "", "", "", "", "", "Total",
+                    this.data.totals.opening,
+                    this.data.totals.received,
+                    this.data.totals.received_from_others,
+                    this.data.totals.issue,
+                    this.data.totals.closing
+                ]);
+
+                // Flatten allRecords (item.invoices) for Excel
+                this.data.data.forEach((item, i) => {
+                    wsData.push([
+                        i + 1,                      
+                        item.b_shortname,                    
+                        item.stl_no,                    
+                        item.order_code,                 
+                        item.clr_name,                   
+                        item.art_name,                  
+                        item.item_name,                 
+                        item.order_delivery_date,              
+                        item.opening,           
+                        item.received,               
+                        item.received_from_others,                     
+                        item.issue,                
+                        item.closing
+                    ]);
+                });
+
+                // Convert array to worksheet
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+                // Add styling to header row (bold, center-aligned, teal background to match screenshot)
+                for (let col = 0; col < headers.length; col++) {
+                    const headerCellAddr = XLSX.utils.encode_cell({ r: 0, c: col });
+                    if (ws[headerCellAddr]) {
+                        ws[headerCellAddr].s = {
+                            font: { bold: true },
+                            alignment: { horizontal: 'center', vertical: 'center' },
+                            fill: { patternType: 'solid', fgColor: { rgb: "FF00BCD4" } } // Teal/cyan background (ARGB format, matching screenshot)
+                        };
+                    }
+                }
+
+                // Add styling to total row (bold, right-aligned for numbers, no background fill to match white in screenshot)
+                for (let col = 0; col < headers.length; col++) {
+                    const totalCellAddr = XLSX.utils.encode_cell({ r: 1, c: col });
+                    if (ws[totalCellAddr] && ws[totalCellAddr].v !== "") {
+                        ws[totalCellAddr].s = {
+                            font: { bold: true },
+                            alignment: { horizontal: (col >= 8 ? 'right' : 'left'), vertical: 'center' } // Right-align numbers, left for "Total"
+                        };
+                    }
+                }
+
+                // Optional: Auto-adjust column widths based on content
+                const colWidths = headers.map((_, col) => {
+                    let maxWidth = 10; // Minimum width
+                    for (let row = 0; row < wsData.length; row++) {
+                        const cellValue = wsData[row][col] ? wsData[row][col].toString() : '';
+                        maxWidth = Math.max(maxWidth, cellValue.length + 2); // Add padding
+                    }
+                    return { wch: maxWidth };
+                });
+                ws['!cols'] = colWidths;
+
+                // Append worksheet to workbook
+                XLSX.utils.book_append_sheet(wb, ws, "Fabric Transaction Report");
+
+                // Export Excel
+                XLSX.writeFile(wb, "fabric-transaction-report.xlsx");
+            },
+
+            // excelDownload() {
+            //     const wb = XLSX.utils.book_new();
+
+            //     // Table headers
+            //     const headers = [
+            //         "Serial","Buyer","Style","Order","Color","Article","Item","Ex Fty Date",
+            //         "Opening","Received","Received From Other","Issue","Closing"
+            //     ];
+
+            //     const wsData = [headers];
+
+            //     // Add total row first (optional, like your table)
+            //     wsData.push([
+            //         "", "", "", "", "", "", "", "Total",
+            //         this.data.totals.opening,
+            //         this.data.totals.received,
+            //         this.data.totals.received_from_others,
+            //         this.data.totals.issue,
+            //         this.data.totals.closing
+            //     ]);
+
+            //     // Flatten allRecords (item.invoices) for Excel
+            //     this.data.data.forEach((item, i) => {
+            //         wsData.push([
+            //             i + 1,                      
+            //             item.b_shortname,                    
+            //             item.stl_no,                    
+            //             item.order_code,                 
+            //             item.clr_name,                   
+            //             item.art_name,                  
+            //             item.item_name,                 
+            //             item.order_delivery_date,              
+            //             item.opening,           
+            //             item.received,               
+            //             item.received_from_others,                     
+            //             item.issue,                
+            //             item.closing
+            //         ]);
+            //     });
+
+            //     // Convert array to worksheet
+            //     const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            //     // Append worksheet to workbook
+            //     XLSX.utils.book_append_sheet(wb, ws, "Fabric Transaction Report");
+
+            //     // Export Excel
+            //     XLSX.writeFile(wb, "fabric-transaction-report.xlsx");
+            // },
         }
     }
 </script>

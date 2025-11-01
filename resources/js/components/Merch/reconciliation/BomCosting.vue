@@ -221,7 +221,7 @@
                                                 <b :class="(summary.trims_bom - pi_summary.trims_cost) < 0?'text-red':'text-success'">{{ (summary.trims_bom - pi_summary.trims_cost).toFixed(4) }}</b>
                                             </td>
                                         </tr>
-                                        <tr v-for="sp in sp_costing" v-if="sp.unit_price > 0">
+                                        <tr v-for="sp in sp_costing" v-if="sp_costing.length > 0">
                                             <td class="sticky-left-col" colspan="2"><b>{{ sp.opr_name }}</b></td>
                                             <td></td>
                                             <td></td>
@@ -231,7 +231,10 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ sp.unit_price }}</b></td>
+                                            <td class="text-right">
+                                                <input type="text" v-model="sp.unit_price" style="text-align: right;">
+                                                <!-- <b>{{ sp.unit_price }}</b> -->
+                                            </td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr class="sticky-bottom-sec">
@@ -364,6 +367,22 @@
             this.loader = true;
             this.reportPreview();
         },
+
+        computed: {
+            spCosting() {
+                return this.sp_costing.reduce((sum, item) => {
+                    const price = parseFloat(item.unit_price);
+                    return sum + (isNaN(price) ? 0 : price);
+                }, 0);
+            }
+        },
+
+        watch: {
+            // Watch the computed property directly (no quotes needed)
+            spCosting(newValue, oldValue) {
+            this.postCmCalculator();
+            }
+        },
         
         methods: {
             reportPreview() {
@@ -469,7 +488,7 @@
                 });
 
                 const cm = parseFloat(this.order.cm) || 0;
-                const spCosting = parseFloat(this.summary.sp_costing) || 0;
+                const spCosting = parseFloat(this.spCosting) || 0;
                 const extraCosting = parseFloat(this.summary.extra_costing) || 0;
                 const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
                 const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
@@ -533,7 +552,8 @@
                 let data = {
                     order_id: this.order.order_id,
                     bom: this.resultData,
-                    post_cm: this.post_cm
+                    post_cm: this.post_cm,
+                    sp_costing: this.sp_costing,
                 };
                 axios.post("/merch/order-bom-pre-costing-data-update", data)
                 .then((response) => {

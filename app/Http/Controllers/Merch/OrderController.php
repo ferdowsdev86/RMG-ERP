@@ -2,43 +2,45 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Exceptions\UserDisplayableException;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use PDF;
+use App\User;
+use Response;
+use Exception;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use App\Models\Merch\Style;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
+use Yajra\DataTables\DataTables;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\Reservation;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\MrOrderSizeQty;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\PurchaseOrder;
-use App\Models\Merch\Reservation;
-use App\Models\Merch\Style;
 use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\TnaLibrary;
-use App\Models\StoreInventory\FabricColorRoll;
-use App\Notifications\Merch\OrderUnitApprovalNotification;
-use App\Notifications\Merch\PlannerNotification;
-use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
-use App\User;
-use Carbon\Carbon;
-use DB, Validator, TableActivityLog;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
-use PDF;
+use Validator, TableActivityLog;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Response;
-use Yajra\DataTables\DataTables;
+use App\Models\Merch\BomOtherCosting;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\MrCommonApproval;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Exceptions\UserDisplayableException;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Notifications\Merch\PlannerNotification;
+use App\Notifications\Merch\OrderUnitApprovalNotification;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class OrderController extends Controller
 {
@@ -2818,7 +2820,6 @@ class OrderController extends Controller
                 ->where("oc.mr_order_entry_order_id", $id)
                 ->where("oc.opr_type", 2)
                 ->get();
-
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
@@ -3050,7 +3051,7 @@ class OrderController extends Controller
             })->sortBy('mr_material_category_mcat_id');
             // dd($poBomNCosting);
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
-                ->select('opr_id', 'opr_name', 'uom', 'unit_price')
+                ->select('opr_id', 'opr_name', 'uom', DB::raw('COALESCE(oc.post_price, oc.unit_price) AS unit_price'))
                 ->leftJoin(
                     "mr_operation AS o",
                     "oc.mr_operation_opr_id",
@@ -3101,6 +3102,15 @@ class OrderController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            foreach($request->sp_costing as $costing) {
+                DB::table('mr_order_operation_n_cost')
+                    ->where('mr_order_entry_order_id', $request->order_id)
+                    ->where('mr_operation_opr_id', $costing['opr_id'])
+                    ->update(['post_price' => $costing['unit_price']]);
+            }
+            
+            $request->order_id;
+
             // order update
             OrderEntry::where('order_id', $request->order_id)
                 ->update([

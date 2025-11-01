@@ -2937,7 +2937,7 @@ class OrderController extends Controller
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
             }
             $getPI = collect($getPiData)->groupBy('bom_id', true);
-
+            // dd($getPI);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2974,6 +2974,7 @@ class OrderController extends Controller
                 $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
                 $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                 $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
+                $q['unit_consumption'] = $unit_consumption;
                 $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
                 $q['precost_req_qty'] = round($unit_consumption * $ordQty, 2);
                 $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
@@ -2999,6 +3000,7 @@ class OrderController extends Controller
                 $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                 $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
                 $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+
                 if($orderStatus != 'Active') {
                     $q['pi_total_price'] = $q['post_price'];
                     $q['pi_unit_price'] = ($q['post_price'] != 0 && $q['pi_consumption'] != 0)?(round($q['post_price']/$q['pi_consumption'], 4)??0):0;
@@ -3056,11 +3058,11 @@ class OrderController extends Controller
                 if($q['post_value'] == 0 && $q['post_price'] > 0) {
                     $q['post_value'] = $q['pi_value'];
                 }
+
                 $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
-            // dd($poBomNCosting);
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
                 ->select('opr_id', 'opr_name', 'uom', 'unit_price')
                 ->leftJoin(

@@ -463,7 +463,7 @@ import moment from "moment-timezone";
                 checkPerPage: "",
                 oldRowIndex: "",
                 challan_types:[{key:'Export', value:0},{key:'General/Get Pass',value:1},{key:'Wash',value:2},{key:'RM/Garments',value:3}],
-                wash_challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4}],
+                wash_challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4},{key:'Return Sewing',value:5}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/newchallan/challan_list",
 

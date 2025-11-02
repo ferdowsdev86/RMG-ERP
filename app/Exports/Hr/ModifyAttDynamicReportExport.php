@@ -30,7 +30,10 @@ class ModifyAttDynamicReportExport implements FromCollection, WithHeadings
         switch ($this->category) {
             case 'attendance':
                 return DB::table('hr_att_modification as a')
-                    ->select('b.associate_id', 'b.as_name', 'a.in_date', 'a.in_time', 'a.out_time', 'a.ot_hour', 'a.late_status', 'a.tiffin_bill', 'a.night_bill', 'a.dinner_bill', 'a.ifter_bill', 'a.modify_flag')
+                    ->select('b.associate_id', 'b.as_name', 'a.in_date', 'a.in_time as in_date_time', 'a.out_time as out_date_time',
+                        DB::raw('TIME(a.in_time) as intime'),
+                        DB::raw('TIME(a.out_time) as outtime'),
+                        'a.shift_start', 'a.shift_end', 'a.ot_hour', 'a.late_status', 'a.tiffin_bill', 'a.night_bill', 'a.dinner_bill', 'a.ifter_bill', 'a.modify_flag')
                     ->leftjoin('hr_as_basic_info as b', 'a.as_id', 'b.as_id')
                     ->where('a.unit_id', $this->unit_id)
                     ->whereBetween('a.in_date', [$this->start, $this->end])
@@ -76,7 +79,7 @@ class ModifyAttDynamicReportExport implements FromCollection, WithHeadings
     {
         switch ($this->category) {
             case 'attendance':
-                return ['Associate ID', 'Name', 'In Date', 'In Time', 'Out Time', 'OT Hour', "Late Status", "Tiffin Bill", "Night Bill", "Dinner Bill", "Ifter Bill", "Modify Status"];
+                return ['Associate ID', 'Name', 'In Date', 'In Date Time', 'Out Date Time', 'In Time', 'Out Time', 'Shift Start Time', 'Shift End Time', 'OT Hour', "Late Status", "Tiffin Bill", "Night Bill", "Dinner Bill", "Ifter Bill", "Modify Status"];
             case 'salary':
                 return ['Associate ID', 'Month', 'Year', 'Gross', 'Basic', 'Total Present', 'Total Absent', 'Total Holiday', 'Total Leave', 'Total Late', 'Absent Deduct', 'Salary Payable', 'OT Rate', 'OT Hour', 'Attendance Bonus', 'Incentive Bonus', 'Leave Adjust', 'Tiffin', 'Dinner', 'Night', 'Iftar', 'Total Payable', 'Cash Payable', 'Bank Payable', 'TDS'];
             case 'second_salary':

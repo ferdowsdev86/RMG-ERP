@@ -712,6 +712,9 @@
                                                                     <input style="width: 70px;" type="text" v-model="search.aging" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="aging" />
                                                                     Aging
                                                                 </th>
+                                                                <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 70px;" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Headcut Aging'))?.isVisible">
+                                                                    Headcut Aging
+                                                                </th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th rowspan="3" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
@@ -817,7 +820,8 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Package'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible) +
-                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible)">&nbsp;</td>
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible) +
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Headcut Aging'))?.isVisible)">&nbsp;</td>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
                                                                         </th>
@@ -911,6 +915,12 @@
                                                                                     :title="`Gate In Receive Date: ${_data.receive_date}` ?? '-'"
                                                                                     ref="tooltipButton"
                                                                                     v-html="_data.additional_aging != null ? _data.aging + ' / <code style=\'font-size: 14px; font-weight: 700;\'>' + _data.additional_aging + '</code>' : _data.aging">
+                                                                                </td>
+
+                                                                                <td class="text-center" 
+                                                                                    v-if="(availableColumn[categoryName].find(({ name }) => name === 'Headcut Aging'))?.isVisible" 
+                                                                                    :data-max-date="_data.headcut_dates ?? '-'" 
+                                                                                    :title="`Headcut Dates: ${_data.headcut_dates}` ?? '-'" v-html="`${_data.headcut_aging != null ? _data.headcut_aging  : 'n/a'}`">
                                                                                 </td>
 
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
@@ -2548,6 +2558,7 @@
                         { sl: 19, name: "Description", isVisible: false, isDisabled: true },
                         { sl: 19, name: "UOM", isVisible: true, isDisabled: false },
                         { sl: 20, name: "Aging", isVisible: true, isDisabled: false },
+                        { sl: 20, name: "Headcut Aging", isVisible: false, isDisabled: false },
                         { sl: 21, name: "In Process", isVisible: true, isDisabled: false },
                         { sl: 22, name: "Inventory", isVisible: true, isDisabled: false },
                         { sl: 23, name: "Stock", isVisible: true, isDisabled: false },
@@ -2591,6 +2602,7 @@
                         { sl: 23, name: "Description", isVisible: true, isDisabled: false },
                         { sl: 24, name: "UOM", isVisible: true, isDisabled: false },
                         { sl: 25, name: "Aging", isVisible: true, isDisabled: false },
+                        { sl: 25, name: "Headcur Aging", isVisible: false, isDisabled: true },
                         { sl: 26, name: "In Process", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Inventory", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Stock", isVisible: true, isDisabled: false },

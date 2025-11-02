@@ -165,6 +165,20 @@
                     </a>
                   </div>
                   @endif
+                  @if(auth()->user()->can('Attendance Report'))
+                  <div class="col-md-3">
+                    <a class="approval" href="{{ url('/hr/operation/attendance-re-generate') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                          <div class="feature-i iq-bg-info">
+                            <i class="las la-fingerprint"></i>
+                          </div>
+                          <div class="feature-icon">
+                              <h5>Attendance Process</h5>
+                          </div>
+                      </div>
+                    </a>
+                  </div>
+                  @endif
                 </div>
               </div>
           </section>

@@ -64,10 +64,12 @@ class AnalyticsController extends Controller
     			$keyword = strtolower(trim($input['keyword']));
     			if((strpos($keyword, 'template') !== false) && auth()->user()->can('Buyer Mode')){
     				$result['url'] = url('hr/buyer');
-    			}else if(strpos($keyword, 'job card') !== false){
-    				$result['url'] = url('hr/operation/job_card');
     			}else if(strpos($keyword, 'actual jobcard') !== false || strpos($keyword, 'actual job card') !== false){
     				$result['url'] = url('hr/operation/job_card?tb=mode');
+    			}else if(strpos($keyword, 'modify jobcard') !== false || strpos($keyword, 'modify job card') !== false){
+    				$result['url'] = url('hr/operation/job_card?tb=modify');
+    			}else if(strpos($keyword, 'job card') !== false){
+    				$result['url'] = url('hr/operation/job_card');
     			}else if(strpos($keyword, 'ot process') !== false || strpos($keyword, 'ot modify') !== false || strpos($keyword, 'overtime process') !== false || strpos($keyword, 'overtime modify') !== false || strpos($keyword, 'out time modify') !== false){
     				$result['url'] = url('hr/operation/support-process/ot-modify');
     			}else if(strpos($keyword, 'rectify') !== false){
@@ -95,6 +97,7 @@ class AnalyticsController extends Controller
     			$message = rawurlencode($message);
     			$message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q='.$message.'&tl=en-US');
     			$result['player'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+    			
     			return response()->json($result);
     		}
     	} catch (\Exception $e) {

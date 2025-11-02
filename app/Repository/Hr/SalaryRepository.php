@@ -3,6 +3,7 @@
 namespace App\Repository\Hr;
 
 use App\Contracts\Hr\SalaryInterface;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Employee;
 use App\Models\Hr\AttendanceBonusConfig;
 use App\Models\Hr\Benefits;
@@ -11,12 +12,12 @@ use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Models\Hr\Unit;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Services\Finance\FinanceService;
-use DB;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Support\Collection;
-use App\Models\Hr\Unit;
 
 class SalaryRepository implements SalaryInterface
 {
@@ -1402,5 +1403,149 @@ class SalaryRepository implements SalaryInterface
         $sum->mktAmount = ($getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('total_payable')+$getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('stamp'))-$sum->mktOtherAdj??0;
         $sum->adminAmount = ($getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('total_payable')+$getSalary->where('ot_status', 0)->whereNotIn('department_id', [53,56,71,58,60,61,62,63,65,66,73])->sum('stamp'))-$sum->adminOtherAdj??0;
         return $sum;
+    }
+
+    // modify salary
+    public function employeeModifySalaryProcess($asIds, $month, $year, $unitId)
+    {
+        $data['type'] = 'error';
+        try {
+            $startDate = date('Y-m-d', strtotime($year.'-'.$month.'-01'));
+            $endDate = date('Y-m-t', strtotime($startDate));
+            if(count($asIds) == 0) {
+                $data['message'] = 'No employee found';
+                return $data;
+            }
+            // get attendance
+            $getAtt = DB::table('hr_att_modification')
+                ->selectRaw('
+                    as_id,
+                    SUM(ot_hour) as ot_hour,
+                    SUM(tiffin_bill) as total_tiffin_bill,
+                    SUM(dinner_bill) as total_dinner_bill,
+                    SUM(night_bill) as total_night_bill,
+                    SUM(lunch_bill) as total_lunch_bill,
+                    SUM(ifter_bill) as total_ifter_bill
+                ')
+                ->whereIn('as_id', $asIds)
+                ->whereBetween('in_date', [$startDate, $endDate])
+                ->groupBy('as_id')
+                ->get()
+                ->keyBy('as_id');
+            if(count($getAtt) == 0) {
+                $data['message'] = 'No attendance found';
+                return $data;
+            }
+
+            $getEmployees = DB::table('hr_as_basic_info as b')
+                ->select('b.as_id', 'b.associate_id', 'ben.ben_bank_amount', 'ben.ben_cash_amount', 'ben.ben_tds_amount')
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
+                ->whereIn('b.as_id', $asIds)
+                ->get()
+                ->keyBy('associate_id');
+            
+            $associateIds = collect($getEmployees)->pluck('associate_id')->unique()->values();
+            $columns = Schema::getColumnListing('hr_monthly_salary');
+            $columns = array_diff($columns, ['id', 'created_at', 'created_by', 'updated_at', 'updated_by']);
+
+            $getActSalary = DB::table('hr_monthly_salary')
+                ->select($columns)
+                ->where('month', $month)
+                ->where('year', $year)
+                ->whereIn('as_id', $associateIds)
+                ->get();
+            $getPartialSalary = DB::table('hr_partial_salary as p')
+                ->select('p.as_id', 'p.total_payable', 'p.cash_payable', 'p.bank_payable')
+                ->whereIn('p.as_id', $asIds)
+                ->where('p.month', $month)
+                ->where('p.year', $year)
+                ->get()
+                ->keyBy('as_id');
+            // adjustment salary inc, bonus
+            $getAdj = DB::table('hr_salary_adjust_details as sad')
+                ->join('hr_salary_adjust_master as sam', 'sad.salary_adjust_master_id', '=', 'sam.id')
+                ->selectRaw('
+                    sam.associate_id,
+                    SUM(CASE WHEN sad.type = 3 THEN sad.amount ELSE 0 END) AS increment_adjust,
+                    SUM(CASE WHEN sad.type = 4 THEN sad.amount ELSE 0 END) AS bonus_adjust
+                ')
+                ->whereIn('sam.associate_id', $associateIds)
+                ->where('sam.month', $month)
+                ->where('sam.year', $year)
+                ->whereIn('sad.type', [3, 4])
+                ->groupBy('sam.associate_id')
+                ->get()
+                ->keyBy('associate_id');
+            // dd($getEmployees);
+
+            $inserts = [];
+            foreach ($getActSalary as $key => $salary) {
+                $empBasic = $getEmployees[$salary->as_id]??null;
+                
+                $otAmountNew = 0;
+                $otAmount = ($salary->ot_rate*$salary->ot_hour);
+                $oldOtHour = $salary->ot_hour;
+                $allBill = ($salary->tiffin_adjust+$salary->dinner_adjust+$salary->iftar_adjust+$salary->night_adjust);
+                if($empBasic == null) {
+                    continue;
+                }
+                $asId = $empBasic->as_id;
+                $attInfo = $getAtt[$asId]??null;
+                if($attInfo == null) {
+                    continue;
+                }
+                $change = 0;
+                if($salary->ot_status == 1) {
+                    if($salary->ot_hour != $attInfo->ot_hour) {
+                        $change = 1;
+                        $salary->ot_hour = $attInfo->ot_hour;
+                        $otAmountNew = ($salary->ot_rate*$salary->ot_hour);
+                    }
+                } else {
+                    if($salary->tiffin_adjust > 0 || $salary->dinner_adjust > 0 || $salary->iftar_adjust > 0 || $salary->night_adjust) {
+                        $change = 1;
+                    }
+                }
+                if($change == 1) {
+                    $allNewBill = 
+                        (float)$attInfo->total_tiffin_bill +
+                        (float)$attInfo->total_dinner_bill +
+                        (float)$attInfo->total_night_bill +
+                        (float)$attInfo->total_lunch_bill +
+                        (float)$attInfo->total_ifter_bill;
+
+
+                    $totalPayable = $salary->total_payable - ($otAmount + $allBill);
+                    $empBasic->incrementAdjust = isset($getAdj[$salary->as_id])?($getAdj[$salary->as_id]->increment_adjust??0):0;
+                    $empBasic->bonusAdjust = isset($getAdj[$salary->as_id])?($getAdj[$salary->as_id]->bonus_adjust??0):0;
+                    $empBasic->partialBankAmount = isset($getPartialSalary[$asId])?($getPartialSalary[$asId]->bank_payable??0):0;
+
+                    $empBasic->totalPayable = (int)($totalPayable+$otAmountNew+$allNewBill);
+                    $getBankCash = $this->getEmployeeSalaryCashBank((array)$empBasic);
+
+                    // adjustment
+                    $salary->tiffin_adjust = $attInfo->total_tiffin_bill;
+                    $salary->dinner_adjust = $attInfo->total_dinner_bill;
+                    $salary->iftar_adjust = $attInfo->total_ifter_bill;
+                    $salary->night_adjust = $attInfo->total_night_bill;
+                    $salary->total_payable = $empBasic->totalPayable;
+                    $salary->tds = $getBankCash['tds']??0;
+                    $salary->cash_payable = $getBankCash['cashPayable']??0;
+                    $salary->bank_payable = $getBankCash['bankPayable']??0;
+                    $salary->pay_status = $getBankCash['payStatus']??1;
+                }
+                $inserts[] = (array)$salary;
+            }
+            if (count($inserts) > 0) {
+                collect($inserts)->chunk(25)->each(function ($chunk) {
+                    DB::table('hr_salary_modification')->insertOrIgnore($chunk->toArray());
+                });
+            }
+
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            DB::table('error')->insert(['msg' => 'modify salary create error: '.$e->getMessage()]);
+        }
+        return $data;
     }
 }

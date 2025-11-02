@@ -1887,6 +1887,12 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	// bill generate
 	Route::get('/bill-generator', 'SupportController@bill');
 	Route::post('/bill-generator-process', 'SupportController@billProcess');
+
+	// attendance re-process
+	Route::get('attendance-re-generate', 'AttModifyProcessController@index');
+	Route::post('attendance-re-generate-show', 'AttModifyProcessController@show');
+	Route::post('attendance-re-generate-initiate', 'AttModifyProcessController@initiate');
+	Route::post('attendance-re-generate-process', 'AttModifyProcessController@process');
 });
 
 // manual absent process

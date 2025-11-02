@@ -227,7 +227,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 3801)
+            // ->where('as_id', 28937)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -241,7 +241,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 3801)
+        // ->where('as_id', 28937)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -305,7 +305,7 @@ class AttModifyProcessController extends Controller
                 ],
             ];
         }
-        // try {
+        try {
             $tableName = get_att_table($unitId);
             $userIds = $usersQuery->pluck('as_id');
             // dd($userIds);
@@ -332,7 +332,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 3801)
+                // ->where('as_id', 28937)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -473,7 +473,6 @@ class AttModifyProcessController extends Controller
 
                             unset($fHAtt);
                         }
-
                         $secondHalf = array_slice($userAtt, $halfDays);
 
                         // --- First half actual OT ---
@@ -509,7 +508,8 @@ class AttModifyProcessController extends Controller
                                 }
                                 // set outtime
                                 $attData->o_time = $attData->out_time;
-                                $dayOtEx = explode('.', $dayOt);
+                                $hourMinute = round($dayOt, 1);
+                                $dayOtEx = explode('.', $hourMinute);
                                 $minutes = 0;
                                 $seconds = rand(0,50);
                                 $hours = $dayOtEx[0]??0;
@@ -519,6 +519,7 @@ class AttModifyProcessController extends Controller
                                 if($minutes == 0) {
                                     $minutes = rand(0,8);
                                 }
+                                
                                 $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
 
                                 $attData->ot_hour = $dayOt;
@@ -681,7 +682,7 @@ class AttModifyProcessController extends Controller
                 'done' => $offset >= $totalUsers,
             ]);
 
-        // } catch (\Exception $e) {
+        } catch (\Exception $e) {
             // Handle any unexpected errors
             return response()->json([
                 'error' => 'Processing failed at offset ' . $offset,
@@ -690,7 +691,7 @@ class AttModifyProcessController extends Controller
                 'progress' => $totalUsers ? ($offset / $totalUsers) * 100 : 0,
                 'done' => false
             ], 500);
-        // }
+        }
     }
 
     public function excel(Request $request)

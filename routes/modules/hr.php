@@ -1890,6 +1890,7 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 
 	// attendance re-process
 	Route::get('attendance-re-generate', 'AttModifyProcessController@index');
+	Route::get('attendance-re-generate-excel', 'AttModifyProcessController@excel');
 	Route::post('attendance-re-generate-show', 'AttModifyProcessController@show');
 	Route::post('attendance-re-generate-initiate', 'AttModifyProcessController@initiate');
 	Route::post('attendance-re-generate-process', 'AttModifyProcessController@process');

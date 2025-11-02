@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Hr\Operation;
 
+use App\Exports\Hr\ModifyAttDynamicReportExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessModifySalary;
 use App\Models\Employee;
@@ -9,6 +10,7 @@ use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AttModifyProcessController extends Controller
 {
@@ -137,10 +139,25 @@ class AttModifyProcessController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $getAtt = DB::table("hr_att_modification")
-                ->where('unit_id', $request['unit_id'])
-                ->where('in_date', 'LIKE', $request['month_year'].'%')
-                ->delete();
+            $start = date('Y-m-01', strtotime($request['month_year'].'-01'));
+            $end = date('Y-m-t', strtotime($start));
+
+            /*DB::statement("
+                DELETE FROM hr_att_modification
+                WHERE unit_id = ?
+                AND in_date BETWEEN ? AND ?
+            ", [$request['unit_id'], $start, $end]);*/
+
+            $batchSize = 1000;
+
+            do {
+                // Delete a batch
+                $deleted = DB::table('hr_att_modification')
+                    ->where('unit_id', $request['unit_id'])
+                    ->whereBetween('in_date', [$start, $end])
+                    ->limit($batchSize)
+                    ->delete();
+            } while ($deleted > 0);
 
             DB::commit();
             $data['type'] = 'success';
@@ -674,6 +691,26 @@ class AttModifyProcessController extends Controller
                 'done' => false
             ], 500);
         // }
+    }
+
+    public function excel(Request $request)
+    {
+        // dd($request->all());
+        $unit_id = $request->input('unit_id');
+        $month_year = $request->input('month_year');
+        $category = $request->input('category');
+
+        $start = date('Y-m-01', strtotime($month_year . '-01'));
+        $end = date('Y-m-t', strtotime($start));
+        $month = date('m', strtotime($start));
+        $year = date('Y', strtotime($start));
+
+        $fileName = "{$category}_{$unit_id}_{$month_year}.xlsx";
+
+        return Excel::download(
+            new ModifyAttDynamicReportExport($unit_id, $start, $end, $month, $year, $category),
+            $fileName
+        );
     }
 
 }

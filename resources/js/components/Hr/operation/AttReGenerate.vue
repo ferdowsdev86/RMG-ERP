@@ -36,13 +36,28 @@
               </div>
             </div>
 
-            <div v-if="responseInitial?.data" class="col-4 pr-0">
-              <button class="btn btn-sm btn-outline-success">
+            <div v-if="responseInitial?.data" class="col-6 pr-0">
+              <a
+                :href="excelUrl('attendance')"
+                target="_blank"
+                class="btn btn-sm btn-outline-success mr-3"
+              >
                 <i class="fa fa-file-excel-o"></i> Attendance
-              </button>
-              <button class="btn btn-sm btn-outline-primary">
+              </a>
+              <a
+                :href="excelUrl('salary')"
+                target="_blank"
+                class="btn btn-sm btn-outline-primary mr-3"
+              >
                 <i class="fa fa-file-excel-o"></i> Salary
-              </button>
+              </a>
+              <a
+                :href="excelUrl('second_salary')"
+                target="_blank"
+                class="btn btn-sm btn-outline-danger mr-3"
+              >
+                <i class="fa fa-file-excel-o"></i> 2nd Sheet Salary
+              </a>
             </div>
           </div>
 
@@ -195,8 +210,14 @@ export default {
       ],
     };
   },
-
+  computed: {
+    //
+  },
   methods: {
+    excelUrl(category) {
+      const { unit_id, month_year } = this.fields;
+      return `${this.base_url}/hr/operation/attendance-re-generate-excel?category=${category}&unit_id=${unit_id}&month_year=${month_year}`;
+    },
     async handleFieldChange() {
       this.resetProcess();
 

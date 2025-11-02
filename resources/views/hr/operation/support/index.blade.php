@@ -165,7 +165,7 @@
                     </a>
                   </div>
                   @endif
-                  @if(auth()->user()->can('Attendance Report'))
+                  @if(auth()->user()->can('Attendance Modification Process'))
                   <div class="col-md-3">
                     <a class="approval" href="{{ url('/hr/operation/attendance-re-generate') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">

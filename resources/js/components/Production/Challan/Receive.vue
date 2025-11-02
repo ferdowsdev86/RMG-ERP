@@ -388,6 +388,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "BarCode",
+                            type: "text",
+                            key: "id",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Send By",
                             type: "text",
                             key: "sender",

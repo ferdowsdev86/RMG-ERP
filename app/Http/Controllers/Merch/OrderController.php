@@ -2,43 +2,45 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Exceptions\UserDisplayableException;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use PDF;
+use App\User;
+use Response;
+use Exception;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use App\Models\Merch\Style;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\TnaLibrary;
+use Yajra\DataTables\DataTables;
+use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\Reservation;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\MrOrderSizeQty;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\PurchaseOrder;
-use App\Models\Merch\Reservation;
-use App\Models\Merch\Style;
 use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\TnaLibrary;
-use App\Models\StoreInventory\FabricColorRoll;
-use App\Notifications\Merch\OrderUnitApprovalNotification;
-use App\Notifications\Merch\PlannerNotification;
-use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
-use App\User;
-use Carbon\Carbon;
-use DB, Validator, TableActivityLog;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
-use PDF;
+use Validator, TableActivityLog;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Response;
-use Yajra\DataTables\DataTables;
+use App\Models\Merch\BomOtherCosting;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\MrCommonApproval;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Exceptions\UserDisplayableException;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Notifications\Merch\PlannerNotification;
+use App\Notifications\Merch\OrderUnitApprovalNotification;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class OrderController extends Controller
 {
@@ -2830,7 +2832,6 @@ class OrderController extends Controller
                 ->where("oc.mr_order_entry_order_id", $id)
                 ->where("oc.opr_type", 2)
                 ->get();
-
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
@@ -2937,7 +2938,7 @@ class OrderController extends Controller
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
             }
             $getPI = collect($getPiData)->groupBy('bom_id', true);
-
+            // dd($getPI);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2974,6 +2975,7 @@ class OrderController extends Controller
                 $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
                 $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                 $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
+                $q['unit_consumption'] = $unit_consumption;
                 $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
                 $q['precost_req_qty'] = round($unit_consumption * $ordQty, 2);
                 $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
@@ -2999,6 +3001,7 @@ class OrderController extends Controller
                 $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                 $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
                 $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+
                 if($orderStatus != 'Active') {
                     $q['pi_total_price'] = $q['post_price'];
                     $q['pi_unit_price'] = ($q['post_price'] != 0 && $q['pi_consumption'] != 0)?(round($q['post_price']/$q['pi_consumption'], 4)??0):0;
@@ -3056,13 +3059,13 @@ class OrderController extends Controller
                 if($q['post_value'] == 0 && $q['post_price'] > 0) {
                     $q['post_value'] = $q['pi_value'];
                 }
+
                 $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
-            // dd($poBomNCosting);
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
-                ->select('opr_id', 'opr_name', 'uom', 'unit_price')
+                ->select('opr_id', 'opr_name', 'uom', DB::raw('COALESCE(oc.post_price, oc.unit_price) AS unit_price'))
                 ->leftJoin(
                     "mr_operation AS o",
                     "oc.mr_operation_opr_id",
@@ -3113,6 +3116,15 @@ class OrderController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            foreach($request->sp_costing as $costing) {
+                DB::table('mr_order_operation_n_cost')
+                    ->where('mr_order_entry_order_id', $request->order_id)
+                    ->where('mr_operation_opr_id', $costing['opr_id'])
+                    ->update(['post_price' => $costing['unit_price']]);
+            }
+            
+            $request->order_id;
+
             // order update
             OrderEntry::where('order_id', $request->order_id)
                 ->update([

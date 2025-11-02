@@ -33,7 +33,10 @@ class ModifyAttDynamicReportExport implements FromCollection, WithHeadings
                     ->select('b.associate_id', 'b.as_name', 'a.in_date', 'a.in_time as in_date_time', 'a.out_time as out_date_time',
                         DB::raw('TIME(a.in_time) as intime'),
                         DB::raw('TIME(a.out_time) as outtime'),
-                        'a.shift_start', 'a.shift_end', 'a.ot_hour', 'a.late_status', 'a.tiffin_bill', 'a.night_bill', 'a.dinner_bill', 'a.ifter_bill', 'a.modify_flag')
+                        DB::raw('TIME(a.shift_start) as shift_start'),
+                        DB::raw('TIME(a.shift_end) as shift_end'),
+                        // 'a.shift_start', 'a.shift_end', 
+                        'a.ot_hour', 'a.late_status', 'a.tiffin_bill', 'a.night_bill', 'a.dinner_bill', 'a.ifter_bill', 'a.modify_flag')
                     ->leftjoin('hr_as_basic_info as b', 'a.as_id', 'b.as_id')
                     ->where('a.unit_id', $this->unit_id)
                     ->whereBetween('a.in_date', [$this->start, $this->end])

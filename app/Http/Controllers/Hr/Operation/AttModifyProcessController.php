@@ -249,7 +249,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 3984)
+            // ->where('as_id', 10311)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -263,7 +263,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 3984)
+        // ->where('as_id', 10311)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -354,7 +354,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 3984)
+                // ->where('as_id', 10311)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -558,9 +558,10 @@ class AttModifyProcessController extends Controller
                                 if($minutes == 0) {
                                     $minutes = rand(0,8);
                                 }
+                                if($dayOt != $ot) {
+                                    $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
+                                }
                                 
-                                $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
-
                                 $attData->ot_hour = $dayOt;
                                 $remainingOt -= $dayOt;
                                 $passedDates[$attData->in_date] = true;

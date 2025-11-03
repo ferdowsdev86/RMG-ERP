@@ -403,11 +403,11 @@
                                 <td></td>
 
                                 <th :class="'sp_cost_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
-                                  {{ roundNumber(special_operation.unit_price, 4) }}
+                                  {{ roundNumber(special_operation.post_price, 4) }}
                                 </th>
                                 <td></td>
                                 <th :class="'sp_value_' + special_operation.opr_name" @dblclick="handleDblClick($event)">
-                                  {{ roundNumber(special_operation.unit_price * order.order_qty, 2) }}
+                                  {{ roundNumber(special_operation.post_price * order.order_qty, 2) }}
                                 </th>
 
                                 <td colspan="3"></td>
@@ -637,6 +637,20 @@ export default {
     this.loadPreview();
   },
   computed: {
+    specialOperationPostCostPrice() {
+      // console.log(this.resultData.special_operations);
+      return this.resultData.special_operations.reduce((sum, item) => {
+                const price = parseFloat(item.post_price);
+        // console.log(price);
+                return sum + (isNaN(price) ? 0 : price);
+            }, 0);
+    },
+    specialOperationPostCostValue() {
+      return this.resultData.special_operations.reduce((sum, item) => {
+                const price = parseFloat(item.post_price);
+                return sum + (isNaN(price) ? 0 : price);
+            }, 0) * parseFloat(this.resultData.order.order_qty);
+    },
     normalizedOrderBomCost() {
       const result = {};
       for (const [key, value] of Object.entries(this.orderBomCost)) {
@@ -695,7 +709,7 @@ export default {
       return (this.sumBy(this.materialData, 'pi_total_price') || 0) + (this.summary.sp_costing || 0) + (this.summary.extra_costing || 0);
     },
     gmtPostPrice() {
-      return (this.sumBy(this.materialData, 'post_price') || 0) + (this.summary.sp_costing || 0) + (this.summary.extra_costing || 0);
+      return (this.sumBy(this.materialData, 'post_price') || 0) + (this.specialOperationPostCostPrice || 0) + (this.summary.extra_costing || 0);
     },
     totalPreValue() {
       return this.sumBy(this.materialData, 'precost_value') || 0;
@@ -731,7 +745,8 @@ export default {
       return this.roundNumber(this.totalPiValue + this.spTotalValue + this.extraTotalValue, 2);
     },
     matPostTotalValue() {
-      return this.roundNumber(this.totalPostValue + this.spTotalValue + this.extraTotalValue, 2);
+      // console.log(this.totalPostValue, this.specialOperationPostCostValue, this.extraTotalValue)
+      return this.roundNumber(this.totalPostValue + this.specialOperationPostCostValue + this.extraTotalValue, 2);
     },
     matShipTotalValue() {
       return this.roundNumber(this.totalShipValue + this.spShipValue + this.extraShipValue, 2);

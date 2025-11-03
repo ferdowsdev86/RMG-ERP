@@ -3978,7 +3978,7 @@ class ReportBuilderController extends Controller
         DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"))
         ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
         ->where('e.is_hub',1)
-        ->where('e.mr_sample_courier',1)
+        ->where('e.mr_sample_courier','<>',1)
         ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
             $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
         })

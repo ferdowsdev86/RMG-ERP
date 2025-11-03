@@ -18,3 +18,4 @@ Vue.component('complain-list-top', require('./../components/Hr/operation/complai
 Vue.component('announcement-list', require('./../components/Hr/operation/announcement.vue').default);
 Vue.component('leave-list', require('./../components/Hr/operation/Leave.vue').default);
 Vue.component('hr-dashboard', require('./../components/Hr/Dashboard/Index.vue').default);
+Vue.component('att-re-generate', require('./../components/Hr/operation/AttReGenerate.vue').default);

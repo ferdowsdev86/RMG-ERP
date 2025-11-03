@@ -653,6 +653,9 @@ class RequisitionController extends Controller
             $requisition->total_require_qty = round(collect($requisition->details)->sum('total_require_qty'), 2)??0;
             $requisition->total_approved_qty = round(collect($requisition->details)->sum('qty'), 2)??0;
             $requisition->total_issue_qty = round(collect($requisition->details)->sum('issue_qty'), 2)??0;
+            $requisition->item_name = collect($requisition->details)->pluck('item_name')->unique()->implode(',') ?? '';
+
+
             // dd($requisition->toArray());
             // $execution_time = microtime(true) - $start_time; dd("Execution Time: " . $execution_time . " seconds");
             return view("store_inventory.requisition_view", compact("requisition"));
@@ -858,22 +861,49 @@ class RequisitionController extends Controller
         }
 
         // Initial query to fetch the requisitions
+        // $query = DB::table('mbm_store_inventory.st_requisition as sr')
+        //     ->select('sr.*')
+        //     ->orderBy('sr.id', 'desc')
+        //     ->where('sr.status', 0)
+        //     ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
+        //     ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId,$searchOsOrderId) {
+        //         if ($searchStyleId->isNotEmpty()) {
+        //             $q->whereIn('sr.style_id', $searchStyleId);
+        //         } else if ($searchOsOrderId->isNotEmpty()) {
+        //             $q->whereIn('sr.os_order_id', $searchOsOrderId);
+        //         } else if ($searchOrderId->isNotEmpty()) {
+        //             $q->whereIn('sr.order_id', $searchOrderId);
+        //         } else {
+        //             $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
+        //         }
+        //     });
+
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
-            ->select('sr.*')
-            ->orderBy('sr.id', 'desc')
-            ->where('sr.status', 0)
-            ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
-            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId,$searchOsOrderId) {
-                if ($searchStyleId->isNotEmpty()) {
-                    $q->whereIn('sr.style_id', $searchStyleId);
-                } else if ($searchOsOrderId->isNotEmpty()) {
-                    $q->whereIn('sr.os_order_id', $searchOsOrderId);
-                } else if ($searchOrderId->isNotEmpty()) {
-                    $q->whereIn('sr.order_id', $searchOrderId);
-                } else {
-                    $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
-                }
-            });
+        ->select(
+            'sr.*',
+            'srd.item_id',
+            'mci.item_name'
+        )
+        ->join('mbm_store_inventory.st_requisition_details as srd', 'srd.requisition_id', '=', 'sr.id')
+        ->join('cuttingedgedb.mr_cat_item as mci', 'mci.id', '=', 'srd.item_id')
+        ->where('sr.status', 0)
+        ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
+        ->orderBy('sr.id', 'desc')
+        ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId, $searchOsOrderId) {
+            if ($searchStyleId->isNotEmpty()) {
+                $q->whereIn('sr.style_id', $searchStyleId);
+            } elseif ($searchOsOrderId->isNotEmpty()) {
+                $q->whereIn('sr.os_order_id', $searchOsOrderId);
+            } elseif ($searchOrderId->isNotEmpty()) {
+                $q->whereIn('sr.order_id', $searchOrderId);
+            } else {
+                $q->where(function ($sub) use ($request) {
+                    $sub->where('sr.requisition_no', 'like', '%' . $request->search . '%')
+                        ->orWhere('mci.item_name', 'like', '%' . $request->search . '%');
+                });
+            }
+        });
+
 
         // Pagination handling
         $perPage = $request->input('per_page', 20);
@@ -912,6 +942,8 @@ class RequisitionController extends Controller
             return $q;
         });
 
+        // dd($results->toArray());
+
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
@@ -931,6 +963,8 @@ class RequisitionController extends Controller
 
         $data["items"] = $getRequisition ?? null;
         $data["approvedList"] = true;
+
+        // dd($data);
 
         return view("store_inventory.approved-list", compact("data"));
     }

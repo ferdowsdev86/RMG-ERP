@@ -387,6 +387,15 @@
                         render: row => row.os_order_code ? row.os_order_code : row.order_code
                     },
                     {
+                        title: "Item Name",
+                        type: "text",
+                        key: "item_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Category",
                         type: "text",
                         key: "requisition_category",

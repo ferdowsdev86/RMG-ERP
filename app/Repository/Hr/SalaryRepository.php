@@ -246,7 +246,7 @@ class SalaryRepository implements SalaryInterface
         // Exclude modified units from main salary
         $mainUnitIds = array_values(array_diff($unitIds, $modifyUnitIds->toArray()));
         if(count($modifyUnitIds) > 0) {
-            if(!empty($params['salary_type']) && $params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et') {
+            if(!empty($params['salary_type']) && ($params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et')) {
                 $modifyUnitIds = collect();
                 $mainUnitIds = $unitIds;
             }

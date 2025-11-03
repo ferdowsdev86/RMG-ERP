@@ -203,6 +203,7 @@ class IncomeStatementReportController extends Controller
             ->get()
             ->keyBy('id');
         $financialGroupIds = $financialGroups->pluck('id')->all();
+ 
 
         $ledgersIncomeStatementGroupWise = collect($exceptFinancialGroupChartOfAccounts)->merge($financialGroups)->values()->groupBy('inc_st_group_id')->toArray();
 
@@ -303,6 +304,25 @@ class IncomeStatementReportController extends Controller
         ->groupByRaw("c.account_group_id,DATE_FORMAT(e.date, '%b-%y')")
         ->get()
         ->keyBy('group_key');
+
+        $interestExpenseTransaction = [];
+        if($unit_id == -2)
+        {
+            $interestExpenseTransaction = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+            ->selectRaw("
+                DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('c.account_group_id', [167,193,194])
+            ->whereNotIn('c.code',$other_charges_ledger_codes)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->where('e.unit_id',2)
+            ->groupByRaw("c.account_group_id,DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy('group_key');
+        }
 
         // if($unit_id != -2)
         // {
@@ -634,7 +654,13 @@ class IncomeStatementReportController extends Controller
                                 {
                                     $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
                                 }else{
-                                    $lg_exp_amount = $other_financial_expense_transaction[$gkey]->amount ?? 0;
+                                    if($unit_id == -2 && in_array($ledger->id,[167,193,194]))
+                                    {
+                                        $lg_exp_amount = $interestExpenseTransaction[$gkey]->amount ?? 0;
+                                    }else{
+                                        $lg_exp_amount = $other_financial_expense_transaction[$gkey]->amount ?? 0;
+                                    }
+                                    
                                 }
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }else{
@@ -788,10 +814,22 @@ class IncomeStatementReportController extends Controller
                         $month_expense += $expense_amount;
                     }
                 }
+                if($group->id == 7)
+                {
+                    if($unit_id == 2)
+                    {
+                        $month_expense = $month_expense * 0.7;
+                    }elseif ($unit_id == -2) {
+                        $month_expense = $month_expense * 0.3;
+                        if(!empty($sub_unit_id))
+                        {
+                            $month_expense = $month_expense * ($sub_unit_id == 8 ? 0.55 : 0.45);
+                        }
+                    }
+                }
                 $group_data['months'][$month['month_year']] = ($group_data['months'][$month['month_year']] ?? 0) + $month_expense;
                 $group_data['total_expense'] += $month_expense;
             }
-
             $incomeGroups[] = $group_data;
         }
 

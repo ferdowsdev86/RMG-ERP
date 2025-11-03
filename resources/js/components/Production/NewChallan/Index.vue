@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 col-md-8">
+                            <div class="col-sm-12 col-md-7">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -60,17 +60,18 @@
                                         }}</a>
                                 </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
-
+                                
+                                <p class="pull-right" style="color: crimson; padding-top: 5px;"><b>Total Shipped Qty: </b>{{ totalShippedQty }}</p>
                             </div>
                             <!-- <div class="col-md-12 text-right">
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-12 col-md-4 d-flex justify-content-end">
+                            <div class="col-sm-12 col-md-5 d-flex justify-content-end">
                                 <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <input style="height: 30px !important;" type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -704,6 +705,11 @@ import moment from "moment-timezone";
             this.debouncedGetListData = this.debounce(this.delayedGetListData, 1000)
         },
         computed: {
+            totalShippedQty() {
+                return this.options.responseData?.reduce((sum, item) => 
+                    sum + (Number(item.total_shift_qty) || 0), 0
+                ) ?? 0;
+            },
             // visibleValues(values) {
             //     let val = [values];
             //     return this.showAllPOs ? val : val.slice(0, 2);
@@ -1378,5 +1384,9 @@ top: 20%;
 }
 a.dropdown-item.btn:hover {
 background: #f1f1f1;
+}
+
+.fa.fa-search.form-control-feedback::before {
+    margin-top: -5px;
 }
 </style>

@@ -224,7 +224,7 @@
                                                     </p>
                                                 </td>
                                                 <td v-if="s===0 && t===0" :rowspan="d.shades.flatMap(shade => shade.texes).length" :style="d.shades.flatMap(shade => shade.texes).length > 1 ? 'vertical-align: top;' : ''">
-                                                    <input type="text" v-model="d.qty" class="form-control text-center bg-white"
+                                                    <input type="text" v-model="d.qty" @input="calculateAll()" class="form-control text-center bg-white"
                                                             :id="`garment_qty_${i+'_'+j+'_'+k}`" style="width:100px;" ><!--Has Method-->
                                                 </td>
                                                 <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
@@ -272,7 +272,7 @@
                                                             :id="`item-unit-consumption_${i+'_'+j+'_'+k+'_'+s+'_'+t}`">
                                                 </td>
                                                 <td>
-                                                    <input type="text" :disabled="tex.tex_id && tex.pi_unit_consumption ? false: true" v-model="tex.percentage" @input="setTexPercentage(tex)" class="form-control text-center bg-white"
+                                                    <input type="text" :disabled="tex.tex_id && tex.pi_unit_consumption ? false: true" v-model="tex.percentage" @input="setTexPercentage(tex,d)" class="form-control text-center bg-white"
                                                             :id="`item-unit-consumption_${i+'_'+j+'_'+k+'_'+s+'_'+t}`" style="width: 60px;">
                                                 </td>
                                                 <td>
@@ -611,22 +611,23 @@ export default {
                     {
                         shade_id:null,
                         texes: [{
-                            brand: this.brand,
-                            tex_id: "",
-                            length: "",
-                            remarks: "",
-                            unit_consumption: "",
-                            stitch_position: null,
-                            percentage: null,
-                            bk_qty: null,
-                            pi_qty: null,
-                            extra_qty: null,
-                            booking_req_qty: null,
                             bk_price: null,
-                            pi_price: null,
+                            bk_qty: null,
+                            bk_unit_consumption: null,
                             bk_value: null,
+                            booking_req_qty: null,
+                            brand: this.brand,
+                            extra_qty: null,
+                            length: null,
+                            percentage:this.extra_pct ?? null,
+                            pi_price: null,
+                            pi_qty: null,
+                            pi_unit_consumption: null,
                             pi_value: null,
+                            remarks: null,
+                            stitch_position: null,
                             stock_booking_qty: null,
+                            tex_id: null,
                         }]
                     }
                 ],
@@ -652,22 +653,23 @@ export default {
             d.shades.push({
                 shade_id:null,
                 texes: [{
-                    brand: this.brand,
-                    tex_id: "",
-                    length: "",
-                    remarks: "",
-                    unit_consumption: "",
-                    stitch_position: null,
-                    percentage: null,
-                    bk_qty: null,
-                    pi_qty: null,
-                    extra_qty: null,
-                    booking_req_qty: null,
                     bk_price: null,
-                    pi_price: null,
+                    bk_qty: null,
+                    bk_unit_consumption: null,
                     bk_value: null,
+                    booking_req_qty: null,
+                    brand: this.brand,
+                    extra_qty: null,
+                    length: null,
+                    percentage:this.extra_pct ?? null,
+                    pi_price: null,
+                    pi_qty: null,
+                    pi_unit_consumption: null,
                     pi_value: null,
+                    remarks: null,
+                    stitch_position: null,
                     stock_booking_qty: null,
+                    tex_id: null,
                 }]
             });
         },
@@ -680,21 +682,26 @@ export default {
         {
             po.texes.push({
                 brand: this.brand,
-                    tex_id: "",
-                    length: "",
-                    remarks: "",
-                    unit_consumption: "",
-                    stitch_position: null,
-                    percentage: null,
-                    bk_qty: null,
-                    pi_qty: null,
-                    extra_qty: null,
-                    booking_req_qty: null,
                     bk_price: null,
-                    pi_price: null,
+                    bk_qty: null,
+                    bk_unit_consumption: null,
                     bk_value: null,
+                    booking_req_qty: null,
+                    brand: this.brand,
+                    extra_qty: null,
+                    length: null,
+                    percentage:this.extra_pct ?? null,
+                    pi_price: null,
+                    pi_qty: null,
+                    pi_unit_consumption: null,
                     pi_value: null,
+                    remarks: null,
+                    stitch_position: null,
                     stock_booking_qty: null,
+                    tex_id: null,
+
+                    
+
                 });
         },
         removeTex(shade,index)
@@ -733,13 +740,14 @@ export default {
                             Object.values(shade.texes).forEach((tex) => {
                                 if(po.checked)
                                 {
-                                    tex.percentage = this.extra_pct;
-                                    let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
-                                    extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                                    tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
-                                    tex.extra_qty = extra_qty;
-                                    tex.pi_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
-                                    tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
+                                    tex.percentage = Number(this.extra_pct||0);
+                                    this.setTexPercentage(tex,po);
+                                    // let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
+                                    // extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                                    // tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                                    // tex.extra_qty = extra_qty;
+                                    // tex.pi_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
+                                    // tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
                                 }
                             });
                         });
@@ -763,8 +771,8 @@ export default {
 
         setTexUnitConsumption(tex,po)
         {
-            if (isNaN(tex.unit_consumption) || parseFloat(tex.unit_consumption) < 0) {
-                tex.unit_consumption = '';
+            if (isNaN(tex.pi_unit_consumption) || parseFloat(tex.pi_unit_consumption) < 0) {
+                tex.pi_unit_consumption = '';
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
             }
             let qty = parseFloat(po.qty||0);
@@ -773,13 +781,13 @@ export default {
             //     const pct = this.gstar_range.find(r => qty >= r.min && (r.max === null || qty <= r.max))?.pct || 0;
             //     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
             // }
-            const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
+            const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.pi_unit_consumption||0)) / parseInt(tex.length)) : 0;
             tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
             if(parseFloat(tex.percentage) > 0)
             {
                 let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage)/100);
                 extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                tex.booking_req_qty = parseFloat(tex.booking_req_qty) + parseFloat(extra_qty);
                 tex.extra_qty = extra_qty;
             }
             tex.pi_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
@@ -787,15 +795,20 @@ export default {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexPercentage(tex)
+        setTexPercentage(tex,po)
         {
             if (isNaN(tex.percentage) || parseFloat(tex.percentage) < 0) {
                 tex.percentage = '';
                 $.notify("Percentage must be numeric value and greater than 0!", 'error');
             }
+             let qty = parseFloat(po.qty||0);
+            const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.pi_unit_consumption||0)) / parseInt(tex.length)) : 0;
+            tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+            console.log(tex);
+            
             let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
             extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-            tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+            tex.booking_req_qty = parseFloat(tex.booking_req_qty)  + parseFloat(extra_qty);
             tex.extra_qty = extra_qty;
             tex.pi_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);

@@ -41,6 +41,7 @@ class JobCardRepository
             'mode'   => 'hr_att_temp',
             'modify' => 'hr_att_modification',
         ];
+        $row['params_tb'] = $value['tb']??null;
 
         $row['tb'] = isset($value['tb']) && $value['tb'] !== 'null'
             ? ($tbMap[$value['tb']] ?? $row['tableName'])
@@ -54,6 +55,31 @@ class JobCardRepository
 
     protected function makeJobCard($value='')
     {
+        // month lock check
+        if(isset($value['as_location']) && in_array($value['as_location'], [12, 13])) {
+            $lock['unit_id'] = 1;
+        }else {
+            $lock['unit_id']  = $value['as_unit_id'];
+        }
+        
+        $lock['month']  = $value['month'];
+        $lock['year']  = $value['year'];
+        $data['lock'] = monthly_activity_close($lock);
+        if($data['lock'] == 1) {
+            // check modify
+            if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
+                $checkModifyAtt = DB::table('hr_salary_modify_log')
+                    ->where('unit_id', $value['as_unit_id'])
+                    ->where('s_month', $value['month'])
+                    ->where('s_year', $value['year'])
+                    ->where('status', 2)
+                    ->exists();
+                if($checkModifyAtt) {
+                    $value['tb'] = 'hr_att_modification';
+                }
+            }
+        }
+
         $leaveDate = $this->attProcess->getEmployeeLeaveData($value);
         if($value['yearMonth'] < date('Y-m')){
             $value = $this->employeePreviousBasicInfo($value);
@@ -107,17 +133,7 @@ class JobCardRepository
         }
         // absent info
         $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
-        // month lock check
         
-        if(isset($value['as_location']) && in_array($value['as_location'], [12, 13])) {
-            $lock['unit_id'] = 1;
-        }else {
-            $lock['unit_id']  = $value['as_unit_id'];
-        }
-        
-        $lock['month']  = $value['month'];
-        $lock['year']  = $value['year'];
-        $data['lock'] = monthly_activity_close($lock);
         $data['edit_permission'] = auth()->user()->can('Job Card Edit')?1:0;
         $data['as_status_name'] = emp_status_name($value['as_status']);
         $data['info'] = $value;
@@ -221,7 +237,6 @@ class JobCardRepository
         ];
 
         $salaryQuery = null;
-
         if (isset($value['tb'])) {
             if ($value['tb'] === 'hr_att_temp') {
                 $salaryQuery = DB::table('hr_salary_temp');

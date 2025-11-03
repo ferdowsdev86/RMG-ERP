@@ -140,7 +140,7 @@ class AttModifyProcessController extends Controller
         try {
             $start = date('Y-m-01', strtotime($request['month_year'].'-01'));
             $end = date('Y-m-t', strtotime($start));
-
+            $unitId = $request['unit_id'];
             /*DB::statement("
                 DELETE FROM hr_att_modification
                 WHERE unit_id = ?

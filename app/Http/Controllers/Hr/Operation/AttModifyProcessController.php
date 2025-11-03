@@ -235,7 +235,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 41233)
+            // ->where('as_id', 31495)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -249,7 +249,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 41233)
+        // ->where('as_id', 31495)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -340,7 +340,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 41233)
+                // ->where('as_id', 31495)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -439,6 +439,7 @@ class AttModifyProcessController extends Controller
 
                                     // If employee worked more than general-day allowed hours
                                     if ($actGeneralDayOutTime > $generalDayOutTime) {
+
                                         $timeChangeFlag = true;
                                         $fHAtt->modify_flag = 1;
                                         if ($otDay == 1) {
@@ -448,8 +449,15 @@ class AttModifyProcessController extends Controller
                                                 abs(strtotime($actGeneralDayOutTime) - strtotime($generalDayOutTime)) / 3600,
                                                 2
                                             );
-                                            $fHAtt->ot_hour = max(0, $fHAtt->ot_hour - $diffInHours);
+                                            $maxFullOt = 8+$generalDayOtHour;
+
+                                            if($fHAtt->ot_hour > $maxFullOt) {
+                                                $fHAtt->ot_hour = max(0, $fHAtt->ot_hour - $diffInHours);
+                                            }
                                             
+                                            if($fHAtt->ot_hour > $maxFullOt) {
+                                                $fHAtt->ot_hour = $maxFullOt;
+                                            }
                                         } else {
                                             // On general days without OT flag — restrict OT to allowed limit
                                             $fHAtt->ot_hour = $generalDayOtHour;
@@ -459,7 +467,8 @@ class AttModifyProcessController extends Controller
 
                                 // --- Update Out Time if OT or General Day Rules Changed ---
                                 if ($timeChangeFlag) {
-                                    [$hours, $minutes] = explode('.', (string) $fHAtt->ot_hour) + [0, 0];
+                                    $otHourMinute = round($fHAtt->ot_hour, 1);
+                                    [$hours, $minutes] = explode('.', (string) $otHourMinute) + [0, 0];
                                     $hours = (int)$hours;
                                     $minutes = isset($minutes) ? round($minutes * 6) : rand(0, 8);
                                     $seconds = rand(0, 50);
@@ -472,18 +481,18 @@ class AttModifyProcessController extends Controller
                                     if ($fullDayOtFlag) {
                                         $hours = $generalDayOtHour;
                                     }
-                                    
                                     $fHAtt->out_time = date(
                                         'Y-m-d H:i:s',
                                         strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($fHAtt->shift_end))
                                     );
+                                    
                                 }
                             }
 
                             unset($fHAtt);
                         }
                         $secondHalf = array_slice($userAtt, $halfDays);
-
+                        // dd($secondHalf);
                         // --- First half actual OT ---
                         $firstHalfOtSum = array_reduce($firstHalf, fn($s, $d) => $s + (float)$d->ot_hour, 0);
                         $remainingOt    = max($maxOtHour - $firstHalfOtSum, 0);
@@ -517,6 +526,9 @@ class AttModifyProcessController extends Controller
                                     [, $fraction] = explode('.', (string)$ot);
                                     if ((int)$fraction > 0) {
                                         $dayOt = (float)("{$dayOt}.{$fraction}");
+                                        if($dayOt > $remainingOt) {
+                                            $dayOt = $remainingOt;
+                                        }
                                     }
                                 }
                                 // set outtime

@@ -615,6 +615,8 @@ class AttModifyProcessController extends Controller
                                     } else {
                                         if($attData->ot_hour > $generalDayOtHour) {
                                             $dayOt = $generalDayOtHour;
+                                        } else {
+                                            $dayOt = $attData->ot_hour;
                                         }
                                     }
                                     if($dayOt > $remainingOt) {

@@ -209,38 +209,177 @@ class SalaryRepository implements SalaryInterface
                 $tableName = 'hr_salary_temp';
             }
         }
-        
+        // dd($params->all());
         /*$allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
         if(in_array(7, auth()->user()->location_permissions()) && in_array($params['year_month'], $allowedMonths)){
             $tableName = 'hr_salary_temp';
         }*/
-        $salaryQuery = DB::table($tableName)
-        ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
-        ->whereIn('emp_status', $params['emp_status'])
-        ->where('year', $yearMonthExp[0])
-        ->where('month', $yearMonthExp[1])
-        ->whereIn('unit_id', auth()->user()->unit_permissions())
-        ->whereIn('location_id', auth()->user()->location_permissions())
-        ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
-           return $query->whereIn('as_id',$params['as_id']);
-        })
-        ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
-           if($params['disbursed'] == 1){
-                return $query->whereNotNull('disburse_date');
-            }else{
-                return $query->whereNull('disburse_date');
+        $unitIds = auth()->user()->unit_permissions();
+        $modifyUnitIds = collect();
+
+        if ($tableName === 'hr_monthly_salary') {
+            // Override units if passed in params
+            if (!empty($params['unit'])) {
+                $unitIds = $params['unit'];
+                if(!is_array($unitIds)) {
+                    $unitIds = [$unitIds];
+                }
             }
-        });
-        $top_management_salary = config('base.top_management_salary');
-        if(!auth()->user()->can('Management Salary Access')){
-            $salaryQuery->whereNotIn('as_id', $top_management_salary);
+
+            // Get modified salary unit IDs
+            $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->whereIn('sml.unit_id', $unitIds ?? [])
+                ->where([
+                    ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
+                    ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
+                    ['sml.status', '=', 2],
+                ])
+                ->distinct()
+                ->pluck('sml.unit_id');
         }
-        $data = $salaryQuery->orderBy('gross', 'desc')->get();
+        
+        // Exclude modified units from main salary
+        $mainUnitIds = array_values(array_diff($unitIds, $modifyUnitIds->toArray()));
+        if(count($modifyUnitIds) > 0) {
+            if(!empty($params['salary_type']) && $params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et') {
+                $modifyUnitIds = collect();
+                $mainUnitIds = $unitIds;
+            }
+        }
+
+        // Shared salary query builder closure
+        $getSalaryData = function ($table, $unitList) use ($params, $yearMonthExp) {
+            $query = DB::table($table)
+                ->select($table . '.*', DB::raw('ROUND(ot_hour * ot_rate, 2) AS ot_amount'))
+                ->whereIn('emp_status', $params['emp_status'])
+                ->where('year', $yearMonthExp[0])
+                ->where('month', $yearMonthExp[1])
+                ->whereIn('unit_id', auth()->user()->unit_permissions())
+                ->whereIn('unit_id', $unitList)
+                ->whereIn('location_id', auth()->user()->location_permissions())
+                ->when(!empty($params['as_id']), fn($q) => $q->whereIn('as_id', $params['as_id']))
+                ->when(isset($params['disbursed']), function ($q) use ($params) {
+                    return $params['disbursed'] == 1
+                        ? $q->whereNotNull('disburse_date')
+                        : $q->whereNull('disburse_date');
+                });
+
+            // Restrict top management access if user not permitted
+            $topManagement = config('base.top_management_salary');
+            if (!auth()->user()->can('Management Salary Access')) {
+                $query->whereNotIn('as_id', $topManagement);
+            }
+
+            return $query->orderBy('gross', 'desc')->get()->toArray();
+        };
+
+        // Fetch salary data
+        $mainSalary   = !empty($mainUnitIds) ? $getSalaryData($tableName, $mainUnitIds) : [];
+        $modifySalary = $modifyUnitIds->isNotEmpty() ? $getSalaryData('hr_salary_modification', $modifyUnitIds->toArray()) : [];
+
+        // Merge both salary data
+        $data = array_merge($mainSalary, $modifySalary);
+
+        // Attach benefit info
+        $benefit = $this->getBenefitData(['bank_no']);
+
+        return collect($data)->map(function ($q) use ($benefit) {
+            $q->bank_no = $benefit[$q->as_id]->bank_no ?? '';
+            return $q;
+        });
+
+
+        /*$unitIds = auth()->user()->unit_permissions();
+        $modifyUnitIds = [];
+        
+        if($tableName == 'hr_monthly_salary') {
+            if(!empty($params['unit'])) {
+                $unitIds = $params['unit'];
+            }
+            // check modify salary
+            $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->whereIn('sml.unit_id', $unitIds ?? [])
+                ->where([
+                    ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
+                    ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
+                    ['sml.status', '=', 2],
+                ])
+                ->distinct()
+                ->pluck('sml.unit_id');
+        }
+        if(count($modifyUnitIds) > 0){
+            $unitIds = array_values(array_diff($unitIds, $modifyUnitIds->toArray()));
+        }
+
+        $mainSalary = [];
+        $modifySalary = [];
+        if(count($unitIds) > 0) {
+            $salaryQuery = DB::table($tableName)
+                ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+                ->whereIn('emp_status', $params['emp_status'])
+                ->where('year', $yearMonthExp[0])
+                ->where('month', $yearMonthExp[1])
+                ->whereIn('unit_id', auth()->user()->unit_permissions())
+                ->whereIn('unit_id', $unitIds)
+                ->whereIn('location_id', auth()->user()->location_permissions())
+                ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
+                   return $query->whereIn('as_id',$params['as_id']);
+                })
+                ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
+                   if($params['disbursed'] == 1){
+                        return $query->whereNotNull('disburse_date');
+                    }else{
+                        return $query->whereNull('disburse_date');
+                    }
+                });
+            $top_management_salary = config('base.top_management_salary');
+            if(!auth()->user()->can('Management Salary Access')){
+                $salaryQuery->whereNotIn('as_id', $top_management_salary);
+            }
+            $mainSalary = $salaryQuery->orderBy('gross', 'desc')->get()->toArray();
+        }
+        if(count($modifyUnitIds) > 0) {
+            $salaryModifyQuery = DB::table('hr_salary_modification')
+                ->select('*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+                ->whereIn('emp_status', $params['emp_status'])
+                ->where('year', $yearMonthExp[0])
+                ->where('month', $yearMonthExp[1])
+                ->whereIn('unit_id', auth()->user()->unit_permissions())
+                ->whereIn('unit_id', $modifyUnitIds)
+                ->whereIn('location_id', auth()->user()->location_permissions())
+                ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
+                   return $query->whereIn('as_id',$params['as_id']);
+                })
+                ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
+                   if($params['disbursed'] == 1){
+                        return $query->whereNotNull('disburse_date');
+                    }else{
+                        return $query->whereNull('disburse_date');
+                    }
+                });
+            $top_management_salary = config('base.top_management_salary');
+            if(!auth()->user()->can('Management Salary Access')){
+                $salaryModifyQuery->whereNotIn('as_id', $top_management_salary);
+            }
+            $modifySalary = $salaryModifyQuery->orderBy('gross', 'desc')->get()->toArray();
+        }
+        $data = array_merge($mainSalary, $modifySalary);
+        // dd($data);
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){
             $q->bank_no = $benefit[$q->as_id]->bank_no??'';
             return $q;
-        });
+        });*/
     }
 
     protected function getBenefitData($selected=''){

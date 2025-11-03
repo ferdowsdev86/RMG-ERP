@@ -5,6 +5,9 @@
             @php
                 $formatHead = explode('_',$format);
                 $headName = $input['salary_type']??'Salary';
+                if(!isset($input['pay_status'])) {
+                    $input['pay_status'] = 'all';
+                }
             @endphp
             <div class="top_summery_section">
                 

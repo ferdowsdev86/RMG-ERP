@@ -836,9 +836,17 @@ class OrderPoBookingController extends Controller
         // Handle export case first
         if ($request->input('export') === 'excel') {
             $results = $query->get();
+
+            // dd($results);
+
+            // dd("hi");
             // Get all booking IDs for details
             $bookingIds = $results->pluck('mr_booking_id')->all();
+
+            // dd($bookingIds);
             $bookingDetails = $bookingIds ? $getBookingDetailsByIds($bookingIds) : collect();
+
+            // dd($bookingDetails);
 
             return $this->exportToExcel($results, $bookingDetails, $item);
         }
@@ -911,10 +919,81 @@ class OrderPoBookingController extends Controller
 
     }
 
+    // private function exportToExcel($query, $bookingDetails, $item)
+    // {
+
+    //     // dd($bookingDetails);
+    //     $filename = 'Booking-List.xlsx';
+    //     $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($bookingDetails,$item) {
+    //         $stl_no = '';
+    //         $refDate = '';
+    //         $order_no = '';
+    //         $item_name = '';
+    //         $buyer = '';
+    //         $supplier = '';
+    //         $garment_qty = 0;
+    //         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+    //         $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+    //         if (isset($bookingDetails[$row->mr_booking_id])) {
+    //             $getItems = $bookingDetails[$row->mr_booking_id] ?? "";
+    //             $garment_qty = collect($getItems)->unique("order_id")->sum("qty");
+    //             $stl_no = collect($getItems)->pluck("stl_no")->first();
+
+    //             if($row->category == "Greige" && $row->booking_ref_id == null){
+    //                 $refDate = $row->ref_date;
+    //             }else{
+    //                 $refDate = $row->created_at;
+    //             }
+    //             $row->refDate = $refDate;
+    //             $row->garment_qty = $garment_qty;
+    //             $row->style_no = $stl_no;
+    //             $buyer = $buyerList[$row->mr_buyer_b_id] ?? '';
+    //             $supplierName = $suppliers[$row->booking_supplier_id] ?? '';
+    //             $supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
+
+    //             $addition = count($getItems) > 4 ? "..." : "";
+    //             $getItems = collect($getItems)->take(4);
+
+    //             $orderCode = [];
+    //             $nameList = [];
+    //             collect($getItems)->map(function ($value) use ($item, &$nameList, &$orderCode) {
+    //                 $nameList[] = $item[$value->mr_cat_item_id]->item_name;
+    //                 $orderCode[] = $value->order_code;
+    //             });
+
+    //             $item_name = implode(", ", array_unique($nameList)) . $addition;
+    //             $order_no = implode(", ", array_unique($orderCode)) . $addition;
+    //         }
+    //         return [
+    //             'Category' => $row->category,
+    //             'Booking Reference' => $row->mr_booking_id,
+    //             'Style' => $stl_no,
+    //             'Order' => $order_no,
+    //             'Items' => $item_name,
+    //             'Buyer' => $buyer,
+    //             'Supplier' => $supplier,
+    //             'Booking Qty' => $row->total_booking_qty,
+    //             'Garment Qty' => $garment_qty,
+    //             'Assort date' => $refDate,
+    //             'Delivery Date' => $row->delivery_date,
+    //         ];
+    //     });
+
+    //     dd($exportedFilePath);
+
+    //     $explodedPath = explode('/', $exportedFilePath);
+    //     $fileName = end($explodedPath);
+    //     return response()->json(['download' => config('app.url') . '/' . $fileName]);
+    // }
+
     private function exportToExcel($query, $bookingDetails, $item)
     {
         $filename = 'Booking-List.xlsx';
-        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($bookingDetails,$item) {
+
+        // If $query is a Builder, call ->get(), otherwise assume it's already a Collection/array.
+        $source = $query instanceof \Illuminate\Database\Eloquent\Builder ? $query->get() : $query;
+
+        $exportedFilePath = (new FastExcel($source))->export($filename, function($row) use ($bookingDetails, $item) {
             $stl_no = '';
             $refDate = '';
             $order_no = '';
@@ -922,16 +1001,18 @@ class OrderPoBookingController extends Controller
             $buyer = '';
             $supplier = '';
             $garment_qty = 0;
+
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+
             if (isset($bookingDetails[$row->mr_booking_id])) {
                 $getItems = $bookingDetails[$row->mr_booking_id] ?? "";
                 $garment_qty = collect($getItems)->unique("order_id")->sum("qty");
                 $stl_no = collect($getItems)->pluck("stl_no")->first();
 
-                if($row->category == "Greige" && $row->booking_ref_id == null){
+                if ($row->category == "Greige" && $row->booking_ref_id == null) {
                     $refDate = $row->ref_date;
-                }else{
+                } else {
                     $refDate = $row->created_at;
                 }
                 $row->refDate = $refDate;
@@ -954,6 +1035,7 @@ class OrderPoBookingController extends Controller
                 $item_name = implode(", ", array_unique($nameList)) . $addition;
                 $order_no = implode(", ", array_unique($orderCode)) . $addition;
             }
+
             return [
                 'Category' => $row->category,
                 'Booking Reference' => $row->mr_booking_id,
@@ -969,10 +1051,13 @@ class OrderPoBookingController extends Controller
             ];
         });
 
+        // dd($exportedFilePath); // remove or keep for debug
+
         $explodedPath = explode('/', $exportedFilePath);
         $fileName = end($explodedPath);
         return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
+
 
     public function getSampleOrderListData()
     {

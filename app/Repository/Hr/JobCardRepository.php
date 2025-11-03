@@ -37,7 +37,15 @@ class JobCardRepository
         $row['totalDay'] = Carbon::parse($row['yearMonth'])->daysInMonth;
         $row['tableName'] = get_att_table($employee['as_unit_id']);
         $row['modelName'] = get_att_model($employee['as_unit_id']);
-        $row['tb'] = isset($value['tb']) && $value['tb'] == 'mode'?'hr_att_temp':$row['tableName'];
+        $tbMap = [
+            'mode'   => 'hr_att_temp',
+            'modify' => 'hr_att_modification',
+        ];
+        $row['params_tb'] = $value['tb']??null;
+
+        $row['tb'] = isset($value['tb']) && $value['tb'] !== 'null'
+            ? ($tbMap[$value['tb']] ?? $row['tableName'])
+            : $row['tableName'];
         $row = array_merge($row, $employee->toArray());
 
         $basicInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
@@ -47,6 +55,31 @@ class JobCardRepository
 
     protected function makeJobCard($value='')
     {
+        // month lock check
+        if(isset($value['as_location']) && in_array($value['as_location'], [12, 13])) {
+            $lock['unit_id'] = 1;
+        }else {
+            $lock['unit_id']  = $value['as_unit_id'];
+        }
+        
+        $lock['month']  = $value['month'];
+        $lock['year']  = $value['year'];
+        $data['lock'] = monthly_activity_close($lock);
+        if($data['lock'] == 1) {
+            // check modify
+            if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
+                $checkModifyAtt = DB::table('hr_salary_modify_log')
+                    ->where('unit_id', $value['as_unit_id'])
+                    ->where('s_month', $value['month'])
+                    ->where('s_year', $value['year'])
+                    ->where('status', 2)
+                    ->exists();
+                if($checkModifyAtt) {
+                    $value['tb'] = 'hr_att_modification';
+                }
+            }
+        }
+
         $leaveDate = $this->attProcess->getEmployeeLeaveData($value);
         if($value['yearMonth'] < date('Y-m')){
             $value = $this->employeePreviousBasicInfo($value);
@@ -100,17 +133,7 @@ class JobCardRepository
         }
         // absent info
         $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
-        // month lock check
         
-        if(isset($value['as_location']) && in_array($value['as_location'], [12, 13])) {
-            $lock['unit_id'] = 1;
-        }else {
-            $lock['unit_id']  = $value['as_unit_id'];
-        }
-        
-        $lock['month']  = $value['month'];
-        $lock['year']  = $value['year'];
-        $data['lock'] = monthly_activity_close($lock);
         $data['edit_permission'] = auth()->user()->can('Job Card Edit')?1:0;
         $data['as_status_name'] = emp_status_name($value['as_status']);
         $data['info'] = $value;
@@ -208,7 +231,33 @@ class JobCardRepository
     {
         // $allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
         // if ($value['as_unit_id'] == 2 && in_array(date('Y-m', strtotime($value['year'].'-'.$value['month'].'-01')), $allowedMonths)) {
-        if (isset($value['tb']) && $value['tb'] == 'hr_att_temp') {
+        $selectColumns = [
+            'as_id', 'designation_id', 'sub_section_id', 'unit_id', 
+            'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status'
+        ];
+
+        $salaryQuery = null;
+        if (isset($value['tb'])) {
+            if ($value['tb'] === 'hr_att_temp') {
+                $salaryQuery = DB::table('hr_salary_temp');
+            } elseif ($value['tb'] === 'hr_att_modification') {
+                $salaryQuery = null; // explicitly no query
+            } else {
+                $salaryQuery = HrMonthlySalary::query();
+            }
+        } else {
+            $salaryQuery = HrMonthlySalary::query();
+        }
+
+        // Execute the query only if it's defined
+        $salary = $salaryQuery
+            ? $salaryQuery->select($selectColumns)
+                          ->where('as_id', $value['associate_id'])
+                          ->where('month', $value['month'])
+                          ->where('year', $value['year'])
+                          ->first()
+            : null;
+        /*if (isset($value['tb']) && $value['tb'] == 'hr_att_temp') {
             $salary = DB::table('hr_salary_temp')
             ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])
@@ -222,7 +271,7 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }
+        }*/
         /*$salary = HrMonthlySalary::
             select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])

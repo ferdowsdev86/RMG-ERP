@@ -174,10 +174,14 @@
             }
         },
         mounted(){
-            if(this.attributes.tb !== undefined && this.attributes.tb == 'mode'){
-                this.fields.tb = 'mode';
-            }else{
-                this.fields.tb = 'null';
+            if(this.attributes.tb !== undefined){
+                if(this.attributes.tb == 'mode') {
+                    this.fields.tb = 'mode';
+                }else if(this.attributes.tb == 'modify') {
+                    this.fields.tb = 'modify';
+                }else {
+                    this.fields.tb = 'null';
+                }
             }
             if(this.attributes.associate !== undefined && this.attributes.associate !== ''){
                 this.viewtype = this.view;

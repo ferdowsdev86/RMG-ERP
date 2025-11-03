@@ -137,7 +137,6 @@ class AttModifyProcessController extends Controller
     public function getRemovePreviousAtt($request)
     {
         $data['type'] = 'error';
-        DB::beginTransaction();
         try {
             $start = date('Y-m-01', strtotime($request['month_year'].'-01'));
             $end = date('Y-m-t', strtotime($start));
@@ -148,7 +147,7 @@ class AttModifyProcessController extends Controller
                 AND in_date BETWEEN ? AND ?
             ", [$request['unit_id'], $start, $end]);*/
 
-            $batchSize = 1000;
+            /*$batchSize = 1000;
 
             do {
                 // Delete a batch
@@ -157,13 +156,28 @@ class AttModifyProcessController extends Controller
                     ->whereBetween('in_date', [$start, $end])
                     ->limit($batchSize)
                     ->delete();
-            } while ($deleted > 0);
+            } while ($deleted > 0);*/
 
-            DB::commit();
+            DB::disableQueryLog();
+
+            $batchSize = 5000;
+
+            do {
+                $ids = DB::table('hr_att_modification')
+                    ->where('unit_id', $unitId)
+                    ->whereBetween('in_date', [$start, $end])
+                    ->limit($batchSize)
+                    ->pluck('id');
+
+                if ($ids->isEmpty()) break;
+
+                DB::table('hr_att_modification')->whereIn('id', $ids)->delete();
+
+            } while (true);
+            
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
-            DB::rollBack();
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);

@@ -174,7 +174,7 @@ class AttModifyProcessController extends Controller
                 DB::table('hr_att_modification')->whereIn('id', $ids)->delete();
 
             } while (true);
-            
+
             $data['type'] = 'success';
             $data['message'] = 'Done';
         } catch (\Exception $e) {
@@ -464,14 +464,11 @@ class AttModifyProcessController extends Controller
                                                 2
                                             );
                                             $maxFullOt = 8+$generalDayOtHour;
-
                                             if($fHAtt->ot_hour > $maxFullOt) {
-                                                $fHAtt->ot_hour = max(0, $fHAtt->ot_hour - $diffInHours);
-                                            }
-                                            
-                                            if($fHAtt->ot_hour > $maxFullOt) {
+                                                // $fHAtt->ot_hour = max(0, $fHAtt->ot_hour - $diffInHours);
                                                 $fHAtt->ot_hour = $maxFullOt;
                                             }
+                                            
                                         } else {
                                             // On general days without OT flag — restrict OT to allowed limit
                                             $fHAtt->ot_hour = $generalDayOtHour;

@@ -1324,6 +1324,7 @@ class ProfitLossReportController extends Controller
             [$startDate, $endDate]
         )
         ->whereIn('s.as_id', $ids)
+        ->whereNotIn('s.location_id', [12,13,18,19])
         ->selectRaw("
         (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,
             s.as_id,hb.as_name,
@@ -1331,6 +1332,7 @@ class ProfitLossReportController extends Controller
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
+
 
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')

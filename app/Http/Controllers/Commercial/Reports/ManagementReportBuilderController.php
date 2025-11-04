@@ -3893,17 +3893,17 @@ class ManagementReportBuilderController extends Controller
                 // ->where("is_hub",'<>',1)->whereNull('hub_export_master_id');
 
             $hub_invoice_bl_data = collect(DB::table('mr_purchase_order as x')
-                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-                ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
-                ->join('mr_country as des', 'x.po_delivery_country','des.cnt_id')
-                ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
-                ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+                ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                 ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
                 e.dad_status,e.invoice_no,epo.value,e.hub_ex_factory_date as bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
                 e.hub_ex_factory_date as ex_factory_date,epo.inv_qty,epo.unit_price,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
-                    (CASE WHEN e.is_hub=1 THEN COALESCE(epo.inv_qty-epo.transfer_qty,0) WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
+                    (CASE WHEN e.is_hub=1 THEN COALESCE(epo.inv_qty-IFNULL(epo.transfer_qty,0),0) WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
                     (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                     WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                     WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -4020,7 +4020,6 @@ class ManagementReportBuilderController extends Controller
                         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                         })
-                        // ->whereIn('o.order_type', [1,3])
                         ->whereIn('e.lc_type',[1,2])
                         ->whereNotNull('e.hub_ex_factory_date')
                         ->where('e.is_hub',1)

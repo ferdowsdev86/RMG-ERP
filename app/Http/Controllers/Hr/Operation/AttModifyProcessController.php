@@ -249,7 +249,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 1245)
+            // ->where('as_id', 39420)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -263,7 +263,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 1245)
+        // ->where('as_id', 39420)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -330,6 +330,7 @@ class AttModifyProcessController extends Controller
         try {
             $tableName = get_att_table($unitId);
             $userIds = $usersQuery->pluck('as_id');
+            $associateIds = $usersQuery->pluck('associate_id');
             // dd($userIds);
             $userKeyWise = collect($usersQuery)->keyBy('as_id');
             // get general holiday
@@ -338,6 +339,30 @@ class AttModifyProcessController extends Controller
                 $otEmpDays = DB::table('holiday_roaster')
                     ->select('as_id as associate_id', 'date')
                     ->whereIn('date', array_values($request->general_days))
+                    ->where('remarks', 'OT')
+                    ->get()
+                    ->groupBy('associate_id')
+                    ->map(function ($dates) {
+                        return $dates->pluck('date', 'date')->toArray();
+                    });
+            }
+            $generalEmpDays = [];
+            if($unitId == 1) {
+                $generalEmpDays = DB::table('holiday_roaster')
+                    ->select('as_id as associate_id', 'date')
+                    ->whereIn('as_id', $associateIds)
+                    ->whereBetween('date', [$date, $endDate])
+                    ->where('remarks', 'General')
+                    ->get()
+                    ->groupBy('associate_id')
+                    ->map(function ($dates) {
+                        return $dates->pluck('date', 'date')->toArray();
+                    });
+
+                $otEmpDays = DB::table('holiday_roaster')
+                    ->select('as_id as associate_id', 'date')
+                    ->whereIn('as_id', $associateIds)
+                    ->whereBetween('date', [$date, $endDate])
                     ->where('remarks', 'OT')
                     ->get()
                     ->groupBy('associate_id')
@@ -354,7 +379,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 1245)
+                // ->where('as_id', 39420)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -441,7 +466,7 @@ class AttModifyProcessController extends Controller
                                 }
 
                                 // --- General Day Handling ---
-                                if (isset($request->general_days[$fHAtt->in_date])) {
+                                if (isset($request->general_days[$fHAtt->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$fHAtt->in_date]))) {
 
                                     // Calculate target out time for general day
                                     $generalDayOutTime = date(
@@ -539,14 +564,15 @@ class AttModifyProcessController extends Controller
                         $passedDates = [];
                         foreach ($secondHalf as $attData) {
                             $gFullDayOtFlag = false;
-                            $ot = (float)$attData->ot_hour;
+                            $ot = (float) $attData->ot_hour;
                             $attData->o_time = $attData->out_time;
+
+                            $gOtDay = isset($otEmpDays[$userInfo['associate_id']][$attData->in_date]) ? 1 : 0;
+                            $seconds = rand(0, 50);
                             $minutes = 0;
                             $hours = 0;
-                            $gOtDay = (isset($otEmpDays[$userInfo['associate_id']]) && isset($otEmpDays[$userInfo['associate_id']][$attData->in_date])) ? 1 : 0;
-                            $seconds = rand(0,50);
 
-                            // Case 1: No OT possible
+                            // No OT possible
                             if ($ot == 0 || $perDayOt == 0 || $remainingOt <= 0) {
                                 $attData->ot_hour = 0;
                                 $minutes = rand(0, 8);
@@ -576,7 +602,7 @@ class AttModifyProcessController extends Controller
                             }
 
                             // Apply general day logic if applicable
-                            if (isset($request->general_days[$attData->in_date])) {
+                            if (isset($request->general_days[$attData->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$attData->in_date]))) {
                                 if ($gOtDay == 1) {
                                     $gFullDayOtFlag = true;
                                     $dayOt = min($attData->ot_hour, $maxFullOt);

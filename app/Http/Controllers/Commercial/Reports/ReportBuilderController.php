@@ -4062,6 +4062,7 @@ class ReportBuilderController extends Controller
             ->get()->groupBy('export_master_id');
 
         return collect($exports)->map(function($q) use ($buyers,$banks,$po_list){
+            // dd($q,$po_list);
             $q->buyer = isset($buyers[$q->buyer_id]) ? $buyers[$q->buyer_id] : '';
             $q->bank = isset($banks[$q->bank_id]) ? $banks[$q->bank_id] : '';
             $q->po_list = isset($po_list[$q->id]) ? collect($po_list[$q->id])->all() : [];
@@ -4072,15 +4073,15 @@ class ReportBuilderController extends Controller
             if(count($q->po_list) > 0)
             {
                 $q->po_list = collect($q->po_list)->map(function($p) use ($q){
-                    $p->remaining_qty = $p->inv_qty - $p->inv_transfer_qty;
-                    $p->remaining_value = number_format($p->value - $p->inv_transfer_value,2,'.','');
+                    $p->remaining_qty = max($p->inv_qty - $p->inv_transfer_qty,0);
+                    $p->remaining_value = number_format(max($p->value - $p->inv_transfer_value,0),2,'.','');
                     $p->inv_transfer_value = number_format($p->inv_transfer_value,2,'.','');
                     return $p;
                 })->values();
                 $q->export_qty = collect($q->po_list)->sum('inv_transfer_qty');
                 $q->export_value = number_format(collect($q->po_list)->sum('inv_transfer_value'),2,'.','');
-                $q->remaining_qty = $q->hub_qty - $q->export_qty;
-                $q->remaining_value = number_format($q->hub_value - $q->export_value,2,'.','');
+                $q->remaining_qty = max(collect($q->po_list)->sum('remaining_qty'),0);
+                $q->remaining_value = number_format(collect($q->po_list)->sum('remaining_value'),2,'.','');
             }
             return $q;
         })->values();

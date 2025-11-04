@@ -132,7 +132,10 @@ class ProfitLossReportController extends Controller
             ->whereNotIn('coa.code',array_merge($cost_coa_code,['5020159']))
             ->where([['coa.expense_show', 1]])
             ->when(!empty($unit_id) && $unit_id==-1, function ($q) {
-                $q->where('coa.unit_id','<>',21);
+                $q->where(function($q2) {
+                    $q2->where('coa.unit_id', '<>', 21)
+                    ->orWhereNull('coa.unit_id');
+                });
             })
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
                 $query->where(function($q) use ($unit_id) {
@@ -575,19 +578,31 @@ class ProfitLossReportController extends Controller
                         
                         if(empty($ledger->account_group_id))
                         {
+                            
                             // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0));
                             if(isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]))
                             {
+                               
                                 if($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0)
                                 {
                                      $lg_exp_amount = $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'];
                                 }elseif ($costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] == -1) {
                                      $lg_exp_amount = 0;
                                 }else{
-                                     $lg_exp_amount = (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                                    
+                                    $lg_exp_amount = (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                                    if(!empty($sub_unit_id))
+                                    {
+                                        $lg_exp_amount = ($sub_unit_id == 8 ? 0.55 : 0.45) * $lg_exp_amount;
+                                    }
                                 }
                             }else{
+
                                 $lg_exp_amount = (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                                if(!empty($sub_unit_id))
+                                {
+                                    $lg_exp_amount = ($sub_unit_id == 8 ? 0.55 : 0.45) * $lg_exp_amount;
+                                }
                             }
                             
                             // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
@@ -702,7 +717,6 @@ class ProfitLossReportController extends Controller
                                 }
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }else{
-
                                 $common_expense = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;
                                 $fcl2_expense = isset($fcl2_transactions[$gkey]->amount) ? $fcl2_transactions[$gkey]->amount : 0;
                                 $ledger_expense_amount = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;

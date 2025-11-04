@@ -1254,6 +1254,8 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
+
+           $requisition->item_name = collect($requisition->details)->pluck('item_name')->unique()->implode(',') ?? '';
             // dd($requisition->details);
             $data['value'] = $requisition;
             $data['type'] = 'success';

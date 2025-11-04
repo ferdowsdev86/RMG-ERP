@@ -102,7 +102,7 @@
                                                     </p>
                                                 </td>
                                                 <td v-if="s===0&&t===0" :rowspan="d.shades.flatMap(shade => shade.texes).length" :style="d.shades.flatMap(shade => shade.texes).length > 1 ? 'vertical-align: top;' : ''">
-                                                    <input type="text" v-model="d.qty" @input="gmtCalculation()" class="form-control text-center bg-white"
+                                                    <input type="text" v-model="d.qty" @input="gmtCalculation(d)" class="form-control text-center bg-white"
                                                             :id="`garment_qty_${i+'_'+j+'_'+k}`" style="width:100px;" >
                                                 </td>
                                                 <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
@@ -150,7 +150,7 @@
                                                             :id="`item-unit-consumption_${i+'_'+j+'_'+k+'_'+s+'_'+t}`">
                                                 </td>
                                                 <td>
-                                                    <input type="text" :disabled="tex.tex_id && tex.unit_consumption ? false: true" v-model="tex.percentage" @input="setTexPercentage(tex)" class="form-control text-center bg-white"
+                                                    <input type="text" :disabled="tex.tex_id && tex.unit_consumption ? false: true" v-model="tex.percentage" @input="setTexPercentage(tex,d)" class="form-control text-center bg-white"
                                                             :id="`item-unit-consumption_${i+'_'+j+'_'+k+'_'+s+'_'+t}`" style="width: 60px;">
                                                 </td>
                                                 <td>
@@ -470,7 +470,7 @@ export default {
                             remarks: "",
                             unit_consumption: "",
                             stitch_position: null,
-                            percentage: null,
+                            percentage: this.extra_pct ??  null,
                             req_qty: null,
                             extra_qty: null,
                             booking_req_qty: null,
@@ -510,8 +510,9 @@ export default {
                     remarks: "",
                     unit_consumption: "",
                     stitch_position: null,
-                    percentage: null,
+                    percentage: this.extra_pct ??  null,
                     req_qty: null,
+                    extra_qty: null,
                     booking_req_qty: null,
                     price: null,
                     total_value: null,
@@ -535,7 +536,7 @@ export default {
                 remarks: "",
                 unit_consumption: "",
                 stitch_position: null,
-                percentage: null,
+                percentage: this.extra_pct ??  null,
                 req_qty: null,
                 extra_qty: null,
                 booking_req_qty: null,
@@ -583,12 +584,13 @@ export default {
                                 if(po.checked)
                                 {
                                     tex.percentage = this.extra_pct;
-                                    let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
-                                    extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                                    tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
-                                    tex.extra_qty = extra_qty;
-                                    tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
-                                    tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
+                                    this.setTexPercentage(tex,po);
+                                    // let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
+                                    // extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                                    // tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                                    // tex.extra_qty = extra_qty;
+                                    // tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
+                                    // tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
                                 }
                             });
                         });
@@ -627,7 +629,7 @@ export default {
             {
                 let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage)/100);
                 extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(extra_qty);
                 tex.extra_qty = extra_qty;
             }
             tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
@@ -635,15 +637,19 @@ export default {
             tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexPercentage(tex)
+        setTexPercentage(tex,po)
         {
             if (isNaN(tex.percentage) || parseFloat(tex.percentage) < 0) {
                 tex.percentage = '';
                 $.notify("Percentage must be numeric value and greater than 0!", 'error');
             }
+             let qty = parseFloat(po.qty||0);
+            const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
+            tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+
             let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage||0)/100);
             extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-            tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+            tex.booking_req_qty = parseFloat(tex.booking_req_qty) + parseFloat(extra_qty);
             tex.extra_qty = extra_qty;
             tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
             tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
@@ -753,21 +759,21 @@ export default {
             this.totalGarmentQty = total_garments_qty;
 
         },
-        gmtCalculation()
+        gmtCalculation(po)
         {
-            let [total_garments_qty,total_req_qty,total_value] = [0,0,0];
+            // let [total_garments_qty,total_req_qty,total_value] = [0,0,0];
             let stock_data = JSON.parse(JSON.stringify(this.allStockData));
-            Object.values(this.singleBoms).forEach((singleBom) => {
-                let [bom_garments_qty,bom_req_qty,bom_value] = [0,0,0];
-                Object.values(singleBom.orderDetails).forEach((orderData) => {
-                    let [order_garments_qty,order_req_qty,order_value] = [0,0,0];
-                    Object.values(orderData.orderPo).forEach((po) => {
+            // Object.values(this.singleBoms).forEach((singleBom) => {
+            //     let [bom_garments_qty,bom_req_qty,bom_value] = [0,0,0];
+            //     Object.values(singleBom.orderDetails).forEach((orderData) => {
+            //         let [order_garments_qty,order_req_qty,order_value] = [0,0,0];
+            //         Object.values(orderData.orderPo).forEach((po) => {
                         if (po.checked) {
-                            if ( parseInt(po.qty) > 0 && po.color_name) {
-                                order_garments_qty +=  parseInt(po.qty||0);
-                                total_garments_qty +=  parseInt(po.qty||0);
-                                bom_garments_qty +=  parseInt(po.qty||0);
-                            }
+                            // if ( parseInt(po.qty) > 0 && po.color_name) {
+                            //     order_garments_qty +=  parseInt(po.qty||0);
+                            //     total_garments_qty +=  parseInt(po.qty||0);
+                            //     bom_garments_qty +=  parseInt(po.qty||0);
+                            // }
                             Object.values(po.shades).forEach((shade) => {
                                 Object.values(shade.texes).forEach((tex) => {
                                     if(tex.tex_id){
@@ -783,18 +789,18 @@ export default {
                                         {
                                             let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage)/100);
                                             extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                                            tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                                            tex.booking_req_qty = parseFloat(tex.booking_req_qty) + parseFloat(extra_qty);
                                             tex.extra_qty = extra_qty;
                                         }
                                         tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
                                         // tex.booking_price = parseInt(tex.length) > 0 ? ((parseFloat(tex.unit_consumption) * parseFloat(tex.price||0)) / parseInt(tex.length)).toFixed(2) : 0;
                                         tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
-                                        order_req_qty += parseInt(tex.req_qty||0);
-                                        total_req_qty += parseInt(tex.req_qty||0);
-                                        bom_req_qty += parseInt(tex.req_qty||0);
-                                        order_value += parseFloat(tex.total_value||0);
-                                        total_value += parseFloat(tex.total_value||0);
-                                        bom_value += parseFloat(tex.total_value||0);
+                                        // order_req_qty += parseInt(tex.req_qty||0);
+                                        // total_req_qty += parseInt(tex.req_qty||0);
+                                        // bom_req_qty += parseInt(tex.req_qty||0);
+                                        // order_value += parseFloat(tex.total_value||0);
+                                        // total_value += parseFloat(tex.total_value||0);
+                                        // bom_value += parseFloat(tex.total_value||0);
                                         //Update Stock Remaining Qty
                                         let stock = stock_data?.[`${shade.shade_id}_${tex.tex_id}_${tex.brand}`] || [];
                                         let stock_qty = 0;
@@ -828,25 +834,26 @@ export default {
                                 });
                             });
                         }
-                    });
-                    orderData.total_req_qty = order_req_qty;
-                    orderData.total_book_req_qty = order_req_qty;
-                    orderData.total_book_max_req_qty = order_req_qty;
-                    orderData.total_req_value = order_value;
-                    orderData.total_book_value = order_value;
-                    orderData.orderBom.total_booking_qty = order_req_qty;
-                    orderData.orderBom.total_booking_require_qty = order_req_qty;
-                    orderData.orderBom.total_booking_value = order_value;
-                });
-                singleBom.total_booking_qty = bom_req_qty;
-                singleBom.total_booking_value = bom_value;
-                if (parseFloat(bom_garments_qty) > parseFloat(singleBom.garments_qty)) {
-                    $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
-                } else {
-                    singleBom.total_garments_qty = bom_garments_qty;
-                }
-            });
-            this.totalGarmentQty = total_garments_qty;
+            //         });
+            //         orderData.total_req_qty = order_req_qty;
+            //         orderData.total_book_req_qty = order_req_qty;
+            //         orderData.total_book_max_req_qty = order_req_qty;
+            //         orderData.total_req_value = order_value;
+            //         orderData.total_book_value = order_value;
+            //         orderData.orderBom.total_booking_qty = order_req_qty;
+            //         orderData.orderBom.total_booking_require_qty = order_req_qty;
+            //         orderData.orderBom.total_booking_value = order_value;
+            //     });
+            //     singleBom.total_booking_qty = bom_req_qty;
+            //     singleBom.total_booking_value = bom_value;
+            //     if (parseFloat(bom_garments_qty) > parseFloat(singleBom.garments_qty)) {
+            //         $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
+            //     } else {
+            //         singleBom.total_garments_qty = bom_garments_qty;
+            //     }
+            // });
+            // this.totalGarmentQty = total_garments_qty;
+            this.calculateAll();
 
         }
     },

@@ -209,6 +209,7 @@ class SalaryRepository implements SalaryInterface
                 $tableName = 'hr_salary_temp';
             }
         }
+
         // dd($params->all());
         /*$allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
         if(in_array(7, auth()->user()->location_permissions()) && in_array($params['year_month'], $allowedMonths)){
@@ -217,38 +218,39 @@ class SalaryRepository implements SalaryInterface
         $unitIds = auth()->user()->unit_permissions();
         $modifyUnitIds = collect();
 
-        if ($tableName === 'hr_monthly_salary') {
-            // Override units if passed in params
-            if (!empty($params['unit'])) {
-                $unitIds = $params['unit'];
-                if(!is_array($unitIds)) {
-                    $unitIds = [$unitIds];
-                }
+        // Override units if passed in params
+        if (!empty($params['unit'])) {
+            $unitIds = $params['unit'];
+            if(!is_array($unitIds)) {
+                $unitIds = [$unitIds];
             }
-
-            // Get modified salary unit IDs
-            $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
-                ->join('salary_audit as sa', function ($join) {
-                    $join->on('sml.unit_id', '=', 'sa.unit_id')
-                         ->on('sml.s_month', '=', 'sa.month')
-                         ->on('sml.s_year', '=', 'sa.year');
-                })
-                ->whereIn('sml.unit_id', $unitIds ?? [])
-                ->where([
-                    ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
-                    ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
-                    ['sml.status', '=', 2],
-                ])
-                ->distinct()
-                ->pluck('sml.unit_id');
         }
-        
+
+        // Get modified salary unit IDs
+        $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
+            ->join('salary_audit as sa', function ($join) {
+                $join->on('sml.unit_id', '=', 'sa.unit_id')
+                     ->on('sml.s_month', '=', 'sa.month')
+                     ->on('sml.s_year', '=', 'sa.year');
+            })
+            ->whereIn('sml.unit_id', $unitIds ?? [])
+            ->where([
+                ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
+                ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
+                ['sml.status', '=', 2],
+            ])
+            ->distinct()
+            ->pluck('sml.unit_id');
+
         // Exclude modified units from main salary
         $mainUnitIds = array_values(array_diff($unitIds, $modifyUnitIds->toArray()));
         if(count($modifyUnitIds) > 0) {
             if(!empty($params['salary_type']) && ($params['salary_type'] == 'a-salary' || $params['salary_type'] == 'o-et')) {
                 $modifyUnitIds = collect();
                 $mainUnitIds = $unitIds;
+                if($tableName == 'hr_salary_temp'){
+                    $tableName = 'hr_monthly_salary';
+                }
             }
         }
 
@@ -281,7 +283,7 @@ class SalaryRepository implements SalaryInterface
         // Fetch salary data
         $mainSalary   = !empty($mainUnitIds) ? $getSalaryData($tableName, $mainUnitIds) : [];
         $modifySalary = $modifyUnitIds->isNotEmpty() ? $getSalaryData('hr_salary_modification', $modifyUnitIds->toArray()) : [];
-
+        
         // Merge both salary data
         $data = array_merge($mainSalary, $modifySalary);
 

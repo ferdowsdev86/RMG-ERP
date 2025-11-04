@@ -1462,7 +1462,10 @@ class OrderPoBookingController extends Controller
                         "mbd.description",
                         "mbd.brand",
                         "mbd.po_id",
-                        "mbd.remarks"
+                        "mbd.remarks",
+                        'mbd.percentage',
+                        'mbd.extra_qty',
+                        'mbd.value'
                     );
                 if ($booking_category == "Assort") {
                     $query
@@ -1615,7 +1618,10 @@ class OrderPoBookingController extends Controller
                         "mbd.po_id",
                         "mbd.teeth_color",
                         "mbd.puller_color",
-                        "mbd.remarks"
+                        "mbd.remarks",
+                        'mbd.percentage',
+                        'mbd.extra_qty',
+                        'mbd.value'
                     );
                 if ($booking_category == "Assort") {
                     $query

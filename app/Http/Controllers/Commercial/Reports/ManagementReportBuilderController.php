@@ -3532,7 +3532,7 @@ class ManagementReportBuilderController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
-            // ->whereIn('o.order_type', [1,3])
+            ->whereIn('o.order_type', [1,2,3,5,6,7,9])
             ->when($unit_id != '',function($q) use ($unit_id){
                 $q->where('o.unit_id',$unit_id);
             })
@@ -3671,7 +3671,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    // ->whereIn('o.order_type', [1,3])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                     ->whereRaw("COALESCE(x.ref_ex_fty,x.po_ex_fty) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->orderBy('x.po_ex_fty','asc')
@@ -3732,7 +3732,7 @@ class ManagementReportBuilderController extends Controller
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
-                // ->whereIn('o.order_type', [1,3,6])
+                ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                 ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                 ->whereNull('e.bl_date')
                 // ->where('e.dad_status',2)
@@ -3874,7 +3874,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    // ->whereIn('o.order_type', [1,3])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
@@ -4020,6 +4020,7 @@ class ManagementReportBuilderController extends Controller
                         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                         })
+                        ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                         ->whereIn('e.lc_type',[1,2])
                         ->whereNotNull('e.hub_ex_factory_date')
                         ->where('e.is_hub',1)
@@ -4104,7 +4105,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    ->whereIn('o.order_type', [1,3])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->whereNull('e.bl_date')
                     ->where('x.po_qty', '>', 0)
@@ -4154,7 +4155,7 @@ class ManagementReportBuilderController extends Controller
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
-                ->whereIn('o.order_type', [1,3])
+               ->whereIn('o.order_type', [1,2,3,5,6,7,9])
                 ->whereNull('x.po_id')
                 ->where('o.is_closed','<>',1)
                 ->get();
@@ -4188,7 +4189,7 @@ class ManagementReportBuilderController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
-            ->whereIn('o.order_type', [1,3,6])
+            ->whereIn('o.order_type', [1,2,3,5,6,7,9])
             ->whereNull('x.po_id')
             ->where('o.is_closed','<>',1)
             ->get();

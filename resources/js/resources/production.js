@@ -26,6 +26,10 @@ Vue.component(
     "challan-receive-list",
     require("../components/Production/Challan/Receive.vue").default
 );
+Vue.component(
+    "challan-gate-in-out",
+    require("../components/Production/Challan/GateInOut.vue").default
+);
 // Vue.component(
 //     "wash-sample-po",
 //     require("../components/Production/WashSamplePo/Index.vue").default

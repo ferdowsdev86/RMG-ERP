@@ -248,12 +248,14 @@ class OrderController extends Controller
                 $input["res_month"] = $input["order_month"];
                 $input["res_year"] = $input["order_year"];
             }
-
-            $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
-
-            $orderQty = $order->sum ?? 0;
+            if($input["res_id"] > 0) {
+                $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
+                $orderQty = $order->sum ?? 0;
+            } else {
+                $orderQty = 0;
+            }
             if (!in_array($input['order_type'], ['2', '11'])) {
-                $input["res_quantity"] = $input["res_quantity"] + $orderQty;
+                // $input["res_quantity"] = $input["res_quantity"] + $orderQty;
                 // check reservation exists
                 if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
                     $input['prd_type_id'] = $request->new_prd_type_id;
@@ -262,9 +264,11 @@ class OrderController extends Controller
                 // dd($getRes, $input);
                 if ($getRes != null) {
                     $input["res_id"] = $getRes->id;
+                    $input["res_quantity"] = ($input["res_quantity"] + $orderQty);
                     $up = Reservation::findOrFail($input["res_id"]);
                     $up->update($input);
                 } else {
+                    $input["res_quantity"] = $input["res_quantity"];
                     // create reservation
                     $input["res_id"] = Reservation::create($input)->id;
                 }
@@ -2799,7 +2803,15 @@ class OrderController extends Controller
                         $q['issue_value'] = 0;
                         $q['issue_history'] = null;
                     }
-                    $q['post_value'] = round($q['post_price'] * $order->order_qty, 4);
+                    // $q['post_value'] = round($q['post_price'] * $order->order_qty, 4);
+                    /*$q['post_unit_price'] = 0;
+                    if($q['pi_consumption'] == 0) {
+                        $q['pi_consumption'] = round($q['pi_qty']/$order->order_qty, 4);
+                    }
+                    if($q['post_price'] > 0) {
+                        $q['post_unit_price'] = $q['post_price']/$q['pi_consumption'];
+                    }
+                    $q['post_value'] = round($q['post_unit_price'] * $q['pi_qty'], 4);*/
                     $q['ship_value'] = round($q['post_price'] * ($prodOrd->ship_qty??0), 4);
                     $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                     if($order->order_status == 'Active') {
@@ -2950,7 +2962,7 @@ class OrderController extends Controller
                 $getPiData = collect($getPiData)->whereNotIn('id', $piRefId)->all();
             }
             $getPI = collect($getPiData)->groupBy('bom_id', true);
-
+            // dd($getPI);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2987,6 +2999,7 @@ class OrderController extends Controller
                 $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
                 $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                 $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
+                $q['unit_consumption'] = $unit_consumption;
                 $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
                 $q['precost_req_qty'] = round($unit_consumption * $ordQty, 2);
                 $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
@@ -3011,12 +3024,12 @@ class OrderController extends Controller
                 $q["clr_name"] = $materialColor[$q["clr_id"]]->clr_name ?? "";
                 $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                 $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
+                $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+
                 if($orderStatus != 'Active') {
-                    $q['pi_value'] = round($q['post_price']*$q['garments_qty'],4)??0;
                     $q['pi_total_price'] = $q['post_price'];
                     $q['pi_unit_price'] = ($q['post_price'] != 0 && $q['pi_consumption'] != 0)?(round($q['post_price']/$q['pi_consumption'], 4)??0):0;
                 }else{
-                    $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
                     $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
                     $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
                     $q['pi_unit_price'] = 0;
@@ -3053,7 +3066,7 @@ class OrderController extends Controller
                             }else{
                                 $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
                             }
-
+                            $q['pi_consumption'] = round($q['pi_consumption'], 4);
                             if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
                                 $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
                             }
@@ -3067,13 +3080,14 @@ class OrderController extends Controller
                     }
                     $q['post_price'] = $q['pi_total_price'];
                 }
-                
-                
+                if($q['post_value'] == 0 && $q['post_price'] > 0) {
+                    $q['post_value'] = $q['pi_value'];
+                }
+
                 $q['price_diff'] = round($q['total_price'] - $q['post_price'], 4);
                 $q['pi_info'] = $getPI[$q['id']]??[];
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
-            // dd($poBomNCosting);
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
                 ->select('opr_id', 'opr_name', 'uom', 'oc.unit_price', DB::raw('COALESCE(oc.post_price, oc.unit_price) AS post_price'))
                 ->leftJoin(
@@ -3185,7 +3199,8 @@ class OrderController extends Controller
                     'data' => [
                         'post_price' => $bom['post_price'],
                         'pi_consumption' => $bom['pi_consumption'],
-                        'pi_qty' => $bom['pi_qty']
+                        'pi_qty' => $bom['pi_qty'],
+                        'post_value' => $bom['post_value']
                     ],
                     'keyval' => $bom['id']
                 ];

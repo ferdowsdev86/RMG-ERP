@@ -89,6 +89,8 @@ Route::get('hr/user/pdf', 'Hr\ProfileController@employeeProfile');
 Route::get('hr/user/attendance_calendar/{as_id}', 'Hr\ProfileController@attendanceCalendar');
 Route::post('hr/employee-status-update', 'Hr\Recruitment\EmployeeController@statusUpdate');
 
+Route::post('hr/save-stage-history', 'Hr\HrLineIncentiveStageController@saveStageHistory')->name('hr.save-stage-history');
+
 Route::get('hr/get-associates-by', 'Hr\Recruitment\EmployeeController@getAssociateBy');
 
 Route::get('hr/associate-info', 'Hr\Operation\LocationChangeController@getUnit');
@@ -1885,6 +1887,13 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	// bill generate
 	Route::get('/bill-generator', 'SupportController@bill');
 	Route::post('/bill-generator-process', 'SupportController@billProcess');
+
+	// attendance re-process
+	Route::get('attendance-re-generate', 'AttModifyProcessController@index');
+	Route::get('attendance-re-generate-excel', 'AttModifyProcessController@excel');
+	Route::post('attendance-re-generate-show', 'AttModifyProcessController@show');
+	Route::post('attendance-re-generate-initiate', 'AttModifyProcessController@initiate');
+	Route::post('attendance-re-generate-process', 'AttModifyProcessController@process');
 });
 
 // manual absent process

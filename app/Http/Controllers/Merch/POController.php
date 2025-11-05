@@ -692,7 +692,11 @@ class POController extends Controller
                     'ship_priority_flag',
                     'vendor_code',
                     'seller',
-                    'cutting_status'
+                    'cutting_status',
+                    'season_code',
+                    'ship_mode',
+                    'inco_term',
+                    'buyer_contract',
                 ],
                 "desc"
             );
@@ -2781,6 +2785,9 @@ class POController extends Controller
 
     public function poQuickUpdate(Request $request)
     {
+        // if ($request->file('size_color_file')) {
+        //     dd("HI");
+        // }
         // dd($request->all());
         try {
             if(isset($request->hanger_status) && $request->hanger_status == ''){
@@ -2800,8 +2807,19 @@ class POController extends Controller
                 return back();
             }
             $po = PurchaseOrder::findOrFail($request->po_id);
+            if($po->sent_commercial == 1) {
+                toastr()->error("This PO already sent to commercial");
+                return back();
+            }
             $seller = $request->seller??null;
-            $po->update(['hanger_status'=>$request->hanger_status, 'priority_flag'=>$request->priority_flag, 'rfid_requirement'=>$request->rfid_requirement, 'ship_priority_flag'=>$request->ship_priority_flag, 'seller'=>$seller]);
+            $po->update(['hanger_status'=>$request->hanger_status, 'priority_flag'=>$request->priority_flag, 'rfid_requirement'=>$request->rfid_requirement, 'ship_priority_flag'=>$request->ship_priority_flag, 'seller'=>$seller, 
+                'season_code'=> $request->season_code,
+                'ship_mode'=> $request->ship_mode,
+                'inco_term'=> $request->inco_term,
+                'vendor_code'=> $request->vendor_code,
+                'selling_fob'=> $request->selling_fob,
+                'buyer_contract'=> $request->buyer_contract,
+            ]);
             toastr()->success("Successfully update");
             return back();
         } catch (\Exception $e) {

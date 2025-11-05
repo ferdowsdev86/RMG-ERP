@@ -147,6 +147,18 @@
             (in Cone)
         </th>
         @endif
+        @if($supply_send == 0 && $buyer_id == 44)
+        <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
+            Percentage <br/>
+            (%)
+        </th>
+        @endif
+        @if($supply_send == 0 && $buyer_id == 44)
+        <th style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: center;" width="15">
+            Extra Qty <br/>
+            (in Cone)
+        </th>
+        @endif
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Garment qty</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
     </tr>
@@ -226,6 +238,12 @@
                             @if($supply_send == 0)
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->stock_booking_qty??0 }}</td>
                             @endif
+                            @if($supply_send == 0 && $buyer_id == 44)
+                            <td style="font-size: 11px; border: 1px solid black;">{{ $details->percentage??0 }}</td>
+                            @endif
+                            @if($supply_send == 0 && $buyer_id == 44)
+                            <td style="font-size: 11px; border: 1px solid black;">{{ $details->extra_qty??0 }}</td>
+                            @endif
                             @php
                             $totalRequired += $details->req_qty??0;
                             $totalStock += $details->stock_booking_qty??0;
@@ -244,8 +262,11 @@
         @if ($buyer_id == 68)
             <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
             </td>
+        @elseif ($buyer_id == 44)
+            <td colspan="12" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
+            </td>
         @else
-            <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
+            <td colspan="12" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
             </td>
         @endif
         @if($supply_send == 0)
@@ -265,6 +286,10 @@
             <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b>
             </td>
             <td colspan="14" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+        @elseif ($buyer_id == 44)
+            <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b>
+            </td>
+            <td colspan="17" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
 
         @else
             <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b>

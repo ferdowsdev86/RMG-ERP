@@ -385,506 +385,399 @@
                 </template>
                 <template v-else>
                   <div class="col-md-12" v-if="reportData.length > 0">
-                    <div class="panel">
-                      <div class="panel-body" id="report-section">
-                        <div class="report-section-fixed pb-0">
-                          <table
-                            class="table table-bordered table-hover table-sm"
-                            style="width: 100%"
-                          >
-                            <thead>
-                              <tr>
-                                <th
-                                  class="sticky-head bg-primary text-white p-0"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    :checked="checkAll"
-                                    @change="checkAllBill"
-                                  />
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center"
-                                >
-                                  Sl
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Purchase Order
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Bill Info
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Payment Details
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Amount (BDT)
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Vat Amount (BDT)
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Tax (%)
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Tax Amount (BDT)
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                >
-                                  Payable Amount (BDT)
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr v-for="(payment, i) in reportData" :key="i">
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    :id="`bill_id_${payment.id}`"
-                                    :name="`bill_id_${payment.id}`"
-                                    v-model="checked_bill"
-                                    :value="payment.id"
-                                    @change="checkBill()"
-                                    v-if="
+                      <div class="panel">
+                          <div class="panel-body" id="report-section">
+                              <div class="report-section-fixed pb-0">
+                                  <table class="table table-bordered table-hover table-sm" style="width: 100%">
+                                      <thead>
+                                          <tr>
+                                              <th class="sticky-head bg-primary text-white p-0"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  <input type="checkbox" :checked="checkAll" @change="checkAllBill" />
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white" style="text-align: center">
+                                                  Sl
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Purchase Order
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Bill Info
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Payment Details
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Amount (BDT)
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Vat Amount (BDT)
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Tax (%)
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Tax Amount (BDT)
+                                              </th>
+                                              <th class="sticky-head bg-primary text-white"
+                                                  style="text-align: center; white-space: nowrap">
+                                                  Payable Amount (BDT)
+                                              </th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr v-for="(payment, i) in reportData" :key="i">
+                                              <td>
+                                                  <input type="checkbox" :id="`bill_id_${payment.id}`"
+                                                      :name="`bill_id_${payment.id}`" v-model="checked_bill"
+                                                      :value="payment.id" @change="checkBill()" v-if="
                                       parseFloat(payment.due_amount) > 0 ||
                                       (fields.bill_type == 'PO Bill' &&
                                         fields.adv_adj == true)
-                                    "
-                                  />
-                                </td>
-                                <td style="text-align: center">{{ i + 1 }}</td>
-                                <td
-                                  style="
+                                    " />
+                                              </td>
+                                              <td style="text-align: center">{{ i + 1 }}</td>
+                                              <td style="
                                     text-align: center;
                                     white-space: nowrap;
                                     vertical-align: top;
-                                  "
-                                >
-                                  <table class="table table-borderless table-sm">
-                                    <tbody>
-                                      <tr>
-                                        <td class="text-left" style="width: 35%">
-                                          <b>Unit</b>
-                                        </td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right" style="width: 60%">
-                                          <b>{{ payment.unit }}</b>
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td class="text-left"><b>PO Ref. No.</b></td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right">
-                                          <b>{{ payment.po_no }}</b>
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td class="text-left"><b>PO Amount</b></td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right">
-                                          <b>{{ payment.po_amount }}</b>
-                                        </td>
-                                      </tr>
-                                    </tbody>
-                                  </table>
-                                </td>
-                                <td
-                                  style="
+                                  ">
+                                                  <table class="table table-borderless table-sm">
+                                                      <tbody>
+                                                          <tr>
+                                                              <td class="text-left" style="width: 35%">
+                                                                  <b>Unit</b>
+                                                              </td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right" style="width: 60%">
+                                                                  <b>{{ payment.unit }}</b>
+                                                              </td>
+                                                          </tr>
+                                                          <tr>
+                                                              <td class="text-left"><b>PO Ref. No.</b></td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right">
+                                                                  <b>{{ payment.po_no }}</b>
+                                                              </td>
+                                                          </tr>
+                                                          <tr>
+                                                              <td class="text-left"><b>PO Amount</b></td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right">
+                                                                  <b>{{ payment.po_amount }}</b>
+                                                              </td>
+                                                          </tr>
+                                                      </tbody>
+                                                  </table>
+                                              </td>
+                                              <td style="
                                     text-align: left;
                                     white-space: nowrap;
                                     vertical-align: top;
-                                  "
-                                >
-                                  <table class="table table-borderless table-sm">
-                                    <tbody>
-                                      <tr>
-                                        <td colspan="3" class="text-center">
-                                          <span
-                                            class="badge badge-warning"
-                                            style="width: 100px"
-                                            v-if="payment.bill_type == 'PO Advance'"
-                                            >PO Advance</span
-                                          >
-                                          <span
-                                            class="badge badge-success"
-                                            style="width: 100px"
-                                            v-else
-                                            >PO Bill</span
-                                          >
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td class="text-left" style="width: 35%">
-                                          <b>Bill No.</b>
-                                        </td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right" style="width: 60%">
-                                          <b>{{ payment.bill_no }}</b>
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td class="text-left"><b>Bill Date</b></td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right">
-                                          <b>{{ payment.bill_date }}</b>
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td class="text-left"><b>Payment Status</b></td>
-                                        <td class="text-center" style="width: 5%">
-                                          <b>:</b>
-                                        </td>
-                                        <td class="text-right">
-                                          <span
-                                            class="badge badge-warning"
-                                            v-if="payment.payment_status == 1"
-                                            >Partial</span
-                                          >
-                                          <span
-                                            class="badge badge-success"
-                                            v-else-if="payment.payment_status == 2"
-                                            >Full</span
-                                          >
-                                          <span class="badge badge-danger" v-else
-                                            >Pending</span
-                                          >
-                                        </td>
-                                      </tr>
-                                    </tbody>
-                                  </table>
-                                </td>
-                                <td
-                                  style="
+                                  ">
+                                                  <table class="table table-borderless table-sm">
+                                                      <tbody>
+                                                          <tr>
+                                                              <td colspan="3" class="text-center">
+                                                                  <span class="badge badge-warning" style="width: 100px"
+                                                                      v-if="payment.bill_type == 'PO Advance'">PO
+                                                                      Advance</span>
+                                                                  <span class="badge badge-success" style="width: 100px"
+                                                                      v-else>PO Bill</span>
+                                                              </td>
+                                                          </tr>
+                                                          <tr>
+                                                              <td class="text-left" style="width: 35%">
+                                                                  <b>Bill No.</b>
+                                                              </td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right" style="width: 60%">
+                                                                  <b>{{ payment.bill_no }}</b>
+                                                              </td>
+                                                          </tr>
+                                                          <tr>
+                                                              <td class="text-left"><b>Bill Date</b></td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right">
+                                                                  <b>{{ payment.bill_date }}</b>
+                                                              </td>
+                                                          </tr>
+                                                          <tr>
+                                                              <td class="text-left"><b>Payment Status</b></td>
+                                                              <td class="text-center" style="width: 5%">
+                                                                  <b>:</b>
+                                                              </td>
+                                                              <td class="text-right">
+                                                                  <span class="badge badge-warning"
+                                                                      v-if="payment.payment_status == 1">Partial</span>
+                                                                  <span class="badge badge-success"
+                                                                      v-else-if="payment.payment_status == 2">Full</span>
+                                                                  <span class="badge badge-danger" v-else>Pending</span>
+                                                              </td>
+                                                          </tr>
+                                                      </tbody>
+                                                  </table>
+                                              </td>
+                                              <td style="
                                     text-align: left;
                                     white-space: nowrap;
                                     vertical-align: top;
-                                  "
-                                >
-                                  <table class="table table-borderless table-sm">
-                                    <tbody>
-                                      <template v-if="payment.bill_type === 'PO Advance'">
-                                        <tr>
-                                          <td class="text-left"><b>Advance Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.bill_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr v-if="parseFloat(payment.vat_amount) > 0">
-                                          <td class="text-left"><b>Vat Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.vat_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr v-if="parseFloat(payment.tax) > 0">
-                                          <td class="text-left"><b>Tax Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.tax) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Paid Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.paid_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Due Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
+                                  ">
+                                                  <table class="table table-borderless table-sm">
+                                                      <tbody>
+                                                          <template v-if="payment.bill_type === 'PO Advance'">
+                                                              <tr>
+                                                                  <td class="text-left"><b>Advance Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.bill_amount) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr v-if="parseFloat(payment.vat_amount) > 0">
+                                                                  <td class="text-left"><b>Vat Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.vat_amount) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr v-if="parseFloat(payment.tax) > 0">
+                                                                  <td class="text-left"><b>Tax Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.tax) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Paid Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.paid_amount) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Due Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{
                                               payment.due_amount > 0
                                                 ? numberFormat(payment.due_amount)
                                                 : 0
                                             }}</b>
-                                          </td>
-                                        </tr>
-                                      </template>
-                                      <template v-else>
-                                        <tr>
-                                          <td class="text-left"><b>Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
+                                                                  </td>
+                                                              </tr>
+                                                          </template>
+                                                          <template v-else>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{
                                               numberFormat(payment.sub_total_amount)
                                             }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr v-if="parseFloat(payment.vat) > 0">
-                                          <td class="text-left"><b>Vat Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.vat) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr v-if="parseFloat(payment.tax) > 0">
-                                          <td class="text-left"><b>Tax Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.tax) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Bill Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.bill_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Paid Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.paid_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Advance Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
+                                                                  </td>
+                                                              </tr>
+                                                              <tr v-if="parseFloat(payment.vat) > 0">
+                                                                  <td class="text-left"><b>Vat Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.vat) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr v-if="parseFloat(payment.tax) > 0">
+                                                                  <td class="text-left"><b>Tax Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.tax) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Bill Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.bill_amount) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Paid Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{ numberFormat(payment.paid_amount) }}</b>
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Advance Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{
                                               numberFormat(payment.advance_amount)
                                             }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left">
-                                            <b>Advance Adjustments</b>
-                                          </td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left">
+                                                                      <b>Advance Adjustments</b>
+                                                                  </td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{
                                               numberFormat(payment.advance_adjustment)
                                             }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Due Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
+                                                                  </td>
+                                                              </tr>
+                                                              <tr>
+                                                                  <td class="text-left"><b>Due Amount</b></td>
+                                                                  <td class="text-center" style="width: 5%">
+                                                                      <b>:</b>
+                                                                  </td>
+                                                                  <td class="text-right">
+                                                                      <b>{{
                                               payment.due_amount > 0
                                                 ? numberFormat(payment.due_amount)
                                                 : 0
                                             }}</b>
-                                          </td>
-                                        </tr>
-                                      </template>
-                                    </tbody>
-                                  </table>
-                                </td>
-                                <td style="text-align: right; white-space: nowrap">
-                                  {{ numberFormat(payment.due_amount) }}
-                                </td>
-                                <td style="text-align: right; padding: 0 3px">
-                                  <input
-                                    v-if="parseInt(payment.compliance_status) === 1"
-                                    v-model="payment.vat_amount"
-                                    type="number"
-                                    class="form-control text-right"
-                                    readonly
-                                    disabled
-                                  />
-                                  <input
-                                    v-else
-                                    type="number"
-                                    v-model="payment.vat_amount"
-                                    @input="setVatAmount(payment)"
-                                    class="form-control text-right"
-                                    :disabled="payment.due_amount == 0"
-                                  />
-                                </td>
-                                <td style="text-align: right; padding: 0 3px">
-                                  <input
-                                    v-if="parseInt(payment.compliance_status) === 1"
-                                    v-model="payment.tax_pct"
-                                    type="number"
-                                    class="form-control text-right"
-                                    readonly
-                                    disabled
-                                  />
-                                  <input
-                                    v-else
-                                    type="number"
-                                    @input="setTax(payment)"
-                                    v-model="payment.tax_pct"
-                                    class="form-control text-right"
-                                    :disabled="payment.due_amount == 0"
-                                  />
-                                </td>
-                                <td style="text-align: right; padding: 0 3px">
-                                  <input
-                                    v-if="parseInt(payment.compliance_status) === 1"
-                                    v-model="payment.tax_amount"
-                                    type="number"
-                                    class="form-control text-right"
-                                    readonly
-                                    disabled
-                                  />
-                                  <input
-                                    v-else
-                                    type="number"
-                                    @input="setTaxAmount(payment)"
-                                    v-model="payment.tax_amount"
-                                    class="form-control text-right"
-                                    :disabled="payment.due_amount == 0"
-                                  />
-                                </td>
-                                <td style="text-align: right; white-space: nowrap">
-                                  <input
-                                    v-if="
+                                                                  </td>
+                                                              </tr>
+                                                          </template>
+                                                      </tbody>
+                                                  </table>
+                                              </td>
+                                              <td style="text-align: right; white-space: nowrap">
+                                                  {{ numberFormat(payment.due_amount) }}
+                                              </td>
+                                              <td style="text-align: right; padding: 0 3px">
+                                                  <input v-if="parseInt(payment.compliance_status) === 1"
+                                                      v-model="payment.vat_amount" type="number"
+                                                      class="form-control text-right" />
+                                                  <input v-else type="number" v-model="payment.vat_amount"
+                                                      @input="setVatAmount(payment)" class="form-control text-right"
+                                                       />
+                                              </td>
+                                              <td style="text-align: right; padding: 0 3px">
+                                                  <input v-if="parseInt(payment.compliance_status) === 1"
+                                                      v-model="payment.tax_pct" type="number"
+                                                      class="form-control text-right" />
+                                                  <input v-else type="number" @input="setTax(payment)"
+                                                      v-model="payment.tax_pct" class="form-control text-right"
+                                                       />
+                                              </td>
+                                              <td style="text-align: right; padding: 0 3px">
+                                                  <input v-if="parseInt(payment.compliance_status) === 1"
+                                                      v-model="payment.tax_amount" type="number"
+                                                      class="form-control text-right" />
+                                                  <input v-else type="number" @input="setTaxAmount(payment)"
+                                                      v-model="payment.tax_amount" class="form-control text-right"
+                                                       />
+                                              </td>
+                                              <td style="text-align: right; white-space: nowrap">
+                                                  <input v-if="
                                       fields.bill_type == 'PO Bill' &&
                                       fields.adv_adj == true
-                                    "
-                                    type="number"
-                                    v-model="payment.payable_amount"
-                                    @input="calculateAll(payment)"
-                                    class="form-control text-right"
-                                    :disabled="payment.payable_amount == 0"
-                                  />
-                                  <input
-                                    v-else
-                                    type="number"
-                                    v-model="payment.payable_amount"
-                                    @input="calculateAll(payment)"
-                                    class="form-control text-right"
-                                    :disabled="payment.due_amount == 0"
-                                  />
-                                </td>
-                              </tr>
-                            </tbody>
-                            <tfoot class="sticky-head2 bg-white">
-                              <tr>
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  Total
-                                </td>
-                                <td class="text-right font-weight-bold">
-                                  {{ numberFormat(fields.sub_total_amount) }}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  (+) Vat
-                                </td>
-                                <td class="text-right font-weight-bold">
-                                  {{ numberFormat(fields.vat_amount) }}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  (+) Tax
-                                </td>
-                                <td class="text-right font-weight-bold">
-                                  {{ numberFormat(fields.tax_amount) }}
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  Grand Total
-                                </td>
-                                <td class="text-right font-weight-bold">
-                                  {{ numberFormat(fields.total_amount) }}
-                                </td>
-                              </tr>
-                              <tr
-                                class="total_iou_amount"
-                                v-if="fields.payment_type === 'Cash & Cheque'"
-                              >
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  Cash Amount
-                                </td>
-                                <td class="text-right font-weight-bold p-0">
-                                  <input
-                                    type="text"
-                                    v-model="fields.cash_amount"
-                                    class="form-control text-right"
-                                  />
-                                </td>
-                              </tr>
-                              <tr
-                                class="total_iou_amount"
-                                v-if="fields.payment_type === 'Cash & Cheque'"
-                              >
-                                <td class="text-right font-weight-bold pr-2" colspan="9">
-                                  Cheque Amount
-                                </td>
-                                <td class="text-right font-weight-bold p-0">
-                                  <input
-                                    type="text"
-                                    v-model="fields.cheque_amount"
-                                    class="form-control text-right"
-                                  />
-                                </td>
-                              </tr>
-                            </tfoot>
-                          </table>
-                        </div>
+                                    " type="number" v-model="payment.payable_amount" @input="calculateAll(payment)"
+                                                      class="form-control text-right"
+                                                      :disabled="payment.payable_amount == 0" />
+                                                  <input v-else type="number" v-model="payment.payable_amount"
+                                                      @input="calculateAll(payment)" class="form-control text-right"
+                                                      :disabled="payment.due_amount == 0" />
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                      <tfoot class="sticky-head2 bg-white">
+                                          <tr>
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  Total
+                                              </td>
+                                              <td class="text-right font-weight-bold">
+                                                  {{ numberFormat(fields.sub_total_amount) }}
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  (+) Vat
+                                              </td>
+                                              <td class="text-right font-weight-bold">
+                                                  {{ numberFormat(fields.vat_amount) }}
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  (+) Tax
+                                              </td>
+                                              <td class="text-right font-weight-bold">
+                                                  {{ numberFormat(fields.tax_amount) }}
+                                              </td>
+                                          </tr>
+                                          <tr>
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  Grand Total
+                                              </td>
+                                              <td class="text-right font-weight-bold">
+                                                  {{ numberFormat(fields.total_amount) }}
+                                              </td>
+                                          </tr>
+                                          <tr class="total_iou_amount" v-if="fields.payment_type === 'Cash & Cheque'">
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  Cash Amount
+                                              </td>
+                                              <td class="text-right font-weight-bold p-0">
+                                                  <input type="text" v-model="fields.cash_amount"
+                                                      class="form-control text-right" />
+                                              </td>
+                                          </tr>
+                                          <tr class="total_iou_amount" v-if="fields.payment_type === 'Cash & Cheque'">
+                                              <td class="text-right font-weight-bold pr-2" colspan="9">
+                                                  Cheque Amount
+                                              </td>
+                                              <td class="text-right font-weight-bold p-0">
+                                                  <input type="text" v-model="fields.cheque_amount"
+                                                      class="form-control text-right" />
+                                              </td>
+                                          </tr>
+                                      </tfoot>
+                                  </table>
+                              </div>
+                          </div>
                       </div>
-                    </div>
                   </div>
                 </template>
               </div>

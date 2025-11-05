@@ -79,11 +79,65 @@
     font-size: 12px;
     cursor: pointer;
     transition: all 0.3s;
+    margin: 2px;
+  }
+
+  .btn-stage {
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 2px;
   }
 
   .btn-view:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+
+  .btn-stage:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .status-pending { background-color: #fff3cd; color: #856404; }
+  .status-confirmed { background-color: #d1edff; color: #004085; }
+  .status-rejected { background-color: #f8d7da; color: #721c24; }
+
+  .stage-history-section {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+  }
+
+  .stage-history-section h6 {
+    color: #495057;
+    border-bottom: 2px solid #17a2b8;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+  }
+
+  .disabled-section {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* SweetAlert customization */
+  .swal2-popup {
+    font-size: 0.875rem !important;
   }
 </style>
 @endpush
@@ -100,13 +154,14 @@
             <tr>
               <th>#</th>
               <th>Unit Name</th>
-               <th>Shift</th>
+              <th>Shift</th>
               <th>Line ID</th>
               <th>Bill Date</th>
               <th>Total Employees</th>
               <th>Dates</th>
               <th>Total Amount</th>
               <th>Buyer</th>
+              <th>Stage Status</th>
               <th>Created At</th>
               <th>Action</th>
             </tr>
@@ -116,7 +171,7 @@
             <tr>
               <td>{{ $index + 1 }}</td>
               <td>{{ $list->unit_name ?? 'N/A' }}</td>
-                <td>{{ $list->shift ==  2 ? 'Night' : 'Day' }}</td>
+              <td>{{ $list->shift ==  2 ? 'Night' : 'Day' }}</td>
               <td>{{ $list->hr_line_name ?? 'N/A' }}</td>
               <td>
                 @if(isset($list->bill_date) && $list->bill_date)
@@ -140,6 +195,19 @@
               </td>
               <td>{{ $list->buyers ?? '-' }}</td>
               <td>
+                @if($list->is_hr_confirm && $list->is_hr_confirm != 'pending')
+                  <span class="status-badge status-{{ $list->is_hr_confirm ?? 'pending' }}">
+                    HR: {{ ucfirst($list->is_hr_confirm ?? 'pending') }}
+                  </span>
+                  <br>
+                  <span class="status-badge status-{{ $list->is_audit_confirm ?? 'pending' }}">
+                    Audit: {{ ucfirst($list->is_audit_confirm ?? 'pending') }}
+                  </span>
+                @else
+                  <span class="status-badge status-pending">Not Started</span>
+                @endif
+              </td>
+              <td>
                 @if(isset($list->created_at) && $list->created_at)
                   {{ \Carbon\Carbon::parse($list->created_at)->format('M d, Y') }}
                 @else
@@ -154,11 +222,25 @@
                         data-bill-date="{{ $list->bill_date }}">
                   <i class="fa fa-eye"></i> View
                 </button>
+                <button type="button" class="btn-stage manage-stage"
+                        data-id="{{ $list->id }}"
+                        data-unit="{{ $list->unit_name }}"
+                        data-line="{{ $list->hr_line_name }}"
+                        data-stage-data="{{ $list->is_hr_confirm ? json_encode([
+                            'is_hr_confirm' => $list->is_hr_confirm,
+                            'hr_confirm_comment' => $list->hr_confirm_comment,
+                            'hr_confirm_date' => $list->hr_confirm_date,
+                            'is_audit_confirm' => $list->is_audit_confirm,
+                            'audit_confirm_comment' => $list->audit_confirm_comment,
+                            'audit_confirm_date' => $list->audit_confirm_date,
+                        ]) : '{}' }}">
+                  <i class="fa fa-cog"></i> Stage
+                </button>
               </td>
             </tr>
             @empty
             <tr>
-              <td colspan="10">
+              <td colspan="12">
                 <div class="empty-state">
                   <i class="fa fa-inbox"></i>
                   <h4>No Data Found</h4>
@@ -185,7 +267,111 @@
   </div>
 </div>
 
+<!-- Stage History Modal -->
+<div class="modal fade" id="stageHistoryModal" tabindex="-1" role="dialog" aria-labelledby="stageHistoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%); color: white;">
+        <h5 class="modal-title" id="stageHistoryModalLabel">Manage Stage History</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="stageHistoryForm">
+        @csrf
+        <div class="modal-body">
+          <input type="hidden" name="line_incentive_list_id" id="line_incentive_list_id">
+
+          <div class="alert alert-info">
+            <strong>Allocation Info:</strong>
+            <span id="allocationInfo"></span>
+          </div>
+
+          <!-- HR Confirmation Section -->
+          @if(auth()->user()->can("Incentive Bonus HR Approver"))
+          <div class="stage-history-section" id="hrSection">
+            <h6>HR Confirmation</h6>
+            <div class="form-group">
+              <label for="is_hr_confirm">HR Status</label>
+              <select class="form-control" name="is_hr_confirm" id="is_hr_confirm">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hr_confirm_comment">HR Comment</label>
+              <textarea class="form-control" name="hr_confirm_comment" id="hr_confirm_comment" rows="3" placeholder="Enter HR comments..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="hr_confirm_date">HR Confirmation Date</label>
+              <input type="date" class="form-control" name="hr_confirm_date" id="hr_confirm_date" value="{{ date('Y-m-d') }}">
+            </div>
+          </div>
+          @endcan
+
+          @if(auth()->user()->can("Incentive Bonus Audit Approver"))
+          <!-- Audit Confirmation Section -->
+          <div class="stage-history-section" id="auditSection">
+            <h6>Audit Confirmation</h6>
+            <div class="form-group">
+              <label for="is_audit_confirm">Audit Status</label>
+              <select class="form-control" name="is_audit_confirm" id="is_audit_confirm">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="audit_confirm_comment">Audit Comment</label>
+              <textarea class="form-control" name="audit_confirm_comment" id="audit_confirm_comment" rows="3" placeholder="Enter audit comments..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="audit_confirm_date">Audit Confirmation Date</label>
+              <input type="date" class="form-control" name="audit_confirm_date" id="audit_confirm_date" value="{{ date('Y-m-d') }}">
+            </div>
+          </div>
+          @endcan
+
+          <!-- Existing Stage History Display -->
+          <div id="existingStageHistory" style="display: none;">
+            <h6>Current Stage Status</h6>
+            <div class="row">
+              @if(auth()->user()->can("Incentive Bonus HR Approver"))
+              <div class="col-md-6">
+                <strong>HR Status:</strong>
+                <span id="currentHrStatus" class="status-badge status-pending"></span>
+                <br>
+                <strong>HR Date:</strong> <span id="currentHrDate"></span>
+                <br>
+                <strong>HR Comment:</strong> <span id="currentHrComment"></span>
+              </div>
+              @endcan
+               @if(auth()->user()->can("Incentive Bonus Audit Approver"))
+              <div class="col-md-6">
+                <strong>Audit Status:</strong>
+                <span id="currentAuditStatus" class="status-badge status-pending"></span>
+                <br>
+                <strong>Audit Date:</strong> <span id="currentAuditDate"></span>
+                <br>
+                <strong>Audit Comment:</strong> <span id="currentAuditComment"></span>
+              </div>
+              @endcan
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Stage History</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 @push('js')
+<!-- Include SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function () {
   // View button functionality
@@ -198,6 +384,196 @@ $(document).ready(function () {
     // Redirect to view page with allocation ID
     window.location.href = "{{ url('/incentive-allocation/view') }}/" + allocationId;
   });
+
+  // Function to check permissions and enable/disable sections
+  function checkPermissions(stageData) {
+    const hasHrConfirm = stageData.is_hr_confirm && stageData.is_hr_confirm !== 'pending';
+    const isHrRejected = stageData.is_hr_confirm === 'rejected';
+
+    // If user has audit permission but HR hasn't confirmed yet, disable audit section
+    @can("Incentive Bonus Audit Approver")
+    if (!hasHrConfirm || isHrRejected) {
+      $('#auditSection').addClass('disabled-section');
+      $('#is_audit_confirm').prop('disabled', true);
+      if (!hasHrConfirm) {
+        $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+      } else if (isHrRejected) {
+        $('#auditSection').prepend('<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>');
+      }
+    } else {
+      $('#auditSection').removeClass('disabled-section');
+      $('#is_audit_confirm').prop('disabled', false);
+    }
+    @endcan
+
+    // If user has HR permission and HR is already confirmed, show info
+    @can("Incentive Bonus HR Approver")
+    if (hasHrConfirm) {
+      $('#hrSection').prepend('<div class="alert alert-info">HR confirmation already completed.</div>');
+    }
+    @endcan
+  }
+
+  // Stage History Modal functionality
+  $(document).on('click', '.manage-stage', function() {
+    const allocationId = $(this).data('id');
+    const unitName = $(this).data('unit');
+    const lineName = $(this).data('line');
+    const stageData = $(this).data('stage-data');
+
+    // Set allocation info
+    $('#line_incentive_list_id').val(allocationId);
+    $('#allocationInfo').text(unitName + ' - ' + 'Line - '+ lineName);
+
+    // Reset form and set default dates
+    $('#stageHistoryForm')[0].reset();
+    $('#hr_confirm_date').val('{{ date('Y-m-d') }}');
+    $('#audit_confirm_date').val('{{ date('Y-m-d') }}');
+
+    // Remove any existing alerts
+    $('#hrSection .alert, #auditSection .alert').remove();
+
+    // Populate existing data if available
+    if (stageData && Object.keys(stageData).length > 0) {
+      // Set select values and ensure they are selected
+      $('#is_hr_confirm').val(stageData.is_hr_confirm || 'pending').trigger('change');
+      $('#hr_confirm_comment').val(stageData.hr_confirm_comment || '');
+      $('#hr_confirm_date').val(stageData.hr_confirm_date || '{{ date('Y-m-d') }}');
+
+      $('#is_audit_confirm').val(stageData.is_audit_confirm || 'pending').trigger('change');
+      $('#audit_confirm_comment').val(stageData.audit_confirm_comment || '');
+      $('#audit_confirm_date').val(stageData.audit_confirm_date || '{{ date('Y-m-d') }}');
+
+      // Show existing stage history
+      $('#currentHrStatus').text(stageData.is_hr_confirm || 'pending')
+                          .removeClass().addClass('status-badge status-' + (stageData.is_hr_confirm || 'pending'));
+      $('#currentHrDate').text(stageData.hr_confirm_date || 'Not set');
+      $('#currentHrComment').text(stageData.hr_confirm_comment || 'No comment');
+
+      $('#currentAuditStatus').text(stageData.is_audit_confirm || 'pending')
+                             .removeClass().addClass('status-badge status-' + (stageData.is_audit_confirm || 'pending'));
+      $('#currentAuditDate').text(stageData.audit_confirm_date || 'Not set');
+      $('#currentAuditComment').text(stageData.audit_confirm_comment || 'No comment');
+
+      $('#existingStageHistory').show();
+
+      // Check permissions and enable/disable sections based on workflow
+      checkPermissions(stageData);
+    } else {
+      $('#existingStageHistory').hide();
+
+      // For new allocations, disable audit section until HR confirms
+      @can("Incentive Bonus Audit Approver")
+      $('#auditSection').addClass('disabled-section');
+      $('#is_audit_confirm').prop('disabled', true);
+      $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+      @endcan
+    }
+
+    $('#stageHistoryModal').modal('show');
+  });
+
+  // Form submission
+  $('#stageHistoryForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const formData = $(this).serialize();
+    const submitBtn = $(this).find('button[type="submit"]');
+
+    // Validate HR confirmation before allowing audit confirmation
+    @can("Incentive Bonus Audit Approver")
+    const hrStatus = $('#is_hr_confirm').val();
+    const auditStatus = $('#is_audit_confirm').val();
+
+    if ((hrStatus === 'pending' || hrStatus === 'rejected') && auditStatus !== 'pending') {
+      showToast('error', 'HR must confirm the allocation before Audit can proceed.');
+      return false;
+    }
+    @endcan
+
+    // Disable submit button and show loading
+    submitBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+
+    $.ajax({
+      url: "{{ route('hr.save-stage-history') }}",
+      type: "POST",
+      data: formData,
+      success: function(response) {
+        showToast('success', response.message);
+        $('#stageHistoryModal').modal('hide');
+
+        // Reload page to reflect changes
+        setTimeout(() => {
+          location.reload();
+        }, 1500);
+      },
+      error: function(xhr) {
+        let errorMessage = 'An error occurred while saving stage history.';
+        if (xhr.responseJSON && xhr.responseJSON.message) {
+          errorMessage = xhr.responseJSON.message;
+        }
+        showToast('error', errorMessage);
+        submitBtn.prop('disabled', false).html('Save Stage History');
+      }
+    });
+  });
+
+  // HR status change event
+  $('#is_hr_confirm').on('change', function() {
+    const hrStatus = $(this).val();
+
+    @can("Incentive Bonus Audit Approver")
+    if (hrStatus === 'confirmed') {
+      // Enable audit section when HR confirms
+      $('#auditSection').removeClass('disabled-section');
+      $('#is_audit_confirm').prop('disabled', false);
+      $('#auditSection .alert').remove();
+    } else if (hrStatus === 'rejected' || hrStatus === 'pending') {
+      // Disable audit section when HR rejects or is pending
+      $('#auditSection').addClass('disabled-section');
+      $('#is_audit_confirm').prop('disabled', true);
+      $('#auditSection .alert').remove();
+
+      if (hrStatus === 'rejected') {
+        $('#auditSection').prepend('<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>');
+      } else {
+        $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+      }
+    }
+    @endcan
+  });
+
+  // SweetAlert toast function
+  function showToast(type, message) {
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer)
+        toast.addEventListener('mouseleave', Swal.resumeTimer)
+      }
+    });
+
+    Toast.fire({
+      icon: type,
+      title: message
+    });
+  }
+
+  // Alternative method for larger notifications
+  function showAlert(type, message) {
+    Swal.fire({
+      icon: type,
+      title: type === 'success' ? 'Success!' : 'Error!',
+      text: message,
+      confirmButtonColor: type === 'success' ? '#28a745' : '#dc3545',
+      timer: type === 'success' ? 2000 : 3000,
+      showConfirmButton: false
+    });
+  }
 });
 </script>
 @endpush

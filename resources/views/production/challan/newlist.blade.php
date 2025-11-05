@@ -8,3 +8,6 @@
         </div>
     </div><!--main-content-->
 @endsection
+@push('js')
+<script src="{{ asset('assets/js/qz-tray.js') }}"></script>
+@endpush

@@ -35,10 +35,17 @@ class EmployeeAllocationController extends Controller
         $lists = DB::table('hr_line_incentive_list as li')
             ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
             ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
             ->select(
                 'li.*',
                 'u.hr_unit_name as unit_name',
-                'l.hr_line_name'
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
             )
             ->get();
 

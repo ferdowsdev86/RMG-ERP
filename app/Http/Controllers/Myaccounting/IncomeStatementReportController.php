@@ -396,6 +396,28 @@ class IncomeStatementReportController extends Controller
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
+             $unit_wise_common_transactions = DB::table('pms.entry_items as ei')
+                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+                ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+                ->selectRaw("
+                    ei.chart_of_account_id as id,
+                    DATE_FORMAT(e.date, '%b-%y') as month,
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+                ")
+                ->whereIn('ei.chart_of_account_id', $ledgerIds)
+                ->whereIn('ei.cost_centre_id', $common_cost_centers)
+                ->whereBetween('e.date', [$startDate, $endDate])
+                ->whereNotIn('ei.unit_id', [10,21])
+                ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+                    $query->where('e.unit_id', $unit_id);
+                })
+                ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                })
+                ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+                ->get()
+                ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
             $fcl2_transactions = DB::table('pms.entry_items as ei')
                 ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
                 ->selectRaw("
@@ -694,10 +716,15 @@ class IncomeStatementReportController extends Controller
                                         if($ledger->code == '5020101')//Salary & allowances (Admin)
                                         {
                                             $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            if($unit_id == -2)
                                             {
-                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                                $ledger_amount += (($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
+                                                $unit_common_amount = $unit_wise_common_transactions['407-'.$month['month_year']]->amount ?? 0;
+                                                $ledger_amount -= $unit_common_amount;
+                                                $ledger_amount += (($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0));
+                                                if($sub_unit_id)
+                                                {
+                                                    $ledger_amount = $ledger_amount * $cew_pct;
+                                                }
                                             }else{
                                                 $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                                 $ledger_amount -= $unit_common_amount;
@@ -713,10 +740,20 @@ class IncomeStatementReportController extends Controller
                                         {
                                             $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                             $mkt_team_group_salary = isset($marketing_salary_data_from_library[$month['month_year']]['group_total']) && $marketing_salary_data_from_library[$month['month_year']]['group_total'] > 0  ? $marketing_salary_data_from_library[$month['month_year']]['group_total'] : ($hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0);
-                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            if($unit_id == -2)
                                             {
-                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                                $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + (($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
+                                                $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
+                                                $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
+                                                $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
+                                                // if($month['month_year'] == 'Oct-25'){
+                                                //     dd($ledger_amount,($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)),($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0)));
+                                                // }
+                                                $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
+                                            
+                                                if(!empty($sub_unit_id))
+                                                {
+                                                    $ledger_amount = $ledger_amount * $cew_pct;
+                                                }
                                             }else{
                                                 $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                                 $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
@@ -732,10 +769,14 @@ class IncomeStatementReportController extends Controller
                                         if($ledger->code == '501010301')//Salary Prod Staff
                                         {
                                             $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            if($unit_id == -2)
                                             {
-                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                                $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
+                                                $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
+                                            
+                                                if(!empty($sub_unit_id))
+                                                {
+                                                    $ledger_amount = $ledger_amount * $cew_pct;
+                                                }
                                             }else{
                                                 $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                                 $ledger_amount -= $unit_common_amount;

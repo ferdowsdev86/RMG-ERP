@@ -111,6 +111,7 @@ class SalaryReportController extends Controller
     public function processSalary($request)
     {
         $getSalary = $this->salary->getSalaryByMonth($request);
+        // dd($getSalary, $request->all());
         if(count($getSalary) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date', 'as_id as id']))->keyBy('associate_id');
             $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
@@ -449,16 +450,39 @@ class SalaryReportController extends Controller
         $input = $request->all();
         // return $input;
         try {
-            $getSalary = DB::table('hr_monthly_salary')
-                ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+            $getEmployee = DB::table('hr_as_basic_info')->select('as_id as id', 'as_unit_id', 'associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            $unitId = $getEmployee->pluck('as_unit_id')->first();
+            $yearMonthExp = explode('-', $input['to_date']);
+
+            $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $unitId)
+                ->where([
+                    ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
+                    ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
+                    ['sml.status', '=', 2],
+                ])
+                ->distinct()
+                ->pluck('sml.unit_id');
+            if($modifyUnitIds != null) {
+                $tableName = 'hr_salary_modification';
+            }else {
+                $tableName = 'hr_monthly_salary';
+            }
+
+            $getSalary = DB::table($tableName)
+                ->select('*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
                 ->where('as_id', $input['as_id'])
                 ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
                 ->whereIn('unit_id', auth()->user()->unit_permissions())
                 ->whereIn('location_id', auth()->user()->location_permissions())
                 ->orderBy('gross', 'desc')
                 ->get();
-
-            $getEmployee = DB::table('hr_as_basic_info')->select('as_id as id', 'associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            
             $input['year_month'] = $input['form_date'];
             $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
 
@@ -473,6 +497,7 @@ class SalaryReportController extends Controller
                                 });
                             })
                             ->all();
+
             $com['sum'] = $this->salary->makeSummarySalary($getSalary);
 
             // employee bangla name
@@ -565,6 +590,7 @@ class SalaryReportController extends Controller
                     
                     $input['year_month'] = $yearMonth;
                     $com['input'] = $input;
+                    
                     $view .= view('hr.operation.salary.disbursed', $com)->render();
                 }
             }

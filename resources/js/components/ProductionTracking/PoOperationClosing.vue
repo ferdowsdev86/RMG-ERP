@@ -186,7 +186,7 @@
                             <div class="row" v-if="poSelectables.length > 0">
                                 <em style="margin-left: 20px; font-weight: 700;">Please Select a PO</em>
                             </div>
-                            <div class="row">
+                            <div v-if="poSelectables.length > 0" class="row" style="margin: 5px; height: 240px; overflow: auto; scroll-behavior: smooth; background-color: #efefef;">
                                 <div :data-po-id="po.id" class="col-md-6 po-card" v-for="(po, p) in poSelectables" :key="p">
                                     <span v-if="po.selected" style="" class="text-success po-selection-badge">
                                         <i style="font-size: 30px;" class="las la-check-circle"></i>
@@ -194,7 +194,7 @@
                                     <span v-else style="color: gray;" class="po-selection-badge">
                                         <i style="font-size: 30px;" class="las la-circle"></i>
                                     </span>
-                                    <ul @click="setSelectionOfPo(po)" style="list-style: none; border: 1px solid #efefef; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                                    <ul @click="setSelectionOfPo(po)" style="list-style: none; background: white; border: 1px solid #efefef; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
                                         <li><b>Style: </b>{{ po.stl_no }}</li>
                                         <li><b>Order: </b>{{ po.order_code }}</li>
                                         <li><b>PO: </b>{{ po.po_no }}</li>

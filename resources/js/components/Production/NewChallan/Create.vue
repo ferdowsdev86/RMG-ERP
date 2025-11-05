@@ -113,7 +113,7 @@
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="wash_type" class="select-data" v-model="inputField.wash_type"
-                                            :options="![8,17].includes(inputField.unit) ? wash_types : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
+                                            :options="![8,17].includes(inputField.unit) ?  wash_types.filter(wt => parseInt(wt.value) !== 5) : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
                                             placeholder="Select Wash Type..."></v-select>
                                         <label for="wash_type">Wash Type</label>
                                     </div>
@@ -1793,7 +1793,7 @@ export default {
                 req_type: null,
                 outside_receive_type:1
             },
-            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4}],
+            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4},{label:'Return Sewing',value:5}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             remarks_types: [
@@ -1886,7 +1886,7 @@ export default {
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         }
 
-        console.log(this.$parent.attributes.wash_challan);
+        // console.log(this.$parent.attributes.wash_challan);
         if(this.$parent.attributes.req_type == 'os'){
             this.inputField.challan_type = 3;
             this.inputField.req_type = 'os';
@@ -1894,12 +1894,16 @@ export default {
         if (this.$parent?.attributes?.wash_challan) {
             this.inputField.challan_type = 2;
             this.inputField.wash_type = 1;
-
+            this.inputField.transport_name = 'MBM TRANSPORT';
+            this.inputField.vehicle_no = 'FORK LIFT';
+            this.inputField.transport_in_date = this.inputField.challan_date;
             const userUnitId = parseInt(this.$parent.attributes.user_unit_id, 10);
             this.inputField.unit = userUnitId;
 
-            if ([2, 8, 16].includes(userUnitId)) {
-                this.inputField.ship_mode = '12';
+            if ([8, 16].includes(userUnitId)) {
+                this.inputField.ship_mode = '9';
+            } else if(userUnitId == 2){
+                this.inputField.ship_mode = '9';
             }
 
             this.get_challan_no();
@@ -2854,6 +2858,7 @@ export default {
                 os_order_id: null,
                 os_order_code: null,
                 style: null,
+                remarks:null
             };
 
             this.inputField.accessories.push(newAcc);

@@ -975,7 +975,7 @@
                                                             $materialData = collect($poBomNCosting);
                                                             $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
                                                             $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
-                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $special_operations->sum('post_price') + $summary['extra_costing'];
                                                             $totalPreValue = $materialData->sum('precost_value')??0;
                                                             $totalPiValue = $materialData->sum('pi_value')??0;
                                                             $totalPostValue = $materialData->sum('post_value')??0;
@@ -990,7 +990,7 @@
 
                                                             $matTotalValue = round(($materialData->sum('precost_value')??0) + $spTotalValue + $extraTotalValue,2);
                                                             $matPiTotalValue = round(($materialData->sum('pi_value')??0) + $spTotalValue + $extraTotalValue,2);
-                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + ($special_operations->sum('post_price') * $order->order_qty) + $extraTotalValue,2);
 
                                                             $matShipTotalValue = round(($materialData->sum('ship_value')??0) + $spShipValue + $extraShipValue,2);
 
@@ -1088,9 +1088,9 @@
                                                                 <td></td>
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
                                                                 <td></td>
-                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
+                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->post_price,4) }}</th>
                                                                 <td></td>
-                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->post_price * $order->order_qty),2) }}</th>
                                                                 <td colspan="3"></td>
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * ($prodOrd->ship_qty??0)),2) }}</th>
                                                                 <td></td>

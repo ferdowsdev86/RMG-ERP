@@ -2079,7 +2079,7 @@ class ChallanController extends Controller
                     $query->where('unit_id', $unitId)
                         ->orWhere('to_unit_id', $unitId);
                 })
-                ->where('ship_mode_id', 12)
+                // ->where('ship_mode_id', 12)
                 ->where('challan_type', 2)
                 ->orderByRaw('CASE WHEN gate_sent_at IS NULL OR gate_receive_at IS NULL THEN 0 ELSE 1 END')
                 ->orderByDesc('id')

@@ -5977,6 +5977,8 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("CASE WHEN f.headcut_date IS NOT NULL THEN DATEDIFF(CURDATE(), MAX(f.headcut_date)) ELSE NULL END AS headcut_aging"),
+                            DB::raw("GROUP_CONCAT(DISTINCT f.headcut_date SEPARATOR ', ') as headcut_dates"),
                             "gid.id as gi_child_id",
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
 
@@ -6174,6 +6176,8 @@ class GateIn2InventoryController extends Controller
                     'unit'                      => $row->unit,
                     'receive_date'              => $row->receive_date,
                     'aging'                     => $row->aging,
+                    'headcut_aging'             => $row->headcut_aging,
+                    'headcut_dates'             => $row->headcut_dates,
                     'additional_aging'          => null,
                     'roll_unit_id'              => $row->roll_unit_id,
                     'gi_child_id'               => $row->gi_child_id,
@@ -6300,6 +6304,8 @@ class GateIn2InventoryController extends Controller
                             "gi.id as gi_id",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                            DB::raw("CASE WHEN f.headcut_date IS NOT NULL THEN DATEDIFF(CURDATE(), MAX(f.headcut_date)) ELSE NULL END AS headcut_aging"),
+                            DB::raw("GROUP_CONCAT(DISTINCT f.headcut_date SEPARATOR ', ') as headcut_dates"),
                             "gid.id as gi_child_id",
 
                             DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
@@ -6347,6 +6353,7 @@ class GateIn2InventoryController extends Controller
                             DB::raw("COUNT(CASE WHEN inv.issued_qty > 0 THEN 1 END) as issue_rolls"),
 
                             // Gate-in details
+                            DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.id SEPARATOR ', ') as gi_ids"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
@@ -6568,6 +6575,8 @@ class GateIn2InventoryController extends Controller
                         'unit'                  => $row->unit,
                         'receive_date'          => $row->receive_date,
                         'aging'                 => $row->aging,
+                        'headcut_aging'         => $row->headcut_aging,
+                        'headcut_dates'         => $row->headcut_dates,
                         'additional_aging'      => $row->additional_aging,
                         'roll_unit_id'          => $row->roll_unit_id,
                         'gi_child_id'           => $row->gi_child_id,
@@ -6625,6 +6634,7 @@ class GateIn2InventoryController extends Controller
                         'issue'                 => $row->issue,
                         // 'issue'                 => (float) 0,
                         'issue_rolls'           => (int) 0,
+                        'rolls'                 => $row->rolls,
                     ];
                 }
 

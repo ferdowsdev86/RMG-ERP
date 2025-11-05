@@ -524,6 +524,7 @@ class WashColorAssignController extends Controller
                     $p['bin_id'] = $request->fields['bin_id'];
                 }
                 $p['is_headcut'] = true;
+                $p['headcut_date'] = Carbon::now();
                 $p['checked'] = true;
                 $p['checked_by'] = auth()->user()->id;
                 $p['checked_at'] = Carbon::now();

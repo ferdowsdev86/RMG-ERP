@@ -3978,7 +3978,7 @@ class ReportBuilderController extends Controller
         DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"))
         ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
         ->where('e.is_hub',1)
-        ->where('e.mr_sample_courier',1)
+        ->where('e.mr_sample_courier','<>',1)
         ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
             $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
         })
@@ -4062,6 +4062,7 @@ class ReportBuilderController extends Controller
             ->get()->groupBy('export_master_id');
 
         return collect($exports)->map(function($q) use ($buyers,$banks,$po_list){
+            // dd($q,$po_list);
             $q->buyer = isset($buyers[$q->buyer_id]) ? $buyers[$q->buyer_id] : '';
             $q->bank = isset($banks[$q->bank_id]) ? $banks[$q->bank_id] : '';
             $q->po_list = isset($po_list[$q->id]) ? collect($po_list[$q->id])->all() : [];
@@ -4072,15 +4073,15 @@ class ReportBuilderController extends Controller
             if(count($q->po_list) > 0)
             {
                 $q->po_list = collect($q->po_list)->map(function($p) use ($q){
-                    $p->remaining_qty = $p->inv_qty - $p->inv_transfer_qty;
-                    $p->remaining_value = number_format($p->value - $p->inv_transfer_value,2,'.','');
+                    $p->remaining_qty = max($p->inv_qty - $p->inv_transfer_qty,0);
+                    $p->remaining_value = number_format(max($p->value - $p->inv_transfer_value,0),2,'.','');
                     $p->inv_transfer_value = number_format($p->inv_transfer_value,2,'.','');
                     return $p;
                 })->values();
                 $q->export_qty = collect($q->po_list)->sum('inv_transfer_qty');
                 $q->export_value = number_format(collect($q->po_list)->sum('inv_transfer_value'),2,'.','');
-                $q->remaining_qty = $q->hub_qty - $q->export_qty;
-                $q->remaining_value = number_format($q->hub_value - $q->export_value,2,'.','');
+                $q->remaining_qty = max(collect($q->po_list)->sum('remaining_qty'),0);
+                $q->remaining_value = number_format(collect($q->po_list)->sum('remaining_value'),2,'.','');
             }
             return $q;
         })->values();
@@ -4095,6 +4096,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
+        ->leftJoin('mr_order_bom_other_costing as bom', 'o.order_id', '=', 'bom.mr_order_entry_order_id')
         ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
 
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
@@ -4118,8 +4120,8 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
-            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
-            'o.order_code as order_no', 'o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
+            'o.order_code as order_no','o.order_status as status','o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),

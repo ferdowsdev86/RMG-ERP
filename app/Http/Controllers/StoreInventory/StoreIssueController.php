@@ -873,6 +873,13 @@ class StoreIssueController extends Controller
             $issue->total_require_qty = collect($details)->sum('issue_req_qty')??0;
             $issue->total_qty = collect($totalRolls)->sum('qty')??0;
             $issue->total_stock = collect($totalRolls)->sum('stock')??0;
+
+            $issue->color_name = collect($details)->pluck('color_name')->unique()->implode(',') ?? '';
+            $issue->item_name = collect($details)->pluck('item_name')->unique()->implode(',') ?? '';
+            $issue->article_name = collect($details)->pluck('article_name')->unique()->implode(',') ?? '';
+            $issue->order_qty = collect($details)->pluck('order_qty')->unique()->implode(',') ?? '';
+            $issue->approved_consumption = collect($details)->pluck('approved_consumption')->unique()->implode(',') ?? '';
+            
             // dd($totalRolls, $issue->total_qty,$issue->total_stock);
             return view("store_inventory.issue_view", compact("issue"));
         } catch (\Exception $e) {

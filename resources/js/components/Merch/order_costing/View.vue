@@ -419,7 +419,7 @@
                                 <td></td>
                               </tr>
                               <!-- Extra Costs -->
-                              <tr v-for="(extra, key) in summary.extra" v-if="extra > 0" :key="key">
+                              <tr v-for="(extra, key) in summary.extra.pre_cost" v-if="extra > 0" :key="key">
                                 <th colspan="2" class="text-left capitalize nowrap sticky-left-col">
                                   {{ key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }}
                                 </th>
@@ -432,7 +432,7 @@
                                 <td colspan="4"></td>
                                 <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
                                 <td colspan="3"></td>
-                                <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
+                                <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{summary.extra.post_cost[`post_${key}`] }}</th>
                                 <td colspan="7"></td>
                               </tr>
                               <!-- Material Cost Row -->
@@ -486,7 +486,7 @@
                                 <td></td>
 
                                 <td class="cm_column" @dblclick="handleDblClick($event)">
-                                  <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ postCostCM }}</b>
+                                  <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ postCm }}</b>
                                 </td>
 
                                 <td></td>
@@ -516,7 +516,7 @@
                                 <td></td>
                                 <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalPiValue, 4) }}</th>
                                 <td></td>
-                                <th class="net_fob" @dblclick="handleDblClick($event)">{{ netFob }}</th>
+                                <th class="net_fob" @dblclick="handleDblClick($event)">{{ postNetFob }}</th>
                                 <td></td>
                                 <th class="net_value" @dblclick="handleDblClick($event)">{{ roundNumber(totalPostValue, 4) }}</th>
                                 <td colspan="2"></td>
@@ -637,6 +637,45 @@ export default {
     this.loadPreview();
   },
   computed: {
+    postCm() {
+      let postCalCM = this.agentFob - (this.sumBy(this.fabricData, 'post_price') + this.sumBy(this.trimsData, 'post_price') + this.spCosting + this.extraCosting);
+
+      console.log(postCalCM, this.agentFob, this.sumBy(this.fabricData, 'post_price'), this.sumBy(this.trimsData, 'post_price'), this.spCosting, this.extraCosting);
+      return postCalCM.toFixed(4);
+    },
+    postNetFob() {
+      // fabric cost + trims cost + cm + post cm + special cost + extra cost
+      let postCM = 0;
+
+      this.resultData.poBomNCosting.forEach(val => {
+          const priceDiff = parseFloat(val.price_diff) || 0;
+
+          if (val.price_diff !== '') {
+              postCM += priceDiff;
+          }
+      });
+      console.log("fab: "+ this.sumBy(this.fabricData, 'post_price'), "trims: "+ this.sumBy(this.trimsData, 'post_price'), "Cm: "+parseFloat(this.order_data.cm), "postCm: "+ postCM, "spCost: "+ this.spCosting, "extraCost: "+ this.extraCosting)
+      return this.roundNumber(this.sumBy(this.fabricData, 'post_price') + this.sumBy(this.trimsData, 'post_price') + parseFloat(this.order_data.cm) + postCM + this.spCosting + this.extraCosting, 4);
+    },
+    spCosting() {
+        if (!Array.isArray(this.special_operations)) return 0;
+        return this.special_operations.reduce((sum, item) => {
+            const price = parseFloat(item.post_price);
+            return sum + (isNaN(price) ? 0 : price);
+        }, 0);
+    },
+
+    /** 2. Sum of all values inside post_cost */
+    extraCosting() {
+        const post = this.summary?.extra?.post_cost;
+        if (!post || typeof post !== 'object') return 0;
+
+        return Object.values(post).reduce((sum, item) => {
+            console.log('extra item →', item);          // you will see each string
+            const num = parseFloat(item);
+            return sum + (isNaN(num) ? 0 : num);
+        }, 0);
+    },
     specialOperationPostCostPrice() {
       // console.log(this.resultData.special_operations);
       return this.resultData.special_operations.reduce((sum, item) => {

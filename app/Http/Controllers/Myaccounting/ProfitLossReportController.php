@@ -308,27 +308,27 @@ class ProfitLossReportController extends Controller
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
-            $unit_wise_common_transactions = DB::table('pms.entry_items as ei')
-                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-                ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
-                ->selectRaw("
-                    ei.chart_of_account_id as id,
-                    DATE_FORMAT(e.date, '%b-%y') as month,
-                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
-                ")
-                ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
-                ->whereIn('ei.cost_centre_id', $common_cost_centers)
-                ->whereBetween('e.date', [$startDate, $endDate])
-                ->whereNotIn('ei.unit_id', [10,21])
-                ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
-                    $query->where('e.unit_id', $unit_id);
-                })
-                ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
-                    $query->whereIn('e.unit_id', $wash_unit_ids);
-                })
-                ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
-                ->get()
-                ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+            // $unit_wise_common_transactions = DB::table('pms.entry_items as ei')
+            //     ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            //     ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            //     ->selectRaw("
+            //         ei.chart_of_account_id as id,
+            //         DATE_FORMAT(e.date, '%b-%y') as month,
+            //         COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            //     ")
+            //     ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
+            //     ->whereIn('ei.cost_centre_id', $common_cost_centers)
+            //     ->whereBetween('e.date', [$startDate, $endDate])
+            //     ->whereNotIn('ei.unit_id', [10,21])
+            //     ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+            //         $query->where('e.unit_id', $unit_id);
+            //     })
+            //     ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+            //         $query->whereIn('e.unit_id', $wash_unit_ids);
+            //     })
+            //     ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            //     ->get()
+            //     ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
             $fcl2_transactions = DB::table('pms.entry_items as ei')
                 ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -574,7 +574,7 @@ class ProfitLossReportController extends Controller
         $unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$excludeEmployeeIds,$foreign_employee_salary,$month_year_rates,
         $common_transactions,$fcl2_transactions,$bank_charge_transaction,$hr_common_monthly_salary,$hr_mkt_monthly_salary,$marketing_salary_data_from_library,$other_charges_ledger_codes,
         $other_charge_transactions,$other_charges_unit_ratio,$sub_unit_id,$wash_salary,$foreign_cash_payment,$mgmt_salaries,
-        $profit_loss_report_custom_data,$request,$unit_wise_common_transactions) {
+        $profit_loss_report_custom_data,$request) {
             $group_data = $group->first();
             $expense_head = [
                 'id' => $group_data->expense_group_id == 0 ? 1000 : $group_data->expense_group_id,
@@ -671,8 +671,8 @@ class ProfitLossReportController extends Controller
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 )
                                         {
-                                            $unit_common_amount = $unit_wise_common_transactions['407-'.$month['month_year']]->amount ?? 0;
-                                            $ledger_amount -= $unit_common_amount;
+                                            // $unit_common_amount = $unit_wise_common_transactions['407-'.$month['month_year']]->amount ?? 0;
+                                            // $ledger_amount -= $unit_common_amount;
                                             $ledger_amount += (($group_common_amount + ($common_transactions['407-'.$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0));
                                             if($sub_unit_id)
                                             {

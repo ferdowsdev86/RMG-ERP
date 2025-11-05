@@ -884,6 +884,7 @@ class RequisitionController extends Controller
             'srd.item_id',
             'mci.item_name'
         )
+        ->distinct('sr.id')
         ->join('mbm_store_inventory.st_requisition_details as srd', 'srd.requisition_id', '=', 'sr.id')
         ->join('cuttingedgedb.mr_cat_item as mci', 'mci.id', '=', 'srd.item_id')
         ->where('sr.status', 0)

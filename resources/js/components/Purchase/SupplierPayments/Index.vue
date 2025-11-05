@@ -276,7 +276,7 @@
                                   <input
                                     type="number"
                                     v-model="payment.payable_amount"
-                                    @input="calculateAll(payment)"
+                                    @input="calculateAll(payment, '', '')"
                                     class="form-control text-right"
                                     disabled
                                   />
@@ -796,15 +796,23 @@
                                     "
                                     type="number"
                                     v-model="payment.payable_amount"
-                                    @input="calculateAll(payment)"
+                                    @input="calculateAll(payment, '', '')"
                                     class="form-control text-right"
                                     :disabled="payment.payable_amount == 0"
+                                  />
+                                  <input
+                                    v-else-if="parseInt(payment.compliance_status) === 1"
+                                    type="number"
+                                    v-model="payment.payable_amount"
+                                    @input="calculate_compliance_bill(payment, '', '')"
+                                    class="form-control text-right"
+                                    :disabled="payment.due_amount == 0"
                                   />
                                   <input
                                     v-else
                                     type="number"
                                     v-model="payment.payable_amount"
-                                    @input="calculateAll(payment)"
+                                    @input="calculateAll(payment, '', '')"
                                     class="form-control text-right"
                                     :disabled="payment.due_amount == 0"
                                   />
@@ -1385,15 +1393,16 @@ export default {
             : 0;
         console.log("2: " + payment.payable_amount);
         this.setTax(payment);
-        this.calculateAll(payment.bill_type, payment.vat_amount);
+        this.calculateAll(payment, payment.bill_type, payment.vat_amount);
       } else {
         this.setTax(payment);
-        this.calculateAll(payment.bill_type, payment.vat_amount);
+        this.calculateAll(payment, payment.bill_type, payment.vat_amount);
       }
 
       console.log("3: " + payment.payable_amount);
     },
-    calculateAll(billType = null, vatAmount = 0) {
+    calculateAll(payment, billType = null, vatAmount = 0) {
+      console.log(payment);
       let [sub_total_amount, vat_amount, tax_amount] = [0, 0, 0];
       this.report_data.forEach((item) => {
         if (item.checked) {
@@ -1411,7 +1420,40 @@ export default {
         billType === "PO Advance" || billType == "Sub Contract"
           ? Math.round(parseFloat(vatAmount || 0))
           : Math.round(parseFloat(vat_amount));
-      this.fields.tax_amount = Math.round(parseFloat(tax_amount));
+      this.fields.tax_amount = Math.round(parseFloat(tax_amount).toFixed(0));
+      this.fields.total_amount = Math.round(
+        parseFloat(this.fields.sub_total_amount) +
+          parseFloat(this.fields.vat_amount) +
+          parseFloat(this.fields.tax_amount)
+      );
+      console.log(this.fields);
+      this.setNarration();
+    },
+    calculate_compliance_bill(payment, billType = null, vatAmount = 0) {
+      console.log(payment);
+      let [sub_total_amount, vat_amount, tax_amount] = [0, 0, 0];
+      this.report_data.forEach((item) => {
+        if (item.checked) {
+          sub_total_amount += parseFloat(item.payable_amount || 0);
+          vat_amount +=
+            billType == "PO Advance" || billType == "Sub Contract"
+              ? parseFloat(vatAmount || 0)
+              : parseFloat(item.vat_amount || 0);
+          if (item.compliance_status == 1) {
+            item.tax_amount = parseFloat(
+              (item.tax / item.sub_total_amount) * item.payable_amount
+            ).toFixed(0);
+          }
+          tax_amount += parseFloat(item.tax_amount || 0);
+        }
+      });
+      this.fields.sub_total_amount =
+        Math.round(parseFloat(sub_total_amount)) - parseFloat(this.adjustment);
+      this.fields.vat_amount =
+        billType === "PO Advance" || billType == "Sub Contract"
+          ? Math.round(parseFloat(vatAmount || 0))
+          : Math.round(parseFloat(vat_amount));
+      this.fields.tax_amount = Math.round(parseFloat(tax_amount).toFixed(0));
       this.fields.total_amount = Math.round(
         parseFloat(this.fields.sub_total_amount) +
           parseFloat(this.fields.vat_amount) +

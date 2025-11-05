@@ -113,29 +113,11 @@ class PurchaseController extends BaseController
         ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as cr', 'cr.id', 'po.created_by')
         ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
-        // ->leftJoin('pms.billing_master as bm', 'bm.po_id', 'po.id')
-        // ->leftJoin('pms.billing_master as bm', function($join) {
-        //     $join->on('bm.po_id', '=', 'po.id');
-        //         // ->whereIn('bm.status', ['0', '1', '4']);
-        // })
         ->leftJoin('pms.billing_master as bm', function ($join) {
             $join->on('bm.po_id', '=', 'po.id')
                 ->whereIn('bm.status', [0, 1, 4]);
         })
         ->leftJoin('pms.goods_received_notes as grn', 'grn.purchase_order_id', 'po.id')
-        // ->leftJoin(DB::raw('(
-        //         SELECT b1.*
-        //         FROM pms.billing_master b1
-        //         INNER JOIN (
-        //             SELECT po_id, MAX(id) as max_id
-        //             FROM pms.billing_master
-        //             WHERE status IN (0, 1, 4)
-        //             GROUP BY po_id
-        //         ) b2 ON b2.max_id = b1.id
-        //     ) as bm'), 'bm.po_id', '=', 'po.id')
-        // ->leftJoin('pms.purchase_order_amends as poa', function($join) {
-        //     $join->on('poa.id', '=', 'bm.po_amend_id');
-        // })
         ->leftJoin(DB::raw('(
             SELECT po_id, MAX(amend_no) as max_amend_no
             FROM pms.purchase_order_amends
@@ -173,9 +155,6 @@ class PurchaseController extends BaseController
             'bm.vat_file as g_vat',
             'grn.challan_file as g_challan',
             'po.bill_status'
-            // DB::raw('MIN(poi.vat) as min_vat'),
-            // DB::raw('MAX(poi.vat) as max_vat'),
-            // DB::raw('CASE WHEN MIN(poi.vat) = MAX(poi.vat) THEN true ELSE false END as is_all_vat_same')
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);
@@ -192,13 +171,6 @@ class PurchaseController extends BaseController
         ->when($e->from_date, function($q) use ($e){
             $q->where('po.po_date', 'like', $e->from_date.'%');
         })
-        // ->when($e->from_date && $e->to_date, function($q) use ($e){
-        //     $q->whereBetween('po.po_date', [$e->from_date.' 00:00:01', $e->to_date.' 23:59:59']);
-        // })
-        // ->where(function ($query) {
-        //     $query->whereIn('bm.status', [0, 1, 4])
-        //         ->orWhereNull('bm.billing_status');
-        // })
         ->whereIn('po.verify_status', [$e->audited])
         ->when($e->from_date && $e->to_date, function($q) use ($e) {
             $q->whereBetween(DB::raw('COALESCE(poa.created_at, po.po_date)'), [
@@ -207,8 +179,6 @@ class PurchaseController extends BaseController
             ]);
         })
         ->groupBy('po.id')
-        // ->havingRaw('(MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)')
-        // HAVING (MAX(bm.status) IN (0, 1, 4) OR COUNT(bm.id) = 0)
         ->orderBy('po.po_date', 'desc')
         ->orderBy('bm.status', 'desc');
         if($e->per_page == 'All' && $qry->count() > 0) {
@@ -1678,6 +1648,4 @@ class PurchaseController extends BaseController
         }
         return response()->json($data);
     }
-
-
 }

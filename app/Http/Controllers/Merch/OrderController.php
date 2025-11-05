@@ -2853,17 +2853,41 @@ class OrderController extends Controller
             $orderBomCost = $withSl->groupBy('mcat_id', true);
             
             $totalPricePi = collect($poBomNCosting)->sum('pi_total_price')??0;
-            $summary['extra']['testing_cost'] = number_format((float)($other_cost->testing_cost??0), 4, '.', '');
-            $summary['extra']['commercial_cost'] = number_format((float)($other_cost->commercial_cost??0), 4, '.', '');
-            $summary['extra']['inspection_cost'] = number_format((float)($other_cost->inspection_cost??0), 4, '.', '');
-            $summary['extra']['freight_cost'] = number_format((float)($other_cost->freight_cost??0), 4, '.', '');
-            $summary['extra']['courier_cost'] = number_format((float)($other_cost->courier_cost??0), 4, '.', '');
-            $summary['extra']['certificate_cost'] = number_format((float)($other_cost->certificate_cost??0), 4, '.', '');
-            $summary['extra']['common_ho_cost'] = number_format((float)($other_cost->common_ho_cost??0), 4, '.', '');
-            $summary['extra']['tc_cost'] = number_format((float)($other_cost->tc_cost??0), 4, '.', '');
-            
+            $summary['extra']['pre_cost']['testing_cost'] = number_format((float)($other_cost->testing_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['commercial_cost'] = number_format((float)($other_cost->commercial_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['inspection_cost'] = number_format((float)($other_cost->inspection_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['freight_cost'] = number_format((float)($other_cost->freight_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['courier_cost'] = number_format((float)($other_cost->courier_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['certificate_cost'] = number_format((float)($other_cost->certificate_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['common_ho_cost'] = number_format((float)($other_cost->common_ho_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['tc_cost'] = number_format((float)($other_cost->tc_cost??0), 4, '.', '');
+
+            $summary['extra']['post_cost']['post_testing_cost'] = number_format((float)($other_cost->post_testing_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_commercial_cost'] = number_format((float)($other_cost->post_commercial_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_inspection_cost'] = number_format((float)($other_cost->post_inspection_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_freight_cost'] = number_format((float)($other_cost->post_freight_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_courier_cost'] = number_format((float)($other_cost->post_courier_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_certificate_cost'] = number_format((float)($other_cost->post_certificate_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_common_ho_cost'] = number_format((float)($other_cost->post_common_ho_cost??0), 4, '.', '');
+            $summary['extra']['post_cost']['post_tc_cost'] = number_format((float)($other_cost->post_tc_cost??0), 4, '.', '');
+
+            // $fields = ['testing', 'commercial', 'inspection', 'freight', 'courier', 'certificate', 'common_ho', 'tc'];
+
+            // foreach ($fields as $field) {
+            //     $postKey = "post_{$field}_cost";
+            //     $preKey  = "{$field}_cost";
+
+            //     $postVal = $otherCosting->$postKey ?? null;
+            //     $preVal  = $summary['extra']['pre_cost'][$preKey] ?? 0;
+
+            //     // Use pre_cost only if post_cost is null, 0, or empty string
+            //     $finalVal = ($postVal === null || $postVal === '') ? $preVal : $postVal;
+
+            //     $summary['extra']['post_cost'][$postKey] = number_format((float)$finalVal, 4, '.', '');
+            // }
+            // dd($summary['extra']);
             $summary['sp_costing'] = collect($special_operations)->sum('unit_price')??0;
-            $summary['extra_costing'] = collect($summary['extra'])->sum()??0;
+            $summary['extra_costing'] = collect($summary['extra']['pre_cost'])->sum()??0;
             
             $other_cost->pi_cm = round((float)$other_cost->net_fob - ($totalPricePi + $summary['sp_costing'] + $summary['extra_costing']), 4);
             $other_cost->pi_net_fob = round(($totalPricePi + $summary['sp_costing'] + $summary['extra_costing'] + $other_cost->pi_cm), 4);
@@ -3065,7 +3089,7 @@ class OrderController extends Controller
                 return $q;
             })->sortBy('mr_material_category_mcat_id');
             $data['special_operations'] = DB::table("mr_order_operation_n_cost AS oc")
-                ->select('opr_id', 'opr_name', 'uom', DB::raw('COALESCE(oc.post_price, oc.unit_price) AS unit_price'))
+                ->select('opr_id', 'opr_name', 'uom', 'oc.unit_price', DB::raw('COALESCE(oc.post_price, oc.unit_price) AS post_price'))
                 ->leftJoin(
                     "mr_operation AS o",
                     "oc.mr_operation_opr_id",
@@ -3085,17 +3109,42 @@ class OrderController extends Controller
 
             $summary['total_value'] = round(collect($poBomNCosting)->sum('precost_value')??0, 2);
             $summary['cm'] = number_format((float)($otherCosting->cm??0), 4, '.', '');
-            $summary['extra']['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
-            $summary['extra']['commercial_cost'] = number_format((float)($otherCosting->commercial_cost??0), 4, '.', '');
-            $summary['extra']['inspection_cost'] = number_format((float)($otherCosting->inspection_cost??0), 4, '.', '');
-            $summary['extra']['freight_cost'] = number_format((float)($otherCosting->freight_cost??0), 4, '.', '');
-            $summary['extra']['courier_cost'] = number_format((float)($otherCosting->courier_cost??0), 4, '.', '');
-            $summary['extra']['certificate_cost'] = number_format((float)($otherCosting->certificate_cost??0), 4, '.', '');
-            $summary['extra']['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
-            $summary['extra']['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['testing_cost'] = number_format((float)($otherCosting->testing_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['commercial_cost'] = number_format((float)($otherCosting->commercial_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['inspection_cost'] = number_format((float)($otherCosting->inspection_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['freight_cost'] = number_format((float)($otherCosting->freight_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['courier_cost'] = number_format((float)($otherCosting->courier_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['certificate_cost'] = number_format((float)($otherCosting->certificate_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
+            $summary['extra']['pre_cost']['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
+            
+            // $summary['extra']['post_cost']['post_testing_cost'] = number_format((float)($otherCosting->post_testing_cost??$summary['extra']['pre_cost']['testing_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_commercial_cost'] = number_format((float)($otherCosting->post_commercial_cost??$summary['extra']['pre_cost']['commercial_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_inspection_cost'] = number_format((float)($otherCosting->post_inspection_cost??$summary['extra']['pre_cost']['inspection_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_freight_cost'] = number_format((float)($otherCosting->post_freight_cost??$summary['extra']['pre_cost']['freight_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_courier_cost'] = number_format((float)($otherCosting->post_courier_cost??$summary['extra']['pre_cost']['courier_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_certificate_cost'] = number_format((float)($otherCosting->post_certificate_cost??$summary['extra']['pre_cost']['certificate_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_common_ho_cost'] = number_format((float)($otherCosting->post_common_ho_cost??$summary['extra']['pre_cost']['common_ho_cost']), 4, '.', '');
+            // $summary['extra']['post_cost']['post_tc_cost'] = number_format((float)($otherCosting->post_tc_cost??$summary['extra']['pre_cost']['tc_cost']), 4, '.', '');
+
+            $fields = ['testing', 'commercial', 'inspection', 'freight', 'courier', 'certificate', 'common_ho', 'tc'];
+
+            foreach ($fields as $field) {
+                $postKey = "post_{$field}_cost";
+                $preKey  = "{$field}_cost";
+
+                $postVal = $otherCosting->$postKey ?? null;
+                $preVal  = $summary['extra']['pre_cost'][$preKey] ?? 0;
+
+                // Use pre_cost only if post_cost is null, 0, or empty string
+                $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
+
+                $summary['extra']['post_cost'][$postKey] = number_format((float)$finalVal, 4, '.', '');
+            }
+
             $summary['net_fob'] = number_format((float)($otherCosting->net_fob??0), 4, '.', '');
             $summary['sp_costing'] = collect($data['special_operations'])->sum('unit_price')??0;
-            $summary['extra_costing'] = collect($summary['extra'])->sum()??0;
+            $summary['extra_costing'] = collect($summary['extra']['pre_cost'])->sum()??0;
             $summary['buyer_comission_percent'] = $otherCosting->buyer_comission_percent??0;
             $summary['agent_comission_percent'] = $otherCosting->agent_comission_percent??0;
             $summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 2, '.', '');
@@ -3120,24 +3169,28 @@ class OrderController extends Controller
                 DB::table('mr_order_operation_n_cost')
                     ->where('mr_order_entry_order_id', $request->order_id)
                     ->where('mr_operation_opr_id', $costing['opr_id'])
-                    ->update(['post_price' => $costing['unit_price']]);
+                    ->update(['post_price' => $costing['post_price']]);
             }
-            
-            $request->order_id;
+
+            // create variable to save post costing data
+            $bomOtherCosting = [];
+            foreach($request->extra as $column => $value) {
+                $bomOtherCosting[$column] = $value;
+            }
 
             // order update
-            OrderEntry::where('order_id', $request->order_id)
-                ->update([
-                    'order_status' => 'Completed'
-                ]);
+            // OrderEntry::where('order_id', $request->order_id)
+            //     ->update([
+            //         'order_status' => 'Completed'
+            //     ]);
 
             // other bom costing
             $d = DB::table('mr_order_bom_other_costing')
                 ->where('mr_order_entry_order_id', $request->order_id)
-                ->update([
+                ->update(array_merge($bomOtherCosting, [
                     'post_cm' => $request->post_cm,
                     'updated_by' => auth()->user()->id
-                ]);
+                ]));
 
             // bom post unit
             $updateBom = [];

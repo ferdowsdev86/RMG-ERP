@@ -232,7 +232,7 @@
                                             <td></td>
                                             <td colspan="3"></td>
                                             <td class="text-right">
-                                                <input type="text" v-model="sp.unit_price" style="text-align: right;">
+                                                <input type="text" v-model="sp.post_price" style="text-align: right;">
                                                 <!-- <b>{{ sp.unit_price }}</b> -->
                                             </td>
                                             <td colspan="4"></td>
@@ -248,14 +248,16 @@
                                             <td colspan="4"></td>
                                         </tr>
                                         <!-- extra -->
-                                        <tr v-for="(value, key) in summary.extra" :key="key" v-if="parseFloat(value) > 0">
+                                        <tr v-for="(value, key) in summary.extra.pre_cost" :key="key" v-if="parseFloat(value) > 0">
                                             <td class="sticky-left-col" colspan="2"><b>{{ formatKey(key) }}</b></td>
                                             <td colspan="4"></td>
                                             <td class="text-right"><b>{{ value }}</b></td>
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ value }}</b></td>
+                                            <td class="text-right">
+                                                <input type="text" v-model="summary.extra.post_cost[`post_${key}`]" style="text-align: right;">
+                                            </td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
@@ -369,18 +371,38 @@
         },
 
         computed: {
+            /** 1. Sum of sp_costing.unit_price */
             spCosting() {
+                if (!Array.isArray(this.sp_costing)) return 0;
                 return this.sp_costing.reduce((sum, item) => {
-                    const price = parseFloat(item.unit_price);
+                    const price = parseFloat(item.post_price);
                     return sum + (isNaN(price) ? 0 : price);
+                }, 0);
+            },
+
+            /** 2. Sum of all values inside post_cost */
+            extraCosting() {
+                const post = this.summary?.extra?.post_cost;
+                if (!post || typeof post !== 'object') return 0;
+
+                return Object.values(post).reduce((sum, item) => {
+                    console.log('extra item →', item);          // you will see each string
+                    const num = parseFloat(item);
+                    return sum + (isNaN(num) ? 0 : num);
                 }, 0);
             }
         },
 
         watch: {
-            // Watch the computed property directly (no quotes needed)
-            spCosting(newValue, oldValue) {
-            this.postCmCalculator();
+            // ----- watch the *computed* properties -----
+            spCosting(newVal, oldVal) {
+                // `newVal` is already a number
+                this.postCmCalculator();
+            },
+
+            extraCosting(newVal, oldVal) {
+                console.log('extraCosting changed →', newVal);
+                this.postCmCalculator();
             }
         },
         
@@ -489,13 +511,16 @@
 
                 const cm = parseFloat(this.order.cm) || 0;
                 const spCosting = parseFloat(this.spCosting) || 0;
-                const extraCosting = parseFloat(this.summary.extra_costing) || 0;
+                const extraCosting = parseFloat(this.extraCosting) || 0;
+                console.log("Extra: "+extraCosting)
                 const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
                 const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
 
                 const postCmTotal = cm + postCM;
                 const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
+                console.log("netFob: "+netFob, "fab: "+ fabricCost, "trims: "+ trimsCost, "Cm: "+cm, "postCm: "+ postCM, "spCost: "+ spCosting, "extraCost: "+ extraCosting)
                 let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
+                console.log("cm: "+postCalCM)
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
@@ -554,6 +579,7 @@
                     bom: this.resultData,
                     post_cm: this.post_cm,
                     sp_costing: this.sp_costing,
+                    extra: this.summary.extra.post_cost
                 };
                 axios.post("/merch/order-bom-pre-costing-data-update", data)
                 .then((response) => {

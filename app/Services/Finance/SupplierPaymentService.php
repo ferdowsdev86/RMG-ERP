@@ -200,7 +200,7 @@ class SupplierPaymentService
                     $tax_amount = $item->tax_amount ? $item->tax_amount - $adv_tax_amount : 0;
                 }
 
-                if((int) $item->relPurchaseOrder->compliance_status === 1){
+                // if((int) $item->relPurchaseOrder->compliance_status === 1){
                     $po_inf = $item->relPurchaseOrder;
                     $purchase_price = $po_inf->total_price;
                     $tax_p = $po_inf->tax_percentage;
@@ -222,7 +222,7 @@ class SupplierPaymentService
                             $vat_amount = ($vat_a / $purchase_price) * $item->sub_total_amount;
                         }
                     }                    
-                }
+                // }
 
                 $bill = (Object)[];
                 $bill->id =  $item->id;
@@ -289,7 +289,7 @@ class SupplierPaymentService
 
     public function store($request)
     {
-        // dd($request->bills);
+        dd($request->bills);
         $request['supplier_id']     = $request->supplier_id['id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
@@ -553,8 +553,8 @@ class SupplierPaymentService
                         'source' => null
                     ];
                     // dd($items);
-                    // $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
-                }
+                    $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
+                } 
                 if($bill_type == 'PO Bill')
                 {
                     $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);

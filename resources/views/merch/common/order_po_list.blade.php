@@ -141,15 +141,17 @@
                             @endforeach
                             @endif
                         </td>
+
                         <td>
+
                             @if(auth()->user()->canany(['Manage Po']))
                                 @if($po->sent_commercial == 1)
                                     <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @else
                                     <a class="btn btn-sm btn-success text-white po-quick-updated" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-hanger-status="{{ $delayCode }}" data-rfid-requirement="{{ $rfidCode }}" data-po-delaycode="{{ $po->priority_flag }}" data-po-ship-flag="{{ $po->ship_priority_flag }}" data-seller="{{ $po->seller }}" data-season-code="{{ $po->season_code }}" data-ship-mode="{{ $po->ship_mode }}" data-inco-term="{{ $po->inco_term }}" data-vendor-code="{{ $po->vendor_code }}" data-selling-fob="{{ $po->selling_fob }}" data-buyer-contract="{{ $po->buyer_contract }}" data-toggle="tooltip" data-placement="top" title="Quick Basic Modify"><i class="las la-fighter-jet"></i></a>
-                                    @if($po->cutting_status != 1)
+                                    
                                     <a href="{{url('merch/po-modify/').'/'.$po->id}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Modify"><i class="fa fa-refresh"></i></a>
-                                    @endif
+                                    
                                     @if(isset($po->po_plan) && $po->po_plan > 0 || $po->lock_status == 1 || $po->ref_po_no != '')
                                         @php
                                             if(isset($po->po_plan) && $po->po_plan > 0){
@@ -415,7 +417,7 @@
                                 </div>
                                 <div class="col">
                                     <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="text" class="form-control" value="" name="vendor_code" id="quick-cendor-code" >
+                                        <input type="text" class="form-control" value="" name="vendor_code" id="quick-vendor-code" >
                                         <label for="quick-cendor-code"> Vendor Code </label>
                                     </div>
                                 </div>

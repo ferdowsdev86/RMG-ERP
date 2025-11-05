@@ -100,6 +100,12 @@ class ReportBuilderController extends Controller
         }
         // dd($data['getType']);
         $data['salary_show_flag'] = auth()->user()->can('Salary Report');
+        if(!auth()->user()->can('Attendance Report') && auth()->user()->can('Department Head')) {
+            $data['salary_show_flag'] = true;
+            $departId = auth()->user()->employee->as_department_id;
+            $data['department'] = collect($data['department'])->where('hr_department_id', $departId)->values();
+            $data['section'] = collect($data['section'])->where('hr_section_department_id', $departId)->values();
+        }
         return view('hr.reports.employee.index', compact('data'));
     }
 
@@ -161,6 +167,7 @@ class ReportBuilderController extends Controller
         if(!isset($request->emp_status)){
             $input['emp_status'] = [1,6,2,5];
         }
+        
         // dd($input);
         try {
             $getGrade = designation_grade_by_id();
@@ -174,6 +181,30 @@ class ReportBuilderController extends Controller
             $getSubSection = subSection_by_id();
             $getArea = area_by_id();
             $getEmpType = emp_type_by_id();
+            $departmentHeadStatus = 0;
+            $user = auth()->user();
+            if (!$user->can('Attendance Report') && $user->can('Department Head')) {
+                $departmentHeadStatus = 1;
+                $departId = $user->employee->as_department_id;
+
+                $filter_data = [];
+
+                if (!$request->filled('department')) {
+                    $filter_data['department'] = collect($getDepartment)
+                        ->where('hr_department_id', $departId)
+                        ->pluck('hr_department_id')
+                        ->values();
+                }
+
+                if (!$request->filled('section')) {
+                    $filter_data['section'] = collect($getSection)
+                        ->where('hr_section_department_id', $departId)
+                        ->pluck('hr_section_id')
+                        ->values();
+                }
+
+                $request->merge($filter_data);
+            }
 
             if(isset($input['designation']) && count($input['designation']) == 1 && isset($input['designation_condition'])){
 
@@ -212,7 +243,7 @@ class ReportBuilderController extends Controller
             if(isset($request->emp_status) && count($request->emp_status) > 0){
                 $query->whereIn('as_status', $request->emp_status);
             }
-
+            
             $getEmployees = $query->get();
             // dd($getEmployees);
 

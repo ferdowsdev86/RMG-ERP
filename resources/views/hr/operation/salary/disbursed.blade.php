@@ -581,6 +581,10 @@
                                                     if(isset($emp->partial_amount) && $emp->partial_amount > 0){
                                                         $salaryAdjustDeduct += $emp->partial_amount??0;
                                                     }
+
+                                                    if(isset($emp->old_total_payable) && $emp->old_total_payable > 0) {
+                                                        $salaryAdjustDeduct += $emp->old_total_payable??0;
+                                                    }
                                                 @endphp
                                                 {{ eng_to_bn(number_format($salaryAdjustDeduct,2)??'0.0') }}
                                                 

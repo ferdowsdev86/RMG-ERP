@@ -107,10 +107,10 @@ class PoModifyController extends Controller
             $modifyPO->po_no = trim($modifyPO->po_no);
             // dd($modifyPO);
             $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
-            if ($getPo->cutting_status == 1) {
+            /*if ($getPo->cutting_status == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department!';
                 return $data;
-            }
+            }*/
             if ($getPo->sent_commercial == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already sent to commercial, if you change anything please PO back to the commercial side!';
                 return $data;
@@ -277,7 +277,50 @@ class PoModifyController extends Controller
                     return $data;
                 }
             }
+            $getSize = collect(size_by_id())->pluck('mr_product_pallete_name', 'id');
+            // size qty check 
+            $poSizeNameWiseQty = DB::table('mr_po_size_qty as psq')
+                ->select('psq.id', 'psq.mr_product_size_id', 'ps.mr_product_pallete_name', 'psq.qty')
+                ->leftJoin('mr_product_size as ps', 'psq.mr_product_size_id', '=', 'ps.id')
+                ->where('psq.po_id', $checkPo->po_id)
+                ->get()
+                ->keyBy('mr_product_pallete_name');
+
+            $sizeQtyChangeFlag = 0;
+
+            foreach ($input["size_group"] as $size_value) {
+                if (is_array($size_value)) {
+                    $size_value = (object) $size_value;
+                }
+                $exSizeName = $getSize[$size_value->mr_product_size_id]??null;
+
+                if($exSizeName == null) {
+                    $sizeQtyChangeFlag = 1;
+                    break;
+                }
+                $existingSize = $poSizeNameWiseQty[$exSizeName]??null;
+                if($existingSize == null && $size_value->qty == 0) {
+                    continue;
+                }
+
+                if ($existingSize == null) {
+                    $sizeQtyChangeFlag = 1;
+                    break;
+                } elseif ($existingSize->qty != $size_value->qty) {
+                    $sizeQtyChangeFlag = 1;
+                    break;
+                }
+            }
             
+            if($getPo->po_qty != $input['po_qty']) {
+                $sizeQtyChangeFlag = 1;
+            }
+
+            if ($sizeQtyChangeFlag == 1 && $getPo->cutting_status == 1) {
+                $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';
+                return $data;
+            }
+
             $mail = [];
             $logActivity = 0;
             if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty'] || $getPo->po_ex_fty != $input['po_ex_fty']){
@@ -544,10 +587,10 @@ class PoModifyController extends Controller
             $modifyPO->po_no = trim($modifyPO->po_no);
 
             $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
-            if ($getPo->cutting_status == 1) {
+            /*if ($getPo->cutting_status == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department';
                 return $data;
-            }
+            }*/
             if ($getPo->sent_commercial == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already sent to commercial, if you change anything please PO back to the commercial side!';
                 return $data;

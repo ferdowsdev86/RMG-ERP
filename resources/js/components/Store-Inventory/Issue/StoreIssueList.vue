@@ -89,6 +89,32 @@ export default {
                     textAlign: 'center'
                 },
                 {
+                    title: "Item Name",
+                    type: "text",
+                    key: "item_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Category",
+                    type: "select",
+                    options: [
+                        { value: 4, label: 'FTL' },
+                        { value: 5, label: 'Sample' },
+                        { value: 3, label: 'Size Side' },
+                        { value: 0, label: 'Bulk' },
+                    ],
+                    key: "requisition_type",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: this.renderCategory,
+                    width: '60px'
+                },
+                {
                     title: "Order",
                     type: "text",
                     key: "order_code",
@@ -176,7 +202,19 @@ export default {
     },
     created() { },
     computed: { },
-    methods: { }
+    methods: { 
+        renderCategory(row) {
+            if (row.requisition_type == 5) {
+                return `<span class="badge badge-danger">Sample</span>`;
+            } else if (row.requisition_type == 4) {
+                return `<span class="badge badge-success">FTL</span>`;
+            } else if (row.requisition_type == 3) {
+                return `<span class="badge badge-warning">Size Side</span>`;
+            } else {
+                return `<span class="badge badge-primary">Bulk</span>`;
+            }
+        },
+    }
 };
 </script>
 <style>

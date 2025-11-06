@@ -217,7 +217,7 @@ class SalaryReportController extends Controller
                     if($cusSalary != '' && $cusSalary->total_payable > $q->total_payable){
                         $q->old_ot_hour = $q->ot_hour;
                         $q->remain_ot_hour = $cusSalary->ot_hour;
-                        $q->ot_hour = $cusSalary->ot_hour - $q->ot_hour;
+                        $q->ot_hour = $cusSalary->ot_hour;
                         $q->others_adjust = ($cusSalary->tiffin_adjust+$cusSalary->night_adjust+$cusSalary->dinner_adjust+$cusSalary->iftar_adjust) - $q->others_adjust;
                         $q->tiffin_adjust = $cusSalary->tiffin_adjust;
                         $q->iftar_adjust = $cusSalary->iftar_adjust;
@@ -226,13 +226,8 @@ class SalaryReportController extends Controller
                         $q->old_total_payable = $q->total_payable;
                         $q->remain_total_payable = $cusSalary->total_payable;
                         $q->total_payable = $cusSalary->total_payable - $q->total_payable;
-                        $q->cash_payable = $q->total_payable;
-                        $q->bank_payable = 0;
-                        $q->food_deduct = 0;
-                        $q->others_deduct = 0;
-                        $q->attendance_bonus = 0;
-                        $q->tds = 0;
-                        $q->stamp = 0;
+                        $q->attendance_bonus = $cusSalary->attendance_bonus;
+                        $q->stamp = $cusSalary->stamp;
                         $q->pay_type = '';
                         return $q;
                     }

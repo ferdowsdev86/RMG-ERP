@@ -315,6 +315,9 @@ class PoModifyController extends Controller
             if($getPo->po_qty != $input['po_qty']) {
                 $sizeQtyChangeFlag = 1;
             }
+            if($getPo->po_no != $input['po_no']) {
+                $sizeQtyChangeFlag = 1;
+            }
 
             if ($sizeQtyChangeFlag == 1 && $getPo->cutting_status == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';

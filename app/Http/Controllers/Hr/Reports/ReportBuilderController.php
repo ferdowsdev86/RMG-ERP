@@ -182,11 +182,13 @@ class ReportBuilderController extends Controller
             $getArea = area_by_id();
             $getEmpType = emp_type_by_id();
             $departmentHeadStatus = 0;
+            $dGradeSeqNo = 0;
             $user = auth()->user();
             if (!$user->can('Attendance Report') && $user->can('Department Head')) {
                 $departmentHeadStatus = 1;
                 $departId = $user->employee->as_department_id;
-
+                $desigId = $user->employee->as_designation_id;
+                $dGradeSeqNo = $getDesignation[$desigId]['grade_sequence']??0;
                 $filter_data = [];
 
                 if (!$request->filled('department')) {
@@ -400,7 +402,9 @@ class ReportBuilderController extends Controller
             $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
                 return ($d->grade_sequence.$d->salary);
             })->values();
-
+            if($departmentHeadStatus == 1) {
+                $getData = $getData->where('grade_sequence', '<=', $dGradeSeqNo);
+            }
             $getData = $this->getEmployeeByFilterAll($input, $getData);
 
             $urldata = http_build_query($input) . "\n";

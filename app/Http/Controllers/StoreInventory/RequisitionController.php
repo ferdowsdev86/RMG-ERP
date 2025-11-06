@@ -884,6 +884,7 @@ class RequisitionController extends Controller
             'srd.item_id',
             'mci.item_name'
         )
+        ->distinct('sr.id')
         ->join('mbm_store_inventory.st_requisition_details as srd', 'srd.requisition_id', '=', 'sr.id')
         ->join('cuttingedgedb.mr_cat_item as mci', 'mci.id', '=', 'srd.item_id')
         ->where('sr.status', 0)
@@ -1254,6 +1255,8 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
+
+           $requisition->item_name = collect($requisition->details)->pluck('item_name')->unique()->implode(',') ?? '';
             // dd($requisition->details);
             $data['value'] = $requisition;
             $data['type'] = 'success';

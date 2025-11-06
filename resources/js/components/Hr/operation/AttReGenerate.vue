@@ -36,7 +36,7 @@
               </div>
             </div>
 
-            <div v-if="responseInitial?.data" class="col-6 pr-0">
+            <div v-if="modifyExcelFlag" class="col-6 pr-0">
               <a
                 :href="excelUrl('attendance')"
                 target="_blank"
@@ -187,6 +187,7 @@ export default {
       resultFlag: false,
       secondFlag: false,
       isProcessing: false,
+      modifyExcelFlag: false,
       progress: 0,
       lastOffset: 0,
       resultMsg: "",
@@ -231,6 +232,15 @@ export default {
         });
 
         this.responseInitial = data;
+        if(this.responseInitial?.data) {
+          this.modifyExcelFlag = true;
+          this.fields.ot_hour = this.responseInitial.data?.hour ?? null;
+          this.fields.max_ot_hour = this.responseInitial.data?.max_ot_hour ?? null;
+          if(this.fields.max_ot_hour == 0) {
+            this.fields.max_ot_hour = null;
+          }
+          this.fields.general_day_ot_hour = this.responseInitial.data?.general_hour ?? null;
+        }
         this.secondFlag = data.salary_status === 0;
       } catch {
         this.showError("Something went wrong, please try again!");
@@ -240,6 +250,7 @@ export default {
     },
 
     resetProcess() {
+      this.modifyExcelFlag = false;
       this.resultFlag = false;
       this.secondFlag = false;
       this.fields.max_ot_hour = null;
@@ -300,6 +311,7 @@ export default {
         this.resultMsg = "Process completed successfully. Please wait 10 minutes for salary processing.";
         this.isProcessing = false;
         this.initialFlag = false;
+        this.modifyExcelFlag = true;
       }
         
     },

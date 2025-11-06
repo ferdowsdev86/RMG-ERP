@@ -97,7 +97,11 @@ class ManagementReportBuilderController extends Controller
         }else{
             $shipFlag = 0;
         }
+        $fromToStatus = 0;
         if($shipFlag == 1){
+            if(empty($input['from_delivery_date']) && empty($input['to_delivery_date'])) {
+                $fromToStatus = 1;
+            }
             if($input['from_delivery_date'] == ''){
                 $input['from_delivery_date'] = date('Y-m-d');
             }
@@ -267,9 +271,12 @@ class ManagementReportBuilderController extends Controller
             });
 
         if($shipFlag == 1){
-           $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
-                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            });
+            if($fromToStatus == 0) {
+                $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
+                    $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                });
+            }
+           
         }else{
             $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
                 $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));

@@ -41,6 +41,7 @@ class SalarySheetCustomController extends Controller
             $data['salaryMin']     = 0;
             $data['salaryMax']     = Benefits::getSalaryRangeMax();
             $data['getYear']       = HrMonthlySalary::select('year')->distinct('year')->orderBy('year', 'desc')->pluck('year');
+            $data['e_sheet_status'] = DB::table('hr_system_setting')->select('e_sheet_status')->pluck('e_sheet_status')->first()??0;
             return view('hr.operation.salary.index', $data);
         } catch(\Exception $e) {
             return back()->with($e->getMessage());

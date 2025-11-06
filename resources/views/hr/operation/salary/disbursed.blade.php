@@ -581,6 +581,10 @@
                                                     if(isset($emp->partial_amount) && $emp->partial_amount > 0){
                                                         $salaryAdjustDeduct += $emp->partial_amount??0;
                                                     }
+
+                                                    if(isset($emp->old_total_payable) && $emp->old_total_payable > 0) {
+                                                        $salaryAdjustDeduct += $emp->old_total_payable??0;
+                                                    }
                                                 @endphp
                                                 {{ eng_to_bn(number_format($salaryAdjustDeduct,2)??'0.0') }}
                                                 
@@ -629,7 +633,9 @@
                                     </p>
                                 </td>
                                 <td style="text-align: center;">
-                                    
+                                    @if(isset($emp->old_total_payable) && $emp->old_total_payable > 0)
+                                    ({{ eng_to_bn(bn_money($emp->remain_total_payable)) }} - {{ eng_to_bn(bn_money($emp->old_total_payable)) }})
+                                    @endif
                                     {{ eng_to_bn(bn_money($emp->total_payable)) }}
                                     @if(isset($input['pay_status']) && ($input['pay_status'] == 'dbbl' || $input['pay_status'] == 'cash'))
                                         @if(isset($emp->pay_status) && $emp->pay_status == 3)

@@ -220,7 +220,7 @@
                                 </div>
                             </div>
 
-                            <!-- Left Side End:: Search Input Fileds -->
+                            <!-- Left Side End:: Search Input Fields -->
 
                             <!-- Right Side Start:: Report Type & Table Column Selection -->
                             <div class="col-md-6">
@@ -291,7 +291,10 @@
                         </div>
 
                         <div class="row">
-                            <div class="col">
+                            <div class="col-9">
+                                <h4 class="text-center text-red">The shipment schedule will be sent only for the following order types: <br>“ Bulk, Sample, Combine, SMS, Sample Courier, 2nd Quality, and Excess Quantity.”</h4>
+                            </div>
+                            <div class="col-3">
                                 <div class="form-group text-center pull-right">
                                     <button type="button"
                                         class="btn btn-success"

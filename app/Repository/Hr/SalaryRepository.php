@@ -1661,7 +1661,7 @@ class SalaryRepository implements SalaryInterface
                     $empBasic->bonusAdjust = isset($getAdj[$salary->as_id])?($getAdj[$salary->as_id]->bonus_adjust??0):0;
                     $empBasic->partialBankAmount = isset($getPartialSalary[$asId])?($getPartialSalary[$asId]->bank_payable??0):0;
 
-                    $empBasic->totalPayable = (int)($totalPayable+$otAmountNew+$allNewBill);
+                    $empBasic->totalPayable = ceil((float)($totalPayable+$otAmountNew+$allNewBill));
                     $getBankCash = $this->getEmployeeSalaryCashBank((array)$empBasic);
 
                     // adjustment

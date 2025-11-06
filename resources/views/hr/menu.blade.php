@@ -481,7 +481,7 @@
       @endif
 
 
-      @if(auth()->user()->canany(['Monthly OT','Monthly MMR','Shift Roster','Monthly Increment','Attendance Summary Report','Fixed Salary Sheet','Manual Attendance Report', 'Attendance Report','Outside List','Attendance Consecutive Report','Event History','Group Attendance','Leave Log', 'Salary Report','Bonus Report', 'Summary Report', 'E OT Payment']))
+      @if(auth()->user()->canany(['Monthly OT','Monthly MMR','Shift Roster','Monthly Increment','Attendance Summary Report','Fixed Salary Sheet','Manual Attendance Report', 'Attendance Report','Outside List','Attendance Consecutive Report','Event History','Group Attendance','Leave Log', 'Salary Report','Bonus Report', 'Summary Report', 'E OT Payment', 'Department Head']))
       <li class="@if($segment2 == 'reports') active @endif">
          <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -521,7 +521,7 @@
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
 
             @endif
-            @if($user->canany(['Attendance Report']))
+            @if($user->canany(['Attendance Report', 'Department Head']))
             <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('hr/reports/builder') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
             @endif
             @if($user->can('Bill Announcement'))

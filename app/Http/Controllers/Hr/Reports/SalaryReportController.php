@@ -205,6 +205,34 @@ class SalaryReportController extends Controller
         try {
             // dd($request->all());
             $getSalary = $this->processSalary($request);
+            if(isset($request->sheet) && $request->sheet == 2){
+                $getSalary = collect($getSalary)->sortBy('serial');
+                $requestCustom = $request->all();
+                $requestCustom['salary_type'] = 'o-et';
+                $getCusSalary = $this->salary->getSalaryByMonth($requestCustom);
+
+                $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+                $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                    $cusSalary = $getCusSalary[$q->as_id]??'';
+                    if($cusSalary != '' && $cusSalary->total_payable > $q->total_payable){
+                        $q->old_ot_hour = $q->ot_hour;
+                        $q->remain_ot_hour = $cusSalary->ot_hour;
+                        $q->ot_hour = $cusSalary->ot_hour;
+                        $q->others_adjust = ($cusSalary->tiffin_adjust+$cusSalary->night_adjust+$cusSalary->dinner_adjust+$cusSalary->iftar_adjust) - $q->others_adjust;
+                        $q->tiffin_adjust = $cusSalary->tiffin_adjust;
+                        $q->iftar_adjust = $cusSalary->iftar_adjust;
+                        $q->night_adjust = $cusSalary->night_adjust;
+                        $q->dinner_adjust = $cusSalary->dinner_adjust;
+                        $q->old_total_payable = $q->total_payable;
+                        $q->remain_total_payable = $cusSalary->total_payable;
+                        $q->total_payable = $cusSalary->total_payable - $q->total_payable;
+                        $q->attendance_bonus = $cusSalary->attendance_bonus;
+                        $q->stamp = $cusSalary->stamp;
+                        $q->pay_type = '';
+                        return $q;
+                    }
+                })->filter();
+            }
             $getSalary = collect($getSalary)->sortBy('serial');
 
             $getEmpIds = collect($getSalary)->pluck('as_id');

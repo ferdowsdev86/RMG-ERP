@@ -69,6 +69,7 @@ class SupplierPaymentService
 
     public function billingList($request)
     {
+        // dd($request->all());
         // dd($request->adv_adj);
         //dd(count($request->unit_id));
         if ($request->bill_type == 'PO Advance') {
@@ -163,7 +164,7 @@ class SupplierPaymentService
 
             return $data;
         }
-
+        // dd($payment_list);
         if(!$payment_list->isEmpty())
         {
             $po_advance = [];
@@ -175,26 +176,32 @@ class SupplierPaymentService
                 ->whereIn('purchase_order_id',collect($payment_list)->pluck('purchase_order_id')->unique()->filter()->all())
                 ->get())->groupBy('purchase_order_id')->map(function($q){
                     //return ['paid_amount' => collect($q)->sum('paid_amount'),'balance' => collect($q)->sum('paid_amount')];
-                    $paid_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
-                    $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + collect($q)->sum('tax_amount');
                     $adv_vat = collect($q)->sum('vat_amount');
                     $adv_tax = collect($q)->sum('tax_amount');
+                    $total_ait_provision = collect($q)->sum('total_ait_provision');
+                    $last_tax_amount = collect($q)->sum('last_tax_amount');
+
+                    $paid_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
+                    $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
                     return [
                         'paid_amount' => $paid_amount,
                         'balance' => $balance_amount,
                         'adv_vat' => $adv_vat,
-                        'adv_tax' => $adv_tax,
+                        'adv_tax' => $total_ait_provision > 0 ? $total_ait_provision : $adv_tax,
+                        'total_ait_provision' => $total_ait_provision,
+                        'last_tax_amount' => $last_tax_amount,
                     ];
                 })->all();
             }
-            // dd($payment_list);
+            
             foreach ($payment_list as $key => $item) {
                 $adv_vat_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_vat'] : 0;
                 $adv_tax_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_tax'] : 0;
+                $total_ait_provision_adv = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['total_ait_provision'] : 0;
                 $vat_amount = $tax_amount = $tax_pct = 0;
                 if($item->bill_type == 'po-advance'){
                     $vat_amount = $item->vat_amount;
-                    $tax_amount = $item->tax_amount;
+                    $tax_amount = $item->total_ait_provision > 0 ? $item->tax_amount - $item->total_ait_provision : $item->tax_amount;
                 } else {
                     $vat_amount = $item->vat_amount ? $item->vat_amount - $adv_vat_amount : 0;
                     $tax_amount = $item->tax_amount ? $item->tax_amount - $adv_tax_amount : 0;
@@ -204,12 +211,17 @@ class SupplierPaymentService
                     $po_inf = $item->relPurchaseOrder;
                     $purchase_price = $po_inf->total_price;
                     $tax_p = $po_inf->tax_percentage;
-                    $tax_a = $po_inf->tax;
+                    if($request->adv_adj){
+                        $tax_a = $total_ait_provision_adv > 0 ? $total_ait_provision_adv : $po_inf->tax;
+                    } else {
+                        $tax_a = $po_inf->tax - $total_ait_provision_adv;
+                    }
+                    
                     $vat_a = $po_inf->vat;
                     if($tax_p > 0){
                         $tax_pct = $tax_p;
                     }
-                    if($tax_a > 0){
+                    if($item->total_ait_provision == 0 && $tax_a > 0){
                         $tax_amount = $tax_a;
                         if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
                             $tax_amount = ($tax_a / $purchase_price) * $item->sub_total_amount;
@@ -241,8 +253,9 @@ class SupplierPaymentService
                 $bill->vat_amount = $vat_amount;
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->tax_pct = $tax_pct;
-                $bill->tax = $tax_amount ?? 0;
+                $bill->tax = $tax_amount + $item->total_ait_provision ?? 0;
                 $bill->tax_amount = $tax_amount;
+                $bill->last_tax_amount = $item->last_tax_amount;
                 $bill->tax_paid = $item->tax_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
                 $bill->paid_amount = $item->paid_amount ?? 0;
@@ -251,22 +264,22 @@ class SupplierPaymentService
                 {
                     $bill->amount = $item->sub_total_amount;
                     $bill->advance_amount = 0;
-                    $bill->due_amount = $item->total_amount - $item->paid_amount;//+$bill->vat_amount+$bill->tax_amount);
-                    $bill->payable_amount = $item->sub_total_amount - $vat_amount - $tax_amount - $item->paid_amount;
+                    $bill->due_amount = $item->total_amount - $item->paid_amount - $item->total_ait_provision;
+                    $bill->payable_amount = $item->sub_total_amount - $item->total_ait_provision - $vat_amount - $tax_amount - $item->paid_amount;
                 }else{
                     if(isset($po_advance[$item->purchase_order_id]))
                     {
                         $bill->amount = $item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount);
                         $bill->advance_amount = $po_advance[$item->purchase_order_id]['paid_amount'];
-                        //$bill->due_amount = $item->total_amount - ($item->paid_amount + $bill->vat_amount+$bill->tax_amount + $po_advance[$item->purchase_order_id]['balance']);
                         $bill->due_amount = $item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance']);
                         $bill->payable_amount = $bill->bill_amount - ($vat_amount+$tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount);
                         $po_advance[$item->purchase_order_id]['balance'] = 0;
                     }else{
                         $bill->amount = $item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount);
                         $bill->advance_amount = 0;
-                        $bill->due_amount = $item->total_amount - $item->paid_amount;//+$bill->vat_amount+$bill->tax_amount
+                        $bill->due_amount = $item->total_amount - $item->paid_amount;
                         $bill->payable_amount = $bill->sub_total_amount - ($tax_amount+$bill->paid_amount);
+                        // dd($bill->id);
                     }
                 }
                 $bill->advance_adjustment = $item->advance_adjustment;
@@ -276,7 +289,7 @@ class SupplierPaymentService
                 $bill->compliance_status = $item->relPurchaseOrder->compliance_status;
                 if($bill_type == 'po' && $request->adv_adj){
                     if($bill->advance_amount > 0){
-                        $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment;
+                        $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment - $total_ait_provision_adv;
                         $data[] = $bill;
                     }
                 } else {
@@ -289,7 +302,7 @@ class SupplierPaymentService
 
     public function store($request)
     {
-        // dd($request->bills);
+        // dd($request->all());
         $request['supplier_id']     = $request->supplier_id['id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
@@ -663,6 +676,7 @@ class SupplierPaymentService
                 {
                     $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment :: '.$request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
                     // dd($journal['entry']->id);
+                    // dd($journal);
                     if($journal['success'] == true)
                     {
                         $journal_ids[] = [
@@ -906,27 +920,6 @@ class SupplierPaymentService
                                 }
 
                                 $cheque_register = ChequeRegister::updateOrCreate($cr_data, $update_data);
-
-                                // $cheque_register = ChequeRegister::create([
-                                //     'bank_account_id' => $request->bank_account_id,
-                                //     'entry_id' =>  $journal['entry']->id,
-                                //     'supplier_ledger_id' => null,
-                                //     'cheque_number' => $cheque_book_page->page_number,
-                                //     'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
-                                //     'source' => 'payment',
-                                //     'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
-                                //     'debit_credit' => 'C',
-                                //     'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
-                                //     'narration' => $request->notes,
-                                //     'cheque_book_page_id' => $cheque_book_page->id,
-                                //     'subject_type' => 'App\Models\PmsModels\Suppliers',
-                                //     'subject_id' => $request->supplier_id,
-                                //     'vat'=> $request->vat_amount,
-                                //     'tax'=> $request->tax_amount,
-                                //     'beneficiary'=> $request->beneficiary ? $request->beneficiary : ($request->cheque_type == 'Cash' ? 'CASH' : $supplier_name),
-                                //     'json_journal' => json_encode($journal_ids)
-                                // ]);
-
                                 if($cheque_register){
                                     $cbp = ChequeBookPage::find($cheque_book_page->id);
                                     $cbp->json_journal = json_encode($journal_ids);
@@ -967,7 +960,9 @@ class SupplierPaymentService
                                 }
 
                                 if($bill['tax_amount'] > 0){
-                                    $supplier_bill->tax_amount = $bill['tax_amount'];
+                                    $supplier_bill->tax_amount = $bill['tax'];
+                                    $supplier_bill->last_tax_amount = $bill['tax_amount'];
+                                    $supplier_bill->total_ait_provision = $supplier_bill->total_ait_provision + $supplier_bill->last_tax_amount;
                                 }
 
                                 $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
@@ -1033,7 +1028,7 @@ class SupplierPaymentService
                                 ]);
                             }
                         }
-
+                        // dd($journal_ids);
                         if(count($journal_ids) > 0){
                             $coa_id = '';
                             $j_amount = 0;
@@ -1047,15 +1042,10 @@ class SupplierPaymentService
                                     $coa_id = $items ? $items->chart_of_account_id : '';
                                     $j_amount = $items ? $items->amount : 0;
                                 }
-                                
+                                // dd($bill_type);
                                 if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
                                     //dd($request->bank_account_id);
-                                    $supplier_ledger = SupplierLedgers::updateOrCreate([
-                                        'supplier_id' => $request->supplier_id,
-                                        'debit' => $j_amount,
-                                        'entry_id' => $entry_id,
-                                        'coa_id' => $coa_id,
-                                    ],[
+                                    $supplier_ledger = SupplierLedgers::create([
                                         'supplier_id' => $request->supplier_id,
                                         'supplier_payment_id' => 0,
                                         'date' => date('Y-m-d',strtotime($request->date_time)),
@@ -1167,7 +1157,7 @@ class SupplierPaymentService
     }
 
     public function ait_provision_journal($bills, $type, $supplier_id, $exchangeRateId){
-        // dd($bills, $type, $supplier_id, $exchangeRateId);
+        // dd($bills);
         $supplier = DB::table('pms.suppliers')->where('id', $supplier_id)->first();
         foreach($bills as $rbill){
             $bpobill = DB::table('pms.purchase_orders')->where('id', $rbill['po_id'])->first();
@@ -1188,25 +1178,25 @@ class SupplierPaymentService
                 if($type == 'advance'){
                     $remarks = 'AIT Provision';
                     $ait_amount = 0;
-                    if($bpobill->vat > 0){
-                        $ait_amount += $bpobill->vat;
+                    if($rbill['vat_amount'] > 0){
+                        $ait_amount += $rbill['vat_amount'];
                         $ait_entry_data[] = [
                             'cost_centre_id' => $bpobill->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['vat_payable'],
                             'debit' => 0,
-                            'credit' => $bpobill->vat,
+                            'credit' => $rbill['vat_amount'],
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $rbill['id']
                         ];
                     }
-                    if($bpobill->tax > 0){
-                        $ait_amount += $bpobill->tax;
+                    if($rbill['tax_amount'] > 0){
+                        $ait_amount += $rbill['tax_amount'];
                         $ait_entry_data[] = [
                             'cost_centre_id' => $bpobill->cost_centre_id,
                             'chart_of_account_id' => accountDefaultSettings()['tax_payable'],
                             'debit' => 0,
-                            'credit' => $bpobill->tax,
+                            'credit' => $rbill['tax_amount'],
                             'narration' => 'AIT Provision',
                             'type' => 'po-bill-ait-provision',
                             'source' => $rbill['id']
@@ -1222,8 +1212,8 @@ class SupplierPaymentService
                             ['key'=> 'PO REFERENCE NO','value'=> $bpobill->reference_no],
                             ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
-                            ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bpobill->vat,2,'.',',')],
-                            ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($bpobill->tax,2,'.',',')],
+                            ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($rbill['vat_amount'],2,'.',',')],
+                            ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($rbill['tax_amount'],2,'.',',')],
                             ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($rbill['bill_amount'],2,'.',',')],
                             ['key'=> 'DATE','value'=> date('d-M-y',strtotime($rbill['bill_date']))],
                         ],
@@ -1332,7 +1322,32 @@ class SupplierPaymentService
                     ];
                 }
 
-                saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $remarks, $ait_entry_data, $exchangeRateId, 0, 0, 0,getCostCentreCompany($rbill['cost_center_id']), $ait_json_data);
+                $journal = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $remarks, $ait_entry_data, $exchangeRateId, 0, 0, 0,getCostCentreCompany($rbill['cost_center_id']), $ait_json_data);
+                //update supplier ledger as well
+                if($journal['success'] == true){
+                    $items = EntryItem::whereEntryId($journal['entry']->id)->get();
+                    foreach($items as $item){
+                        SupplierLedgers::create([
+                            'supplier_id' => $supplier->id,
+                            'supplier_payment_id' => 0,
+                            'date' => date('Y-m-d',strtotime($journal['entry']->date)),
+                            'exchange_rate_id' => $exchangeRateId,
+                            'opening_balance' => 0,
+                            'debit' => $item->debit_credit == 'D' ? $item->amount : 0,
+                            'credit' => $item->debit_credit == 'C' ? $item->amount : 0,
+                            'closing_balance' => 0,
+                            'payment_type' => 'cash',
+                            'payment_details' => 'Advance AIT Provision',
+                            'notes' => $journal['entry']->notes,
+                            'bank_account_id' => 0,
+                            'supplier_type' => 2,
+                            'entry_id' => $journal['entry']->id,
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'coa_id' => $item->debit_credit == 'D' ? $item->chart_of_account_id : ($item->debit_credit == 'C' ? $item->chart_of_account_id : NULL)
+                        ]);
+                    }
+                }
             }
         }
     }

@@ -980,9 +980,12 @@ class BillingMasterController extends BaseController
                     $adv_check = SupplierPayment::where('purchase_order_id', $bill->purchase_order->id)->where('bill_type', 'po-advance')->get();
                     $clc_adv_check = collect($adv_check);
                     $adv_tax = $clc_adv_check->sum('tax_amount');
+                    $adv_last_tax_amount = $clc_adv_check->sum('last_tax_amount');
+                    $total_ait_provision = $clc_adv_check->sum('total_ait_provision');
                     $adv_vat = $clc_adv_check->sum('vat_amount');
                     $adv_payment = $clc_adv_check->sum('paid_amount');
-                    $rest_amount = $bill->bill_amount - $adv_payment - $adv_vat - $adv_tax;
+                    $rest_amount = $bill->bill_amount - $adv_payment - $adv_vat - ($adv_last_tax_amount > 0 ? $adv_last_tax_amount : $adv_tax);
+                    // dd($rest_amount);
                     
                     if($bill->purchase_order->vat > 0){
                         $ait_vat = $bill->purchase_order->vat;
@@ -1005,10 +1008,14 @@ class BillingMasterController extends BaseController
                     }
                     if($bill->purchase_order->tax > 0){
                         $ait_tax = $bill->purchase_order->tax;
-                        if($bill->purchase_order->tax_percentage > 0){
-                            $ait_tax = $rest_amount * ($bill->purchase_order->tax_percentage/100);
-                        } else if($rest_amount <> $bill->purchase_order->total_price){
-                            $ait_tax = ($bill->purchase_order->tax / $bill->purchase_order->total_price) * $rest_amount;
+                        if($total_ait_provision > 0){
+                            $ait_tax = $adv_tax - $total_ait_provision;
+                        } else {
+                            if($bill->purchase_order->tax_percentage > 0){
+                                $ait_tax = $rest_amount * ($bill->purchase_order->tax_percentage/100);
+                            } else if($rest_amount <> $bill->purchase_order->total_price){
+                                $ait_tax = ($bill->purchase_order->tax / $bill->purchase_order->total_price) * $rest_amount;
+                            }    
                         }
 
                         $ait_amount += $ait_tax;

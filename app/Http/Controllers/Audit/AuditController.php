@@ -541,6 +541,7 @@ class AuditController extends Controller{
             DB::raw("CONCAT(coa.code, ' - ', coa.name) as name")
         )
         ->groupBy('ei.chart_of_account_id')
+        ->orderBy('ei.debit_credit', 'desc')
         ->orderBy('coa.code', 'asc')
         ->get();
         $data['data'] = [
@@ -567,6 +568,7 @@ class AuditController extends Controller{
     }
 
     public function entryUpdate(Request $req){
+        // dd($req->all());
         $data['success'] = false;
         DB::beginTransaction();
         try{
@@ -574,10 +576,17 @@ class AuditController extends Controller{
                 $entry = AuditEntry::find($ent['id']);
                 $entry->debit = collect($ent['items'])->where('debit_credit', 'D')->sum('amount');
                 $entry->credit = collect($ent['items'])->where('debit_credit', 'C')->sum('amount');
+                $entry->unit_id = $ent['unit_id'];
+                $entry->notes = $ent['notes'];
+                $entry->date = $ent['date'];
                 if($entry->save()){
                     foreach($ent['items'] as $ftc){
                         $entry_item = AuditEntryItem::find($ftc['id']);
                         $entry_item->amount = $ftc['amount'];
+                        $entry_item->cost_centre_id = $ftc['cost_centre_id'];
+                        $entry_item->chart_of_account_id = $ftc['chart_of_account_id'];
+                        $entry_item->narration = $ftc['narration'];
+                        $entry_item->unit_id = $ent['unit_id'];
                         if($entry_item->save()){
 
                         } else {
@@ -923,7 +932,7 @@ class AuditController extends Controller{
         // Define source and target table names
         $sourceTable = 'pms.entries';
         $targetTable = 'pms.audit_entries';
-
+        
         // Step 1: Get all column names
         // $columns = Schema::getColumnListing($sourceTable);
         $columns = Schema::connection('pms')->getColumnListing('entries');

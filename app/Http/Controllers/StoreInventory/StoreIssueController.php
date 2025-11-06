@@ -135,8 +135,9 @@ class StoreIssueController extends Controller
             ->leftJoin('users as u', 'r.approve_by','u.id')
             ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
             ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
-            ->select('r.requisition_no', 'r.requisition_date', 'i.issue_qty','mat.mcat_name as item_category','u.name as approval_name','i.issue_no',
-            'b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code',
+            ->leftJoin('mr_cat_item as mci', 'sid.item_id', 'mci.id')
+            ->select('r.requisition_no', 'r.requisition_type', 'r.requisition_date', 'i.issue_qty','mat.mcat_name as item_category','u.name as approval_name','i.issue_no',
+            'b.b_shortname as buyer_name', 'sid.clr_id', 'mci.item_name','i.issue_date','s.stl_no', 'o.order_code',
             'i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'),
             DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'),
             DB::raw("(SELECT as_name FROM hr_as_basic_info WHERE hr_as_basic_info.as_id = i.employee_id) as issued_to"),
@@ -230,6 +231,8 @@ class StoreIssueController extends Controller
                 }
             });
         // dd($query->get());
+        // dd($query->get()[0]);
+
         // Fetch additional data
         $buyer = buyer_by_id();
         $itemCat = item_category_by_id();

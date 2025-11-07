@@ -277,15 +277,16 @@ class PoModifyController extends Controller
                     return $data;
                 }
             }
+
             $getSize = collect(size_by_id())->pluck('mr_product_pallete_name', 'id');
             // size qty check 
             $poSizeNameWiseQty = DB::table('mr_po_size_qty as psq')
                 ->select('psq.id', 'psq.mr_product_size_id', 'ps.mr_product_pallete_name', 'psq.qty')
                 ->leftJoin('mr_product_size as ps', 'psq.mr_product_size_id', '=', 'ps.id')
-                ->where('psq.po_id', $checkPo->po_id)
+                ->where('psq.po_id', $getPo->po_id)
                 ->get()
                 ->keyBy('mr_product_pallete_name');
-
+            
             $sizeQtyChangeFlag = 0;
 
             foreach ($input["size_group"] as $size_value) {

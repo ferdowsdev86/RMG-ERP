@@ -519,6 +519,7 @@ class LaysheetController extends Controller
         })
         ->when(count($color_ids) > 0,fn($q) => $q->whereIn('sid.clr_id',$color_ids))
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
+        ->where("si.roll_stage",99)
         ->groupBy('si.roll')
         ->get())->unique('roll_no')->values();
         return response()->json($inventory_rolls);

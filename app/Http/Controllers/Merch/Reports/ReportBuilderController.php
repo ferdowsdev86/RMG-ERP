@@ -3078,7 +3078,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                // ->whereIn('a.order_type', [1,3,5])
+                ->whereIn('a.order_type', [1,2,3,5,6,7,9])
                 // ->unique('a.order_id')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
@@ -3175,7 +3175,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                // ->whereIn('a.order_type', [1,3,5])
+                ->whereIn('a.order_type', [1,2,3,5,6,7,9])
                 // ->unique('a.order_id')
                 ->groupBy('a.order_id')
                 ->orderBy('a.order_year', 'desc')

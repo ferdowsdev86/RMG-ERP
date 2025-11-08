@@ -228,7 +228,27 @@ class AttendanceOperationController extends Controller
                     $tableName = 'hr_att_temp';
                 }
             }*/
-            $attData = DB::table($tableName)
+        if(!empty($request['report_from'])) {
+            $month = date('m', strtotime($request['report_from']));
+            $year = date('Y', strtotime($request['report_from']));
+
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                        ->on('sml.s_month', '=', 'sa.month')
+                        ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $request['unit'])
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
+                ->exists();
+
+            if($checkModifyAtt) {
+                $tableName = 'hr_att_modification';
+            }
+        }
+        $attData = DB::table($tableName)
             ->select($tableName.'.*', 'b.as_ot', 'b.as_oracle_code', 'b.as_id', 'b.associate_id', 'b.as_name', 'b.as_designation_id', 'b.as_department_id')
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())

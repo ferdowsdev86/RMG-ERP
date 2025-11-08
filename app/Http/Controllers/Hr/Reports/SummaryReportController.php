@@ -123,6 +123,19 @@ class SummaryReportController extends Controller
             }
 
             $tableName = get_att_table($request['unit']).' AS a';
+            if(!empty($input['from_date'])) {
+                $month = date('m', strtotime($input['from_date']));
+                $year = date('Y', strtotime($input['from_date']));
+                $checkModifyAtt = DB::table('hr_salary_modify_log')
+                    ->where('unit_id', $request['unit'])
+                    ->where('s_month', $month)
+                    ->where('s_year', $year)
+                    ->where('status', 2)
+                    ->exists();
+                if($checkModifyAtt) {
+                    $tableName = 'hr_att_modification AS a';
+                }
+            }
 
             if($input['report_type'] == 'ot' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'ot_levis'){
                 if(auth()->user()->hasRole('Buyer Mode')){
@@ -582,6 +595,19 @@ class SummaryReportController extends Controller
     {
 
         $tableName = get_att_table($input['unit']).' AS a';
+        if(!empty($input['from_date'])) {
+            $month = date('m', strtotime($input['from_date']));
+            $year = date('Y', strtotime($input['from_date']));
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $input['unit'])
+                ->where('s_month', $month)
+                ->where('s_year', $year)
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                $tableName = 'hr_att_modification AS a';
+            }
+        }
         // get Employee
         $getEmployee = DB::table('hr_as_basic_info')
             ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_designation_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_line_id', 'as_floor_id', 'as_oracle_sl', 'temp_id', 'as_doj')

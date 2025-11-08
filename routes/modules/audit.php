@@ -2,6 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 
+//ledger report
+Route::get('mbm-accounts/report/ledger-report', 'Audit\AccountGroupWiseLedgerController@index');
+Route::post('mbm-accounts/report/ledger-report-data','Audit\AccountGroupWiseLedgerController@report_data');
+Route::get('mbm-accounts/report/ledger-report-unit-list','Audit\AccountGroupWiseLedgerController@unit_list');
+// Route::get('ledger-report-cost-center-list/{unit_id}','Audit\AccountGroupWiseLedgerController@cost_center_list');
+Route::get('mbm-accounts/report/ledger-report-account-group-list','Audit\AccountGroupWiseLedgerController@account_group_list');
+Route::get('mbm-accounts/report/ledger-report-account-group-wise-coa-list/{id}','Audit\AccountGroupWiseLedgerController@account_group_wise_coa_list');
+Route::get('mbm-accounts/report/ledger-report-coa-list','Audit\AccountGroupWiseLedgerController@coa_list');
+
 Route::prefix('audit')->as('audit.')->group(function (){
     Route::get('/', 'Audit\AuditController@index');
     Route::get('data-transfer', 'Audit\AuditController@dataTransfer');

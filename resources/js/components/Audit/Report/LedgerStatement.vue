@@ -1,7 +1,7 @@
 <template>
   <div class="card">
     <div class="card-header py-1 d-flex align-items-center justify-content-between">
-      <h3 class="card-title mb-0">Ledger Statement</h3>
+      <h3 class="card-title mb-0 no-print">Ledger Statement</h3>
       <div class="card-toolbar">
         <button class="btn btn-success no-print btn-sm" @click="downloadXlsx">
           <i class="fa fa-download"></i>
@@ -132,6 +132,13 @@
             border="1"
           >
             <thead>
+              <tr>
+                <td colspan="9" class="text-center border-0">
+                  <h2>Ledger Statement - Report</h2>
+                  <h3>{{ period }}</h3>
+                  <h4>{{ ledgerGroup }}</h4>
+                </td>
+              </tr>
               <tr class="text-center bg-primary">
                 <th width="50"><strong>Sl</strong></th>
                 <td width="100"><strong>Date</strong></td>
@@ -262,6 +269,8 @@ export default {
     return {
       loader: false,
       journalModal: false,
+      period: "",
+      ledgerGroup: "",
       units: [],
       cost_centers: [],
       unit_cost_centers: [],
@@ -305,6 +314,18 @@ export default {
           console.log(rsp);
           this.rspData = rsp.data;
           this.grand_ob = rsp.data.grand_ob;
+          this.period = "For the Period of " + rsp.data.from + " To " + rsp.data.to;
+          let coa = rsp.data.coa;
+          this.ledgerGroup =
+            "[" +
+            coa?.account_group?.code +
+            "]" +
+            coa?.account_group?.name +
+            " [" +
+            coa?.code +
+            "]" +
+            coa?.name;
+          console.log(coa);
           this.loader = false;
         })
         .catch((err) => {
@@ -373,5 +394,13 @@ export default {
 <style>
 .iq-top-navbar {
   z-index: 0 !important;
+}
+.border-0 {
+  border: none !important;
+}
+@media print {
+  a {
+    text-decoration: none !important;
+  }
 }
 </style>

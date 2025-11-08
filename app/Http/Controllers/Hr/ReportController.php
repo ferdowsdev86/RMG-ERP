@@ -126,12 +126,24 @@ class ReportController extends Controller
             $months[$max->format('Y-m')] = $max->format('M, y');
             $max = $max->subMonth(1);
         }
+        $monthS = $start_date->format('m');
+        $yearS = $start_date->format('Y');
+        $modifyLogs = DB::table('hr_salary_modify_log')
+            ->whereIn('unit_id', $att_table)
+            ->where('s_month', $monthS)
+            ->where('s_year', $yearS)
+            ->where('status', 2)
+            ->pluck('unit_id')
+            ->toArray();
 
-        foreach ( $att_table as $key => $u) {
+        foreach ($att_table as $key => $u) {
             if(in_array($u, auth()->user()->unit_permissions())){
 
                 $table = get_att_table($u);
-
+                if (in_array($u, $modifyLogs)) {
+                    $table = 'hr_att_modification';
+                }
+                
                 $data[$u] = DB::table($table)
                     ->select(
                         DB::raw('sum(ot_hour) as total_ot'),

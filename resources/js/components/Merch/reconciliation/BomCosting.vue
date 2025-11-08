@@ -134,7 +134,7 @@
                                             <th rowspan="2" width="6%" class="text-center vertical-align sticky-left-col" style="background: #f0f8ff;">Item</th>
                                             <th rowspan="2" width="12%" class="text-center vertical-align">Supplier</th>
                                             <th colspan="6" class="text-center vertical-align">Pre Costing</th>
-                                            <th colspan="8" class="text-center vertical-align">Booking/PI</th>
+                                            <th colspan="9" class="text-center vertical-align">Booking/PI</th>
                                         </tr>
                                         <tr>
                                             <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
@@ -149,7 +149,8 @@
                                             <th width="6%" class="text-center highlight" nowrap> Per GMT Price Collection</th>
                                             <th width="6%" class="text-center highlight-light" nowrap> Per GMT Price</th>
                                             <th width="6%" class="text-center">Divi</th>
-                                            <th width="6%" class="text-center">Total&nbsp;Value</th>
+                                            <th width="6%" class="text-center highlight" nowrap>Total Value Collection</th>
+                                            <th width="6%" class="text-center" nowrap>Total Value</th>
                                             <th width="10%" class="text-center" nowrap>Booking/PI</th>
                                         </tr>
                                     </thead>
@@ -162,7 +163,7 @@
                                                     <p class="nowrap">{{ bom.sup_name }}</p>
                                                     <p class="nowrap">{{ bom.art_name }}</p>
                                                 </td>
-                                                <td>{{ bom.consumption }}</td>
+                                                <td>{{ bom.unit_consumption }}</td>
                                                 <td>{{ bom.uom }}</td>
                                                 <td>{{ bom.precost_unit_price }}</td>
                                                 <td class="text-right">{{ bom.total_price }}</td>
@@ -170,24 +171,30 @@
                                                 <td>{{ bom.precost_value }}</td>
                                                 <td :class="bom.pi_info.length == 0?'highlight':''">
                                                     <template v-if="bom.pi_info.length == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_consumption" style="width:100px;">
+                                                        <input type="text" class="form-control" @input="onChangeConsumption(bom)" v-model="bom.pi_consumption" style="width:100px;">
                                                     </template>
                                                     <p v-else>{{ bom.pi_consumption }}</p>
                                                 </td>
                                                 <td :class="bom.pi_info.length == 0?'highlight':''">
-                                                    <template v-if="bom.pi_info.length == 0">
-                                                        <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.pi_qty" style="width:100px;">
+                                                    <template >
+                                                        <input type="text" class="form-control" @input="onChangeQty(bom)" v-model="bom.pi_qty" style="width:100px;">
                                                     </template>
-                                                    <p v-else>{{ bom.pi_qty }}</p>
+                                                    <!-- <p v-else>{{ bom.pi_qty }}</p> -->
                                                 </td>
-                                                <td>{{ bom.pi_unit_price }}</td>
+                                                <td class="highlight">
+                                                    <template v-if="bom.pi_info.length == 0">
+                                                        <input type="text" class="form-control" @input="onChangeUnitPrice(bom)" v-model="bom.pi_unit_price" style="width:100px;">
+                                                    </template>
+                                                    <p v-else>{{ bom.pi_unit_price }}</p>
+                                                </td>
                                                 
                                                 <td class="highlight">
-                                                    <input type="text" class="form-control" @input="onChangeCorrection(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
+                                                    <input type="text" class="form-control" @input="onChangeGmtPrice(bom)" v-model="bom.post_price" style="width:100%;" :disabled="(bom.pi_consumption == 0 || bom.pi_qty == 0) && bom.pi_info.length == 0">
                                                 </td>
                                                 <td class="highlight-light">{{ bom.pi_total_price }}</td>
                                                 <td :class="parseFloat(bom.price_diff) < 0?'text-red':''">{{ bom.price_diff }}</td>
-                                                <td>{{ Math.round(bom.pi_value).toFixed(2) }}</td>
+                                                <td class="highlight">{{ parseFloat(bom.post_value).toFixed(2) }}</td>
+                                                <td>{{ parseFloat(bom.pi_value).toFixed(2) }}</td>
                                                 <td>
                                                     <p class="nowrap" v-for="pi in bom.pi_info">
                                                         <a class="text-primary" target="_blank" :href="url+'/merch/proforma_invoice/pi_report/'+pi.id">{{ pi.pi_no }}</a>
@@ -221,7 +228,7 @@
                                                 <b :class="(summary.trims_bom - pi_summary.trims_cost) < 0?'text-red':'text-success'">{{ (summary.trims_bom - pi_summary.trims_cost).toFixed(4) }}</b>
                                             </td>
                                         </tr>
-                                        <tr v-for="sp in sp_costing" v-if="sp.unit_price > 0">
+                                        <tr v-for="sp in sp_costing" v-if="sp_costing.length > 0">
                                             <td class="sticky-left-col" colspan="2"><b>{{ sp.opr_name }}</b></td>
                                             <td></td>
                                             <td></td>
@@ -231,7 +238,10 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ sp.unit_price }}</b></td>
+                                            <td class="text-right">
+                                                <input type="text" v-model="sp.post_price" style="text-align: right;">
+                                                <!-- <b>{{ sp.unit_price }}</b> -->
+                                            </td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr class="sticky-bottom-sec">
@@ -245,14 +255,16 @@
                                             <td colspan="4"></td>
                                         </tr>
                                         <!-- extra -->
-                                        <tr v-for="(value, key) in summary.extra" :key="key" v-if="parseFloat(value) > 0">
+                                        <tr v-for="(value, key) in summary.extra.pre_cost" :key="key" v-if="parseFloat(value) > 0">
                                             <td class="sticky-left-col" colspan="2"><b>{{ formatKey(key) }}</b></td>
                                             <td colspan="4"></td>
                                             <td class="text-right"><b>{{ value }}</b></td>
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ value }}</b></td>
+                                            <td class="text-right">
+                                                <input type="text" v-model="summary.extra.post_cost[`post_${key}`]" style="text-align: right;">
+                                            </td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
@@ -364,6 +376,42 @@
             this.loader = true;
             this.reportPreview();
         },
+
+        computed: {
+            /** 1. Sum of sp_costing.unit_price */
+            spCosting() {
+                if (!Array.isArray(this.sp_costing)) return 0;
+                return this.sp_costing.reduce((sum, item) => {
+                    const price = parseFloat(item.post_price);
+                    return sum + (isNaN(price) ? 0 : price);
+                }, 0);
+            },
+
+            /** 2. Sum of all values inside post_cost */
+            extraCosting() {
+                const post = this.summary?.extra?.post_cost;
+                if (!post || typeof post !== 'object') return 0;
+
+                return Object.values(post).reduce((sum, item) => {
+                    console.log('extra item →', item);          // you will see each string
+                    const num = parseFloat(item);
+                    return sum + (isNaN(num) ? 0 : num);
+                }, 0);
+            }
+        },
+
+        watch: {
+            // ----- watch the *computed* properties -----
+            spCosting(newVal, oldVal) {
+                // `newVal` is already a number
+                this.postCmCalculator();
+            },
+
+            extraCosting(newVal, oldVal) {
+                console.log('extraCosting changed →', newVal);
+                this.postCmCalculator();
+            }
+        },
         
         methods: {
             reportPreview() {
@@ -448,9 +496,9 @@
                 const orderQty = parseFloat(this.order.order_qty) || 0;
                 let totalValue = 0;
                 this.resultData.forEach(val => {
+                    val.price_diff = parseFloat(val.post_price) > 0?parseFloat(val.total_price - val.post_price).toFixed(4):parseFloat(val.total_price).toFixed(4);
                     const postPrice = parseFloat(val.post_price) || 0;
                     const priceDiff = parseFloat(val.price_diff) || 0;
-
                     if (val.price_diff !== '') {
                         postCM += priceDiff;
                     }
@@ -461,27 +509,35 @@
                         } else {
                             trimsCost += postPrice;
                         }
-
-                        // Update pi_value safely
-                        val.pi_value = (orderQty * postPrice).toFixed(4);
-                        totalValue += parseFloat(val.pi_value);
+                        
+                        totalValue += parseFloat(val.post_value);
                     }
                 });
 
                 const cm = parseFloat(this.order.cm) || 0;
-                const spCosting = parseFloat(this.summary.sp_costing) || 0;
-                const extraCosting = parseFloat(this.summary.extra_costing) || 0;
+                const spCosting = parseFloat(this.spCosting) || 0;
+                const extraCosting = parseFloat(this.extraCosting) || 0;
+                console.log("Extra: "+extraCosting)
                 const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
                 const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
 
                 const postCmTotal = cm + postCM;
                 const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
-                let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
+
+                // console.log("netFob: "+netFob, "fab: "+ fabricCost, "trims: "+ trimsCost, "Cm: "+cm, "postCm: "+ postCM, "spCost: "+ spCosting, "extraCost: "+ extraCosting)
+                // let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
+                // console.log("cm: "+postCalCM)
+
+                const matPostTotalValue = parseFloat(totalValue + parseFloat(spCosting * orderQty) + parseFloat(extraCosting* orderQty)); 
+                const totalFobValue = this.summary.agent_fob * orderQty; 
+                const postCalCM = parseFloat((totalFobValue-matPostTotalValue)/orderQty).toFixed(4);
+                
+
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
                 // this.post_cm = postCmTotal.toFixed(2);
-                this.post_cm = postCalCM.toFixed(4);
+                this.post_cm = postCalCM;
                 this.pi_summary.net_fob = netFob.toFixed(4);
 
                 // Buyer commission
@@ -524,6 +580,55 @@
             },
             onChangeCorrection(bom){
                 bom.price_diff = parseFloat(bom.post_price) > 0?parseFloat(bom.total_price - bom.post_price).toFixed(4):parseFloat(bom.total_price).toFixed(4);
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+                if(bom.pi_consumption == 0) {
+                    bom.pi_consumption = parseFloat(bom.pi_qty/orderQty).toFixed(4);
+                }
+                const postPrice = parseFloat(bom.post_price) || 0;
+                bom.pi_unit_price = parseFloat(postPrice/bom.pi_consumption).toFixed(4)
+                // Update pi_value safely
+                bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                // bom.pi_value = (orderQty * postPrice).toFixed(4);
+                this.postCmCalculator();
+            },
+            onChangeConsumption(bom){
+                const orderQty = parseFloat(this.order.order_qty) || 0;
+                if(bom.pi_consumption > 0) {
+                    bom.pi_qty = parseFloat(orderQty*bom.pi_consumption).toFixed(2);
+                    if(bom.pi_unit_price > 0) {
+                        bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                    } else{
+                        bom.post_value = 0;
+                    }
+                }else{
+                    bom.pi_qty = 0;
+                    bom.pi_unit_price = 0;
+                    bom.post_price = 0;
+                    bom.post_value = 0;
+                }
+                
+                this.postCmCalculator();
+            },
+            onChangeQty(bom){
+                if(bom.pi_qty > 0 && bom.pi_unit_price > 0) {
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }else {
+                    bom.post_value = 0;
+                }
+                this.postCmCalculator();
+            },
+            onChangeUnitPrice(bom){
+                if(bom.pi_unit_price > 0 && bom.pi_consumption > 0) {
+                    bom.post_price = parseFloat(bom.pi_unit_price * bom.pi_consumption).toFixed(4);
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }
+                this.postCmCalculator();
+            },
+            onChangeGmtPrice(bom){
+                if(bom.post_price > 0 && bom.pi_consumption > 0) {
+                    bom.pi_unit_price = parseFloat(bom.post_price / bom.pi_consumption).toFixed(4);
+                    bom.post_value = parseFloat(bom.pi_qty * bom.pi_unit_price).toFixed(4);
+                }
                 this.postCmCalculator();
             },
             onClickUpdate(){
@@ -533,7 +638,9 @@
                 let data = {
                     order_id: this.order.order_id,
                     bom: this.resultData,
-                    post_cm: this.post_cm
+                    post_cm: this.post_cm,
+                    sp_costing: this.sp_costing,
+                    extra: this.summary.extra.post_cost
                 };
                 axios.post("/merch/order-bom-pre-costing-data-update", data)
                 .then((response) => {

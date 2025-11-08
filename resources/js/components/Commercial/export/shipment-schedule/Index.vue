@@ -142,7 +142,7 @@
                                             <label for="requesting">Request Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 px-1">
+                                    <div class="col-md-2 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
                                             <v-select v-model="query.sender_ids" multiple
                                                 :options="Object.values(attributes.sender_list)" label="name"
@@ -177,7 +177,15 @@
                                             <label for="remarks">Remarks</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-2 px-1">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                            <v-select v-model="query.carton_status" label="value"
+                                                :reduce="ctn_status => ctn_status.key" :options="carton_status"
+                                                placeholder="Choose Status..." id="carton-qty-status"></v-select>
+                                            <label for="carton-qty-status">Carton & Qty Status</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
                                         <div class="form-group m-0 text-center pull-right">
                                             <button type="button" class="btn btn-success mr-3" title="Search"
                                                 @click="getData()">
@@ -481,6 +489,10 @@ export default {
                 { 'key': 1, 'value': 'Yes' },
                 { 'key': 0, 'value': 'No' },
                 { 'key': 2, 'value': 'Already Back' },
+            ],
+            carton_status: [
+                { 'key': 1, 'value': 'OK' },
+                { 'key': 2, 'value': 'Not OK' },
             ],
             remarks:[
                 {'key':1,'value':'Price OK'},

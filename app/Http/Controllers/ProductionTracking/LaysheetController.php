@@ -107,9 +107,10 @@ class LaysheetController extends Controller
                     }
                     StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
                 }
+                $bundle_cut_size_shade = [];
+                $bundle_cut_size = [];
                 if($is_approved)
                 {
-                    $bundle_cut_size_shade = [];
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
                     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
                     ->where('bcm.st_marker_id',$laysheet->cpms_id)
@@ -518,6 +519,7 @@ class LaysheetController extends Controller
         })
         ->when(count($color_ids) > 0,fn($q) => $q->whereIn('sid.clr_id',$color_ids))
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
+        ->where("si.roll_stage",99)
         ->groupBy('si.roll')
         ->get())->unique('roll_no')->values();
         return response()->json($inventory_rolls);

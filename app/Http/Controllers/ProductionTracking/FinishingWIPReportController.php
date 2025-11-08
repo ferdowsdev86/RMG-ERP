@@ -93,6 +93,7 @@ class FinishingWIPReportController extends Controller
             ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
             ->leftJoin('po_operation_closes as sc', 'p.po_id', 'sc.po_id')
             ->where('dp.prod_date', '<=', $productionDate)
+            ->where('p.po_ex_fty', '>=', $productionDate)
             ->where('dp.mr_operation_type_id', self::OPR_TYPE)
             ->where('dp.prod_unit_id', $unitId)
             ->where(function ($query) use ($productionDate) {

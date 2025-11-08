@@ -104,6 +104,9 @@
                                                             <option selected="" value="">Choose...</option>
                                                             <option value="0" selected="">Salary Sheet</option>
                                                             <option value="1">Payslip</option>
+                                                            @if($e_sheet_status == 1)
+                                                            <option value="2">E-Sheet</option>
+                                                            @endif
                                                             <option value="100">Payslip New Gazette</option>
                                                         </select>
                                                         <label for="emp-sheet">Sheet</label>
@@ -279,6 +282,9 @@
                                                         <option selected="" value="">Choose...</option>
                                                         <option value="0" selected="">Salary Sheet</option>
                                                         <option value="1">Payslip</option>
+                                                        @if($e_sheet_status == 1)
+                                                        <option value="2">E-Sheet</option>
+                                                        @endif
                                                         <option value="100">Payslip New Gazette</option>
                                                     </select>
                                                     <label for="sheet">Sheet</label>

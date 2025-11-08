@@ -237,6 +237,7 @@ class MonthlyCommonSalaryController extends Controller
             [$startDate, $endDate]
         )
         ->whereIn('s.as_id', $associate_ids)
+        ->whereNotIn('s.location_id', [12,13,18,19])
         ->selectRaw("
             (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
             s.as_id,

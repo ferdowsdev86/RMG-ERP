@@ -61,11 +61,12 @@ class PoRepository implements PoInterface
             $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
         }
         $remark = $params['summery']['remarks']??'';
+        // dd($getPo);
         if ($getPo != null) {
-            if ($getPo->cutting_status == 1) {
+            /*if ($getPo->cutting_status == 1) {
                 $result['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan, If you any update contract Cutting Department!';
                 return $result;
-            }
+            }*/
             if(in_array((int)$buyerId, [68, 49, 51, 159, 157, 134])){
                 if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
@@ -268,15 +269,28 @@ class PoRepository implements PoInterface
                 ->where('psq.po_id', $po->po_id)
                 ->get()
                 ->keyBy('mr_product_size_id');
-
+            $poSizeNameWiseQty = collect($poSize)->keyBy('mr_product_pallete_name');
+            
             $sizeInsertData = [];
             $totalPoQty = 0;
             $sizeUpdateData = [];
             $sizeUpdateId = [];
+            $sizeQtyChangeFlag = 0;
             $params['value'] = array_map(function($value) {
                 return str_replace( array('-', '_', ',', '.'), '', $value);
             }, $params['value']);
+
             foreach ($params['value'] as $key => $value) {
+                $existingSize = $poSizeNameWiseQty[$key] ?? null;
+
+                if ($existingSize == null) {
+                    $sizeQtyChangeFlag = 1;
+                    break;
+                } elseif ($existingSize->qty != $value) {
+                    $sizeQtyChangeFlag = 1;
+                    break;
+                }
+
                 $sizeId = $getSize[$key] ?? '';
                 // $value = (float) str_replace(',', '', $value);
                 $value = (float) str_replace( array('-', '_', ',', '.'), '', $value);
@@ -303,6 +317,12 @@ class PoRepository implements PoInterface
                     }
                     $totalPoQty += $value;
                 }
+            }
+
+            if ($sizeQtyChangeFlag == 1 && $getPo->cutting_status == 1) {
+                $result['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';
+                DB::rollback();
+                return $result;
             }
 
             // check production

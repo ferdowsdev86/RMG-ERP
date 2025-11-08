@@ -975,7 +975,7 @@
                                                             $materialData = collect($poBomNCosting);
                                                             $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
                                                             $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
-                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
+                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $special_operations->sum('post_price') + $summary['extra_costing'];
                                                             $totalPreValue = $materialData->sum('precost_value')??0;
                                                             $totalPiValue = $materialData->sum('pi_value')??0;
                                                             $totalPostValue = $materialData->sum('post_value')??0;
@@ -990,7 +990,7 @@
 
                                                             $matTotalValue = round(($materialData->sum('precost_value')??0) + $spTotalValue + $extraTotalValue,2);
                                                             $matPiTotalValue = round(($materialData->sum('pi_value')??0) + $spTotalValue + $extraTotalValue,2);
-                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + $spTotalValue + $extraTotalValue,2);
+                                                            $matPostTotalValue = round(($materialData->sum('post_value')??0) + ($special_operations->sum('post_price') * $order->order_qty) + $extraTotalValue,2);
 
                                                             $matShipTotalValue = round(($materialData->sum('ship_value')??0) + $spShipValue + $extraShipValue,2);
 
@@ -1005,6 +1005,20 @@
                                                             $postCostCM = round(($totalFobValue - $matPostTotalValue)/$order->order_qty, 4);
                                                             
                                                             $shipCostCM = round(($totalFobShipValue - $matShipTotalValue)/$totalShipQty, 4);
+                                            
+                                                            $postCm = $other_cost->agent_fob - ($fabricData->sum('post_price') + $trimsData->sum('post_price') + $special_operations->sum('post_price') + array_sum($summary['extra']['post_cost']));
+
+                                                            $postNetFob = $fabricData->sum('post_price') + $trimsData->sum('post_price') + $other_cost->cm + $poBomNCosting->sum('price_diff') + $special_operations->sum('post_price') + array_sum($summary['extra']['post_cost']);
+
+                                                            /* dd(
+                                                                "net fob: ".$postNetFob.
+                                                                "fab: ". $fabricData->sum('post_price'). 
+                                                                "trims: " . $trimsData->sum('post_price').
+                                                                "cm: ".$other_cost->cm.
+                                                                "post cm: ".$poBomNCosting->sum('price_diff').
+                                                                "sp: ".$special_operations->sum('post_price').
+                                                                "extra: ".array_sum($summary['extra']['post_cost'])
+                                                            ); */
                                                         @endphp
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">Fabric Cost
@@ -1088,9 +1102,9 @@
                                                                 <td></td>
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
                                                                 <td></td>
-                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
+                                                                <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->post_price,4) }}</th>
                                                                 <td></td>
-                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->post_price * $order->order_qty),2) }}</th>
                                                                 <td colspan="3"></td>
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * ($prodOrd->ship_qty??0)),2) }}</th>
                                                                 <td></td>
@@ -1098,7 +1112,7 @@
                                                         @endforeach
                                                         @endif
                                                         
-                                                        @foreach($summary['extra'] as $key => $extra)
+                                                        @foreach($summary['extra']['pre_cost'] as $key => $extra)
                                                         @if($extra > 0)
                                                         <tr>
                                                             <th colspan="2" class="text-left capitalize nowrap sticky-left-col">{{ ucwords(str_replace('_', ' ', $key)) }}
@@ -1116,7 +1130,7 @@
                                                             <td colspan="4"></td>
                                                             <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
                                                             <td colspan="3"></td>
-                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
+                                                            <th class="extra_{{ $key }}">{{ $summary['extra']['post_cost']['post_'.$key]??0 }}</th>
                                                             <td colspan="7"></td>
                                                         </tr>
                                                         @endif
@@ -1179,7 +1193,7 @@
                                                             <th class="cm_value">{{ round($piCostCM * $order->order_qty, 4) }}</th>
                                                             <td></td>
                                                             <td class="cm_column">
-                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCostCM }}</b>
+                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCm }}</b>
                                                             </td>
                                                             <td></td>
                                                             <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>
@@ -1215,7 +1229,7 @@
                                                             <th class="net_value">{{ round($totalPiValue, 4) }}</th>
                                                             <td></td>
                                                             <th class="net_fob">
-                                                                {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
+                                                                {{ isset($postNetFob) ? round($postNetFob,4) : '' }}
                                                             </th>
                                                             <td></td>
                                                             <th class="net_value">{{ round($totalPostValue, 4) }}</th>

@@ -206,11 +206,12 @@ class TransferShipmentScheduleController extends Controller
                    })
                 ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                     $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
-                });
+                })
+                ->whereIn('b.order_type', [1,2,3,5,6,7,9]);
             if(count($teamId) > 0){
                 $poQuery->whereIn('a.created_by', $teamId);
             }
-            $po_data = $poQuery->orderByDesc('a.po_ex_fty')->get();
+            $po_data = $poQuery->orderByDesc('b.mr_style_stl_id')->get();
 
 
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')

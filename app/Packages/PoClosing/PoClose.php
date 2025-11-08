@@ -254,4 +254,31 @@ class PoClose
             $this->openOperation($operation, (int)$data['po_id'], $wantsReturn);
         }
     }
+
+    public function save($data)
+    {
+        $model = $this->baseNamespace . 'PoOperationClose';
+        return $model::create([
+            'po_id' => $data['po_id'],
+            'is_cutting_close' => $data['is_cutting_close'], 
+            'cutting_close_at' => $data['is_cutting_close'] ? Carbon::now() : null, 
+            'cutting_closed_by' => $data['is_cutting_close'] ? auth()->user()->id : null, 
+
+            'is_sewing_close' => $data['is_sewing_close'], 
+            'sewing_close_at' => $data['is_sewing_close'] ? Carbon::now() : null, 
+            'sewing_closed_by' => $data['is_sewing_close'] ? auth()->user()->id : null, 
+
+            'is_washing_close' => $data['is_washing_close'], 
+            'washing_close_at' => $data['is_washing_close'] ? Carbon::now() : null, 
+            'washing_closed_by' => $data['is_washing_close'] ? auth()->user()->id : null,  
+
+            'is_finishing_close' => $data['is_finishing_close'],
+            'finishing_close_at' => $data['is_finishing_close'] ? Carbon::now() : null, 
+            'finishing_closed_by' => $data['is_finishing_close'] ? auth()->user()->id : null,  
+
+            'is_packing_close' => $data['is_packing_close'],
+            'packing_close_at' => $data['is_packing_close'] ? Carbon::now() : null, 
+            'packing_closed_by' => $data['is_packing_close'] ? auth()->user()->id : null,  
+        ]);
+    }
 }

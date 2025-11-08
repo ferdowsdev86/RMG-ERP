@@ -177,7 +177,7 @@
                                 <div class="panel">
                                     <div class="panel-body pl-0 pr-0">
                                         <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
-                                            <h4 class="text-center fwb">Requisition For - {{ requisition_data.requisition_category }}, {{ requisition_data.requisition_item }}</h4>
+                                            <h4 class="text-center fwb">Requisition For - {{ requisition_data.requisition_category }}, {{ requisition_data.item_name }}</h4>
                                             <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                                 <thead class="top_fixed_area">
                                                     <tr class="text-center active ">
@@ -385,6 +385,15 @@
                         orderable: true,
                         textAlign: 'center',
                         render: row => row.os_order_code ? row.os_order_code : row.order_code
+                    },
+                    {
+                        title: "Item Name",
+                        type: "text",
+                        key: "item_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
                     },
                     {
                         title: "Category",

@@ -78,7 +78,7 @@
                                 <div class="headline">
                                     <div class="row">
                                         <div class="col-sm-3" style="width: 25%; float: left;">
-                                            <button @click="downloadExcel" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                            <button @click="exportTableToExcel" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                 <i class="fa fa-file-excel-o"></i>
                                             </button>
                                             <div class="alert alert-info" v-if="excelInProgress" style="width: 200px; float: right; margin: 0; padding: 0 10px; font-weight: 700;">Processing...</div>
@@ -98,7 +98,7 @@
                                 </div>
                                 <br />
                                 <div class="cost_making">
-                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick" id="printArea">
                                         <thead>
                                             <tr>
                                                 <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Line</th>
@@ -234,6 +234,51 @@
             this.fields.production_date = this.attributes.current_date;
         },
         methods: {
+            exportTableToExcel() {
+                this.$nextTick(() => {
+                    const table = document.getElementById("printArea");
+                    if (!table) return alert("Table not found!");
+
+                    // Proper Excel HTML format (fully supported)
+                    const html = `
+                    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                            xmlns:x="urn:schemas-microsoft-com:office:excel"
+                            xmlns="http://www.w3.org/TR/REC-html40">
+                    <head>
+                        <meta charset="UTF-8">
+                        <!--[if gte mso 9]>
+                        <xml>
+                        <x:ExcelWorkbook>
+                            <x:ExcelWorksheets>
+                            <x:ExcelWorksheet>
+                                <x:Name>Sheet1</x:Name>
+                                <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+                            </x:ExcelWorksheet>
+                            </x:ExcelWorksheets>
+                        </x:ExcelWorkbook>
+                        </xml>
+                        <![endif]-->
+                    </head>
+                    <body>
+                        ${table.outerHTML}
+                    </body>
+                    </html>
+                    `;
+
+                    // Create Blob and trigger download
+                    const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+                    const url = URL.createObjectURL(blob);
+
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "fabric-reconcilition-report.xls"; // can also use .html
+                    document.body.appendChild(a);
+                    a.click();
+
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                });
+            },
             // toggle(id) {
             //     const index = this.opened.indexOf(id);
             //     if (index > -1) {

@@ -78,13 +78,15 @@ class NewChallanController extends Controller
         $data['req_type']   = request()->has('type') ? request()->type : '';
         $data['os_units']   = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
-
+        $data['wash_challan'] = false;
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add']    = true;
             $data['edit']   = true;
             $data['view']   = true;
             $data['delete'] = true;
+        } else { 
+            $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
         }
         if(auth()->user()->canany(['Challan Add']))
         {
@@ -646,6 +648,14 @@ class NewChallanController extends Controller
                         {
                             DB::rollBack();
                             $data['message'] = "Order ".$order['order_code'].": Total received quantity (".$order['wash_delivery_qty'].") is less than the return quantity (".$order['transfer_qty']."). Please ensure all pending challans are received before proceeding.";
+                            return $data;
+                        }
+                    }
+                    if (in_array($request->unit, [8, 17]) && $request->wash_type == 5) {
+                        if($order['wash_receive_qty'] < $order['transfer_qty'])
+                        {
+                            DB::rollBack();
+                            $data['message'] = "Order ".$order['order_code'].": Total received quantity (".$order['wash_receive_qty'].") is less than the return quantity (".$order['transfer_qty']."). Please ensure all pending challans are received before proceeding.";
                             return $data;
                         }
                     }
@@ -1692,9 +1702,9 @@ class NewChallanController extends Controller
                 'u.associate_id'
             )
             ->first();
-            // dd($data['master_data']);
 
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
+            $data['master_data']->to_unit_short_name = $units[$data['master_data']->to_unit_id]['hr_unit_short_name'] ?? null;
             $data['master_data']->factory_information = $units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->os_unit_info = $os_units[$data['master_data']->os_unit_id] ?? null;
             // dd($data['master_data']->factory_information);
@@ -1803,21 +1813,22 @@ class NewChallanController extends Controller
                 $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)->get()->toArray();
                 $data['acc_challan_type'] = collect($data['accessories'])->where('st_inv_id','>',0)->count() > 0 ? 'System' : 'Custom';
             }
-             $data['wash_colors'] = [];
+            $data['wash_colors'] = [];
             if($data['master_data']->challan_type == 2)
             {
                 $data['wash_colors'] = DB::table('mbm_production.pr_challan_wash_colors as wc')
                 ->join('mr_order_entry as o','wc.order_id','o.order_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
                 ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
+                ->leftJoin('mr_material_color as c', 'wc.clr_id', 'c.clr_id')
                 ->where('wc.pr_challan_master_id',$id)
-                ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name")
+                ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name, c.clr_name as color")
                 ->get()
                 ->toArray();
             }
             $data['value'] = $data;
             $data['type'] = 'success';
-
+            // dd($data);
             return response()->json($data);
         } catch (\Exception $e) {
             // dd($e->getMessage());
@@ -2494,6 +2505,7 @@ class NewChallanController extends Controller
     {
         $data = [];
         $purchase_orders = [];
+        $from_unit = $request->from_unit;
         $po_no        = isset($request->po_no) ? $request->po_no : null;
         $stl_no       = isset($request->stl_no) ? $request->stl_no : null;
         $order_code   = isset($request->order_code) ? $request->order_code : null;
@@ -2552,9 +2564,15 @@ class NewChallanController extends Controller
         ->pluck('cutting_qty','order_clr')
         ->toArray();
 
-        $data = collect($purchase_orders)->map(function($q) use ($cuttingData,$unit_id){
+        $data = collect($purchase_orders)->map(function($q) use ($cuttingData,$unit_id,$from_unit){
             $clr = $q->clr_name.($q->clr_code ? ' | '.$q->clr_code : '').($q->clr_addt_name ? ' | '.$q->clr_addt_name : '');
-            return [
+            $flag = true;
+            if(in_array($from_unit,[8,17]))
+            {
+                $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
+                $flag = $balance == 0 ? false : true;
+            }
+            return $flag ? [
                 'order_id' => $q->order_id,
                 'stl_id' => $q->stl_id,
                 'clr_id' => $q->clr_id,
@@ -2577,8 +2595,8 @@ class NewChallanController extends Controller
                 'reject_qty' => null,
                 'remarks' => null,
                 'po_id' => $q->stl_id.'_'.$q->order_id.'_'.$q->clr_id
-            ];
-        })->values()->toArray();
+            ] : null;
+        })->filter()->values()->toArray();
 
         return response()->json($data);
 
@@ -2734,7 +2752,7 @@ class NewChallanController extends Controller
                 si.id as st_inv_id,g.challan_no,g.gate_in_code,gid.mr_order_bom_costing_booking_id as bom_id,st.stl_no,o.order_code,po.po_no,c.cnt_name,
                 (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,art.art_name,
                 sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tx.tex_type) as tex_name,
-                br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style")
+                br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style,null as remarks")
             ->whereNotNull('a.barcode')
             ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))
             ->when($package,fn($q) => $q->where('g.package','LIKE',"%{$package}%"))

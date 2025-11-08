@@ -60,6 +60,7 @@
                           <th class="sticky-head table-bg-primary" style="text-align:center;" v-if="params.mode == 'list'">Line</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Buyer</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">&nbsp;&nbsp;Style&nbsp;number&nbsp;&nbsp;</th>
+                          
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Order No</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Order&nbsp;Qty</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;" v-if="params.mode !== 'list'">Order&nbsp;Status</th>
@@ -92,6 +93,7 @@
                           <th class="sticky-head table-bg-primary" style="text-align:center;">&nbsp;Brand&nbsp;</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Season</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Gender</th>
+                          <th class="sticky-head table-bg-primary" style="text-align:center;" nowrap="">Created By</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -157,11 +159,12 @@
                               <td style="text-align:center;">{{ order.brand }}</td>
                               <td style="text-align:center;">{{ order.season }}</td>
                               <td style="text-align:center;">{{ order.gender }}</td>
+                              <td style="text-align:center;">{{ order.created_by }}</td>
                             </tr>
                         </template>
                         </template>
                         <template v-else>
-                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 18 : 34">No Data Found!</td></tr>
+                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 19 : 35">No Data Found!</td></tr>
                         </template>
                       </tbody>
                     </table>

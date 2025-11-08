@@ -284,7 +284,7 @@
                             </td>
                             <td>
                                 <input type="checkbox" class="mt-2" id="t2" name="t2">
-                                <label class="fbb-600" for="t2">&nbsp;&nbsp;2 Months</label>&nbsp;&nbsp;
+                                <label class="fbb-600" for="t2">&nbsp;&nbsp;3 Months</label>&nbsp;&nbsp;
 
                             </td>
                             <td>
@@ -299,7 +299,7 @@
                             </td>
                             <td>
                                 <input class="mt-2" type="checkbox" id="t2" name="t2">
-                                <label class="fbb-600" for="t2">&nbsp;&nbsp;Special</label>&nbsp;&nbsp;
+                                <label class="fbb-600" for="t2">&nbsp;&nbsp;Outstanding</label>&nbsp;&nbsp;
 
                             </td>
 
@@ -838,7 +838,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <td class="signature-top-border text-center text-center-print"> Supervisor/HOD</td>
+                            <td class="signature-top-border text-center text-center-print"> Manager / HOD</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
                             <td> &nbsp;&nbsp;&nbsp;&nbsp;</td>
                             <td class="signature-top-border text-center text-center-print"> Factory Head</td>

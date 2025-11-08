@@ -82,7 +82,7 @@ class ChallanReceiveController extends Controller
                 $q->orderByDesc('id');
             })
             ->where('pcm.challan_type',2)
-            ->whereIn('pcm.wash_type',[1,2,3,4])
+            ->whereIn('pcm.wash_type',[1,2,3,4,5])
             ->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
 
         if($request->excel == true || $request->csv == true){
@@ -91,7 +91,7 @@ class ChallanReceiveController extends Controller
             }else if($request->csv == 'true'){
                 $filename = 'challan-receive-report.csv';
             }
-             $wash_type = [1=>'Wash',2=>'Rewash',3=>'Reinstone',4=>'Return Production'];
+             $wash_type = [1=>'Wash',2=>'Rewash',3=>'Reinstone',4=>'Return Production',5=>'Return Sewing'];
             $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use($wash_type) {
                 return [
                     'Challan No.' => $row->challan_no,
@@ -330,17 +330,17 @@ class ChallanReceiveController extends Controller
                     $this->distributeWashQty($groupPos, $transferQty, $updates);
                     // --- Update DB + prepare child data
                     foreach ($updates as $poId => $dataArr) {
-
+                        $washQty = $dataArr['wash_receive_qty'] ?? 0;
                         $po = MrPurchaseOrder::findOrFail($poId);
-                        $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  ($dataArr['wash_receive_qty'] ?? 0);
+                        $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $washQty;
                         $po->update();
                         $pr_challan_child_po[] = [
                             'pr_challan_master_id' => $challanMaster->id,
                             'order_id'             => $order['order_id'],
                             'stl_id'               => $order['stl_id'],
                             'clr_id'               => $order['clr_id'],
-                            'shift_qty'            => (int) ($dataArr['wash_receive_qty'] ?? 0),
-                            'received_qty'         => (int) ($dataArr['wash_receive_qty'] ?? 0),
+                            'shift_qty'            => (int) $washQty,
+                            'received_qty'         => (int) $washQty,
                             'order_code'           => $order['order_code'] ?? null,
                             'stl_no'               => $order['stl_no'] ?? null,
                             'clr_name'             => $order['clr_name'] ?? null,
@@ -348,12 +348,86 @@ class ChallanReceiveController extends Controller
                             'po_no'                => $po->po_no,
                             'po_qty'               => $po->po_qty
                         ];
+
+                        $this->adjustProduction($challanMaster->unit_id, $po->po_id, $washQty, 'Out');
+                        $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $washQty, 'Out');
                     }
                 }
                 if (!empty($pr_challan_child_po)) {
                     PrChallanChildGeneral::insert($pr_challan_child_po);
                 }
             }
+
+            if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 5 && in_array($challanMaster->unit_id,[8,17]))
+            {
+                $pr_challan_child_po = [];
+                $colors = collect($request->wash_colors)->filter(function($q){
+                    return $q['received_qty'] > 0;
+                })->values();
+                foreach ($colors as $order) {
+                    // --- Update OrderEntry wash summary
+                    $orderData = OrderEntry::find($order['order_id']);
+                    if (!$orderData) continue;
+
+                    $transferQty = (float) ($order['received_qty'] ?? 0);
+                 
+                    if($orderData->wash_receive_qty >= $transferQty)
+                    {
+                        $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) -  $transferQty;
+                        $orderData->update();
+                    }
+
+                    // --- Get grouped POs efficiently
+                    $groupPos = DB::table('mr_purchase_order')
+                        ->where('mr_order_entry_order_id', $order['order_id'])
+                        ->where('clr_id', $order['clr_id'])
+                        ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty')
+                        ->where('wash_receive_qty','>',0)
+                        ->orderBy('po_ex_fty', 'asc')
+                        ->orderByDesc('po_qty')
+                        ->get();
+
+                    if ($groupPos->isEmpty()) continue;
+
+                    // Precompute available delivery capacity for each PO
+                    foreach ($groupPos as $po) {
+                        $maxCap = $po->wash_receive_qty;
+                        $po->delivery_capacity = max($maxCap, 0);
+                    }
+
+                    // --- Distribute wash quantities
+                    $updates = [];
+                    $this->distributeWashQty($groupPos, $transferQty, $updates);
+                    // --- Update DB + prepare child data
+                    foreach ($updates as $poId => $dataArr) {
+                        $washQty = $dataArr['wash_receive_qty'] ?? 0;
+                        $po = MrPurchaseOrder::findOrFail($poId);
+                        $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $washQty;
+                        $po->update();
+                        $pr_challan_child_po[] = [
+                            'pr_challan_master_id' => $challanMaster->id,
+                            'order_id'             => $order['order_id'],
+                            'stl_id'               => $order['stl_id'],
+                            'clr_id'               => $order['clr_id'],
+                            'shift_qty'            => (int) $washQty,
+                            'received_qty'         => (int) $washQty,
+                            'order_code'           => $order['order_code'] ?? null,
+                            'stl_no'               => $order['stl_no'] ?? null,
+                            'clr_name'             => $order['clr_name'] ?? null,
+                            'po_id'                => $po->po_id,
+                            'po_no'                => $po->po_no,
+                            'po_qty'               => $po->po_qty
+                        ];
+
+                        $this->adjustProduction($challanMaster->unit_id, $po->po_id, $washQty, 'In');
+                        $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $washQty, 'In');
+                    }
+                }
+                if (!empty($pr_challan_child_po)) {
+                    PrChallanChildGeneral::insert($pr_challan_child_po);
+                }
+            }
+
             if($challanMaster)
             {
                 $data['status'] = 'success';
@@ -366,6 +440,24 @@ class ChallanReceiveController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    private function adjustProduction($unitId, $poId, $qty, $type)
+    {
+        $productions = DailyProduction::where([
+            'prod_unit_id' => $unitId,
+            'po_id' => $poId,
+            'mr_operation_type_id' => 9,
+            'status' => $type,
+        ])->where('prod_qty', '>', 0)->orderByDesc('id')->get();
+
+        foreach ($productions as $prod) {
+            if ($qty <= 0) break;
+            $deduct = min($prod->prod_qty, $qty);
+            $prod->prod_qty -= $deduct;
+            $prod->save();
+            $qty -= $deduct;
+        }
     }
 
     private function washProduction($challanMaster)

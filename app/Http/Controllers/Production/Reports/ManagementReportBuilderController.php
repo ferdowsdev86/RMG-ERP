@@ -2,14 +2,15 @@
 namespace App\Http\Controllers\Production\Reports;
 
 use Str;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Production\Operation\DailyProduction;
 use App\Packages\QueryExtra\QueryExtra;
-use App\Models\Hr\Line;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Http\Controllers\Production\Operation\DailyProduction;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -96,7 +97,11 @@ class ManagementReportBuilderController extends Controller
         }else{
             $shipFlag = 0;
         }
+        $fromToStatus = 0;
         if($shipFlag == 1){
+            if(empty($input['from_delivery_date']) && empty($input['to_delivery_date'])) {
+                $fromToStatus = 1;
+            }
             if($input['from_delivery_date'] == ''){
                 $input['from_delivery_date'] = date('Y-m-d');
             }
@@ -266,9 +271,12 @@ class ManagementReportBuilderController extends Controller
             });
 
         if($shipFlag == 1){
-           $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
-                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            });
+            if($fromToStatus == 0) {
+                $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
+                    $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                });
+            }
+           
         }else{
             $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
                 $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
@@ -464,10 +472,19 @@ class ManagementReportBuilderController extends Controller
         $to_date = isset($input['to_delivery_date']) ? $input['to_delivery_date'] : null;
         $buyers = DB::table('mr_buyer')->select('b_shortname','b_id')->orderBy('b_id','asc')->get();
         $purchaseOrders = DB::table('mr_purchase_order as po')
+        ->leftJoin('po_operation_closes as sc', 'po.po_id', 'sc.po_id')
         ->leftJoin('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
         ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->leftJoin('mr_material_color as c', 'po.clr_id', 'c.clr_id')
-        ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($date.' -7 days')))
+        // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($date.' -7 days')))
+        ->where(function ($query) {
+            $query->whereNull('sc.is_sewing_close') // include rows where no close info
+            ->orWhere('sc.is_sewing_close', '<>', 1)
+            ->orWhere(function ($q) {
+                $q->where('sc.is_sewing_close', '=', 1)
+                    ->whereDate('sc.is_sewing_close', '>=', Carbon::now());
+            });
+        })
         ->when($stl_id,function($q) use ($stl_id){
             $q->where('s.stl_id',$stl_id);
         })

@@ -90,6 +90,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('/get-po-operation-list', 'PoOperationCloseController@index');
 
     $router->get('/get-po-operation-closes', 'PoOperationCloseController@getPoOperationCloses');
+    $router->get('/get-po-operation-closes/{poNo}', 'PoOperationCloseController@getSpecificPoOperationCloses');
+    $router->post('save-single-po-operation-closes', 'PoOperationCloseController@saveSinglePoOperationCloses');
     $router->patch('/save-po-operation-closes', 'PoOperationCloseController@savePoOperationCloses');
     $router->post('style-wise-finish-hourly-production/style-search', 'StyleWiseFinishHourlyProductionController@styleSearch');
 

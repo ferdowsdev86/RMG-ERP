@@ -45,7 +45,7 @@
                                     <p></p>
                                 </div>
                                 <div class="col-5 text-center">
-                                    <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.requisition_item }}</b></h4>
+                                    <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.item_name }}</b></h4>
                                 </div>
                                 <div class="col-3 text-right">
                                     <p><b>ISSUE NO. :</b> &nbsp; {{ tableData.issue_no }}</p>

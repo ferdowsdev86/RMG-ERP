@@ -111,6 +111,7 @@ class SalaryReportController extends Controller
     public function processSalary($request)
     {
         $getSalary = $this->salary->getSalaryByMonth($request);
+        // dd($getSalary, $request->all());
         if(count($getSalary) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date', 'as_id as id']))->keyBy('associate_id');
             $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
@@ -204,6 +205,34 @@ class SalaryReportController extends Controller
         try {
             // dd($request->all());
             $getSalary = $this->processSalary($request);
+            if(isset($request->sheet) && $request->sheet == 2){
+                $getSalary = collect($getSalary)->sortBy('serial');
+                $requestCustom = $request->all();
+                $requestCustom['salary_type'] = 'o-et';
+                $getCusSalary = $this->salary->getSalaryByMonth($requestCustom);
+
+                $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+                $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                    $cusSalary = $getCusSalary[$q->as_id]??'';
+                    if($cusSalary != '' && $cusSalary->total_payable > $q->total_payable){
+                        $q->old_ot_hour = $q->ot_hour;
+                        $q->remain_ot_hour = $cusSalary->ot_hour;
+                        $q->ot_hour = $cusSalary->ot_hour;
+                        $q->others_adjust = ($cusSalary->tiffin_adjust+$cusSalary->night_adjust+$cusSalary->dinner_adjust+$cusSalary->iftar_adjust) - $q->others_adjust;
+                        $q->tiffin_adjust = $cusSalary->tiffin_adjust;
+                        $q->iftar_adjust = $cusSalary->iftar_adjust;
+                        $q->night_adjust = $cusSalary->night_adjust;
+                        $q->dinner_adjust = $cusSalary->dinner_adjust;
+                        $q->old_total_payable = $q->total_payable;
+                        $q->remain_total_payable = $cusSalary->total_payable;
+                        $q->total_payable = $cusSalary->total_payable - $q->total_payable;
+                        $q->attendance_bonus = $cusSalary->attendance_bonus;
+                        $q->stamp = $cusSalary->stamp;
+                        $q->pay_type = '';
+                        return $q;
+                    }
+                })->filter();
+            }
             $getSalary = collect($getSalary)->sortBy('serial');
 
             $getEmpIds = collect($getSalary)->pluck('as_id');
@@ -449,16 +478,39 @@ class SalaryReportController extends Controller
         $input = $request->all();
         // return $input;
         try {
-            $getSalary = DB::table('hr_monthly_salary')
-                ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+            $getEmployee = DB::table('hr_as_basic_info')->select('as_id as id', 'as_unit_id', 'associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            $unitId = $getEmployee->pluck('as_unit_id')->first();
+            $yearMonthExp = explode('-', $input['to_date']);
+
+            $modifyUnitIds = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $unitId)
+                ->where([
+                    ['sml.s_month', '=', $yearMonthExp[1] ?? date('m')],
+                    ['sml.s_year', '=', $yearMonthExp[0] ?? date('Y')],
+                    ['sml.status', '=', 2],
+                ])
+                ->distinct()
+                ->pluck('sml.unit_id');
+            if($modifyUnitIds != null) {
+                $tableName = 'hr_salary_modification';
+            }else {
+                $tableName = 'hr_monthly_salary';
+            }
+
+            $getSalary = DB::table($tableName)
+                ->select('*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
                 ->where('as_id', $input['as_id'])
                 ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
                 ->whereIn('unit_id', auth()->user()->unit_permissions())
                 ->whereIn('location_id', auth()->user()->location_permissions())
                 ->orderBy('gross', 'desc')
                 ->get();
-
-            $getEmployee = DB::table('hr_as_basic_info')->select('as_id as id', 'associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            
             $input['year_month'] = $input['form_date'];
             $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
 
@@ -473,6 +525,7 @@ class SalaryReportController extends Controller
                                 });
                             })
                             ->all();
+
             $com['sum'] = $this->salary->makeSummarySalary($getSalary);
 
             // employee bangla name
@@ -565,6 +618,7 @@ class SalaryReportController extends Controller
                     
                     $input['year_month'] = $yearMonth;
                     $com['input'] = $input;
+                    
                     $view .= view('hr.operation.salary.disbursed', $com)->render();
                 }
             }

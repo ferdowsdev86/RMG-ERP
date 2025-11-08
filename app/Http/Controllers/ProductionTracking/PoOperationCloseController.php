@@ -152,6 +152,55 @@ class PoOperationCloseController extends Controller
         return JsonResource::collection($data);
     }
 
+    public function getSpecificPoOperationCloses($poNo) {
+        return DB::table("mr_purchase_order as po")
+            ->select( 
+                "ppc.id", "po.po_id",
+                DB::raw("CASE WHEN ppc.is_cutting_close = 1 THEN true ELSE false END as is_cutting_close"),
+                DB::raw("CASE WHEN ppc.is_sewing_close = 1 THEN true ELSE false END as is_sewing_close"),
+                DB::raw("CASE WHEN ppc.is_washing_close = 1 THEN true ELSE false END as is_washing_close"),
+                DB::raw("CASE WHEN ppc.is_finishing_close = 1 THEN true ELSE false END as is_finishing_close"),
+                DB::raw("CASE WHEN ppc.is_packing_close = 1 THEN true ELSE false END as is_packing_close"),
+                "po.po_no", "oe.order_code", "s.stl_no", "po.po_qty", "po.po_ex_fty", "c.clr_name", "c.clr_addt_name")
+            ->leftJoin("po_operation_closes as ppc", "po.po_id", "ppc.po_id")
+            ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
+            ->leftJoin("mr_material_color as c", "c.clr_id", "po.clr_id")
+            ->when($poNo, function ($q) use ($poNo) {
+                $q->where('po.po_no', 'LIKE', '%'.$poNo.'%');
+            })->get()->transform(function ($item) {
+                $item->is_cutting_close = $item->is_cutting_close == 1 ? true : false;
+                $item->is_sewing_close = $item->is_sewing_close == 1 ? true : false;
+                $item->is_washing_close = $item->is_washing_close == 1 ? true : false;
+                $item->is_finishing_close = $item->is_finishing_close == 1 ? true : false;
+                $item->is_packing_close = $item->is_packing_close == 1 ? true : false;
+                $item->selected = false;
+                
+                return (array) $item;
+        });
+
+        // dd($closingInformation);
+    }
+
+    public function saveSinglePoOperationCloses(Request $request) 
+    {
+        if ($request->has('id') && !empty($request->id)) {
+            // perform update operation
+            $poOperation = new PoClose();
+            $poOperation->close($request->all(), 'cutting');
+            $poOperation->close($request->all(), 'sewing');
+            $poOperation->close($request->all(), 'washing');
+            $poOperation->close($request->all(), 'finishing');
+            $poOperation->close($request->all(), 'packing');
+
+            return response()->json(['message' => 'Operation Successful!']);
+        } else {
+            // insert operation
+            $poOperation = new PoClose();
+            return $poOperation->save($request->all());
+        }
+    }
+
     public function savePoOperationCloses(Request $request)
     {
         try {

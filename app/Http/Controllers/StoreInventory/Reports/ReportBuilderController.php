@@ -1242,7 +1242,16 @@ class ReportBuilderController extends Controller
                 'f.inspection_result_id',
                 'f.fp_comment as comment_four_point'
             )
-            ->where([['f.gi_id', $gi_id], ['f.unit_id', $unit_id]])
+            ->where([
+                ['f.gi_id', $gi_id], 
+                // ['f.unit_id', $unit_id]
+            ])
+            ->when((int)$unit_id == 2, function ($q) {
+                $q->whereIn('f.unit_id', [2, 16]);
+            })
+            ->when((int)$unit_id != 2, function ($q) use ($unit_id) {
+                $q->where('f.unit_id', (int) $unit_id);
+            })
             ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('f.fp_date', [$from_date, $to_date]);
@@ -1330,7 +1339,13 @@ class ReportBuilderController extends Controller
             )
             ->join("mr_material_color as c", "c.clr_id", "r.clr_id")
             ->whereIn("r.id", $resultIds)
-            ->where('unit_id', $unit_id)
+            // ->where('unit_id', $unit_id)
+            ->when((int) $unit_id == 2, function ($q) {
+                $q->whereIn('unit_id', [2, 16]);
+            })
+            ->when((int) $unit_id != 2, function ($q) use ($unit_id) {
+                $q->where('unit_id', $unit_id);
+            })
             ->orderBy('r.id', 'asc')
             ->get())->map(function ($q) use ($_articles, $inspectedRolls, $defectTolerablePoint) {
             $q->art_name = isset($_articles[$q->art_id]) ? $_articles[$q->art_id]->art_name : 'N/A';

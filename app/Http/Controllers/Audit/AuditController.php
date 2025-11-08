@@ -25,6 +25,7 @@ use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Accounts\AuditEntry;
 use App\Models\PmsModels\Accounts\AuditEntryItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\EntryItem;
@@ -308,6 +309,7 @@ class AuditController extends Controller{
 
             $data = [
                 'chart_of_account_id' => $coa_id,
+                'coa' => ChartOfAccount::with(['accountGroup'])->find($coa_id),
                 'from' => $from,
                 'to' => $to,
                 'grand_ob' => $grob,

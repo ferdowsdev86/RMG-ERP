@@ -1303,6 +1303,8 @@ class SupportController extends Controller
             }
 
             $fromDate = $request->from_date;
+            $month = date('m', strtotime($fromDate));
+            $year = date('Y', strtotime($fromDate));
             $toDate = $request->to_date;
             $unit = unit_by_id();
             $location = location_by_id();
@@ -1323,6 +1325,21 @@ class SupportController extends Controller
                 ->get()
                 ->keyBy('as_id');
 
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                        ->on('sml.s_month', '=', 'sa.month')
+                        ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $request->unit)
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
+                ->exists();
+
+            if($checkModifyAtt) {
+                $tableName = 'hr_att_modification AS a';
+            }
             $getAtt = DB::table($tableName)
                 ->select('a.*', DB::raw('round((TIMESTAMPDIFF(MINUTE,a.shift_start , a.out_time ) - 30)/60,2) as working_hour'))
                 ->whereBetween('in_date', [$fromDate, $toDate])

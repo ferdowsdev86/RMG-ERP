@@ -464,9 +464,18 @@ class DailyActivityReportController extends Controller
                 $shiftData = DB::table('hr_shift');
                 $shiftDataSql = $shiftData->toSql();
             }
-
+            $month = date('m', strtotime($request['date']));
+            $year = date('Y', strtotime($request['date']));
             $tableName = get_att_table($request['unit']).' AS a';
-
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $request['unit'])
+                ->where('s_month', $month)
+                ->where('s_year', $year)
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                $tableName = 'hr_att_modification AS a';
+            }
             if ($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing') {
                 $attData = DB::table($tableName)
                 ->where('a.in_date', $request['date']);
@@ -882,7 +891,17 @@ class DailyActivityReportController extends Controller
             $employeeData = DB::table('hr_as_basic_info');
             $employeeData_sql = $employeeData->toSql();
             $tableName = get_att_table($request['unit']).' AS a';
-
+            $month = date('m', strtotime($request['date']));
+            $year = date('Y', strtotime($request['date']));
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $request['unit'])
+                ->where('s_month', $month)
+                ->where('s_year', $year)
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                $tableName = 'hr_att_modification AS a';
+            }
             $attData = DB::table($tableName)
                 ->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_ot', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'emp.as_doj', 'a.in_date', 'a.in_time', 'a.out_time', 'a.remarks', 'a.hr_shift_code', 'a.line_id')
                 ->where('a.in_date', $request['date']);
@@ -1076,6 +1095,8 @@ class DailyActivityReportController extends Controller
     {
         $date[0] = $request['to_date'];
         $date[1] = $request['from_date'];
+        $month = date('m', strtotime($date[1]));
+        $year = date('Y', strtotime($date[1]));
         $unit = unit_by_id();
         $location = location_by_id();
         $line = line_by_id();
@@ -1150,11 +1171,7 @@ class DailyActivityReportController extends Controller
         }
         $getEmployee = $queryData->get();
 
-
-
         $avail = $getEmployee->pluck('associate_id');
-
-
 
         // modify data with current line & floor
         $lineInfo = DB::table('hr_station')
@@ -1245,6 +1262,15 @@ class DailyActivityReportController extends Controller
 
             foreach ($unitWiseEId as $key => $value) {
                 $table = get_att_table($key);
+                $checkModifyAtt = DB::table('hr_salary_modify_log')
+                    ->where('unit_id', $key)
+                    ->where('s_month', $month)
+                    ->where('s_year', $year)
+                    ->where('status', 2)
+                    ->exists();
+                if($checkModifyAtt) {
+                    $table = 'hr_att_modification';
+                }
                 $attp = DB::table($table)
                         ->whereIn('in_date', $date)
                         ->whereIn('as_id', $value)
@@ -1265,7 +1291,15 @@ class DailyActivityReportController extends Controller
             $pr = $attPr;
         } else {
             $table = get_att_table($input['unit']);
-
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $input['unit'])
+                ->where('s_month', $month)
+                ->where('s_year', $year)
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                $table = 'hr_att_modification';
+            }
             $pr = DB::table($table)
                     ->whereIn('in_date', $date)
                     ->whereIn('as_id', $avail_as)
@@ -1597,12 +1631,21 @@ class DailyActivityReportController extends Controller
 
         //dd($associates);
         $tableName = get_att_table($request['unit']).' AS a';
-
+        $month = date('m', strtotime($request['date']));
+        $year = date('Y', strtotime($request['date']));
         $unit = unit_by_id();
         $department = department_by_id();
         $designation = designation_by_id();
         $section = section_by_id();
-
+        $checkModifyAtt = DB::table('hr_salary_modify_log')
+            ->where('unit_id', $request['unit'])
+            ->where('s_month', $month)
+            ->where('s_year', $year)
+            ->where('status', 2)
+            ->exists();
+        if($checkModifyAtt) {
+            $tableName = 'hr_att_modification AS a';
+        }
         $attData = DB::table($tableName)
                     ->select('b.as_name', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id', 'a.in_time', 'a.out_time', 'a.remarks', 'b.as_oracle_code', 'b.as_unit_id', 'b.associate_id')
                     ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'a.as_id')
@@ -1657,6 +1700,20 @@ class DailyActivityReportController extends Controller
                 $shiftDataSql = $shiftData->toSql();
             }
             $tableName = get_att_table($input['unit']).' AS a';
+            if(!empty($input['date'])) {
+                $month = date('m', strtotime($input['date']));
+                $year = date('Y', strtotime($input['date']));
+                $checkModifyAtt = DB::table('hr_salary_modify_log')
+                    ->where('unit_id', $input['unit'])
+                    ->where('s_month', $month)
+                    ->where('s_year', $year)
+                    ->where('status', 2)
+                    ->exists();
+                if($checkModifyAtt) {
+                    $tableName = 'hr_att_modification AS a';
+                }
+            }
+            
             if ($input['report_type'] == 'ot' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'present') {
                 $attData = DB::table($tableName)
                 ->where('a.in_date', $input['date']);

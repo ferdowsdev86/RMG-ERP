@@ -5,7 +5,6 @@ namespace App\Models\Merch;
 use DB;
 use App\Models\BaseModel;
 use App\Models\Merch\Brand;
-use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use App\Models\Merch\MrTeam;
 use App\Models\Merch\Season;
@@ -22,6 +21,9 @@ class Buyer extends BaseModel
     protected $table= 'mr_buyer';
     public $timestamps= false;
     protected $primaryKey = 'b_id';
+
+    const BUYER_LEVIS = 68;
+    const BUEYR_CERTRIC = 197;
 
     /**
      * The attributes that aren't mass assignable.

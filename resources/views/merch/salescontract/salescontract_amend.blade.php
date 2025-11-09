@@ -79,6 +79,9 @@
                   @if($last_amend_lock_status == 0 || $last_amend_lock_status == 2 || $last_amend_lock_status == 3)
                   <a class="btn btn-sm btn-warning mr-3" data-toggle="tooltip" data-placement="top" title="Send last amendment to commercial"  onClick="sendToCommercial()"><i class="fa fa-paper-plane"></i></a>
                   @endif
+                  {{-- @if ($sales->id == 486 || $sales->mr_buyer_b_id == 197)
+                  <a class="btn btn-outline-primary" onClick="downloadCentric()"> <i class="fa fa-file-pdf-o"></i> Download C</a>
+                  @else --}}
                   <a class="btn btn-outline-primary" onClick="pdfDownload()"> <i class="fa fa-file-pdf-o"></i> Download</a>
                   <!-- @if ($last_amend_lock_status == 1)
                     @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
@@ -87,12 +90,13 @@
                     @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
-                    @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                    @if(($sales->mr_buyer_b_id == 68 || $sales->mb_buyer_b_id == 197) && $sales->lsa_status == 1)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
 
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
                   @endif -->
+                  {{-- @endif --}}
 
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
@@ -135,7 +139,7 @@
                                           <label for="contract_no" >Contract Source: </label>
 
                                       </div>
-                                      @if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2]))
+                                      @if(($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 197) && in_array($sales->lsa_status, [1,2]))
                                       <div class="form-group has-float-label">
                                         @php
                                           $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
@@ -166,7 +170,7 @@
 
                                       <div class="form-group has-float-label has-required">
                                         @php
-                                          if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2])){
+                                          if(($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 197) && in_array($sales->lsa_status, [1,2])){
                                             $contractNo = $sales->ref_contract_no !=null?$sales->ref_contract_no:$sales->lc_contract_no;
                                           }else{
                                             $contractNo = $sales->lc_contract_no;
@@ -389,12 +393,12 @@
                                                       <tr>
                                                         <th class="text-center" width="15%">Order Number</th>
                                                         <th class="text-center" width="15%">Style</th>
-                                                        @if ($sales['mr_buyer_b_id'] == 68)
+                                                        @if ($sales['mr_buyer_b_id'] == 68 || $sales['mr_buyer_b_id'] == 197)
                                                         <th class="text-center" width="10%">Destination</th>
                                                         <th class="text-center" width="10%">Affiliate</th>
                                                         @endif
                                                         <th class="text-center" width="10%">FOB</th>
-                                                        @if ($sales['mr_buyer_b_id'] == 68)
+                                                        @if ($sales['mr_buyer_b_id'] == 68 || $sales['mr_buyer_b_id'] == 197)
                                                         <th class="text-center" width="10%">RFID</th>
                                                         <th class="text-center" width="10%">FOB with RFID</th>
                                                         @endif
@@ -410,7 +414,7 @@
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="10%">{{$data->order_no??''}}</td>
                                                           <td class="text-center" width="10%">{{$data->stl_no??''}}</td>
-                                                          @if ($sales['mr_buyer_b_id'] == 68)
+                                                          @if ($sales['mr_buyer_b_id'] == 68 || $sales['mr_buyer_b_id'] == 197)
                                                           <td class="text-center" width="10%">{{$data->destination??''}}</td>
                                                           <td class="text-center" width="10%">{{$data->lsa_status??''}}</td>
                                                           <td class="text-center" width="10%">{{$data->order_fob??0}}</td>
@@ -444,13 +448,13 @@
 
 
                                                   <tfoot>
-                                                    @if ($sales['mr_buyer_b_id'] == 68)
+                                                    @if ($sales['mr_buyer_b_id'] == 68 || $sales['mr_buyer_b_id'] == 197)
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Qty:</b></th>
                                                     <th class="text-left" colspan="3" >{{$amend_qty}}</th>
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Value:</b></th>
                                                     <th class="text-left" width="20%" colspan="3">
                                                       {{ $amend_order_val }}
-                                                      @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                                      @if(($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 197) && $sales->lsa_status == 1)
                                                       / For LSA Value: {{ $sales->lsa_value }}
                                                       @endif
                                                     </th>
@@ -678,11 +682,59 @@
                                   @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
                                   <button name="type" value="comm_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
                                   @endif
-                                  @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                  {{-- @if(($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 197) && $sales->lsa_status == 1)
                                   <button name="type" value="lsa_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download APPAREL TO MBM Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i>APPAREL</button>
+                             
+                                  @if ($sales->mr_buyer_b_id == 68)
+                                    <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
+                                  @else if ($sales->mr_buyer_b_id == 197)
+                                    <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
+                                  
                                   <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
                                   @else
                                   <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i></button>
+                                  @endif --}}
+                                  @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                      <button name="type" value="lsa_sales_contract" type="submit"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download APPAREL TO MBM Contract Report"
+                                              class="btn btn-sm btn-success mr-3">
+                                          <i class="las la-file-medical"></i> APPAREL
+                                      </button>
+                                  @endif
+
+                                  @if($sales->mr_buyer_b_id == 197 && $sales->lsa_status == 1)
+                                      <button onclick="downloadCentricLsa()" name="type" value="lsa_sales_contract" type="button"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download APPAREL TO MBM Contract Report"
+                                              class="btn btn-sm btn-success mr-3">
+                                          <i class="las la-file-medical"></i> APPAREL
+                                      </button>
+                                  @endif
+
+                                  {{-- Levi's Button: Show only for b_id 68 or 197 --}}
+                                  @if($sales->mr_buyer_b_id == 68)
+                                      <button type="submit"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download Levi's To APPAREL Contract Report"
+                                              class="btn btn-sm btn-danger mr-3">
+                                          <i class="las la-file-pdf"></i> Levi's
+                                      </button>
+                                  @elseif($sales->mr_buyer_b_id == 197)
+                                      <button type="button"
+                                              onClick="downloadCentric()"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download CENTRIC To APPAREL Contract Report"
+                                              class="btn btn-sm btn-danger mr-3">
+                                          <i class="las la-file-pdf"></i> CENTRIC
+                                      </button>
+                                  @else
+                                      <button type="submit"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download Merch Contract Report"
+                                              class="btn btn-sm btn-danger mr-3">
+                                          <i class="las la-file-pdf"></i>
+                                      </button>
                                   @endif
                                 </form>
                             </div>
@@ -820,7 +872,7 @@ function check_all() {
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
-            if(buyer == '68'){
+            if(buyer == '68' || buyer == '197'){
               var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
             }
             $('#orderListTable tr').removeAttr('class');
@@ -834,7 +886,7 @@ function check_all() {
                 var rowDelivery = $(this).find("td:eq(5)").text().toLowerCase();
                 var rowOrderType = $(this).find("td:eq(6)").text().toLowerCase();
 
-                if(buyer == '68'){
+                if(buyer == '68' || buyer == '197'){
                     var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
                     var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
 
@@ -905,7 +957,7 @@ function check_all() {
           is_amend = 1;
           let currentDate = new Date().toISOString().slice(0, 10);
           $("#elc_amend_date").val(currentDate);
-          if(b_id == 68){
+          if(b_id == 68 && b_id == 197){
             lev_info='<div class="col">\
                                         <div class="form-group has-float-label">\
                                             <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\
@@ -964,7 +1016,7 @@ function check_all() {
         var unit  = $("#unit").val();
         var lsa_status = $('#contract_lsa_status').val();
 
-        if($('#is_amend').prop('checked') && b_id == 68){
+        if($('#is_amend').prop('checked') && (b_id == 68) || b_id == 197){
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
                 console.log(common_destination,common_additional_cost);
@@ -1135,7 +1187,7 @@ function check_all() {
         var lsa_status_text = '';
         var contractText   = $("#c_number_by option:selected").html();
 
-        if(b_id == 68){
+        if(b_id == 68 || b_id == 197){
 
                 table_head='<tr>\
                       <th class="text-center" width="10%">Order Number</th>\
@@ -1217,7 +1269,7 @@ function check_all() {
                 //count number of order
                 order_num++;
                 var id= $(this).val();
-                if(b_id == 68){
+                if(b_id == 68 || b_id == 197){
                     if($('#is_amend').prop('checked')){
 
                     var item_name= $(this).next().text();
@@ -1340,7 +1392,7 @@ function check_all() {
                   data+= $("#order_list_des").find("#"+id)[0].outerHTML;
                 }
                 else{
-                  if(b_id == 68){
+                  if (b_id == 68 || b_id == 197) {
 
                       if($('#is_amend').prop('checked')){
 
@@ -1480,7 +1532,7 @@ function check_all() {
         checkValue(contract_value,sum_value);
     });
 
-    if( b_id == 68){
+    if( b_id == 68 || b_id == 197){
             $(document).on("keyup blur", ".rfid", function(e) {
             var sum_value = 0;
             var current_rfid= $(this).val();
@@ -1664,6 +1716,16 @@ function download_report()
 
 function pdfDownload() {
   $('#pdf-details').modal('show');
+}
+
+function downloadCentricLsa() {
+    const url = '{{ route('sales-contract.centric-pdf', $sales->id) }}?lsa=1';
+    window.open(url, '_blank');
+}
+
+function downloadCentric() {
+    const url = '{{ route('sales-contract.centric-pdf', $sales->id) }}';
+    window.open(url, '_blank');
 }
 </script>
 @endpush

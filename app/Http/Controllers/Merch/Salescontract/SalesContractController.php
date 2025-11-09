@@ -6501,7 +6501,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
             ->where('s.id', $contract)
-            ->select('s.lc_contract_no', 's.ref_contract_no', 's.lsd', 's.close_date', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
             ->get();
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
@@ -6509,7 +6509,8 @@ class SalesContractController extends Controller
         $data = [
             'sales_contract' => $salesContract->first()->lc_contract_no,
             'ref_contract' => $salesContract->first()->ref_contract_no,
-            'issue_date' => $salesContract->first()->elc_amend_date,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
             'last_shipment_date' => $salesContract->first()->lsd,
             'expire_date' => $salesContract->first()->close_date,
             'garments' => $garments,
@@ -6524,10 +6525,14 @@ class SalesContractController extends Controller
         $pdf = PDF::loadView('merch.salescontract.centric_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         if (request()->has('lsa') && request()->lsa == 1) {
-            // dd('lsa');
             $pdf = PDF::loadView('merch.salescontract.centric_lsa_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
 
         return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }

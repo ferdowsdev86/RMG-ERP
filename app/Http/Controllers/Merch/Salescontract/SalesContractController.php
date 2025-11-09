@@ -3682,30 +3682,53 @@ class SalesContractController extends Controller
             // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
             $qty_difference = $total_qty - $secondLastAmend_contract_qty;
             $value_difference = $total_value - $secondLastAmend_contract_value;
+            $amend_seclected_id = request()->has('amend_seclected_id') ? request()->amend_seclected_id : '';
+            $cm_sales_contract_qty_diff = $cm_sales_contract_value_diff = 0;
+            $applied_word = "";
+            if($amend_seclected_id){
+                $inc_dec_cq = DB::table("cm_sales_contract_amend")->where("id", $amend_seclected_id)->where('amend_no', '>', 0)->first();
+                if($inc_dec_cq){
+                    $ammend_no = $inc_dec_cq->amend_no;
+                    $cm_sales_contract_id = $inc_dec_cq->cm_sales_contract_id;
+                    $cm_sales_contract_qty = $inc_dec_cq->contract_qty;
+                    $cm_sales_contract_value = $inc_dec_cq->contract_value;
+                    $inc_dec_cq2 = DB::table("cm_sales_contract_amend")->where("cm_sales_contract_id", $cm_sales_contract_id)->where('amend_no', ($ammend_no - 1))->first();
+                    $cm_sales_contract_qty2 = $inc_dec_cq2->contract_qty;
+                    $cm_sales_contract_value2 = $inc_dec_cq2->contract_value;
+                    $cm_sales_contract_qty_diff = $cm_sales_contract_qty - $cm_sales_contract_qty2;
+                    $cm_sales_contract_qty_dcm_sales_contract_value_diffiff = $cm_sales_contract_value - $cm_sales_contract_value2; 
+                    if($cm_sales_contract_qty_diff > 0){
+                        $applied_word = 'increased';
+                    } else {
+                        $applied_word = 'reduced';
+                    }    
+                }                
+            }
+
             if ($sales->last_amend_no != 0) {
                 if(isset($type) &&  $type == 'lsa_sales_contract'){
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 } else{
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 }
                 
@@ -6501,7 +6524,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
             ->where('s.id', $contract)
-            ->select('s.lc_contract_no', 's.ref_contract_no', 's.lsd', 's.close_date', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
             ->get();
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
@@ -6509,7 +6532,8 @@ class SalesContractController extends Controller
         $data = [
             'sales_contract' => $salesContract->first()->lc_contract_no,
             'ref_contract' => $salesContract->first()->ref_contract_no,
-            'issue_date' => $salesContract->first()->elc_amend_date,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
             'last_shipment_date' => $salesContract->first()->lsd,
             'expire_date' => $salesContract->first()->close_date,
             'garments' => $garments,
@@ -6524,10 +6548,14 @@ class SalesContractController extends Controller
         $pdf = PDF::loadView('merch.salescontract.centric_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         if (request()->has('lsa') && request()->lsa == 1) {
-            // dd('lsa');
             $pdf = PDF::loadView('merch.salescontract.centric_lsa_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
 
         return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }

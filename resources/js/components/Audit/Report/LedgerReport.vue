@@ -7,6 +7,7 @@
             <div class="col-md-3">
               <div class="form-group has-float-label select-search-group has-required">
                 <v-select
+                  multiple
                   v-model="fields.unit_id"
                   :options="units"
                   @input="costCenterList"
@@ -329,250 +330,273 @@
                               </tr>
                             </template>
                             <template v-if="Object.values(reportData.ledgers).length > 0">
-                              <template
-                                v-for="(ledger, i) in Object.values(
-                                  reportData.ledgers || {}
-                                )"
-                              >
-                                <tr :key="`${i}_1`" style="background: rgb(228 255 203)">
-                                  <td
-                                    :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
-                                  >
-                                    <b>{{ ledger.ledger_group_name }}</b>
-                                  </td>
-                                  <td>
-                                    <b>{{ ledger.ledger_name }}</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>Opening Balance</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>{{
-                                      parseFloat(ledger.opening) > 0
-                                        ? parseFloat(Math.abs(ledger.opening)).toFixed(2)
-                                        : 0
-                                    }}</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>{{
-                                      parseFloat(ledger.opening) < 0
-                                        ? parseFloat(Math.abs(ledger.opening)).toFixed(2)
-                                        : 0
-                                    }}</b>
-                                  </td>
-                                  <td></td>
+                              <template v-for="(unit, ui) in reportData.ledgers">
+                                <tr :key="ui">
+                                  <td colspan="9">{{ reportData.units[ui] }}</td>
                                 </tr>
+                                <template
+                                  v-for="(ledger, i) in Object.values(unit || {})"
+                                >
+                                  <tr
+                                    :key="`${ui + '_' + i}_1`"
+                                    style="background: rgb(228 255 203)"
+                                  >
+                                    <td
+                                      :colspan="
+                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                      "
+                                    >
+                                      <b>{{ ledger.ledger_group_name }}</b>
+                                    </td>
+                                    <td>
+                                      <b>{{ ledger.ledger_name }}</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>Opening Balance</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>{{
+                                        parseFloat(ledger.opening) > 0
+                                          ? parseFloat(Math.abs(ledger.opening)).toFixed(
+                                              2
+                                            )
+                                          : 0
+                                      }}</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>{{
+                                        parseFloat(ledger.opening) < 0
+                                          ? parseFloat(Math.abs(ledger.opening)).toFixed(
+                                              2
+                                            )
+                                          : 0
+                                      }}</b>
+                                    </td>
+                                    <td></td>
+                                  </tr>
 
-                                <template v-if="ledger.entries.length > 0">
-                                  <template v-for="(entry_data, m) in ledger.entries">
-                                    <template v-for="(entry, j) in entry_data">
-                                      <tr :key="`${i}_${m}_${j}`">
-                                        <td
-                                          style="
-                                            text-align: center;
-                                            white-space: nowrap;
-                                            vertical-align: top !important;
-                                          "
-                                          v-if="parseInt(reportData.unit_id) === -1"
-                                        >
-                                          {{
-                                            units.find(
-                                              (u) =>
-                                                parseInt(u.hr_unit_id) ===
-                                                parseInt(entry.hr_unit_id)
-                                            )?.hr_unit_name
-                                          }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: center;
-                                            white-space: nowrap;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ entry.date }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: center;
-                                            white-space: nowrap;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ entry.code }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: center;
-                                            white-space: nowrap;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ types[entry.entry_type_id] }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: center;
-                                            word-wrap: break-word;
-                                            white-space: normal;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{
-                                            reportData.cost_center_id_wise[
-                                              entry.cost_center_id
-                                            ]
-                                          }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: left;
-                                            word-wrap: break-word;
-                                            white-space: normal;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          <ul
+                                  <template v-if="ledger.entries.length > 0">
+                                    <template v-for="(entry_data, m) in ledger.entries">
+                                      <template v-for="(entry, j) in entry_data">
+                                        <tr :key="`${ui}_${i}_${m}_${j}`">
+                                          <td
                                             style="
-                                              list-style: none;
-                                              margin: 0;
-                                              padding: 0;
+                                              text-align: center;
+                                              white-space: nowrap;
+                                              vertical-align: top !important;
+                                            "
+                                            v-if="parseInt(reportData.unit_id) === -1"
+                                          >
+                                            {{
+                                              units.find(
+                                                (u) =>
+                                                  parseInt(u.hr_unit_id) ===
+                                                  parseInt(entry.hr_unit_id)
+                                              )?.hr_unit_name
+                                            }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: center;
+                                              white-space: nowrap;
+                                              vertical-align: top !important;
                                             "
                                           >
-                                            <li
-                                              class="text-primary cursor-pointer"
-                                              @click="
-                                                journalModal = true;
-                                                journal_data = {
-                                                  id: entry.entry_id,
-                                                  code: entry.code,
-                                                };
+                                            {{ entry.date }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: center;
+                                              white-space: nowrap;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ entry.code }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: center;
+                                              white-space: nowrap;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ types[entry.entry_type_id] }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: center;
+                                              word-wrap: break-word;
+                                              white-space: normal;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{
+                                              reportData.cost_center_id_wise[
+                                                entry.cost_center_id
+                                              ]
+                                            }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: left;
+                                              word-wrap: break-word;
+                                              white-space: normal;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            <ul
+                                              style="
+                                                list-style: none;
+                                                margin: 0;
+                                                padding: 0;
                                               "
-                                              v-for="(coa, l) in entry.entry_coa
-                                                .split(',')
-                                                .map((part) => part.trim())"
-                                              :key="l"
                                             >
-                                              {{ coa }}
-                                            </li>
-                                          </ul>
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: left;
-                                            word-wrap: break-word;
-                                            word-break: break-word;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ entry.narration }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: right;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ entry.debit }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: right;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ entry.credit }}
-                                        </td>
-                                        <td
-                                          style="
-                                            text-align: right;
-                                            vertical-align: top !important;
-                                          "
-                                        >
-                                          {{ Math.abs(entry.closing) }}
-                                        </td>
-                                      </tr>
+                                              <li
+                                                class="text-primary cursor-pointer"
+                                                @click="
+                                                  journalModal = true;
+                                                  journal_data = {
+                                                    id: entry.entry_id,
+                                                    code: entry.code,
+                                                  };
+                                                "
+                                                v-for="(coa, l) in entry.entry_coa
+                                                  .split(',')
+                                                  .map((part) => part.trim())"
+                                                :key="l"
+                                              >
+                                                {{ coa }}
+                                              </li>
+                                            </ul>
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: left;
+                                              word-wrap: break-word;
+                                              word-break: break-word;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ entry.narration }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: right;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ entry.debit }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: right;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ entry.credit }}
+                                          </td>
+                                          <td
+                                            style="
+                                              text-align: right;
+                                              vertical-align: top !important;
+                                            "
+                                          >
+                                            {{ Math.abs(entry.closing) }}
+                                          </td>
+                                        </tr>
+                                      </template>
                                     </template>
                                   </template>
-                                </template>
-                                <template v-else>
-                                  <tr :key="`${i}_5`">
+                                  <template v-else>
+                                    <tr :key="`${ui}_${i}_5`">
+                                      <td
+                                        :colspan="
+                                          parseInt(reportData.unit_id) === -1 ? 10 : 9
+                                        "
+                                        style="
+                                          text-align: center;
+                                          font-weight: bold;
+                                          color: red;
+                                        "
+                                      >
+                                        No Records Available
+                                      </td>
+                                    </tr>
+                                  </template>
+
+                                  <tr
+                                    :key="`${ui}_${i}_2`"
+                                    style="background: rgb(213 238 255)"
+                                    v-if="
+                                      parseFloat(ledger.debit) > 0 ||
+                                      parseFloat(ledger.credit)
+                                    "
+                                  >
+                                    <td
+                                      :colspan="
+                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                      "
+                                    >
+                                      <b>{{ ledger.ledger_group_name }}</b>
+                                    </td>
+                                    <td>
+                                      <b>{{ ledger.ledger_name }}</b>
+                                    </td>
+                                    <td style="text-align: right"><b>Grand Total</b></td>
+                                    <td style="text-align: right">
+                                      <b>{{ parseFloat(ledger.debit).toFixed(2) }}</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>{{ parseFloat(ledger.credit).toFixed(2) }}</b>
+                                    </td>
+                                    <td></td>
+                                  </tr>
+                                  <tr
+                                    :key="`${ui}_${i}_3`"
+                                    style="background: rgb(228 255 203)"
+                                  >
+                                    <td
+                                      :colspan="
+                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                      "
+                                    >
+                                      <b>{{ ledger.ledger_group_name }}</b>
+                                    </td>
+                                    <td>
+                                      <b>{{ ledger.ledger_name }}</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>Closing Balance</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>{{
+                                        parseFloat(ledger.closing) > 0
+                                          ? parseFloat(Math.abs(ledger.closing)).toFixed(
+                                              2
+                                            )
+                                          : 0
+                                      }}</b>
+                                    </td>
+                                    <td style="text-align: right">
+                                      <b>{{
+                                        parseFloat(ledger.closing) < 0
+                                          ? parseFloat(Math.abs(ledger.closing)).toFixed(
+                                              2
+                                            )
+                                          : 0
+                                      }}</b>
+                                    </td>
+                                    <td></td>
+                                  </tr>
+                                  <tr :key="`${ui}_${i}_4`">
                                     <td
                                       :colspan="
                                         parseInt(reportData.unit_id) === -1 ? 10 : 9
                                       "
-                                      style="
-                                        text-align: center;
-                                        font-weight: bold;
-                                        color: red;
-                                      "
-                                    >
-                                      No Records Available
-                                    </td>
+                                      style="height: 25px"
+                                    ></td>
                                   </tr>
                                 </template>
-
-                                <tr
-                                  :key="`${i}_2`"
-                                  style="background: rgb(213 238 255)"
-                                  v-if="
-                                    parseFloat(ledger.debit) > 0 ||
-                                    parseFloat(ledger.credit)
-                                  "
-                                >
-                                  <td
-                                    :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
-                                  >
-                                    <b>{{ ledger.ledger_group_name }}</b>
-                                  </td>
-                                  <td>
-                                    <b>{{ ledger.ledger_name }}</b>
-                                  </td>
-                                  <td style="text-align: right"><b>Grand Total</b></td>
-                                  <td style="text-align: right">
-                                    <b>{{ parseFloat(ledger.debit).toFixed(2) }}</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>{{ parseFloat(ledger.credit).toFixed(2) }}</b>
-                                  </td>
-                                  <td></td>
-                                </tr>
-                                <tr :key="`${i}_3`" style="background: rgb(228 255 203)">
-                                  <td
-                                    :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
-                                  >
-                                    <b>{{ ledger.ledger_group_name }}</b>
-                                  </td>
-                                  <td>
-                                    <b>{{ ledger.ledger_name }}</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>Closing Balance</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>{{
-                                      parseFloat(ledger.closing) > 0
-                                        ? parseFloat(Math.abs(ledger.closing)).toFixed(2)
-                                        : 0
-                                    }}</b>
-                                  </td>
-                                  <td style="text-align: right">
-                                    <b>{{
-                                      parseFloat(ledger.closing) < 0
-                                        ? parseFloat(Math.abs(ledger.closing)).toFixed(2)
-                                        : 0
-                                    }}</b>
-                                  </td>
-                                  <td></td>
-                                </tr>
-                                <tr :key="`${i}_4`">
-                                  <td
-                                    :colspan="
-                                      parseInt(reportData.unit_id) === -1 ? 10 : 9
-                                    "
-                                    style="height: 25px"
-                                  ></td>
-                                </tr>
                               </template>
                             </template>
                             <template v-else>
@@ -681,7 +705,7 @@ export default {
       entry_ids: {},
       report_data: {},
       fields: {
-        unit_id: "",
+        unit_id: [],
         cost_center_id: "",
         sub_cost_center_id: "",
         account_group_id: "",
@@ -712,21 +736,23 @@ export default {
   computed: {
     reportData() {
       if (Object.keys(this.report_data).length) {
-        Object.values(this.report_data.ledgers).forEach((ledger) => {
-          let opening = ledger.opening;
-          Object.values(ledger.entries).forEach((entry) => {
-            entry.debit =
-              entry.debit_credit === "D" ? parseFloat(entry.amount).toFixed(2) : 0;
-            entry.credit =
-              entry.debit_credit === "C" ? parseFloat(entry.amount).toFixed(2) : 0;
-            entry.closing = (
-              parseFloat(opening) +
-              parseFloat(entry.debit) -
-              parseFloat(entry.credit)
-            ).toFixed(2);
-            opening = entry.closing;
+        this.report_data.ledgers.forEach((lgr) => {
+          Object.values(lgr).forEach((ledger) => {
+            let opening = ledger.opening;
+            Object.values(ledger.entries).forEach((entry) => {
+              entry.debit =
+                entry.debit_credit === "D" ? parseFloat(entry.amount).toFixed(2) : 0;
+              entry.credit =
+                entry.debit_credit === "C" ? parseFloat(entry.amount).toFixed(2) : 0;
+              entry.closing = (
+                parseFloat(opening) +
+                parseFloat(entry.debit) -
+                parseFloat(entry.credit)
+              ).toFixed(2);
+              opening = entry.closing;
+            });
+            ledger.entries = this.chunkArray(Object.values(ledger.entries), 50);
           });
-          ledger.entries = this.chunkArray(Object.values(ledger.entries), 50);
         });
         return this.report_data;
       }
@@ -858,6 +884,7 @@ export default {
           .then((res) => {
             this.loader = false;
             this.report_data = res.data;
+            console.log(this.report_data);
             // this.processReportDataInChunks();
           })
           .catch((err) => {

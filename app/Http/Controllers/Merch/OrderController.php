@@ -312,7 +312,7 @@ class OrderController extends Controller
             // order entry
             $input["order_code"] = make_order_number($input, $input["order_year"]);
 
-            if($input["mr_buyer_b_id"] == '68' || $input["mr_buyer_b_id"] == Buyer::BUYER_CERTRIC){
+            if($input["mr_buyer_b_id"] == '68' || $input["mr_buyer_b_id"] == Buyer::BUYER_CENTRIC){
                 $checkOrder = OrderEntry::getCheckOrderExistsLevis($input);
             }else{
                 $checkOrder = OrderEntry::getCheckOrderExists($input);

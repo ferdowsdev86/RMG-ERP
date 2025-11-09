@@ -317,7 +317,7 @@
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
-            if(buyer == '68'){
+            if(buyer == '68' || buyer == '197'){
                 var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
             }
             $('.app-loader').show();
@@ -332,7 +332,7 @@
                 var rowDelivery = $(this).find("td:eq(5)").text().toLowerCase();
                 var rowOrderType = $(this).find("td:eq(6)").text().toLowerCase();
 
-                if(buyer == '68'){
+                if(buyer == '68' || buyer == '197'){
                     var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
                     var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
 
@@ -390,7 +390,7 @@
                 alert("Please select Contract Source!");
                 e.stopPropagation();
             }
-            if(b_id == 68){
+            if(b_id == 68 || b_id == 197){
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
                 var common_cost = common_additional_cost;
@@ -481,7 +481,7 @@
         $('#buyer').on("change",function(){
             var buyer = $("#buyer").val();
             $("#lev_info").html("");
-            if(buyer == 68){
+            if(buyer == 68 || buyer == 197){
                 lev_info='<div class="col pl-0">\
                                         <div class="form-group has-float-label">\
                                             <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\
@@ -560,7 +560,7 @@
             var buyer = $("#buyer").val();
             var contractText   = $("#c_number_by option:selected").html();
 
-            if(buyer == 68){
+            if(buyer == 68 || buyer == 197){
 
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
@@ -662,7 +662,7 @@
                     // console.log('ord_type:'+ord_type);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
-                    if(buyer == 68){
+                    if(buyer == 68 || buyer == 197){
                         data+='<tr>\
                             <td class="text-center" width="10%">\
                                 <input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
@@ -971,6 +971,13 @@
                     var lsa = '';
                     if(buyerChar.toUpperCase() == 'LEV' && lsa_status == 1){
                         lsa = '/ARAL';
+                    }
+                    console.log(buyerChar)
+                    if(buyerChar.toUpperCase() == 'CEN' && lsa_status == 1){
+                        lsa = '/ARAL';
+                    }
+                    if(buyerChar.toUpperCase() == 'CEN'){
+                        buyerChar = 'CNT';
                     }
                     var lc_contract_type = $('input[name="lctype"]:checked').val();
                     if(lc_contract_type=='FOC'){

@@ -61,6 +61,7 @@
                                         <th class="bg-primary text-white">Date</th>
                                         <th class="bg-primary text-white">Unit</th>
                                         <th class="bg-primary text-white">Buyer</th>
+                                        <th class="bg-primary text-white">Supplier</th>
                                         <th class="bg-primary text-white">Challan</th>
                                         <th class="bg-primary text-white">Package</th>
                                         <th class="bg-primary text-white">Factory Roll No</th>
@@ -96,7 +97,10 @@
                                             <td style="text-align: center;">{{ $parent.attributes.unitList[row.ord.unit_id] }}</td>
                                             <td style="text-align: center;">
                                             {{ $parent.attributes.buyers.find(b => parseInt(b.b_id) === parseInt(row.ord.buyer_id))?.b_name }}
-                                            </td>                                            
+                                            </td>                
+                                            <td style="text-align: center;">
+                                            {{ row.ord.supplier }}
+                                            </td>                               
                                             <td style="text-align: center;">{{ row.roll.challan_no }}</td>
                                             <td style="text-align: center;">{{ row.roll.package }}</td>
                                             <td style="text-align: center;">{{ row.roll.roll_no }}</td>

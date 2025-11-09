@@ -3564,91 +3564,93 @@ class ReportBuilderController extends Controller
     }
 
     public function fabric_return($input)
-{
-    $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
-    $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
-    $data = DB::table('mbm_store_inventory.st_return as sr')
-        ->join('mbm_store_inventory.st_return_details as srd', 'srd.issue_id', '=', 'sr.id')
-        ->crossJoin(DB::raw('JSON_TABLE(
-            srd.qty_seg,
-            "$[*]" COLUMNS (
-                roll_no VARCHAR(255) PATH "$.roll_no",
-                roll_json JSON PATH "$"
-            )
-        ) as jt'))
-        ->join('mr_order_entry as o', 'o.order_id', '=', 'srd.order_id')
-        ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
-        ->join('mr_material_color as c', 'c.clr_id', '=', 'srd.clr_id')
-        ->join('users as usr', 'usr.id', '=', 'sr.created_by')
-        ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.roll', '=', 'jt.roll_no')
-        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', function ($join) {
-            $join->on('fcr.roll_no', '=', 'jt.roll_no')
-                 ->whereNull('si.roll');
-        })
-        ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', DB::raw('COALESCE(si.gate_in_id, fcr.gi_id)'))
-        ->leftJoin('mr_article as a', 'a.id', '=', DB::raw('COALESCE(si.art_id, fcr.art_id)'))
-        ->selectRaw("
-            sr.issue_no as return_code,
-            sr.issue_date as return_date,
-            srd.req_qty as return_qty,
-            o.order_code,
-            s.stl_no,
-            (CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END) as clr_name,
-            o.mr_buyer_b_id as buyer_id,
-            sr.unit_id,
-            JSON_ARRAYAGG(
-                JSON_MERGE_PRESERVE(
-                    jt.roll_json,
-                    JSON_OBJECT(
-                        'challan_no', gi.challan_no,
-                        'package', gi.package,
-                        'art_name', a.art_name
-                    )
+        $data = DB::table('mbm_store_inventory.st_return as sr')
+            ->join('mbm_store_inventory.st_return_details as srd', 'srd.issue_id', '=', 'sr.id')
+            ->crossJoin(DB::raw('JSON_TABLE(
+                srd.qty_seg,
+                "$[*]" COLUMNS (
+                    roll_no VARCHAR(255) PATH "$.roll_no",
+                    roll_json JSON PATH "$"
                 )
-            ) as qty_seg,
-            usr.name as inputBy,
-            GROUP_CONCAT(DISTINCT CASE 
-                WHEN si.roll_stage = 1 THEN 'inventory'
-                WHEN si.roll_stage = 2 THEN 'stock'
-                WHEN si.roll_stage = 3 THEN 'leftover'
-                WHEN fcr.is_liability = 1 THEN 'liability'
-                WHEN fcr.roll_type = 2 AND fcr.is_liability = 0 THEN 'claim'
-                ELSE 'inprocess' 
-            END) as roll_status
-        ")
-        ->groupBy(
-            'sr.issue_no',
-            'sr.issue_date',
-            'srd.req_qty',
-            'o.order_code',
-            's.stl_no',
-            'c.clr_name',
-            'c.clr_addt_name',
-            'o.mr_buyer_b_id',
-            'sr.unit_id',
-            'usr.name'
-        )
-        ->when(!empty($from_date) && !empty($to_date), function ($q) use ($from_date, $to_date) {
-            return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
-        })
-        ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-            return $q->whereIn('sr.unit_id', $input['unit']);
-        })
-        ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-            return $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
-        })
-        ->when(isset($input['order_id']) && !empty($input['order_id']), function ($q) use ($input) {
-            return $q->where('srd.order_id', $input['order_id']);
-        })
-        ->when(isset($input['stl_id']) && !empty($input['stl_id']), function ($q) use ($input) {
-            return $q->where('o.mr_style_stl_id', $input['stl_id']);
-        })
-        ->orderBy('sr.issue_date', 'asc')
-        ->get();
+            ) as jt'))
+            ->join('mr_order_entry as o', 'o.order_id', '=', 'srd.order_id')
+            ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->join('mr_material_color as c', 'c.clr_id', '=', 'srd.clr_id')
+            ->join('users as usr', 'usr.id', '=', 'sr.created_by')
+            ->leftJoin('mbm_store_inventory.st_inventory as si', 'si.roll', '=', 'jt.roll_no')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', function ($join) {
+                $join->on('fcr.roll_no', '=', 'jt.roll_no')
+                    ->whereNull('si.roll');
+            })
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', DB::raw('COALESCE(si.gate_in_id, fcr.gi_id)'))
+            ->leftJoin('mr_supplier as sp', 'sp.sup_id', 'gi.mr_supplier_id')
+            ->leftJoin('mr_article as a', 'a.id', '=', DB::raw('COALESCE(si.art_id, fcr.art_id)'))
+            ->selectRaw("
+                sr.issue_no as return_code,
+                sr.issue_date as return_date,
+                srd.req_qty as return_qty,
+                o.order_code,
+                s.stl_no,
+                (CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')') ELSE c.clr_name END) as clr_name,
+                o.mr_buyer_b_id as buyer_id,
+                sr.unit_id,
+                JSON_ARRAYAGG(
+                    JSON_MERGE_PRESERVE(
+                        jt.roll_json,
+                        JSON_OBJECT(
+                            'challan_no', gi.challan_no,
+                            'package', gi.package,
+                            'art_name', a.art_name
+                        )
+                    )
+                ) as qty_seg,
+                usr.name as inputBy,
+                GROUP_CONCAT(DISTINCT CASE 
+                    WHEN si.roll_stage = 1 THEN 'inventory'
+                    WHEN si.roll_stage = 2 THEN 'stock'
+                    WHEN si.roll_stage = 3 THEN 'leftover'
+                    WHEN fcr.is_liability = 1 THEN 'liability'
+                    WHEN fcr.roll_type = 2 AND fcr.is_liability = 0 THEN 'claim'
+                    ELSE 'inprocess' 
+                END) as roll_status,
+                COALESCE(GROUP_CONCAT(DISTINCT sp.sup_name ORDER BY sp.sup_name SEPARATOR ', '), '') AS supplier
+            ")
+            ->groupBy(
+                'sr.issue_no',
+                'sr.issue_date',
+                'srd.req_qty',
+                'o.order_code',
+                's.stl_no',
+                'c.clr_name',
+                'c.clr_addt_name',
+                'o.mr_buyer_b_id',
+                'sr.unit_id',
+                'usr.name'
+            )
+            ->when(!empty($from_date) && !empty($to_date), function ($q) use ($from_date, $to_date) {
+                return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
+            })
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                return $q->whereIn('sr.unit_id', $input['unit']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                return $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
+            })
+            ->when(isset($input['order_id']) && !empty($input['order_id']), function ($q) use ($input) {
+                return $q->where('srd.order_id', $input['order_id']);
+            })
+            ->when(isset($input['stl_id']) && !empty($input['stl_id']), function ($q) use ($input) {
+                return $q->where('o.mr_style_stl_id', $input['stl_id']);
+            })
+            ->orderBy('sr.issue_date', 'asc')
+            ->get();
 
-    return $data;
-}
+        return $data;
+    }
 
     // public function fabric_return($input)
     // {

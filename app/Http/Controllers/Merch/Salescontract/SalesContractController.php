@@ -3700,7 +3700,7 @@ class SalesContractController extends Controller
                     if($cm_sales_contract_qty_diff > 0){
                         $applied_word = 'increased';
                     } else {
-                        $applied_word = 'reduced';
+                        $applied_word = 'decreased';
                     }    
                 }                
             }

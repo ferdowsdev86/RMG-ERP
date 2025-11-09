@@ -194,9 +194,15 @@
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
                   <td>{{ dt.notes }}</td>
-                  <td class="text-right">{{ dt.debit > 0 ? dt.debit : 0 }}</td>
-                  <td class="text-right">{{ dt.credit > 0 ? dt.credit : 0 }}</td>
-                  <td class="text-right">{{ dt.unit_closing_balance }}</td>
+                  <td class="text-right">
+                    {{ dt.debit > 0 ? parseFloat(dt.debit).toFixed(2) : 0 }}
+                  </td>
+                  <td class="text-right">
+                    {{ dt.credit > 0 ? parseFloat(dt.credit).toFixed(2) : 0 }}
+                  </td>
+                  <td class="text-right">
+                    {{ parseFloat(dt.unit_closing_balance).toFixed(2) }}
+                  </td>
                 </tr>
                 <tr :key="u">
                   <td colspan="6" class="text-right">

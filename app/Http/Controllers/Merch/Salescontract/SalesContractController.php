@@ -3696,7 +3696,7 @@ class SalesContractController extends Controller
                     $cm_sales_contract_qty2 = $inc_dec_cq2->contract_qty;
                     $cm_sales_contract_value2 = $inc_dec_cq2->contract_value;
                     $cm_sales_contract_qty_diff = $cm_sales_contract_qty - $cm_sales_contract_qty2;
-                    $cm_sales_contract_qty_dcm_sales_contract_value_diffiff = $cm_sales_contract_value - $cm_sales_contract_value2;
+                    $cm_sales_contract_qty_dcm_sales_contract_value_diffiff = $cm_sales_contract_value - $cm_sales_contract_value2; 
                     if($cm_sales_contract_qty_diff > 0){
                         $applied_word = 'increased';
                     } else {

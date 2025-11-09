@@ -79,7 +79,7 @@
     <table style="width:100%; border-collapse:collapse; border:none;">
         <tr style="border:none;">
             <td style="width:40%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                Purchase Contract # {{ $data['sales_contract'] }}
+                Purchase Contract # {{ $data['ref_contract'] }}
             </td>
             <td style="width:20%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
                 
@@ -247,7 +247,7 @@
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:64%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">CANADA , PORT  - MONTREAL, TORONTO, VANCOUVER.</p>
+                {{-- <p class="sm-line-sp">CANADA , PORT  - MONTREAL, TORONTO, VANCOUVER.</p> --}}
                 <p class="sm-line-sp">USA – LOS ANGELES, SEATTLE, NEW JERSEY</p>
             </td>
         </tr>

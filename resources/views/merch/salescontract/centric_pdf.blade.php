@@ -72,30 +72,30 @@
 <header>
     <table style="width:100%; border-collapse:collapse; border:none;">
         <tr style="border:none;">
-            <td style="width:25%; text-align:center; vertical-align:top; border:none; padding:0;">
+            <td style="width:20%; text-align:center; vertical-align:top; border:none; padding:0;">
                 <img src="{{ public_path('assets/images/buyer/centric-logo.png') }}" alt="Logo" style="height:60px; width:auto;">
             </td>
-            <td style="width:50%; text-align:center; vertical-align:top; border:none; padding:0;">
+            <td style="width:60%; text-align:center; vertical-align:top; border:none; padding:0;">
                 <h1 style="margin:0; font-size:21px; font-weight:normal; letter-spacing:0.7px;">
-                    Centric CAN Apparel &amp; Acc ULC
+                    Centric Fashion LLC
                 </h1>
                 <p style="margin:1px 0; font-size:13px;">
-                    400 Sauve West MONTREAL, QC, H3L 1Z8 CANADA
+                    350 <sup>5th</sup> Avenue, New York, NY, 10118, UNITED STATES
                 </p>
                 <p style="margin:1px 0; font-size:13px;">
-                    Phone: (514) 388-1972 &nbsp;&nbsp; Fax: (514) 388-1972
+                    Phone: (646) 839-7471 &nbsp;&nbsp; Fax: (646) 839-7471
                 </p>
             </td>
-            <td style="width:25%; border:none; padding:0;"></td>
+            <td style="width:20%; border:none; padding:0;"></td>
         </tr>
     </table>
 </header>
 
-<footer>
+{{-- <footer>
     <p>Centric CAN Apparel &amp; Acc ULC</p>
     <p>400 Sauve West MONTREAL, QC, H3L 1Z8 CANADA</p>
     <p>Phone: (514) 388-1972 &nbsp;&nbsp; Fax: (514) 388-1972</p>
-</footer>
+</footer> --}}
 
 <main>
     <table style="width:100%; border-collapse:collapse; border:none;">
@@ -129,7 +129,7 @@
                 
             </td>
             <td style="width:40%; border:none; padding: 5px 0px;">
-                Issue Date: {{ $data['issue_date'] }}
+                Issue Date: {{ Carbon\Carbon::parse($data['issue_date'])->format('d/m/Y') }}
             </td>
         </tr>
         <tr style="border:none;">
@@ -180,9 +180,11 @@
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:69%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">Centric CAN Apparel & Acc ULC</p>
-                <p class="sm-line-sp">400 Sauve West MONTREAL, QC, H3L 1Z8 CANADA </p>
-                <p class="sm-line-sp">Phone: (514) 388-1972 Fax: (514) 388-1972</p>
+                <p class="sm-line-sp">Centric Fashion LLC</p>
+                <p class="sm-line-sp">350 5th Avenue</p>
+                <p class="sm-line-sp">New York, NY, 10118</p>
+                <p class="sm-line-sp">UNITED STATES</p>
+                <p class="sm-line-sp">Phone: (646) 839-7471. Fax: (646) 839-7471</p>
             </td>
         </tr>
         <tr style="border:none;">
@@ -280,7 +282,7 @@
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:69%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">CANADA , PORT  - MONTREAL, TORONTO, VANCOUVER.</p>
+                {{-- <p class="sm-line-sp">CANADA , PORT  - MONTREAL, TORONTO, VANCOUVER.</p> --}}
                 <p class="sm-line-sp">USA – LOS ANGELES, SEATTLE, NEW JERSEY</p>
             </td>
         </tr>
@@ -301,14 +303,11 @@
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:69%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">1. Centric CAN Apparel & Acc ULC</p>
-                <p class="sm-line-sp">400 Sauve West MONTREAL, QC, H3L 1Z8 CANADA</p>
-                <p class="sm-line-sp">Phone: (514) 388-1972 Fax: (514) 388-1972</p>
-                <p class="sm-line-sp">2. Centric Denim USA LLC</p>
-                <p class="sm-line-sp">350 5th Avenue 6th floor</p>
-                <p class="sm-line-sp">New York,NY,10118</p>
+                <p class="sm-line-sp">1. Centric Fashion LLC</p>
+                <p class="sm-line-sp">350 5th Avenue</p>
+                <p class="sm-line-sp">New York, NY, 10118</p>
                 <p class="sm-line-sp">UNITED STATES</p>
-                <p class="sm-line-sp">Phone: (646) 839-7471..Fax: (646) 839-7471</p>
+                <p class="sm-line-sp">Phone: (646) 839-7471. Fax: (646) 839-7471 </p>
             </td>
         </tr>
         <tr style="border:none;">
@@ -350,22 +349,6 @@
                 <p class="sm-line-sp">SWIFT Code: MRMDUS33</p>
                 <p class="sm-line-sp">452 Fifth Avenue</p>
                 <p class="sm-line-sp">New York, New York 10018</p>
-            </td>
-        </tr>
-        <tr style="border:none;">
-            <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                12.
-            </td>
-            <td style="width:25%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                Beneficiary Bank
-            </td>
-            <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
-            <td style="width:69%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">THE HONGKONG AND SHANGHAI BANKING CORPORATION, 
-                <p class="sm-line-sp">50 RAFFLES PLACE, SINGAPORE LAND TOWER, #01-03</p>
-                <p class="sm-line-sp">SINGAPORE 048623, SINGAPORE, SG</p>
-                <p class="sm-line-sp">SWIFT Code: HSBCSGSG</p>
-                <p class="sm-line-sp">Account No:  260-648449-178</p>
             </td>
         </tr>
         <tr style="border:none;">

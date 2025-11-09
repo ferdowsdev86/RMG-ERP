@@ -6501,13 +6501,14 @@ class SalesContractController extends Controller
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
             ->where('s.id', $contract)
-            ->select('s.lc_contract_no', 's.lsd', 's.close_date', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->select('s.lc_contract_no', 's.ref_contract_no', 's.lsd', 's.close_date', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
             ->get();
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
 
         $data = [
             'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
             'issue_date' => $salesContract->first()->elc_amend_date,
             'last_shipment_date' => $salesContract->first()->lsd,
             'expire_date' => $salesContract->first()->close_date,

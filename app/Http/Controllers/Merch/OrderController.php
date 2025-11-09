@@ -9,12 +9,14 @@ use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\TnaLibrary;
+use Validator, TableActivityLog;
 use Yajra\DataTables\DataTables;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\Reservation;
@@ -27,7 +29,6 @@ use App\Models\Merch\MrOrderSizeQty;
 use App\Models\Merch\StyleSizeGroup;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
-use Validator, TableActivityLog;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\BomOtherCosting;
 use Illuminate\Support\Facades\Cache;
@@ -311,7 +312,7 @@ class OrderController extends Controller
             // order entry
             $input["order_code"] = make_order_number($input, $input["order_year"]);
 
-            if($input["mr_buyer_b_id"] == '68'){
+            if($input["mr_buyer_b_id"] == '68' || $input["mr_buyer_b_id"] == Buyer::BUYER_CENTRIC){
                 $checkOrder = OrderEntry::getCheckOrderExistsLevis($input);
             }else{
                 $checkOrder = OrderEntry::getCheckOrderExists($input);
@@ -329,7 +330,7 @@ class OrderController extends Controller
                 $input['costing_status'] = 1;
                 $input['bom_status'] = 1;
             }
-
+            
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
 

@@ -2139,6 +2139,7 @@ class PoService
                 if($itemFlag > 0){
                     $ckClrLevSubTotal = array_search('Color Level Subtotal', $row);
                     $ckPacItmSubTotal = array_search('Pack item Subtotal', $row);
+                    
                     if(!$ckClrLevSubTotal && !$ckPacItmSubTotal){
                         if ($itemFlag == 1) {
                             if($styleKey != 0){
@@ -2146,8 +2147,11 @@ class PoService
                                     $row[$styleKey] = $styleValue;
                                 }
                                 if($row[$styleKey] == $request->style){
+                                    if(isset($color) && $color == 'Item # Subtotal') {
+                                        unset($color);
+                                    }
                                     // start size color breakdown
-                                    if ($row[4] != '' || (!isset($color) && $row[$colorKey] != '')) {
+                                    if ($row[4] != '' || (!isset($color) && $row[$colorKey] != '') || (isset($color) && $color == 'Item # Subtotal')) {
                                         $sizeQty = [];
                                         $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
                                         $color = $colorKey > 0?$row[$colorKey]:$colorNot;
@@ -2181,6 +2185,7 @@ class PoService
                                         $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
                                         $others = $color??'';
                                     }
+                                    
                                     if(isset($key) && $key != ''){
                                         $sizeQty[$key] = $qty;
                                         $totalPoQty += $qty;

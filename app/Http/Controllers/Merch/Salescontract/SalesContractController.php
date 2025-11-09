@@ -3679,30 +3679,53 @@ class SalesContractController extends Controller
             // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
             $qty_difference = $total_qty - $secondLastAmend_contract_qty;
             $value_difference = $total_value - $secondLastAmend_contract_value;
+            $amend_seclected_id = request()->has('amend_seclected_id') ? request()->amend_seclected_id : '';
+            $cm_sales_contract_qty_diff = $cm_sales_contract_value_diff = 0;
+            $applied_word = "";
+            if($amend_seclected_id){
+                $inc_dec_cq = DB::table("cm_sales_contract_amend")->where("id", $amend_seclected_id)->where('amend_no', '>', 0)->first();
+                if($inc_dec_cq){
+                    $ammend_no = $inc_dec_cq->amend_no;
+                    $cm_sales_contract_id = $inc_dec_cq->cm_sales_contract_id;
+                    $cm_sales_contract_qty = $inc_dec_cq->contract_qty;
+                    $cm_sales_contract_value = $inc_dec_cq->contract_value;
+                    $inc_dec_cq2 = DB::table("cm_sales_contract_amend")->where("cm_sales_contract_id", $cm_sales_contract_id)->where('amend_no', ($ammend_no - 1))->first();
+                    $cm_sales_contract_qty2 = $inc_dec_cq2->contract_qty;
+                    $cm_sales_contract_value2 = $inc_dec_cq2->contract_value;
+                    $cm_sales_contract_qty_diff = $cm_sales_contract_qty - $cm_sales_contract_qty2;
+                    $cm_sales_contract_qty_dcm_sales_contract_value_diffiff = $cm_sales_contract_value - $cm_sales_contract_value2;
+                    if($cm_sales_contract_qty_diff > 0){
+                        $applied_word = 'increased';
+                    } else {
+                        $applied_word = 'reduced';
+                    }    
+                }                
+            }
+
             if ($sales->last_amend_no != 0) {
                 if(isset($type) &&  $type == 'lsa_sales_contract'){
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 } else{
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 }
                 

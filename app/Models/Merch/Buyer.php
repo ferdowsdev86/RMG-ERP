@@ -23,7 +23,7 @@ class Buyer extends BaseModel
     protected $primaryKey = 'b_id';
 
     const BUYER_LEVIS = 68;
-    const BUEYR_CERTRIC = 197;
+    const BUYER_CERTRIC = 197;
 
     /**
      * The attributes that aren't mass assignable.

@@ -1248,7 +1248,7 @@ class SalesContractController extends Controller
                 if($request->buyer == 68){
                     $lsa_status = 1;
                 }
-                if ($request->buyer == Buyer::BUEYR_CERTRIC) {
+                if ($request->buyer == Buyer::BUYER_CERTRIC) {
                     $lsa_status = 1;
                 }
                 // if($request->buyer == 68 && isset($request->group_type)){
@@ -1267,7 +1267,7 @@ class SalesContractController extends Controller
                     $newsales->close_date = $request->close_date;
                     $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
-                    if($request->buyer == 68 || $request->buyer == Buyer::BUEYR_CERTRIC) {
+                    if($request->buyer == 68 || $request->buyer == Buyer::BUYER_CERTRIC) {
                         $lsa_status = 1;
                         $newsales->ref_unit_id = DB::table('hr_unit')->where('hr_unit_short_name', 'ARAL')->select('hr_unit_id')->pluck('hr_unit_id')->first()??null;
                         $newsales->ref_buyer_id = DB::table('mr_buyer')->where('b_shortname', 'ARAL')->select('b_id')->pluck('b_id')->first()??null;
@@ -1395,7 +1395,7 @@ class SalesContractController extends Controller
                                 "order_type" => $request->orderType[$i],
 
                             ];
-                            if ($request->buyer == 68 || $request->buyer == Buyer::BUEYR_CERTRIC) {
+                            if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CERTRIC) {
                                 $dValue['destination'] = $request->destination[$i] != null
                                             ? $request->destination[$i]
                                             : "";
@@ -2268,7 +2268,7 @@ class SalesContractController extends Controller
             DB::beginTransaction();
             try {
                 $lsa_status = 0;
-                if($request->buyer == 68 || $request->buyer == Buyer::BUEYR_CERTRIC){
+                if($request->buyer == 68 || $request->buyer == Buyer::BUYER_CERTRIC){
                     $lsa_status = 1;
                 }
                 if (isset($request->order_id)) {
@@ -2409,7 +2409,7 @@ class SalesContractController extends Controller
                                     "order_type" => $request->orderType[$i],
 
                                 ];
-                                if ($request->buyer == 68 || $request->buyer == Buyer::BUEYR_CERTRIC) {
+                                if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CERTRIC) {
                                     $dValue['destination'] = $request->destination[$i] != null
                                                 ? $request->destination[$i]
                                                 : "";
@@ -2590,7 +2590,7 @@ class SalesContractController extends Controller
                                         "order_type" => $request->orderType[$i],
 
                                     ];
-                                    if ($request->buyer == 68 || Buyer::BUEYR_CERTRIC) {//levis
+                                    if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CERTRIC) {//levis
                                         $dValue['destination'] = $request->destination[$i] != null
                                                     ? $request->destination[$i]
                                                     : "";

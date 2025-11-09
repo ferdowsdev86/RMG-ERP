@@ -85,7 +85,7 @@
                 
             </td>
             <td style="width:40%; border:none; padding: 5px 0px;">
-                Issue Date: {{ Carbon\Carbon::parse($data['issue_date'])->format('d/m/Y') }}
+                Issue Date: {{ $data['apparel_issue_date'] }}
             </td>
         </tr>
         {{-- <tr style="border:none;">

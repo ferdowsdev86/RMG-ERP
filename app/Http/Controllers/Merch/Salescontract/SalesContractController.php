@@ -6524,10 +6524,14 @@ class SalesContractController extends Controller
         $pdf = PDF::loadView('merch.salescontract.centric_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         if (request()->has('lsa') && request()->lsa == 1) {
-            // dd('lsa');
             $pdf = PDF::loadView('merch.salescontract.centric_lsa_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
 
         return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }

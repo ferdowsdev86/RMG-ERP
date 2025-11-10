@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title') - MBM ERP</title>
+    <title>MBM Accounts</title>
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
     <!-- Styles -->

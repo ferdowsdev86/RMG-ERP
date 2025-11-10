@@ -753,14 +753,30 @@ class ReportBuilderController extends Controller
     public function getAttendanceData($unit, $startDate, $endDate, $input)
     {
         // dd($input);
-        $getUnitTable = [];
+        /*$getUnitTable = [];
         foreach ($unit as $value) {
-            $getUnitTable[] = get_att_table($value);
+            $getUnitTable[$value] = get_att_table($value);
         }
-        $getUnitTable = array_unique($getUnitTable);
+        $getUnitTable = array_unique($getUnitTable);*/
+        $getUnitTable = collect($unit)
+            ->mapWithKeys(fn($value) => [$value => get_att_table($value)])
+            ->unique();
         $getAtt = [];
+        $month = date('m', strtotime($startDate));
+        $year = date('Y', strtotime($startDate));
         
-        foreach ($getUnitTable as $table) {
+        $modifyLogs = DB::table('hr_salary_modify_log')
+            ->whereIn('unit_id', $getUnitTable->keys())
+            ->where('s_month', $month)
+            ->where('s_year', $year)
+            ->where('status', 2)
+            ->pluck('unit_id')
+            ->toArray();
+
+        foreach ($getUnitTable as $unitId => $table) {
+            if (in_array($unitId, $modifyLogs)) {
+                $table = 'hr_att_modification';
+            }
             $attQuery = DB::table($table)
                 ->select('as_id', 'in_date', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
                 ->whereBetween('in_date', [$startDate, $endDate]);

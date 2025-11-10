@@ -1,5 +1,5 @@
 @extends('audit.layout')
-@section('title', 'Audit')
+@section('title', 'MBM Accounts')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -7,7 +7,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Audit</a>
+                    <a href="#">MBM Accounts</a>
                 </li>
                 <li><a href="#">Dashboard</a></li>
             </ul>

@@ -6501,7 +6501,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
             ->where('s.id', $contract)
-            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 's.lsa_status', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
             ->get();
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
@@ -6513,6 +6513,7 @@ class SalesContractController extends Controller
             'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
             'last_shipment_date' => $salesContract->first()->lsd,
             'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
             'garments' => $garments,
             'unit' => [
                 'name' => $salesContract->first()->hr_unit_name, 

@@ -64,6 +64,11 @@ $segment4 = request()->segment(4);
                         <i class="fa fa-file-o"></i><span>Ledger Statement</span>
                     </a>
                 </li>
+                <li class="{{ $segment3 == 'ledger-statement' ? 'active' : '' }}">
+                    <a href="{{ url('mbm-accounts/report/ledger-report') }}" class="iq-waves-effect">
+                        <i class="fa fa-file-o"></i><span>Ledger Report</span>
+                    </a>
+                </li>
                 <li class="{{ $segment3 == 'trial-balance' ? 'active' : '' }}">
                     <a href="{{ url('audit/report/trial-balance') }}" class="iq-waves-effect">
                         <i class="fa fa-book"></i><span>Trial Balance</span>

@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\Merch\Salescontract;
 
-use DB;
 use Auth;
 use File;
 use App\User;
@@ -15,8 +14,10 @@ use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
 use App\Models\Merch\MrTnaAction;
 use Barryvdh\DomPDF\Facade as PDF;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use App\Packages\QueryExtra\QueryExtra;
@@ -27,9 +28,8 @@ use App\Models\Commercial\SalesContractOrder;
 use App\Notifications\SendEmailWithAttachment;
 use App\Models\Commercial\SalesContractHistory;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\Merch\SalesContractApprovalNotification;
-use Illuminate\Support\Facades\Cache;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 
 class SalesContractController extends Controller
@@ -1248,6 +1248,9 @@ class SalesContractController extends Controller
                 if($request->buyer == 68){
                     $lsa_status = 1;
                 }
+                if ($request->buyer == Buyer::BUYER_CENTRIC) {
+                    $lsa_status = 1;
+                }
                 // if($request->buyer == 68 && isset($request->group_type)){
                 //     $lsa_status = $request->group_type??0;
                 // }
@@ -1264,7 +1267,7 @@ class SalesContractController extends Controller
                     $newsales->close_date = $request->close_date;
                     $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
-                    if($request->buyer == 68) {
+                    if($request->buyer == 68 || $request->buyer == Buyer::BUYER_CENTRIC) {
                         $lsa_status = 1;
                         $newsales->ref_unit_id = DB::table('hr_unit')->where('hr_unit_short_name', 'ARAL')->select('hr_unit_id')->pluck('hr_unit_id')->first()??null;
                         $newsales->ref_buyer_id = DB::table('mr_buyer')->where('b_shortname', 'ARAL')->select('b_id')->pluck('b_id')->first()??null;
@@ -1392,7 +1395,7 @@ class SalesContractController extends Controller
                                 "order_type" => $request->orderType[$i],
 
                             ];
-                            if ($request->buyer == 68) {
+                            if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CENTRIC) {
                                 $dValue['destination'] = $request->destination[$i] != null
                                             ? $request->destination[$i]
                                             : "";
@@ -2265,7 +2268,7 @@ class SalesContractController extends Controller
             DB::beginTransaction();
             try {
                 $lsa_status = 0;
-                if($request->buyer == 68){
+                if($request->buyer == 68 || $request->buyer == Buyer::BUYER_CENTRIC){
                     $lsa_status = 1;
                 }
                 if (isset($request->order_id)) {
@@ -2406,7 +2409,7 @@ class SalesContractController extends Controller
                                     "order_type" => $request->orderType[$i],
 
                                 ];
-                                if ($request->buyer == 68) {
+                                if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CENTRIC) {
                                     $dValue['destination'] = $request->destination[$i] != null
                                                 ? $request->destination[$i]
                                                 : "";
@@ -2587,7 +2590,7 @@ class SalesContractController extends Controller
                                         "order_type" => $request->orderType[$i],
 
                                     ];
-                                    if ($request->buyer == 68) {//levis
+                                    if ($request->buyer == 68 || $request->buyer == Buyer::BUYER_CENTRIC) {//levis
                                         $dValue['destination'] = $request->destination[$i] != null
                                                     ? $request->destination[$i]
                                                     : "";
@@ -3679,30 +3682,53 @@ class SalesContractController extends Controller
             // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
             $qty_difference = $total_qty - $secondLastAmend_contract_qty;
             $value_difference = $total_value - $secondLastAmend_contract_value;
+            $amend_seclected_id = request()->has('amend_seclected_id') ? request()->amend_seclected_id : '';
+            $cm_sales_contract_qty_diff = $cm_sales_contract_value_diff = 0;
+            $applied_word = "";
+            if($amend_seclected_id){
+                $inc_dec_cq = DB::table("cm_sales_contract_amend")->where("id", $amend_seclected_id)->where('amend_no', '>', 0)->first();
+                if($inc_dec_cq){
+                    $ammend_no = $inc_dec_cq->amend_no;
+                    $cm_sales_contract_id = $inc_dec_cq->cm_sales_contract_id;
+                    $cm_sales_contract_qty = $inc_dec_cq->contract_qty;
+                    $cm_sales_contract_value = $inc_dec_cq->contract_value;
+                    $inc_dec_cq2 = DB::table("cm_sales_contract_amend")->where("cm_sales_contract_id", $cm_sales_contract_id)->where('amend_no', ($ammend_no - 1))->first();
+                    $cm_sales_contract_qty2 = $inc_dec_cq2->contract_qty;
+                    $cm_sales_contract_value2 = $inc_dec_cq2->contract_value;
+                    $cm_sales_contract_qty_diff = $cm_sales_contract_qty - $cm_sales_contract_qty2;
+                    $cm_sales_contract_qty_dcm_sales_contract_value_diffiff = $cm_sales_contract_value - $cm_sales_contract_value2; 
+                    if($cm_sales_contract_qty_diff > 0){
+                        $applied_word = 'increased';
+                    } else {
+                        $applied_word = 'decreased';
+                    }    
+                }                
+            }
+
             if ($sales->last_amend_no != 0) {
                 if(isset($type) &&  $type == 'lsa_sales_contract'){
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 } else{
                     if ($qty_difference >= 0 && $value_difference >= 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to increased qty & value.";
+                            " due to $applied_word qty & value.";
                     } elseif ($qty_difference < 0 && $value_difference < 0) {
                         $amendment_condition_levis =
                             "Amend on " .
                             date("F j, Y", strtotime($sales->elc_amend_date)) .
-                            " due to reduced qty & value.";
+                            " due to $applied_word qty & value.";
                     }
                 }
                 
@@ -3926,7 +3952,7 @@ class SalesContractController extends Controller
             }
             if(isset($type) &&  $type == 'lsa_sales_contract'){
                 $product_type = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-
+                // dd($product_type);
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order", 'product_type'));
                 // return view("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
             }else{
@@ -6478,5 +6504,60 @@ class SalesContractController extends Controller
         }
         return response()->json($data);
 
+    }
+
+    public function downloadCentric($contract)
+    {
+        $salesContract = DB::table('cm_sales_contract as s')
+            ->leftJoin('cm_sales_contract_amend as a', function ($join) {
+                $join->on('a.cm_sales_contract_id', '=', 's.id')
+                    ->whereRaw('a.amend_no = (
+                        SELECT MAX(a2.amend_no)
+                        FROM cm_sales_contract_amend a2
+                        WHERE a2.cm_sales_contract_id = s.id
+                    )');
+            })
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
+            ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            ->leftJoin('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
+            ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
+            ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
+            ->where('s.id', $contract)
+            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 's.lsa_status', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->get();
+
+        $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
+
+        $data = [
+            'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
+            'last_shipment_date' => $salesContract->first()->lsd,
+            'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
+            'garments' => $garments,
+            'unit' => [
+                'name' => $salesContract->first()->hr_unit_name, 
+                'address' => $salesContract->first()->hr_unit_address
+            ],
+            'details' => $salesContract->groupBy('lc_contract_no')->first(),
+        ];
+
+        // return view('merch.salescontract.centric_pdf', compact('data'));
+        $pdf = PDF::loadView('merch.salescontract.centric_pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        if (request()->has('lsa') && request()->lsa == 1) {
+            $pdf = PDF::loadView('merch.salescontract.centric_lsa_pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
+
+        return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }
 }

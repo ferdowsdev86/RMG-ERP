@@ -706,9 +706,9 @@ import moment from "moment-timezone";
         },
         computed: {
             totalShippedQty() {
-                return this.options.responseData?.reduce((sum, item) => 
+                return Object.values(this.options.responseData).length ? Object.values(this.options.responseData).reduce((sum, item) => 
                     sum + (Number(item.total_shift_qty) || 0), 0
-                ) ?? 0;
+                ) : 0;
             },
             // visibleValues(values) {
             //     let val = [values];

@@ -351,6 +351,10 @@ if(!function_exists('make_order_number')){
         $yearShort = date('y');
         if(isset($data['b_id'])){
             $buyerName = trim(substr($buyer[$data['b_id']]->b_name, 0, 3));
+            // dd($buyerName);
+            if ($buyerName == 'Cen') {
+                $buyerName = 'CNT';
+            }
         }
 
         if(isset($data['mr_season_se_id'])){

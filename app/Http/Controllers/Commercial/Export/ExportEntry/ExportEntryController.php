@@ -1768,6 +1768,7 @@ class ExportEntryController extends Controller
 
         if($export->mr_buyer_b_id == 44)
         {
+            $export->brand = DB::table('mr_style as s')->join('mr_brand as b','s.mr_brand_br_id','b.br_id')->where('stl_id',collect($exp_po)->first()->stl_id)->value('b.br_name');
             if (empty($export->pci_details) || $export->pci_details == '') {
                 $pci_details = [];
                 $pci_details['details'] = [];
@@ -2072,6 +2073,7 @@ class ExportEntryController extends Controller
             )
             ->where('a.export_master_id', $id)
             ->get();
+
 
         $order_ids = collect($exp_po)->pluck('order_id')->unique()->all();
 

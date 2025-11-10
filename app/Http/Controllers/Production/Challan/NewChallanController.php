@@ -1442,6 +1442,13 @@ class NewChallanController extends Controller
                 $fcr_ids = [];
                 $st_inv_ids = [];
                 $date = date('Y-m-d H:i:s');
+                if(collect($request->rolls)->whereNull('transfer_qty')->count() > 0)
+                {
+                    DB::rollBack();
+                    $data['type'] = 'error';
+                    $data['message'] = 'Roll transfer qty is required';
+                    return $data;
+                }
                 foreach ($request->rolls as $roll) {
                     unset($roll['id'], $roll['pr_challan_master_id'], $roll['title'], $roll['sent_qty'], $roll['created_at'], $roll['updated_at']);
 

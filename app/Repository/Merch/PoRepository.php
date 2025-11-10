@@ -318,9 +318,9 @@ class PoRepository implements PoInterface
                     $totalPoQty += $value;
                 }
             }
-
-            if ($sizeQtyChangeFlag == 1 && $getPo->cutting_status == 1) {
-                $result['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';
+            
+            if ($sizeQtyChangeFlag == 1 && $po->cutting_status == 1) {
+                $result['message'] = 'PO ('.$po->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';
                 DB::rollback();
                 return $result;
             }
@@ -599,8 +599,16 @@ class PoRepository implements PoInterface
 
     public function insertColor($name)
     {
-
         $id = MaterialColor::create(['clr_name' => $name])->clr_id;
+        if (Cache::has('material_color_by_id')) {
+            Cache::forget('material_color_by_id');
+        }
+        return $id;
+    }
+
+    public function insertColorWithAddt($name, $addt)
+    {
+        $id = MaterialColor::create(['clr_name' => $name, 'clr_addt_name' =>$addt])->clr_id;
         if (Cache::has('material_color_by_id')) {
             Cache::forget('material_color_by_id');
         }

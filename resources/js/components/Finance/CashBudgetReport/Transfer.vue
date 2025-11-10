@@ -186,6 +186,17 @@
               <div class="col-md-2">
                 <div class="form-group has-float-label select-search-group">
                   <v-select
+                    v-if="budgetTransferEdit"
+                    v-model="fields.single_unit_id"
+                    :options="units"
+                    label="hr_unit_short_name"
+                    :reduce="(unit) => unit.hr_unit_id"
+                    @input="getUnitCostCenter(2)"
+                    placeholder="Choose Unit..."
+                  ></v-select>
+                  <v-select
+                    v-else
+                    multiple
                     v-model="fields.unit_id"
                     :options="units"
                     label="hr_unit_short_name"
@@ -199,11 +210,18 @@
               <div class="col-md-2">
                 <div class="form-group has-float-label select-search-group">
                   <v-select
+                    v-if="budgetTransferEdit"
                     v-model="fields.cost_center_id"
-                    placeholder="Choose Unit..."
-                    :options="unit_cost_centers"
                     label="name"
-                    :reduce="(cc) => cc.id"
+                    placeholder="Choose Unit..."
+                    :reduce="(item) => item.id"
+                    :options="unit_cost_centers"
+                  ></v-select>
+                  <v-select
+                    v-else
+                    v-model="fields.cost_center"
+                    placeholder="Choose Unit..."
+                    :options="cost_center_groups"
                   ></v-select>
                   <label> Cost Center </label>
                 </div>
@@ -382,12 +400,14 @@ export default {
     return {
       modal_data_loader: false,
       budgetInputModal: false,
+      budgetTransferEdit: false,
       data_loader: false,
       dataSubmitLoader: false,
       errorMsg: "",
       successMsg: "",
       report_data: [],
       unit_cost_centers: [],
+      cost_center_groups: [],
       units: [],
       account_groups: [],
       ledgers: [],
@@ -397,9 +417,12 @@ export default {
       fields: {
         master_id: "",
         unit_id: [],
+        cost_center: "",
+        single_unit_id: "",
         cost_center_id: "",
         account_group_id: "",
         budget_month: "",
+        budget_month_to: "",
         selected_rows: [],
         selected_rows_disabled: [],
       },
@@ -415,6 +438,7 @@ export default {
   created() {
     this.units = this.attrs.units;
     this.units.push({ hr_unit_id: -1, hr_unit_name: "All Unit" });
+    this.cost_center_groups = this.attrs.cost_center_groups;
     this.accountGroupList();
     this.getData();
   },
@@ -443,16 +467,20 @@ export default {
       this.errorMsg = this.successMsg = "";
       (this.fields = {
         master_id: "",
-        unit_id: "",
+        unit_id: [],
+        cost_center: "",
+        single_unit_id: "",
         cost_center_id: "",
         account_group_id: "",
         budget_month: "",
+        budget_month_to: "",
         selected_rows: [],
         selected_rows_disabled: [],
       }),
         (this.unit_cost_centers = []);
       this.ledgers = [];
       this.budgetInputModal = true;
+      this.budgetTransferEdit = false;
       this.modal_data_loader = false;
     },
     getBudgetData(row) {
@@ -462,16 +490,20 @@ export default {
       const coaIds = row.childs.map((item) => parseInt(item.coa_id));
       (this.fields = {
         master_id: row.id,
-        unit_id: parseInt(row.unit_id),
+        unit_id: [],
+        cost_center: "",
+        single_unit_id: parseInt(row.unit_id),
         cost_center_id: parseInt(row.cost_center_id),
         account_group_id: row.account_group_id,
         budget_month: row.month,
+        budget_month_to: row.month,
         selected_rows: coaIds,
         selected_rows_disabled: coaIds,
       }),
         this.getUnitCostCenter();
       this.accountGroupWiseLedgerList();
       this.budgetInputModal = true;
+      this.budgetTransferEdit = true;
     },
     async getData() {
       this.data_loader = true;
@@ -490,11 +522,17 @@ export default {
     async dataSubmit() {
       let flag = 1;
       let msg = "";
-      if (this.fields.unit_id == "") {
+      if (
+        (this.budgetTransferEdit === false && this.fields.unit_id == "") ||
+        (this.budgetTransferEdit === true && this.fields.single_unit_id == "")
+      ) {
         flag = 0;
         msg = "Unit is required";
       }
-      if (this.fields.cost_center_id == "") {
+      if (
+        (this.budgetTransferEdit === false && this.fields.cost_center == "") ||
+        (this.budgetTransferEdit === true && this.fields.cost_center_id == "")
+      ) {
         flag = 0;
         msg = "Cost Center is required";
       }
@@ -523,6 +561,8 @@ export default {
             this.fields = {
               master_id: "",
               unit_id: [],
+              cost_center: "",
+              single_unit_id: "",
               cost_center_id: "",
               account_group_id: "",
               budget_month: "",
@@ -558,7 +598,7 @@ export default {
       this.unit_cost_centers = this.attrs.cost_centers.filter(
         (item) =>
           parseInt(item.hr_unit_id) ===
-          parseInt(type == 1 ? this.filter.unit_id : this.fields.unit_id)
+          parseInt(type == 1 ? this.filter.unit_id : this.fields.single_unit_id)
       );
       // console.log(this.fields.unit_id, this.unit_cost_centers);
     },

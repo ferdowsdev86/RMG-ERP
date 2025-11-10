@@ -42,6 +42,7 @@
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sent Commercial</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Country</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Description</th>
@@ -85,6 +86,7 @@
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? '-' }}</td>
+                    <td style="font-size:11px;border:1px solid black;">{{ (isset($po->sent_commercial) && $po->sent_commercial == 1)?'Yes':'No' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->country ?? '-' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? '-' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->item_description ?? '-' }}</td>
@@ -125,6 +127,7 @@
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->sah ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>
+                <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>

@@ -335,7 +335,16 @@ class PiForwardingController extends Controller
         'a.cm_download_status',
         DB::raw("(SELECT CASE WHEN pd.mr_cat_item_mcat_id = 1 THEN 'Fabric' ELSE 'Accessories' END FROM cm_pi_details as pd WHERE pd.pi_id = a.id LIMIT 1) as pi_item"),
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
-        DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE (a.total_pi_value + a.freight_charge) END) as total_pi_value"),
+        DB::raw("
+            ROUND(
+                CASE 
+                    WHEN a.revision_status = '1' 
+                    THEN a.pi_revision_value 
+                    ELSE (a.total_pi_value + a.freight_charge) 
+                END, 
+                2
+            ) AS total_pi_value
+        "),
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
         DB::raw("(CASE WHEN a.pi_type = '5' THEN b2.name ELSE b.sup_name END) as sup_name"),
         // 'b.sup_name',

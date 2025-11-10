@@ -771,7 +771,7 @@ class SupplierPaymentService
                                         'entry_id' => $vat_journal['entry']->id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
-                                        'coa_id' => 181
+                                        'coa_id' => $tp_acc_id
                                     ];
                                 }
 
@@ -1045,30 +1045,33 @@ class SupplierPaymentService
                                 // dd($bill_type);
                                 if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
                                     //dd($request->bank_account_id);
-                                    $supplier_ledger = SupplierLedgers::create([
-                                        'supplier_id' => $request->supplier_id,
-                                        'supplier_payment_id' => 0,
-                                        'date' => date('Y-m-d',strtotime($request->date_time)),
-                                        'exchange_rate_id' => $exchangeRateId,
-                                        'opening_balance' => 0,
-                                        'debit' => $j_amount,
-                                        'credit' => 0,
-                                        'closing_balance' => 0,
-                                        'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                                        'payment_details' => 'Supplier Payment',
-                                        'notes' => $request->notes,
-                                        'bank_account_id' => $request->bank_account_id ?? 0,
-                                        'supplier_type' => 2,
-                                        'entry_id' => $entry_id,
-                                        'created_by' => auth()->user()->id,
-                                        'created_at' => date('Y-m-d H:i:s'),
-                                        'coa_id' => $coa_id
-                                    ]);
-
-                                    if(!$supplier_ledger){
-                                        DB::rollback();
-                                        $data['message'] = 'Failed to create supplier ledger';
-                                        return $data;
+                                    $slCheck = SupplierLedgers::where('supplier_id', $request->supplier_id)->where('debit', $j_amount)->where('entry_id', $entry_id)->where('coa_id', $coa_id)->exists();
+                                    if(!$slCheck){
+                                        $supplier_ledger = SupplierLedgers::create([
+                                            'supplier_id' => $request->supplier_id,
+                                            'supplier_payment_id' => 0,
+                                            'date' => date('Y-m-d',strtotime($request->date_time)),
+                                            'exchange_rate_id' => $exchangeRateId,
+                                            'opening_balance' => 0,
+                                            'debit' => $j_amount,
+                                            'credit' => 0,
+                                            'closing_balance' => 0,
+                                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                            'payment_details' => 'Supplier Payment',
+                                            'notes' => $request->notes,
+                                            'bank_account_id' => $request->bank_account_id ?? 0,
+                                            'supplier_type' => 2,
+                                            'entry_id' => $entry_id,
+                                            'created_by' => auth()->user()->id,
+                                            'created_at' => date('Y-m-d H:i:s'),
+                                            'coa_id' => $coa_id
+                                        ]);
+                                        
+                                        if(!$supplier_ledger){
+                                            DB::rollback();
+                                            $data['message'] = 'Failed to create supplier ledger';
+                                            return $data;
+                                        }
                                     }
                                 }
 

@@ -65,8 +65,8 @@
             <div class="card-body px-0" style="min-height: 500px;">
                 <template v-if="fields.items.length">
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
-                        <Thread v-if="threadItemIds.includes(item.mr_cat_item_id)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <Zipper v-else-if="zipperItemIds.includes(item.mr_cat_item_id)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <CustomItem v-else-if="Number(item.depends_on) === 8" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <NoneItem v-else-if="item.depends_on == '0' " :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <ColorSizeItem v-else-if="color_size_group_key.includes(item.group_key)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
@@ -104,6 +104,8 @@ export default {
             texes:[],
             brands:[],
             shades:[],
+            tape_colors:[],
+            article_measurements:[],
             fields:{
                 category:'Assort',
                 unit_id:null,

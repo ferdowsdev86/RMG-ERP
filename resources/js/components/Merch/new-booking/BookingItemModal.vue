@@ -79,6 +79,7 @@
                                     <th>UOM</th>
                                     <th>Garments Qty</th>
                                     <th>Required Qty</th>
+                                    <th>Booked Qty</th>
                                     <th>Unit Price ($)</th>
                                     <th>Sales Contract</th>
                                     <th>Order Type</th>
@@ -148,6 +149,7 @@
                                     <td class="font-weight-bold text-center text-black">{{ total_garments_qty }}</td>
                                     <td class="font-weight-bold text-center text-black">{{ total_required_qty }}</td>
                                     <td></td>
+                                    <td></td>
                                     <td>
                                         <input type="text" class="form-control form-control-sm" v-model="search.lc_contract_no"
                                             placeholder="Search...">
@@ -162,7 +164,7 @@
                                 
                                 <template v-if="tableLoader">
                                     <tr>
-                                        <td class="text-center" colspan="16"><i
+                                        <td class="text-center" colspan="17"><i
                                                 class="fa fa-spinner fa-spin fa-2x text-primary"></i></td>
                                     </tr>
                                 </template>
@@ -186,6 +188,7 @@
                                         <td>{{ item.uom }}</td>
                                         <td>{{ item.garments_qty }}</td>
                                         <td>{{ item.required_qty }}</td>
+                                        <td>{{ item.item_booked_qty }}</td>
                                         <td>{{ item.unit_price }}</td>
                                         <td>{{ item.lc_contract_no }}</td>
                                         <td><span :class="order_type_badge[item.order_type_data]">{{ item.order_type_data }}</span></td>
@@ -369,6 +372,8 @@ export default {
                         });
                     }
                     this.$parent.articles = response.data.articles;
+                    this.$parent.tape_colors = response.data.tape_colors;
+                    this.$parent.article_measurements = response.data.article_measurements;
                     this.$emit('hideModal');
                 }else{
                     this.error_msg = response.data.message;

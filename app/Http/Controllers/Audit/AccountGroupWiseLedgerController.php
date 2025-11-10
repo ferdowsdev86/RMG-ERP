@@ -68,12 +68,12 @@ class AccountGroupWiseLedgerController extends Controller
             ->whereNotNull('coa.code')
             ->when($coa_id, fn($q) => $q->where('coa.id', $coa_id))
             ->when(!empty($relatedGroupIds), fn($q) => $q->whereIn('coa.account_group_id', $relatedGroupIds))
-            ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-                $q->where(function ($subQ) use ($unit_id) {
-                    // $subQ->whereNull('coa.unit_id')->orWhere('coa.unit_id', $unit_id);
-                    $subQ->whereIn('coa.unit_id', $unit_id);
-                });
-            })
+            // ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
+            //     $q->where(function ($subQ) use ($unit_id) {
+            //         // $subQ->whereNull('coa.unit_id')->orWhere('coa.unit_id', $unit_id);
+            //         $subQ->whereIn('coa.unit_id', $unit_id);
+            //     });
+            // })
             ->orderBy('coa.code')
             ->orderBy('coa.account_group_id')
             ->get();
@@ -90,12 +90,11 @@ class AccountGroupWiseLedgerController extends Controller
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id)
             ))
-            ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(fn($subQ) =>
-                $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
-                    ->orWhereIn('ei.sub_cost_center_id',$common_cost_center_ids)
-            ))
+            // ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(fn($subQ) =>
+            //     $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
+            //         ->orWhereIn('ei.sub_cost_center_id',$common_cost_center_ids)
+            // ))
             ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id));
-            ;
         if(!empty($unit_id) && $unit_id != -1)
         {
             $opening_balance =  $opening_balance->groupBy('ei.chart_of_account_id', 'cc.hr_unit_id')

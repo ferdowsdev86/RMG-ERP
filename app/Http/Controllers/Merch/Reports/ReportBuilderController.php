@@ -3281,8 +3281,12 @@ class ReportBuilderController extends Controller
         $to   = DB::getPdo()->quote($input['ex_factory_to'] ?? '9999-12-31');
 
         $poQuery = DB::table('mr_purchase_order as a')
-            ->select([ 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
-                DB::raw('a.po_qty * a.selling_fob as po_value'),
+            ->select([ 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description',
+                'a.sent_commercial',
+                // 'a.selling_fob',
+                DB::raw("CASE WHEN a.sent_commercial = 1 THEN a.selling_fob ELSE a.country_fob END as selling_fob"),
+                // DB::raw('a.po_qty * a.selling_fob as po_value'),
+                DB::raw("CASE WHEN a.sent_commercial = 1 THEN (a.po_qty * a.selling_fob) ELSE (a.po_qty * a.country_fob) END as po_value"),
                 DB::raw("SUM(CASE 
                             WHEN em.ex_factory_date IS NOT NULL 
                                  AND em.ex_factory_date >= $from 
@@ -3432,7 +3436,20 @@ class ReportBuilderController extends Controller
             if($q->total_po > 0 && $q->total_po != $q->order_qty) {
                 $q->order_qty = $q->total_po;
             }
-            $q->total_order_fob = $q->order_qty * $q->total_fob;
+            if($q->count_po > 0) {
+                $q->total_order_fob = $q->total_po_value;
+            }else{
+                $q->total_order_fob = $q->order_qty * $q->total_fob;
+            }
+            /*if($q->total_po > 0 && $q->total_po ==  $q->order_qty) {
+                $q->total_order_fob = $q->total_po_value;
+            }elseif($q->total_po > 0 && $q->total_po != $q->order_qty) {
+                $q->order_qty = $q->total_po;
+                $q->total_order_fob = $q->total_po_value;
+            }else{
+                $q->total_order_fob = $q->order_qty * $q->total_fob;
+            }*/
+            // $q->total_order_fob = $q->order_qty * $q->total_fob;
             $q->total_order_cm = $q->order_qty * $q->cm;
             $q->total_order_wash = $q->order_qty * $q->wsh_cm;
 
@@ -3447,7 +3464,7 @@ class ReportBuilderController extends Controller
             }
 
         })->filter();
-        // dd($monthlyOrder[0]);
+        // dd($monthlyOrder->sum('total_po_value'), $monthlyOrder->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->count(), $monthlyOrder->where('count_po', '=', 0)->pluck('order_no'));
         $data = [
             'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer'),
             'unit_wise_data' => $monthlyOrder->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){

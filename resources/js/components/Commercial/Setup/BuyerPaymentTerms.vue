@@ -170,7 +170,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row" v-else>
+                                    <div   class="row" v-else>
                                         <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" id="b_name" class="form-control bg-white" v-model="fields.b_name" readonly />
@@ -183,13 +183,36 @@
                                                 <label for="ageing">Default Payment Days</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
-                                            <table class="table table-bordered table-sm w-100">
+                                        <div class="col-md-12 py-0" style="height: 450px;overflow-y: scroll;">
+                                            <table class="table table-bordered table-sm w-100 m-0">
                                                 <thead>
-                                                    <tr class="text-center">
+                                                    <tr class="text-center sticky-head">
                                                         <th>SL</th>
                                                         <th>Country</th>
-                                                        <th>Payment Days <i class="fa fa-clone text-success cursor-pointer" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null"></i></th>
+                                                        <th>Payment Days 
+                                                            <template v-if="editRow">
+                                                               
+                                                                <button type="button" class="btn btn-success btn-xs" title="Copy Down" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null">
+                                                                     <i class="fa fa-clone" ></i>
+                                                                </button>
+                                                                <button type="button" class="btn btn-warning btn-xs mx-3" @click="editRow=false" title="Cancel Edit">
+                                                                    <i class="fa fa-times-circle" ></i>
+                                                                </button>
+                                                                <button type="button" class="btn btn-danger btn-xs" @click="resetCountryAgeing()" title="Reset All">
+                                                                    <i class="fa fa-undo" ></i>
+                                                                </button>
+                                                               
+                                                                
+                                                            </template>
+                                                            <template v-else>
+                                                                 <button type="button" class="btn btn-primary btn-xs" @click="editRow=!editRow">
+                                                                    <i class="fa fa-edit" ></i>
+                                                                 </button>
+                                                                
+                                                            </template>
+                                                            
+                                                            
+                                                        </th>
                                                         <th>Action</th>
                                                     </tr>
                                                 </thead>
@@ -201,11 +224,11 @@
                                                                 <v-select v-model="cnt.country_id"
                                                                     :options="countries" label="name"
                                                                     :reduce="(cnt) => cnt.id" style="width: 100%;"
-                                                                    :id="`country_id_${j}`" placeholder="Select Please">
+                                                                    :id="`country_id_${i}`" placeholder="Select Please">
                                                                 </v-select>
                                                             </td>
                                                             <td>
-                                                                <input type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
+                                                                <input :disabled="editRow === false ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
                                                             </td>
                                                             <td>
                                                                 <button  type="button"
@@ -216,15 +239,15 @@
                                                         </tr>
                                                         
                                                     </template>
-                                                    <tr class="text-center">
-                                                            <td colspan="3"></td>
-                                                            <td>
-                                                                <button type="button" class="btn btn-sm btn-outline-success"
-                                                                    @click="addMoreCountries()"><i
-                                                                        class="fa fa-plus-square"></i></button>
-                                                            </td>
-                                                            
-                                                        </tr>
+                                                    <tr class="text-center sticky-footer">
+                                                        <td colspan="3"></td>
+                                                        <td>
+                                                            <button type="button" class="btn btn-sm btn-outline-success"
+                                                                @click="addMoreCountries()"><i
+                                                                    class="fa fa-plus-square"></i></button>
+                                                        </td>
+                                                        
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -341,6 +364,7 @@ export default {
                 },
                 filter: {},
             },
+            editRow:false
         };
     },
     mounted() {
@@ -456,6 +480,7 @@ export default {
         //End::DataTable
 
         async editItem(data){
+            this.editRow = false;
             this.fields = {
                 id:data.b_id,
                 b_name:data.b_name,
@@ -488,6 +513,12 @@ export default {
             const ageing = this.fields.countries[0].ageing ?? 0;
             this.fields.countries.forEach(item => {
                 item.ageing = ageing;
+            });
+        },
+        resetCountryAgeing()
+        {
+            this.fields.countries.forEach(item => {
+                item.ageing = null;
             });
         },
         save(){
@@ -672,6 +703,7 @@ export default {
     position:sticky;
     top:0;
     background: #fff;
+    z-index: 999;
 }
 .table-title {
     background-color: #089bab;
@@ -793,5 +825,11 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    background: white;
+    z-index: 999;
 }
 </style>

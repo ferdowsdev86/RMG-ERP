@@ -116,3 +116,5 @@ Vue.component('apparel-invoice', require('./../components/Commercial/Bank/Appare
 Vue.component('factoring-discounting', require('./../components/Commercial/export/factoring-discounting/Index.vue').default);
 Vue.component('apparel-payment-release', require('./../components/Commercial/Bank/ApparelPaymentRelease/Index.vue').default);
 Vue.component('sample-courier-payment-collection', require('./../components/Commercial/Courier/PaymentCollection.vue').default); 
+Vue.component('buyer-country-wise-ageing', require('./../components/Commercial/Setup/BuyerCountryWiseAgeing.vue').default); 
+Vue.component('buyer-ageing', require('./../components/Commercial/Setup/BuyerAgeing.vue').default); 

@@ -340,6 +340,16 @@ $segment5 = request()->segment(5);
         <li class="menu-level @if ($segment2 == 'setup' || $segment1 == 'country_dc_code'|| $segment1 == 'port') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if (auth()->user()->canany(['Buyer Country Wise Ageing Library']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer-country-wise-ageing') active @endif">
+                    <a href="{{ url('commercial/setup/buyer-country-wise-ageing') }}"><i class="las la-folder-plus"></i>Buyer Country Wise Ageing</a>
+                </li>
+				@endif
+                @if (auth()->user()->canany(['Buyer Ageing Library']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer-ageing') active @endif">
+                    <a href="{{ url('commercial/setup/buyer-ageing') }}"><i class="las la-folder-plus"></i>Buyer Ageing</a>
+                </li>
+				@endif
                 @if (auth()->user()->canany(['LC Charge']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'lc_charge') active @endif">
                     <a href="{{ url('commercial/setup/daily_bank_lc_charge') }}"><i class="las la-folder-plus"></i>Daily Bank LC Charge</a>

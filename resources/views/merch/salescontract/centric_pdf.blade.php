@@ -411,8 +411,43 @@
         </tr>
     </table>
     
+    <table style="width:100%; border-collapse:collapse; border:none; margin-top: 100px;">
+        <tr style="border:none;">
+            <td style="width:40%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp" style="width: 250px; text-align: left; text-decoration: underline;">Seller:</p>
+                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">For and and on behalf of</p>
+                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">APPAREL RESOURCE ASIA PTE LTD.</p>
+            </td>
+            <td style="width:20%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
+                
+            </td>
+            <td style="width:40%; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp" style="width: 250px; text-align: left; margin-top: 100px; text-decoration: underline;">Buyer:</p>
+                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">For and and on behalf of</p>
+                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">Centric Fashion LLC</p>
+            </td>
+        </tr>
+        <tr style="border:none;">
+            <td style="width:40%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                @if (isset($data['lsa_status']) && $data['lsa_status'] == 1)
+                <img src="{{ public_path('assets/commercial/images/signature/apparel-sign.jpg')}}" width="auto" height="60" style="margin-left:30px; text-align:center;" alt="No Image">
+                <img style src="{{ public_path('assets/commercial/images/signature/apparel-sign-seal.png')}}" width="auto" height="50" alt="No Image">
+                @else
+                <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                @endif
+                
+                <p style="border-top: 1px dotted black; width: 250px; text-align: left; margin-top: 0px;">Authorized Signature</p>
+            </td>
+            <td style="width:20%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
+                
+            </td>
+            <td style="width:40%; border:none; padding: 5px 0px;">
+                <p style="border-top: 1px dotted black; width: 250px; text-align: left; margin-top: 60px;">Authorized Signature</p>
+            </td>
+        </tr>
+    </table>
 
-    <p style="border-top: 1px dotted black; width: 250px; text-align: center; margin-top: 100px;">Authorized Signature (On Centric Behalf)</p>
+    {{-- <p style="border-top: 1px dotted black; width: 250px; text-align: center; margin-top: 100px;">Authorized Signature (On Centric Behalf)</p> --}}
 </main>
 
 </body>

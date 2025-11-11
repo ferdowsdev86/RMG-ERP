@@ -957,7 +957,7 @@ function check_all() {
           is_amend = 1;
           let currentDate = new Date().toISOString().slice(0, 10);
           $("#elc_amend_date").val(currentDate);
-          if(b_id == 68 && b_id == 197){
+          if(b_id == 68 || b_id == 197){
             lev_info='<div class="col">\
                                         <div class="form-group has-float-label">\
                                             <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\

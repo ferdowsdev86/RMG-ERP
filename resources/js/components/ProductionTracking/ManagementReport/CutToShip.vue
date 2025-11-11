@@ -90,15 +90,15 @@
                                     <th class="sticky-head bg-primary" style="text-align:center;">Countries</th>
                                 </thead>
                                 <tbody>
-                                    <template v-if="result_data.master_data.length > 0">
+                                    <template v-if="displayedRecords.length > 0">
 
-                                        <template v-for="(master_data) in result_data.master_data">
-                                            <template v-for="(order, i) in master_data">
+                                        <!-- <template v-for="(master_data) in displayedRecords"> -->
+                                            <template v-for="(order, i) in displayedRecords">
                                                 <tr v-for="(po, j) in order.po_list" :key="i + '_' + j">
-                                                    <td v-if="j === 0" :rowspan="parseInt(order.rows)"
+                                                    <td nowrap v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ order.unit }}
                                                     </td>
-                                                    <td v-if="j === 0" :rowspan="parseInt(order.rows)"
+                                                    <td nowrap v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ order.buyer }}
                                                     </td>
                                                     <td v-if="j === 0" :rowspan="parseInt(order.rows)"
@@ -132,7 +132,7 @@
                                                         style="vertical-align:top;text-align:center;">{{
                                                         order.issue_consumption }}</td>
                                                     <td v-if="j === 0" :rowspan="parseInt(order.rows)"
-                                                        style="vertical-align:top;text-align:center;">{{ order.issue_qty
+                                                        style="vertical-align:top;text-align:center;">{{ (order.issue_qty).toFixed(2)
                                                         }}</td>
                                                     <td v-if="po.ref_pos" data-toggle="tooltip" data-placement="right"
                                                         :title="`Ref Po: ${po.ref_pos}`"
@@ -219,7 +219,6 @@
                                                     <td style="text-align:center;background: #dcffdc;">
                                                         {{ po.po_finishing }}
                                                     </td>
-                                                    <!-- <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-success fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td> -->
                                                     <td style="text-align:center;background:#cdf3ff;"
                                                         :style="po.bg_color"
                                                         :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing) ? 'text-red fwb' : ''">
@@ -229,8 +228,61 @@
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.country }}
                                                     </td>
                                                 </tr>
+                                                <tr class="table-info" v-if="order.summary_flag">
+                                                    <td colspan="3" class="text-center">Total</td>
+                                                    <td style="text-align:center;" :style="order.bg_color">{{ order.po_qty }}
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a>
+                                                            {{ Math.abs(order.order_cutting) > 0 ? order.order_cutting : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.cutting_wip) > 0 ? order.cutting_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a :class="parseInt(order.order_cutting) > 0 && parseInt(order.order_sewing) > parseInt(order.order_cutting) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_sewing) > 0 ? order.order_sewing : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.sewing_wip) > 0 ? order.sewing_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a style="text-align:center;"
+                                                            :class="parseInt(order.order_cutting) > 0 && parseInt(order.order_wash) > parseInt(order.order_sewing) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_wash) > 0 ? order.order_wash : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.wash_wip) > 0 ? order.wash_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a :class="parseInt(order.order_wash) > 0 && parseInt(order.order_finishing) > parseInt(order.order_wash) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_finishing) > 0 ? order.order_finishing : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.finishing_wip) > 0 ? order.finishing_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;background: #dcffdc;">
+                                                        {{ order.order_finishing }}
+                                                    </td>
+                                                    <td style="text-align:center;background:#cdf3ff;"
+                                                        :class="parseInt(order.order_ship_qty) > parseInt(order.order_packing) ? 'text-red fwb' : ''">
+                                                        {{ Math.abs(order.order_ship_qty) > 0 ? order.order_ship_qty : 0 }}</td>
+                                                    <td colspan="2"></td>
+                                                </tr>
                                             </template>
-                                        </template>
+                                        <!-- </template> -->
                                     </template>
                                     <template v-else>
                                         <tr>
@@ -240,6 +292,7 @@
                                     </template>
                                 </tbody>
                             </table>
+                            <div v-if="isLoading">Loading...</div>
                         </div>
                         <template v-else>
                             <CutToShipCard :result_data="result_data" :orderHistory="orderHistory">
@@ -594,6 +647,7 @@
 </template>
 <script>
 import moment from "moment";
+import * as XLSX from "xlsx-js-style";
 import CutToShipCard from "./CutToShipCard.vue";
 import PoSizeBreakdownReconciliation from './PoSizeBreakdownReconciliation.vue';
 export default {
@@ -635,10 +689,22 @@ export default {
                 opr: 0,
             },
             poSizeBreakdownModal: false,
+            allRecords: [], // Will be frozen after fetch
+            displayedRecords: [], // Subset of records to render
+            isLoading: true,
+            chunkSize: 50, // Adjust based on testing (e.g., 200-1000)
+            currentIndex: 0
         };
     },
     props: ['fields', 'result_data'],
-
+    created() {
+        this.allRecords = Object.freeze(this.result_data.master_data);
+        this.loadChunk();
+    },
+    mounted() {
+        const container = this.$el.querySelector('.report-section-fixed');
+        container.addEventListener('scroll', this.handleScroll);
+    },
     computed: {
 
         reportName() {
@@ -647,11 +713,33 @@ export default {
     },
 
     methods: {
+        loadChunk() {
+            const start = this.currentIndex;
+            const end = Math.min(start + this.chunkSize, this.allRecords.length);
+
+            // Append, don't replace
+            this.displayedRecords = [
+                ...this.displayedRecords,
+                ...this.allRecords.slice(start, end)
+            ];
+
+            this.currentIndex = end;
+            this.isLoading = false;
+        },
+        handleScroll() {
+            const container = this.$el.querySelector('.report-section-fixed'); // the scrollable container
+            if (container.scrollHeight - container.scrollTop - container.clientHeight < 100) {
+                if (this.currentIndex < this.allRecords.length) {
+                    this.isLoading = true;
+                    setTimeout(() => this.loadChunk(), 50); // small delay to prevent blocking
+                }
+            }
+        },
         chooseCuttingDetails(po) {
             this.po = po;
             this.cuttingModal = true;
         },
-        excelDownload() {
+        /*excelDownload() {
             var myBlob = new Blob([$("#excelSection").html()], { type: 'application/vnd.ms-excel' });
             var url = window.URL.createObjectURL(myBlob);
             var a = document.createElement("a");
@@ -660,7 +748,164 @@ export default {
             a.download = "cut-to-ship.xls";
             a.click();
             setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
+        },*/
+
+        /*excelDownload() {
+          const table = document.getElementById("excelSection");
+          const worksheet = XLSX.utils.table_to_sheet(table);
+          const workbook = XLSX.utils.book_new();
+
+          const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+          for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+              const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+              const cell = worksheet[cellRef];
+              if (!cell) continue;
+
+              // ===== STYLE SETTINGS =====
+              const baseBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } },
+              };
+
+              // Summary header (first row)
+              if (R === 0) {
+                cell.s = {
+                  fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+                  font: { bold: true, color: { rgb: "000000" } },
+                  alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                  border: baseBorder,
+                };
+              }
+              // Body rows
+              else {
+                cell.s = {
+                  border: baseBorder,
+                  alignment: { horizontal: "left", vertical: "center" },
+                };
+              }
+            }
+          }
+
+          // Optional: Auto column width
+          const colCount = range.e.c - range.s.c + 1;
+          worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+          XLSX.writeFile(workbook, "cut-to-ship.xlsx");
+        },*/
+        excelDownload() {
+            // Prepare headers
+            const headers = [
+                "Unit", "Buyer", "Style Number", "Product", "Season", "Order No", "Order Qty", "PI Cons.",
+                "PI Qty", "Receive Qty", "Issue Cons.", "Issue Qty", "PO Number", "Color Name", "Ex Factory Date",
+                "PO Qty", "Cutting", "Cutting WIP", "Sewing", "Sewing WIP", "Wash", "Wash WIP", "Finishing",
+                "Finishing WIP", "FG", "Ship", "FG Stock", "Countries"
+            ];
+
+            // Prepare data rows
+            let data = [];
+            this.result_data.master_data.forEach(order => {
+                order.po_list.forEach(po => {
+                    let row = [
+                        order.unit,
+                        order.buyer,
+                        order.stl_no,
+                        order.product_type,
+                        order.season_name,
+                        order.order_no,
+                        order.order_qty,
+                        order.pi_consumption,
+                        order.pi_qty,
+                        order.receive_qty,
+                        order.issue_consumption,
+                        order.issue_qty,
+                        po.po_no || '',
+                        po.clr_name || '',
+                        po.po_ex_fty || '',
+                        po.po_qty || '',
+                        po.po_cutting || 0,
+                        po.cutting_wip || 0,
+                        po.po_sewing || 0,
+                        po.sewing_wip || 0,
+                        po.po_wash || 0,
+                        po.wash_wip || 0,
+                        po.po_finishing || 0,
+                        po.finishing_wip || 0,
+                        po.po_finishing || 0,
+                        po.po_ship_qty || 0,
+                        po.fg_stock || 0,
+                        po.country || ''
+                    ];
+                    data.push(row);
+                });
+            });
+
+            // Convert to sheet format
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+
+            // Apply styles to each cell in the sheet
+            const range = XLSX.utils.decode_range(ws['!ref']); // Get the range of the sheet
+            for (let row = range.s.r; row <= range.e.r; row++) {
+                for (let col = range.s.c; col <= range.e.c; col++) {
+                    const cell = ws[XLSX.utils.encode_cell({ r: row, c: col })];
+                    if (cell) {
+                        // Set border style for every cell
+                        cell.s = {
+                            border: {
+                                top: { style: 'thin' },
+                                right: { style: 'thin' },
+                                bottom: { style: 'thin' },
+                                left: { style: 'thin' }
+                            },
+                            alignment: { vertical: 'center', horizontal: 'center' },
+                            font: { size: 10 }
+                        };
+                    }
+                }
+            }
+            const baseBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } },
+              };
+            // Style the header row separately (bold and background color)
+            for (let col = 0; col < headers.length; col++) {
+                const headerCell = ws[XLSX.utils.encode_cell({ r: 0, c: col })];
+                if (headerCell) {
+                    headerCell.s = {
+                        font: { bold: true },
+                        fill: { fgColor: { rgb: 'C6EFCE' } }, // Blue background
+                        font: { bold: true, color: { rgb: "000000" } },
+                        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                        border: baseBorder,
+                        border: {
+                            top: { style: 'thin' },
+                            right: { style: 'thin' },
+                            bottom: { style: 'thin' },
+                            left: { style: 'thin' }
+                        }
+                    };
+                } else {
+                    cell.s = {
+                      border: baseBorder,
+                      alignment: { horizontal: "left", vertical: "center" },
+                    };
+                }
+            }
+
+            // Create a workbook object
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Orders");
+
+            // Write the Excel file and trigger download
+            XLSX.writeFile(wb, "cut-to-ship.xlsx");
         },
+
         orderHistory(data) {
             data.activeTab = 'production_count';
             this.$emit('orderInfoDetails', data);
@@ -874,9 +1119,6 @@ export default {
 
             print.render(document.getElementById(printArea));
         },
-    },
-    mounted() {
-        console.log(this.result_data);
     },
     updated() {
 

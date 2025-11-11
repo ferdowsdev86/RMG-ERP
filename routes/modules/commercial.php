@@ -671,6 +671,20 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 
 //-------------SETUP--------------------------//
 
+Route::prefix('commercial/setup/buyer-country-wise-ageing')->group(function () {
+    Route::get('attributes', 'Commercial\Setup\BuyerCountryWiseAgeingController@attributes')->name('buyer.country.wise.ageing.attributes');
+    Route::get('datatable', 'Commercial\Setup\BuyerCountryWiseAgeingController@dataTable')->name('buyer.country.wise.ageing.attributes.list');
+    Route::get('details/{rand_code}', 'Commercial\Setup\BuyerCountryWiseAgeingController@details')->name('buyer.country.wise.ageing.details');
+    Route::resource('/', 'Commercial\Setup\BuyerCountryWiseAgeingController')->parameters(['' => 'buyer_country_wise_ageing'])->names('buyer.country.wise.ageing');
+});
+Route::prefix('commercial/setup/buyer-ageing')->group(function () {
+    Route::get('attributes', 'Commercial\Setup\BuyerAgeingController@attributes')->name('buyer.ageing.attributes');
+    Route::get('datatable', 'Commercial\Setup\BuyerAgeingController@dataTable')->name('buyer.ageing.attributes.list');
+    Route::get('details/{rand_code}', 'Commercial\Setup\BuyerAgeingController@details')->name('buyer.ageing.details');
+    Route::resource('/', 'Commercial\Setup\BuyerAgeingController')->parameters(['' => 'buyer_country_wise_ageing'])->names('buyer.ageing');
+});
+
+
 Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
 Route::get('commercial/setup/bank_account_type_list', 'Commercial\Setup\BankAccountTypeController@list');
 Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');

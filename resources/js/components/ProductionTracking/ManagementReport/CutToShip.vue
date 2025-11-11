@@ -95,10 +95,10 @@
                                         <template v-for="(master_data) in result_data.master_data">
                                             <template v-for="(order, i) in master_data">
                                                 <tr v-for="(po, j) in order.po_list" :key="i + '_' + j">
-                                                    <td v-if="j === 0" :rowspan="parseInt(order.rows)"
+                                                    <td nowrap v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ order.unit }}
                                                     </td>
-                                                    <td v-if="j === 0" :rowspan="parseInt(order.rows)"
+                                                    <td nowrap v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ order.buyer }}
                                                     </td>
                                                     <td v-if="j === 0" :rowspan="parseInt(order.rows)"
@@ -219,7 +219,6 @@
                                                     <td style="text-align:center;background: #dcffdc;">
                                                         {{ po.po_finishing }}
                                                     </td>
-                                                    <!-- <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-success fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td> -->
                                                     <td style="text-align:center;background:#cdf3ff;"
                                                         :style="po.bg_color"
                                                         :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing) ? 'text-red fwb' : ''">
@@ -228,6 +227,59 @@
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.country }}
                                                     </td>
+                                                </tr>
+                                                <tr class="table-info" v-if="order.summary_flag">
+                                                    <td colspan="3" class="text-center">Total</td>
+                                                    <td style="text-align:center;" :style="order.bg_color">{{ order.po_qty }}
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a>
+                                                            {{ Math.abs(order.order_cutting) > 0 ? order.order_cutting : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.cutting_wip) > 0 ? order.cutting_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a :class="parseInt(order.order_cutting) > 0 && parseInt(order.order_sewing) > parseInt(order.order_cutting) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_sewing) > 0 ? order.order_sewing : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.sewing_wip) > 0 ? order.sewing_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a style="text-align:center;"
+                                                            :class="parseInt(order.order_cutting) > 0 && parseInt(order.order_wash) > parseInt(order.order_sewing) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_wash) > 0 ? order.order_wash : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.wash_wip) > 0 ? order.wash_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <a :class="parseInt(order.order_wash) > 0 && parseInt(order.order_finishing) > parseInt(order.order_wash) ? 'text-red fwb' : ''">
+                                                            {{ Math.abs(order.order_finishing) > 0 ? order.order_finishing : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;" :style="order.bg_color">
+                                                        <a>
+                                                            {{ Math.abs(order.finishing_wip) > 0 ? order.finishing_wip : 0 }}
+                                                        </a>
+                                                    </td>
+                                                    <td style="text-align:center;background: #dcffdc;">
+                                                        {{ order.order_finishing }}
+                                                    </td>
+                                                    <td style="text-align:center;background:#cdf3ff;"
+                                                        :class="parseInt(order.order_ship_qty) > parseInt(order.order_packing) ? 'text-red fwb' : ''">
+                                                        {{ Math.abs(order.order_ship_qty) > 0 ? order.order_ship_qty : 0 }}</td>
+                                                    <td colspan="2"></td>
                                                 </tr>
                                             </template>
                                         </template>

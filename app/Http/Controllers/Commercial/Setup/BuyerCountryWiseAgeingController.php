@@ -68,7 +68,8 @@ class BuyerCountryWiseAgeingController extends Controller
             $date = $request->from_date;
             $randCode = $request->rand_code;
             $buyers = $request->buyers ?? [];
-
+            $userId = auth()->user()->id;
+            $date = now();
             // Flatten request data manually — more readable and faster
             $ageingData = [];
             foreach ($buyers as $buyer) {
@@ -81,6 +82,8 @@ class BuyerCountryWiseAgeingController extends Controller
                             'ageing'       => $mode['ageing'] ?? null,
                             'from_date'    => $date,
                             'rand_code'    => $randCode,
+                            'created_by'   => $userId,
+                            'created_at'   => $date
                         ];
                     }
                 }
@@ -116,7 +119,8 @@ class BuyerCountryWiseAgeingController extends Controller
             $date = $request->from_date;
             $randCode = $request->rand_code;
             $buyers = $request->buyers ?? [];
-
+            $userId = auth()->user()->id;
+            $date = now();
             // Flatten request data manually — more readable and faster
             $ageingData = [];
             foreach ($buyers as $buyer) {
@@ -130,6 +134,8 @@ class BuyerCountryWiseAgeingController extends Controller
                             'ageing'       => $mode['ageing'] ?? null,
                             'from_date'    => $date,
                             'rand_code'    => $randCode,
+                            'created_by'   => $userId,
+                            'created_at'   => $date
                         ];
                     }
                 }
@@ -169,6 +175,9 @@ class BuyerCountryWiseAgeingController extends Controller
 
             // Bulk update (existing rows)
             foreach ($updateData as $row) {
+                $row['updated_by'] = $userId;
+                $row['updated_at'] = $date;
+                unset($row['created_by'],$row['created_at']);
                 BuyerCountryWiseAgeing::where('id', $row['id'])->update($row);
             }
 

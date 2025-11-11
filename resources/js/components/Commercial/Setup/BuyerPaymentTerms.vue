@@ -20,7 +20,7 @@
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -138,7 +138,7 @@
 
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-sm right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -150,18 +150,83 @@
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
-                                    <div class="row">
-                                        <div class="col-md-12">
+                                    <div v-if="modalLoader" class="row">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" id="b_name" class="form-control bg-white" v-model="fields.b_name" readonly />
                                                 <label for="b_name">Buyer</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="number" min="0" id="ageing" class="form-control text-right" v-model="fields.ageing" autocomplete="off" />
-                                                <label for="ageing">Payment Days</label>
+                                                <label for="ageing">Default Payment Days</label>
                                             </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <table class="table table-bordered table-sm w-100">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th>SL</th>
+                                                        <th>Country</th>
+                                                        <th>Payment Days <i class="fa fa-clone text-success cursor-pointer" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null"></i></th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="fields.countries.length">
+                                                        <tr v-for="(cnt,i) in fields.countries" class="text-center">
+                                                            <td>{{ i+1 }}</td>
+                                                            <td>
+                                                                <v-select v-model="cnt.country_id"
+                                                                    :options="countries" label="name"
+                                                                    :reduce="(cnt) => cnt.id" style="width: 100%;"
+                                                                    :id="`country_id_${j}`" placeholder="Select Please">
+                                                                </v-select>
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
+                                                            </td>
+                                                            <td>
+                                                                <button  type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            @click="fields.countries.splice(i,1)"><i
+                                                            class="fa fa-minus-circle"></i></button>
+                                                            </td>
+                                                        </tr>
+                                                        
+                                                    </template>
+                                                    <tr class="text-center">
+                                                            <td colspan="3"></td>
+                                                            <td>
+                                                                <button type="button" class="btn btn-sm btn-outline-success"
+                                                                    @click="addMoreCountries()"><i
+                                                                        class="fa fa-plus-square"></i></button>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                     <div class="row">
@@ -193,11 +258,12 @@ export default {
             viewModal: false,
             modalType:'Add',
             modalTitle:'',
+            modalLoader:false,
             fields:{},
             lc_list:[],
             viewData:[],
             editIndex:'',
-
+            countries:[],
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -271,7 +337,7 @@ export default {
     },
     mounted() {
         this.getListData();
-
+        this.loadAttributes();
     },
     watch: {
         "options.request.per_page": function () {
@@ -284,6 +350,17 @@ export default {
     },
 
     methods: {
+        async loadAttributes()
+        {
+            await axios.get('/commercial/setup/buyer-payment-terms-attributes')
+            .then(res => {
+                const data = res.data;
+                this.countries = data.countries;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -373,17 +450,41 @@ export default {
         },
         //End::DataTable
 
-        editItem(data){
+        async editItem(data){
             this.fields = {
                 id:data.b_id,
                 b_name:data.b_name,
-                ageing:data.ageing
+                ageing:data.ageing,
+                countries:[]
             };
+            this.modalLoader = true;
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `Edit Buyer Payment Terms`;
+            await axios.get(`/commercial/setup/buyer-payment-terms-country-wise/${data.b_id}`)
+            .then(res => {
+                this.modalLoader = false;
+                if(res.data.length)
+                {
+                    this.fields.countries = res.data;
+                }
+            })
+            .catch(err=>{
+                this.modalLoader = false;
+                console.log(err);
+            });
         },
-
+        addMoreCountries()
+        {
+            this.fields.countries.push({country_id:null,ageing:null});
+        },
+        copyAgeing()
+        {
+            const ageing = this.fields.countries[0].ageing ?? 0;
+            this.fields.countries.forEach(item => {
+                item.ageing = ageing;
+            });
+        },
         save(){
             if(this.fields.ageing)
             {

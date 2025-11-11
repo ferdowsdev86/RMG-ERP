@@ -18,6 +18,12 @@ class BuyerPaymentTermsController extends Controller
         return view('commercial.setup.buyer_ageing');
     }
 
+    public function attributes()
+    {
+        $countries = DB::table('mr_country')->selectRaw("cnt_id as id,cnt_name as name")->orderBy('cnt_name','asc')->get();
+        return response()->json(compact('countries'));
+    }
+
     public function dataTable(Request $request)
     {
         $query = DB::table('mr_buyer')
@@ -50,15 +56,28 @@ class BuyerPaymentTermsController extends Controller
     public function update(Request $request)
     {
         $data['status']='error';
-        $result = MrBuyer::where('b_id',$request->id)
-        ->update(['ageing' => $request->ageing]);
-        if($result)
+        $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
+        if($buyer->update(['ageing' => $request->ageing]))
         {
+            if(count($request->countries) > 0)
+            {
+                $buyer->country_ageing()->sync($request->countries);
+            }
             $data['status']='success';
             $data['message'] = "Data has been saved";
         }else{
             $data['message'] = "Failed to save data";
         }
+        return response()->json($data);
+    }
+
+    public function countryWiseAgeingData(int $buyer_id)
+    {
+        $data = DB::table('mbmcomm.buyer_country_wise_ageing')
+        ->selectRaw("country_id,ageing")
+        ->where('buyer_id',$buyer_id)
+        ->orderBy('id','asc')
+        ->get();
         return response()->json($data);
     }
 

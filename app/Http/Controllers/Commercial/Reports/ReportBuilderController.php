@@ -4771,6 +4771,7 @@ class ReportBuilderController extends Controller
            'e.invoice_no','e.exp_no',DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'e.elc_no',
             'e.item','e.garment_description','e.fabric_description','e.is_hub',
             DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            DB::raw("(REPLACE(FORMAT(e.total_actual_invoice_value,2),',','')) as actual_value"),
             'c.cnt_name as destination','e.total_invoice_qty as qty',
             'e.invoice_date',
             'e.exp_date',
@@ -4890,7 +4891,7 @@ class ReportBuilderController extends Controller
 
             $exports = collect($exports)->map(function($p) use ($exp_po,$hs_codes,$buyers,$banks,$units,$shipping_modes,$shipping_companies){
                     $po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
-                    $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
+                    // $actual_value = number_format(collect($po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
                     $p->hs_code = "";
                     $p->gross_weight = 0;
                     $p->net_weight = 0;
@@ -4911,7 +4912,7 @@ class ReportBuilderController extends Controller
                         $p->cbm = number_format(collect($po_list)->sum('cbm'),2,'.','');
                     }
                     $p->shipping_mode = str_replace(['/Ship', 'Land/'], ['', ''], $p->shipping_mode);
-                    $p->actual_value = $actual_value;
+                    // $p->actual_value = $actual_value;
                     return $p;
                 });
         return $exports;

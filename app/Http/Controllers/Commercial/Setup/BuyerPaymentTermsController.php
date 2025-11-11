@@ -18,21 +18,31 @@ class BuyerPaymentTermsController extends Controller
         return view('commercial.setup.buyer_ageing');
     }
 
+    public function attributes()
+    {
+        $countries = DB::table('mr_country')->selectRaw("cnt_id as id,cnt_name as name")->orderBy('cnt_name','asc')->get();
+        return response()->json(compact('countries'));
+    }
+
     public function dataTable(Request $request)
     {
-        $query = DB::table('mr_buyer')
+        $query = DB::table('mr_buyer as b')
+        ->leftJoin('mbmcomm.buyer_country_wise_ageing as a','a.buyer_id','b.b_id')
+        ->leftJoin('mr_country as c','a.country_id','c.cnt_id')
+        ->selectRaw("b.b_id,b.b_name,b.b_shortname,b.ageing,GROUP_CONCAT(c.cnt_name SEPARATOR ', ') as countries")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('b_shortname', 'like', "%{$request->search}%")
-                ->orWhere('b_name', 'like', "%{$request->search}%");
+                $o->where('b.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('b.b_name', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('b_id');
-        });
+            $q->orderByDesc('b.b_id');
+        })
+        ->groupBy("b.b_id");
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
@@ -50,15 +60,28 @@ class BuyerPaymentTermsController extends Controller
     public function update(Request $request)
     {
         $data['status']='error';
-        $result = MrBuyer::where('b_id',$request->id)
-        ->update(['ageing' => $request->ageing]);
-        if($result)
+        $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
+        if($buyer->update(['ageing' => $request->ageing]))
         {
+            if(count($request->countries) > 0)
+            {
+                $buyer->country_ageing()->sync($request->countries);
+            }
             $data['status']='success';
             $data['message'] = "Data has been saved";
         }else{
             $data['message'] = "Failed to save data";
         }
+        return response()->json($data);
+    }
+
+    public function countryWiseAgeingData(int $buyer_id)
+    {
+        $data = DB::table('mbmcomm.buyer_country_wise_ageing')
+        ->selectRaw("country_id,ageing")
+        ->where('buyer_id',$buyer_id)
+        ->orderBy('id','asc')
+        ->get();
         return response()->json($data);
     }
 

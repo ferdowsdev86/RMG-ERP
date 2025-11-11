@@ -353,7 +353,6 @@ class ManagementReportBuilderController extends Controller
         $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
         $orderIds = collect($prodPo)->pluck('order_id')->unique()->all();
 
-
         $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo,
          $countries,$getSeason, $getProductType, $getStlProd){
             $order_data = collect($q)->first();
@@ -427,6 +426,14 @@ class ManagementReportBuilderController extends Controller
                 return $p;
             })->values();
 
+            $order->summary_flag = false;
+            $order->rows = collect($q)->count();
+            if(count($order->po_list) > 1) {
+                $order->rows += 1;
+                $order->summary_flag = true;
+            }
+
+            $order->po_qty =  collect($q)->sum('po_qty');
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->sewing_in =  collect($q)->sum('sewing_in');
             $order->cutting_wip = $order->order_cutting - $order->sewing_in;
@@ -443,7 +450,7 @@ class ManagementReportBuilderController extends Controller
             $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
             $fg_stock = abs($order->finishing_wip) - $order->order_ship_qty;
             $order->fg_stock =  $fg_stock > 0 ? $fg_stock : 0;
-            $order->rows =  collect($q)->count();
+            
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             // $cnts = array_unique($q->pluck('po_delivery_country')->map(function ($cntId) use ($countries) {
             //     return $countries[$cntId]->cnt_name;
@@ -452,8 +459,8 @@ class ManagementReportBuilderController extends Controller
 
             return $order;
         })->values();
-
-        $data['master_data'] = $prodPo->chunk(100);
+        // dd($prodPo);
+        $data['master_data'] = $prodPo; // $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['to_date'] = $to_date;

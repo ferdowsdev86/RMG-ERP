@@ -19,6 +19,7 @@ use App\Imports\Merch\SampleOrderPoImport;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
+use Symfony\Component\Process\Process;
 
 class PoService
 {
@@ -149,7 +150,11 @@ class PoService
                                 ->text();
                             return $this->idkSizeBreakDownFormat($texts, $request);
                             // return $this->idkSizeBreakDownFormat($pages, $request);
-                        } else if ($input['b_id'] == 51) {
+                        } 
+                        /*else if ($input['b_id'] == 197) {
+                            return $this->centricSizeBreakDownFormat($request);
+                        }*/ 
+                        else if (in_array($input['b_id'], [51, 197])) {
                             // if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
                             //     $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
                             // }else{
@@ -163,7 +168,11 @@ class PoService
                             $texts = (new Pdf($path))
                                 ->setPdf($request->file('size_color_file'))
                                 ->text();
-                            return $this->ovsSizeBreakDownFormat($texts, $request);
+                            if($input['b_id'] == 51) {
+                                return $this->ovsSizeBreakDownFormat($texts, $request);
+                            } elseif($input['b_id'] == 197) {
+                                return $this->centricSizeBreakDownFormat($texts, $request);
+                            }
                         } else {
                             $result['message'] = 'This layout is under construction, please PO Save Manual!';
                         }
@@ -398,6 +407,24 @@ class PoService
                 $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
             }
         }
+        $allStartWith1 = true;
+        foreach (array_keys($sizeBreakdown['value']) as $key) {
+            if (!str_starts_with($key, '1')) {
+                $allStartWith1 = false;
+                break;
+            }
+        }
+        if (!$allStartWith1) {
+            $newSizes = [];
+            foreach ($sizeBreakdown['value'] as $key => $value) {
+                if (str_starts_with($key, '1')) {
+                    $key = substr($key, 1);
+                }
+                $newSizes[$key] = $value;
+            }
+            $sizeBreakdown['value'] = $newSizes;
+        }
+        
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
@@ -3395,6 +3422,90 @@ class PoService
         }
 
         return $resultData;
+    }
+
+    // centric format
+    public function centricSizeBreakDownFormat($texts, $request)
+    {
+        // dd($texts);
+        /*$file = $request->file('size_color_file');
+        $filePath = $file->getRealPath();
+
+        $scriptPath = base_path('scripts/po_file/centric_format.py');
+        $pythonPath = base_path('venv/bin/python'); // or just 'python3' if using system Python
+
+        $process = new Process([
+            $pythonPath,
+            $scriptPath,
+            $filePath
+        ]);
+
+        $process->run();
+        // dd($process->getOutput());
+        if (!$process->isSuccessful()) {
+            dd($process);
+            throw new ProcessFailedException($process);
+        }
+        // process country and country address
+        $country = null;
+        $countryId = null;
+        $countryAddress = null;
+
+        $textsCountry = preg_replace('/\r\n|\r|\n/', "\n", $texts);
+
+        // Regex pattern to match 'Dynamic Distribution Services' across up to 3 lines
+        $pattern = '/Dynamic\s*(?:\n\s*)?Distribution\s*(?:\n\s*)?Services/i';
+
+        if (preg_match($pattern, $textsCountry)) {
+            // Split text after the "Dynamic Distribution Services" header
+            $parts = preg_split($pattern, $textsCountry);
+
+            if (isset($parts[1])) {
+                $after = trim($parts[1]);
+
+                // Stop if "Sourcing Office Description" appears or after a double new line (empty line)
+                $after = preg_split('/Sourcing Office Description|(\n\s*\n)/i', $after)[0];
+
+                // Clean and split lines
+                $lines = array_filter(array_map('trim', explode("\n", trim($after))));
+
+                if (!empty($lines)) {
+                    // Country = last line
+                    $country = end($lines);
+                    // Address = everything before that line
+                    $addressLines = array_slice($lines, 0, -1);
+                    $countryAddress = implode("\n", $addressLines) . "\n" . $country;
+                    $countryAddress = preg_replace('/\s+/', ' ', $countryAddress);
+                    // country id 
+                    $countryId = collect(country_by_id())->where('cnt_name', $country)->pluck('cnt_id')->first() ?? null;
+                    if ($countryId == '') {
+                        $countryId = $this->po->insertCountry($country, null);
+                    }
+                }
+            }
+        }
+
+        $data = json_decode($process->getOutput(), true);
+        $summary = array_merge($data["Header Information"], $data["PO Line Details"]);
+        if(count($summary) == 0) {
+            $resultData['type'] = 'error';
+            $resultData['message'][] = 'Summary info not found!';
+            return $resultData;
+        }
+        $sizeBreakdown = $data['Size Breakdown Table']??null;
+        if($sizeBreakdown == null) {
+            $resultData['type'] = 'error';
+            $resultData['message'][] = 'size qty not found!';
+            return $resultData;
+        }
+        $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+        $colorId = $getClr[$summary['color']] ?? '';
+        if ($colorId == '') {
+            $colorId = $this->po->insertColorWithAddt($summary['color'], $summary['clr_addt_name']);
+        }
+        $summary['clr_id'] = $colorId;
+        dd($countryId, $country, $countryAddress, $summary, $data);
+        dd($data);*/
     }
 
     public function ovsMainSummary($texts, $request)

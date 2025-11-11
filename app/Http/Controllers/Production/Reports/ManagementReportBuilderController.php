@@ -460,7 +460,7 @@ class ManagementReportBuilderController extends Controller
             return $order;
         })->values();
         // dd($prodPo);
-        $data['master_data'] = $prodPo->chunk(100);
+        $data['master_data'] = $prodPo; // $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['to_date'] = $to_date;

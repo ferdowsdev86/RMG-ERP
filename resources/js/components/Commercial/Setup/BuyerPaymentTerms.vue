@@ -308,6 +308,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Country",
+                        type: "text",
+                        key: "countries",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -412,13 +420,10 @@ export default {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
-                    } else {
                         this.options.filter[keyIndex] = "";
-                    }
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {

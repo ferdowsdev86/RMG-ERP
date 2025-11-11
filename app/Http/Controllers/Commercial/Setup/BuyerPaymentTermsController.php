@@ -26,19 +26,23 @@ class BuyerPaymentTermsController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = DB::table('mr_buyer')
+        $query = DB::table('mr_buyer as b')
+        ->leftJoin('mbmcomm.buyer_country_wise_ageing as a','a.buyer_id','b.b_id')
+        ->leftJoin('mr_country as c','a.country_id','c.cnt_id')
+        ->selectRaw("b.b_id,b.b_name,b.b_shortname,b.ageing,GROUP_CONCAT(c.cnt_name SEPARATOR ', ') as countries")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
-                $o->where('b_shortname', 'like', "%{$request->search}%")
-                ->orWhere('b_name', 'like', "%{$request->search}%");
+                $o->where('b.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('b.b_name', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
         })
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('b_id');
-        });
+            $q->orderByDesc('b.b_id');
+        })
+        ->groupBy("b.b_id");
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

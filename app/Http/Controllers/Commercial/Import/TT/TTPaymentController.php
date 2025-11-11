@@ -321,7 +321,7 @@ class TTPaymentController extends Controller
                 $btb_pi = DB::table('mbmcomm.btb_child_pi as bcp')
                 ->leftJoin('cm_pi_master as cpm','bcp.cm_pi_master_id','cpm.id')
                 ->select('bcp.*','cpm.pi_no')
-                ->whereIn('bcp.btb_master_id',collect($btb)->pluck('id')->all())
+                ->whereIn('bcp.btb_master_id',collect($data)->pluck('id')->all())
                 ->get()
                 ->groupBy('btb_master_id');
 

@@ -205,18 +205,15 @@
                     </div>
                     <div class="modal-body pb-4">
                         <div class="row">
-                            <div class="col-md-3 d-flex" style="flex-direction: column;">
-                                <button type="button" class="btn btn-sm" :class="activeBuyerIndex === i ? 'btn-primary' : 'btn-outline-primary'" @click="activeBuyerIndex = i"  v-for="(buyer,i) in fields.buyers">{{ buyers[buyer.buyer_id].name }}</button>
+                            <div class="col-md-3 d-flex" style="flex-direction: column;height: calc(100vh - 50px);overflow-y: scroll;">
+                                <button type="button" class="btn btn-sm rounded-0 border-0" :class="activeBuyerIndex === i ? 'btn-primary' : 'btn-outline-primary'" @click="activeBuyerIndex = i"  v-for="(buyer,i) in fields.buyers">{{ buyer.buyer_name }}</button>
                             </div>
-                            <div class="col-md-9">
+                            <div class="col-md-9" style="height: calc(100vh - 50px);overflow-y: scroll;">
                                 <table class="table table-sm table-bordered w-100" v-if="fields.buyers.length">
                                     <thead class="bg-primary">
-                                        <tr class="text-center">
-                                            <th rowspan="2">SL</th>
-                                            <th rowspan="2">Country</th>
-                                            <th colspan="2">Shipping & Ageing Info</th>
-                                        </tr>
-                                        <tr class="text-center">
+                                        <tr class="text-center table-sticky-head">
+                                            <th>SL</th>
+                                            <th>Country</th>
                                             <th>Shipping Mode</th>
                                             <th>Ageing</th>
                                         </tr>
@@ -238,7 +235,7 @@
                                                             class="fa fa-minus-circle"></i></button>
                                                     <v-select v-model="cnt.country_id"
                                                         :options="Object.values(countries)" label="name"
-                                                        :reduce="(b) => b.id" style="width: 200px;margin-left: 35px;"
+                                                        :reduce="(b) => b.id" style="width: 100%;margin-left: 35px;"
                                                         :id="`country_id_${j}`" placeholder="Select Please">
                                                     </v-select>
                                                 </td>
@@ -255,7 +252,7 @@
                                                             class="fa fa-minus-circle"></i></button>
                                                     <v-select v-model="sm.ship_mode_id"
                                                         :options="Object.values(shipping_modes)" label="name"
-                                                        :reduce="(b) => b.id" style="width: 150px;margin-left: 35px;"
+                                                        :reduce="(b) => b.id" style="width: 100%;margin-left: 35px;"
                                                         :id="`ship_mode_id_${j}_${k}`" placeholder="Select Please">
                                                     </v-select>
                                                 </td>
@@ -290,7 +287,7 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                 <div class="modal-content">
                     <div class="modal-header py-0">
-                        <div class="col-md-12 d-flex">
+                        <div class="col-md-7 d-flex">
                             <a class="view prev_btn-job" @click="buyerModal = false" data-toggle="tooltip" data-dismiss="modal"
                                 data-placement="top" title="" data-original-title="Back to BTB List">
                                 <i class="las la-chevron-left"></i>
@@ -298,7 +295,9 @@
                             <h5 class="modal-title right-modal-title text-center capitalize"
                                 id="modal-title-right">Choose Buyer </h5>
                         </div>
-                        
+                        <div class="col-md-5 text-right">
+                            <button type="button" class="btn btn-sm" :class="checkAll ? 'btn-success' : 'btn-outline-success'" @click="selectAll()">{{ checkAll ? 'Uncheck' : 'Check' }} All</button>
+                        </div>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="col-md-12">
@@ -424,7 +423,8 @@ export default {
                 filter: {},
             },
             selectedLetter: null,
-            alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+            alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
+            checkAll:false
         };
     },
     computed: {
@@ -468,6 +468,38 @@ export default {
         isSelected(buyerId) {
         return this.fields.buyers.some(b => Number(b.buyer_id) === Number(buyerId));
         },
+        selectAll()
+        {
+            this.checkAll = !this.checkAll;
+            
+            if(this.checkAll)
+            {
+                Object.values(this.buyers).forEach(buyer => {
+                    this.fields.buyers.push({
+                        buyer_id: buyer.id,
+                        buyer_name: buyer.name,
+                        expand: true,
+                        countries: [
+                            {
+                            country_id: null,
+                            shipping_modes: [
+                                {
+                                    id:null,
+                                    ship_mode_id: null,
+                                    ageing: null
+                                }
+                            ]
+                            }
+                        ]
+                    });
+                });
+                
+            }else{
+                this.fields.buyers = [];
+            }
+            this.activeBuyerIndex = 0;
+            
+        },
         toggleBuyer(buyer) {
             const exists = this.isSelected(buyer.id);
             if (exists) {
@@ -478,6 +510,7 @@ export default {
                 // Add buyer
                 this.fields.buyers.push({
                     buyer_id: buyer.id,
+                    buyer_name: buyer.name,
                     expand: true,
                     countries: [
                         {
@@ -618,7 +651,7 @@ export default {
         },
         addMore()
         {
-            this.fields.buyers.push({buyer_id:null,expand:true,countries:[{country_id:null,shipping_modes:[{id:null,ship_mode_id:null,ageing:null}]}]});
+            this.fields.buyers.push({buyer_id:null,buyer_name:null,expand:true,countries:[{country_id:null,shipping_modes:[{id:null,ship_mode_id:null,ageing:null}]}]});
         },
         addMoreCountries()
         {
@@ -990,5 +1023,11 @@ table#app-table tr th {
   color: white;
   border-color: #2a9055;
   font-weight: bold;
+}
+.table-sticky-head{
+    position: sticky;
+    top: 0;
+    background: #0796a5;
+    z-index: 999;
 }
 </style>

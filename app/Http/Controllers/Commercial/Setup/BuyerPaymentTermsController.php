@@ -63,10 +63,9 @@ class BuyerPaymentTermsController extends Controller
         $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
         if($buyer->update(['ageing' => $request->ageing]))
         {
-            if(count($request->countries) > 0)
-            {
-                $buyer->country_ageing()->sync($request->countries);
-            }
+            $countries = collect($request->countries)->where('ageing','>',0)->toArray();
+            $buyer->country_ageing()->sync($countries);
+            
             $data['status']='success';
             $data['message'] = "Data has been saved";
         }else{
@@ -82,6 +81,17 @@ class BuyerPaymentTermsController extends Controller
         ->where('buyer_id',$buyer_id)
         ->orderBy('id','asc')
         ->get();
+        if($data->isEmpty())
+        {
+            $exportCountries = DB::table('mbmcomm.export_master')->where('buyer_id',$buyer_id)->distinct()->pluck('country_id')->toArray();
+            $data = [];
+            if(count($exportCountries) > 0)
+            {
+                foreach ($exportCountries as $cnt_id) {
+                    $data[] = (Object)['country_id' => $cnt_id,'ageing' => null];
+                }
+            }
+        }
         return response()->json($data);
     }
 

@@ -132,7 +132,7 @@
                                                         style="vertical-align:top;text-align:center;">{{
                                                         order.issue_consumption }}</td>
                                                     <td v-if="j === 0" :rowspan="parseInt(order.rows)"
-                                                        style="vertical-align:top;text-align:center;">{{ order.issue_qty
+                                                        style="vertical-align:top;text-align:center;">{{ (order.issue_qty).toFixed(2)
                                                         }}</td>
                                                     <td v-if="po.ref_pos" data-toggle="tooltip" data-placement="right"
                                                         :title="`Ref Po: ${po.ref_pos}`"

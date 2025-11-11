@@ -210,25 +210,17 @@
                                 <table class="table table-sm table-bordered w-100" v-if="fields.buyers.length">
                                     <thead class="bg-primary">
                                         <tr class="text-center">
-                                            <th rowspan="2">SL</th>
-                                            <th rowspan="2">Buyer</th>
-                                            <th colspan="2">Shipping & Ageing Info</th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th>Shipping Mode</th>
+                                            <th>SL</th>
+                                            <th>Buyer</th>
                                             <th>Ageing</th>
                                         </tr>
+                                        
                                     </thead>
                                     <tbody>
                                         <template v-for="(byr,j) in fields.buyers">
-                                            <tr v-for="(sm,k) in byr.shipping_modes" :key="`${j}_${k}`"
-                                                class="text-center">
-                                                <td v-if="k===0" :rowspan="byr.shipping_modes.length"
-                                                    :style="`vertical-align: ${byr.shipping_modes.length > 1 ? 'top' : 'middle'}`">
-                                                    {{ j+1 }}</td>
-                                                <td v-if="k===0" :rowspan="byr.shipping_modes.length"
-                                                    style="position:relative;"
-                                                    :style="`vertical-align: ${byr.shipping_modes.length > 1 ? 'top' : 'middle'}`">
+                                            <tr :key="`${j}`" class="text-center">
+                                                <td> {{ j+1 }}</td>
+                                                <td  style="position:relative;">
                                                     <button v-if="k==0"
                                                         style="position: absolute;left: 5px;top: 5px;margin-right: 10px;"
                                                         class="btn btn-sm btn-outline-danger"
@@ -236,7 +228,7 @@
                                                             class="fa fa-minus-circle"></i></button>
                                                     {{ buyers[byr.buyer_id].name }}
                                                 </td>
-                                                <td style="position:relative;">
+                                                <!-- <td style="position:relative;">
                                                     <button v-if="k===0"
                                                         style="position: absolute;left: 5px;top: 5px;margin-right: 10px;"
                                                         class="btn btn-sm btn-outline-success"
@@ -252,9 +244,9 @@
                                                         :reduce="(b) => b.id" style="width: 150px;margin-left: 35px;"
                                                         :id="`ship_mode_id_${j}_${k}`" placeholder="Select Please">
                                                     </v-select>
-                                                </td>
+                                                </td> -->
                                                 <td>
-                                                    <input type="text" v-model="sm.ageing" :id="`ageing_${j}_${k}`"
+                                                    <input type="text" v-model="byr.ageing" :id="`ageing_${j}`"
                                                         class="form-control text-center">
                                                 </td>
                                             </tr>
@@ -264,10 +256,10 @@
                                         <tr>
                                             <td>
                                                 <button type="button" class="btn btn-sm btn-outline-success"
-                                                    @click="addMoreCountries()"><i
+                                                    @click="addMore()"><i
                                                         class="fa fa-plus-square"></i></button>
                                             </td>
-                                            <td colspan="3"></td>
+                                            <td colspan="2"></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -462,14 +454,9 @@ export default {
             } else {
                 // Add buyer
                 this.fields.buyers.push({
-                    buyer_id: buyer.id,
-                    shipping_modes: [
-                        {
-                            id:null,
-                            ship_mode_id: null,
-                            ageing: null
-                        }
-                    ]
+                    id:null,
+                    buyer_id:buyer.id,
+                    ageing: null
                 });
             }
         },
@@ -579,6 +566,13 @@ export default {
                 buyers:[]
                 // buyers:[{buyer_id:null,expand:true,countries:[{country_id:null,shipping_modes:[{ship_mode_id:null,ageing:null}]}]}],
             };
+            Object.values(this.buyers).forEach(b => {
+                this.fields.buyers.push({
+                    id:null,
+                    buyer_id:b.id,
+                    ageing: b.ageing
+                });
+            });
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Buyer Wisee Entry`;
@@ -597,14 +591,10 @@ export default {
         addMore()
         {
             this.fields.buyers.push({
+                id:null,
                 buyer_id:null,
-                shipping_modes: [
-                        {
-                            id:null,
-                            ship_mode_id: null,
-                            ageing: null
-                        }
-                    ]});
+                ageing: null
+            });
         },
 
         removeBuyer(index)
@@ -627,7 +617,6 @@ export default {
         },
 
         save(){
-
             this.btnLoader = true;
             axios.post('/commercial/setup/buyer-ageing',this.fields)
             .then(res => {

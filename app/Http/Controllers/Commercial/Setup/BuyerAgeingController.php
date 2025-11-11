@@ -19,7 +19,7 @@ class BuyerAgeingController extends Controller
 
     public function attributes()
     {
-        $buyers = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name")->get()->keyBy('id');
+        $buyers = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name,ageing")->orderBy('b_name','asc')->get()->keyBy('id');
         $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->selectRaw("id,shipping_mode_name as name")->whereIn('id',[1,2,4,11])->get()->keyBy('id');
         return response()->json(compact('buyers','shipping_modes'));
     }
@@ -70,15 +70,15 @@ class BuyerAgeingController extends Controller
             // Flatten request data manually — more readable and faster
             $ageingData = [];
             foreach ($buyers as $buyer) {
-                foreach ($buyer['shipping_modes'] ?? [] as $mode) {
+                // foreach ($buyer['shipping_modes'] ?? [] as $mode) {
                         $ageingData[] = [
                             'buyer_id'     => $buyer['buyer_id'] ?? null,
-                            'ship_mode_id' => $mode['ship_mode_id'] ?? null,
-                            'ageing'       => $mode['ageing'] ?? null,
+                            // 'ship_mode_id' => $mode['ship_mode_id'] ?? null,
+                            'ageing'       => $buyer['ageing'] ?? null,
                             'from_date'    => $date,
                             'rand_code'    => $randCode,
                         ];
-                }
+                // }
             }
             if(count($ageingData) > 0)
             {
@@ -115,16 +115,16 @@ class BuyerAgeingController extends Controller
             // Flatten request data manually — more readable and faster
             $ageingData = [];
             foreach ($buyers as $buyer) {
-                foreach ($buyer['shipping_modes'] ?? [] as $mode) {
+                // foreach ($buyer['shipping_modes'] ?? [] as $mode) {
                     $ageingData[] = [
-                        'id'           => $mode['id'] ?? null,
+                        'id'           => $buyer['id'] ?? null,
                         'buyer_id'     => $buyer['buyer_id'] ?? null,
-                        'ship_mode_id' => $mode['ship_mode_id'] ?? null,
-                        'ageing'       => $mode['ageing'] ?? null,
+                        // 'ship_mode_id' => $mode['ship_mode_id'] ?? null,
+                        'ageing'       => $buyer['ageing'] ?? null,
                         'from_date'    => $date,
                         'rand_code'    => $randCode,
                     ];
-                }
+                // }
             }
 
             if (empty($ageingData)) {
@@ -180,28 +180,29 @@ class BuyerAgeingController extends Controller
     {
         $ageingData = DB::table('mbmcomm.buyer_ageing as ba')
         ->leftJoin('mr_buyer as b','ba.buyer_id','b.b_id')
-        ->leftJoin('mbmcomm.setup_shipping_mode as s','ba.ship_mode_id','s.id')
-        ->selectRaw('ba.id,ba.rand_code,ba.buyer_id,ba.ship_mode_id,ba.from_date,ba.ageing,b.b_name,s.shipping_mode_name')
+        // ->leftJoin('mbmcomm.setup_shipping_mode as s','ba.ship_mode_id','s.id')
+        ->selectRaw('ba.id,ba.rand_code,ba.buyer_id,ba.ship_mode_id,ba.from_date,ba.ageing,b.b_name')
         ->where('rand_code',$rand_code)
         ->orderBy('ba.id','asc')
         ->get();
         $data['from_date'] = $ageingData->first()->from_date;
         $data['rand_code'] = $ageingData->first()->rand_code;
-        $data['buyers'] = $ageingData->groupBy('buyer_id')->map(function($b,$buyer_id){
-            return [
-                'buyer_id' => (string) $buyer_id,
-                'b_name'  => $b->first()->b_name,
-                'expand' => true,
-                'shipping_modes' => $b->map(function($s){
-                    return [
-                        'id' => $s->id,
-                        'ship_mode_id' => $s->ship_mode_id,
-                        'shipping_mode_name' => $s->shipping_mode_name,
-                        'ageing' => $s->ageing,
-                    ];
-                })->values(),
-            ];
-        })->values();
+        $data['buyers'] = $ageingData;
+        // $ageingData->groupBy('buyer_id')->map(function($b,$buyer_id){
+        //     return [
+        //         'buyer_id' => (string) $buyer_id,
+        //         'b_name'  => $b->first()->b_name,
+        //         'expand' => true,
+        //         'shipping_modes' => $b->map(function($s){
+        //             return [
+        //                 'id' => $s->id,
+        //                 'ship_mode_id' => $s->ship_mode_id,
+        //                 'shipping_mode_name' => $s->shipping_mode_name,
+        //                 'ageing' => $s->ageing,
+        //             ];
+        //         })->values(),
+        //     ];
+        // })->values();
         return response()->json($data);
     }
 }

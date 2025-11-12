@@ -1060,11 +1060,11 @@
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Item Description: </td>
                                                         <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{item.item}}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Color: </td>
-                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;"> {{item.po_info.map(po=>po.pc9).join(', ') || '&nbsp;'}} </td>
+                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;"> {{ item_info(item.po_info,'pc9')}} </td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Sub/Lots: </td>
-                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{item.po_info.map(po=>po.lot_no).join(', ')}}</td>
+                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{ item_info(item.po_info,'lot_no')}}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">PPK#: </td>
-                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;"> {{item.po_info.map(po=>po.stl_no).join(', ')}}</td>
+                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;"> {{ item_info(item.po_info,'stl_no')}}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Contract# </td>
                                                         <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{ item.buyer_contract }}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Date: </td>
@@ -1257,6 +1257,11 @@
                         $.notify("Something went wrong", 'error');
                     })
     
+            },
+            item_info(po_info,column){
+                return po_info.map(po=>po[column]).join(', ') || '&nbsp;'
+                   
+
             },
     
             addBlankPciRow() {

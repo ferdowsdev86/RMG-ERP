@@ -179,7 +179,7 @@
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="ageing" class="form-control text-right" v-model="fields.ageing" autocomplete="off" />
+                                                <input type="number" min="0" id="ageing" class="form-control text-center" v-model="fields.ageing" autocomplete="off" />
                                                 <label for="ageing">Default Payment Days</label>
                                             </div>
                                         </div>
@@ -190,26 +190,26 @@
                                                         <th>SL</th>
                                                         <th>Country</th>
                                                         <th>Payment Days 
-                                                            <template v-if="editRow">
+                                                            <!-- <template v-if="editRow"> -->
                                                                
-                                                                <button type="button" class="btn btn-success btn-xs" title="Copy Down" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null">
+                                                                <!-- <button type="button" class="btn btn-success btn-xs" title="Copy Down" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null">
                                                                      <i class="fa fa-clone" ></i>
-                                                                </button>
-                                                                <button type="button" class="btn btn-warning btn-xs mx-3" @click="editRow=false" title="Cancel Edit">
+                                                                </button> -->
+                                                                <!-- <button type="button" class="btn btn-warning btn-xs mx-3" @click="editRow=false" title="Cancel Edit">
                                                                     <i class="fa fa-times-circle" ></i>
                                                                 </button>
                                                                 <button type="button" class="btn btn-danger btn-xs" @click="resetCountryAgeing()" title="Reset All">
                                                                     <i class="fa fa-undo" ></i>
                                                                 </button>
-                                                               
+                                                                -->
                                                                 
-                                                            </template>
+                                                            <!-- </template>
                                                             <template v-else>
                                                                  <button type="button" class="btn btn-primary btn-xs" @click="editRow=!editRow">
                                                                     <i class="fa fa-edit" ></i>
                                                                  </button>
                                                                 
-                                                            </template>
+                                                            </template> -->
                                                             
                                                             
                                                         </th>
@@ -228,25 +228,29 @@
                                                                 </v-select>
                                                             </td>
                                                             <td>
-                                                                <input :disabled="editRow === false ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
+                                                               
+
+                                                                <input :disabled="cnt.edit === false ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
                                                             </td>
                                                             <td>
-                                                                <button  type="button"
-                                                            class="btn btn-sm btn-outline-danger"
-                                                            @click="fields.countries.splice(i,1)"><i
-                                                            class="fa fa-minus-circle"></i></button>
+                                                                 <button type="button" class="btn btn-sm" :class="cnt.edit ? 'btn-outline-warning' : 'btn-outline-primary'" @click="cnt.edit=!cnt.edit">
+                                                                    <i class="fa" :class="cnt.edit ? 'fa-times-circle' : 'fa-edit'"></i>
+                                                                 </button>
+                                                                <button  type="button" class="btn btn-sm btn-outline-danger ml-3" @click="fields.countries.splice(i,1)">
+                                                                    <i class="fa fa-minus-circle"></i>
+                                                                </button>
                                                             </td>
                                                         </tr>
                                                         
                                                     </template>
                                                     <tr class="text-center sticky-footer">
-                                                        <td colspan="3"></td>
+                                                        
                                                         <td>
                                                             <button type="button" class="btn btn-sm btn-outline-success"
                                                                 @click="addMoreCountries()"><i
                                                                     class="fa fa-plus-square"></i></button>
                                                         </td>
-                                                        
+                                                        <td colspan="3"></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -506,7 +510,7 @@ export default {
         },
         addMoreCountries()
         {
-            this.fields.countries.push({country_id:null,ageing:null});
+            this.fields.countries.push({country_id:null,ageing:null,edit:false});
         },
         copyAgeing()
         {
@@ -525,6 +529,7 @@ export default {
             if(this.fields.ageing)
             {
                 this.btnLoader = true;
+                this.fields.countries = this.fields.countries.map(cnt => ({country_id:cnt.country_id,ageing:cnt.ageing}));
                 axios.post('buyer-payment-terms-update',this.fields)
                 .then(res => {
                     this.btnLoader = false;

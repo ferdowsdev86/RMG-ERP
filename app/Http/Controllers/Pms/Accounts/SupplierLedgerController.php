@@ -31,6 +31,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\BillTracking\BillReceive;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\BillingMaster;
 
 class SupplierLedgerController extends Controller{
@@ -75,6 +76,31 @@ class SupplierLedgerController extends Controller{
      * @return \Illuminate\Http\Response
      */
     public function index(){
+        // if(request()->has('nuk')){
+        //     $sl_ids = [];
+        //     $total_row_effected = 0;
+        //     for($i = 0; $i < count($sl_ids); $i++){
+        //         $upd = SupplierLedgers::find($sl_ids[$i]);
+        //         $item = EntryItem::where('narration', 'LIKE', '%'.$upd->note3.'%')
+        //         ->where('amount', $upd->debit)
+        //         ->where('debit_credit', 'D')
+        //         ->first();
+        //         if($item){
+        //             $upd->entry_id = $item->entry_id;
+        //             $upd->coa_id = $item->chart_of_account_id;
+        //             $upd->update();
+        //         }
+        //         // $notes = str_replace('Supplier Payment & Loan Creation ILC NO.::', '', $upd->notes);
+        //         // $notes = explode(' B/L NO :: ', $notes);
+        //         // $note2 = $notes[0];
+        //         // $note3 = $notes[1];
+        //         // $upd->note2 = $note2;
+        //         // $upd->note3 = $note3;
+        //         // $upd->update();
+        //         // $total_row_effected++;
+        //     }
+        //     return $total_row_effected;
+        // }
         if(request()->has('check') && isset(request()->check)){
             $qry = DB::table('pms.supplier_ledgers as sl')
             ->join('pms.entries as e', 'e.id', 'sl.entry_id')

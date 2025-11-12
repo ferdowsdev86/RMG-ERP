@@ -20,7 +20,7 @@
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -138,7 +138,7 @@
 
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-sm right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -150,18 +150,110 @@
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
-                                    <div class="row">
-                                        <div class="col-md-12">
+                                    <div v-if="modalLoader" class="row">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div   class="row" v-else>
+                                        <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" id="b_name" class="form-control bg-white" v-model="fields.b_name" readonly />
                                                 <label for="b_name">Buyer</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="number" min="0" id="ageing" class="form-control text-right" v-model="fields.ageing" autocomplete="off" />
-                                                <label for="ageing">Payment Days</label>
+                                                <input type="number" min="0" id="ageing" class="form-control text-center" v-model="fields.ageing" autocomplete="off" />
+                                                <label for="ageing">Default Payment Days</label>
                                             </div>
+                                        </div>
+                                        <div class="col-md-12 py-0" style="height: 450px;overflow-y: scroll;">
+                                            <table class="table table-bordered table-sm w-100 m-0">
+                                                <thead>
+                                                    <tr class="text-center sticky-head">
+                                                        <th>SL</th>
+                                                        <th>Country</th>
+                                                        <th>Payment Days 
+                                                            <!-- <template v-if="editRow"> -->
+                                                               
+                                                                <!-- <button type="button" class="btn btn-success btn-xs" title="Copy Down" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null">
+                                                                     <i class="fa fa-clone" ></i>
+                                                                </button> -->
+                                                                <!-- <button type="button" class="btn btn-warning btn-xs mx-3" @click="editRow=false" title="Cancel Edit">
+                                                                    <i class="fa fa-times-circle" ></i>
+                                                                </button>
+                                                                <button type="button" class="btn btn-danger btn-xs" @click="resetCountryAgeing()" title="Reset All">
+                                                                    <i class="fa fa-undo" ></i>
+                                                                </button>
+                                                                -->
+                                                                
+                                                            <!-- </template>
+                                                            <template v-else>
+                                                                 <button type="button" class="btn btn-primary btn-xs" @click="editRow=!editRow">
+                                                                    <i class="fa fa-edit" ></i>
+                                                                 </button>
+                                                                
+                                                            </template> -->
+                                                            
+                                                            
+                                                        </th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="fields.countries.length">
+                                                        <tr v-for="(cnt,i) in fields.countries" class="text-center">
+                                                            <td>{{ i+1 }}</td>
+                                                            <td>
+                                                                <v-select v-model="cnt.country_id"
+                                                                    :options="countries" label="name"
+                                                                    :reduce="(cnt) => cnt.id" style="width: 100%;"
+                                                                    :id="`country_id_${i}`" placeholder="Select Please">
+                                                                </v-select>
+                                                            </td>
+                                                            <td>
+                                                               
+
+                                                                <input :disabled="cnt.edit === false ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
+                                                            </td>
+                                                            <td>
+                                                                 <button type="button" class="btn btn-sm" :class="cnt.edit ? 'btn-outline-warning' : 'btn-outline-primary'" @click="cnt.edit=!cnt.edit">
+                                                                    <i class="fa" :class="cnt.edit ? 'fa-times-circle' : 'fa-edit'"></i>
+                                                                 </button>
+                                                                <button  type="button" class="btn btn-sm btn-outline-danger ml-3" @click="fields.countries.splice(i,1)">
+                                                                    <i class="fa fa-minus-circle"></i>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                        
+                                                    </template>
+                                                    <tr class="text-center sticky-footer">
+                                                        
+                                                        <td>
+                                                            <button type="button" class="btn btn-sm btn-outline-success"
+                                                                @click="addMoreCountries()"><i
+                                                                    class="fa fa-plus-square"></i></button>
+                                                        </td>
+                                                        <td colspan="3"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                     <div class="row">
@@ -193,11 +285,12 @@ export default {
             viewModal: false,
             modalType:'Add',
             modalTitle:'',
+            modalLoader:false,
             fields:{},
             lc_list:[],
             viewData:[],
             editIndex:'',
-
+            countries:[],
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -242,6 +335,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Country",
+                        type: "text",
+                        key: "countries",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -267,11 +368,12 @@ export default {
                 },
                 filter: {},
             },
+            editRow:false
         };
     },
     mounted() {
         this.getListData();
-
+        this.loadAttributes();
     },
     watch: {
         "options.request.per_page": function () {
@@ -284,6 +386,17 @@ export default {
     },
 
     methods: {
+        async loadAttributes()
+        {
+            await axios.get('/commercial/setup/buyer-payment-terms-attributes')
+            .then(res => {
+                const data = res.data;
+                this.countries = data.countries;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -335,13 +448,10 @@ export default {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
-                    } else {
                         this.options.filter[keyIndex] = "";
-                    }
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {
@@ -373,21 +483,53 @@ export default {
         },
         //End::DataTable
 
-        editItem(data){
+        async editItem(data){
+            this.editRow = false;
             this.fields = {
                 id:data.b_id,
                 b_name:data.b_name,
-                ageing:data.ageing
+                ageing:data.ageing,
+                countries:[]
             };
+            this.modalLoader = true;
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `Edit Buyer Payment Terms`;
+            await axios.get(`/commercial/setup/buyer-payment-terms-country-wise/${data.b_id}`)
+            .then(res => {
+                this.modalLoader = false;
+                if(res.data.length)
+                {
+                    this.fields.countries = res.data;
+                }
+            })
+            .catch(err=>{
+                this.modalLoader = false;
+                console.log(err);
+            });
         },
-
+        addMoreCountries()
+        {
+            this.fields.countries.push({country_id:null,ageing:null,edit:false});
+        },
+        copyAgeing()
+        {
+            const ageing = this.fields.countries[0].ageing ?? 0;
+            this.fields.countries.forEach(item => {
+                item.ageing = ageing;
+            });
+        },
+        resetCountryAgeing()
+        {
+            this.fields.countries.forEach(item => {
+                item.ageing = null;
+            });
+        },
         save(){
             if(this.fields.ageing)
             {
                 this.btnLoader = true;
+                this.fields.countries = this.fields.countries.map(cnt => ({country_id:cnt.country_id,ageing:cnt.ageing}));
                 axios.post('buyer-payment-terms-update',this.fields)
                 .then(res => {
                     this.btnLoader = false;
@@ -566,6 +708,7 @@ export default {
     position:sticky;
     top:0;
     background: #fff;
+    z-index: 999;
 }
 .table-title {
     background-color: #089bab;
@@ -687,5 +830,11 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    background: white;
+    z-index: 999;
 }
 </style>

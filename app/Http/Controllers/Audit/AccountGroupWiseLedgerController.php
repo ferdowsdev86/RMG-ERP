@@ -68,11 +68,12 @@ class AccountGroupWiseLedgerController extends Controller
             ->whereNotNull('coa.code')
             ->when($coa_id, fn($q) => $q->where('coa.id', $coa_id))
             ->when(!empty($relatedGroupIds), fn($q) => $q->whereIn('coa.account_group_id', $relatedGroupIds))
-            ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-                $q->where(function ($subQ) use ($unit_id) {
-                    $subQ->whereNull('coa.unit_id')->orWhere('coa.unit_id', $unit_id);
-                });
-            })
+            // ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
+            //     $q->where(function ($subQ) use ($unit_id) {
+            //         // $subQ->whereNull('coa.unit_id')->orWhere('coa.unit_id', $unit_id);
+            //         $subQ->whereIn('coa.unit_id', $unit_id);
+            //     });
+            // })
             ->orderBy('coa.code')
             ->orderBy('coa.account_group_id')
             ->get();
@@ -84,17 +85,16 @@ class AccountGroupWiseLedgerController extends Controller
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $from_date)
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
-            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
+            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->whereIn('e.unit_id', $unit_id))
             ->when(!empty($cost_center_id) && $cost_center_id != -1, fn($q) => $q->where(fn($subQ) =>
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id)
             ))
-            ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(fn($subQ) =>
-                $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
-                    ->orWhereIn('ei.sub_cost_center_id',$common_cost_center_ids)
-            ))
+            // ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(fn($subQ) =>
+            //     $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
+            //         ->orWhereIn('ei.sub_cost_center_id',$common_cost_center_ids)
+            // ))
             ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id));
-            ;
         if(!empty($unit_id) && $unit_id != -1)
         {
             $opening_balance =  $opening_balance->groupBy('ei.chart_of_account_id', 'cc.hr_unit_id')
@@ -123,7 +123,7 @@ class AccountGroupWiseLedgerController extends Controller
             ->leftJoin('pms.chart_of_accounts as coa', 'ei_related.chart_of_account_id', '=', 'coa.id')
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
-            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
+            ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->whereIn('e.unit_id', $unit_id))
             ->when(!empty($cost_center_id) && $cost_center_id != -1, fn($q) => $q->where(function ($subQ) use ($cost_center_id) {
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id);
@@ -158,38 +158,45 @@ class AccountGroupWiseLedgerController extends Controller
             }
         $ledger_report_data = [];
         if (!empty($unit_id) && $unit_id != -1) {
-            $unit = Unit::findOrFail($unit_id);
-            $data['unit_name'] = $unit->hr_unit_name;
+            $unit = Unit::whereIn('hr_unit_id', $unit_id)->pluck('hr_unit_name');
+            $data['unit_name'] = $unit[0];
+            $data['units'] = $unit;
         }
+        // dd($ledger_heads, $unit_id, $entry_items);
         $total_opening = $total_debit = $total_credit = 0;
         foreach ($ledger_heads as $ledger) {
-            $ledger_id = $ledger->id;
-            $entries = !empty($unit_id) && $unit_id != -1 ? ($entry_items[$unit_id][$ledger_id] ?? []) : $entry_items[$ledger_id] ?? [];
-            $opening = !empty($unit_id) && $unit_id != -1 ? ($opening_balance[$unit_id][$ledger_id]->opening_balance ?? 0) : $opening_balance[$ledger_id]->opening_balance ?? 0;
-            $debit = 0;
-            $credit = 0;
-            foreach ($entries as $entry) {
-                if ($entry->debit_credit === 'D') {
-                    $debit += $entry->amount;
-                } elseif ($entry->debit_credit === 'C') {
-                    $credit += $entry->amount;
+            for($in = 0; $in < count($unit_id); $in++){
+                $ledger_id = $ledger->id;                             
+                $entries = !empty($unit_id) && $unit_id != -1 ? ($entry_items[$unit_id[$in]][$ledger_id] ?? []) : $entry_items[$ledger_id] ?? [];
+                // dd($entries);   
+                $opening = !empty($unit_id) && $unit_id != -1 ? ($opening_balance[$unit_id[$in]][$ledger_id]->opening_balance ?? 0) : $opening_balance[$ledger_id]->opening_balance ?? 0;
+                $debit = 0;
+                $credit = 0;
+                foreach ($entries as $entry) {
+                    if ($entry->debit_credit === 'D') {
+                        $debit += $entry->amount;
+                    } elseif ($entry->debit_credit === 'C') {
+                        $credit += $entry->amount;
+                    }
                 }
+                $closing = $opening + $debit - $credit;
+                $ledger_report_data[$unit_id[$in]][$ledger_id] = [
+                    'id' => $ledger_id,
+                    'ledger_name' => "{$ledger->name} [{$ledger->code}]",
+                    'ledger_group_name' => "{$ledger->group_name} [{$ledger->group_code}]",
+                    'opening' => $opening,
+                    'debit' => $debit,
+                    'credit' => $credit,
+                    'closing' => $closing,
+                    'entries' => $entries
+                ];
+                // dd($ledger_report_data[$ledger_id]);
+                $total_opening += $opening;
+                $total_debit += $debit;
+                $total_credit += $credit;    
             }
-            $closing = $opening + $debit - $credit;
-            $ledger_report_data[$ledger_id] = [
-                'id' => $ledger_id,
-                'ledger_name' => "{$ledger->name} [{$ledger->code}]",
-                'ledger_group_name' => "{$ledger->group_name} [{$ledger->group_code}]",
-                'opening' => $opening,
-                'debit' => $debit,
-                'credit' => $credit,
-                'closing' => $closing,
-                'entries' => $entries
-            ];
-            $total_opening += $opening;
-            $total_debit += $debit;
-            $total_credit += $credit;
         }
+        // dd($ledger_report_data);
         if ($account_group_id) {
             $data['account_group_opening'] = $total_opening;
             $data['account_group_debit'] = $total_debit;
@@ -197,6 +204,7 @@ class AccountGroupWiseLedgerController extends Controller
             $data['account_group_closing'] = $total_opening + $total_debit - $total_credit;
         }
         $data['ledgers']                = array_values($ledger_report_data);
+        // dd($data['ledgers']);
         $data['cost_center_id_wise']    = DB::table('pms.cost_centres')->pluck('name','id')->toArray();
         $data['start_date']             = $from_date;
         $data['end_date']               = $to_date;

@@ -749,5 +749,7 @@ Route::get('commercial/setup/provision-charges-coa-list', 'Commercial\Setup\Prov
 
 Route::get('commercial/setup/buyer-payment-terms', 'Commercial\Setup\BuyerPaymentTermsController@index');
 Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerPaymentTermsController@dataTable');
+Route::get('commercial/setup/buyer-payment-terms-attributes', 'Commercial\Setup\BuyerPaymentTermsController@attributes');
+Route::get('commercial/setup/buyer-payment-terms-country-wise/{buyer_id}', 'Commercial\Setup\BuyerPaymentTermsController@countryWiseAgeingData');
 Route::post('commercial/setup/buyer-payment-terms-update', 'Commercial\Setup\BuyerPaymentTermsController@update');
 // });

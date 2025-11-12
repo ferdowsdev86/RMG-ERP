@@ -134,9 +134,8 @@ class ChallanReceiveController extends Controller
             'received_time'=>date('Y-m-d H:i:s')]);
             $pr_challan_child_po = [];
            
-            if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 1)
+            if(count($request->wash_colors) > 0)
             {
-               
                 foreach ($request->wash_colors as $value) {
                     if($value['received_qty'] > 0)
                     {
@@ -145,7 +144,9 @@ class ChallanReceiveController extends Controller
                         $wc->update();
                     }
                 }
-
+            }
+            if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 1)
+            {
                 if(in_array($challanMaster->to_unit_id,[8,17])){
                     $pr_challan_child_po = [];
                     $colors = collect($request->wash_colors)->filter(function($q){

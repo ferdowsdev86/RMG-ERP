@@ -60,16 +60,23 @@ class BuyerPaymentTermsController extends Controller
     public function update(Request $request)
     {
         $data['status']='error';
-        $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
-        if($buyer->update(['ageing' => $request->ageing]))
-        {
-            $countries = collect($request->countries)->where('ageing','>',0)->toArray();
-            $buyer->country_ageing()->sync($countries);
-            
-            $data['status']='success';
-            $data['message'] = "Data has been saved";
-        }else{
-            $data['message'] = "Failed to save data";
+        DB::beginTransaction();
+        try {
+            $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
+            if($buyer->update(['ageing' => $request->ageing]))
+            {
+                $countries = collect($request->countries)->where('ageing','>',0)->toArray();
+                $buyer->country_ageing()->sync($countries);
+                
+                $data['status']='success';
+                $data['message'] = "Data has been saved";
+            }else{
+                $data['message'] = "Failed to save data";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
     }
@@ -80,7 +87,10 @@ class BuyerPaymentTermsController extends Controller
         ->selectRaw("country_id,ageing")
         ->where('buyer_id',$buyer_id)
         ->orderBy('id','asc')
-        ->get();
+        ->get()->map(function($q) {
+            $q->edit = false;
+            return $q;
+        });
         if($data->isEmpty())
         {
             $exportCountries = DB::table('mbmcomm.export_master')->where('buyer_id',$buyer_id)->distinct()->pluck('country_id')->toArray();
@@ -88,7 +98,7 @@ class BuyerPaymentTermsController extends Controller
             if(count($exportCountries) > 0)
             {
                 foreach ($exportCountries as $cnt_id) {
-                    $data[] = (Object)['country_id' => $cnt_id,'ageing' => null];
+                    $data[] = (Object)['country_id' => $cnt_id,'ageing' => null,'edit' => false];
                 }
             }
         }

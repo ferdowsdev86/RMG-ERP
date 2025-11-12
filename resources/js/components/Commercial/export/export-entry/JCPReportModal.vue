@@ -1066,7 +1066,7 @@
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">PPK#: </td>
                                                         <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;"> {{item.po_info.map(po=>po.stl_no).join(', ')}}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Contract# </td>
-                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">2505946</td>
+                                                        <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{ item.buyer_contract }}</td>
                                                         <td width="20%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">Date: </td>
                                                         <td width="80%" style="vertical-align: top !important; padding: 5px; float:left;font-weight: 600;">{{date || '&nbsp;'}}</td>
                                                     </tr>
@@ -1093,7 +1093,13 @@
     </tr>
     <tr>
       <td style="padding: 4px;">Authorized Signature:</td>
-      <td style="border-bottom: 1px solid black; padding: 4px;">&nbsp;</td>
+      <td style="border-bottom: 1px solid black; padding: 4px;">
+                    <!-- <td width="10%" style="text-transform: uppercase; text-align: center; position: relative; border-right-style: white;"> -->
+                    <img :src="image_src+'/assets/commercial/images/RszuAhmed.png'" width="200" height="70" salt="No Image" style="margin-top: 5px;" />
+                    <!-- </td> -->
+
+
+      &nbsp;</td>
     </tr>
     <tr>
       <td style="padding: 4px;">Printed Name:</td>

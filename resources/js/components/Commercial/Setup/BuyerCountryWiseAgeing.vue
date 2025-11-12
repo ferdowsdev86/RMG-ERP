@@ -234,8 +234,8 @@
                                                         @click="fields.buyers[activeBuyerIndex].countries.splice(j,1)"><i
                                                             class="fa fa-minus-circle"></i></button>
                                                     <v-select v-model="cnt.country_id"
-                                                        :options="Object.values(countries)" label="name"
-                                                        :reduce="(b) => b.id" style="width: 100%;margin-left: 35px;"
+                                                        :options="countries" label="name"
+                                                        :reduce="(cnt) => cnt.id" style="width: 100%;"
                                                         :id="`country_id_${j}`" placeholder="Select Please">
                                                     </v-select>
                                                 </td>
@@ -463,10 +463,10 @@ export default {
 
     methods: {
         filterByLetter(letter) {
-        this.selectedLetter = letter;
+            this.selectedLetter = letter;
         },
         isSelected(buyerId) {
-        return this.fields.buyers.some(b => Number(b.buyer_id) === Number(buyerId));
+            return this.fields.buyers.some(b => Number(b.buyer_id) === Number(buyerId));
         },
         selectAll()
         {

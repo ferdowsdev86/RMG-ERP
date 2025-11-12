@@ -65,7 +65,10 @@ class BuyerPaymentTermsController extends Controller
             $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
             if($buyer->update(['ageing' => $request->ageing]))
             {
-                $countries = collect($request->countries)->where('ageing','>',0)->toArray();
+                $countries = collect($request->countries)->where('ageing','>',0)->mapWithKeys(fn ($cnt) => [
+                    $cnt['country_id'] => ['ageing' => $cnt['ageing']]
+                ])
+                ->toArray();
                 $buyer->country_ageing()->sync($countries);
                 
                 $data['status']='success';

@@ -197,6 +197,7 @@ class SupplierLoan extends Command
                                         'supplier_payment_id' => 0,
                                         'exchange_rate_id' =>  $exchange_rate->id,
                                         'supplier_type'=>1,
+                                        'entry_id' => $entry->id
                                     ];
                                     $this->financeService->saveSupplierLedger($supplier_ledger, 1);
                                 }else{

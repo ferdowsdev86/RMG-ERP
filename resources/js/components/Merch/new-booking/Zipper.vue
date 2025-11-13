@@ -91,56 +91,45 @@
                             <label for="increase_price">Increment Price (cm)</label>
                         </div>
                     </div>
-                    <div class="form-group col-md-4 col-12 has-float-label mb-3 text-right">
+                    <div class="form-group col-md-2 offset-md-4 col-12 mb-3 d-flex justify-content-between align-items-center">
                         <div class="toggle-button gd">
-                        <div class="btn btn-rect" id="button-11">
-                            <input type="checkbox" class="checkbox" v-model="isAll" />
-                            <div class="knob">
-                            <span></span>
-                            </div>
-                            <div class="btn-bg"></div>
-                        </div>
-                        </div>
-                    </div>
-                    <div class="form-group col-md-2 col-12 has-float-label mb-3 text-right">
-                        <button type="button" class="btn btn-sm btn-outline-warining" @click="toggleFilterModal($event)"><i class="fa fa-filter"></i></button>
-                        <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter"><i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
-                        <div v-if="showModal" class="po-modal shadow rounded bg-white border position-absolute mt-2 p-2"
-                            style="z-index: 999; width: 260px; right: 0;">
-                            <!-- Search Box -->
-                            <input type="text" class="form-control form-control-sm mb-2" placeholder="Search PO No..."
-                                v-model="searchText" />
-
-                            <!-- Select All -->
-                            <div class="form-check mb-1">
-                                <input type="checkbox" class="form-check-input" id="selectAll" v-model="selectAll"
-                                    @change="toggleSelectAll" />
-                                <label class="form-check-label" for="selectAll">Select All</label>
-                            </div>
-
-                            <!-- PO List -->
-                            <div style="max-height: 200px; overflow-y: auto;">
-                                <div v-for="po in filteredPOs" :key="po.po_id" class="form-check small">
-                                    <input type="checkbox" class="form-check-input" :id="'po_'+po.po_id"
-                                        v-model="selectedPOs" :value="po.po_id" />
-                                    <label class="form-check-label" :for="'po_'+po.po_id">
-                                        {{ po.po_no }}
-                                    </label>
+                            <div class="btn btn-rect" id="button-11">
+                                <input type="checkbox" class="checkbox" v-model="isAll" />
+                                <div class="knob">
+                                <span></span>
                                 </div>
-                                <div v-if="filteredPOs.length === 0" class="text-muted small text-center py-2">
-                                    No results found
-                                </div>
-                                <div v-for="(option, index) in filteredPOs" :key="index" class="custom-control custom-checkbox filter-option">
-                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.po_id)">
-                        <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
-                    </div>
-                            </div>
-
-                            <!-- Close -->
-                            <div class="text-right mt-2">
-                                <button class="btn btn-sm btn-secondary" @click="showModal = false">Close</button>
+                                <div class="btn-bg"></div>
                             </div>
                         </div>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-warning mr-3" @click="toggleFilterModal($event)"><i class="fa fa-filter"></i></button>
+                            <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter"><i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                            <div v-if="showModal" class="po-modal shadow rounded bg-white border position-absolute mt-2 p-2"
+                                style="z-index: 999; width: 260px; right: 0;">
+                                <!-- Search Box -->
+                                <input type="search" class="form-control form-control-sm mb-2"  v-model="searchText" placeholder="Search PO No..." />
+
+                                <!-- Select All -->
+                                <div class="form-check text-left border-top-dashed pl-4">
+                                    <input type="checkbox" class="form-check-input" id="selectAll" v-model="selectAll" @change="toggleSelectAll" />
+                                    <label class="form-check-label font-weight-bold text-dark" for="selectAll">Select All</label>
+                                </div>
+
+                                <!-- PO List -->
+                                <div style="max-height: 200px; overflow-y: auto;">
+                                    <div v-for="po in filteredPOs" :key="po.po_id"  class="form-check filter-option text-left pl-4">
+                                        <input type="checkbox" class="form-check-input" :id="'po_'+po.po_id" v-model="selectedPOs" :value="po.po_id">
+                                        <label class="form-check-label font-weight-bold text-dark" :id="'po_'+po.po_id">{{ po.po_no }}</label>
+                                    </div>
+                                </div>
+
+                                <!-- Close -->
+                                <div class="text-right mt-2 border-top-dashed pt-2">
+                                    <button class="btn btn-sm btn-outline-danger" @click="showModal = false"><i class="fa fa-times"></i>Close</button>
+                                </div>
+                            </div>
+                        </div>
+                       
                     </div>
                 </div>
 
@@ -328,9 +317,11 @@ export default {
         }
     },
     methods: {
+        // Filter Modal
         toggleFilterModal() {
             this.showModal = !this.showModal;
         },
+        //Select All PO
         toggleSelectAll() {
             if (this.selectAll) {
                 this.selectedPOs = this.filteredPOs.map(po => po.po_id);
@@ -338,6 +329,7 @@ export default {
                 this.selectedPOs = [];
             }
         },
+        //Filter PO Wise Data
         applyFilter() {
             this.showModal = false;
             console.log("Selected PO IDs:", this.selectedPOs);

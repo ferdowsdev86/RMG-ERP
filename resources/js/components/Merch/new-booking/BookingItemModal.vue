@@ -212,7 +212,7 @@ export default {
             tableLoader:false,
             confirmBtnLoader:false,
             zipper_library_types:[{key:'PO Wise',value:1},{key:'PO Wise',value:2}],
-            thread_library_types:[{ key: 'Custom Library', value: 1, classKey: 'y' },{ key: 'Custom', value: 2, classKey: 'i' },{ key: 'IE Library', value: 3, classKey: 'n' }],
+            thread_library_types:[{ key: 'Custom Library', value: 1, classKey: 'y' },{ key: 'Manual', value: 2, classKey: 'i' },{ key: 'IE Library', value: 3, classKey: 'n' }],
             order_items:[],
             selectBomIds:[],
             check_all:false,

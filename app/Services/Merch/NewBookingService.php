@@ -34,6 +34,8 @@ class NewBookingService
     private $texes = [];
     private $brands = [];
     private $shades = [];
+    private $color_shades_library = [];
+    private $style_thread_library = [];
     private $tape_colors = [];
     private $article_measurements = [];
     private $uoms = [];
@@ -90,69 +92,86 @@ class NewBookingService
     {
         $data['status'] = 'success';
         try {
-            $this->buyer_id = $request->buyer_id;
-            $this->supplier_id = $request->supplier_id;
-            $this->thread_library_type = $request->thread_library_type;
-            $this->booking_items = $request->items;
-            $this->uoms = DB::table('uom')->selectRaw("id,measurement_name as name")->get()->keyBy('name')->toArray();
-            $this->bookingPreviousData();
-            $this->bookingPOColorData();
-            $this->bookingLibraryData();
-            $data['articles'] = $this->articles;
-            $data['tape_colors'] = $this->tape_colors;
-            $data['article_measurements'] = $this->article_measurements;
+            $this->buyer_id               = $request->buyer_id;
+            $this->supplier_id            = $request->supplier_id;
+            $this->thread_library_type    = $request->thread_library_type;
+            $this->booking_items          = $request->items;
+
+            $this->bookingLibraryData();//Get Lobrary Data
+            $this->bookingPOColorData();//Get PO and Size Data
+            $this->bookingPreviousData();//Get Order Wise Previous Booking Data
+            
+            //Set Library Data
+            $data['uoms']                   = $this->uoms;
+            $data['articles']               = $this->articles;
+            $data['shades']                 = $this->shades;
+            $data['brands']                 = $this->brands;
+            $data['texes']                  = $this->texes;
+            $data['tape_colors']            = $this->tape_colors;
+            $data['article_measurements']   = $this->article_measurements;
+
             $articleIds = collect($this->articles)->pluck('id')->toArray();
+
+            //Set Item Wise Booking Data
             foreach ($this->booking_items as &$item) {
-                $groupKey = implode('_',[$item['bom_id'],$item['order_id'],$item['bom_type'],$item['mr_cat_item_id']]);
-                $item['expand'] = true;
-                $item['uom'] = $this->uoms[$item['costing_uom']]->id ?? '';
-                $item['booked_value'] = isset($this->previousBookingValue[$groupKey]) ? $this->previousBookingValue[$groupKey] : 0;
-                $item['remaining_value'] =  $item['total_value'] - $item['booked_value'];
-                $item['mr_article_id'] = !in_array($item['mr_article_id'],$articleIds) ? null : $item['mr_article_id'];
-                $item['remarks'] =  null;
-                $item['booking_data'] = [];
-                if(in_array($item['mr_cat_item_id'],[38,167,632]))
+                $groupKey                   = implode('_',[$item['bom_id'],$item['order_id'],$item['bom_type'],$item['mr_cat_item_id']]);
+                $item['expand']             = true;
+                $item['uom']                = $this->uoms[$item['costing_uom']]->id ?? '';
+                $item['booked_value']       = isset($this->previousBookingValue[$groupKey]) ? $this->previousBookingValue[$groupKey] : 0;
+                $item['remaining_value']    = $item['total_value'] - $item['booked_value'];
+                $item['mr_article_id']      = !in_array($item['mr_article_id'],$articleIds) ? null : $item['mr_article_id'];
+                $item['remarks']            = null;
+                $item['booking_data']       = [];
+                if(in_array($item['mr_cat_item_id'],[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
                 {
-                    $item['booking_data'] = $this->threadBookingData($item);
-                }elseif (in_array($item['mr_cat_item_id'],[26,189,586,636])) {
-                    $booking_data = $this->zipperBookingData($item);
-                     if($booking_data['status'] == 'error'){
-                        $data['status'] = 'error';
-                        $this->error_msg = array_merge($this->error_msg, $booking_data['message']);
-                        $data['message'] = $this->error_msg;
+                    $booking_data = $this->threadBookingData($item);//Get Thread Booking Data
+                    if($booking_data['status'] == 'error'){
+                        $data['status']   = 'error';
+                        $this->error_msg  = array_merge($this->error_msg, $booking_data['message']);
+                        $data['message']  = $this->error_msg;
                         return $data;
                     }
                     $item['booking_data'] = $booking_data['values'];
-                    $item['group_key'] = $booking_data['group_key'];
-                    $item['po_data'] = $this->orderWisePOData[$item['order_id']] ?? [];
-                }else{
-                    $booking_data = $this->otherItemsBookingData($item);
+                    $item['group_key']    = $booking_data['group_key'];
+                }elseif (in_array($item['mr_cat_item_id'],[26,189,586,636])) //26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
+                {
+                    $booking_data = $this->zipperBookingData($item);//Get Zipper Booking Data
                     if($booking_data['status'] == 'error'){
-                        $data['status'] = 'error';
-                        $this->error_msg = array_merge($this->error_msg, $booking_data['message']);
-                        $data['message'] = $this->error_msg;
+                        $data['status']   = 'error';
+                        $this->error_msg  = array_merge($this->error_msg, $booking_data['message']);
+                        $data['message']  = $this->error_msg;
                         return $data;
                     }
-                    $item['booking_data'] = $booking_data['values'] ?? [];
-                    $item['group_key'] = $booking_data['group_key'] ?? '';
-                    $item['po_data'] = $this->orderWisePOData[$item['order_id']] ?? [];
+                    $item['booking_data'] = $booking_data['values'];
+                    $item['group_key']    = $booking_data['group_key'];
+                    $item['po_data']      = collect($this->orderWisePOData[$item['order_id']] ?? [])->values()->toArray();
+                }else{
+                    $booking_data = $this->otherItemsBookingData($item);//Get Other Item Booking Data
+                    if($booking_data['status'] == 'error'){
+                        $data['status']   = 'error';
+                        $this->error_msg  = array_merge($this->error_msg, $booking_data['message']);
+                        $data['message']  = $this->error_msg;
+                        return $data;
+                    }
+                    $item['booking_data']   = $booking_data['values'] ?? [];
+                    $item['group_key']      = $booking_data['group_key'] ?? '';
+                    $item['po_data']        = $this->orderWisePOData[$item['order_id']] ?? [];
                 }
                 
-                $item['total_garments_qty'] = collect($item['booking_data'])->sum('garments_qty') ?? 0;
-                $item['total_unit_consumption'] = round(collect($item['booking_data'])->avg('unit_consumption') ?? 0,4);
-                $item['total_unit_price'] = collect($item['booking_data'])->avg('unit_price') ?? 0;
-                $item['total_booking_price'] = round($item['total_unit_consumption'] * $item['total_unit_price'],4);
-                $item['total_booking_price_variation'] = round($item['total_price'] - $item['total_booking_price'],4);
-                $item['total_booking_required_qty'] = collect($item['booking_data'])->sum('required_qty') ?? 0;
-                $item['total_booked_qty'] = collect($item['booking_data'])->sum('booked_qty') ?? 0;
-                $item['total_booking_qty'] = collect($item['booking_data'])->sum('booking_qty') ?? 0;
-                $item['total_booking_value'] = number_format(collect($item['booking_data'])->sum('booking_value') ?? 0, 2, '.', '');
-                $item['total_required_value'] = $item['total_booking_value'];
+                $item['total_garments_qty']               = collect($item['booking_data'])->sum('garments_qty') ?? 0;
+                $item['total_unit_consumption']           = round(collect($item['booking_data'])->avg('unit_consumption') ?? 0,4);
+                $item['total_unit_price']                 = collect($item['booking_data'])->avg('unit_price') ?? 0;
+                $item['total_booking_price']              = round($item['total_unit_consumption'] * $item['total_unit_price'],4);
+                $item['total_booking_price_variation']    = round($item['total_price'] - $item['total_booking_price'],4);
+                $item['total_booking_required_qty']       = collect($item['booking_data'])->sum('required_qty') ?? 0;
+                $item['total_booked_qty']                 = collect($item['booking_data'])->sum('booked_qty') ?? 0;
+                $item['total_booking_qty']                = collect($item['booking_data'])->sum('booking_qty') ?? 0;
+                $item['total_booking_value']              = number_format(collect($item['booking_data'])->sum('booking_value') ?? 0, 2, '.', '');
+                $item['total_required_value']             = $item['total_booking_value'];
 
             }
         
             $data['items'] = collect($this->booking_items)->values()->toArray();
-            // dd($data['items']);
             
         } catch (\Exception $th) {
             $data['status'] = 'error';
@@ -298,26 +317,187 @@ class NewBookingService
 
     private function bookingLibraryData()
     {
-        $this->articles       = DB::table('mr_article')->where('mr_supplier_sup_id',$this->supplier_id)->selectRaw("id,art_name as name")->get();
-        $this->tape_colors    = DB::table('mr_tape_color')->select('id', 'tape_color as name')->where('supplier_id', $this->supplier_id)->whereNull('deleted_at')->whereNotNull('tape_color')->get();
-        $this->article_measurements    = DB::table('mr_zipper_article_size')->select('id', 'standard_size','standard_price','increment_price','mr_article_id')->whereNull('deleted_at')->get()->keyBy('mr_article_id');
-        $this->shades         = DB::table('mr_supplier_shades')->select('id', 'shade_name as name')->where('supplier_id', $this->supplier_id)->whereNull('deleted_at')->whereNotNull('shade_name')->get();
-        $this->brands         = DB::table('mr_thread_brand')->select('id', 'name')->whereNull('deleted_at')->whereNotNull('name')->get();
-        $this->texes          = DB::table('mr_tex_count')->select('id', 'tex_name as name','length','price','dcore_price','tex_type')
+        $itemIds          = collect($this->booking_items)->pluck('mr_cat_item_id')->unique()->toArray();
+        $this->uoms       = DB::table('uom')->selectRaw("id,measurement_name as name")->get()->keyBy('name')->toArray();
+        $this->articles   = DB::table('mr_article')->where('mr_supplier_sup_id',$this->supplier_id)->selectRaw("id,art_name as name")->get();
+        if(!empty(array_intersect($itemIds,[26,189,586,636])))
+        {
+            $this->tape_colors            = DB::table('mr_tape_color')->select('id', 'tape_color as name')->where('supplier_id', $this->supplier_id)->whereNull('deleted_at')->whereNotNull('tape_color')->get();
+            $this->article_measurements   = DB::table('mr_zipper_article_size')->select('id', 'standard_size','standard_price','increment_price','mr_article_id')->whereNull('deleted_at')->get()->keyBy('mr_article_id');
+        }
+        if(!empty(array_intersect($itemIds,[38,167,632])))
+        {
+            $this->shades   = DB::table('mr_supplier_shades')->select('id', 'shade_name as name')->where('supplier_id', $this->supplier_id)->whereNull('deleted_at')->whereNotNull('shade_name')->get();
+            $this->brands   = DB::table('mr_thread_brand')->select('id', 'name')->whereNull('deleted_at')->whereNotNull('name')->get();
+            $this->texes    = DB::table('mr_tex_count')->select('id', 'tex_name as name','length','price','dcore_price','tex_type')
                                 ->where('supplier_id', $this->supplier_id)
                                 ->where('b_id', $this->buyer_id)
-                                ->whereNull('deleted_at')->whereNotNull('tex_name')->get();
-        
+                                ->whereNull('deleted_at')
+                                ->whereNotNull('tex_name')
+                                ->get();
+
+             if($this->thread_library_type == 1)
+            {
+                $this->color_shades_library = DB::table('thread_tex_consumption_master as bd')
+                    ->select('bd.id','bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks', 'ss.shade_name',
+                    DB::raw("CONCAT_WS(bd.clr_id,bd.type) as clr_type"),
+                    DB::raw("CONCAT_WS(bd.shade_id,bd.remarks) as shade_remarks")
+                    )
+                    ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
+                    ->where('ss.supplier_id', $this->supplier_id)
+                    ->whereNull('bd.deleted_at')
+                    ->orderBy('bd.id', 'asc')
+                    ->get();
+                if(!collect($this->color_shades_library)->isEmpty())
+                {
+                    $color_shades_texes = DB::table('thread_tex_consumption_child')
+                    ->select('t_t_c_master_id', 'tex_id', 'consumption as unit_consumption', 'brand_id as brand')
+                    ->where('t_t_c_master_id', $this->supplier_id)
+                    ->whereNull('deleted_at',collect($this->color_shades_library)->pluck('id')->toArray())
+                    ->get()
+                    ->groupBy('t_t_c_master_id');
+                }
+                $this->color_shades_library = collect($this->color_shades_library)->map(function($q) use ($color_shades_texes){
+                    $q->texes = $color_shades_texes[$q->id] ?? [];
+                    return $q;
+                })->groupBy('clr_type');
+            }elseif($this->thread_library_type == 3){
+                $stl_ids = collect($this->booking_items)->pluck('stl_id')->unique()->toArray();
+                $this->style_thread_library = DB::table('thread_style_wise_suppliers as tsws')
+                    ->join('thread_supplier_wise_colors as tswc','tsws.id','tswc.tsws_id')
+                    ->whereIn('tsws.stl_id',$stl_ids)
+                    ->where('tsws.supplier_id',$this->supplier_id)
+                    ->selectRaw("tsws.stl_id,tsws.supplier_id,tswc.clr_id,tswc.color_data,CONCAT_WS('_',tsws.stl_id,tsws.supplier_id,tswc.clr_id) as group_key")
+                    ->get()->groupBy('group_key')->map(function($q){
+                        return json_decode($q->first()->color_data);
+                    });
+            }
+        }
     }
 
-    private function threadBookingData()
+    private function threadBookingData($item)
     {
-        
+        $data = ['status' => 'success', 'values' => [],'message' => [],'group_key' => ''];
+        $data['group_key'] = 'clr_name';
+        $color_data = collect($this->orderWisePOData[$item['order_id']] ?? [])->groupBy($data['group_key']);
+        if(count($color_data) == 0)
+        {
+            $color_data = collect($this->styleWiseColorData[$item['stl_id']] ?? [])->groupBy($data['group_key']);
+            if(count($color_data) == 0) {
+                $data['status'] = 'error';
+                $data['message'][] = 'No color data found for Order No. '.$item['order_code'];
+                return $data;
+            }
+        }
+        $tex_type = $item['mr_cat_item_id'] == 632 ? 'D-CORE' : 'Thread';
+        $texes  =  collect($this->texes)->filter(fn($q) => $q->tex_type == $tex_type)->values()->keyBy('id');
+        $data['values'] = $color_data->map(function($clr) use ($item,$texes){
+           
+            $clr_data = [];
+            $po_no = implode(',',$clr->pluck('po_no')->unique()->toArray());
+            $clr_info = $clr->first();
+            $garments_qty = $clr->sum('po_qty');
+            $clr_data['po_id'] = $clr_info->po_id;
+            $clr_data['po_no'] = $clr_info->po_no;
+            $clr_data['clr_id'] = $clr_info->clr_id;
+            $clr_data['clr_name'] = $clr_info->clr_name;
+            $clr_data['clr_addt_name'] = $clr_info->clr_addt_name;
+            $clr_data['color_text'] = $po_no.' | '.$clr_info->color_text;
+            $clr_data['garments_qty'] = $garments_qty;
+            $clr_data['unit_consumption'] = $item['unit_consumption'];
+            $clr_data['unit_price'] = $item['unit_price'];
+            $clr_data['total_price'] = $item['total_price'];
+            
+            
+            $shades = [];
+            if($this->thread_library_type == 1)
+            {
+
+            }elseif ($this->thread_library_type == 3) {
+                $library_data = $this->style_thread_library[implode('_',[$item['stl_id'],$this->supplier_id,$clr_info->clr_id])] ?? [];
+                if(count($library_data) > 0)
+                {
+                   $shades = collect($library_data)->map(function($s) use ($item,$garments_qty,$texes){
+                        $data = (Object)[];
+                        $data->shade_id = (int) $s->shade_id;
+                        $data->remarks = null;
+                        $data->texes = collect($s->texes)->map(function($t) use ($item,$garments_qty,$texes){
+                            $tex                      = (Object)[];
+                            $tex_info                 = $texes[$t->tex_id] ?? [];
+                            $tex->brand               = $t->brand_id;
+                            $tex->tex_id              = (int) $t->tex_id;
+                            $tex->length              = $tex_info->length ?? null;
+                            $tex->unit_consumption    = $t->net_consumption;
+                            $tex->stitch_position     = $t->stitch_position;
+                            $bk_qty                   = $tex->length > 0 ? ($garments_qty * ($tex->unit_consumption??0)) / $tex->length : 0;
+                            $reqQty                   = $bk_qty <= 0 ? 0 : ($bk_qty > 0 && $bk_qty < 1 ? 1 : round($bk_qty));
+                            $tex->percentage          = null;
+                            $tex->required_qty        = $reqQty;
+                            $tex->booked_qty          = null;
+                            $tex->booking_qty         = $reqQty;
+                            $tex->extra_qty           = null;
+                            $price                    = $item['mr_cat_item_id'] == 632 ? $tex_info->dcore_price : $tex_info->price;
+                            $tex->price               = $price ?? 0;
+                            $tex->total_value         = number_format($tex->booking_qty*$tex->price,2,'.','');
+                            $tex->stock_data          = [];
+                            $tex->stock_qty           = 0;
+                            $tex->stock_booking_qty   = 0;
+                            $tex->remarks             = null;
+                            return $tex;
+                        })->values();
+                        return $data;
+                   })->values();
+                }else{
+                    $shade              = (Object)[];
+                    $shade->shade_id    = null;
+                    $shade->remarks     = null;
+                    $shade->texes[]     = $this->tex_template();
+                    $shades[]           = $shade;
+                }
+    
+            }else{
+
+            }
+            $clr_data['shades'] = $shades;
+            $clr_data['required_qty'] = collect($shades)->flatMap(fn($q) => $q->texes)->sum('required_qty');
+            $clr_data['booked_qty'] = null;
+            $clr_data['booking_qty'] = $clr_data['required_qty'];
+            $clr_data['booking_value'] = collect($shades)->flatMap(fn($q) => $q->texes)->sum('total_value');
+            $clr_data['expand'] = true;
+            $clr_data['po_info'] = collect($clr)->pluck('po_no','po_id')->unique()->values()->toArray();
+            $clr_data['clr_info'] = collect($clr)->pluck('clr_name','clr_id')->unique()->values()->toArray();
+           
+            return $clr_data;
+        })->values()->toArray();
+        return $data;
+    }
+
+    private function tex_template()
+    {
+        $tex                      = (Object)[];
+        $tex->brand               = null;
+        $tex->tex_id              = null;
+        $tex->length              = null;
+        $tex->unit_consumption    = null;
+        $tex->stitch_position     = null;
+        $tex->percentage          = null;
+        $tex->required_qty        = null;
+        $tex->booked_qty          = null;
+        $tex->booking_qty         = null;
+        $tex->extra_qty           = null;
+        $tex->price               = null;
+        $tex->total_value         = null;
+        $tex->stock_data          = [];
+        $tex->stock_qty           = 0;
+        $tex->stock_booking_qty   = 0;
+        $tex->remarks             = null;
+        return $tex;
     }
 
     private function zipperBookingData($item)
     {
         $data = ['status' => 'success', 'values' => [],'message' => [],'group_key' => ''];
+        $data['group_key'] = 'clr_name';
         $stl_ids = collect($this->booking_items)->pluck('stl_id')->unique()->toArray();
         $stl_product_name = collect($this->booking_items)->pluck('stl_product_name')->unique()->toArray();
         $this->size_measurements = DB::table('mr_size_measurements')
@@ -331,7 +511,7 @@ class NewBookingService
         ->get();
 
         $poData = collect($this->orderWisePOData[$item['order_id']] ?? []);
-        $data['group_key'] = 'clr_name';
+        
         if(count($poData) == 0)
         {
             $data['status'] = 'error';
@@ -674,10 +854,6 @@ class NewBookingService
         return $data;
     }
 
-    private function po_booking_data($item, $poData)
-    {
-        return [];
-    }
 
     private function clr_name_booking_data($item, $data)
     {
@@ -706,7 +882,6 @@ class NewBookingService
 
     private function clr_name_size_name_booking_data($item, $data)
     {
-        // dd( collect($this->styleWiseSizeData[$item['stl_id']] ?? [])->groupBy('size_name'));
         return $data->groupBy('clr_name')->map(function($clr) use ($item) {
             $clr_data                             = [];
             $clr_info                             = $clr->first();

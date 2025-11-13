@@ -28,21 +28,21 @@
                 <div class="row">
                     <div class="col-lg-2 col-md-2 col-sm-12">
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.unit_id" :options="Object.values(units)" label="name" :reduce="hr_unit_short_name=>hr_unit_short_name.id" placeholder="Choose Unit..." id="unit">
+                            <v-select v-model="fields.unit_id" :disabled="fields.items.length ? true : false" :options="Object.values(units)" label="name" :reduce="hr_unit_short_name=>hr_unit_short_name.id" placeholder="Choose Unit..." id="unit">
                             </v-select>
                             <label for="unit">Unit </label>
                         </div>
                     </div>
                     <div class='col-lg-2 col-md-2  col-sm-12'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.mr_buyer_b_id" :options="Object.values(buyers)" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
+                            <v-select v-model="fields.mr_buyer_b_id" :disabled="fields.items.length ? true : false" :options="Object.values(buyers)" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
                             </v-select>
                             <label for="buyer">Buyer</label>
                         </div>
                     </div>
                     <div class='col-lg-3 col-md-3  col-sm-12'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.mr_supplier_sup_id" multiple :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id"
+                            <v-select v-model="fields.mr_supplier_sup_id" :disabled="fields.items.length ? true : false" multiple :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id"
                                 placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                             </v-select>
                             <label for="supplier">Costing Supplier</label>
@@ -50,7 +50,7 @@
                     </div>
                     <div class='col-lg-3 col-md-3  col-sm-12' v-if="fields.mr_supplier_sup_id">
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.booking_supplier_id" :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id" 
+                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id" 
                                 placeholder="Choose Supplier..." id="supplier">
                             </v-select>
                             <label for="supplier">Booking Supplier </label>

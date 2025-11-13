@@ -307,16 +307,17 @@ class FabricInitialInventoryController extends Controller
         if ($gateIn->import_master_id) {
             // dd($gateIn->import_master_id);
             $orders = DB::table('mbmcomm.import_child_pi as icp')
-                ->join('cm_pi_master as pi', 'icp.cm_pi_master_id', 'pi.id')
-                ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                ->leftJoin('cm_pi_master as pi', 'icp.cm_pi_master_id', 'pi.id')
+                ->leftJoin('cm_pi_details as pid', 'pid.id', 'icp.cm_pi_details_id')
                 ->leftJoin('mr_article as a', 'a.id', 'pid.art_id')
-                ->join('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
-                ->join('mr_order_entry as o', 'icp.order_id', 'o.order_id')
-                ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_material_color as c', 'icp.clr_id', 'c.clr_id')
                 ->where('ic.import_id',  $gateIn->import_master_id)
                 ->where('icp.mr_cat_item_mcat_id', 1)
                 ->select(
+                    'icp.id',
                     'ic.import_id',
                     'icp.cm_pi_details_id as details_id',
                     'icp.order_id',
@@ -592,14 +593,17 @@ class FabricInitialInventoryController extends Controller
                 return $clr;
             })->values();
         } else {
-         
+
             $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
-            // dd($orders);
             
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {
-                return $q->first();
+                $data = $q->first();
+                $data->pi_qty = $q->sum('pi_qty');
+                $data->qty = $q->sum('qty');
+                $data->pi_qty_in_yds = $q->sum('pi_qty_in_yds');
+                return $data;
             })->values();
-
+            // dd($data['pi_info']);
             $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function ($q) use ($order_store_received) {
                 $clr = (object)[];
                 $clr->clr_id = $q->first()->clr_id;

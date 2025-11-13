@@ -62,22 +62,24 @@
                     </div>
                 </div>
             </div>
+            
             <div class="card-body px-0" style="min-height: 500px;">
                 <template v-if="fields.items.length">
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
-                        <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <CustomItem v-else-if="Number(item.depends_on) === 8" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <NoneItem v-else-if="item.depends_on == '0' " :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <ColorSizeItem v-else-if="color_size_group_key.includes(item.group_key)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <ColorItem v-else-if="item.group_key === 'clr_name'" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <OtherItem v-else :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <CustomItem v-else-if="Number(item.depends_on) === 8" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <NoneItem v-else-if="item.depends_on == '0' " @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <ColorSizeItem v-else-if="color_size_group_key.includes(item.group_key)" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <ColorItem v-else-if="item.group_key === 'clr_name'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <OtherItem v-else  @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
                 </template>
             </div>
         </div>
-        <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
 
+        <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
+        <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
     </div>
 </template>
 <script>
@@ -89,9 +91,10 @@ import NoneItem from './NoneItem';
 import ColorSizeItem from './ColorSizeItem';
 import ColorItem from './ColorItem';
 import OtherItem from './OtherItem';
+import FileUploadModal from "./FileUploadModal.vue";
 export default {
     name:"CreateNewBooking",
-    components:{BookingItemModal,Thread,Zipper,CustomItem,NoneItem,ColorSizeItem,ColorItem,OtherItem},
+    components:{BookingItemModal,Thread,Zipper,CustomItem,NoneItem,ColorSizeItem,ColorItem,OtherItem,FileUploadModal},
     data() {
         return {
             pageLoader:false,
@@ -113,7 +116,7 @@ export default {
                 mr_supplier_sup_id:null,
                 booking_supplier_id:null,
                 items:[],
-                zipper_library_type:1,
+                zipper_library_type:2,
                 thread_library_type:1,
                 total_booking_qty:null,
                 total_booking_value:null,
@@ -121,6 +124,9 @@ export default {
             threadItemIds:[38,167,632],
             zipperItemIds:[26,189,586,636],
             color_size_group_key:['clr_name_size_name','po_id_clr_name_size_name','po_no_clr_name_size_name'],
+            showUploadModal: false,
+            activeFiles: [],
+            activeItem: null,
         }
     },
     computed:{
@@ -133,6 +139,21 @@ export default {
         this.loadAttributes();
     },
     methods: {
+        openUpload(item) {
+            this.activeItem = item;
+            this.activeFiles = item.uploadedFiles || [];
+            this.showUploadModal = true;
+        },
+        closeUpload() {
+            if (this.activeItem) {
+                this.$set(this.activeItem, "uploadedFiles", this.activeFiles);
+            }
+            this.showUploadModal = false;
+            this.activeItem = null;
+        },
+        removeItem(i) {
+            this.fields.items.splice(i, 1);
+        },
         changeSupplier(){
             let supplierId = this.fields.mr_supplier_sup_id[0];
             this.fields.booking_supplier_id = supplierId;

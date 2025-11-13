@@ -46,7 +46,7 @@
 
                             </div>
                             <div class="col-md-2 text-right">
-                                <button type="button" class="btn btn-md btn-outline-success" @click="confirmItem()"><i  class="fa " :class="confirmBtnLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Confirm</button>
+                                <button type="button" class="btn btn-md btn-outline-success" :disabled="confirmBtnLoader" @click="confirmItem()"><i  class="fa " :class="confirmBtnLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Confirm</button>
                             </div>
                         </div>
                     </div>
@@ -343,6 +343,7 @@ export default {
         },
         async confirmItem()
         {
+            if(this.confirmBtnLoader) return;
             if(!this.selectBomIds.length) return $.notify("Please choose any item","warning");
 
             const selectedBomIds = new Set(this.selectBomIds);

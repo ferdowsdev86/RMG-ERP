@@ -64,11 +64,11 @@
                     </div>
 
                     <!-- Upload Button -->
-                    <div class="form-group col-md-2 col-12 mb-3 d-flex justify-content-center align-items-center text-md-right">
-                        <button type="button" class="btn btn-outline-primary btn-sm" @click="showUploadModal = true" title="Upload File">
+                   <div class="form-group col-md-2 col-12 mb-3 d-flex justify-content-center align-items-center text-md-right">
+                        <button type="button" class="btn btn-outline-primary btn-sm" @click="$emit('open-upload', bookingItem)" title="Upload File">
                             <i class="fa fa-cloud-upload"></i>
                         </button>
-                        <span class="ml-2">{{ bookingItem.uploadedFiles.length }} file(s) uploaded</span>
+                        <span class="ml-2">{{ bookingItem.uploadedFiles ? bookingItem.uploadedFiles.length : 0 }} file(s) uploaded</span>
                     </div>
 
                 </div>
@@ -146,56 +146,6 @@
                 </div>
             </div>
         </transition>
-
-        <!-- Upload Modal -->
-        <div class="modal fade show" tabindex="-1" role="dialog" v-if="showUploadModal" style="display:block;">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary">
-                        <h5 class="modal-title text-white font-weight-bold">Upload & Preview Files</h5>
-                        <button type="button" class="close" @click="closeModal"><span>&times;</span></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <!-- Upload Box with Preview Inside -->
-                        <div class="upload-box text-center p-4 border rounded position-relative border-dashed"
-                            @click="$refs.fileInput.click()" @dragover.prevent @drop.prevent="handleDrop">
-                            <i class="fa fa-cloud-upload-alt fa-2x mb-2 text-primary"></i>
-                            <p class="m-0 text-muted small mb-3">
-                                <span class="d-block">Click or drag files here</span>
-                                <small>(Multiple files allowed)</small>
-                            </p>
-
-                            <!-- Preview Thumbnails inside upload box -->
-                            <div v-if="bookingItem.uploadedFiles.length"
-                                class="d-flex flex-wrap justify-content-center">
-                                <div v-for="(file, index) in bookingItem.uploadedFiles" :key="index"
-                                    class="position-relative m-2">
-                                    <img v-if="isImage(file)" :src="getPreview(file)" class="img-thumbnail"
-                                        style="width: 100px; height: 100px; object-fit: cover;" />
-                                    <div v-else
-                                        class="d-flex align-items-center justify-content-center border rounded text-muted"
-                                        style="width: 100px; height: 100px; background:#f8f9fa;">
-                                        <i class="fa fa-file fa-lg"></i>
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-link text-danger position-absolute"
-                                        style="top:-5px; right:-5px;" @click.stop="removeFile(index)">
-                                        <i class="fa fa-times-circle"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <input type="file" ref="fileInput" class="d-none" multiple @change="handleFilesUpload" />
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger btn-sm" @click="closeModal">Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </template>
 <script>
@@ -227,57 +177,10 @@ export default {
         }
     },
     created() {
-        // Ensure uploadedFiles exists reactively on mount
-        if (!this.bookingItem.uploadedFiles) {
-            this.$set(this.bookingItem, 'uploadedFiles', []);
-        }
+
     },
     methods: {
-      handleFilesUpload(event) {
-        const files = Array.from(event.target.files || []);
-        if (!files.length) return;
 
-        // Ensure reactive property exists
-        if (!this.bookingItem.uploadedFiles) {
-            this.$set(this.bookingItem, 'uploadedFiles', []);
-        }
-        // files.forEach(f => this.bookingItem.uploadedFiles.push(f));
-        files.forEach(file => {
-          const previewUrl = URL.createObjectURL(file);
-          // Store both file and its preview URL
-          this.bookingItem.uploadedFiles.push({ file, name: file.name, type: file.type, previewUrl });
-        });
-        if (this.$refs.fileInput) this.$refs.fileInput.value = null;
-      },
-      handleDrop(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const files = Array.from(e.dataTransfer.files || []);
-        if (!files.length) return;
-        if (!this.bookingItem.uploadedFiles) {
-            this.$set(this.bookingItem, 'uploadedFiles', []);
-        }
-        // files.forEach(f => this.bookingItem.uploadedFiles.push(f));
-        files.forEach(file => {
-          const previewUrl = URL.createObjectURL(file);
-          this.bookingItem.uploadedFiles.push({ file, name: file.name, type: file.type, previewUrl });
-        });
-      },
-      removeFile(index) {
-        if (!this.bookingItem.uploadedFiles || !this.bookingItem.uploadedFiles.length) return;
-        this.bookingItem.uploadedFiles.splice(index, 1);
-      },
-      isImage(fileObj) {
-        return fileObj.type && fileObj.type.startsWith("image/");
-      },
-
-      getPreview(fileObj) {
-        return fileObj.previewUrl || URL.createObjectURL(fileObj.file || fileObj);
-      },
-      closeModal() {
-        this.showUploadModal = false;
-      }
     }
 }
 </script>
@@ -318,17 +221,6 @@ export default {
   border-top-right-radius: 10px;
 }
 
-.upload-box {
-  cursor: pointer;
-  border: 2px dashed #cfd8dc;
-  background-color: #fafafa;
-  transition: all 0.25s ease;
-}
-.upload-box:hover {
-  background-color: #f1f8ff;
-  border-color: #007bff;
-  box-shadow: 0 0 6px rgba(0, 123, 255, 0.2);
-}
 .modal {
   background: rgba(0, 0, 0, 0.4);
 }

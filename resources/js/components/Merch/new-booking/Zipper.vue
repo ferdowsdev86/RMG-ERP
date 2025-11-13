@@ -65,10 +65,10 @@
 
                     <!-- Upload Button -->
                     <div class="form-group col-md-2 col-12 mb-3 d-flex justify-content-center align-items-center text-md-right">
-                        <button type="button" class="btn btn-outline-primary btn-sm" @click="showUploadModal = true" title="Upload File">
+                        <button type="button" class="btn btn-outline-primary btn-sm" @click="$emit('open-upload', bookingItem)" title="Upload File">
                             <i class="fa fa-cloud-upload"></i>
                         </button>
-                        <span class="ml-2">{{ bookingItem.uploadedFiles.length }} file(s) uploaded</span>
+                        <span class="ml-2">{{ bookingItem.uploadedFiles ? bookingItem.uploadedFiles.length : 0 }} file(s) uploaded</span>
                     </div>
                     <div class="col-sm-2 mb-3">
                         <div class="form-group has-float-label">
@@ -89,6 +89,57 @@
                             <input type="text" class="form-control text-right" id="increase_price" autocomplete="off"
                                 v-model="bookingItem.increase_price" @input="setSizeWiseIncreasePrice()"/>
                             <label for="increase_price">Increment Price (cm)</label>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4 col-12 has-float-label mb-3 text-right">
+                        <div class="toggle-button gd">
+                        <div class="btn btn-rect" id="button-11">
+                            <input type="checkbox" class="checkbox" v-model="isAll" />
+                            <div class="knob">
+                            <span></span>
+                            </div>
+                            <div class="btn-bg"></div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3 text-right">
+                        <button type="button" class="btn btn-sm btn-outline-warining" @click="toggleFilterModal($event)"><i class="fa fa-filter"></i></button>
+                        <button class="btn btn-sm btn-outline-success ok-btn" @click="applyFilter"><i class="fa fa-check" aria-hidden="true"></i> OK &nbsp;</button>
+                        <div v-if="showModal" class="po-modal shadow rounded bg-white border position-absolute mt-2 p-2"
+                            style="z-index: 999; width: 260px; right: 0;">
+                            <!-- Search Box -->
+                            <input type="text" class="form-control form-control-sm mb-2" placeholder="Search PO No..."
+                                v-model="searchText" />
+
+                            <!-- Select All -->
+                            <div class="form-check mb-1">
+                                <input type="checkbox" class="form-check-input" id="selectAll" v-model="selectAll"
+                                    @change="toggleSelectAll" />
+                                <label class="form-check-label" for="selectAll">Select All</label>
+                            </div>
+
+                            <!-- PO List -->
+                            <div style="max-height: 200px; overflow-y: auto;">
+                                <div v-for="po in filteredPOs" :key="po.po_id" class="form-check small">
+                                    <input type="checkbox" class="form-check-input" :id="'po_'+po.po_id"
+                                        v-model="selectedPOs" :value="po.po_id" />
+                                    <label class="form-check-label" :for="'po_'+po.po_id">
+                                        {{ po.po_no }}
+                                    </label>
+                                </div>
+                                <div v-if="filteredPOs.length === 0" class="text-muted small text-center py-2">
+                                    No results found
+                                </div>
+                                <div v-for="(option, index) in filteredPOs" :key="index" class="custom-control custom-checkbox filter-option">
+                        <input type="checkbox" class="custom-control-input" :id="'filterCheck'+index" v-model="option.checked" :value="option" @change="toggleSelectAll($event, 'single', option.po_id)">
+                        <label class="custom-control-label" :for="'filterCheck'+index">{{ option.item }}</label>
+                    </div>
+                            </div>
+
+                            <!-- Close -->
+                            <div class="text-right mt-2">
+                                <button class="btn btn-sm btn-secondary" @click="showModal = false">Close</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -147,7 +198,7 @@
                                     <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
                                         @click="color.expand = !color.expand"
                                         :class="color.expand ? 'btn-outline-danger' : 'btn-outline-success'">
-                                        <i :class="color.expand ? 'fa fa-minus-square' : 'fa fa-plus-square'"></i>
+                                        <i :class="color.expand ? 'fa fa-angle-up' : 'fa fa-angle-down'"></i>
                                     </button>
                                     <strong class="text-primary">{{ color.color_text }}</strong>
                                 </td>
@@ -216,56 +267,6 @@
                 </div>
             </div>
         </transition>
-
-        <!-- Upload Modal -->
-        <div class="modal fade show" tabindex="-1" role="dialog" v-if="showUploadModal" style="display:block;">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary">
-                        <h5 class="modal-title text-white font-weight-bold">Upload & Preview Files</h5>
-                        <button type="button" class="close" @click="closeModal"><span>&times;</span></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <!-- Upload Box with Preview Inside -->
-                        <div class="upload-box text-center p-4 border rounded position-relative border-dashed"
-                            @click="$refs.fileInput.click()" @dragover.prevent @drop.prevent="handleDrop">
-                            <i class="fa fa-cloud-upload-alt fa-2x mb-2 text-primary"></i>
-                            <p class="m-0 text-muted small mb-3">
-                                <span class="d-block">Click or drag files here</span>
-                                <small>(Multiple files allowed)</small>
-                            </p>
-
-                            <!-- Preview Thumbnails inside upload box -->
-                            <div v-if="bookingItem.uploadedFiles.length"
-                                class="d-flex flex-wrap justify-content-center">
-                                <div v-for="(file, index) in bookingItem.uploadedFiles" :key="index"
-                                    class="position-relative m-2">
-                                    <img v-if="isImage(file)" :src="getPreview(file)" class="img-thumbnail"
-                                        style="width: 100px; height: 100px; object-fit: cover;" />
-                                    <div v-else
-                                        class="d-flex align-items-center justify-content-center border rounded text-muted"
-                                        style="width: 100px; height: 100px; background:#f8f9fa;">
-                                        <i class="fa fa-file fa-lg"></i>
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-link text-danger position-absolute"
-                                        style="top:-5px; right:-5px;" @click.stop="removeFile(index)">
-                                        <i class="fa fa-times-circle"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <input type="file" ref="fileInput" class="d-none" multiple @change="handleFilesUpload" />
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger btn-sm" @click="closeModal">Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </template>
 <script>
@@ -293,7 +294,11 @@ export default {
             puller_color_reference:null,
             puller_color:null,
             priceFlag:false,
-            comsumptionFlag:false
+            comsumptionFlag:false,
+            showModal: false,
+            searchText: "",
+            selectAll: false,
+            selectedPOs: [],
         }
     },
     watch: {
@@ -301,6 +306,11 @@ export default {
             deep: true,
             handler(newVal) {
                 this.$emit('update:item', newVal); // updates parent instantly
+            }
+        },
+        filteredPOs() {
+            if (this.selectedPOs.length !== this.filteredPOs.length) {
+                this.selectAll = false;
             }
         }
     },
@@ -318,6 +328,20 @@ export default {
         }
     },
     methods: {
+        toggleFilterModal() {
+            this.showModal = !this.showModal;
+        },
+        toggleSelectAll() {
+            if (this.selectAll) {
+                this.selectedPOs = this.filteredPOs.map(po => po.po_id);
+            } else {
+                this.selectedPOs = [];
+            }
+        },
+        applyFilter() {
+            this.showModal = false;
+            console.log("Selected PO IDs:", this.selectedPOs);
+        },
         autoStandardSizeIncrement() {
             const measurement = this.bookingItem.mr_article_id ? (this.$parent.article_measurements[this.bookingItem.mr_article_id] ?? null) : null;
             this.bookingItem.standard_size = measurement ? measurement.standard_size : '';
@@ -405,7 +429,6 @@ export default {
                 });
             });
         },
-
         calculateAllData() {
             
                 // const order_consumption = parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty);
@@ -458,51 +481,6 @@ export default {
                 // }
 
         },
-        handleFilesUpload(event) {
-            const files = Array.from(event.target.files || []);
-            if (!files.length) return;
-
-            // Ensure reactive property exists
-            if (!this.bookingItem.uploadedFiles) {
-                this.$set(this.bookingItem, 'uploadedFiles', []);
-            }
-            // files.forEach(f => this.bookingItem.uploadedFiles.push(f));
-            files.forEach(file => {
-            const previewUrl = URL.createObjectURL(file);
-            // Store both file and its preview URL
-            this.bookingItem.uploadedFiles.push({ file, name: file.name, type: file.type, previewUrl });
-            });
-            if (this.$refs.fileInput) this.$refs.fileInput.value = null;
-        },
-        handleDrop(e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const files = Array.from(e.dataTransfer.files || []);
-            if (!files.length) return;
-            if (!this.bookingItem.uploadedFiles) {
-                this.$set(this.bookingItem, 'uploadedFiles', []);
-            }
-            // files.forEach(f => this.bookingItem.uploadedFiles.push(f));
-            files.forEach(file => {
-            const previewUrl = URL.createObjectURL(file);
-            this.bookingItem.uploadedFiles.push({ file, name: file.name, type: file.type, previewUrl });
-            });
-        },
-        removeFile(index) {
-            if (!this.bookingItem.uploadedFiles || !this.bookingItem.uploadedFiles.length) return;
-            this.bookingItem.uploadedFiles.splice(index, 1);
-        },
-        isImage(fileObj) {
-            return fileObj.type && fileObj.type.startsWith("image/");
-        },
-
-        getPreview(fileObj) {
-            return fileObj.previewUrl || URL.createObjectURL(fileObj.file || fileObj);
-        },
-        closeModal() {
-            this.showUploadModal = false;
-        }
     },
     computed: {
         totalGarmentQty() {
@@ -521,7 +499,21 @@ export default {
             this.bookingItem.total_booking_value = parseInt(this.bookingItem.booking_data.reduce((total, {booking_value}) => parseFloat(total) + parseFloat(booking_value||0), 0));
             return this.bookingItem.total_booking_value;
         },
-
+        isAll: {
+            get() {
+            // If zipper_library_type is 2, toggle is ON (ALL)
+                return this.$parent.fields.zipper_library_type === 2;
+            },
+            set(value) {
+            // Checkbox ON = ALL (2), OFF = PO (1)
+                this.$parent.fields.zipper_library_type = value ? 2 : 1;
+            }
+        },
+        filteredPOs() {
+            if(this.bookingItem.po_data.length === 0) return [];
+            const text = this.searchText.toLowerCase();
+            return this.bookingItem.po_data.filter(po => po.po_no.toLowerCase().includes(text));
+        }
     }
 }
 </script>
@@ -569,8 +561,7 @@ export default {
   transition: all 0.25s ease;
 }
 .upload-box:hover {
-  background-color: #f1f8ff;
-  border-color: #007bff;
+  border-color: #0cafc2 !important;
   box-shadow: 0 0 6px rgba(0, 123, 255, 0.2);
 }
 .modal {
@@ -600,5 +591,113 @@ export default {
 }
 .table-primary{
   background: #E0F7FA !important;
+}
+
+.gd .toggle-button {
+  position: relative;
+  height: 100px;
+  margin: 20px;
+  background-color: #fff;
+  box-shadow: 0 10px 20px -8px #c5d6d6;
+  border-radius: 4px;
+}
+
+.gd .toggle-button:before {
+  counter-increment: button-counter;
+  content: counter(button-counter);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: #d7e3e3;
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px;
+}
+
+.gd .knob,
+.gd .btn-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.gd .btn {
+  position: relative;
+  width: 80px;
+  height: 36px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.gd .btn.btn-rect {
+  border-radius: 2px;
+}
+
+.gd .checkbox {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.knob {
+  z-index: 2;
+}
+.btn-bg {
+  width: 100%;
+  background-color: #ebf7fc;
+  transition: 0.3s ease all;
+  z-index: 1;
+}
+
+#button-11 .knob:before,
+#button-11 .knob:after {
+  position: absolute;
+  top: 4px;
+  width: 30px;
+  height: 27px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1;
+  padding: 9px 4px;
+  opacity: 1;
+  border-radius: 2px;
+  transform: scale(1);
+  transition: 0.3s cubic-bezier(0.18, 0.89, 0.35, 1.15) all;
+}
+
+#button-11 .knob:before {
+  content: "PO";
+  left: 4px;
+  background-color: #38c172;
+}
+
+#button-11 .knob:after {
+  content: "ALL";
+  right: 4px;
+  opacity: 0;
+  transform: scale(4);
+  background-color: #f44336;
+}
+
+#button-11 .checkbox:checked + .knob:before {
+  opacity: 0;
+  transform: scale(4);
+}
+
+#button-11 .checkbox:checked + .knob:after {
+  opacity: 1;
+  transform: scale(1);
+}
+#button-11 .checkbox:checked ~ .btn-bg {
+  background-color: #fcebeb;
 }
 </style>

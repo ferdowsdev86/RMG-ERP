@@ -331,7 +331,7 @@ class NewBookingService
         ->get();
 
         $poData = collect($this->orderWisePOData[$item['order_id']] ?? []);
-        $data['group_key'] = 'po_no_clr_id';
+        $data['group_key'] = 'clr_name';
         if(count($poData) == 0)
         {
             $data['status'] = 'error';
@@ -340,6 +340,7 @@ class NewBookingService
         }
         $poData = $poData->groupBy($data['group_key'])->map(function($clr) use ($item) {
             $po_clr_data = [];
+            $po_no = implode(',',$clr->pluck('po_no')->unique()->toArray());
             $clr_info = $clr->first();
             $po_clr_data['po_id'] = $clr_info->po_id;
             $po_clr_data['po_no'] = $clr_info->po_no;
@@ -347,7 +348,7 @@ class NewBookingService
             $po_clr_data['clr_name'] = $clr_info->clr_name;
             $po_clr_data['clr_addt_name'] = $clr_info->clr_addt_name;
             $po_clr_data['tape_id'] = null;
-            $po_clr_data['color_text'] = $clr_info->po_no.' | '.$clr_info->color_text;
+            $po_clr_data['color_text'] = $po_no.' | '.$clr_info->color_text;
             $po_clr_data['garments_qty'] = $clr->sum('po_qty');
             $po_clr_data['unit_consumption'] = $item['unit_consumption'];
             $sizes = collect($this->poWiseSizeData)->whereIn('po_id',collect($clr)->pluck('po_id')->all()) ?? collect([]);

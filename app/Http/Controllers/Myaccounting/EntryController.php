@@ -215,7 +215,7 @@ class EntryController extends Controller
     }
 
     public function dataTable(Request $e){
-        // dd($e->unit_id);
+        // dd($e->all());
         $qry = Entry::with([
             'unit',
             'items',
@@ -268,9 +268,9 @@ class EntryController extends Controller
         ->when($e->from_date && $e->to_date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
         })
-        ->when(isset($e->is_audit), function($q) use ($e){
-            $q->where('tr_to_audit', 0);
-        })
+        // ->when(isset($e->is_audit), function($q) use ($e){
+        //     $q->where('tr_to_audit', 0);
+        // })
         ->orderBy('date', 'desc');
 
         if($e->per_page == 'All' && $qry->count() > 0) {

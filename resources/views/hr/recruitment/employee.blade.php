@@ -101,6 +101,15 @@ table th {
                 	if($info->as_ot == 1 && auth()->user()->canany(['Worker Salary'])) {
                 		$workerSalaryFlag = 1;
                 	}
+                	$headFlag = 0;
+                	$salaryPermission = auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']);
+                	if(!$salaryPermission) {
+                		$depId = auth()->user()->employee->as_department_id??'';
+	                	$depAuth = auth()->user()->can('Department Head');
+	                	if($depAuth && $depId == $info->as_department_id && $info->positionStatus) {
+	                		$headFlag = 1;
+	                	}
+                	}
                 @endphp
             </ul>
  
@@ -138,7 +147,6 @@ table th {
 			                	@if(auth()->user()->canany(['Manage Employee']) || auth()->user()->hasRole('Super Admin'))
 				                    <div class="btn-group"> 
 				                        
-
 				                        <a  href='{{url("hr/recruitment/employee/pdf/$info->associate_id")}}' target="_blank" data-toggle="tooltip" data-placement="top" title="" data-original-title='Download Employee Profile'  style="border-radius: 2px !important; padding: 4px; "><i class="fa fa-file-pdf-o bigger-120"></i> Get PDF</a> 
 				                        
 				                    </div>
@@ -176,7 +184,7 @@ table th {
 											</span>
 										</div>
 									</div>
-									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || auth()->user()->hasRole('Super Admin'))
+									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $headFlag == 1)
 									<div class="profile-info-row">
 										<div class="profile-info-name"> Contact  </div>
 										<div class="profile-info-value">
@@ -311,7 +319,7 @@ table th {
 									Advance Info
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#benefit">
 									<i class="orange ace-icon fa fa-gift bigger-120"></i>
@@ -326,7 +334,7 @@ table th {
 									Employment History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#salary">
 									<i class="pink ace-icon fa fa-money bigger-120"></i>
@@ -347,7 +355,7 @@ table th {
 									Leave History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" id="attload" href="#attendance">
 									<i class="orange ace-icon fa fa-list bigger-120"></i>
@@ -378,8 +386,7 @@ table th {
 								<div id="info" class="tab-pane in active">
 									<!-- /.row -->
 
-									
-									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 									<div class="row">
 										<div class="col-xs-12 col-sm-5">
 										
@@ -437,8 +444,6 @@ table th {
 													</div>
 												</div>
 
-												
-
 												<div class="profile-info-row">
 													<div class="profile-info-name">Father's Name</div>
 													<div class="profile-info-value">
@@ -481,8 +486,6 @@ table th {
 													</div>
 												</div>
 
-												
-
 												<div class="profile-info-row">
 													<div class="profile-info-name">Permanent Address</div>
 													<div class="profile-info-value">
@@ -513,7 +516,6 @@ table th {
 													</div>
 												</div>
 
-												
 											</div>
 													
 												</div>
@@ -647,10 +649,6 @@ table th {
 														@endif
 													</div> 
 												</div>
-
-														
-
-												
 
 												<div class="profile-info-row">
 													<div class="profile-info-name">TIN/ETIN</div>
@@ -923,7 +921,7 @@ table th {
 										You are not permitted to see!
 									@endif
 								</div><!-- /#home -->
-								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 								<div id="benefit" class="tab-pane">
 									<div class=" transparent">
 										<div class="row">
@@ -1120,7 +1118,7 @@ table th {
 									
 								</div><!-- /#feed -->
 								@endif
-								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
+								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1 || $headFlag == 1)
 								<div id="attendance" class="tab-pane">
                     				<div class="row"> 
                     				   <div class="offset-sm-2 col-sm-8">
@@ -1162,7 +1160,7 @@ table th {
 					                </div>
 					            </div>
 					            @endif
-					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || ($info->as_ot == 1 && $workerSalaryFlag == 1))
+					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 								<div id="employment" class="tab-pane">
                     						<div class="row"> 
 							                    <div class="col-sm-6">
@@ -1760,7 +1758,7 @@ table th {
 										
 									  </div>
 								</div>
-								@if((auth()->user()->canany(['Salary Sheet','Salary Report', 'Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1)))
+								@if(auth()->user()->canany(['Salary Sheet','Salary Report', 'Assign Benefit']) || ($info->as_ot == 1 && $workerSalaryFlag == 1) || $headFlag == 1)
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										

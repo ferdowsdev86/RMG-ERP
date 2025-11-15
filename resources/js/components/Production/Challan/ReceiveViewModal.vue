@@ -188,6 +188,7 @@
                                         <th scope="col" style="text-align: center;">Challan Qty</th>
                                         <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
                                         <th scope="col" style="text-align: center;">Received Qty </th>
+                                        <th scope="col" style="text-align: center;">Remarks </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -225,6 +226,9 @@
                                         <td style="text-align: center;">
                                         {{order_item.received_qty}}
                                         </td>
+                                        <td style="text-align: center;">
+                                        {{order_item.remarks}}
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td style="font-weight: 600 !important;text-align: right;" colspan="5">Total</td>
@@ -232,6 +236,7 @@
                                         <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                         <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
                                         <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) }}</td>
+                                        <td></td>
                                     </tr>
                                 </tbody>
                             </table>

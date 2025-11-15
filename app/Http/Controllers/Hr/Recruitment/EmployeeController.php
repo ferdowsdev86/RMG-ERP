@@ -1301,6 +1301,36 @@ class EmployeeController extends Controller
                             ->orderBy('id', 'desc')
                             ->get();
 
+            // Determine position of self and employee
+            $getDesignation = designation_by_id();
+
+            $desigId = $info->as_designation_id;
+            $infoGradeSeqNo = $getDesignation[$desigId]['grade_sequence'] ?? 0;
+
+            // Default values
+            $selfGradeSeqNo = 0;
+            $positionStatus = false;
+
+            // Safely get self designation ID (works even if user or employee is null)
+            $selfDesignationId = null;
+            if(isset(auth()->user()->employee) && isset(auth()->user()->employee->as_designation_id) && auth()->user()->employee->as_designation_id != null) {
+                $selfDesignationId = auth()->user()->employee->as_designation_id??null;
+            }
+
+            if ($selfDesignationId && isset($getDesignation[$selfDesignationId])) {
+                $selfGradeSeqNo = $getDesignation[$selfDesignationId]['grade_sequence'] ?? 0;
+            }
+
+            // Compare grades to determine position status
+            if ($selfGradeSeqNo >= $infoGradeSeqNo) {
+                $positionStatus = true;
+            }
+
+            // Attach computed properties to $info
+            $info->infoGradeSeqNo = $infoGradeSeqNo;
+            $info->selfGradeSeqNo = $selfGradeSeqNo;
+            $info->positionStatus = $positionStatus;
+
             return view('hr.recruitment.employee', compact(
                     'info',
                     'loans',

@@ -1259,9 +1259,10 @@
     
             },
             item_info(po_info,column){
-                return po_info.map(po=>po[column]).join(', ') || '&nbsp;'
-                   
-
+                return [... new Set(po_info.map(po=>po[column]))].join(', ') || '&nbsp;'
+                // const poData = po_info.map(po => po[column]);
+                // const uniqueData = [...new Set(poData)];
+                // return uniqueData.join(', ') || '&nbsp;';
             },
     
             addBlankPciRow() {

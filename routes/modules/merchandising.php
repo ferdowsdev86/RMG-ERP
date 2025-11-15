@@ -977,6 +977,14 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
     Route::get('buyer-article-wise-stock', 'OrderBookingController@getArtStock');
     Route::post('order-po-list', 'OrderBookingController@order_po_list');
+
+    //New Booking
+     Route::prefix('new-booking')->name('new_booking.')->group(function () {
+        Route::get('attributes', 'NewBooking\NewBookingController@attributes')->name('attributes');
+        Route::get('order-wise-item-list', 'NewBooking\NewBookingController@orderWiseItemList')->name('order.wise.item.list');
+        Route::post('generate-item-booking-data', 'NewBooking\NewBookingController@generateItemBookingData')->name('generate.item.booking.data');
+        Route::resource('/', 'NewBooking\NewBookingController')->parameters(['' => 'new_booking'])->names('');
+    });
 });
 
 /*

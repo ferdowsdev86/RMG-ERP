@@ -55,7 +55,12 @@ class OrderCostingController extends Controller
                 'order_qty' => $orderInfo->order_qty,
                 'cost_ediable' => $cost_ediable
             ];
-            $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
+            $data['getColor'] = DB::table('mr_material_color')
+                ->whereNotNull('clr_name')
+                ->where('clr_name', '!=', '')
+                ->distinct()
+                ->select('clr_id AS id', 'clr_name AS text')
+                ->get();
             $data['getUom'] = collect(uom_by_id())->values();
             $fabricSupplier = DB::table('mr_supplier_item_type')
                 ->where('mcat_id', 1)

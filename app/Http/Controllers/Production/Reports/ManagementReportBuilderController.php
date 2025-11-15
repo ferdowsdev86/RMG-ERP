@@ -1030,6 +1030,8 @@ class ManagementReportBuilderController extends Controller
             $po_id = $request->input('po_id');
             $unit_id = $request->input('prod_unit_id');
 
+            // dd($unit_id);
+
             $results = DB::select("
                 SELECT 
                     pccg.po_no,
@@ -1136,7 +1138,8 @@ class ManagementReportBuilderController extends Controller
                         'status' => 'IN',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
-                        'name' => 'KAMRAN HOSEN',
+                        // 'name' => 'KAMRAN HOSEN',
+                        'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
                         'created_at' => '2025-10-14'
                     ];
                     $grouped['IN']['total'] = $po_info->wash_receive_qty;
@@ -1152,7 +1155,7 @@ class ManagementReportBuilderController extends Controller
                         'status' => 'OUT',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
-                        'name' => 'KAMRAN HOSEN',
+                        'name' => $unit_id == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
                         'created_at' => '2025-10-14'
                     ];
                     $grouped['OUT']['total'] = $po_info->wash_delivery_qty;
@@ -1171,7 +1174,7 @@ class ManagementReportBuilderController extends Controller
                         'status' => 'IN',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
-                        'name' => 'KAMRAN HOSEN',
+                        'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
                         'created_at' => '2025-10-14'
                     ];
                     $grouped['IN']['total'] = $wash_receive_qty;
@@ -1187,7 +1190,7 @@ class ManagementReportBuilderController extends Controller
                         'status' => 'IN',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
-                        'name' => 'KAMRAN HOSEN',
+                        'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
                         'created_at' => '2025-10-14'
                     ];
                     $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
@@ -1206,7 +1209,8 @@ class ManagementReportBuilderController extends Controller
                         'status' => 'OUT',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
-                        'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+                        // 'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+                        'name' => $unit_id == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
                         'created_at' => '2025-10-14'
                     ];
                     $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;

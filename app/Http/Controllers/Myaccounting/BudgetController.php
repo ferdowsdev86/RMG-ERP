@@ -556,36 +556,63 @@ class BudgetController extends Controller{
         $info = auth()->user()->employee;
         $user_unit_id = $info->as_unit_id;
         $user_dept_id = $info->as_department_id;
+        $unit_permissions = auth()->user()->unit_permissions();
+        // dd($unit_permissions);
         // $is_super_admin = auth()->user()->hasRole('Super Admin');
         $auth_check = auth()->user()->canany(['Budget', 'Budget Approve', 'Budget Input', 'Budget Transfer']);
-        $cost_center = CostCentre::where('hr_unit_id', $user_unit_id)->where('hr_department_id', $user_dept_id)->first();
+        $cost_center = CostCentre::whereIn('hr_unit_id', $unit_permissions)->where('hr_department_id', $user_dept_id)->first();
         $budgetData = [];
+        $cc_qry = CostCentre::where('hr_department_id', $user_dept_id)->first();
+        $cc_qry3 = CostCentre::whereIn('hr_unit_id', $unit_permissions)->where('name', $cc_qry->name)->pluck('id');
+        // dd($cc_qry3);
         if($cost_center || $auth_check){
-            $budgetData = CashBudgetTransfer::with([
-                'childs.coa',
-                'childs.childs',
-                'unit',
-                'cost_center',
-                'created_by',
-                'budget_approved_by'
-            ])
-            ->when(!$auth_check, function($q) use($user_unit_id){
-                $q->where('unit_id', $user_unit_id);
-            })
-            ->when(!$auth_check, function($q) use($cost_center){
-                $q->where('cost_center_id', $cost_center->id);
-            })
-            ->when($req->unit_id, function($q) use($req){
-                $q->where('unit_id', $req->unit_id);
-            })
-            ->when($req->cost_center_id, function($q) use($req){
-                $q->where('cost_center_id', $req->cost_center_id);
-            })
-            ->when($req->budget_month, function($q) use($req){
-                $q->where('month', $req->budget_month);
-            })
-            ->orderBy('month', 'desc')
-            ->get();
+            // dd($unit_permissions, $cc_qry3, $cc_qry->name);
+            if(auth()->user()->canany(['Budget', 'Budget Input'])){
+                $budgetData = CashBudgetTransfer::with([
+                    'childs.coa',
+                    'childs.childs',
+                    'unit',
+                    'cost_center',
+                    'created_by',
+                    'budget_approved_by'
+                ])
+                ->whereIn('cost_center_id', $cc_qry3)
+                ->whereIn('unit_id', $unit_permissions)
+                ->when($req->unit_id, function($q) use($req){
+                    $q->where('unit_id', $req->unit_id);
+                })                
+                ->when($req->budget_month, function($q) use($req){
+                    $q->where('month', $req->budget_month);
+                })
+                ->orderBy('month', 'desc')
+                ->get();
+            } else {
+                $budgetData = CashBudgetTransfer::with([
+                    'childs.coa',
+                    'childs.childs',
+                    'unit',
+                    'cost_center',
+                    'created_by',
+                    'budget_approved_by'
+                ])
+                ->when(!$auth_check, function($q) use($user_unit_id){
+                    $q->where('unit_id', $user_unit_id);
+                })
+                ->when(!$auth_check, function($q) use($cost_center){
+                    $q->where('cost_center_id', $cost_center->id);
+                })
+                ->when($req->unit_id, function($q) use($req){
+                    $q->where('unit_id', $req->unit_id);
+                })
+                ->when($req->cost_center_id, function($q) use($req){
+                    $q->where('cost_center_id', $req->cost_center_id);
+                })
+                ->when($req->budget_month, function($q) use($req){
+                    $q->where('month', $req->budget_month);
+                })
+                ->orderBy('month', 'desc')
+                ->get();    
+            }            
         }
         $data = [
             'budget_data' => $budgetData

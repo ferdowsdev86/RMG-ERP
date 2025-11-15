@@ -219,11 +219,13 @@
                                         {{ resultData.master_data.driver_name }}
                                     </td>
                                     <td>
+                                        <template v-if="parseInt(resultData.master_data.challan_type) !== 2">
                                         Shipping Mode :
                                         {{
                                                 resultData.master_data
                                                     .shipping_mode_name
                                         }}
+                                        </template>
                                     </td>
                                 </tr>
                                 <tr>

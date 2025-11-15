@@ -1536,7 +1536,7 @@ class BundleCutController extends Controller
 
             $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                 ->select(
-                    'bsd.size_no',
+                    'bcs.size_no',
                     'bsd.po_qty','po.ref_po_no','po.po_no as actual_po_no', 'po.po_id',
                     DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
                     DB::raw("CASE 
@@ -1550,12 +1550,12 @@ class BundleCutController extends Controller
                     DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
                     'c.cnt_name AS country'
                 )
+                ->leftJoin('mbm_production.bundle_cut_size as bcs', 'bsd.bc_size_id', '=', 'bcs.id')
                 ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
                 ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
                 ->where('bsd.bs_id', $id)
                 ->get();
             
-            // dd($stData);
 
             $sizes = collect($stData)->groupBy('size_no', true)
                 ->map(function($q, $sk){
@@ -1688,7 +1688,7 @@ class BundleCutController extends Controller
 
             $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                 ->select(
-                    'bsd.size_no',
+                    'bcs.size_no',
                     'bsd.po_qty', 'po.ref_po_no', 'po.po_no as actual_po_no', 'po.po_id',
                     DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
                     DB::raw("CASE 
@@ -1702,6 +1702,7 @@ class BundleCutController extends Controller
                     DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
                     'c.cnt_name AS country'
                 )
+                ->leftJoin('mbm_production.bundle_cut_size as bcs', 'bsd.bc_size_id', '=', 'bcs.id')
                 ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
                 ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
                 ->where('bsd.bs_id', $bundle->id)

@@ -45,11 +45,8 @@
                                 <tr>
                                     <td>
                                         <p style="font-weight: bold;">
-                                            HS CODE: {{ item.hs_code }}
-                                            <br><br>
-                                            {{ item.fabric_description }}<br>
+                                            HS CODE: {{ item.hs_code }}<br>
                                             {{ item.garment_description }}<br>
-                                            <br><br>
                                             STYLE NO. {{ item.stl_no }}<br>
                                             PO NO. {{ item.po_no }}<br>
                                             INVOICE NO: <br>

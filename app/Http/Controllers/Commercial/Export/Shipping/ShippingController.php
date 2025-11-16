@@ -1078,6 +1078,7 @@ class ShippingController extends Controller
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
             ->select(
                 'd.po_no',
                 'b.order_code',
@@ -1086,7 +1087,8 @@ class ShippingController extends Controller
                 'a.carton_qty',
                 'a.hs_code_id',
                 'a.fabric_description',
-                'a.garment_description'
+                'a.garment_description',
+                DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9")
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -1094,11 +1096,13 @@ class ShippingController extends Controller
                 $hs_code_ids = $q->hs_code_id ? explode(',',$q->hs_code_id) : [];
                 $hs_codes = collect($garment_hs_codes)->whereIn('id', $hs_code_ids)->pluck('hs_code')->all();
                 $q->hs_code = $hs_codes;
+                $q->garment_description = preg_replace('/\s+/', ' ', trim($q->garment_description));
                 return $q;
             });
+
         $export_master->hs_code =  implode(', ',collect($exp_po)->flatMap(fn($q) => $q->hs_code)->unique()->filter()->toArray());
         $export_master->po_no = implode(', ',$exp_po->pluck('po_no')->unique()->filter()->toArray());
-        $export_master->stl_no = implode(', ',$exp_po->pluck('stl_no')->unique()->filter()->toArray());
+        $export_master->stl_no = implode(', ',$exp_po->pluck('pc9')->unique()->filter()->toArray());
         $export_master->fabric_description = implode(', ',$exp_po->pluck('fabric_description')->unique()->filter()->toArray());
         $export_master->garment_description = implode(', ',$exp_po->pluck('garment_description')->unique()->filter()->toArray());
         $export_master->total_invoice_qty = $exp_po->sum('inv_qty');

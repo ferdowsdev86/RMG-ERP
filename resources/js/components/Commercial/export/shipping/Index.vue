@@ -224,6 +224,9 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="view(row.id)">
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="invoice_id=row.id;FcrModal=true;">
+                                                                        <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">FCR</span>
+                                                                    </a>
                                                                     <!-- <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
                                                                         <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
                                                                     </a>
@@ -290,6 +293,9 @@
                 <ViewModal v-if="viewModal" :data="shippingInfoData" @hideModalview="viewModal = false" />
                 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
                 <AirFreightAuthorizationModal v-if="freightAuthoroirzationModal" :id="invoice_id" @hideModal="freightAuthoroirzationModal=false" />
+                <FCR v-if="FcrModal" :id="invoice_id" @hideModal="FcrModal=false" />
+
+
                 <!-- </div> -->
             </div>
         </div>
@@ -302,13 +308,15 @@
     import BillOfDraftModal from "./BIllOfDraftModal";
     import ViewModal from "./ShippingInfoEntryOrViewModal";
     import AirFreightAuthorizationModal from "./AirFreightAuthorizationModal.vue";
+import FCR from "./FCR.vue";
     export default {
         name: "Shipping_List",
         components: {
             UpdateModal,
             BillOfDraftModal,
             ViewModal,
-            AirFreightAuthorizationModal
+            AirFreightAuthorizationModal,
+            FCR
         },
         data() {
             return {
@@ -316,6 +324,7 @@
                 viewModal: false,
                 shippingInfoData: {},
                 BillOfDraftModal: false,
+                FcrModal: false,
                 billOfDraftData: [],
                 tableData: [],
                 search: "",

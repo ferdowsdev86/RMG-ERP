@@ -752,4 +752,5 @@ Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerP
 Route::get('commercial/setup/buyer-payment-terms-attributes', 'Commercial\Setup\BuyerPaymentTermsController@attributes');
 Route::get('commercial/setup/buyer-payment-terms-country-wise/{buyer_id}', 'Commercial\Setup\BuyerPaymentTermsController@countryWiseAgeingData');
 Route::post('commercial/setup/buyer-payment-terms-update', 'Commercial\Setup\BuyerPaymentTermsController@update');
+Route::get('commercial/export/fcr-data/{id}', 'Commercial\Export\Shipping\ShippingController@fcrData');
 // });

@@ -3430,10 +3430,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                 ")
                 ->whereRaw("a.rdt BETWEEN ? AND ?",[$from_date,$to_date])
                 ->when($unit_id != '',function($q) use ($unit_id){
@@ -3478,10 +3494,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                 ")
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('o.unit_id',$unit_id);
@@ -3522,9 +3554,21 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) as invoice_expected_dt,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     null as bl_expected_dt
                     ")
                     ->when($unit_id != '',function($q) use ($unit_id){
@@ -3537,7 +3581,11 @@ class ManagementReportBuilderController extends Controller
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->whereNull('e.bl_date')
                     // ->where('e.dad_status',2)
-                    ->whereRaw(" DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$startDate,$endDate])
+                    ->whereRaw(" DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$startDate,$endDate])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
 
@@ -3567,10 +3615,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY)as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY)as bl_expected_dt
                 ")
                     ->when($unit_id != '',function($q) use ($unit_id){
                         $q->where('o.unit_id',$unit_id);
@@ -3582,7 +3646,11 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
-                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE(ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
 
@@ -3615,10 +3683,26 @@ class ManagementReportBuilderController extends Controller
                         WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                         ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                         REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                        COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                        COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                     ")
                     ->when($unit_id != '',function($q) use ($unit_id){
                         $q->where('o.unit_id',$unit_id);
@@ -3631,7 +3715,11 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.hub_ex_factory_date')
                     ->where('e.is_hub',1)
                     ->whereNull('epo.hub_export_master_id')
-                    ->whereRaw("DATE_ADD(e.hub_ex_factory_date, INTERVAL COALESCE(ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereRaw("DATE_ADD(e.hub_ex_factory_date, INTERVAL COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->orderBy('x.po_ex_fty','asc')
                     ->get())->where('exp_qty','>',1);
 
@@ -3679,11 +3767,31 @@ class ManagementReportBuilderController extends Controller
                         WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                         ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                         REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                        COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                        DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
-                        DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,epo.id as epo_id,
+                        COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                            DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+                            DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,epo.id as epo_id,
                         null as bl_expected_dt
                         ")
                         ->when($unit_id != '',function($q) use ($unit_id){
@@ -3699,7 +3807,11 @@ class ManagementReportBuilderController extends Controller
                         // ->where(function($q){
                         //     $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
                         // })
-                        ->whereRaw("DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 +COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
+                        ->whereRaw("DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 +COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
                         ->orderBy('x.po_ex_fty','asc')
                         ->get())->map(function($q){
                             if($q->epo_id && empty($q->export_id))
@@ -3802,14 +3914,22 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
                 'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
                 'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
-                DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mr_buyer.ageing,0)) DAY) as expected_dt"),
+                DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mr_buyer.ageing,0)) DAY) as expected_dt"),
 
                 )
                 ->whereNotNull('e.bl_date')
                 ->where('e.dad_status',2)
                 ->whereIn('e.lc_type',[1,2])
                 ->where([['po.is_closed','<>',1],['po.close_type','<>',1],['po.sample_courier_document','<>',1]])
-                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (7+COALESCE(ba.ageing,mr_buyer.ageing,0)) DAY) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
+                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (7+COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mr_buyer.ageing,0)) DAY) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('h.hr_unit_id',$unit_id);
                 })

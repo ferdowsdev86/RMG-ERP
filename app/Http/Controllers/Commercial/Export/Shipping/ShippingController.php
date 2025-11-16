@@ -1063,4 +1063,46 @@ class ShippingController extends Controller
         }
         return response()->json($data);
     }
+
+    public function fcrData(int $id)
+    {
+        $export_master = DB::table('mbmcomm.export_master as e')
+        ->leftJoin('mbmcomm.stuffing_location as sl','e.staffing_location','sl.id')
+        ->selectRaw("e.invoice_no,DATE_FORMAT(e.invoice_date,'%d-%m-%Y') as invoice_date,e.exp_no,
+        DATE_FORMAT(e.exp_date,'%d-%m-%Y') as exp_date,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%m-%Y') as elc_date,sl.address as stuffing_location,
+        e.shipping_bill_no,DATE_FORMAT(e.shipping_bill_date,'%d-%m-%Y') as shipping_bill_date")
+        ->where('e.id',$id)
+        ->first();
+        $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code')->get();
+        $exp_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            ->select(
+                'd.po_no',
+                'b.order_code',
+                'c.stl_no',
+                'a.inv_qty',
+                'a.carton_qty',
+                'a.hs_code_id',
+                'a.fabric_description',
+                'a.garment_description'
+            )
+            ->where('a.export_master_id', $id)
+            ->orderBy('a.id', 'asc')
+            ->get()->map(function($q) use ($garment_hs_codes){
+                $hs_code_ids = $q->hs_code_id ? explode(',',$q->hs_code_id) : [];
+                $hs_codes = collect($garment_hs_codes)->whereIn('id', $hs_code_ids)->pluck('hs_code')->all();
+                $q->hs_code = $hs_codes;
+                return $q;
+            });
+        $export_master->hs_code =  implode(', ',collect($exp_po)->flatMap(fn($q) => $q->hs_code)->unique()->filter()->toArray());
+        $export_master->po_no = implode(', ',$exp_po->pluck('po_no')->unique()->filter()->toArray());
+        $export_master->stl_no = implode(', ',$exp_po->pluck('stl_no')->unique()->filter()->toArray());
+        $export_master->fabric_description = implode(', ',$exp_po->pluck('fabric_description')->unique()->filter()->toArray());
+        $export_master->garment_description = implode(', ',$exp_po->pluck('garment_description')->unique()->filter()->toArray());
+        $export_master->total_invoice_qty = $exp_po->sum('inv_qty');
+        $export_master->total_ctn = $exp_po->sum('carton_qty');
+        return response()->json($export_master);
+    }
 }

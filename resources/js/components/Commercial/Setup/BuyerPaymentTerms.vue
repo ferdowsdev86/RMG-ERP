@@ -138,8 +138,8 @@
 
         <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
-                <div class="modal-content">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 90% !important;margin: 50px auto;">
+                <div class="modal-content" style="width: 1000px !important;">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"> {{ modalTitle }} </h5>
                         <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
@@ -183,36 +183,23 @@
                                                 <label for="ageing">Default Payment Days</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-4 d-flex align-items-center">
+                                            <b class="mr-2">Ship Mode</b>
+                                            <label class="switch">
+                                                <input type="checkbox" v-model="shipMode">
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </div>
                                         <div class="col-md-12 py-0" style="height: 450px;overflow-y: scroll;">
                                             <table class="table table-bordered table-sm w-100 m-0">
                                                 <thead>
                                                     <tr class="text-center sticky-head">
                                                         <th>SL</th>
                                                         <th>Country</th>
-                                                        <th>Payment Days 
-                                                            <!-- <template v-if="editRow"> -->
-                                                               
-                                                                <!-- <button type="button" class="btn btn-success btn-xs" title="Copy Down" @click="fields.countries.length && Number(fields.countries[0].ageing) > 0 ? copyAgeing() : null">
-                                                                     <i class="fa fa-clone" ></i>
-                                                                </button> -->
-                                                                <!-- <button type="button" class="btn btn-warning btn-xs mx-3" @click="editRow=false" title="Cancel Edit">
-                                                                    <i class="fa fa-times-circle" ></i>
-                                                                </button>
-                                                                <button type="button" class="btn btn-danger btn-xs" @click="resetCountryAgeing()" title="Reset All">
-                                                                    <i class="fa fa-undo" ></i>
-                                                                </button>
-                                                                -->
-                                                                
-                                                            <!-- </template>
-                                                            <template v-else>
-                                                                 <button type="button" class="btn btn-primary btn-xs" @click="editRow=!editRow">
-                                                                    <i class="fa fa-edit" ></i>
-                                                                 </button>
-                                                                
-                                                            </template> -->
-                                                            
-                                                            
-                                                        </th>
+                                                        <th>Payment Days</th>
+                                                        <th v-if="shipMode">Ship Mode (Sea) <br>Payment Days</th>
+                                                        <th v-if="shipMode">Ship Mode (Air) <br>Payment Days</th>
+                                                        <th v-if="shipMode">Ship Mode (Sea/Air) <br>Payment Days</th>
                                                         <th>Action</th>
                                                     </tr>
                                                 </thead>
@@ -223,16 +210,23 @@
                                                             <td>
                                                                 <v-select v-model="cnt.country_id"
                                                                     :options="countries" label="name"
-                                                                    :reduce="(cnt) => cnt.id" style="width: 100%;"
+                                                                    :reduce="(cnt) => cnt.id" style="width: 150px;"
                                                                     :id="`country_id_${i}`" placeholder="Select Please">
                                                                 </v-select>
                                                             </td>
                                                             <td>
-                                                               
-
-                                                                <input :disabled="cnt.edit === false ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
+                                                                <input :disabled="cnt.edit === false || shipMode === true ? true : false" type="text" v-model="cnt.ageing" class="form-control text-center" :id="`days_${i}`">
                                                             </td>
-                                                            <td>
+                                                            <td v-if="shipMode">
+                                                                <input type="text" v-model="cnt.shipmode_sea" class="form-control text-center" :id="`shipmode_sea_${i}`">
+                                                            </td>
+                                                            <td v-if="shipMode">
+                                                                <input type="text" v-model="cnt.shipmode_air" class="form-control text-center" :id="`shipmode_air_${i}`">
+                                                            </td>
+                                                            <td v-if="shipMode">
+                                                                <input type="text" v-model="cnt.shipmode_sea_air" class="form-control text-center" :id="`shipmode_sea_air_${i}`">
+                                                            </td>
+                                                            <td style="white-space: nowrap;">
                                                                  <button type="button" class="btn btn-sm" :class="cnt.edit ? 'btn-outline-warning' : 'btn-outline-primary'" @click="cnt.edit=!cnt.edit">
                                                                     <i class="fa" :class="cnt.edit ? 'fa-times-circle' : 'fa-edit'"></i>
                                                                  </button>
@@ -250,7 +244,7 @@
                                                                 @click="addMoreCountries()"><i
                                                                     class="fa fa-plus-square"></i></button>
                                                         </td>
-                                                        <td colspan="3"></td>
+                                                        <td colspan="6"></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -283,6 +277,7 @@ export default {
             btnLoader:false,
             dialog: false,
             viewModal: false,
+            shipMode: false,
             modalType:'Add',
             modalTitle:'',
             modalLoader:false,
@@ -382,6 +377,16 @@ export default {
         "options.request.search": function () {
             this.getListData();
         },
+        "shipMode": function(value){
+            if(value === false)
+            {
+                this.fields.countries.forEach(cnt => {
+                    cnt.shipmode_sea = null;
+                    cnt.shipmode_air = null;
+                    cnt.shipmode_sea_air = null;
+                });
+            }
+        }
 
     },
 
@@ -485,6 +490,7 @@ export default {
 
         async editItem(data){
             this.editRow = false;
+            this.shipMode = false;
             this.fields = {
                 id:data.b_id,
                 b_name:data.b_name,
@@ -510,7 +516,7 @@ export default {
         },
         addMoreCountries()
         {
-            this.fields.countries.push({country_id:null,ageing:null,edit:false});
+            this.fields.countries.push({country_id:null,ageing:null,shipmode_sea:null,shipmode_air:null,shipmode_sea_air:null,edit:false});
         },
         copyAgeing()
         {
@@ -529,7 +535,7 @@ export default {
             if(this.fields.ageing)
             {
                 this.btnLoader = true;
-                this.fields.countries = this.fields.countries.map(cnt => ({country_id:cnt.country_id,ageing:cnt.ageing}));
+                this.fields.countries = this.fields.countries.map(cnt => ({country_id:cnt.country_id,ageing:cnt.ageing,shipmode_sea:cnt.shipmode_sea,shipmode_air:cnt.shipmode_air,shipmode_sea_air:cnt.shipmode_sea_air}));
                 axios.post('buyer-payment-terms-update',this.fields)
                 .then(res => {
                     this.btnLoader = false;
@@ -837,4 +843,58 @@ table#app-table tr th {
     background: white;
     z-index: 999;
 }
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input {display:none;}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #9BD770;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #9BD770;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;}
 </style>

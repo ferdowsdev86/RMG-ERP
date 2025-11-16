@@ -20,6 +20,7 @@ use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Process\Exception\ProcessFailedException;
 
 class PoService
 {
@@ -2097,7 +2098,8 @@ class PoService
                     $poData = array_values(array_filter($row));
                     // special character remove
                     $poNo = $poData[$poKey+1];
-                    $po = preg_replace("/[^0-9]/", '', $poNo);
+                    $po = $poNo;
+                    // $po = preg_replace("/[^0-9]/", '', $poNo);
                     // $po = (int) $poNo;
                 }
 
@@ -2179,9 +2181,23 @@ class PoService
                                     }
                                     // start size color breakdown
                                     if ($row[4] != '' || (!isset($color) && $row[$colorKey] != '') || (isset($color) && $color == 'Item # Subtotal')) {
-                                        $sizeQty = [];
-                                        $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
-                                        $color = $colorKey > 0?$row[$colorKey]:$colorNot;
+                                        $clrFlag = 0;
+                                        if($sizeQtyFlag == 1) {
+                                            if(isset($row[33])) {
+                                                $clrFlag = 1;
+                                            }elseif(isset($row[4])) {
+                                                $clrFlag = 1;
+                                            }
+                                            if($colorKey > 0 ) {
+                                                $clrFlag = 1;
+                                            }
+                                        }
+
+                                        if($clrFlag == 1 && (!empty($row[33]) || !empty($row[4]))) {
+                                            $sizeQty = [];
+                                            $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
+                                            $color = $colorKey > 0?$row[$colorKey]:$colorNot;
+                                        }
                                     }
                                     if ($sizeQtyFlag == 1) {
                                         // $key = str_replace(' TALL', '', $row[34]);
@@ -2195,8 +2211,12 @@ class PoService
                                         $key = $row[$sizeIndex];
                                         // $key = 34;
                                         $key = str_replace('X', 'x', $key);
-                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
-                                        $others = $colorKey > 0?$row[$colorKey]:$row[33];
+                                        if($qtyKey > 0 && isset($row[$qtyKey]) || isset($row[42])) {
+                                            $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
+                                        }
+                                        if($colorKey > 0 && isset($row[$colorKey]) || isset($row[33])) {
+                                            $others = $colorKey > 0?$row[$colorKey]:$row[33];
+                                        }
                                     } else {
                                         // $key = str_replace(' TALL', '', $row[24]);
                                         $sizeIndex = 24;
@@ -2257,11 +2277,14 @@ class PoService
                                         if($compSizeKey){
                                             $sizeIndex = $compSizeKey;
                                         }
-                                        $key = $row[$sizeIndex];
-                                        // $key = $row[22];
-                                        $key = str_replace('X', 'x', $key);
-                                        $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
-                                        $others = $color??'';
+                                        if(isset($row[$sizeIndex])) {
+                                            $key = $row[$sizeIndex];
+                                            // $key = $row[22];
+                                            $key = str_replace('X', 'x', $key);
+                                            $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
+
+                                            $others = $color??'';
+                                        }
                                     }
                                     if(isset($key) && $key != ''){
                                         $sizeQty[$key] = $qty;
@@ -2280,120 +2303,7 @@ class PoService
                         }
                     }
                 }
-                /*if ($itemFlag == 1) {
-                    if ($row[4] != 'Color Level Subtotal' && $row[1] != 'Pack item Subtotal') {
-                        if($styleKey != 0){
-                            if($row[$styleKey] == null && $styleValue != null){
-                                $row[$styleKey] = $styleValue;
-                            }
-                            if($row[$styleKey] == $request->style){
-                                // start size color breakdown
-                                if ($row[4] != '') {
-                                    $sizeQty = [];
-                                    $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
-                                    $color = $colorKey > 0?$row[$colorKey]:$colorNot;
-                                }
-
-                                if ($sizeQtyFlag == 1) {
-                                    // $key = str_replace(' TALL', '', $row[34]);
-                                    $sizeIndex = 34;
-                                    if($sizeKey){
-                                        $sizeIndex = $sizeKey;
-                                    }
-                                    if($compSizeKey){
-                                        $sizeIndex = $compSizeKey;
-                                    }
-                                    $key = $row[$sizeIndex];
-                                    // $key = 34;
-                                    $key = str_replace('X', 'x', $key);
-                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
-                                    $others = $colorKey > 0?$row[$colorKey]:$row[33];
-                                } else {
-                                    // $key = str_replace(' TALL', '', $row[24]);
-                                    $sizeIndex = 24;
-                                    if($sizeKey){
-                                        $sizeIndex = $sizeKey;
-                                    }
-                                    if($compSizeKey){
-                                        $sizeIndex = $compSizeKey;
-                                    }
-                                    $key = $row[$sizeIndex];
-                                    // $key = $row[24];
-                                    $key = str_replace('X', 'x', $key);
-                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
-                                    $others = $color??'';
-                                }
-                                if(isset($key) && $key != ''){
-                                    $sizeQty[$key] = $qty;
-                                    $totalPoQty += $qty;
-                                    $styleValue = $row[$styleKey];
-                                }
-                                
-                            }
-                        }
-                    }
-
-                } else if ($itemFlag == 2) {
-                    if ($row[2] != 'Color Level Subtotal' && $row[0] != 'Pack item Subtotal') {
-                        if($styleKey != 0){
-                            if($row[$styleKey] == null && $styleValue != null){
-                                $row[$styleKey] = $styleValue;
-                            }
-                            if($row[$styleKey] == $request->style){
-                                // start size color breakdown
-                                if ($row[2] != '') {
-                                    $sizeQty = [];
-                                    $colorNot = $row[2];
-                                    $color = $colorKey > 0?$row[$colorKey]:$colorNot;
-                                }
-                                if ($sizeQtyFlag == 1) {
-                                    // $key = str_replace(' TALL', '', $row[34]);
-                                    $sizeIndex = 34;
-                                    if($sizeKey){
-                                        $sizeIndex = $sizeKey;
-                                    }
-                                    if($compSizeKey){
-                                        $sizeIndex = $compSizeKey;
-                                    }
-                                    $key = $row[$sizeIndex];
-                                    // $key = 34;
-                                    $key = str_replace('X', 'x', $key);
-                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
-                                    $others = $colorKey > 0?$row[$colorKey]:$row[33];
-                                } else {
-                                    // $key = str_replace(' TALL', '', $row[22]);
-                                    $sizeIndex = 22;
-                                    if($sizeKey){
-                                        $sizeIndex = $sizeKey;
-                                    }
-                                    if($compSizeKey){
-                                        $sizeIndex = $compSizeKey;
-                                    }
-                                    $key = $row[$sizeIndex];
-                                    // $key = $row[22];
-                                    $key = str_replace('X', 'x', $key);
-                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
-                                    $others = $color??'';
-                                }
-                                if(isset($key) && $key != ''){
-                                    $sizeQty[$key] = $qty;
-                                    $totalPoQty += $qty;
-                                    $styleValue = $row[$styleKey];
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if($itemFlag == 1 || $itemFlag == 2){
-                    if($rfid_requirement == ''){
-                        $rfid_requirement = $row[$rfidKey]??'';
-                        if($rfid_requirement != ''){
-                            $rfidEx = explode('||', $rfid_requirement);
-                            $rfid_requirement = trim(end($rfidEx))??'';
-                        }
-                    }
-                }*/
+                
                 // make po section
                 if ($itemFlag != 0) {
                     $clrLevSubTotal = array_search('Color Level Subtotal', $row);
@@ -2407,6 +2317,27 @@ class PoService
                                     $colorId = $this->po->insertColor($color);
                                     $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
                                 }
+                                // dd($sizeQty);
+                                // group name
+                                $sizeFirstKey = array_key_first($sizeQty);
+                                $sizeKey = strtoupper(trim($sizeFirstKey));
+
+                                if (strpos($sizeKey, 'PETITE') !== false) {
+                                    $group = 'PETITE';
+                                }
+                                elseif (preg_match('/TALL$/', $sizeKey)) {
+                                    $group = 'TALL';
+                                }
+                                elseif (preg_match('/^\d+\s*[W]\s*\/\s*\d+$/i', $sizeKey)) {
+                                    $group = 'PLUS';
+                                }
+                                elseif (preg_match('/(W|X)$/', $sizeKey)) {
+                                    $group = 'PLUS';
+                                }
+                                else {
+                                    $group = 'MISSY';
+                                }
+
                                 $summeryValue[] = [
                                     'po_no' => $po,
                                     'order_id' => $request->order_id,
@@ -2418,12 +2349,14 @@ class PoService
                                     'others' => $others,
                                     'size_qty' => $sizeQty,
                                     'vendor_code' => '764761',
+                                    'po_type' => $group,
                                     'season_code' => $request->season_code??'',
                                     'ship_mode' => $ship_mode,
                                     'inco_term' => $inco_term,
                                     'buyer_contract' => $buyer_contract,
                                     'rfid_requirement' => $rfid_requirement
                                 ];
+
                                 $sizeQty = [];
                                 unset($color);
                             }
@@ -3427,8 +3360,8 @@ class PoService
     // centric format
     public function centricSizeBreakDownFormat($texts, $request)
     {
-        // dd($texts);
-        /*$file = $request->file('size_color_file');
+        // dd($request->order_id);
+        $file = $request->file('size_color_file');
         $filePath = $file->getRealPath();
 
         $scriptPath = base_path('scripts/po_file/centric_format.py');
@@ -3443,7 +3376,6 @@ class PoService
         $process->run();
         // dd($process->getOutput());
         if (!$process->isSuccessful()) {
-            dd($process);
             throw new ProcessFailedException($process);
         }
         // process country and country address
@@ -3489,23 +3421,57 @@ class PoService
         $summary = array_merge($data["Header Information"], $data["PO Line Details"]);
         if(count($summary) == 0) {
             $resultData['type'] = 'error';
-            $resultData['message'][] = 'Summary info not found!';
+            $resultData['message'] = 'Summary info not found!';
             return $resultData;
         }
         $sizeBreakdown = $data['Size Breakdown Table']??null;
         if($sizeBreakdown == null) {
             $resultData['type'] = 'error';
-            $resultData['message'][] = 'size qty not found!';
+            $resultData['message'] = 'size qty not found!';
             return $resultData;
         }
+        // dd($summary);
         $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
         $colorId = $getClr[$summary['color']] ?? '';
         if ($colorId == '') {
             $colorId = $this->po->insertColorWithAddt($summary['color'], $summary['clr_addt_name']);
         }
         $summary['clr_id'] = $colorId;
-        dd($countryId, $country, $countryAddress, $summary, $data);
-        dd($data);*/
+        // size details
+        $sizeQty = [];
+        foreach ($sizeBreakdown as $size_qty) {
+            $sizeExp = explode(' ', $size_qty['Size']);
+            $size = (isset($sizeExp[1]) && (int)$sizeExp[0] != 0) 
+                ? $sizeExp[0] . 'x' . $sizeExp[1] 
+                : $sizeExp[1] ?? $sizeExp[0]; // Default to first part if only one
+
+            // Set the size and its quantity
+            $sizeQty[$size] = $size_qty['Quantity'] ?? 0;
+
+            // Update selling_fob if needed
+            if (!$summary['selling_fob'] && !empty($size_qty['Unit Price'])) {
+                $summary['selling_fob'] = $size_qty['Unit Price'];
+            }
+        }
+        $fname = $summary['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        $summary['order_id'] = $request->order_id;
+        $summary['po_delivery_country'] = $countryId;
+        $summary['country_address'] = $countryAddress;
+        $dataFormat['input'] = $input;
+        $dataFormat['summery'] = $summary;
+        $dataFormat['value'] = $sizeQty;
+        // dd($request->all(), $dataFormat);
+        // order wise bom & costing info
+        $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
+        $resultData['type'] = 'success';
+        $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+        if ($result['type'] == 'error') {
+            $resultData['type'] = 'error';
+            $resultData['message'] = $result['message'];
+        }
+        // dd($sizeQty, $sizeBreakdown, $countryId, $country, $countryAddress, $summary, $data);
+        return $resultData;
     }
 
     public function ovsMainSummary($texts, $request)

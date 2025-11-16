@@ -162,8 +162,8 @@ class PurchaseController extends BaseController
         ->when($e->po_created_by, function($q) use ($e){
             $q->where('po.created_by', $e->po_created_by);
         })
-        ->when($e->po_ref_no, function($q) use ($e){
-            $q->where('po.reference_no', $e->po_ref_no);
+        ->when($e->po_ref_no, function ($q) use ($e) {
+            $q->where('po.reference_no', 'like', '%' . $e->po_ref_no . '%');
         })
         ->when($e->bill_no, function($q) use ($e){
             $q->where('bm.bill_no', $e->bill_no);

@@ -8,110 +8,62 @@
               <i class="fa fa-list"></i> Bill Audit TAX/VAT
             </h4>
             <div class="card-tools">
-              <a :href="`/accounting/service-bill-audited`" class="btn btn-sm btn-primary"
-                >Bill Audited Tax/Vat List</a
-              >
+              <a :href="`/accounting/service-bill-audited`" class="btn btn-sm btn-primary">Bill Audited Tax/Vat List</a>
             </div>
           </div>
           <div class="card-body">
             <div class="row">
               <div class="col-md-2">
                 <div class="form-group has-float-label">
-                  <v-select
-                    multiple
-                    :options="units"
-                    label="name"
-                    placeholder="Select Please"
-                    id="unit_id"
-                    :reduce="(unit) => unit.id"
-                    v-model="options.filter.unit_id"
-                    class="custom-height-select"
-                  ></v-select>
+                  <v-select multiple :options="units" label="name" placeholder="Select Please" id="unit_id"
+                    :reduce="(unit) => unit.id" v-model="options.filter.unit_id"
+                    class="custom-height-select"></v-select>
                   <label for="unit_id">Unit</label>
                 </div>
               </div>
               <div class="col-md-2">
                 <div class="form-group has-float-label">
-                  <v-select
-                    :options="bill_created_by_ids"
-                    label="name"
-                    placeholder="Select Please"
-                    id="bill_created_by_id"
-                    :reduce="(po) => po.id"
-                    v-model="options.filter.bill_created_by"
-                    class="custom-height-select"
-                  ></v-select>
+                  <v-select :options="bill_created_by_ids" label="name" placeholder="Select Please"
+                    id="bill_created_by_id" :reduce="(po) => po.id" v-model="options.filter.bill_created_by"
+                    class="custom-height-select"></v-select>
                   <label for="bill_created_by_id">Bill Created By</label>
                 </div>
               </div>
               <div class="col-md-2">
                 <div class="form-group has-float-label">
                   <label>Invoice Number</label>
-                  <input
-                    class="form-control"
-                    type="text"
-                    placeholder="Invoice Number"
-                    v-model.lazy="options.filter.invoice_no"
-                  />
+                  <input class="form-control" type="text" placeholder="Invoice Number"
+                    v-model.lazy="options.filter.invoice_no" />
                 </div>
               </div>
               <div class="col-md-1">
                 <div class="form-group has-float-label">
                   <label>From Date</label>
-                  <input
-                    class="form-control"
-                    placeholder="From Date"
-                    type="date"
-                    v-model="options.filter.from_date"
-                  />
+                  <input class="form-control" placeholder="From Date" type="date" v-model="options.filter.from_date" />
                 </div>
               </div>
               <div class="col-md-1">
                 <div class="form-group has-float-label">
                   <label>To Date</label>
-                  <input
-                    class="form-control"
-                    placeholder="To Date"
-                    type="date"
-                    v-model="options.filter.to_date"
-                  />
+                  <input class="form-control" placeholder="To Date" type="date" v-model="options.filter.to_date" />
                 </div>
               </div>
               <div class="col-md-2">
                 <div class="btn-group" role="group">
-                  <button
-                    id="per-page-dropdown"
-                    type="button"
-                    class="btn btn-outline-primary dropdown-toggle"
-                    data-toggle="dropdown"
-                    aria-haspopup="true"
-                    aria-expanded="false"
-                  >
+                  <button id="per-page-dropdown" type="button" class="btn btn-outline-primary dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     {{ checkPerPage !== "" ? checkPerPage : options.request.per_page }}
                   </button>
                   <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                    <a
-                      v-for="(show_per_page, show_per_page_index) in showPerPage"
-                      :key="show_per_page_index"
-                      class="dropdown-item"
-                      @click.prevent="loadPerPageData(show_per_page)"
-                      >{{ show_per_page }}</a
-                    >
+                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
+                      class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                   </div>
                   <div id="filter-button-div"></div>
                 </div>
-                <a
-                  href="javascript:void(0)"
-                  @click.prevent="refreshTable"
-                  class="btn btn-danger ml-2"
-                >
+                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-danger ml-2">
                   <i class="la la-refresh"></i>
                 </a>
-                <button
-                  class="btn btn-success float-right"
-                  :disabled="submitLoading"
-                  @click="save"
-                >
+                <button class="btn btn-success float-right" :disabled="submitLoading" @click="save">
                   <i class="fa fa-spin fa-spinner" v-if="submitLoading"></i> Submit
                 </button>
               </div>
@@ -157,32 +109,17 @@
                             {{ total_tax_amount }}
                           </td>
                         </tr>
-                        <tr
-                          v-for="(dt, i) in rspData"
-                          :key="i"
-                          :class="{ 'highlight-row': dt.selected }"
-                        >
+                        <tr v-for="(dt, i) in rspData" :key="i" :class="{ 'highlight-row': dt.selected }">
                           <td class="text-center">{{ i + 1 }}</td>
                           <td class="text-center">
-                            <input
-                              type="checkbox"
-                              :value="dt"
-                              v-model="dt.selected"
-                              :id="'item-' + dt.id"
-                            />
+                            <input type="checkbox" :value="dt" v-model="dt.selected" :id="'item-' + dt.id" />
                           </td>
                           <td class="text-center">
-                            <input
-                              type="checkbox"
-                              :value="dt"
-                              v-model="dt.compliance_status_selected"
-                              :id="'compliance-' + dt.id"
-                            />
-                            <label class="mb-0" :for="'compliance-' + dt.id"
-                              >Compliance</label
-                            >
+                            <input type="checkbox" :value="dt" v-model="dt.compliance_status_selected"
+                              :id="'compliance-' + dt.id" />
+                            <label class="mb-0" :for="'compliance-' + dt.id">Compliance</label>
                           </td>
-                          <td class="text-center">
+                          <!-- <td class="text-center">
                             <a
                               class="text-primary"
                               v-if="parseFloat(dt.files.length) > 0"
@@ -190,54 +127,48 @@
                               >{{ dt.invoice_no }}</a
                             >
                             <span v-else>{{ dt.invoice_no }}</span>
+                          </td> -->
+                          <td class="text-center">
+                            <a
+                              class="text-primary"
+                              v-if="parseFloat(dt.files.length) > 0 && !['22', '23'].includes(dt.bill_receive_type)"
+                              @click="fileView(dt.files)"
+                              >{{ dt.invoice_no }}</a
+                            >
+                            <a 
+                              class="text-primary"
+                              v-else-if="['22', '23'].includes(dt.bill_receive_type)"
+                              @click="viewbillReceive(dt)"
+                            >{{ dt.invoice_no }}</a>
+
+                            <span v-else>{{ dt.invoice_no }}</span>
                           </td>
+
+
                           <td>{{ dt.bill_author }}</td>
                           <td class="text-center">
-                            <label
-                              class="badge badge-danger mb-0"
-                              v-if="![5, 9, 13, 16].includes(dt.status)"
-                              >Not Audited</label
-                            >
-                            <label
-                              class="badge badge-warning mb-0"
-                              v-else-if="[5, 13].includes(dt.status)"
-                              >Audit Pending</label
-                            >
+                            <label class="badge badge-danger mb-0" v-if="![5, 9, 13, 16].includes(dt.status)">Not
+                              Audited</label>
+                            <label class="badge badge-warning mb-0" v-else-if="[5, 13].includes(dt.status)">Audit
+                              Pending</label>
                           </td>
                           <td class="text-center">{{ dt.bill_unit }}</td>
                           <td class="text-center">{{ dateFormat(dt.created_at) }}</td>
                           <td class="text-right">{{ numberFormat(dt.amount) }}</td>
                           <td>
-                            <input
-                              type="text"
-                              v-model="dt.vat_percentage"
-                              class="form-control text-right"
-                              @input="calc(dt)"
-                            />
+                            <input type="text" v-model="dt.vat_percentage" class="form-control text-right"
+                              @input="calc(dt)" />
                           </td>
                           <td>
-                            <input
-                              type="text"
-                              v-model="dt.vat_amount"
-                              class="form-control text-right"
-                              @input="calc2(dt)"
-                            />
+                            <input type="text" v-model="dt.vat_amount" class="form-control text-right"
+                              @input="calc2(dt)" />
                           </td>
                           <td>
-                            <input
-                              type="text"
-                              v-model="dt.tax_pct"
-                              class="form-control text-right"
-                              @input="calc(dt)"
-                            />
+                            <input type="text" v-model="dt.tax_pct" class="form-control text-right" @input="calc(dt)" />
                           </td>
                           <td>
-                            <input
-                              type="text"
-                              v-model="dt.tax_amount"
-                              class="form-control text-right"
-                              @input="calc2(dt)"
-                            />
+                            <input type="text" v-model="dt.tax_amount" class="form-control text-right"
+                              @input="calc2(dt)" />
                           </td>
                         </tr>
                       </template>
@@ -251,15 +182,8 @@
       </div>
     </div>
 
-    <div
-      v-if="poViewModal"
-      id="right_modal_item"
-      role="dialog"
-      aria-labelledby="right_modal_item"
-      class="modal right fade show"
-      aria-modal="true"
-      style="display: block; background: rgba(0, 0, 0, 0.5)"
-    >
+    <div v-if="poViewModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+      class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
       <div class="modal-dialog modal-lg right-modal-width" role="document">
         <div class="modal-content">
           <div class="modal-header align-items-center">
@@ -295,20 +219,10 @@
               <div class="col-lg-12">
                 <div v-for="(file, index) in bill_files" :key="index" class="file-item">
                   <!-- Image Preview -->
-                  <img
-                    v-if="isImage(file)"
-                    :src="`/` + file"
-                    alt="Image file"
-                    class="preview-img"
-                  />
+                  <img v-if="isImage(file)" :src="`/` + file" alt="Image file" class="preview-img" />
 
                   <!-- PDF Preview -->
-                  <iframe
-                    v-else-if="isPDF(file)"
-                    :src="`/` + file"
-                    class="pdf-viewer"
-                    frameborder="0"
-                  ></iframe>
+                  <iframe v-else-if="isPDF(file)" :src="`/` + file" class="pdf-viewer" frameborder="0"></iframe>
 
                   <!-- Unsupported -->
                   <div v-else class="unsupported">
@@ -321,23 +235,31 @@
         </div>
       </div>
     </div>
+
+    <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
+    <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
   </div>
 </template>
 <script>
 import moment from "moment";
+import CNFChargeExportReport from "../../Bill-Booking/CNFChargeExportReport.vue";
+import CNFChargeImportReport from "../../Bill-Booking/CNFChargeImportReport.vue";
 export default {
   name: "ServiceBillAudit",
-  components: {},
+  components: {CNFChargeExportReport,CNFChargeImportReport},
   data() {
     const today = new Date().toISOString().split("T")[0];
     return {
       poViewModal: false,
       poViewLoading: false,
+      CNFChargeImportView:false,
+      CNFChargeExportView:false,
       dataLoading: false,
       submitLoading: false,
       modalBodyContent: "",
       bill_files: [],
       units: [],
+      viewData: {},
       bill_created_by_ids: [],
       rspData: [],
       checkPerPage: "",
@@ -442,6 +364,32 @@ export default {
       this.bill_files = files;
       console.log(this.bill_files);
     },
+
+    viewbillReceive(df)
+        {
+            this.viewData = {...df,billData:{}};
+            if(parseInt(df.bill_receive_type) == 22){
+
+                 axios
+                    .get("/commercial/import/cf_import_bill_show/" + df.subject_id)
+                    .then((response) => {
+                        console.log(response);
+                        this.viewData.billData = response.data.bill;
+                        this.CNFChargeImportView = true;
+                    });
+            }else if(parseInt(df.bill_receive_type) == 23){
+                axios
+                    .get("/commercial/export/cf_export_bill_show/" + df.subject_id)
+                    .then((response) => {
+                        this.viewData.billData = response.data.bill;
+                        this.CNFChargeExportView = true;
+                    });
+
+            }else{
+                this.viewDialog = true;
+            }
+        },
+
     isImage(file) {
       return /\.(jpg|jpeg|png|gif|webp)$/i.test(file);
     },
@@ -530,7 +478,8 @@ export default {
 </script>
 <style scoped>
 .table-container {
-  max-height: 600px; /* Set your preferred height */
+  max-height: 600px;
+  /* Set your preferred height */
   overflow-y: auto;
 }
 
@@ -547,34 +496,41 @@ thead th {
   vertical-align: middle !important;
   padding: 0;
 }
+
 .highlight-row {
   background: #cbebcb;
 }
+
 .form-control {
   border-radius: 5px;
 }
 
-.custom-height-select >>> input {
+.custom-height-select>>>input {
   height: 25px !important;
 }
+
 .file-list {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 .file-item {
   text-align: center;
 }
+
 .preview-img {
   max-width: 100%;
   border-radius: 8px;
 }
+
 .pdf-viewer {
   width: 100%;
   height: 800px;
   border: 1px solid #ccc;
   border-radius: 8px;
 }
+
 .unsupported {
   color: red;
   font-weight: bold;

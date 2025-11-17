@@ -373,6 +373,22 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'import_outstanding') {
+                $data = $this->import_outstanding_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['total_value']     = collect($data)->sum('value');
+                $result['total_paid']     = collect($data)->sum('dad_amount');
+                $result['total_outstanding']     = $result['total_value'] - $result['total_paid'] ;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             }elseif ($input['report_type'] == 'import_acceptance_monitoring') {
                 $data = $this->import_acceptance_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -2856,6 +2872,95 @@ class ReportBuilderController extends Controller
                 });
             }
         }
+        $data = $data->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+        if(isset($input['item']) && !empty($input['item']) && !in_array($input['item'],['Chemical','Machinaries'])){
+            $data = collect($data)->where('item',$input['item']);
+        }
+        foreach ($data as $key => &$value) {
+            $value->unit            = $units[$value->unit_id] ?? null;
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number = (string) $value->lc_number;
+        }
+        unset($value);
+
+        return $data;
+    }
+    public function import_outstanding_report($input)
+    {
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        $units      = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['lc_no']) && !empty($input['lc_no']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['lc_no']);
+        })
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit', $input['unit']);
+        })
+        ->when(isset($input['item']) && !empty($input['item']) && in_array($input['item'],['Chemical','Machinaries']),function($q) use ($input,$btbTyeps){
+            $q->where('btb.btb_type',array_search($input['item'], $btbTyeps));
+        })
+        ->when(isset($input['acceptance_date']) && !empty($input['acceptance_date']),function($q) use ($input){
+            $q->where('a.acceptance_date','<=',$input['acceptance_date'])
+            ->where(function($r) use ($input){
+                $r->whereNull('a.dad_date')->orWhere('a.dad_date','>',$input['acceptance_date']);
+            });
+        });
+      
         $data = $data->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type',
         'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id',
         'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',

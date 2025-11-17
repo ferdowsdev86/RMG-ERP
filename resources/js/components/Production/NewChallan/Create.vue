@@ -1234,7 +1234,7 @@
                                                             <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
                                                         </td>
                                                         <td>
-                                                            <input type="text" v-model.number="acc.remarks" style="min-width:100px;" :id="`remarks_${i}`" class="form-control text-center" />
+                                                            <input type="text" v-model="acc.remarks" style="min-width:100px;" :id="`remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
                                                 </template>

@@ -116,7 +116,7 @@
                 </div>
             </div>
             @php
-                $existBuyer = [68, 47, 44, 49, 51, 159, 157, 134];
+                $existBuyer = [68, 47, 44, 49, 51, 159, 157, 134, 197];
             @endphp
             @if(isset($order) && $order != null)
                 @if(auth()->user()->canany(['Manage Po']))

@@ -81,7 +81,7 @@
                                     <th class="bg-primary">Due Date</th>
                                     <th class="bg-primary">Supplier Due Date</th>
                                     <th class="bg-primary">Exc. Rate</th>
-                                    <th class="bg-primary">Value</th>
+                                    <th class="bg-primary">Acpt. Value</th>
                                     <th class="bg-primary">Acpt. Commission</th>
                                     <th class="bg-primary">Days Of Interest</th>
                                     <th class="bg-primary">Interest Rate</th>

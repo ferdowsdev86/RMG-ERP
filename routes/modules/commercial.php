@@ -10,6 +10,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::get('/', 'Commercial\DashboardController@index');
 
     Route::group(['prefix' => 'management-reports'], function () {
+        Route::get('po_invoice_log', 'Commercial\Reports\ManagementReportBuilderController@poInvLog');
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
         Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
         Route::group(['prefix' => 'builder'], function () {

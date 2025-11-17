@@ -5549,6 +5549,15 @@ class ManagementReportBuilderController extends Controller
                     INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
                 )
             ";
+            $expectedExprNew = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
 
             $getPoExfac = DB::table('activity_log as a')
                 ->select(
@@ -5572,6 +5581,7 @@ class ManagementReportBuilderController extends Controller
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
                     // computed expected date (aliased)
                     DB::raw("$expectedExpr AS expected_dt"),
+                    DB::raw("$expectedExprNew AS expected_dt_new"),
                     // show how many days are added (10 + ageing)
                     DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
                 )

@@ -187,6 +187,11 @@
                 <ImportAcceptanceMonitoring  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Bank Charge Monitoring Report -->
+            <!-- Start :: Import Outstanding Report -->
+            <div v-else-if="fields.report_type === 'import_outstanding'">
+                <ImportOutstanding  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: Import Outstanding Report -->
             <!-- Start :: Import Bank Charge Monitoring Report -->
             <div v-else-if="fields.report_type === 'export_hub_monitoring'">
                 <ExportHubMonitoring  :item="getData.data" :fields="fields" />
@@ -4468,6 +4473,7 @@ import ExportHubMonitoring from "./ExportHubMonitoring.vue";
 import ApparelExportHistory from "./ApparelExportHistory.vue";
 import ImportAcceptanceMonitoring from "./ImportAcceptanceMonitoring.vue";
 import CashIncentiveMonitoring from "./CashIncentiveMonitoring.vue";
+import ImportOutstanding from "./ImportOutstanding.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4500,7 +4506,8 @@ export default {
         ExportHubMonitoring,
         ApparelExportHistory,
         ImportAcceptanceMonitoring,
-        CashIncentiveMonitoring
+        CashIncentiveMonitoring,
+        ImportOutstanding
     },
     data() {
         return {
@@ -4580,7 +4587,8 @@ export default {
                 'export_vat_report',
                 'export_hub_monitoring',
                 'export_apparel_history',
-                'import_acceptance_monitoring'
+                'import_acceptance_monitoring',
+                'import_outstanding',
             ],
             previous_balance: 0,
             current_balance: 0,

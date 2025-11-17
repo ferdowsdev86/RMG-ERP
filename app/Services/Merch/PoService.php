@@ -3458,6 +3458,12 @@ class PoService
         $summary['order_id'] = $request->order_id;
         $summary['po_delivery_country'] = $countryId;
         $summary['country_address'] = $countryAddress;
+        if($summary['po_ex_fty'] != null) {
+            $summary['po_ex_fty'] = date(
+                'Y-m-d',
+                strtotime('-3 days', strtotime($summary['po_ex_fty']))
+            );
+        }
         $dataFormat['input'] = $input;
         $dataFormat['summery'] = $summary;
         $dataFormat['value'] = $sizeQty;

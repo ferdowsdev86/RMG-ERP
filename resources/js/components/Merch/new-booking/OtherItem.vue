@@ -124,7 +124,7 @@
 </template>
 <script>
 export default {
-    name: "NoneItem",
+    name: "OtherItem",
     props: {
         item: {
             type: Object,

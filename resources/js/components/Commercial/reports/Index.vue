@@ -65,6 +65,7 @@
                                                 || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'export_apparel_history'
                                                 || fields.report_type === 'import_acceptance_monitoring'
+                                                || fields.report_type === 'import_outstanding'
 
                                             "
                                             v-model="fields.file_no"
@@ -254,7 +255,7 @@
                                         ></v-select>
 
                                         <v-select
-                                            v-else-if="['import_acceptance_monitoring','import_monitoring','export_commercial_history','export_history','export_xbd_not_done','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-else-if="['import_acceptance_monitoring','import_outstanding','import_monitoring','export_commercial_history','export_history','export_xbd_not_done','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                             v-model="fields.bank" multiple
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -512,6 +513,7 @@
                                  || fields.report_type === 'import_history'
                                  || fields.report_type === 'import_delivery_not_done'
                                  || fields.report_type === 'import_acceptance_monitoring'
+                                 || fields.report_type === 'import_outstanding'
                                  || fields.report_type === 'cash_incentive_monitoring'
                                   "
                             >
@@ -561,6 +563,7 @@
                                 || fields.report_type === 'import_history'
                                 || fields.report_type === 'import_delivery_not_done'
                                 || fields.report_type === 'import_acceptance_monitoring'
+                                || fields.report_type === 'import_outstanding'
                                 "
                             >
                                 <v-select
@@ -661,8 +664,8 @@
 
                                 <label for="preference_criterion">Preference Criterion </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group"  :class="!(['import_bank_charge_monitoring','import_payment_monitoring','import_acceptance_monitoring' ]).includes(fields.report_type) ? 'has-required' : ''"
-                            v-if="(['lcaf','lc','import_payment_monitoring','import_bank_charge_monitoring','import_acceptance_monitoring']).includes(fields.report_type)">
+                            <div class="form-group has-float-label select-search-group"  :class="!(['import_bank_charge_monitoring','import_payment_monitoring','import_acceptance_monitoring','import_outstanding' ]).includes(fields.report_type) ? 'has-required' : ''"
+                            v-if="(['lcaf','lc','import_payment_monitoring','import_bank_charge_monitoring','import_acceptance_monitoring','import_outstanding']).includes(fields.report_type)">
                                 <v-select
                                     v-model="fields.lc_no"
                                     :options="attributes.lc_no"
@@ -866,6 +869,7 @@
                                  && fields.report_type !== 'import_export_performance'
                                  && fields.report_type !== 'export_apparel_history'
                                  && fields.report_type !== 'import_acceptance_monitoring'
+                                 && fields.report_type !== 'import_outstanding'
                                 "
                             >
                                 <div class="col">
@@ -1140,6 +1144,10 @@
                                         </template>
                                     </div>
                                 </template>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="['import_outstanding'].includes(fields.report_type)">
+                                <input type="date" v-model="fields.acceptance_date" class="form-control text-right">
+                                <label for="dates">Acceptance Date</label>
                             </div>
                             <div class="form-group has-float-label select-search-group" v-if="['import_payment_monitoring','import_acceptance_monitoring'].includes(fields.report_type)">
                                 <v-select v-model="import_dates_checked" multiple @input="setImportSearchDates"
@@ -1465,6 +1473,7 @@ export default {
                 ie_to_date:"",
                 licence_no:"",
                 reference_code:"",
+                acceptance_date:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -1619,6 +1628,7 @@ export default {
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
                 { key: "Import VAT Report", value: "import_vat_report" },
                  { key: "Import Acceptance Monitoring", value: "import_acceptance_monitoring" },
+                 { key: "Import Outstanding", value: "import_outstanding" },
                 { key: "Export VAT Report", value: "export_vat_report" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },

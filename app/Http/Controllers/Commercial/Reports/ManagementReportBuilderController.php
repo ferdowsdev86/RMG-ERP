@@ -5472,4 +5472,290 @@ class ManagementReportBuilderController extends Controller
             return [];
         }
     }
+
+    public function poInvLog(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $startDate = date('Y-m-d', strtotime($request->from_date));
+            $endDate = date('Y-m-d', strtotime($request->to_date));
+            /*$getPoLog = DB::table('activity_log as a')
+                ->select(
+                    'p.po_no', 'a.subject_id as po_id', 'a.description as action_type', 'a.properties',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->where('log_name', 'po')
+                ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->where(function ($q) {
+                    $q->whereRaw("JSON_EXTRACT(properties, '$.attributes.po_qty') != JSON_EXTRACT(properties, '$.old.po_qty')")
+                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.selling_fob') != JSON_EXTRACT(properties, '$.old.selling_fob')")
+                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.po_ex_fty') != JSON_EXTRACT(properties, '$.old.po_ex_fty')");
+                })
+                ->orderBy('a.subject_id', 'asc')
+                ->get();*/
+            // running po
+            
+            /*$getPoIds = DB::table('mr_purchase_order as p')
+                ->select(
+                    'p.po_id'
+                )
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate])
+                ->pluck('po_id')->unique()->values();*/
+            $getPoIds = function ($q) use ($startDate, $endDate) {
+                $q->select('p2.po_id')
+                  ->from('mr_purchase_order as p2')
+                  ->leftJoin('mr_order_entry as o2', 'p2.mr_order_entry_order_id', '=', 'o2.order_id')
+                  ->leftJoin('mr_buyer as mb2', 'o2.mr_buyer_b_id', '=', 'mb2.b_id')
+                  ->leftJoin('mr_country as des2', 'p2.po_delivery_country', '=', 'des2.cnt_id')
+                  ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba2', function ($join) {
+                      $join->on('ba2.buyer_id', '=', 'o2.mr_buyer_b_id')
+                           ->on('ba2.country_id', '=', 'des2.cnt_id');
+                  })
+                  // compute expected_dt from p2.po_ex_fty column
+                  ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p2.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba2.ageing, mb2.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate]);
+            };
+            
+            // expected
+            $expectedExpr = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+
+            $getPoExfac = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    'p.po_no',
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'p.po_ex_fty',
+                    'mb.b_shortname',
+                    'p.po_qty',
+                    'p.selling_fob',
+                    'a.created_at',
+                    DB::raw("p.po_qty*p.selling_fob as total_value"),
+                    // unquoted old/new ex-factory values
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                    // computed expected date (aliased)
+                    DB::raw("$expectedExpr AS expected_dt"),
+                    // show how many days are added (10 + ageing)
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->whereNotIn('p.po_id', $getPoIds)
+                ->where('a.log_name', 'po')
+                // only rows where ex-factory actually changed
+                ->whereRaw("
+                    JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
+                    != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
+                ")
+                ->whereBetween('a.created_at', [$startDate, $endDate])
+                // filter by the computed expected_dt via HAVING (exclude NULL expected_dt)
+                ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get();
+            // dd($getPoExfac);
+            $expectedValue = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(p.po_ex_fty, ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+            $getPoCreateUpdate = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    'p.po_no',
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'mb.b_shortname',
+                    'p.po_ex_fty',
+                    'p.po_qty',
+                    'p.selling_fob',
+                    'a.created_at',
+                    DB::raw("(COALESCE(p.po_qty,0) * COALESCE(p.selling_fob,0)) as total_value"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                    DB::raw("$expectedValue AS expected_dt"),
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->where('a.log_name', 'po')
+                ->where(function ($q) {
+                    // update where po_qty or selling_fob changed (treat empty as NULL)
+                    $q->where(function ($q2) {
+                        $q2->whereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') != NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')), '')")
+                           ->orWhereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')), '') != NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')), '')");
+                    })
+                    // OR created event where attributes.po_qty exists and > 0
+                    ->orWhere(function ($q3) {
+                        $q3->where('a.description', 'created')
+                           ->whereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') IS NOT NULL")
+                           ->whereRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS SIGNED) > 0");
+                    });
+                })
+                ->whereBetween('a.created_at', [$startDate, $endDate])
+                /*->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])*/
+                ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get()
+                ->toArray();
+            // dd($getPoCreateUpdate);
+            // deleted po
+            $expectedPoDel = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+
+            $getPoDelete = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    // use JSON value for PO No and other attributes (delete log stores values in properties.attributes)
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_no')) AS po_no"),
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'mb.b_shortname',
+                    'a.created_at',
+                    // take PO details from attributes
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS po_ex_fty"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_fob"),
+                    // total_value: cast strings to decimal then multiply
+                    DB::raw("(
+                        COALESCE(
+                            CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') AS DECIMAL(18,4)),
+                            0
+                        ) * COALESCE(
+                            CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')), '') AS DECIMAL(18,4)),
+                            0
+                        )
+                    ) AS total_value"),
+                    // old/new mapping: _old from $.old, _new from $.attributes
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_old"),
+                    DB::raw("$expectedPoDel AS expected_dt"),
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                // join mr_order_entry on JSON mr_order_entry_order_id = o.order_id
+                ->leftJoin(
+                    'mr_order_entry as o',
+                    DB::raw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.mr_order_entry_order_id')) AS UNSIGNED)"),
+                    '=',
+                    'o.order_id'
+                )
+                // join buyer via order_entry
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', '=', 'mb.b_id')
+                // join country using po_delivery_country from JSON attributes (cast to unsigned to match des.cnt_id)
+                ->leftJoin(
+                    'mr_country as des',
+                    DB::raw("CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_delivery_country')), '') AS UNSIGNED)"),
+                    '=',
+                    'des.cnt_id'
+                )
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->where('a.log_name', 'po')
+                ->where('a.description', 'deleted')
+                ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get()
+                ->toArray();
+
+            $getPoValue = array_merge($getPoCreateUpdate, $getPoDelete);
+            $data['type'] = 'success'; 
+            $data['values'] = 
+            [
+                'expected_data' => $getPoExfac,
+                'value_data' => $getPoValue,
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

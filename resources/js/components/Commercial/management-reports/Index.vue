@@ -304,10 +304,12 @@
                                                         <th class="text-center vertical-align" colspan="2">Selling FOB</th>
                                                         <th class="text-center vertical-align" colspan="2">Ex-factory</th>
                                                         <th class="text-center vertical-align" rowspan="2">Ageing</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Expected Date</th>
+                                                        <th class="text-center vertical-align" colspan="2">Expected Date</th>
                                                         <th class="text-center vertical-align" rowspan="2">Modify Date</th>
                                                     </tr>
                                                     <tr class="second-head">
+                                                        <th class="text-center vertical-align">Old</th>
+                                                        <th class="text-center vertical-align">New</th>
                                                         <th class="text-center vertical-align">Old</th>
                                                         <th class="text-center vertical-align">New</th>
                                                         <th class="text-center vertical-align">Old</th>
@@ -337,12 +339,13 @@
                                                             <td nowrap="">{{ row.exfty_new }}</td>
                                                             <td>{{ row.ageing_days }}</td>
                                                             <td nowrap="">{{ row.expected_dt }}</td>
+                                                            <td nowrap="">{{ row.expected_dt_new }}</td>
                                                             <td nowrap="">{{ row.created_at }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-if="logInfo.data.expected_data && logInfo.data.expected_data.length == 0">
                                                         <tr>
-                                                            <td class="text-center" colspan="18"><h4>No data found!</h4></td>
+                                                            <td class="text-center" colspan="19"><h4>No data found!</h4></td>
                                                         </tr>
                                                     </template>
                                                 </tbody>

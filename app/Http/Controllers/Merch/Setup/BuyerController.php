@@ -1408,7 +1408,7 @@ class BuyerController extends BaseController
         try {
 
             $data['buyer'] = DB::table('mr_buyer')->selectRaw('b_id,
-            b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,website,
+            b_name,b_shortname,buyer_email,b_address,phone,mobile,cnt_id,tin,trade,bin,vat,opening_balance, balance_type, website,
             owner_name,owner_nid,owner_contact,terms_conditions_one,terms_conditions_two,terms_conditions_three,
             local_agent')->where('b_id',$buyer)->first();
 

@@ -379,7 +379,7 @@ class ReportBuilderController extends Controller
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
                 $result['total_value']     = collect($data)->sum('value');
-                $result['total_paid']     = collect($data)->sum('dad_amount');
+                $result['total_paid']     = collect($data)->whereNotNull('dad_date')->sum('value');
                 $result['total_outstanding']     = $result['total_value'] - $result['total_paid'] ;
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");

@@ -3414,7 +3414,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
                 ->join('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.ship_mode_id,
                     (CASE WHEN epo.hub_export_master_id IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END) as invoice_no,
                     e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value, a.bank_id,e.ex_factory_date,epo.inv_qty,epo.unit_price,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,
@@ -3480,7 +3480,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,e.ship_mode_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,e.is_hub,epo.hub_export_master_id,
                     (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
@@ -3539,7 +3539,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                 ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                    e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                     e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,epo.hub_export_master_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3600,7 +3600,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 // ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                 ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                    e.dad_status,e.invoice_no,epo.value,e.bl_date,null as rdt, null as rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,null as rdt, null as rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                     e.ex_factory_date,epo.inv_qty,epo.unit_price,e.is_hub,epo.hub_export_master_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3668,7 +3668,7 @@ class ManagementReportBuilderController extends Controller
                     ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                     ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                     ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                        e.dad_status,e.invoice_no,epo.value,e.hub_ex_factory_date as bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                        e.dad_status,e.invoice_no,epo.value,e.hub_ex_factory_date as bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                         e.hub_ex_factory_date as ex_factory_date,epo.inv_qty,epo.unit_price,
                         DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
                         (CASE WHEN e.is_hub=1 THEN COALESCE(epo.inv_qty-IFNULL(epo.transfer_qty,0),0) WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3752,7 +3752,7 @@ class ManagementReportBuilderController extends Controller
                     ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                     ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                     ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                        e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                        e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                         e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,
                         DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                         (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'yes' as failed_status,
@@ -4031,9 +4031,12 @@ class ManagementReportBuilderController extends Controller
 
             $courier_order_data = collect($order_data)->where('sample_courier_document',1);
             $order_data = collect($order_data)->where('sample_courier_document','<>',1);
+            $getShipMode = DB::table('mbmcomm.setup_shipping_mode')
+                ->pluck('shipping_mode_name', 'id');
+
             //    dd(collect($master_data)->where('po_id',44443));
             $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
-            $from_date, $to_date,$poHistory){
+            $from_date, $to_date,$poHistory, $getShipMode){
                 $po = $q->first();
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -4081,7 +4084,7 @@ class ManagementReportBuilderController extends Controller
 
                 $po_data->total_invoice_qty = $po->total_invoice_qty;
                 $po_data->invoice_value = $po->invoice_value;
-
+                $po_data->ship_mode = $getShipMode[$po->ship_mode_id]??null;
 
                 // $max_inv_qty = $q->where('export_master_id','<>',0)->max('inv_qty');
 
@@ -4125,7 +4128,6 @@ class ManagementReportBuilderController extends Controller
                     $po_data->rim_value = $po->rim_value;
                     $po_data->invoice_no = $po->invoice_no;
                 }
-
 
                 if($po_data->rdt)
                 {
@@ -4432,6 +4434,7 @@ class ManagementReportBuilderController extends Controller
                         $po['table_sl'] = 2;
                     }
                     $po['actual_po_qty'] = $po['qty'];
+                    $po['ship_mode'] = $getShipMode[$po['ship_mode_id']]??null;
                     $po['serial'] = $totalInvBlCount++;
                     $serial = $po['serial'];
                     $poDetails[] = $po;
@@ -5481,6 +5484,7 @@ class ManagementReportBuilderController extends Controller
             $startDate = date('Y-m-d', strtotime($request->from_date));
             $endDate = date('Y-m-d', strtotime($request->to_date));
             $lastRunDate = date('Y-m-d', strtotime($request->last_run_date));
+            $getPoIds = $request->po_ids;
             /*$getPoLog = DB::table('activity_log as a')
                 ->select(
                     'p.po_no', 'a.subject_id as po_id', 'a.description as action_type', 'a.properties',
@@ -5521,7 +5525,7 @@ class ManagementReportBuilderController extends Controller
                     ) BETWEEN ? AND ?
                   ", [$startDate, $endDate])
                 ->pluck('po_id')->unique()->values();*/
-            $getPoIds = function ($q) use ($startDate, $endDate) {
+            /*$getPoIds = function ($q) use ($startDate, $endDate) {
                 $q->select('p2.po_id')
                   ->from('mr_purchase_order as p2')
                   ->leftJoin('mr_order_entry as o2', 'p2.mr_order_entry_order_id', '=', 'o2.order_id')
@@ -5538,7 +5542,7 @@ class ManagementReportBuilderController extends Controller
                         INTERVAL (10 + COALESCE(ba2.ageing, mb2.ageing, 0)) DAY
                     ) BETWEEN ? AND ?
                   ", [$startDate, $endDate]);
-            };
+            };*/
             
             // expected
             $expectedExpr = "
@@ -5600,7 +5604,9 @@ class ManagementReportBuilderController extends Controller
                     $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
                          ->on('ba.country_id', '=', 'des.cnt_id');
                 })
-                ->whereNotIn('p.po_id', $getPoIds)
+                ->when(!empty($getPoIds), function ($q) use ($getPoIds) {
+                    $q->whereNotIn('p.po_id', $getPoIds);
+                })
                 ->where('a.log_name', 'po')
                 // only rows where ex-factory actually changed
                 ->whereRaw("
@@ -5770,6 +5776,9 @@ class ManagementReportBuilderController extends Controller
                 ->toArray();
 
             $getPoValue = array_merge($getPoCreateUpdate, $getPoDelete);
+
+            // invoice part
+
             // dd($getPoValue);
             $data['type'] = 'success'; 
             $data['values'] = 

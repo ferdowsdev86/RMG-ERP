@@ -213,6 +213,7 @@
                 :fields="fields"
                 :availcolumn="availableColumn"
                 :static_reports="static_layout_reports"
+                ref="Report"
                 v-if="reportShow">
             </router-view>
         </div>
@@ -248,6 +249,7 @@
                                         placeholder="Y-m-d"
                                         autocomplete="off"
                                         @input="log_fields.last_run_date = log_fields.from_date"
+                                        readonly
                                     />
                                     <label for="from_date">From Expected Date</label>
                                 </div>
@@ -261,6 +263,7 @@
                                         id="to_date"
                                         placeholder="Y-m-d"
                                         autocomplete="off"
+                                        readonly
                                     />
                                     
                                     <label for="to_date">To Expected Date</label>
@@ -514,6 +517,8 @@ export default {
                 from_date:'',
                 to_date:'',
                 last_run_date:'',
+                po_ids: [],
+                bl_po_ids: [],
             },
             fields: {
                 report_type: "sales_contract_monitoring",
@@ -651,6 +656,12 @@ export default {
         },
         poInvLog() {
             this.logInfo.loader = false;
+            this.log_fields.from_date = this.fields.from_date;
+            this.log_fields.to_date = this.fields.to_date;
+            this.log_fields.last_run_date = this.fields.from_date;
+            let data = this.$refs.Report.getData.data;
+            let poData = Object.values(data.po_confirm_data.PO.data);
+            this.log_fields.po_ids = poData.map(item => item.po_id);
             this.logInfo.data = [];
             $("#logViewModal").modal('show');
 
@@ -663,9 +674,7 @@ export default {
                 value_data: [],
             };
             axios
-                .get("/commercial/management-reports/po_invoice_log", {
-                    params: self.log_fields,
-                })
+                .post("/commercial/management-reports/po_invoice_log", self.log_fields)
                 .then((response) => {
                     self.resultData = [];
                     if (response.data.type === "success") {

@@ -1000,7 +1000,9 @@ class ShadeShrinkageController extends Controller
                 $query = $query->whereIn('fcr.order_id', $request->order_id);
             }
 
-            $data['inspection_data'] = $query->get();
+            $data['inspection_data'] = $query->orderBy('shrinkage_group', 'asc')
+                                            ->orderBy('shade', 'asc')
+                                            ->get();
 
             // dd($data['inspection_data']);
             if (count(null_clean_array($data['inspection_data']->pluck('wash_type')->unique()->toArray())) > 1) {
@@ -1040,7 +1042,6 @@ class ShadeShrinkageController extends Controller
 
                 return $_data;
             });
-
             $artIds = null_clean_array($data['inspection_data']->pluck('art_id')->unique()->toArray());
             $constructions = '';
             $compositions = '';
@@ -1231,6 +1232,10 @@ class ShadeShrinkageController extends Controller
 
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
                 // dd($data);
+                $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
+                // return $data['inspection_data'];
+                // dd($data['inspection_data']);
+
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);

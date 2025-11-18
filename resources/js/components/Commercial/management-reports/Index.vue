@@ -247,6 +247,7 @@
                                         id="from_date"
                                         placeholder="Y-m-d"
                                         autocomplete="off"
+                                        @input="log_fields.last_run_date = log_fields.from_date"
                                     />
                                     <label for="from_date">From Expected Date</label>
                                 </div>
@@ -263,6 +264,20 @@
                                     />
                                     
                                     <label for="to_date">To Expected Date</label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="log_fields.last_run_date"
+                                        class="report_date datepicker form-control"
+                                        id="to_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    
+                                    <label for="to_date">Last Run Date</label>
                                 </div>
                             </div>
                             <div class="col">
@@ -327,7 +342,7 @@
                                                             <td>{{ row.b_shortname }}</td>
                                                             <td>{{ row.cnt_name }}</td>
                                                             <td>{{ row.po_qty }}</td>
-                                                            <td>{{ row.selling_fob }}</td>
+                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
                                                             <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
                                                             <!-- <td>{{ row.ex_fty }}</td> -->
                                                             <td>{{ row.action_type }}</td>
@@ -346,6 +361,14 @@
                                                     <template v-if="logInfo.data.expected_data && logInfo.data.expected_data.length == 0">
                                                         <tr>
                                                             <td class="text-center" colspan="19"><h4>No data found!</h4></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else-if="logInfo.data.expected_data && logInfo.data.expected_data.length > 1">
+                                                        <tr>
+                                                            <td class="text-center" colspan="6"><h4>Total</h4></td>
+                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.exfac_total).toFixed(2) || 0 }}</h4></td>
+                                                            <td class="text-center" colspan="12"></td>
+
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -397,7 +420,7 @@
                                                             <td>{{ row.cnt_name }}</td>
                                                             <td nowrap="">{{ row.po_ex_fty }}</td>
                                                             <td>{{ row.po_qty }}</td>
-                                                            <td>{{ row.selling_fob }}</td>
+                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
                                                             <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
                                                             <td>{{ row.action_type }}</td>
                                                             <td>{{ row.po_qty_old }}</td>
@@ -414,6 +437,14 @@
                                                     <template v-if="logInfo.data.value_data && logInfo.data.value_data.length == 0">
                                                         <tr>
                                                             <td class="text-center" colspan="18"><h4>No data found!</h4></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else-if="logInfo.data.value_data && logInfo.data.value_data.length > 1">
+                                                        <tr>
+                                                            <td class="text-center" colspan="7"><h4>Total</h4></td>
+                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.value_total).toFixed(2) || 0 }}</h4></td>
+                                                            <td class="text-center" colspan="12"></td>
+
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -482,6 +513,7 @@ export default {
             log_fields: {
                 from_date:'',
                 to_date:'',
+                last_run_date:'',
             },
             fields: {
                 report_type: "sales_contract_monitoring",

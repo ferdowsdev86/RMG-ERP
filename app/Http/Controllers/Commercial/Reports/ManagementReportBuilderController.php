@@ -5485,6 +5485,7 @@ class ManagementReportBuilderController extends Controller
             $endDate = date('Y-m-d', strtotime($request->to_date));
             $lastRunDate = date('Y-m-d', strtotime($request->last_run_date));
             $getPoIds = $request->po_ids;
+            $getInvoicePoIds = $request->bl_po_ids;
             /*$getPoLog = DB::table('activity_log as a')
                 ->select(
                     'p.po_no', 'a.subject_id as po_id', 'a.description as action_type', 'a.properties',
@@ -5778,6 +5779,82 @@ class ManagementReportBuilderController extends Controller
             $getPoValue = array_merge($getPoCreateUpdate, $getPoDelete);
 
             // invoice part
+            $getInvoiceData = DB::table('activity_log as a')
+                ->select(
+                    'p.po_id',
+                    'p.po_no',
+                    'p.po_ex_fty',
+                    'ecpi.inv_qty as po_qty',
+                    'ecpi.unit_price as selling_fob',
+                    'a.created_at',
+                    DB::raw("ecpi.inv_qty*ecpi.unit_price as total_value"),
+                    
+                    // unquoted old/new ex-factory values
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')) AS ex_factory_date_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')) AS ex_factory_date_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')) AS bl_date_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')) AS bl_date_new"),
+                    // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.dad_status')) AS dad_status_old"),
+                    // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.dad_status')) AS dad_status_new"),
+                    
+                    DB::raw("'' AS rdt_date_old"),
+                    DB::raw("'' AS rdt_date_new")
+                )
+                ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.subject_id', 'ecpi.export_master_id')
+                ->leftJoin('mr_purchase_order as p', 'ecpi.mr_purchase_order_id', 'p.po_id')
+                // ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                // ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->where('a.log_name', 'export_invoice')
+                ->where(function ($q) {
+                    $q->whereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
+                        )
+                        ->orWhereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
+                        );
+                        // ->orWhereRaw(
+                        //     "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.dad_status')) = '1'"
+                        // );
+                })
+                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                    $q->whereNotIn('p.po_id', $getInvoicePoIds);
+                })
+                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->get()
+                ->toArray();
+            // dd($getInvoicePoIds, collect($getInvoiceData)->where('po_no', '101101'));
+
+            $getRdtData = DB::table('mbmcomm.cm_bank_advice_child as bac')
+                ->select(
+                    'p.po_no',
+                    'p.po_ex_fty',
+                    'ecpi.po_qty',
+                    'ecpi.inv_qty',
+                    'ecpi.unit_price as selling_fob',
+                    'bac.created_at',
+                    DB::raw("ecpi.inv_qty*ecpi.unit_price as total_value"),
+                    
+                    // unquoted old/new ex-factory values
+                    DB::raw("'' AS ex_factory_date_old"),
+                    DB::raw("'' AS ex_factory_date_new"),
+                    DB::raw("'' AS bl_date_old"),
+                    DB::raw("'' AS bl_date_new"),
+                    // DB::raw("'' AS dad_status_old"),
+                    // DB::raw("'' AS dad_status_new"),
+                    
+                    DB::raw("'' AS rdt_date_old"),
+                    'bac.created_at as rdt_date_new'
+                )
+                ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'bac.export_master_id', 'ecpi.export_master_id')
+                ->leftJoin('mr_purchase_order as p', 'ecpi.mr_purchase_order_id', 'p.po_id')
+                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                    $q->whereNotIn('p.po_id', $getInvoicePoIds);
+                })
+                ->whereDate('bac.created_at', '>', $lastRunDate)
+                ->get()
+                ->toArray();
+            $getInvData = array_merge($getInvoiceData, $getRdtData);
+            // dd($getInvData);
 
             // dd($getPoValue);
             $data['type'] = 'success'; 
@@ -5785,9 +5862,11 @@ class ManagementReportBuilderController extends Controller
             [
                 'expected_data' => $getPoExfac,
                 'value_data' => $getPoValue,
+                'invoice_data' => $getInvData,
                 'summary' => [
                     'exfac_total' => collect($getPoExfac)->sum('total_value')??0,
-                    'value_total' => collect($getPoValue)->sum('total_value')??0
+                    'value_total' => collect($getPoValue)->sum('total_value')??0,
+                    'invoice_total' => collect($getInvData)->sum('total_value')??0
                 ],
             ];
         } catch (\Exception $e) {

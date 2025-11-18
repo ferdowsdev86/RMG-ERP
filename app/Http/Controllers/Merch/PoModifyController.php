@@ -16,6 +16,7 @@ use App\Models\Merch\MrPoOperationNCost;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Repository\Merch\PoRepository;
+use Spatie\PdfToText\Pdf;
 use App\User;
 use DB, Validator;
 
@@ -600,7 +601,7 @@ class PoModifyController extends Controller
                 return $data;
             }
             $orderInfo = DB::table('mr_order_entry as o')
-                ->select('o.order_id', 'ms.se_name')
+                ->select('o.order_id', 'ms.se_name', 'o.mr_buyer_b_id')
                 ->where('o.order_id', $getPo->mr_order_entry_order_id)
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_season as ms', 's.mr_season_se_id', 'ms.se_id')
@@ -613,6 +614,7 @@ class PoModifyController extends Controller
                 return $q;
             });
             $request->order_id = $orderInfo->order_id;
+            $request->buyer_id = $orderInfo->mr_buyer_b_id;
             $request->season_code = $orderInfo->se_name;
             // dd($request, $getPo);
             // Split PO
@@ -722,13 +724,31 @@ class PoModifyController extends Controller
                 $data['message'] = 'Only PDF file Allowed';
                 return $data;
             }
-            $parser = new \Smalot\PdfParser\Parser();
-            $pdf = $parser->parseFile($request->file($fileName));
-            $pages = $pdf->getPages();
-            $fileData = $this->poService->levisSizeBreakDownFormat($pages, $request, 'single', $file, 'updated');
+
+            if($request->buyer_id == 68) {
+                $parser = new \Smalot\PdfParser\Parser();
+                $pdf = $parser->parseFile($request->file($fileName));
+                $pages = $pdf->getPages();
+                $fileData = $this->poService->levisSizeBreakDownFormat($pages, $request, 'single', $file, 'updated');
+            } elseif($request->buyer_id == 197){
+                if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                    $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
+                }else{
+                    $path = '/usr/bin/pdftotext';
+                }
+                $texts = (new Pdf($path))
+                    ->setPdf($request->file($fileName))
+                    ->text();
+                $fileData = $this->poService->centricSizeBreakDownFormat($texts, $request, $file, 'updated');
+            } else{
+                $data['message'] = 'This buyer PDF not Develop';
+                return $data;
+            }
+            
             if($fileData['type'] == 'error'){
                 return $fileData;
             }
+            // dd($fileData);
             // 
             $oldSizeGroup = collect($request->size_group)->pluck('mr_product_size_id', 'size_name');
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');

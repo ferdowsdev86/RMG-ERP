@@ -524,6 +524,14 @@
                 ></WarehouseFabricSummary>
             </div>
             <!-- End :: Warehouse Fabric Summary -->
+             <!-- Start :: Headcut Report -->
+             <div v-else-if="fields.report_type === 'headcut_report'">
+                <HeadcutReport
+                    :item="getData"
+                    :fields="fields"
+                ></HeadcutReport>
+            </div>
+            <!-- End :: Headcut Report -->
              <!-- Start :: Fabric Current Inventory Summary -->
              <div v-else-if="fields.report_type === 'fabric_current_inventory'">
                 <FabricCurrentInventorySummary
@@ -1008,6 +1016,7 @@ import UpdatedRollDetailsReport from "./UpdatedRollDetailsReport";
 import ERPStock from "./ERPStock";
 import ERPReturnReport from "./ERPReturnReport";
 import WarehouseFabricSummary from "./WarehouseFabricSummary";
+import HeadcutReport from "./HeadcutReport.vue";
 import FabricReturn from "./FabricReturn";
 import FabricCurrentInventorySummary from "./FabricCurrentInventorySummary";
 import FabricDeliveryReport from "./FabricDeliveryReport.vue";
@@ -1031,7 +1040,9 @@ export default {
         UpdatedRollDetailsReport,
         ERPStock,
         ERPReturnReport,
-        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn,FabricCurrentInventorySummary,
+        ERPIssueReceiveReport,WarehouseFabricSummary,
+        HeadcutReport,
+        FabricReturn,FabricCurrentInventorySummary,
         FabricReconcilitionReport,
         FabricTransactionReport
     },

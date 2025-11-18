@@ -22,6 +22,10 @@ class McatItem extends Model
     protected static $logOnlyDirty = true;
     protected static $logAttributes = ['mcat_id','item_name','item_code','dependent_on','mr_material_sub_cat_id','description','tab_index','debit_account'];
 
+	const ITEM_FABRIC = 23;
+	const ITEM_POCKETING = 24;
+	const ITEM_INTERLINING = 58;
+
 	protected static function boot() {
         parent::boot();
         static::creating(function ($model) {

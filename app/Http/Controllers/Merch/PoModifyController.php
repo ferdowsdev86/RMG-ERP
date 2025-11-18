@@ -64,7 +64,7 @@ class PoModifyController extends Controller
             $data['totalPoQty'] = collect($poSizeQty)->sum("qty");
             // file upload flag
             $data['upload_flag'] = 0;
-            $existBuyer = [68];
+            $existBuyer = [68,197];
             if(in_array($order->mr_buyer_b_id, $existBuyer)){
                 $data['upload_flag'] = 1;
             }

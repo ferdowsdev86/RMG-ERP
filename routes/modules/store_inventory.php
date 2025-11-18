@@ -66,6 +66,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::patch('four-point-inspection/mark-as-binable', 'ReportBuilderController@markAsBinable');
         Route::post('roll-informations', 'ReportBuilderController@rollInformations');
+
+        Route::get('get-roll-informations', 'ReportBuilderController@getRollInformations');
     });
 
     // search

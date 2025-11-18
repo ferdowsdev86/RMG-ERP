@@ -190,49 +190,94 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
     </thead>
     <tbody>
-        @foreach ($export['inspection_data'] as $index => $row)
 
-        <tr>
-            <td style="border: solid;"><b>{{ $row->challan_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->stl_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
-            <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $row->aw_clr_name }} {{ $row->aw_clr_addt_name }}</b></td>
-            <td style="border: solid;"><b>{{ $row->inv_yds }}</b></td>
-            <td style="border: solid;"><b>{{ $row->inv_mtr }}</b></td>
-            <td style="border: solid;"><b>{{ $row->lot_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->cutable_width }}</b></td>
-            <td style="border: solid;"><b>{{ $row->act_width }}</b></td>
-            @foreach ($row->wash_data as $w_i=>$wash )
+        @php
+    // Group by shrinkage_group first, then by shade
+    $grouped = collect($export['inspection_data'])
+                ->groupBy('shrinkage_group')
+                ->map(function ($group) {
+                    return $group->groupBy('shade');
+                });
+
+    $firstUnit = data_get($export['inspection_data']->first(), 'unit_id');
+    $showPackageBin = $firstUnit != 3;
+@endphp
+
+    @foreach ($grouped as $shrinkageGroup => $shades)
+        @php
+            $totalRowsInGroup = $shades->flatten(1)->count();
+        @endphp
+
+        @foreach ($shades as $shade => $rows)
             @php
-            $wash=collect($wash);
+                $shadeRowCount = $rows->count();
             @endphp
-            <td style="border: solid;"><b>{{ $wash['before_wash_length'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['before_wash_width'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['length_1'] }}</b></td>
-            {{-- <td style="border: solid;"><b>{{ $wash['length_2'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['length_3'] }}</b></td> --}}
-            <td style="border: solid;"><b>{{ $wash['width_1'] }}</b></td>
-            {{-- <td style="border: solid;"><b>{{ $wash['width_2'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['width_3'] }}</b></td> --}}
-            <td style="border: solid;"><b>{{ $wash['avg_length'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['avg_width'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['shrinkage_length'] }}</b></td>
-            <td style="border: solid;"><b>{{ $wash['shrinkage_width'] }}</b></td>
+
+            @foreach ($rows as $index => $row)
+                <tr>
+                    <td style="border: solid;"><b>{{ $row->challan_no }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->stl_no }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
+                    <td style="border: solid;">
+                        <b>{{ $row->art_name }}</b><br>
+                        <b>{{ $row->aw_clr_name }} {{ $row->aw_clr_addt_name }}</b>
+                    </td>
+                    <td style="border: solid;"><b>{{ $row->inv_yds }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->inv_mtr }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->lot_no }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->cutable_width }}</b></td>
+                    <td style="border: solid;"><b>{{ $row->act_width }}</b></td>
+
+                    {{-- Wash Data - Safely get first wash record --}}
+                    @php
+                        $wash = $row->wash_data && $row->wash_data->count() > 0
+                                ? collect($row->wash_data->first())
+                                : collect([]);
+                    @endphp
+
+                    <td style="border: solid;"><b>{{ $wash->get('before_wash_length', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('before_wash_width', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('length_1', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('width_1', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('avg_length', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('avg_width', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('shrinkage_length', '-') }}</b></td>
+                    <td style="border: solid;"><b>{{ $wash->get('shrinkage_width', '-') }}</b></td>
+
+                    {{-- Shrinkage Group - Only on first row of entire group --}}
+                    @if($loop->parent->first && $loop->first)
+                        <td style="border: solid; vertical-align: middle; text-align: center;" rowspan="{{ $totalRowsInGroup }}">
+                            <b>{{ $shrinkageGroup ?: 'N/A' }}</b>
+                        </td>
+                    @endif
+
+                    {{-- Shade - Only on first row of this shade --}}
+                    @if($loop->first)
+                        <td style="border: solid; vertical-align: middle; text-align: center;" rowspan="{{ $shadeRowCount }}">
+                            <b>{{ $shade ?: 'N/A' }}</b>
+                        </td>
+                    @endif
+
+                    <td style="border: solid;"></td>
+
+                    @if($showPackageBin)
+                        <td style="border: solid;"><b>{{ $row->package ?? '' }}</b></td>
+                        @if(isset($row->bin_name))
+                            <td style="border: solid;"><b>{{ $row->bin_name }}</b></td>
+                        @elseif($loop->first)
+                            <td style="border: solid;"></td>
+                        @endif
+                    @endif
+
+                    <td style="border: solid;"><b>{{ $row->remarks ?? '' }}</b></td>
+                </tr>
             @endforeach
-            <td style="border: solid;"><b>{{ $row->shrinkage_group }}</b></td>
-            <td style="border: solid;"><b>{{ $row->shade }}</b></td>
-            <td style="border: solid;"><b></b></td>
-            @if($export['inspection_data'][0]->unit_id != 3)
-                <td style="border: solid;"><b>{{ $row->package }}</b></td>
-                @if (isset($row->bin_name))
-                <td style="border: solid;"><b>{{ $row->bin_name }}</b></td>
-                @endif
-            @endif
-            <td style="border: solid;"><b>{{ $row->remarks }}</b></td>
-        </tr>
         @endforeach
+    @endforeach
+
+       
         <tr>
             <td colspan="4"></td>
             <td style="border: solid; text-align:center;"><b>Shade</b></td>
@@ -265,7 +310,3 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
     </tbody>
 
 </table>
-@php
-// dd('🤪');
-// dd($export['inspection_data']);
-@endphp

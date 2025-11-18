@@ -4880,7 +4880,7 @@ class ReportBuilderController extends Controller
             // ->groupBy('stage')->map(function ($item) {
             //     return $item->keyBy('roll');
             // });
-                rdump($openingPlusReceive);
+                // rdump($openingPlusReceive);
             // // Opening + Receive
             // $openingPlusReceive = $opening->mapWithKeys(function ($group, $stage) use ($receive) {
             //     $result = $group;
@@ -4972,7 +4972,7 @@ class ReportBuilderController extends Controller
             // });
             // dump(DB::getQueryLog());
             //     dump('---');
-                rdump($rollIssue);
+                // rdump($rollIssue);
 
             $currentGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
                 ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
@@ -5128,15 +5128,15 @@ class ReportBuilderController extends Controller
 
             // rdump($openingPlusReceive[25112011854]); rdump($issue[25112011854]);
 
-            rdump("opening count: " . $openingPlusReceive->count());rdump("opening yds: ".$openingPlusReceive->sum('qty'));
+            // rdump("opening count: " . $openingPlusReceive->count());rdump("opening yds: ".$openingPlusReceive->sum('qty'));
             $closing = $openingPlusReceive->diffKeys($issue);
 
             
-            rdump("issuing count: " . $issue->count());rdump("issuing yds: ".$issue->sum('qty'));
-            rdump($closing);
+            // rdump("issuing count: " . $issue->count());rdump("issuing yds: ".$issue->sum('qty'));
+            // rdump($closing);
 
 
-            rdump("closing count: " . $closing->count());rdump("closing yds: ".$closing->sum('qty'));
+            // rdump("closing count: " . $closing->count());rdump("closing yds: ".$closing->sum('qty'));
             $closing = $closing->groupBy('stage')->map(function ($item) {
                 return $item->keyBy('roll');
             });
@@ -5145,7 +5145,7 @@ class ReportBuilderController extends Controller
             $total = $closing->map(fn($q) => round($q->sum('qty'), 2));
             $count = $closing->map(fn($q) => $q->count());
             
-            rdd($count, $total);
+            // rdd($count, $total);
             
             
             

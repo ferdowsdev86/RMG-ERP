@@ -301,7 +301,7 @@ class PoModifyController extends Controller
                     break;
                 }
                 $existingSize = $poSizeNameWiseQty[$exSizeName]??null;
-                if($existingSize == null && $size_value->qty == 0) {
+                if($existingSize == null || $size_value->qty == 0) {
                     continue;
                 }
 
@@ -320,7 +320,7 @@ class PoModifyController extends Controller
             if($getPo->po_no != $input['po_no']) {
                 $sizeQtyChangeFlag = 1;
             }
-
+            
             if ($sizeQtyChangeFlag == 1 && $getPo->cutting_status == 1) {
                 $data['message'] = 'PO ('.$getPo->po_no.') Already Cutting Plan and this file PO size/qty change, If you any update contract Cutting Department!';
                 return $data;
@@ -469,8 +469,8 @@ class PoModifyController extends Controller
             // check order qty < po qty
             
             $getOrdPo = DB::table('mr_purchase_order')
-            ->where('mr_order_entry_order_id', $input['order_id'])
-            ->sum('po_qty')??0;
+                ->where('mr_order_entry_order_id', $input['order_id'])
+                ->sum('po_qty')??0;
             $poSum = (int)$getOrdPo + (int)$input['po_qty'];
 
             if((int)$poSum > (int)$getOrd->order_qty){

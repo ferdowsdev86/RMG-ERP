@@ -172,7 +172,7 @@
 </template>
 <script>
 export default {
-    name: "NoneItem",
+    name: "ColorSizeItem",
     props: {
         item: {
             type: Object,

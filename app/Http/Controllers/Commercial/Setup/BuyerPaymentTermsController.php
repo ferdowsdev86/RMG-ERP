@@ -65,8 +65,15 @@ class BuyerPaymentTermsController extends Controller
             $buyer = MrBuyer::with('country_ageing')->findOrFail($request->id);
             if($buyer->update(['ageing' => $request->ageing]))
             {
-                $countries = collect($request->countries)->where('ageing','>',0)->mapWithKeys(fn ($cnt) => [
-                    $cnt['country_id'] => ['ageing' => $cnt['ageing']]
+                $countries = collect($request->countries)->whereNotNull('country_id')->filter(function($cnt) {
+                    return $cnt['ageing'] > 0 || $cnt['shipmode_sea'] > 0 || $cnt['shipmode_air'] > 0 || $cnt['shipmode_sea_air'] > 0;
+                })->mapWithKeys(fn ($cnt) => [
+                    $cnt['country_id'] => [
+                        'ageing' => $cnt['ageing'],
+                        'shipmode_sea' => $cnt['shipmode_sea'],
+                        'shipmode_air' => $cnt['shipmode_air'],
+                        'shipmode_sea_air' => $cnt['shipmode_sea_air'],
+                    ]
                 ])
                 ->toArray();
                 $buyer->country_ageing()->sync($countries);
@@ -87,7 +94,7 @@ class BuyerPaymentTermsController extends Controller
     public function countryWiseAgeingData(int $buyer_id)
     {
         $data = DB::table('mbmcomm.buyer_country_wise_ageing')
-        ->selectRaw("country_id,ageing")
+        ->selectRaw("country_id,ageing,shipmode_sea,shipmode_air,shipmode_sea_air")
         ->where('buyer_id',$buyer_id)
         ->orderBy('id','asc')
         ->get()->map(function($q) {
@@ -101,7 +108,7 @@ class BuyerPaymentTermsController extends Controller
             if(count($exportCountries) > 0)
             {
                 foreach ($exportCountries as $cnt_id) {
-                    $data[] = (Object)['country_id' => $cnt_id,'ageing' => null,'edit' => false];
+                    $data[] = (Object)['country_id' => $cnt_id,'ageing' => null,'shipmode_sea' => null,'shipmode_air' => null,'shipmode_sea_air' => null,'edit' => false];
                 }
             }
         }

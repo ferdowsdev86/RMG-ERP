@@ -67,15 +67,17 @@ class JobCardRepository
         $data['lock'] = monthly_activity_close($lock);
         if($data['lock'] == 1) {
             // check modify
-            if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
-                $checkModifyAtt = DB::table('hr_salary_modify_log')
-                    ->where('unit_id', $value['as_unit_id'])
-                    ->where('s_month', $value['month'])
-                    ->where('s_year', $value['year'])
-                    ->where('status', 2)
-                    ->exists();
-                if($checkModifyAtt) {
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $value['as_unit_id'])
+                ->where('s_month', $value['month'])
+                ->where('s_year', $value['year'])
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
                     $value['tb'] = 'hr_att_modification';
+                } elseif($value['params_tb'] == 'mode') {
+                    $value['tb'] = $row['tableName'];
                 }
             }
         }

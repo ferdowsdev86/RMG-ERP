@@ -3414,7 +3414,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
                 ->join('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.ship_mode_id,
                     (CASE WHEN epo.hub_export_master_id IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END) as invoice_no,
                     e.invoice_date,epo.value,e.bl_date,a.rdt, a.rim_value, a.bank_id,e.ex_factory_date,epo.inv_qty,epo.unit_price,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,
@@ -3430,10 +3430,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                 ")
                 ->whereRaw("a.rdt BETWEEN ? AND ?",[$from_date,$to_date])
                 ->when($unit_id != '',function($q) use ($unit_id){
@@ -3464,7 +3480,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
-                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ex_factory_date,epo.inv_qty,epo.unit_price,e.ship_mode_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,e.is_hub,epo.hub_export_master_id,
                     (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
@@ -3478,10 +3494,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                 ")
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('o.unit_id',$unit_id);
@@ -3507,7 +3539,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                 ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                    e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                     e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,epo.hub_export_master_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3522,9 +3554,21 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + mb.ageing) DAY) as invoice_expected_dt,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     null as bl_expected_dt
                     ")
                     ->when($unit_id != '',function($q) use ($unit_id){
@@ -3537,7 +3581,11 @@ class ManagementReportBuilderController extends Controller
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->whereNull('e.bl_date')
                     // ->where('e.dad_status',2)
-                    ->whereRaw(" DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$startDate,$endDate])
+                    ->whereRaw(" DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$startDate,$endDate])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
 
@@ -3552,7 +3600,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 // ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                 ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                    e.dad_status,e.invoice_no,epo.value,e.bl_date,null as rdt, null as rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,null as rdt, null as rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                     e.ex_factory_date,epo.inv_qty,epo.unit_price,e.is_hub,epo.hub_export_master_id,
                     DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
                     (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3567,10 +3615,26 @@ class ManagementReportBuilderController extends Controller
                     WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                    COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY)as bl_expected_dt
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY)as bl_expected_dt
                 ")
                     ->when($unit_id != '',function($q) use ($unit_id){
                         $q->where('o.unit_id',$unit_id);
@@ -3582,7 +3646,11 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
-                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE(ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
 
@@ -3600,7 +3668,7 @@ class ManagementReportBuilderController extends Controller
                     ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                     ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                     ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                        e.dad_status,e.invoice_no,epo.value,e.hub_ex_factory_date as bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                        e.dad_status,e.invoice_no,epo.value,e.hub_ex_factory_date as bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                         e.hub_ex_factory_date as ex_factory_date,epo.inv_qty,epo.unit_price,
                         DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
                         (CASE WHEN e.is_hub=1 THEN COALESCE(epo.inv_qty-IFNULL(epo.transfer_qty,0),0) WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
@@ -3615,10 +3683,26 @@ class ManagementReportBuilderController extends Controller
                         WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                         ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                         REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                        COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (COALESCE(ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
+                        COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                        DATE_ADD(e.hub_ex_factory_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt
                     ")
                     ->when($unit_id != '',function($q) use ($unit_id){
                         $q->where('o.unit_id',$unit_id);
@@ -3631,7 +3715,11 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.hub_ex_factory_date')
                     ->where('e.is_hub',1)
                     ->whereNull('epo.hub_export_master_id')
-                    ->whereRaw("DATE_ADD(e.hub_ex_factory_date, INTERVAL COALESCE(ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereRaw("DATE_ADD(e.hub_ex_factory_date, INTERVAL COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->orderBy('x.po_ex_fty','asc')
                     ->get())->where('exp_qty','>',1);
 
@@ -3664,7 +3752,7 @@ class ManagementReportBuilderController extends Controller
                     ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
                     ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
                     ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
-                        e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                        e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                         e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,
                         DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
                         (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'yes' as failed_status,
@@ -3679,11 +3767,31 @@ class ManagementReportBuilderController extends Controller
                         WHEN mb.b_shortname = 'K&F' THEN 'KNF'
                         ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                         REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
-                        COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                        DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE(ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
-                        DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,epo.id as epo_id,
+                        COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                            DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+                            DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,epo.id as epo_id,
                         null as bl_expected_dt
                         ")
                         ->when($unit_id != '',function($q) use ($unit_id){
@@ -3699,7 +3807,11 @@ class ManagementReportBuilderController extends Controller
                         // ->where(function($q){
                         //     $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
                         // })
-                        ->whereRaw("DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 +COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
+                        ->whereRaw("DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 +COALESCE((CASE 
+                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
                         ->orderBy('x.po_ex_fty','asc')
                         ->get())->map(function($q){
                             if($q->epo_id && empty($q->export_id))
@@ -3802,14 +3914,22 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
                 'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
                 'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
-                DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE(ba.ageing,mr_buyer.ageing,0)) DAY) as expected_dt"),
+                DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mr_buyer.ageing,0)) DAY) as expected_dt"),
 
                 )
                 ->whereNotNull('e.bl_date')
                 ->where('e.dad_status',2)
                 ->whereIn('e.lc_type',[1,2])
                 ->where([['po.is_closed','<>',1],['po.close_type','<>',1],['po.sample_courier_document','<>',1]])
-                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (7+COALESCE(ba.ageing,mr_buyer.ageing,0)) DAY) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
+                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (7+COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mr_buyer.ageing,0)) DAY) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('h.hr_unit_id',$unit_id);
                 })
@@ -3911,9 +4031,12 @@ class ManagementReportBuilderController extends Controller
 
             $courier_order_data = collect($order_data)->where('sample_courier_document',1);
             $order_data = collect($order_data)->where('sample_courier_document','<>',1);
+            $getShipMode = DB::table('mbmcomm.setup_shipping_mode')
+                ->pluck('shipping_mode_name', 'id');
+
             //    dd(collect($master_data)->where('po_id',44443));
             $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
-            $from_date, $to_date,$poHistory){
+            $from_date, $to_date,$poHistory, $getShipMode){
                 $po = $q->first();
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
@@ -3961,7 +4084,7 @@ class ManagementReportBuilderController extends Controller
 
                 $po_data->total_invoice_qty = $po->total_invoice_qty;
                 $po_data->invoice_value = $po->invoice_value;
-
+                $po_data->ship_mode = $getShipMode[$po->ship_mode_id]??null;
 
                 // $max_inv_qty = $q->where('export_master_id','<>',0)->max('inv_qty');
 
@@ -4005,7 +4128,6 @@ class ManagementReportBuilderController extends Controller
                     $po_data->rim_value = $po->rim_value;
                     $po_data->invoice_no = $po->invoice_no;
                 }
-
 
                 if($po_data->rdt)
                 {
@@ -4312,6 +4434,7 @@ class ManagementReportBuilderController extends Controller
                         $po['table_sl'] = 2;
                     }
                     $po['actual_po_qty'] = $po['qty'];
+                    $po['ship_mode'] = $getShipMode[$po['ship_mode_id']]??null;
                     $po['serial'] = $totalInvBlCount++;
                     $serial = $po['serial'];
                     $poDetails[] = $po;
@@ -5351,5 +5474,404 @@ class ManagementReportBuilderController extends Controller
         } catch (\Exception $e) {
             return [];
         }
+    }
+
+    public function poInvLog(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $startDate = date('Y-m-d', strtotime($request->from_date));
+            $endDate = date('Y-m-d', strtotime($request->to_date));
+            $lastRunDate = date('Y-m-d', strtotime($request->last_run_date));
+            $getPoIds = $request->po_ids;
+            $getInvoicePoIds = $request->bl_po_ids;
+            /*$getPoLog = DB::table('activity_log as a')
+                ->select(
+                    'p.po_no', 'a.subject_id as po_id', 'a.description as action_type', 'a.properties',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->where('log_name', 'po')
+                ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->where(function ($q) {
+                    $q->whereRaw("JSON_EXTRACT(properties, '$.attributes.po_qty') != JSON_EXTRACT(properties, '$.old.po_qty')")
+                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.selling_fob') != JSON_EXTRACT(properties, '$.old.selling_fob')")
+                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.po_ex_fty') != JSON_EXTRACT(properties, '$.old.po_ex_fty')");
+                })
+                ->orderBy('a.subject_id', 'asc')
+                ->get();*/
+            // running po
+            
+            /*$getPoIds = DB::table('mr_purchase_order as p')
+                ->select(
+                    'p.po_id'
+                )
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate])
+                ->pluck('po_id')->unique()->values();*/
+            /*$getPoIds = function ($q) use ($startDate, $endDate) {
+                $q->select('p2.po_id')
+                  ->from('mr_purchase_order as p2')
+                  ->leftJoin('mr_order_entry as o2', 'p2.mr_order_entry_order_id', '=', 'o2.order_id')
+                  ->leftJoin('mr_buyer as mb2', 'o2.mr_buyer_b_id', '=', 'mb2.b_id')
+                  ->leftJoin('mr_country as des2', 'p2.po_delivery_country', '=', 'des2.cnt_id')
+                  ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba2', function ($join) {
+                      $join->on('ba2.buyer_id', '=', 'o2.mr_buyer_b_id')
+                           ->on('ba2.country_id', '=', 'des2.cnt_id');
+                  })
+                  // compute expected_dt from p2.po_ex_fty column
+                  ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p2.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba2.ageing, mb2.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate]);
+            };*/
+            
+            // expected
+            $expectedExpr = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+            $expectedExprNew = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+            $poQtyOldExpr = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty'))";
+            $sellOldExpr  = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob'))";
+
+            $getPoExfac = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    'p.po_no',
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'p.po_ex_fty',
+                    'mb.b_shortname',
+                    // 'p.po_qty',
+                    // 'p.selling_fob',
+                    'a.created_at',
+
+                    // DB::raw("p.po_qty*p.selling_fob as total_value"),
+                    DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    DB::raw("COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) AS po_qty"),
+                    DB::raw("COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob) AS selling_fob"),
+                    // unquoted old/new ex-factory values
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                    // computed expected date (aliased)
+                    DB::raw("$expectedExpr AS expected_dt"),
+                    DB::raw("$expectedExprNew AS expected_dt_new"),
+                    // show how many days are added (10 + ageing)
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->when(!empty($getPoIds), function ($q) use ($getPoIds) {
+                    $q->whereNotIn('p.po_id', $getPoIds);
+                })
+                ->where('a.log_name', 'po')
+                // only rows where ex-factory actually changed
+                ->whereRaw("
+                    JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
+                    != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
+                ")
+                // ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->whereDate('a.created_at', '>', $lastRunDate)
+                // filter by the computed expected_dt via HAVING (exclude NULL expected_dt)
+                ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get();
+            // dd($getPoExfac);
+            $expectedValue = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(p.po_ex_fty, ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+            $getPoCreateUpdate = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    'p.po_no',
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'mb.b_shortname',
+                    'p.po_ex_fty',
+                    // 'p.po_qty',
+                    // 'p.selling_fob',
+                    'a.created_at',
+                    // DB::raw("(COALESCE(p.po_qty,0) * COALESCE(p.selling_fob,0)) as total_value"),
+                    DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    DB::raw("COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) AS po_qty"),
+                    DB::raw("COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob) AS selling_fob"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                    DB::raw("$expectedValue AS expected_dt"),
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->where('a.log_name', 'po')
+                ->where(function ($q) {
+                    // update where po_qty or selling_fob changed (treat empty as NULL)
+                    $q->where(function ($q2) {
+                        $q2->whereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') != NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')), '')")
+                           ->orWhereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')), '') != NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')), '')");
+                    })
+                    // OR created event where attributes.po_qty exists and > 0
+                    ->orWhere(function ($q3) {
+                        $q3->where('a.description', 'created')
+                           ->whereRaw("NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') IS NOT NULL")
+                           ->whereRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS SIGNED) > 0");
+                    });
+                })
+                // ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->whereDate('a.created_at', '>', $lastRunDate)
+                /*->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])*/
+                ->whereRaw("
+                    DATE_ADD(
+                        STR_TO_DATE(NULLIF(p.po_ex_fty, ''), '%Y-%m-%d'),
+                        INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                    ) BETWEEN ? AND ?
+                  ", [$startDate, $endDate])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get()
+                ->toArray();
+            // dd($getPoCreateUpdate);
+            // deleted po
+            $expectedPoDel = "
+                DATE_ADD(
+                    STR_TO_DATE(
+                        NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')), ''),
+                        '%Y-%m-%d'
+                    ),
+                    INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
+                )
+            ";
+
+            $getPoDelete = DB::table('activity_log as a')
+                ->select(
+                    'o.order_code',
+                    // use JSON value for PO No and other attributes (delete log stores values in properties.attributes)
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_no')) AS po_no"),
+                    'a.subject_id as po_id',
+                    'a.description as action_type',
+                    'des.cnt_name',
+                    'mb.b_shortname',
+                    'a.created_at',
+                    // take PO details from attributes
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS po_ex_fty"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_fob"),
+                    // total_value: cast strings to decimal then multiply
+                    DB::raw("(
+                        COALESCE(
+                            CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '') AS DECIMAL(18,4)),
+                            0
+                        ) * COALESCE(
+                            CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')), '') AS DECIMAL(18,4)),
+                            0
+                        )
+                    ) AS total_value"),
+                    // old/new mapping: _old from $.old, _new from $.attributes
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_old"),
+                    DB::raw("$expectedPoDel AS expected_dt"),
+                    DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
+                )
+                // join mr_order_entry on JSON mr_order_entry_order_id = o.order_id
+                ->leftJoin(
+                    'mr_order_entry as o',
+                    DB::raw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.mr_order_entry_order_id')) AS UNSIGNED)"),
+                    '=',
+                    'o.order_id'
+                )
+                // join buyer via order_entry
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', '=', 'mb.b_id')
+                // join country using po_delivery_country from JSON attributes (cast to unsigned to match des.cnt_id)
+                ->leftJoin(
+                    'mr_country as des',
+                    DB::raw("CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_delivery_country')), '') AS UNSIGNED)"),
+                    '=',
+                    'des.cnt_id'
+                )
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
+                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
+                         ->on('ba.country_id', '=', 'des.cnt_id');
+                })
+                ->where('a.log_name', 'po')
+                ->where('a.description', 'deleted')
+                // ->whereBetween('a.created_at', [$startDate, $endDate])
+                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
+                    $startDate,
+                    $endDate
+                ])
+                ->orderBy('a.subject_id', 'asc')
+                ->orderBy('a.created_at', 'asc')
+                ->get()
+                ->toArray();
+
+            $getPoValue = array_merge($getPoCreateUpdate, $getPoDelete);
+
+            // invoice part
+            $getInvoiceData = DB::table('activity_log as a')
+                ->select(
+                    'p.po_id',
+                    'p.po_no',
+                    'p.po_ex_fty',
+                    'ecpi.inv_qty as po_qty',
+                    'ecpi.unit_price as selling_fob',
+                    'a.created_at',
+                    DB::raw("ecpi.inv_qty*ecpi.unit_price as total_value"),
+                    
+                    // unquoted old/new ex-factory values
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')) AS ex_factory_date_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')) AS ex_factory_date_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')) AS bl_date_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')) AS bl_date_new"),
+                    // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.dad_status')) AS dad_status_old"),
+                    // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.dad_status')) AS dad_status_new"),
+                    
+                    DB::raw("'' AS rdt_date_old"),
+                    DB::raw("'' AS rdt_date_new")
+                )
+                ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.subject_id', 'ecpi.export_master_id')
+                ->leftJoin('mr_purchase_order as p', 'ecpi.mr_purchase_order_id', 'p.po_id')
+                // ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
+                // ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
+                ->where('a.log_name', 'export_invoice')
+                ->where(function ($q) {
+                    $q->whereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
+                        )
+                        ->orWhereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
+                        );
+                        // ->orWhereRaw(
+                        //     "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.dad_status')) = '1'"
+                        // );
+                })
+                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                    $q->whereNotIn('p.po_id', $getInvoicePoIds);
+                })
+                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->get()
+                ->toArray();
+            // dd($getInvoicePoIds, collect($getInvoiceData)->where('po_no', '101101'));
+
+            $getRdtData = DB::table('mbmcomm.cm_bank_advice_child as bac')
+                ->select(
+                    'p.po_no',
+                    'p.po_ex_fty',
+                    'ecpi.po_qty',
+                    'ecpi.inv_qty',
+                    'ecpi.unit_price as selling_fob',
+                    'bac.created_at',
+                    DB::raw("ecpi.inv_qty*ecpi.unit_price as total_value"),
+                    
+                    // unquoted old/new ex-factory values
+                    DB::raw("'' AS ex_factory_date_old"),
+                    DB::raw("'' AS ex_factory_date_new"),
+                    DB::raw("'' AS bl_date_old"),
+                    DB::raw("'' AS bl_date_new"),
+                    // DB::raw("'' AS dad_status_old"),
+                    // DB::raw("'' AS dad_status_new"),
+                    
+                    DB::raw("'' AS rdt_date_old"),
+                    'bac.created_at as rdt_date_new'
+                )
+                ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'bac.export_master_id', 'ecpi.export_master_id')
+                ->leftJoin('mr_purchase_order as p', 'ecpi.mr_purchase_order_id', 'p.po_id')
+                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                    $q->whereNotIn('p.po_id', $getInvoicePoIds);
+                })
+                ->whereDate('bac.created_at', '>', $lastRunDate)
+                ->get()
+                ->toArray();
+            $getInvData = array_merge($getInvoiceData, $getRdtData);
+            // dd($getInvData);
+
+            // dd($getPoValue);
+            $data['type'] = 'success'; 
+            $data['values'] = 
+            [
+                'expected_data' => $getPoExfac,
+                'value_data' => $getPoValue,
+                'invoice_data' => $getInvData,
+                'summary' => [
+                    'exfac_total' => collect($getPoExfac)->sum('total_value')??0,
+                    'value_total' => collect($getPoValue)->sum('total_value')??0,
+                    'invoice_total' => collect($getInvData)->sum('total_value')??0
+                ],
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

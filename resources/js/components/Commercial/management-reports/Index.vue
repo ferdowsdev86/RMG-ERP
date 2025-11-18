@@ -303,7 +303,7 @@
                                     <!-- expected -->
                                     <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
                                         <div class="panel-heading">
-                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Expected Change Log</b>
+                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PO Stage Expected Change Log</b>
                                         </div>
                                         <div v-if="expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.expected_data && logInfo.data.expected_data.length > 18?'height:calc(89vh);':'height:auto;'">
                                             <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
@@ -381,7 +381,7 @@
                                     <!-- value -->
                                     <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
                                         <div class="panel-heading">
-                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="value_extend_status = !value_extend_status" :class="value_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Value Change Log</b>
+                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="value_extend_status = !value_extend_status" :class="value_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order/PO Stage Value Change Log</b>
                                         </div>
                                         <div v-if="value_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.value_data && logInfo.data.value_data.length > 18?'height:calc(89vh);':'height:auto;'">
                                             <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
@@ -454,6 +454,75 @@
                                             </table>
                                         </div>
                                     </div>
+                                    <!-- confirm -->
+                                    <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
+                                        <div class="panel-heading">
+                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Invoice Stage Value Change Log</b>
+                                        </div>
+                                        <div v-if="invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.invoice_data && logInfo.data.invoice_data.length > 18?'height:calc(89vh);':'height:auto;'">
+                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
+                                                <thead class="table-primary">
+                                                    <tr>
+                                                        <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
+                                                        <th class="text-center vertical-align" rowspan="2">PO</th>
+                                                        <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">PO Qty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Inv Qty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Unit Price</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Total Value</th>
+                                                        <!-- <th class="text-center vertical-align" rowspan="2">Action</th> -->
+                                                        <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
+                                                        <th class="text-center vertical-align" colspan="2">BL</th>
+                                                        <th class="text-center vertical-align" colspan="2">RDT</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Modify Date</th>
+                                                    </tr>
+                                                    <tr class="second-head">
+                                                        <th class="text-center vertical-align">Old</th>
+                                                        <th class="text-center vertical-align">New</th>
+                                                        <th class="text-center vertical-align">Old</th>
+                                                        <th class="text-center vertical-align">New</th>
+                                                        <th class="text-center vertical-align">Old</th>
+                                                        <th class="text-center vertical-align">New</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="logInfo.data.invoice_data" v-for="row in logInfo.data.invoice_data">
+                                                        <tr>
+                                                            <!-- <td></td> -->
+                                                            <td>{{ row.po_no }}</td>
+                                                           
+                                                            <td nowrap="">{{ row.po_ex_fty }}</td>
+                                                            <td>{{ row.po_qty }}</td>
+                                                            <td>{{ row.inv_qty }}</td>
+                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
+                                                            <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
+                                                            
+                                                            <td nowrap="">{{ row.ex_factory_date_old }}</td>
+                                                            <td nowrap="">{{ row.ex_factory_date_new }}</td>
+                                                            <td nowrap="">{{ row.bl_date_old }}</td>
+                                                            <td nowrap="">{{ row.bl_date_new }}</td>
+                                                            <td nowrap="">{{ row.rdt_date_old }}</td>
+                                                            <td nowrap="">{{ row.rdt_date_new }}</td>
+                                                            
+                                                            <td nowrap="">{{ row.created_at }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length == 0">
+                                                        <tr>
+                                                            <td class="text-center" colspan="13"><h4>No data found!</h4></td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length > 1">
+                                                        <tr>
+                                                            <td class="text-center" colspan="5"><h4>Total</h4></td>
+                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.invoice_total).toFixed(2) || 0 }}</h4></td>
+                                                            <td class="text-center" colspan="5"></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -509,6 +578,7 @@ export default {
                 data: {
                     expected_data: [],
                     value_data: [],
+                    invoice_data: [],
                 },
             },
             dialog:false,
@@ -662,6 +732,16 @@ export default {
             let data = this.$refs.Report.getData.data;
             let poData = Object.values(data.po_confirm_data.PO.data);
             this.log_fields.po_ids = poData.map(item => item.po_id);
+            // BL Stage
+            let blPoData = Object.values(data.details_data.invoice_bl_stage_data)
+                .map(item => item.po_id);
+
+            // RIM Stage
+            let rimPoData = Object.values(data.details_data.received_rim_stage_data)
+                .map(item => item.po_id);
+
+            // Merge arrays correctly
+            this.log_fields.bl_po_ids = [...blPoData, ...rimPoData];
             this.logInfo.data = [];
             $("#logViewModal").modal('show');
 

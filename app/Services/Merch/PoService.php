@@ -3358,10 +3358,14 @@ class PoService
     }
 
     // centric format
-    public function centricSizeBreakDownFormat($texts, $request)
+    public function centricSizeBreakDownFormat($texts, $request, $resquestFile = null, $resquestType=null)
     {
-        // dd($request->order_id);
-        $file = $request->file('size_color_file');
+        // dd($request);
+        if($resquestFile != null) {
+            $file = $resquestFile;
+        } else {
+            $file = $request->file('size_color_file');
+        }
         $filePath = $file->getRealPath();
 
         $scriptPath = base_path('scripts/po_file/centric_format.py');
@@ -3453,8 +3457,7 @@ class PoService
                 $summary['selling_fob'] = $size_qty['Unit Price'];
             }
         }
-        $fname = $summary['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
-        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        
         $summary['order_id'] = $request->order_id;
         $summary['po_delivery_country'] = $countryId;
         $summary['country_address'] = $countryAddress;
@@ -3464,6 +3467,16 @@ class PoService
                 strtotime('-3 days', strtotime($summary['po_ex_fty']))
             );
         }
+        
+        if($resquestType != null) {
+            return [
+                'type' => 'success',
+                'value' => $sizeQty,
+                'summary' => $summary,
+            ];
+        }
+        $fname = $summary['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
         $dataFormat['input'] = $input;
         $dataFormat['summery'] = $summary;
         $dataFormat['value'] = $sizeQty;

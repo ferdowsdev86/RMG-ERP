@@ -142,10 +142,29 @@ class BuyerLedgerController extends Controller{
             }
 
             $supplier_ob = 0;
-            if ($supplier_type == 11) {
-                $sup_info = FCLCustomer::select('opening_balance')->find($supplier_id);
-                $supplier_ob = $sup_info ? $sup_info->opening_balance : 0;
+
+            if ($supplier_type == 9) {
+                $sup_info = MrBuyer::select('opening_balance', 'balance_type')->find($supplier_id);
+
+                // Optional: check what you got
+                // dd($sup_info);
+
+                if ($sup_info) {
+                    $supplier_ob  = $sup_info->opening_balance ?? 0;
+                    $balance_type = $sup_info->balance_type ?? null;
+
+                    // Apply balance type effect
+                    if ($balance_type === 'D') {
+                        // Debit -> positive
+                        $supplier_ob = $supplier_ob;
+                    } elseif ($balance_type === 'C') {
+                        // Credit -> negative
+                        $supplier_ob = -$supplier_ob;
+                    }
+                }
             }
+
+            // dd($supplier_ob);
 
             $sl_op_bal = DB::table('pms.supplier_ledgers as sl')
             ->join('pms.entries as e', 'e.id', 'sl.entry_id')

@@ -464,8 +464,9 @@
                                                 <thead class="table-primary">
                                                     <tr>
                                                         <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
+                                                        <th class="text-center vertical-align" rowspan="2">Invoice</th>
                                                         <th class="text-center vertical-align" rowspan="2">PO</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
+                                                        
                                                         <th class="text-center vertical-align" rowspan="2">PO Qty</th>
                                                         <th class="text-center vertical-align" rowspan="2">Inv Qty</th>
                                                         <th class="text-center vertical-align" rowspan="2">Unit Price</th>
@@ -474,6 +475,13 @@
                                                         <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
                                                         <th class="text-center vertical-align" colspan="2">BL</th>
                                                         <th class="text-center vertical-align" colspan="2">RDT</th>
+                                                        <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">PO Expected</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Invoice Ex-fty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Invoice Expected</th>
+                                                        <th class="text-center vertical-align" rowspan="2">BL Ex-fty</th>
+                                                        <th class="text-center vertical-align" rowspan="2">BL Expected</th>
+                                                        <th class="text-center vertical-align" rowspan="2">Buyer Again</th>
                                                         <th class="text-center vertical-align" rowspan="2">Modify Date</th>
                                                     </tr>
                                                     <tr class="second-head">
@@ -489,9 +497,9 @@
                                                     <template v-if="logInfo.data.invoice_data" v-for="row in logInfo.data.invoice_data">
                                                         <tr>
                                                             <!-- <td></td> -->
-                                                            <td>{{ row.po_no }}</td>
-                                                           
-                                                            <td nowrap="">{{ row.po_ex_fty }}</td>
+                                                            <td nowrap>{{ row.invoice_no }}</td>
+                                                            <td nowrap>{{ row.po_no }}</td>
+
                                                             <td>{{ row.po_qty }}</td>
                                                             <td>{{ row.inv_qty }}</td>
                                                             <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
@@ -499,24 +507,36 @@
                                                             
                                                             <td nowrap="">{{ row.ex_factory_date_old }}</td>
                                                             <td nowrap="">{{ row.ex_factory_date_new }}</td>
+                                                            
                                                             <td nowrap="">{{ row.bl_date_old }}</td>
                                                             <td nowrap="">{{ row.bl_date_new }}</td>
+                                                            <!-- rdt -->
                                                             <td nowrap="">{{ row.rdt_date_old }}</td>
                                                             <td nowrap="">{{ row.rdt_date_new }}</td>
-                                                            
+                                                            <!-- po -->
+                                                            <td nowrap="">{{ row.po_ex_fty }}</td>
+                                                            <td nowrap="">{{ row.expected_dt }}</td>
+                                                            <!-- invoice -->
+                                                            <td nowrap="">{{ row.invoice_ex_fac_date }}</td>
+                                                            <td nowrap="">{{ row.invoice_expected_dt }}</td>
+                                                            <!-- bl -->
+                                                            <td nowrap="">{{ row.bl_date }}</td>
+                                                            <td nowrap="">{{ row.bl_expected_dt }}</td>
+
+                                                            <td nowrap="">{{ row.buyer_ageing_day }}</td>
                                                             <td nowrap="">{{ row.created_at }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length == 0">
                                                         <tr>
-                                                            <td class="text-center" colspan="13"><h4>No data found!</h4></td>
+                                                            <td class="text-center" colspan="20"><h4>No data found!</h4></td>
                                                         </tr>
                                                     </template>
                                                     <template v-else-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length > 1">
                                                         <tr>
                                                             <td class="text-center" colspan="5"><h4>Total</h4></td>
                                                             <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.invoice_total).toFixed(2) || 0 }}</h4></td>
-                                                            <td class="text-center" colspan="5"></td>
+                                                            <td class="text-center" colspan="14"></td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -738,7 +758,7 @@ export default {
 
             // RIM Stage
             let rimPoData = Object.values(data.details_data.received_rim_stage_data)
-                .map(item => item.po_id);
+                .flatMap(item => item.po_data.map(p => p.po_id));
 
             // Merge arrays correctly
             this.log_fields.bl_po_ids = [...blPoData, ...rimPoData];

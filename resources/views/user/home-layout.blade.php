@@ -112,7 +112,7 @@
                            @endphp
 
                            @if($employee && \Carbon\Carbon::parse($employee->as_dob)->isBirthday())
-                              <img src="{{ asset('assets/img/happy-birthday.png') }}" alt="Happy Birthday" style="width:40px;">
+                              <img src="{{ asset('assets/img/happy-birthday.png') }}" alt="Happy Birthday" style="width:52px;">
                            @endif
                          <ul class="navbar-list">
                             <li>

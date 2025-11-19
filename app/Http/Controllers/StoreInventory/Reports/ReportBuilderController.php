@@ -3407,17 +3407,17 @@ class ReportBuilderController extends Controller
             -- FABRIC
             GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") THEN sinv.roll END SEPARATOR ', ') AS fabric_roll_no,
             SUM(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") THEN sinv.remaining_qty ELSE 0 END) AS fabric_total_yds,
-            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
+            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") && sinv.remaining_qty > 0 THEN 1 END) AS fabric_roll_count,
 
             -- POCKETING
             GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") THEN sinv.roll END SEPARATOR ', ') AS pocketing_roll_no,
             SUM(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") THEN sinv.remaining_qty ELSE 0 END) AS pocketing_total_yds,
-            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
+            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") && sinv.remaining_qty > 0 THEN 1 END) AS pocketing_roll_count,
 
             -- INTERLINING
             GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN sinv.roll END SEPARATOR ', ') AS interlining_roll_no,
             SUM(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN sinv.remaining_qty ELSE 0 END) AS interlining_total_yds,
-            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
+            COUNT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") && sinv.remaining_qty > 0 THEN 1 END) AS interlining_roll_count
             ")
             // ->where('sinv.remaining_qty','>',0)
             //  ->whereNotNull('b.warehouse_id')

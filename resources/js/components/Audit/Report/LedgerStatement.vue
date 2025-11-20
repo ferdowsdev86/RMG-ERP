@@ -256,7 +256,7 @@
         </div>
       </div>
     </div>
-    <PaymentJournal
+    <JournalView
       v-if="journalModal"
       :item="journal_data"
       :entry_ids="entry_ids"
@@ -267,10 +267,11 @@
 </template>
 <script>
 import * as XLSX from "xlsx";
-import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+// import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+import JournalView from "./JournalView.vue";
 export default {
   name: "AuditLedgerStatement",
-  components: { PaymentJournal },
+  components: { JournalView },
   data() {
     return {
       loader: false,

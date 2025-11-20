@@ -45,6 +45,12 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'uses'=>'Accounts\SupplierLedgerController@index'
     ]);
 
+    Route::get('buyer-ledgers',[
+        'middleware'=>'permission:supplier-ledger-generate',
+        'as'=>'buyer.ledger',
+        'uses'=>'Accounts\BuyerLedgerController@index'
+    ]);
+
     Route::get('po-wise-entry-list',[
         'middleware'=>'permission:po-wise-entry-list',
         'as'=>'po.wise.entry.list',

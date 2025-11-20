@@ -2105,6 +2105,7 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                        <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Ship Mode</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Qty</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Export Qty</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Short Qty</th>
@@ -2134,6 +2135,7 @@
                                                         <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.ship_mode }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.po_qty) > 0?(po.actual_po_qty - po.po_qty):0 }}</td>
@@ -2172,6 +2174,7 @@
                                                             <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.ship_mode }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.po_qty) > 0?(po.actual_po_qty - po.po_qty):0 }}</td>
@@ -2211,6 +2214,7 @@
                                                             <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.ship_mode }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.qty) > 0?(po.actual_po_qty - po.qty):0 }}</td>
@@ -2245,6 +2249,7 @@
                                                             <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                            <td style="text-align: center;font-size:11px;">{{ po.ship_mode }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ po.order_qty }}</td>
                                                             <td style="text-align: center;font-size:11px;">{{ (po.actual_po_qty - po.order_qty) > 0?(po.actual_po_qty - po.order_qty):0 }}</td>
@@ -2266,7 +2271,7 @@
                                                         </tr>
                                                     </template>
                                                     <tr class="bg-primary text-white table-footer">
-                                                        <th colspan="10" style="text-align:right;"><b>Total</b></th>
+                                                        <th colspan="11" style="text-align:right;"><b>Total</b></th>
                                                         <th></th>
                                                         <th style="text-align:center;">{{parseFloat(resultData.summary.invoice_bl_qty + resultData.summary.export_receive_qty + resultData.summary.courier_stage_po_qty + resultData.summary.courier_stage_order_qty).toLocaleString('en-US')}}</th>
                                                         <th colspan="2"></th>

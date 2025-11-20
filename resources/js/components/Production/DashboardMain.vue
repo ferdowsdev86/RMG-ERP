@@ -2,31 +2,36 @@
     <div>
         <div class="row">
             <div class="col-md-12">
-                <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
-                    <div class="panel-heading d-flex justify-content-between">
-                        <h6 >Production</h6>
-                        <div>
-                            <a href="/store_inventory/gate-in-to-inventory" class="btn btn-sm btn-info mr-2" target="_blank">
-                                Stock Report
-                            </a>
-                            <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success mr-2" target="_blank">
-                                Cutting Reconciliation
-                            </a>
-                            <a
-                            :href="`/production/management-reports/builder?unit_id=1&from_date=${startOfTheMonth}&to_date=${currentDate}#tab_cutting_monitoring`"
-                            class="btn btn-sm btn-warning"
-                            target="_blank"
-                            >
-                            Cutting Monitoring
-                            </a>
-                        </div>
-                        <div class="float-right prod-unit">
-                            <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
-                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange">
-                                <span class="p-1">{{ unitList[unit-1] }}</span>
-                            </label>
+                <div class="production-header">
+                    <div class="panel mb-1">
+                        <div class="panel-heading d-flex justify-content-between border-0">
+                            <h6 >Production</h6>
+                            <div>
+                                <a href="/store_inventory/gate-in-to-inventory" class="btn btn-sm btn-info mr-2" target="_blank">
+                                    Stock Report
+                                </a>
+                                <a href="/cutting-reconciliation-report" class="btn btn-sm btn-success mr-2" target="_blank">
+                                    Cutting Reconciliation
+                                </a>
+                                <a
+                                :href="`/production/management-reports/builder?unit_id=1&from_date=${startOfTheMonth}&to_date=${currentDate}#tab_cutting_monitoring`"
+                                class="btn btn-sm btn-warning"
+                                target="_blank"
+                                >
+                                Cutting Monitoring
+                                </a>
+                            </div>
+                            <div class="float-right prod-unit">
+                                <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
+                                    <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange">
+                                    <span class="p-1">{{ unitList[unit-1] }}</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
+                </div>
+                <div class="panel iq-card-block iq-card-stretch iq-card-height heading-buttom" style="height: calc(100% - 10px);">
+                    
                     <div class="panel-body">
                         <div class="row">
                             <div class="col-md-6">
@@ -4739,5 +4744,34 @@ div#floor-wise-modal .sticky-head {
         background: #089bab;
         color: #fff;
         border: 1px solid #a79f9f;
+    }
+
+    .production-header {
+        position: fixed;
+        top: 50px;
+        z-index: 1;
+        background: #fff;
+        padding-top: 8px;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+        width: calc(100% - 110px);
+    }
+    .production-header .panel .panel-heading {
+        padding: 0px 15px;
+        padding-top: 12px;
+    }
+    .heading-buttom {
+        margin-top: 50px;
+    }
+    @media (max-width: 479px) {
+        .heading-buttom {
+            margin-top: 80px;
+        }
+        .production-header {
+            width: calc(100% - 20px);
+        }
+        .production-header a {
+            width: 90%;
+            font-size: 12px;
+        }
     }
 </style>

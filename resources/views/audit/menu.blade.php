@@ -13,7 +13,7 @@ $segment4 = request()->segment(4);
         </li>          
         <li class="{{ $segment2 == '' ? 'active' : '' }}">
             <a href="{{ url('/audit') }}" class="iq-waves-effect">
-                <i class="fa fa-dashboard"></i><span>Audit Dashboard</span>
+                <i class="fa fa-dashboard"></i><span>Accounts Dashboard</span>
             </a>
         </li>
         {{-- 'audit-transfer','audit-data-delete','audit-journal-entry','audit-journal-modify','audit-coa-ob' --}}

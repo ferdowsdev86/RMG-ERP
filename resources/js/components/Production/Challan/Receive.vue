@@ -511,6 +511,12 @@
                         this.options.links = res.data.links;
                         this.options.meta = res.data.meta;
                         this.options.loader = false;
+                        if (this.options.responseData.length === 1 && this.options.request.search != '') {
+                            const item = this.options.responseData[0];
+                            if(item.id == this.options.request.search) {
+                                this.viewChallanModal(item.id)
+                            }
+                        }
                     })
                     .catch((err) => {
                         console.log(err);

@@ -282,7 +282,9 @@
                                                         <td class="py-0 px-2">
                                                             <input type="text" v-model="invoice.rate" style="width: 45px;" class="text-right form-control" :id="`rate_${i}`">
                                                         </td>
-                                                        <td class="text-center" style="white-space: nowrap;width: 100px;">{{ invoice.rdt }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;width: 100px;">
+                                                            <input type="date" v-model="invoice.rdt" :id="`rdt_${i}`" :max="current_date" class="text-right form-control">
+                                                        </td>
                                                         
                                                     </tr>
                                                     <tr v-show="!fields.invoice_list.length">
@@ -313,7 +315,9 @@
 </template>
 
 <script>
+import moment from "moment-timezone";
 import ViewModal from "./ViewModal.vue";
+import { max } from "lodash";
 export default {
     name: "BankAdvice",
     components: {
@@ -412,13 +416,15 @@ export default {
             ],
             editIndex:'',
             viewData:{},
-            error_msg:""
+            error_msg:"",
+            current_date:null,
         };
     },
     props: ["attributes"],
 
     created() {
         this.tableData = this.attributes.bank_advice;
+        this.current_date = moment().format('YYYY-MM-DD');
     },
     computed: {
         filteredData() {

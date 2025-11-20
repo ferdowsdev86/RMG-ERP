@@ -145,7 +145,7 @@
 import * as XLSX from 'xlsx';
 import moment from 'moment';
 export default {
-    name:'ChequeRegister',
+    name:'FundFlowSummary',
     data() {
         return {
             loader: false,

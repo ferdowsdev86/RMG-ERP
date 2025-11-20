@@ -72,7 +72,8 @@ class ChallanReceiveController extends Controller
                 $q->where(function ($o) use ($request) {
                     $o->where('pcm.challan_no', 'like', "%{$request->search}%")
                     ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
-                    ->orWhere('h.hr_unit_short_name', 'like', "%{$request->search}%");
+                    ->orWhere('h.hr_unit_short_name', 'like', "%{$request->search}%")
+                    ->orWhere('pcm.id', "{$request->search}");
                 });
             })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

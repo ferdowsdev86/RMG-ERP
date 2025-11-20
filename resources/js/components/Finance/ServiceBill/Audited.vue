@@ -171,16 +171,29 @@
                               :id="'item-' + dt.id"
                             />
                           </td>
+                          
                           <td class="text-center">
+                            <!-- When status = 1 (Yes) -->
                             <a
+                              href="javascript:void(0)"
                               class="badge badge-success"
                               v-if="dt.compliance_status == 1"
-                              >Yes</a
+                              @click="dt.compliance_status = 0"
                             >
-                            <a class="badge badge-danger" v-if="dt.compliance_status == 0"
-                              >No</a
+                              Yes
+                            </a>
+
+                            <!-- When status = 0 (No) -->
+                            <a
+                              href="javascript:void(0)"
+                              class="badge badge-danger"
+                              v-if="dt.compliance_status == 0"
+                              @click="dt.compliance_status = 1"
                             >
+                              No
+                            </a>
                           </td>
+
                           <td class="text-center">
                             <a class="text-primary" @click="fileView(dt.files)">{{
                               dt.invoice_no

@@ -252,8 +252,15 @@
                                         {{ resultData.master_data.contact }}
                                     </td>
                                     <td>
+                                        <template v-if="parseInt(resultData.master_data.challan_type) !== 2">
                                         Transport In Date :
                                         {{ resultData.master_data.transport_in_date }}
+                                        </template> 
+                                        <template v-else>
+                                        <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
+                                            Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
+                                            </template> 
+                                        </template>
                                     </td>
 
                                 </tr>
@@ -346,9 +353,7 @@
                                             {{ resultData.master_data.vehicle_no }}
                                         </td>
                                         <td>
-                                            <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                            Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
-                                            </template> 
+                                            
                                         </td>
                                     </tr>
                                 </template>

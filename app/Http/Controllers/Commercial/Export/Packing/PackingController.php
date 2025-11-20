@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Commercial\Export\Packing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\ExportChildPOInfo;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\Production\PoPacking;
+use App\Services\Commercial\ExportService;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use App\Services\Commercial\ExportService;
-use App\Models\Production\PoPacking;
 
 class PackingController extends Controller
 {
@@ -76,7 +77,8 @@ class PackingController extends Controller
                 } elseif ($total_packing_qty > $po_qty) {
                     $packing_status = 3;
                 }
-                DB::table('mr_purchase_order')
+
+                /*DB::table('mr_purchase_order')
                     ->where('po_id', $key)
                     ->update([
                         'carton_qty' => $value['carton_information']['carton_qty'],
@@ -96,7 +98,38 @@ class PackingController extends Controller
                         'assort_gross_weight' => isset($value['carton_information']['packing_type']) && ($value['carton_information']['packing_type'] == 'assort' || $value['carton_information']['packing_type'] == 'combine') && $mr_purchase_order->mr_buyer_b_id == "51" ? $value['carton_information']['assort_gross_weight'] : null,
 
                         'packing_status' => $packing_status,
+                    ]);*/
+                $po = PurchaseOrder::find($key);
+
+                if ($po) {
+
+                    $carton = $value['carton_information'];
+                    $buyer51 = ($po->mr_buyer_b_id == 51);
+                    $packingType = $carton['packing_type'] ?? null;
+                    $isAssort = in_array($packingType, ['assort', 'combine']);
+
+                    $po->update([
+                        'carton_qty'        => $carton['carton_qty'],
+                        'carton_size'       => $carton['carton_size'],
+                        'cbm'               => $carton['cbm'],
+                        'net_weight'        => $carton['net_weight'],
+                        'gross_weight'      => $carton['gross_weight'],
+                        'net_net_weight'    => $carton['net_net_weight'],
+                        'carton_weight'     => $carton['carton_weight'] ?? null,
+                        'other_weight'      => $carton['other_weight'] ?? null,
+
+                        // Only for buyer 51
+                        'lot_no'            => $buyer51 ? ($carton['lot_no'] ?? null) : null,
+                        'packing_type'      => $buyer51 ? ($packingType) : null,
+
+                        'assort_carton_qty' => ($buyer51 && $isAssort) ? ($carton['assort_carton_qty'] ?? null) : null,
+                        'assort_cbm'        => ($buyer51 && $isAssort) ? ($carton['assort_cbm'] ?? null) : null,
+                        'assort_net_weight' => ($buyer51 && $isAssort) ? ($carton['assort_net_weight'] ?? null) : null,
+                        'assort_gross_weight'=>($buyer51 && $isAssort) ? ($carton['assort_gross_weight'] ?? null) : null,
+
+                        'packing_status'    => $packing_status,
                     ]);
+                }
                 //insert or update packing info
                 foreach ($value['size_information'] as $size_info) {
                     if (!isset($size_info['packing_qty'])) {

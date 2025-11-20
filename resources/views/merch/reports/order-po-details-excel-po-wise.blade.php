@@ -21,41 +21,51 @@
 
     </tr>
     <tr>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order type </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sales Contract No </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Year</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Buyer</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Brand</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Style</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Season</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Quantity</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Value</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">SMV</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">SAH</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sent Commercial</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Country</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Description</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Value</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Export Quantity
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Export Value
-        @foreach ($wash_columns as $value)
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
-        @endforeach
-    </tr>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Unit</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order No</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order type</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">File No</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Sales Contract No</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Month</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Year</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Brand</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Style</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Season</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order Quantity</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order Value</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Ex-Factory Date</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Pcd Date</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">CM</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">SMV</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">SAH</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Wash CM</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Total FOB</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Number</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Sent Commercial</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Country</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Color</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Description</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Ex-Factory Date</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Quantity</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Po Value</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Export Quantity</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Export Value</th>
 
+        @foreach ($wash_columns as $value)
+            <th style="font-weight: bold; font-size:11px; border:1px solid black;">
+                {{ ucwords(str_replace('_',' ',$value)) }}
+            </th>
+        @endforeach
+
+        @if(isset($input['headline_type']) && $input['headline_type'] == 2)
+            @foreach($data['sizes'] as $size)
+                <th style="font-weight: bold; font-size:11px; border:1px solid black;">
+                    {{ ucwords($size) }}
+                </th>
+            @endforeach
+        @endif
+    </tr>
 
     <tbody>
 
@@ -102,6 +112,18 @@
                         @endif
                     </td>
                     @endforeach
+                    @php
+                        $poId = $po->id;
+                    @endphp
+                    @if(isset($input['headline_type']) && $input['headline_type'] == 2)
+                        @foreach($data['sizes'] as $size)
+                            <td style="font-size:11px;border:1px solid black;">
+                                @if (isset($data['po_sizes'][$poId]) && isset($data['po_sizes'][$poId][$size]))
+                                    {{ $data['po_sizes'][$poId][$size]?? '' }}
+                                @endif
+                            </td>
+                        @endforeach
+                    @endif
                 </tr>
 
                 @endforeach

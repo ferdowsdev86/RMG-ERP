@@ -190,7 +190,7 @@ class ReportBuilderController extends Controller
 
     public function report_data(Request $request)
     {
-
+        // dd($request->all());
         $result['type'] = 'success';
         $result['total_order'] = 0;
         $result['total_cm'] = 0;
@@ -3193,9 +3193,7 @@ class ReportBuilderController extends Controller
 
         $orderId = collect($monthlyOrder)->pluck('order_id');
 
-
         $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
-
 
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
@@ -3343,7 +3341,6 @@ class ReportBuilderController extends Controller
             ->get()
             ->groupBy('mbm_order');
 
-
         // $mbmPoList = $this->getOraPoList($mbmorderId);
 
         // $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
@@ -3356,6 +3353,7 @@ class ReportBuilderController extends Controller
                 return null;
             })->filter();
         }
+
         $units = unit_by_id();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units) {
@@ -3422,6 +3420,7 @@ class ReportBuilderController extends Controller
                 $q->total_hub_export_po_value = collect($q->poList)->sum('hub_export_value');
                 $q->total_export_po_value = collect($q->poList)->sum('export_value');
                 $q->count_po = collect($q->poList)->count();
+                $q->po_ids = collect($q->poList)->pluck('id')->values()->all();
             } else {
                 $q->total_po = 0;
                 $q->total_po_value = 0;
@@ -3432,6 +3431,7 @@ class ReportBuilderController extends Controller
                 $q->total_hub_export_po_value = 0;
                 $q->total_export_po_value = 0;
                 $q->count_po = 0;
+                $q->po_ids = [];
             }
             if($q->total_po > 0 && $q->total_po != $q->order_qty) {
                 $q->order_qty = $q->total_po;
@@ -3465,6 +3465,32 @@ class ReportBuilderController extends Controller
 
         })->filter();
         // dd($monthlyOrder->sum('total_po_value'), $monthlyOrder->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->count(), $monthlyOrder->where('count_po', '=', 0)->pluck('order_no'));
+        // po size
+        $getPoSize = [];
+        $getSize = [];
+        if(!empty($input['headline_type']) && $input['headline_type'] == 2) {
+            // get po size data
+            $poIds = collect($monthlyOrder)->pluck('po_ids')->flatten()->unique()->values();
+            if(count($poIds) > 0) {
+                $getPoSize = DB::table('mr_po_size_qty as psq')
+                    ->join('mr_product_size as s', 'psq.mr_product_size_id', '=', 's.id')
+                    ->select(
+                        'psq.po_id',
+                        's.mr_product_pallete_name as size_name',
+                        DB::raw('SUM(psq.qty) as qty_sum')
+                    )
+                    ->whereIn('psq.po_id', $poIds)
+                    ->groupBy('psq.po_id', 's.mr_product_pallete_name')
+                    ->get();
+
+                $getSize = $getPoSize->pluck('size_name')->unique()->sort()->values();
+
+                $getPoSize = $getPoSize->groupBy('po_id')->map(function ($items) {
+                    return $items->pluck('qty_sum', 'size_name');
+                });
+            }
+        }
+        // dd($getSize, $getPoSize);
         $data = [
             'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer'),
             'unit_wise_data' => $monthlyOrder->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){
@@ -3513,6 +3539,8 @@ class ReportBuilderController extends Controller
                 $unit->total_fob      = $u->sum('total_order_fob');
                 return $unit;
             })->values(),
+            'sizes' => $getSize,
+            'po_sizes' => $getPoSize,
         ];
         return $data;
 

@@ -10,7 +10,7 @@
         <div v-else class="panel">
             <div class="panel-body pb-0">
                 <div class="row">
-                    <!-- Left Side Start:: Search Input Fileds -->
+                    <!-- Left Side Start:: Search Input Fields -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: Unit Select Box -->
                         <div
@@ -588,6 +588,19 @@
                                     </div>
                                 </div>
                             </div>
+                            <div v-if="fields.report_type === 'order_po_details'">
+                                Category : &nbsp; 
+                                <div class="form-inline mb-3 d-inline">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="order_po_type" class=" custom-control-input" v-model="fields.headline_type" value="1" />
+                                        <label class="custom-control-label cursor-pointer" for="order_po_type"> PO Wise</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="order_po_size_type" class=" custom-control-input" v-model="fields.headline_type" value="2"/>
+                                        <label class="custom-control-label cursor-pointer" for="order_po_size_type"> PO & Size Wise</label>
+                                    </div>
+                                </div>
+                            </div>
 
                             <div class="month_section" v-if="monthSection ">
                                 <div class="form-inline mb-3 mt-10">
@@ -853,7 +866,7 @@
                             </div>
                             <div v-if="exfacCatFlag">
                                 <hr class="mt-2" style="margin-bottom:5px;" />
-                                Ex-factory Base On
+                                Ex-factory Base On 
                                 <div class="form-inline mb-3">
                                     <div class="custom-control custom-radio custom-control-inline">
                                         <input type="radio" id="exfactory_base_on_po_order" class="custom-control-input" v-model="fields.ex_factory_category" value="order_po" />
@@ -871,8 +884,8 @@
                             </div>
                             <div v-if="unitCatFlag">
                                 <hr class="mt-2" style="margin-bottom:5px;" />
-                                Unit Base On
-                                <div class="form-inline mb-3">
+                                Unit Base On &nbsp; 
+                                <div class="form-inline mb-3 d-inline">
                                     <div class="custom-control custom-radio custom-control-inline">
                                         <input type="radio" id="unit_base_on_production" class=" custom-control-input" v-model="fields.unit_category" value="production" />
                                         <label class="custom-control-label cursor-pointer" for="unit_base_on_production"> Production</label>
@@ -1099,6 +1112,7 @@ export default {
             fields: {
                 report_type: "style_details",
                 cutting_to_ship_type: '1',
+                headline_type: '1',
                 unit: [],
                 file_id: [],
                 prod_type: [],

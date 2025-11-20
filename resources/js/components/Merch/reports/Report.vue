@@ -2262,6 +2262,11 @@
                                             <th style="white-space:nowrap;font-size:11px;">Export Quantity</th>
                                             <th style="white-space:nowrap;font-size:11px;">Export Value</th>
                                             <th style="white-space:nowrap;font-size:11px;">Total Po</th>
+                                            <template v-if="fields.headline_type == 2">
+                                                <th nowrap v-for="size in getData.data.sizes">
+                                                    {{ size }}
+                                                </th>
+                                            </template>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -2668,6 +2673,11 @@
                                                                         " v-html="item.button">
 
                                                                 </td>
+                                                                <template v-if="fields.headline_type == 2">
+                                                                    <td nowrap v-for="size in getData.data.sizes">
+                                                                        {{ getData.data.po_sizes?.[po.id]?.[size] ?? '' }}
+                                                                    </td>
+                                                                </template>
                                                             </tr>
                                                         </template>
                                                     </template>

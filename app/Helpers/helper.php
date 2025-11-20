@@ -2519,3 +2519,20 @@ if (!function_exists('safely_division')) {
     }
 }
 
+if (!function_exists('rdd')) {
+    function rdd($data)
+    {
+        if (!empty(request()->debug)) {
+            dd($data);
+        }
+    }
+}
+
+if (!function_exists('rdump')) {
+    function rdump($data)
+    {
+        if (!empty(request()->debug)) {
+            dump($data);
+        }
+    }
+}

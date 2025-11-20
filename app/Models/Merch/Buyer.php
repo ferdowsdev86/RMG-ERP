@@ -35,7 +35,7 @@ class Buyer extends BaseModel
 
     protected static $logName = 'mr_buyer';
     protected static $logOnlyDirty = true;
-    protected static $logAttributes = ['b_name','phone','mobile','tin','trade','vat','owner_name','owner_nid','owner_contact'];
+    protected static $logAttributes = ['b_name','phone','mobile','tin','trade','vat','owner_name','owner_nid','owner_contact', 'opening_balance', 'balance_type'];
 
     protected static function boot() {
         parent::boot();

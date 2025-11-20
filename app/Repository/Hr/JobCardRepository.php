@@ -65,17 +65,20 @@ class JobCardRepository
         $lock['month']  = $value['month'];
         $lock['year']  = $value['year'];
         $data['lock'] = monthly_activity_close($lock);
+        $value['lock_status'] = $data['lock'];
         if($data['lock'] == 1) {
             // check modify
-            if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
-                $checkModifyAtt = DB::table('hr_salary_modify_log')
-                    ->where('unit_id', $value['as_unit_id'])
-                    ->where('s_month', $value['month'])
-                    ->where('s_year', $value['year'])
-                    ->where('status', 2)
-                    ->exists();
-                if($checkModifyAtt) {
+            $checkModifyAtt = DB::table('hr_salary_modify_log')
+                ->where('unit_id', $value['as_unit_id'])
+                ->where('s_month', $value['month'])
+                ->where('s_year', $value['year'])
+                ->where('status', 2)
+                ->exists();
+            if($checkModifyAtt) {
+                if($value['params_tb'] == 'null' || $value['params_tb'] == null) {
                     $value['tb'] = 'hr_att_modification';
+                } elseif($value['params_tb'] == 'mode') {
+                    $value['tb'] = $value['tableName'];
                 }
             }
         }
@@ -85,13 +88,12 @@ class JobCardRepository
             $value = $this->employeePreviousBasicInfo($value);
         }
         ksort($leaveDate);
-
         $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($value, [0,1,2]);
         $otDate = $rosterPlanner['ot'];
         $holidayDate = $rosterPlanner['holiday'] + $rosterPlanner['ot'];
         $holidayDate = array_diff_key($holidayDate, $leaveDate); 
         ksort($holidayDate);
-
+        
         $otPresentDate = $rosterPlanner['presentOt'];
         ksort($otPresentDate);
 
@@ -241,7 +243,11 @@ class JobCardRepository
             if ($value['tb'] === 'hr_att_temp') {
                 $salaryQuery = DB::table('hr_salary_temp');
             } elseif ($value['tb'] === 'hr_att_modification') {
-                $salaryQuery = null; // explicitly no query
+                if($value['lock_status'] == 1) {
+                    $salaryQuery = DB::table('hr_salary_modification');
+                }else {
+                    $salaryQuery = null; // explicitly no query
+                }
             } else {
                 $salaryQuery = HrMonthlySalary::query();
             }

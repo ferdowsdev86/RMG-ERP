@@ -75,7 +75,40 @@
                                                     </tr>
                                                 </tbody>
                                             </table>
-
+                                            <table class="table table-bordered custom-table" width="100%">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left;font-weight: 600;">
+                                                            Supplier Name: GREAT SYNERGY LIMITED.<br />
+                                                            &nbsp;
+                                                        </td>
+                                                        <td width="50%" style="padding: 5px; float: left;font-weight: 600;">
+                                                            Supplier Number: 764761<br />
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
+                                                            Factory Name: {{item.hr_unit_name}}<br />
+                                                            &nbsp;
+                                                        </td>
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">
+                                                            Factory Number: F18690<br />
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td width="50%" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
+                                                            SUB/ Contract Number: {{item.po_info[0]?item.po_info[0].lot_no.split("-")[0]:''}}/{{item.buyer_contract}}
+                                                        </td>
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">First Sale Supplier? _________YES _________NO</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;font-weight: 600;">
+                                                            B/L Number: {{item.bl_no}}<br/>
+                                                            &nbsp;
+                                                        </td>
+                                                        <td width="50%" style="padding: 5px; float: left; border-top-style: none;font-weight: 600;">
                                                             ETD: {{item.vessel_sail?dateFormat(item.vessel_sail):''}} &nbsp;&nbsp;ETA: {{item.eta_destination_date?dateFormat(item.eta_destination_date):''}}<br/>
                                                             Vessel: {{item.mother_vessel}} {{item.mother_voyage_no }}
                                                         </td>
@@ -1259,9 +1292,10 @@
     
             },
             item_info(po_info,column){
-                return po_info.map(po=>po[column]).join(', ') || '&nbsp;'
-                   
-
+                return [... new Set(po_info.map(po=>po[column]))].join(', ') || '&nbsp;'
+                // const poData = po_info.map(po => po[column]);
+                // const uniqueData = [...new Set(poData)];
+                // return uniqueData.join(', ') || '&nbsp;';
             },
     
             addBlankPciRow() {

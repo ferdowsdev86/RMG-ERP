@@ -10,6 +10,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::get('/', 'Commercial\DashboardController@index');
 
     Route::group(['prefix' => 'management-reports'], function () {
+        Route::post('po_invoice_log', 'Commercial\Reports\ManagementReportBuilderController@poInvLog');
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
         Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
         Route::group(['prefix' => 'builder'], function () {
@@ -752,4 +753,5 @@ Route::get('commercial/setup/buyer-payment-terms-data', 'Commercial\Setup\BuyerP
 Route::get('commercial/setup/buyer-payment-terms-attributes', 'Commercial\Setup\BuyerPaymentTermsController@attributes');
 Route::get('commercial/setup/buyer-payment-terms-country-wise/{buyer_id}', 'Commercial\Setup\BuyerPaymentTermsController@countryWiseAgeingData');
 Route::post('commercial/setup/buyer-payment-terms-update', 'Commercial\Setup\BuyerPaymentTermsController@update');
+Route::get('commercial/export/fcr-data/{id}', 'Commercial\Export\Shipping\ShippingController@fcrData');
 // });

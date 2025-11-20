@@ -330,7 +330,7 @@
                                                                         </v-select>
                                                                     </td>
                                                                     <td>
-                                                                        <input type="number" v-model="value.consumption"
+                                                                        <input type="text" v-model.trim="value.consumption"
                                                                             class="form-control text-center" autocomplete="off"/>
                                                                     </td>
                                                                     <td class="text-center">
@@ -435,7 +435,7 @@
                                                                         </v-select>
                                                                     </td>
                                                                     <td>
-                                                                        <input type="number" v-model="value.consumption"
+                                                                        <input type="text" v-model.trim="value.consumption"
                                                                             class="form-control  text-center" autocomplete="off"/>
                                                                     </td>
                                                                     <td class="text-center">

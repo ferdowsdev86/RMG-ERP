@@ -85,8 +85,8 @@ class BillTrackingController extends Controller{
         ->when($e->bill_created_by, function($q) use ($e){
             $q->where('br.author_id', $e->bill_created_by);
         })
-        ->when($e->invoice_no, function($q) use ($e){
-            $q->where('br.invoice_no', $e->invoice_no);
+        ->when($e->invoice_no, function ($q) use ($e) {
+            $q->where('br.invoice_no', 'like', '%' . $e->invoice_no . '%');
         })
         ->select(
             'br.id', 
@@ -137,7 +137,7 @@ class BillTrackingController extends Controller{
                 "tax_amount" => $ftc['tax_amount'],
                 "tax_pct" => $ftc['tax_pct'],
                 "verify_status" => 1,
-                "compliance_status" => $ftc['compliance_status_selected'] ? 1 : 0,
+                "compliance_status" => $ftc['compliance_status'],
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);

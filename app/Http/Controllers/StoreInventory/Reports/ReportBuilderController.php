@@ -6,6 +6,7 @@ use App\User;
 use Exception;
 use Excel, PDF;
 use Carbon\Carbon;
+use App\Models\Hr\Unit;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\McatItem;
@@ -13,6 +14,7 @@ use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
+use App\Models\Production\PrChallanMaster;
 use App\Models\StoreInventory\FabricColor;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exceptions\UserDisplayableException;
@@ -158,7 +160,7 @@ class ReportBuilderController extends Controller
 
         $result['type'] = 'success';
         $input = $request->all();
-        try {
+        // try {
             if ($input['report_type'] == 'four_point_inspection') {
                 $bills = $this->four_point_inspection_report($input);
                 $result['data']     = $bills['report'];
@@ -449,10 +451,10 @@ class ReportBuilderController extends Controller
 
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-        } catch (Exception $e) {
-            $result['type'] = 'error';
-            $result['message'] = $e->getMessage();
-        }
+        // } catch (Exception $e) {
+        //     $result['type'] = 'error';
+        //     $result['message'] = $e->getMessage();
+        // }
 
         return response()->json($result);
     }
@@ -3893,6 +3895,166 @@ class ReportBuilderController extends Controller
 
         // dump($dateRangeFabricRolls, $rollReceived);
 
+        // DB::enableQueryLog();
+        $transferInformations = DB::table('mbm_production.pr_challan_master as m')
+            ->selectRaw("
+                m.unit_id as from_unit,
+                m.to_unit_id,
+                c.order_id,
+                COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) AS buyer_id,
+
+                -- STATUS TOTAL QTY
+                SUM(CASE WHEN m.store_rcv_status = 1 THEN c.inv_yds ELSE 0 END) AS floating_total_yds,
+                SUM(CASE WHEN m.store_rcv_status = 2 THEN c.inv_yds ELSE 0 END) AS received_total_yds,
+                SUM(CASE WHEN m.store_rcv_status = 3 THEN c.inv_yds ELSE 0 END) AS rejected_total_yds,
+
+                -- STATUS TOTAL ROLLS
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 1 THEN fcr.roll_no END) AS floating_total_rolls,
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 2 THEN fcr.roll_no END) AS received_total_rolls,
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 3 THEN fcr.roll_no END) AS rejected_total_rolls,
+
+                -- STATUS ROLL NUMBERS
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 1 THEN fcr.roll_no END SEPARATOR ', ') AS floating_roll_no,
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 2 THEN fcr.roll_no END SEPARATOR ', ') AS received_roll_no,
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 3 THEN fcr.roll_no END SEPARATOR ', ') AS rejected_roll_no,
+
+                -- FABRIC YDS
+                SUM(CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN c.inv_yds ELSE 0 END) AS fabric_floating_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN c.inv_yds ELSE 0 END) AS fabric_received_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN c.inv_yds ELSE 0 END) AS fabric_rejected_yds,
+
+                -- FABRIC ROLL COUNT
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END) AS fabric_floating_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END) AS fabric_received_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END) AS fabric_rejected_rolls,
+
+                -- FABRIC ROLL NUMBERS
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS fabric_floating_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS fabric_received_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $fabrics).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS fabric_rejected_roll_no,
+
+                -- POCKETING YDS
+                SUM(CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN c.inv_yds ELSE 0 END) AS pocketing_floating_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN c.inv_yds ELSE 0 END) AS pocketing_received_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN c.inv_yds ELSE 0 END) AS pocketing_rejected_yds,
+
+                -- POCKETING ROLL COUNT
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END) AS pocketing_floating_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END) AS pocketing_received_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END) AS pocketing_rejected_rolls,
+
+                -- POCKETING ROLL NUMBERS
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_floating_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_received_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $pocketings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_rejected_roll_no,
+
+                -- INTERLINING YDS
+                SUM(CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN c.inv_yds ELSE 0 END) AS interlining_floating_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN c.inv_yds ELSE 0 END) AS interlining_received_yds,
+
+                SUM(CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN c.inv_yds ELSE 0 END) AS interlining_rejected_yds,
+
+                -- INTERLINING ROLL COUNT
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END) AS interlining_floating_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END) AS interlining_received_rolls,
+
+                COUNT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END) AS interlining_rejected_rolls,
+
+                -- INTERLINING ROLL NUMBERS
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 1 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS interlining_floating_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 2 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS interlining_received_roll_no,
+
+                GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $interlinings).") 
+                    THEN fcr.roll_no END SEPARATOR ', ') AS interlining_rejected_roll_no,
+
+
+
+                -- All rolls
+                GROUP_CONCAT(DISTINCT fcr.roll_no SEPARATOR ', ') AS roll_no,
+                SUM(c.inv_yds) AS total_qty,
+                COUNT(DISTINCT fcr.roll_no) AS total_roll,
+
+                -- Unique key: warehouse + buyer
+                CONCAT_WS('_', IFNULL(bin.warehouse_id, 0), COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)) AS wb_key,
+
+                -- OTHER ITEMS (not fabric/pocketing/interlining)
+                SUM(CASE WHEN fcr.item_id NOT IN (".implode(',', $items).") THEN c.inv_yds ELSE 0 END) AS other_total_yds,
+
+                -- FABRIC
+                GROUP_CONCAT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
+                SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN c.inv_yds ELSE 0 END) AS fabric_total_yds,
+                COUNT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END) AS fabric_roll_count,
+
+                -- POCKETING
+                GROUP_CONCAT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
+                SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN c.inv_yds ELSE 0 END) AS pocketing_total_yds,
+                COUNT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END) AS pocketing_roll_count,
+
+                -- INTERLINING
+                GROUP_CONCAT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
+                SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN c.inv_yds ELSE 0 END) AS interlining_total_yds,
+                COUNT(DISTINCT CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END) AS interlining_roll_count
+            ")
+            ->leftJoin('mbm_production.pr_challan_child_general as c', 'c.pr_challan_master_id', '=', 'm.id')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', '=', 'c.roll_no')
+            ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', '=', 'fcr.roll_no')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
+            ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'c.order_id')
+            ->leftJoin('mr_buyer as b', function ($join) {
+                $join->on('b.b_id', '=', DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'));
+            })
+            ->where('m.challan_type', PrChallanMaster::CHALLAN_TYPE_STORE)
+            ->whereIn('m.unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
+            ->whereIn('m.to_unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
+            ->where('m.challan_date', $date)  // use whereDate for date-only comparison
+            ->groupBy('buyer_id', 'bin.warehouse_id', 'wb_key')  // Essential!
+            ->orderBy('wb_key')
+            ->get()->keyBy('wb_key');
+
+        // dd($transferInformations);
+
         $rollIssue = DB::table('mbm_store_inventory.st_issue_roll as sir')
             ->join('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
             ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
@@ -3981,6 +4143,7 @@ class ReportBuilderController extends Controller
                 $q->whereIn('gc.user_unit_id', $input['unit']);
             })
             ->when($date, function ($q) use ($date) {
+                // dd($date);
                 $q->whereBetween('gc.challan_date', [$date.' 00:00:01', $date.' 23:59:59']);
             })
             ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
@@ -4035,7 +4198,7 @@ class ReportBuilderController extends Controller
                 ->get()
                 ->keyBy('wb_key');
 
-            // dd($currentGSLIssue, $currentGSLIssueChallan);
+            // dump($currentGSLIssue['2_44']??0, $currentGSLIssueChallan['2_44']??0);
 
             $currentGSLIssueMarged = $currentGSLIssue
                 ->merge($currentGSLIssueChallan)
@@ -4087,6 +4250,8 @@ class ReportBuilderController extends Controller
                 });
 
             // dd($currentGSLIssueMarged);
+
+            // dump($currentGSLIssueMarged['2_44']);
 
         $warehouseIds = collect([
                 ...collect($openingFabricRolls)->pluck('warehouse_id'),
@@ -4184,13 +4349,18 @@ class ReportBuilderController extends Controller
                 $currenctIssueInterlining = $dateRangeRollWarehouseBuyerInterlining[$wb_key] ?? 0;
                 $currenctIssueInterliningCount = $dateRangeRollWarehouseBuyerInterliningCount[$wb_key] ?? 0;
                 
-                $currenct_gsl_issue = $dateRangeGSLIssue[$wb_key]->total_qty ?? 0;
-                $currenctGslIssueFabric = $dateRangeGSLIssue[$wb_key]->fabric_total_yds ?? 0;
-                $currenctGslIssuePocketing = $dateRangeGSLIssue[$wb_key]->pocketing_total_yds ?? 0;
-                $currenctGslIssueInterlining = $dateRangeGSLIssue[$wb_key]->interlining_total_yds ?? 0;
-                $currenctGslIssueFabricCount = $dateRangeGSLIssue[$wb_key]->fabric_count ?? 0;
-                $currenctGslIssuePocketingCount = $dateRangeGSLIssue[$wb_key]->pocketing_count ?? 0;
-                $currenctGslIssueInterliningCount = $dateRangeGSLIssue[$wb_key]->interlining_count ?? 0;
+                $currenct_gsl_issue = $dateRangeGSLIssue[$wb_key]['total_qty'] ?? 0;
+                // if ($wb_key == '2_44') {
+                //     dump($currentGSLIssueMarged[$wb_key]);
+                //     dump($dateRangeGSLIssue[$wb_key]);
+                //     dd($currenct_gsl_issue);
+                // }
+                $currenctGslIssueFabric = $dateRangeGSLIssue[$wb_key]['fabric_total_yds'] ?? 0;
+                $currenctGslIssuePocketing = $dateRangeGSLIssue[$wb_key]['pocketing_total_yds'] ?? 0;
+                $currenctGslIssueInterlining = $dateRangeGSLIssue[$wb_key]['interlining_total_yds'] ?? 0;
+                $currenctGslIssueFabricCount = $dateRangeGSLIssue[$wb_key]['fabric_count'] ?? 0;
+                $currenctGslIssuePocketingCount = $dateRangeGSLIssue[$wb_key]['pocketing_count'] ?? 0;
+                $currenctGslIssueInterliningCount = $dateRangeGSLIssue[$wb_key]['interlining_count'] ?? 0;
 
                 // $openingStockQty = $opening_received - ($opening_issue+$opening_gsl_issue);
                 $received = $rollReceived[$wb_key]->total_qty ?? 0;
@@ -4202,6 +4372,10 @@ class ReportBuilderController extends Controller
                 $receivedPocketingCount = $rollReceived[$wb_key]->pocketing_roll_count ?? 0;
                 $receivedInterliningCount = $rollReceived[$wb_key]->interlining_roll_count ?? 0;
                 $receivedCount = $receivedFabricCount + $receivedPocketingCount + $receivedInterliningCount;
+
+                $transfer = $transferInformations[$wb_key] ?? null;
+
+                // dump($transfer);
 
                 $issued = $rollIssue[$wb_key]->total_qty ?? 0;
                 $issuedFabric = $rollIssue[$wb_key]->fabric_total_yds ?? 0;
@@ -4238,7 +4412,18 @@ class ReportBuilderController extends Controller
                     $openingStockQtyInterliningCount = $openingStockItemWise[$wb_key]['interlining_count'] ?? 0 - $receivedInterliningCount + ($issuedInterliningCount + $gslIssuedInterliningCount);
 
                 } else {
+                    // if (empty($openingStock[$wb_key])) {
+                    //     $openingStock[$wb_key] = 0;
+                    // }
+                    // $openingStock['2_44'] = 0;
                     $openingStockQty = (($openingStock[$wb_key] ?? 0) - $current_received) + ($currenct_issue + $currenct_gsl_issue);
+                    // if ($wb_key == '2_44' && $currenct_gsl_issue > 0) {
+                    //     // dd($openingStockQty, $openingStock[$wb_key] ?? 0, $current_received, $currenct_issue, $currenct_gsl_issue);
+                    // }
+                    // if (!empty($openingStock[$wb_key])) {
+                    //     dd($openingStock[$wb_key]);
+                    // }
+                    // dd($openingStock['2_44']);
                     $openingStockQtyFabric = $openingStockItemWise[$wb_key][McatItem::ITEM_FABRIC] ?? 0 - $currentReceivedFabric + ($currenctIssueFabric + $currenctGslIssueFabric);
                     $openingStockQtyPocketing = $openingStockItemWise[$wb_key][McatItem::ITEM_POCKETING] ?? 0 - $currentReceivedPocketing + ($currenctIssuePocketing + $currenctGslIssuePocketing);
                     $openingStockQtyInterlining = $openingStockItemWise[$wb_key][McatItem::ITEM_INTERLINING] ?? 0 - $currentReceivedInterlining + ($currenctIssueInterlining + $currenctGslIssueInterlining);
@@ -4328,6 +4513,9 @@ class ReportBuilderController extends Controller
                         'total_day_issued_pocketing_count' => $issuedPocketingCount + $gslIssuedPocketingCount,
                         'total_day_issued_interlining_count' => $issuedInterliningCount + $gslIssuedInterliningCount,
 
+                        
+
+
                         // Closing
                         'closing' => $closingStockQty,
                         'closing_fabric' => $closingStockQtyFabric,
@@ -4339,6 +4527,144 @@ class ReportBuilderController extends Controller
                         'closing_pocketing_count' => $closingStockQtyPocketingCount,
                         'closing_interlining_count' => $closingStockQtyInterliningCount,
                     ];
+
+                    // Fabrics that are transfer from request unit to others
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_floating_interlining_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_interlining_count'] = 0;
+
+                    // fabrics that are transfering from other unit to request unit
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_fabric'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_pocketing'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_interlining'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_fabric_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_pocketing_count'] = 0;
+                    $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_interlining_count'] = 0;
+
+                    // Transfer
+                    if (isset($transferInformations[$wb_key])) {
+                        $_data = $transferInformations[$wb_key];
+                        // dd($_data);
+                        // $input['unit']
+                        // say generating cuttingedge report and going to receive goods from other
+                        if ($input['unit'][0] == $_data->to_unit_id) {
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_fabric'] = $_data->fabric_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_pocketing'] = $_data->pocketing_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_interlining'] = $_data->interlining_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_fabric_count'] = $_data->fabric_floating_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_pocketing_count'] = $_data->pocketing_floating_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_floating_interlining_count'] = $_data->interlining_floating_rolls;
+
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric'] = $_data->fabric_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'] = $_data->pocketing_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining'] = $_data->interlining_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count'] = $_data->fabric_received_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count'] = $_data->pocketing_received_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count'] = $_data->interlining_received_rolls;
+
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_fabric'] = $_data->fabric_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_pocketing'] = $_data->pocketing_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_interlining'] = $_data->interlining_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_fabric_count'] = $_data->fabric_rejected_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_pocketing_count'] = $_data->pocketing_rejected_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_to_rejected_interlining_count'] = $_data->interlining_rejected_rolls;
+                        }
+                    }
+
+                    if (isset($transferInformations[$wb_key])) {
+                        $_data = $transferInformations[$wb_key];
+                        // dd($_data);
+                        // $input['unit']
+                        // say generating cutting edge report and rolls are transfered from cutting edge
+                        if ($input['unit'][0] == $_data->from_unit) {
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric'] = $_data->fabric_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing'] = $_data->pocketing_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining'] = $_data->interlining_floating_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric_count'] = $_data->fabric_floating_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing_count'] = $_data->pocketing_floating_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining_count'] = $_data->interlining_floating_rolls;
+
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric'] = $_data->fabric_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing'] = $_data->pocketing_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining'] = $_data->interlining_received_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric_count'] = $_data->fabric_received_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing_count'] = $_data->pocketing_received_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining_count'] = $_data->interlining_received_rolls;
+
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_fabric'] = $_data->fabric_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_pocketing'] = $_data->pocketing_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_interlining'] = $_data->interlining_rejected_yds;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_fabric_count'] = $_data->fabric_rejected_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_pocketing_count'] = $_data->pocketing_rejected_rolls;
+                            $warehouse_summary['buyers'][$b_id]['transfer_from_rejected_interlining_count'] = $_data->interlining_rejected_rolls;
+                        }
+                    }
+
+                    // opening += floating + receive [transfer_from goods, as those are transfered from ceil to other]
+                    // opening -= receive [transfer_to goods to ceil] 
+                    // fabric
+                    $warehouse_summary['buyers'][$b_id]['opening_fabric'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric']);
+                    // pocketing
+                    $warehouse_summary['buyers'][$b_id]['opening_pocketing'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing']);
+                    // interlining
+                    $warehouse_summary['buyers'][$b_id]['opening_interlining'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining']);
+                    // opening = fabric + pocketing + interlining
+                    $warehouse_summary['buyers'][$b_id]['opening'] += ($warehouse_summary['buyers'][$b_id]['opening_fabric'] + $warehouse_summary['buyers'][$b_id]['opening_pocketing'] + $warehouse_summary['buyers'][$b_id]['opening_interlining']);
+
+                    $warehouse_summary['buyers'][$b_id]['opening_fabric_count'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric_count'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count']);
+                    $warehouse_summary['buyers'][$b_id]['opening_pocketing_count'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing_count'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count']);
+                    $warehouse_summary['buyers'][$b_id]['opening_interlining_count'] += 
+                        (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining_count'])
+                        - $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count']);
+                    $warehouse_summary['buyers'][$b_id]['opening_count'] += ($warehouse_summary['buyers'][$b_id]['opening_fabric_count'] + $warehouse_summary['buyers'][$b_id]['opening_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['opening_interlining_count']);
+                    // dd($warehouse_summary);
+
+                    $warehouse_summary['buyers'][$b_id]['closing_fabric'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric'];
+                    $warehouse_summary['buyers'][$b_id]['closing_pocketing'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'];
+                    $warehouse_summary['buyers'][$b_id]['closing_interlining'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining'];
+                    $warehouse_summary['buyers'][$b_id]['closing'] += ($warehouse_summary['buyers'][$b_id]['closing_fabric'] + $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'] + $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining']);
+                    
+                    $warehouse_summary['buyers'][$b_id]['closing_fabric_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count'];
+                    $warehouse_summary['buyers'][$b_id]['closing_pocketing_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count'];
+                    $warehouse_summary['buyers'][$b_id]['closing_interlining_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count'];
+                    $warehouse_summary['buyers'][$b_id]['closing_count'] += ($warehouse_summary['buyers'][$b_id]['closing_fabric_count'] + $warehouse_summary['buyers'][$b_id]['closing_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['closing_interlining_count']);
 
                     $warehouse_summary['total_opening'] += $openingStockQty;
                     $warehouse_summary['total_opening_fabric'] += $openingStockQtyFabric;

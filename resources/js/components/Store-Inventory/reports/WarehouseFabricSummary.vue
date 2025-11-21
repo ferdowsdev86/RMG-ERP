@@ -69,47 +69,88 @@
                             <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-primary">
                                     <tr class="text-center sticky-head">
-                                        <th class="bg-primary text-white" rowspan="2">Warehouse</th>
-                                        <th class="bg-primary text-white" rowspan="2">Buyer</th>
-                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="2">Opening Roll Count</th>
+                                        <th class="bg-primary text-white" rowspan="3">Warehouse</th>
+                                        <th class="bg-primary text-white" rowspan="3">Buyer</th>
+                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="3">Opening Roll Count</th>
                                         <th class="bg-primary text-white" colspan="4">Opening Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Day Fabric Received Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Day Cutting Issue Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Day GSL Issue Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Total Day Issue Yds</th>
-                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="2">Closing Roll Count</th>
+                                        <th class="bg-primary text-white" colspan="9">Transfer From (this)</th>
+                                        <th class="bg-primary text-white" colspan="9">Receive Into (this)</th>
+                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="3">Closing Roll Count</th>
                                         <th class="bg-primary text-white" colspan="4">Closing Yds</th>
                                     </tr>
                                     <tr class="text-center sticky-head" style="top: 32px;">
-                                        <th class="bg-primary text-white">Total</th>
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" rowspan="2">Total</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
                                         <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
                                         <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
                                         <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
                                         <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
-                                        <th class="bg-primary text-white">Total</th>
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <th class="bg-primary text-white" colspan="3">Fabric</th>
+                                        <th class="bg-primary text-white" colspan="3">Pocketing</th>
+                                        <th class="bg-primary text-white" colspan="3">Interlining</th>
+
+                                        <th class="bg-primary text-white" colspan="3">Fabric</th>
+                                        <th class="bg-primary text-white" colspan="3">Pocketing</th>
+                                        <th class="bg-primary text-white" colspan="3">Interlining</th>
+
+                                        <th class="bg-primary text-white" rowspan="2">Total</th>
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
+                                    </tr>
+                                    <tr>
+                                        <!-- Fabric -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
+                                        
+                                        <!-- Pocketing -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
+                                        
+                                        <!-- Interlining -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
+
+                                        <!-- Fabric -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
+                                        
+                                        <!-- Pocketing -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
+                                        
+                                        <!-- Interlining -->
+                                        <th class="bg-primary text-white">Floating</th>
+                                        <th class="bg-primary text-white">Receive</th>
+                                        <th class="bg-primary text-white">Reject</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -222,6 +263,37 @@
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_fabric) }}</td>
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_pocketing) }}</td>
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_interlining) }}</td>
+
+                                                <!-- Transfer from Request unit like ceil -->
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_fabric) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_fabric) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_fabric) }}</td>
+
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_pocketing) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_pocketing) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_pocketing) }}</td>
+
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_interlining) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_interlining) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_interlining) }}</td>
+                                                
+                                                <!-- End: Transfer from Request unit like ceil -->
+                                                
+                                                <!-- Receive init Request unit like ceil -->
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_fabric) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_fabric) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_fabric) }}</td>
+
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_pocketing) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_pocketing) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_pocketing) }}</td>
+
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_interlining) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_interlining) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_interlining) }}</td>
+                                                
+                                                <!-- End: Receive into Request unit like ceil -->
+                                                
                                                 <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.closing_count }}</td>
                                                 <template v-if="byr.closing > 0">
                                                     <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing) }}</td>
@@ -277,6 +349,24 @@
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_fabric) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_pocketing) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_interlining) }}</b></td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
                                                 <td style="text-align: center;"><b>{{ warehouse.closing_count }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_fabric) }}</b></td>
@@ -307,6 +397,24 @@
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_fabric}) => parseFloat(total)+parseFloat(total_day_issued_fabric||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_pocketing}) => parseFloat(total)+parseFloat(total_day_issued_pocketing||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_interlining}) => parseFloat(total)+parseFloat(total_day_issued_interlining||0),0)) }}</b></td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{closing_count}) => parseFloat(total)+parseFloat(closing_count||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing}) => parseFloat(total)+parseFloat(total_closing||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_fabric}) => parseFloat(total)+parseFloat(total_closing_fabric||0),0)) }}</b></td>

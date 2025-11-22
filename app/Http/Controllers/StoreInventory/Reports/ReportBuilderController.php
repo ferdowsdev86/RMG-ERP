@@ -160,7 +160,7 @@ class ReportBuilderController extends Controller
 
         $result['type'] = 'success';
         $input = $request->all();
-        // try {
+        try {
             if ($input['report_type'] == 'four_point_inspection') {
                 $bills = $this->four_point_inspection_report($input);
                 $result['data']     = $bills['report'];
@@ -451,10 +451,10 @@ class ReportBuilderController extends Controller
 
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-        // } catch (Exception $e) {
-        //     $result['type'] = 'error';
-        //     $result['message'] = $e->getMessage();
-        // }
+        } catch (Exception $e) {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+        }
 
         return response()->json($result);
     }

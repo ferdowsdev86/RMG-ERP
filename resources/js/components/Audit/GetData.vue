@@ -219,6 +219,7 @@
                     <th width="500">Source</th>
                     <th>Dr</th>
                     <th>Cr</th>
+                    <th>#</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -260,6 +261,11 @@
                       <td>{{ dt.notes }}</td>
                       <td class="text-right">{{ dt.debit }}</td>
                       <td class="text-right">{{ dt.credit }}</td>
+                      <td class="text-center">
+                        <a class="text-primary" @click="journalView(dt.id, 'edit')"
+                          ><i class="fa fa-edit"></i
+                        ></a>
+                      </td>
                     </tr>
                   </template>
                 </tbody>
@@ -559,14 +565,23 @@
       :vat_tax="vat_tax_journal_data"
       @hideModal="journalModal = false"
     />
+
+    <JournalView
+      v-if="journalViewModal"
+      :item="journal_data"
+      :entry_ids="entry_ids"
+      :vat_tax="vat_tax_journal_data"
+      @hideModal="journalViewModal = false"
+    />
   </div>
 </template>
 
 <script>
 import AuditEntryView from "./../Bill-Booking/AuditEntryView.vue";
+import JournalView from "./Report/JournalView.vue";
 export default {
   name: "AuditDataTransfer",
-  components: { AuditEntryView },
+  components: { AuditEntryView, JournalView },
   data() {
     const today = new Date().toISOString().split("T")[0];
     return {
@@ -577,6 +592,7 @@ export default {
       createVoucherModalLoader: false,
       dataSubmitLoader: false,
       journalModal: false,
+      journalViewModal: false,
       dataLoading: false,
       entryData: [],
       ledger_change: {},
@@ -788,10 +804,16 @@ export default {
         return codes;
       }
     },
-    journalView(data) {
+    journalView(data, type) {
+      this.journalModal = this.journalViewModal = false;
       this.entry_ids = [data];
       this.vat_tax_journal_data = 0;
-      this.journalModal = true;
+      if (type == "edit") {
+        this.journalModal = true;
+      } else {
+        this.journalViewModal = true;
+      }
+
       this.journal_data = data;
     },
     loadPerPageData(value) {

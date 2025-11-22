@@ -145,7 +145,7 @@
                 <td width="200"><strong>Cost Center</strong></td>
                 <td width="140"><strong>Reference</strong></td>
                 <td width="300"><strong>Ledger</strong></td>
-                <td style="white-space: normal"><strong>Narration</strong></td>
+                <td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;"><strong>Narration</strong></td>
                 <td class="text-right" width="130"><strong>Debit</strong></td>
                 <td class="text-right" width="130"><strong>Credit</strong></td>
                 <td class="text-right" width="170"><strong>Balance</strong></td>
@@ -193,7 +193,7 @@
                     <p>Debit: {{ dt.debit_items }}</p>
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
-                  <td>{{ dt.notes }}</td>
+                  <td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;">{{ dt.notes }}</td>
                   <td class="text-right">
                     {{ dt.debit > 0 ? parseFloat(dt.debit).toFixed(2) : 0 }}
                   </td>
@@ -256,7 +256,7 @@
         </div>
       </div>
     </div>
-    <PaymentJournal
+    <JournalView
       v-if="journalModal"
       :item="journal_data"
       :entry_ids="entry_ids"
@@ -267,10 +267,11 @@
 </template>
 <script>
 import * as XLSX from "xlsx";
-import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+// import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+import JournalView from "./JournalView.vue";
 export default {
   name: "AuditLedgerStatement",
-  components: { PaymentJournal },
+  components: { JournalView },
   data() {
     return {
       loader: false,

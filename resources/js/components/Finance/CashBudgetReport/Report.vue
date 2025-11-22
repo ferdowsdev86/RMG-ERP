@@ -10,6 +10,7 @@
             <div class="col-md-2">
               <div class="form-group has-float-label select-search-group">
                 <v-select
+                  multiple
                   v-model="filter.unit_id"
                   :options="units"
                   label="hr_unit_short_name"
@@ -161,7 +162,7 @@ export default {
         input_data: [],
       },
       filter: {
-        unit_id: "",
+        unit_id: [],
         cost_center_id: "",
         budget_month: "",
       },
@@ -404,14 +405,14 @@ export default {
     },
     getUnitCostCenter() {
       this.unit_cost_centers = this.attrs.cost_centers.filter(
-        (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id)
+        (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id[0])
       );
-      console.log(this.filter.unit_id, this.unit_cost_centers);
+      console.log(this.filter.unit_id[0], this.unit_cost_centers);
     },
 
     refreshTable() {
       this.filter = {
-        unit_id: "",
+        unit_id: [],
         cost_center_id: "",
         budget_month: "",
       };

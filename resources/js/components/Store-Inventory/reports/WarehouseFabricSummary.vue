@@ -77,6 +77,7 @@
                                         <th class="bg-primary text-white" colspan="3">Day Cutting Issue Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Day GSL Issue Yds</th>
                                         <th class="bg-primary text-white" colspan="3">Total Day Issue Yds</th>
+                                        <th class="bg-primary text-white" colspan="3">Cutting Return</th>
                                         <th class="bg-primary text-white" colspan="9">Transfer From (this)</th>
                                         <th class="bg-primary text-white" colspan="9">Receive Into (this)</th>
                                         <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="3">Closing Roll Count</th>
@@ -104,6 +105,10 @@
                                         <th class="bg-primary text-white" rowspan="2">Interlining</th>
 
                                         <!-- <th class="bg-primary text-white">Total</th> -->
+                                        <th class="bg-primary text-white" rowspan="2">Fabric</th>
+                                        <th class="bg-primary text-white" rowspan="2">Pocketing</th>
+                                        <th class="bg-primary text-white" rowspan="2">Interlining</th>
+
                                         <th class="bg-primary text-white" rowspan="2">Fabric</th>
                                         <th class="bg-primary text-white" rowspan="2">Pocketing</th>
                                         <th class="bg-primary text-white" rowspan="2">Interlining</th>
@@ -260,6 +265,11 @@
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_pocketing) }}</td>
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_interlining) }}</td> -->
                                                 <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.total_day_issued) }}</td> -->
+                                                
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.fabric_issue_return) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.pocketing_issue_return) }}</td>
+                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.interlining_issue_return) }}</td>
+
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_fabric) }}</td>
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_pocketing) }}</td>
                                                 <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_interlining) }}</td>
@@ -349,6 +359,11 @@
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_fabric) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_pocketing) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_interlining) }}</b></td>
+                                                
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+
                                                 <td>-</td>
                                                 <td>-</td>
                                                 <td>-</td>
@@ -397,6 +412,11 @@
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_fabric}) => parseFloat(total)+parseFloat(total_day_issued_fabric||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_pocketing}) => parseFloat(total)+parseFloat(total_day_issued_pocketing||0),0)) }}</b></td>
                                             <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_interlining}) => parseFloat(total)+parseFloat(total_day_issued_interlining||0),0)) }}</b></td>
+                                            
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+
                                             <td>-</td>
                                             <td>-</td>
                                             <td>-</td>

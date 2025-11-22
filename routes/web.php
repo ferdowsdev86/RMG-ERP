@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\DocxExportController;
+use App\Http\Controllers\SupportController;
 use App\Http\Controllers\ProductionTracking\HourlyProductionStatusController;
 /*
 |--------------------------------------------------------------------------
@@ -369,4 +370,12 @@ Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetControlle
 Route::post('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');
 
 
+Route::group(['middleware' => 'auth'], function(){
+
+	Route::get('/support/sync-order', [SupportController::class, 'index'])->name('support.sync-order');
+	Route::get('/support/sync-order/list', [SupportController::class, 'list']);
+	Route::post('/support/sync-order/process', [SupportController::class, 'processSelected']);
+
+
+});
 

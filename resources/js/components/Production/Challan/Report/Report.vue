@@ -235,8 +235,8 @@
                                                     <td style="text-align: center;">{{ child_data.order_code }}</td>
                                                     <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
                                                     <td style="text-align: center;">{{ po_data.po_qty }}</td>
-                                                    <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ po_data.received_qty  }}</td>
-                                                    <td style="text-align: center;" v-else>{{ po_data.received_qty }}</td>
+                                                    <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ po_data.po_received_qty  }}</td>
+                                                    <td style="text-align: center;" v-else>{{ po_data.po_received_qty }}</td>
                                                     <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ po_data.reject_qty }}</td>
                                                  
                                                 </tr>

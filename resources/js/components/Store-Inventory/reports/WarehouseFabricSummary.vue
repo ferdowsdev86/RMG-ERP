@@ -121,7 +121,7 @@
                                         <th class="bg-primary text-white" rowspan="2">Pocketing</th>
                                         <th class="bg-primary text-white" rowspan="2">Interlining</th>
                                     </tr>
-                                    <tr>
+                                    <tr class="text-center sticky-head" style="top: 65px;">
                                         <!-- Fabric -->
                                         <th class="bg-primary text-white">Floating</th>
                                         <th class="bg-primary text-white">Receive</th>

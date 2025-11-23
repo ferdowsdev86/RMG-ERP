@@ -145,7 +145,9 @@
                 <td width="200"><strong>Cost Center</strong></td>
                 <td width="140"><strong>Reference</strong></td>
                 <td width="300"><strong>Ledger</strong></td>
-                <td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;"><strong>Narration</strong></td>
+                <td class="print_cont">
+                  <strong>Narration</strong>
+                </td>
                 <td class="text-right" width="130"><strong>Debit</strong></td>
                 <td class="text-right" width="130"><strong>Credit</strong></td>
                 <td class="text-right" width="170"><strong>Balance</strong></td>
@@ -193,7 +195,9 @@
                     <p>Debit: {{ dt.debit_items }}</p>
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
-                  <td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;">{{ dt.notes }}</td>
+                  <td class="print_cont">
+                    {{ dt.notes }}
+                  </td>
                   <td class="text-right">
                     {{ dt.debit > 0 ? parseFloat(dt.debit).toFixed(2) : 0 }}
                   </td>
@@ -406,8 +410,23 @@ export default {
   border: none !important;
 }
 @media print {
+  .iq-sidebar,
+  #breadcrumbs,
+  #report-form,
+  footer {
+    display: none;
+  }
+  .w-50-px {
+    width: 150px !important;
+  }
   a {
     text-decoration: none !important;
+  }
+  .print_cont {
+    text-align: left !important;
+    overflow-wrap: break-word !important;
+    /* word-break: break-word !important; */
+    vertical-align: top !important;
   }
 }
 </style>

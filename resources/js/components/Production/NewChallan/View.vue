@@ -720,14 +720,14 @@
                                             <td style="text-align: center;">{{roll.shade}}</td>
                                             <td style="text-align: center;">{{roll.shrinkage_group}}</td>
                                             <td style="text-align: center;">{{roll.package}}</td>
-                                            <td style="text-align: center;">{{roll.transfer_qty}}</td>
+                                            <td style="text-align: center;">{{ parseFloat(roll.transfer_qty).toFixed(2) }}</td>
                                         </tr>
                                         <tr>
-                                            <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                                            <td colspan="7" style="text-align: right;"><b>Total</b></td>
                                             <td style="text-align: center;"><b>{{ resultData.master_data.total_roll_qty }}</b></td>
                                         </tr>
                                     </template>
-                                    <template v-else><tr><td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+                                    <template v-else><tr><td colspan="8" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
 
                                 </tbody>
                             </table>
@@ -1081,8 +1081,61 @@ export default {
                     base_url + "/assets/css/print/production/challanview.css",
                 ],
             });
+            let fitsOnA4 = false;
+            const duplicateGslAllowed = parseInt(this.resultData.master_data.challan_type) === 3 && parseInt(this.resultData.master_data.to_unit_id) === 16;
+            if(duplicateGslAllowed) {
+                const measureHeight = (el) => {
+                    const clone = el.cloneNode(true);
+                    clone.style.position = "absolute";
+                    clone.style.left = "-99999px";
+                    clone.style.top = "-99999px";
+                    clone.style.width = getComputedStyle(el).width;
+                    document.body.appendChild(clone);
+                    const height = clone.scrollHeight || clone.getBoundingClientRect().height;
+                    document.body.removeChild(clone);
+                    return height;
+                };
 
-            if (this.resultData.master_data.challan_type == 1) {
+                // ---------------------------------------
+                // Helper: get A4 height in px
+                // ---------------------------------------
+                const getA4Height = () => {
+                    const test = document.createElement("div");
+                    test.style.position = "absolute";
+                    test.style.left = "-99999px";
+                    test.style.top = "-99999px";
+                    test.style.height = "297mm";
+                    document.body.appendChild(test);
+                    const h = test.getBoundingClientRect().height;
+                    document.body.removeChild(test);
+                    return h;
+                };
+
+                // ---------------------------------------
+                // Measure sizes
+                // ---------------------------------------
+                const contentHeight = measureHeight(printArea);
+                const a4Height = getA4Height();
+                // measure separator height
+                const sep = document.createElement("div");
+                sep.style.position = "absolute";
+                sep.style.left = "-99999px";
+                sep.style.top = "-99999px";
+                sep.innerHTML =
+                    '<p style="white-space:nowrap;text-align:center;">' +
+                    '<i class="fa fa-scissors" style="font-size:16px"></i>' +
+                    '--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------' +
+                    "</p>";
+                document.body.appendChild(sep);
+                const sepHeight = sep.scrollHeight || sep.getBoundingClientRect().height;
+                document.body.removeChild(sep);
+
+                const combinedHeight = contentHeight + sepHeight + contentHeight;
+
+                fitsOnA4 = combinedHeight <= a4Height;
+            }
+
+            if (this.resultData.master_data.challan_type == 1 || (duplicateGslAllowed && fitsOnA4)) {
                 var combined = document.createElement('div');
                 combined.innerHTML = document.getElementById("printArea").outerHTML + '<br/> <p style="white-space: nowrap;text-align:center;"><i class="fa fa-scissors" aria-hidden="true" style="font-size:16px"></i>--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</p> <br/><br/>' + document.getElementById("printArea").outerHTML;
                 combined.id = 'new';
@@ -1091,8 +1144,6 @@ export default {
 
                 print.render(document.getElementById("printArea"));
             }
-
-
         },
         slipPrint() {
             this.view_type= 'print';

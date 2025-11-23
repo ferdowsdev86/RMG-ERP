@@ -39,6 +39,7 @@ class BudgetController extends Controller{
     }
 
     public function budgetReportData(Request $e){
+        // dd($e->all());
         $qry = DB::table('pms.cash_budget_transfer_child as cbtc')
             ->join('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
             ->join('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
@@ -46,6 +47,9 @@ class BudgetController extends Controller{
             ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
             ->where('cbt.month', ($e->budget_month ?? date('Y-m')))
             ->where('cbtc.approved_amount', '>', 0)
+            ->when($e->unit_id, function($q) use ($e){
+                $q->whereIn('cbt.unit_id', $e->unit_id);
+            })
             ->select(
                 'coa.id as coa_id',
                 'coa.code',

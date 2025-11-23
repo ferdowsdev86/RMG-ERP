@@ -2431,7 +2431,12 @@ class NewChallanController extends Controller
             }elseif ($input->challan_type == 2) {
                 $challan_child = DB::table('mbm_production.pr_challan_wash_colors as wc')
                 ->leftJoin('mr_order_entry as o','wc.order_id','o.order_id')
-                ->leftJoin('mbm_production.pr_challan_child_general as c','wc.pr_challan_master_id','c.pr_challan_master_id')
+               ->leftJoin('mbm_production.pr_challan_child_general as c', function ($join) {
+                    $join->on('wc.pr_challan_master_id', '=', 'c.pr_challan_master_id')
+                        ->on('wc.order_id', '=', 'c.order_id')
+                        ->on('wc.clr_id', '=', 'c.clr_id')
+                        ->where('c.shift_qty', '>', 0); // this becomes part of the ON clause
+                })
                 ->whereIn('wc.pr_challan_master_id', $challan_master_ids)
                 ->when(!empty($input->order_id),function($q) use ($input){
                     $q->where('wc.order_id',$input->order_id);

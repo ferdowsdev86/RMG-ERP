@@ -77,25 +77,78 @@ class SupportController extends Controller
                 $orderCode = $order ? $order->order_code : "Order #{$orderId}";
 
                 $inventoryData = DB::table('mbm_store_inventory.st_inventory as si')
+                    ->leftJoin('mbm_store_inventory.st_accessories_details as sa', 'sa.order_id', '=', 'si.order_id')
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', '=', 'sa.gate_in_id')
                     ->select(
                         'si.order_id',
                         'si.clr_id',
                         'si.art_id',
                         'si.item_id',
                         'si.unit_id',
+
                         'si.roll_stage',
-                        DB::raw('SUM(si.remaining_qty) as total_remaining_qty')
+                        DB::raw('SUM(si.remaining_qty) as total_remaining_qty'),
+                        DB::raw("
+                            CASE
+                                WHEN si.bom_id IS NOT NULL THEN CONCAT(
+                                    IFNULL(sa.order_id, 0), '_',
+                                    IFNULL(sa.garments_qty, 0), '_',
+                                    IFNULL(sa.consumption, 0), '_',
+                                    IFNULL(sa.art_id, 0), '_',
+                                    IFNULL(sa.po_id, 0), '_',
+                                    IFNULL(sa.cnt_id, 0), '_',
+                                    IFNULL(sa.clr_id, 0), '_',
+                                    IFNULL(sa.size_id, 0), '_',
+                                    IFNULL(sa.tape_id, 0), '_',
+                                    IFNULL(sa.size, 0), '_',
+                                    IFNULL(sa.size_length, 0), '_',
+                                    IFNULL(sa.shade_id, 0), '_',
+                                    IFNULL(sa.tex_id, 0), '_',
+                                    IFNULL(sa.brand, 0), '_',
+                                    IFNULL(gid.mr_order_bom_costing_booking_id, 0)
+                                )
+                                ELSE CONCAT(
+                                    si.order_id, '_',
+                                    si.clr_id, '_',
+                                    si.art_id, '_',
+                                    si.item_id, '_',
+                                    si.unit_id
+                                )
+                            END as group_key
+                        ")
                     )
                     ->where('si.order_id', $orderId)
-                    ->groupBy(
-                        'si.order_id',
-                        'si.clr_id',
-                        'si.art_id',
-                        'si.item_id',
-                        'si.unit_id',
-                        'si.roll_stage'
-                    )
+                    ->groupBy('si.roll_stage')
+                    ->groupBy(DB::raw("
+                        CASE
+                            WHEN si.bom_id IS NOT NULL THEN CONCAT(
+                                IFNULL(sa.order_id, 0), '_',
+                                IFNULL(sa.garments_qty, 0), '_',
+                                IFNULL(sa.consumption, 0), '_',
+                                IFNULL(sa.art_id, 0), '_',
+                                IFNULL(sa.po_id, 0), '_',
+                                IFNULL(sa.cnt_id, 0), '_',
+                                IFNULL(sa.clr_id, 0), '_',
+                                IFNULL(sa.size_id, 0), '_',
+                                IFNULL(sa.tape_id, 0), '_',
+                                IFNULL(sa.size, 0), '_',
+                                IFNULL(sa.size_length, 0), '_',
+                                IFNULL(sa.shade_id, 0), '_',
+                                IFNULL(sa.tex_id, 0), '_',
+                                IFNULL(sa.brand, 0), '_',
+                                IFNULL(gid.mr_order_bom_costing_booking_id, 0)
+                            )
+                            ELSE CONCAT(
+                                si.order_id, '_',
+                                si.clr_id, '_',
+                                si.art_id, '_',
+                                si.item_id, '_',
+                                si.unit_id
+                            )
+                        END
+                    "))
                     ->get();
+
 
                 $itemsProcessed = 0;
                 $hasUpdates = false;

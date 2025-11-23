@@ -145,7 +145,7 @@
                 <td width="200"><strong>Cost Center</strong></td>
                 <td width="140"><strong>Reference</strong></td>
                 <td width="300"><strong>Ledger</strong></td>
-                <td class="print_cont">
+                <td width="500" class="print_cont">
                   <strong>Narration</strong>
                 </td>
                 <td class="text-right" width="130"><strong>Debit</strong></td>
@@ -195,7 +195,7 @@
                     <p>Debit: {{ dt.debit_items }}</p>
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
-                  <td class="print_cont">
+                  <td width="500" class="print_cont">
                     {{ dt.notes }}
                   </td>
                   <td class="text-right">

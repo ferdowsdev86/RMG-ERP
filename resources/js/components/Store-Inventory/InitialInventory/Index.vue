@@ -169,6 +169,13 @@ export default {
                         orderable: false
                     },
                     {
+                        title: 'Buyer',
+                        type: 'text',
+                        key: 'b_shortname',
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
                         title: 'BL No',
                         type: 'text',
                         key: 'transp_doc_no1',
@@ -271,6 +278,7 @@ export default {
             .then((response) => {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
+                    console.log(this.attributes);
                     this.pageLoader = false;
                     //unit in column head drop down
                     console.log(this.attributes.units);

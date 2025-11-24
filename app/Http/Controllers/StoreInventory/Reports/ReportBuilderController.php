@@ -27,6 +27,7 @@ use App\Models\StoreInventory\InspectionResult;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Services\StoreInventory\MonthlyTransactionService;
 use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
+use App\Services\StoreInventory\HeadCut;
 use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
 class ReportBuilderController extends Controller
@@ -162,7 +163,7 @@ class ReportBuilderController extends Controller
 
         $result['type'] = 'success';
         $input = $request->all();
-        try {
+        // try {
             if ($input['report_type'] == 'four_point_inspection') {
                 $bills = $this->four_point_inspection_report($input);
                 $result['data']     = $bills['report'];
@@ -285,6 +286,18 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'headcut_report') {
                 $data = $this->_headCutReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                // if (isset($input['export']) && $input['export'] == 'excel') {
+                //     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                //     $filename .= '.xlsx';
+                //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                // }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'hourly_headcut_report') {
+                $data = $this->_hourlyHeadcutReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
@@ -453,12 +466,19 @@ class ReportBuilderController extends Controller
 
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-        } catch (Exception $e) {
-            $result['type'] = 'error';
-            $result['message'] = $e->getMessage();
-        }
+        // } catch (Exception $e) {
+        //     $result['type'] = 'error';
+        //     $result['message'] = $e->getMessage();
+        // }
 
         return response()->json($result);
+    }
+
+    private function _hourlyHeadcutReport($input)
+    {
+        $headCutService = new HeadCut();
+        
+        return $headCutService->getHeadcutByDateRange();
     }
 
     private function _headCutReport($input)

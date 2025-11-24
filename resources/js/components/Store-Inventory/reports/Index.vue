@@ -644,6 +644,7 @@ export default {
                 { key: "Fabric Return", value: "fabric_return" },
                 { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Head Cut", value: "headcut_report" },
+                { key: "Head Cut Hourly", value: "hourly_headcut_report" },
                 // { key: "Shade Shrinkage", value: "shade_shrinkage_report" },
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
@@ -835,7 +836,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report', 'hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

@@ -408,7 +408,7 @@ class BillApprovalController extends Controller
                             if($approval['process_details']['stage'] == 1)
                             {
                                 $finalFlag = 1;
-                            }else if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3])){
+                            }else if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+4])){
                                 $finalFlag = 1;
                             }
                         }else{
@@ -428,7 +428,7 @@ class BillApprovalController extends Controller
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                             {
-                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3];
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+4];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-finance');

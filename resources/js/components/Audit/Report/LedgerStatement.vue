@@ -145,8 +145,8 @@
                 <td width="180"><strong>Cost Center</strong></td>
                 <td width="140"><strong>Reference</strong></td>
                 <td width="180"><strong>Ledger</strong></td>
-                <td width="180" class="print_cont">
-                  <strong>Narration</strong>
+                <td width="180">
+                  <div class="print_cont"><strong>Narration</strong></div>
                 </td>
                 <td class="text-right" width="130"><strong>Debit</strong></td>
                 <td class="text-right" width="130"><strong>Credit</strong></td>
@@ -195,8 +195,8 @@
                     <p>Debit: {{ dt.debit_items }}</p>
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
-                  <td width="180" class="print_cont">
-                    {{ dt.notes }}
+                  <td width="180">
+                    <div class="print_cont">{{ dt.notes }}</div>
                   </td>
                   <td class="text-right" width="130">
                     {{ dt.debit > 0 ? parseFloat(dt.debit).toFixed(2) : 0 }}
@@ -408,6 +408,14 @@ export default {
 }
 .border-0 {
   border: none !important;
+}
+.print_cont {
+  white-space: normal !important;
+  width: 300px !important;
+  text-align: left !important;
+  overflow-wrap: break-word !important;
+  /* word-break: break-word !important; */
+  vertical-align: top !important;
 }
 @media print {
   body,

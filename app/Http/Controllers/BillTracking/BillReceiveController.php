@@ -494,6 +494,9 @@ class BillReceiveController extends Controller
             case '15':
                 $status = 'Finance Reviewer Rejected';
                 break;
+            case '52':
+                $status = 'Sent to Management Approval';
+                break;
             case '16':
                 $status = 'Complete';
                 break;
@@ -1934,6 +1937,7 @@ class BillReceiveController extends Controller
                 'TT Settlement' => 'Settlement',
                 'Cost and Freight Bill Reviewer' => 'Sent To Reviewer',
                 'Bill Approval Audit' => 'Sent To Audit',
+                'Bill Approval Top Management' => 'Sent To Management Approval',
                 'Cost and Freight Bill Audit' => 'Sent To Audit',
                 'Bill Approval Audit Head' => 'Sent To Audit Head',
                 'Cost and Freight Bill Audit Head' => 'Sent To Audit Head',

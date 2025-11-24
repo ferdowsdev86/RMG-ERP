@@ -91,6 +91,8 @@ class ReportBuilderController extends Controller
                 ->get();
             $data['colors'] = material_color_by_id();
             $data['warehouses'] = warehouse_by_id();
+            $data['warehouses_by_unit'] = collect(warehouse_by_id())->groupBy('unit_id');
+            // dd(collect(warehouse_by_id())->groupBy('unit_id'));
             $data['bins'] = bin_by_id();
             // $data['articles'] = article_by_id();
             // $data['uoms'] = uom_by_id();
@@ -3307,8 +3309,8 @@ class ReportBuilderController extends Controller
 
     public function warehouse_fabric_summary($input)
     {
-        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
-        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $fromDate = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $toDate = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
         $date = isset($input['date']) && !empty($input['date']) ? $input['date'] : '';
 
@@ -3386,7 +3388,7 @@ class ReportBuilderController extends Controller
                 // dd($input['buyers']);
                 $q->whereIn(DB::raw("COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id)"), $input['buyers']);
             })
-            ->where('gi.receive_date', '<', $date)
+            ->where('gi.receive_date', '<', $fromDate)
             ->where('gi.packing_status', 2)
             ->groupBy('wb_key')
             ->get();
@@ -3439,7 +3441,7 @@ class ReportBuilderController extends Controller
                 $q->whereIn("o.mr_buyer_b_id", $input['buyers']);
             })
             ->whereIn('sinv.roll_stage', [1,2,3,99])
-            ->where('gi.receive_date', '<', $date)
+            ->where('gi.receive_date', '<', $fromDate)
             ->where('gi.packing_status', 2)
             ->groupBy('wb_key')
             ->get();
@@ -3526,9 +3528,7 @@ class ReportBuilderController extends Controller
                 + SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") AND (fcr.act_yds <= 0 OR fcr.act_yds IS NULL) THEN fcr.inv_yds ELSE 0 END) AS interlining_total_yds,
                 COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
                 ")
-                ->when($date, function ($q) use ($date,$currentDate) {
-                    $q->whereBetween('gi.receive_date', [$date,$currentDate]);
-                })
+                ->whereBetween('gi.receive_date', [$fromDate, $toDate])
                 ->when(isset($input['unit']) && in_array(2, $input['unit']), function($q) {
                     $q->where("fcr.checked", 1);
                 })
@@ -3586,9 +3586,7 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                     $q->whereIn('gc.user_unit_id', $input['unit']);
                 })
-                ->when($date, function ($q) use ($date,$currentDate) {
-                    $q->whereBetween('gc.challan_date', [$date.' 00:00:01',$currentDate.' 23:59:59']);
-                })
+                ->whereBetween('gc.challan_date', [$fromDate.' 00:00:01', $toDate.' 23:59:59'])
                 ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
                     $q->where('b.warehouse_id', $input['warehouse_id']);
                 })    
@@ -3633,9 +3631,7 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                     $q->whereIn('gc.unit_id', $input['unit']);
                 })
-                ->when($date, function ($q) use ($date,$currentDate) {
-                    $q->whereBetween('gc.challan_date', [$date,$currentDate]);
-                })
+                ->whereBetween('gc.challan_date', [$fromDate, $toDate])
                 ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
                     $q->where('b.warehouse_id', $input['warehouse_id']);
                 })
@@ -3700,7 +3696,7 @@ class ReportBuilderController extends Controller
                 ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
                 ->select('sid.qty_seg')
                 ->where('si.type', 1)
-                ->when($date, fn($q) => $q->whereBetween('si.issue_date', [$date, $currentDate]))
+                ->whereBetween('si.issue_date', [$fromDate, $toDate])
                 ->when(!empty($input['unit']), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
                 ->when(!empty($input['buyers']), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
                 ->pluck('qty_seg')
@@ -3747,7 +3743,7 @@ class ReportBuilderController extends Controller
                 ) IS NOT NULL")
 
                 // Apply filters
-                ->when($date ?? null, fn($q) => $q->whereBetween('si.issue_date', [$date, $currentDate]))
+                ->whereBetween('si.issue_date', [$fromDate, $toDate])
                 ->when(!empty($input['unit'] ?? []), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
                 ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
 
@@ -3873,9 +3869,7 @@ class ReportBuilderController extends Controller
                 ")
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                ->when($date, function ($q) use ($date) {
-                    $q->where('gi.receive_date', $date);
-                })
+                ->whereBetween('gi.receive_date', [$fromDate, $toDate])
                 ->when(isset($input['unit']) && in_array(2,$input['unit']), function($q) {
                     $q->where("fcr.checked", 1);
                 })
@@ -4048,7 +4042,7 @@ class ReportBuilderController extends Controller
             ->where('m.challan_type', PrChallanMaster::CHALLAN_TYPE_STORE)
             ->whereIn('m.unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
             ->whereIn('m.to_unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
-            ->where('m.challan_date', $date)  // use whereDate for date-only comparison
+            ->whereBetween('m.challan_date', [$fromDate, $toDate])  // use whereDate for date-only comparison
             ->groupBy('buyer_id', 'bin.warehouse_id', 'wb_key')  // Essential!
             ->orderBy('wb_key')
             ->get()->keyBy('wb_key');
@@ -4146,6 +4140,7 @@ class ReportBuilderController extends Controller
                 SUM(CASE WHEN f.item_id IN (".implode(',', $interlinings).") THEN rr.qty ELSE 0 END) AS interlining_total_yds,
                 COUNT(DISTINCT CASE WHEN f.item_id IN (".implode(',', $interlinings).") THEN rr.roll_no END) AS interlining_roll_count
             ")
+            ->whereBetween('rr.created_at', [$fromDate, $toDate])
             ->when(isset($input['unit']) && in_array(Unit::CEIL, $input['unit']), function($q) {
                 $q->where("f.checked", 1);
             })
@@ -4205,9 +4200,7 @@ class ReportBuilderController extends Controller
                 COUNT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count"
             )
             ->where('si.type',1)
-            ->when($date, function ($q) use ($date) {
-                $q->where('si.issue_date', $date);
-            })
+            ->whereBetween('si.issue_date', [$fromDate, $toDate])
             ->when(isset($input['unit']) && in_array(2,$input['unit']), function($q) {
                 $q->where("fcr.checked", 1);
             })
@@ -4262,10 +4255,7 @@ class ReportBuilderController extends Controller
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('gc.user_unit_id', $input['unit']);
             })
-            ->when($date, function ($q) use ($date) {
-                // dd($date);
-                $q->whereBetween('gc.challan_date', [$date.' 00:00:01', $date.' 23:59:59']);
-            })
+            ->whereBetween('gc.challan_date', [$fromDate.' 00:00:01', $toDate.' 23:59:59'])
             ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
                     $q->where('b.warehouse_id', $input['warehouse_id']);
                 })
@@ -4563,7 +4553,7 @@ class ReportBuilderController extends Controller
                 $transferFromRejectedInterliningCount = !is_null($_data) && $input['unit'][0] == $_data->from_unit ? (int) $_data->interlining_rejected_rolls : 0;
 
                 $_data = null;
-                if (isset($transferInformations[$wb_key])) {
+                if (isset($cuttingReturn[$wb_key])) {
                     $_data = $cuttingReturn[$wb_key];
                 }
                 $fabricIssueReturn = !is_null($_data) && !empty($_data->fabric_total_yds) ? (float) $_data->fabric_total_yds : 0;

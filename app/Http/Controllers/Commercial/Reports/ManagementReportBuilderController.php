@@ -5484,6 +5484,8 @@ class ManagementReportBuilderController extends Controller
             $startDate = date('Y-m-d', strtotime($request->from_date));
             $endDate = date('Y-m-d', strtotime($request->to_date));
             $lastRunDate = date('Y-m-d', strtotime($request->last_run_date));
+            $fromLogDate = date('Y-m-d H:i:s', strtotime($request->from_log_date.' 00:00:00'));
+            $toLogDate = date('Y-m-d H:i:s', strtotime($request->to_log_date.' 23:59:59'));
             $getPoIds = $request->po_ids;
             $getInvoicePoIds = $request->bl_po_ids;
             // dd($getInvoicePoIds);
@@ -5615,8 +5617,8 @@ class ManagementReportBuilderController extends Controller
                     JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
                     != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
                 ")
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 // filter by the computed expected_dt via HAVING (exclude NULL expected_dt)
                 ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
@@ -5682,8 +5684,8 @@ class ManagementReportBuilderController extends Controller
                            ->whereRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS SIGNED) > 0");
                     });
                 })
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 /*->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
@@ -5766,8 +5768,8 @@ class ManagementReportBuilderController extends Controller
                 })
                 ->where('a.log_name', 'po')
                 ->where('a.description', 'deleted')
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
@@ -5886,7 +5888,8 @@ class ManagementReportBuilderController extends Controller
                 ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
                     $q->whereNotIn('p.po_id', $getInvoicePoIds);
                 })
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("
                     (
                         -- 1) bl_date_old not null => use bl_expected_dt
@@ -5986,7 +5989,8 @@ class ManagementReportBuilderController extends Controller
                 ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
                     $q->whereNotIn('p.po_id', $getInvoicePoIds);
                 })
-                ->whereDate('bac.created_at', '>', $lastRunDate)
+                ->whereBetween('bac.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('bac.created_at', '>', $lastRunDate)
                 ->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate

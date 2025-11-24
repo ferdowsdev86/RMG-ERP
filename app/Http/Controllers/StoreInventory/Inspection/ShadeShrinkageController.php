@@ -1233,8 +1233,18 @@ class ShadeShrinkageController extends Controller
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
                 // dd($data);
                 $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
+
+                $data['inspection_data_grouped'] = $data['inspection_data']->groupBy([
+                    'shrinkage_group',
+                    'shade',
+                    'aw_clr_name',
+                    'stl_no',
+                    'order_code',
+                    'inv_width',
+                ]);
+
                 // return $data['inspection_data'];
-                // dd($data['inspection_data']);
+                // dd($data['inspection_data_grouped']);
 
                 $filename .= '.xlsx';
 

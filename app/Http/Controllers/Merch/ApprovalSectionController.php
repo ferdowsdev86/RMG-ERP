@@ -183,7 +183,7 @@ class ApprovalSectionController extends Controller
                 $queryData  = MrCommonApproval::with(['subject','creator'])
                     ->where('status',0)
                     ->where('approval_name','bill_approval')
-                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver', 'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Audit','TT Audit Head','TT Management Approval','TT Settlement'])
+                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver', 'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Audit','TT Audit Head','TT Management Approval','TT Settlement','Bill Approval Top Management'])
                     ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
                     ->orderByDesc('id')
                     ->get();

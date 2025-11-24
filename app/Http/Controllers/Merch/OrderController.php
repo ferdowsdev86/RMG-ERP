@@ -3180,10 +3180,10 @@ class OrderController extends Controller
             }
 
             // order update
-            // OrderEntry::where('order_id', $request->order_id)
-            //     ->update([
-            //         'order_status' => 'Completed'
-            //     ]);
+            OrderEntry::where('order_id', $request->order_id)
+                ->update([
+                    'order_status' => 'Completed'
+                ]);
 
             // other bom costing
             $d = DB::table('mr_order_bom_other_costing')

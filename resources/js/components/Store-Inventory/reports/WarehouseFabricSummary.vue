@@ -33,17 +33,46 @@
 
                                         ><i class="fa fa-file-excel-o"></i
                                     ></a>
+
+                                    <div class="column-toggle-wrapper">
+                                        <!-- Eye Button -->
+                                        <button
+                                        @click="toggleDropdown"
+                                        class="eye-btn"
+                                        :class="{ 'active': isOpen }"
+                                        title="Show/Hide Columns"
+                                        >
+                                        <i class="la la-eye"></i>
+                                        </button>
+
+                                        <!-- Dropdown Menu (visible when isOpen = true) -->
+                                        <div v-if="isOpen" class="dropdown-menu-custom" @click.stop>
+                                            <button style="position: absolute; top: 0; right: 0; background-color: #f4f4f4;" class="btn btn-sm text-danger" @click="isOpen = false">
+                                                <i style="font-size: 30px;" class="lar la-times-circle"></i>
+                                            </button>
+                                            <label
+                                                v-for="col in columns"
+                                                :key="col.key"
+                                                class="dropdown-item"
+                                                :class="{ 'disabled': col.isDisabled }"
+                                            >
+                                                <input
+                                                type="checkbox"
+                                                :checked="col.isVisible"
+                                                :disabled="col.isDisabled"
+                                                @change="toggleColumn(col)"
+                                                />
+                                                <span class="label-text">
+                                                {{ col.name }}
+                                                <small v-if="col.isDisabled" class="locked-text">(Locked)</small>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
-
-                        <!-- <h6 style=" font-weight: bold; text-align: center;" v-if="fields.from_date">
-                            From {{ fields.from_date }} to {{ fields.to_date }}
-                        </h6>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" >
-                            Total Received Qty: {{ new Intl.NumberFormat('en-IN').format(item.total_received_qty) }} &nbsp;&nbsp;&nbsp;&nbsp;
-                            Total Issued Qty: {{ new Intl.NumberFormat('en-IN').format(item.total_issued_qty) }}
-                        </h6> -->
                         <table class="table table-borderless table-sm" style="width: 100%;">
                             <tbody>
                                 <tr>
@@ -69,47 +98,106 @@
                             <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-primary">
                                     <tr class="text-center sticky-head">
-                                        <th class="bg-primary text-white" rowspan="2">Warehouse</th>
-                                        <th class="bg-primary text-white" rowspan="2">Buyer</th>
-                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="2">Opening Roll Count</th>
-                                        <th class="bg-primary text-white" colspan="4">Opening Yds</th>
-                                        <th class="bg-primary text-white" colspan="3">Day Fabric Received Yds</th>
-                                        <th class="bg-primary text-white" colspan="3">Day Cutting Issue Yds</th>
-                                        <th class="bg-primary text-white" colspan="3">Day GSL Issue Yds</th>
-                                        <th class="bg-primary text-white" colspan="3">Total Day Issue Yds</th>
-                                        <th class="bg-primary text-white" style="text-wrap: auto;" rowspan="2">Closing Roll Count</th>
-                                        <th class="bg-primary text-white" colspan="4">Closing Yds</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="3" v-if="visibleColumns['warehouse']">Warehouse</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="3" v-if="visibleColumns['buyer']">Buyer</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="5" v-if="visibleColumns['opening']">Opening</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['day_fabric_received_yds']">Day Fabric Received Yds</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['day_cutting_issue_yds']">Day Cutting Issue Yds</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['day_gsl_issue_yds']">Day GSL Issue Yds</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['total_day_issue_yds']">Total Day Issue Yds</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['cutting_return']">Cutting Return</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="9" v-if="visibleColumns['transfer_from']">Transfer From (this)</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="9" v-if="visibleColumns['receive_into']">Receive Into (this)</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="5" v-if="visibleColumns['closing']">Closing</th>
                                     </tr>
                                     <tr class="text-center sticky-head" style="top: 32px;">
-                                        <th class="bg-primary text-white">Total</th>
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['opening']">
+                                            <th class="bg-primary text-white" style="text-wrap: auto; vertical-align: middle;" rowspan="2">Roll Count</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Total</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
 
-                                        <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['day_fabric_received_yds']">
+                                            <!-- <th class="bg-primary text-white">Total</th> -->
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
+                                        
+                                        <template v-if="visibleColumns['day_cutting_issue_yds']">
+                                            <!-- <th class="bg-primary text-white">Total</th> -->
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
 
-                                        <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['day_gsl_issue_yds']">
+                                            <!-- <th class="bg-primary text-white">Total</th> -->
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
+                                        
+                                        <template v-if="visibleColumns['total_day_issue_yds']">
+                                            <!-- <th class="bg-primary text-white">Total</th> -->
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
 
-                                        <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['cutting_return']">
+                                            <!-- <th class="bg-primary text-white">Total</th> -->
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
 
-                                        <!-- <th class="bg-primary text-white">Total</th> -->
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['transfer_from']">
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Interlining</th>
+                                        </template>
+                                        
+                                        <template v-if="visibleColumns['receive_into']">
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Interlining</th>
+                                        </template>
 
-                                        <th class="bg-primary text-white">Total</th>
-                                        <th class="bg-primary text-white">Fabric</th>
-                                        <th class="bg-primary text-white">Pocketing</th>
-                                        <th class="bg-primary text-white">Interlining</th>
+                                        <template v-if="visibleColumns['closing']">
+                                            <th class="bg-primary text-white" style="text-wrap: auto; vertical-align: middle;" rowspan="2">Roll Count</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Total</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
+                                        </template>
+                                    </tr>
+                                    <tr class="text-center sticky-head" style="top: 65px;">
+                                        <template v-if="visibleColumns['transfer_from']">
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                        </template>
+                                        
+                                        <template v-if="visibleColumns['receive_into']">
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Reject</th>
+                                        </template>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -121,197 +209,240 @@
                                             <tr v-for="(byr,j) in Object.values(warehouse.buyers)" :key="`${i}_${j}`">
                                                 <td style="text-align: center;" :rowspan="Object.values(warehouse.buyers).length" v-if="j===0">{{ warehouse.name }}</td>
                                                 <td style="text-align: center;">{{ byr.b_name }}</td>
-                                                <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.opening_count }}</td>
-                                                <template v-if="byr.opening > 0">
-                                                    <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening) }}</td>
-                                                </template>
-                                                <template v-else>
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening) }}</td>
-                                                </template>
-                                                <!-- <template v-if="byr.opening_fabric > 0">
-                                                    <td style="text-align: center; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_fabric) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_fabric) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.opening_pocketing > 0">
-                                                    <td style="text-align: center; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_pocketing) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_pocketing) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.opening_interlining > 0">
-                                                    <td style="text-align: center; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_interlining) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_interlining) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;" @click="openDetailsModal('opening', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_fabric) }}</td> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;" @click="openDetailsModal('opening', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_pocketing) }}</td> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;" @click="openDetailsModal('opening', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening_interlining) }}</td> -->
-                                                <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.received) }}</td> -->
-                                                <!-- <template v-if="byr.received_fabric > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('received', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.received_fabric) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_fabric) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.received_pocketing > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('received', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.received_pocketing) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_pocketing) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.received_interlining > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('received', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.received_interlining) }}</td>
-                                                </template>
-                                                <template v-else> -->
-                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_interlining) }}</td>
-                                                <!-- </template> -->
 
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_fabric) }}</td> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_pocketing) }}</td> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_interlining) }}</td> -->
-                                                <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.issued) }}</td> -->
-                                                 
-                                                <!-- <template v-if="byr.issued_fabric > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('issue', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.issued_fabric) }}</td>
+                                                <template v-if="visibleColumns['opening']">
+                                                    <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.opening_count }}</td>
+                                                    <template v-if="byr.opening > 0">
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening) }}</td>
+                                                    </template>
+                                                    <template v-else>
+                                                        <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening) }}</td>
+                                                    </template>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening_interlining) }}</td>
                                                 </template>
-                                                <template v-else> -->
+                                                
+                                                <template v-if="visibleColumns['day_fabric_received_yds']">
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.received_interlining) }}</td>
+                                                </template>
+                                                 
+                                                <template v-if="visibleColumns['day_cutting_issue_yds']">
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_fabric) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.issued_pocketing > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('issue', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.issued_pocketing) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_pocketing) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.issued_interlining > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('issue', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.issued_interlining) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_interlining) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_fabric) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_pocketing) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.issued_interlining) }}</td> -->
-                                                <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.gsl_issued) }}</td> -->
-                                                 
-                                                <!-- <template v-if="byr.gsl_issued_fabric > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('gsl_issue', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.gsl_issued_fabric) }}</td>
                                                 </template>
-                                                <template v-else> -->
+                                                
+                                                <template v-if="visibleColumns['day_gsl_issue_yds']">
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_fabric) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.gsl_issued_pocketing > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('gsl_issue', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.gsl_issued_pocketing) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_pocketing) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.gsl_issued_interlining > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('gsl_issue', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.gsl_issued_interlining) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_interlining) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_fabric) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_pocketing) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_issued_interlining) }}</td> -->
-                                                <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.total_day_issued) }}</td> -->
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_fabric) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_pocketing) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_interlining) }}</td>
-                                                <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.closing_count }}</td>
-                                                <template v-if="byr.closing > 0">
-                                                    <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing) }}</td>
                                                 </template>
-                                                <template v-else>
-                                                    <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
+                                                
+                                                <template v-if="visibleColumns['total_day_issue_yds']">
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.total_day_issued_interlining) }}</td>
                                                 </template>
-                                                <!-- <template v-if="byr.closing_fabric > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', 23, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing_fabric) }}</td>
+
+                                                <template v-if="visibleColumns['cutting_return']">
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.fabric_issue_return) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.pocketing_issue_return) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.interlining_issue_return) }}</td>
                                                 </template>
-                                                <template v-else> -->
+                                                
+                                                <template v-if="visibleColumns['transfer_from']">
+                                                    <!-- Transfer from Request unit like ceil -->
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_fabric) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_pocketing) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_floating_interlining) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_received_interlining) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_from_rejected_interlining) }}</td>
+                                                    <!-- End: Transfer from Request unit like ceil -->
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['receive_into']">
+                                                    <!-- Receive init Request unit like ceil -->
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_fabric) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_pocketing) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_floating_interlining) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_received_interlining) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.transfer_to_rejected_interlining) }}</td>
+                                                    <!-- End: Receive into Request unit like ceil -->
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['closing']">
+                                                    <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.closing_count }}</td>
+                                                    <template v-if="byr.closing > 0">
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing) }}</td>
+                                                    </template>
+                                                    <template v-else>
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
+                                                    </template>
+                                                    
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_fabric) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.closing_pocketing > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', 24, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing_pocketing) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_pocketing) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <template v-if="byr.closing_interlining > 0">
-                                                    <td style="text-align: center; font-size: 11px; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', 58, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing_interlining) }}</td>
-                                                </template>
-                                                <template v-else> -->
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_interlining) }}</td>
-                                                <!-- </template> -->
-                                                <!-- <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td> -->
-                                                <!-- <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_fabric) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_pocketing) }}</td>
-                                                <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.closing_interlining) }}</td> -->
-                                                <!-- <td class="text-primary" style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_roll) }}</td>
-                                                <td style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_yds) }}</td> -->
+                                                </template>
                                             </tr>
                                             <tr :key="i" style="background: #ffebcc;">
                                                 <td colspan="2" style="text-align: center;"><b>{{ warehouse.name }} Total</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.opening_count }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_interlining) }}</b></td>
-                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received) }}</b></td> -->
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_interlining) }}</b></td>
-                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued) }}</b></td> -->
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_interlining) }}</b></td>
-                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued) }}</b></td> -->
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_interlining) }}</b></td>
-                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued) }}</b></td> -->
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_interlining) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.closing_count }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_fabric) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_pocketing) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_interlining) }}</b></td>
+                                                <template v-if="visibleColumns['opening']">
+                                                    <td style="text-align: center;"><b>{{ warehouse.opening_count }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening_interlining) }}</b></td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['day_fabric_received_yds']">
+                                                    <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received) }}</b></td> -->
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received_interlining) }}</b></td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['day_cutting_issue_yds']">
+                                                    <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued) }}</b></td> -->
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued_interlining) }}</b></td>
+                                                </template>
+
+                                                <template v-if="visibleColumns['day_gsl_issue_yds']">
+                                                    <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued) }}</b></td> -->
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued_interlining) }}</b></td>
+                                                </template>
+
+                                                <template v-if="visibleColumns['total_day_issue_yds']">
+                                                    <!-- <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued) }}</b></td> -->
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued_interlining) }}</b></td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['cutting_return']">
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['transfer_from']">
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['receive_into']">
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                </template>
+                                                
+                                                <template v-if="visibleColumns['closing']">
+                                                    <td style="text-align: center;"><b>{{ warehouse.closing_count }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_fabric) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_pocketing) }}</b></td>
+                                                    <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing_interlining) }}</b></td>
+                                                </template>
                                             </tr>
                                         </template>
                                         <tr style="background: #d5ffd6;">
                                             <td colspan="2" style="text-align: center;"><b>Grand Total</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{opening_count}) => parseFloat(total)+parseFloat(opening_count||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening}) => parseFloat(total)+parseFloat(total_opening||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_fabric}) => parseFloat(total)+parseFloat(total_opening_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_pocketing}) => parseFloat(total)+parseFloat(total_opening_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_interlining}) => parseFloat(total)+parseFloat(total_opening_interlining||0),0)) }}</b></td>
-                                            <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received}) => parseFloat(total)+parseFloat(total_received||0),0)) }}</b></td> -->
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_fabric}) => parseFloat(total)+parseFloat(total_received_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_pocketing}) => parseFloat(total)+parseFloat(total_received_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_interlining}) => parseFloat(total)+parseFloat(total_received_interlining||0),0)) }}</b></td>
-                                            <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued}) => parseFloat(total)+parseFloat(total_issued||0),0)) }}</b></td> -->
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_fabric}) => parseFloat(total)+parseFloat(total_issued_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_pocketing}) => parseFloat(total)+parseFloat(total_issued_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_interlining}) => parseFloat(total)+parseFloat(total_issued_interlining||0),0)) }}</b></td>
-                                            <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued}) => parseFloat(total)+parseFloat(total_gsl_issued||0),0)) }}</b></td> -->
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_fabric}) => parseFloat(total)+parseFloat(total_gsl_issued_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_pocketing}) => parseFloat(total)+parseFloat(total_gsl_issued_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_interlining}) => parseFloat(total)+parseFloat(total_gsl_issued_interlining||0),0)) }}</b></td>
-                                            <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued}) => parseFloat(total)+parseFloat(total_day_issued||0),0)) }}</b></td> -->
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_fabric}) => parseFloat(total)+parseFloat(total_day_issued_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_pocketing}) => parseFloat(total)+parseFloat(total_day_issued_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_interlining}) => parseFloat(total)+parseFloat(total_day_issued_interlining||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{closing_count}) => parseFloat(total)+parseFloat(closing_count||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing}) => parseFloat(total)+parseFloat(total_closing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_fabric}) => parseFloat(total)+parseFloat(total_closing_fabric||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_pocketing}) => parseFloat(total)+parseFloat(total_closing_pocketing||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_interlining}) => parseFloat(total)+parseFloat(total_closing_interlining||0),0)) }}</b></td>
+                                            <template v-if="visibleColumns['opening']">
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{opening_count}) => parseFloat(total)+parseFloat(opening_count||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening}) => parseFloat(total)+parseFloat(total_opening||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_fabric}) => parseFloat(total)+parseFloat(total_opening_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_pocketing}) => parseFloat(total)+parseFloat(total_opening_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_interlining}) => parseFloat(total)+parseFloat(total_opening_interlining||0),0)) }}</b></td>
+                                            </template>
+                                            <template v-if="visibleColumns['day_fabric_received_yds']">
+                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received}) => parseFloat(total)+parseFloat(total_received||0),0)) }}</b></td> -->
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_fabric}) => parseFloat(total)+parseFloat(total_received_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_pocketing}) => parseFloat(total)+parseFloat(total_received_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received_interlining}) => parseFloat(total)+parseFloat(total_received_interlining||0),0)) }}</b></td>
+                                            </template>
+                                            <template v-if="visibleColumns['day_cutting_issue_yds']">
+                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued}) => parseFloat(total)+parseFloat(total_issued||0),0)) }}</b></td> -->
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_fabric}) => parseFloat(total)+parseFloat(total_issued_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_pocketing}) => parseFloat(total)+parseFloat(total_issued_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued_interlining}) => parseFloat(total)+parseFloat(total_issued_interlining||0),0)) }}</b></td>
+                                            </template>
+                                            <template v-if="visibleColumns['day_gsl_issue_yds']">
+                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued}) => parseFloat(total)+parseFloat(total_gsl_issued||0),0)) }}</b></td> -->
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_fabric}) => parseFloat(total)+parseFloat(total_gsl_issued_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_pocketing}) => parseFloat(total)+parseFloat(total_gsl_issued_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued_interlining}) => parseFloat(total)+parseFloat(total_gsl_issued_interlining||0),0)) }}</b></td>
+                                            </template>
+                                            <template v-if="visibleColumns['total_day_issue_yds']">
+                                                <!-- <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued}) => parseFloat(total)+parseFloat(total_day_issued||0),0)) }}</b></td> -->
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_fabric}) => parseFloat(total)+parseFloat(total_day_issued_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_pocketing}) => parseFloat(total)+parseFloat(total_day_issued_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_interlining}) => parseFloat(total)+parseFloat(total_day_issued_interlining||0),0)) }}</b></td>
+                                            </template>
+                                            <template v-if="visibleColumns['cutting_return']">
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                            </template>
+                                            <template v-if="visibleColumns['transfer_from']">
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                            </template>
+                                            <template v-if="visibleColumns['receive_into']">
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                            </template>
+                                            <template v-if="visibleColumns['closing']">
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{closing_count}) => parseFloat(total)+parseFloat(closing_count||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing}) => parseFloat(total)+parseFloat(total_closing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_fabric}) => parseFloat(total)+parseFloat(total_closing_fabric||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_pocketing}) => parseFloat(total)+parseFloat(total_closing_pocketing||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_interlining}) => parseFloat(total)+parseFloat(total_closing_interlining||0),0)) }}</b></td>
+                                            </template>
                                         </tr>
 
                                     </template>
@@ -588,15 +719,20 @@
 import * as XLSX from 'xlsx'
 
 export default {
-    name: "FabricWarehouseReport",
+    name: "FabricWarehouseSummary",
     data() {
         return {
             base_url: window.location.origin,
             date: new Date(),
-            units:{
+            units: {
                 1:"MBM GARMENTS LTD.",
                 2:"CUTTING EDGE INDUSTRIES LTD.",
                 3:"ABSOLUTE QUALITYWEAR LTD."
+            },
+            unit_shorts: {
+                1:"MBM",
+                2:"CEIL",
+                3:"AQL"
             },
             roll_data:{
                 warehouse:null,
@@ -618,18 +754,66 @@ export default {
             passedDataToModal: null,
             loading: false,
             responseData: null,
-            collapsed: {} // Tracks collapsed state per stage
+            collapsed: {}, // Tracks collapsed state per stage
+            columns: [
+                { sl: 1, key: 'warehouse', name: "Warehouse", isVisible: true, isDisabled: true },
+                { sl: 2, key: 'buyer', name: "Buyer", isVisible: true, isDisabled: true },
+                { sl: 3, key: 'opening', name: "Opening", isVisible: true, isDisabled: false },
+                { sl: 4, key: 'day_fabric_received_yds', name: "Day Fabric Receive Yds", isVisible: true, isDisabled: false },
+                { sl: 5, key: 'day_cutting_issue_yds', name: "Day Cutting Issue Yds", isVisible: true, isDisabled: false },
+                { sl: 6, key: 'day_gsl_issue_yds', name: "Day GSL Issue Yds", isVisible: true, isDisabled: false },
+                { sl: 7, key: 'total_day_issue_yds', name: "Total Day Issue Yds", isVisible: true, isDisabled: false },
+                { sl: 8, key: 'cutting_return', name: "Cutting Return", isVisible: false, isDisabled: false },
+                { sl: 9, key: 'transfer_from', name: "Transfer From (this)", isVisible: false, isDisabled: false },
+                { sl: 10, key: 'receive_into', name: "Receive into (this)", isVisible: false, isDisabled: false },
+                { sl: 11, key: 'closing', name: "Closing", isVisible: true, isDisabled: false },
+            ],
+            isOpen: false,
         };
     },
     props: ["item", "fields"],
 
     created() {},
+    mounted() {
+        document.addEventListener('click', this.handleClickOutside)
+    },
+    beforeDestroy() {
+        document.removeEventListener('click', this.handleClickOutside)
+    },
 
     computed: {
-
+        visibleColumns() {
+            return this.columns.reduce((acc, col) => {
+                acc[col.key] = col.isVisible
+                return acc
+            }, {})
+        },
+        getColumn() {
+            return (name) => this.columns.find(c => c.name === name) || { isVisible: false }
+        }
     },
 
     methods: {
+        toggleDropdown() {
+            this.isOpen = !this.isOpen
+        },
+        toggleColumn(col) {
+            if (!col.isDisabled) {
+                col.isVisible = !col.isVisible
+            }
+        },
+        // Close dropdown when clicking outside
+        handleClickOutside(e) {
+            if (!this.$el.contains(e.target)) {
+                this.isOpen = false
+            }
+        },
+        // toggleColumn(name) {
+        //     const col = this.columns.find(c => c.name === name)
+        //     if (col && !col.isDisabled) {
+        //         col.isVisible = !col.isVisible
+        //     }
+        // },
         toggleCollapse(stage) {
             this.$set(this.collapsed, stage, !this.collapsed[stage])
         },
@@ -1111,5 +1295,91 @@ tr:nth-child(even) td.data-cell {
 i.fa {
   margin-right: 6px;
   font-size: 12px;
+}
+
+.column-toggle-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.eye-btn {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #007bff;
+  background: white;
+  color: #007bff;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.eye-btn:hover {
+  background: #007bff;
+  color: white;
+}
+
+.eye-btn.active {
+  background: #007bff;
+  color: white;
+}
+
+.dropdown-menu-custom {
+  position: absolute;
+  top: 0;
+  right: -290px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  z-index: 9999;
+  min-width: 280px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.dropdown-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dropdown-item input[type="checkbox"] {
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+.dropdown-item.disabled input[type="checkbox"] {
+  cursor: not-allowed;
+}
+
+.label-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.locked-text {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.dropdown-menu-custom > label {
+    margin-bottom: 0;
 }
 </style>

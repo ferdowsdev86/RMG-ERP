@@ -9486,7 +9486,7 @@ class ReportBuilderController extends Controller
                 'a.net_net_weight',
                 'a.cbm',
                 'a.garment_description',
-                'a.value as po_value',
+                'a.value as po_value','a.actual_value',
                 'a.unit_price',
                 'a.net_weight',
                 'c.stl_no',
@@ -9532,6 +9532,8 @@ class ReportBuilderController extends Controller
                         }
 
                     }
+                }elseif ($buyerId == 68) {
+                    $q->po_value = $q->actual_value > 0 ? number_format($q->actual_value,2,'.','') : number_format($q->po_value,2,'.','');
                 }
 
                 return $q;

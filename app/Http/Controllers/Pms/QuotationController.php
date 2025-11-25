@@ -250,7 +250,7 @@ class QuotationController extends Controller
                         'sub_total_price' => $value['sub_total_price'],
                         'discount' => $value['item_discount_percent'],
                         'discount_amount' => $value['item_discount_amount'],
-                        'vat_percentage' => $value['product_vat'],
+                        'vat_percentage' => isset($value['vat_percentage']) && $value['vat_percentage'] == 'on' ? $value['product_vat'] : 0,
                         'vat' => $value['sub_total_vat_price'],
                         'total_price' => ($value['sub_total_price'] - ($value['item_discount_amount'] ?? 0)) + ($value['sub_total_vat_price'] ?? 0),
                     ]);

@@ -157,6 +157,7 @@ class SupplierPaymentService
                     $bill->sub_total_amount = $item->amount;
                     $bill->paid_amount = 0;
                     $bill->compliance_status = $item->compliance_status;
+                    $bill->vat_compliance = $item->vat_compliance;
                     $bill->adjustment = $adjustment->exists() && $adjustment->first()->amount > 0 ? $adjustment->first()->amount : 0;
                     $data[] = $bill;
                 }
@@ -195,6 +196,8 @@ class SupplierPaymentService
             }
             
             foreach ($payment_list as $key => $item) {
+                $vat_compliance = $item->relPurchaseOrder->vat_compliance;
+                $compliance_status = $item->relPurchaseOrder->compliance_status;
                 $adv_vat_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_vat'] : 0;
                 $adv_tax_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_tax'] : 0;
                 $total_ait_provision_adv = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['total_ait_provision'] : 0;
@@ -230,10 +233,19 @@ class SupplierPaymentService
 
                     if($vat_a > 0){
                         $vat_amount = $vat_a;
+                        
                         if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
                             $vat_amount = ($vat_a / $purchase_price) * $item->sub_total_amount;
                         }
-                    }                    
+                    } 
+                    
+                    if($compliance_status == 1){
+                        if($vat_compliance == 1){
+                            $vat_amount = $vat_amount;
+                        } else if($vat_compliance == 0){
+                            $vat_amount = 0;
+                        }
+                    }
                 // }
 
                 $bill = (Object)[];
@@ -286,7 +298,8 @@ class SupplierPaymentService
                 $bill->payable_amount = $bill->payable_amount > 0 ? $bill->payable_amount : 0;
                 $bill->checked = false;
                 $bill->adjustment = 0;
-                $bill->compliance_status = $item->relPurchaseOrder->compliance_status;
+                $bill->compliance_status = $compliance_status;
+                $bill->vat_compliance = $vat_compliance;
                 if($bill_type == 'po' && $request->adv_adj){
                     if($bill->advance_amount > 0){
                         $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment - $total_ait_provision_adv;

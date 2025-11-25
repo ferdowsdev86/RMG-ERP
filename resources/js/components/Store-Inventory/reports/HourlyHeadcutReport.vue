@@ -1,274 +1,3 @@
-<!-- <template>
-  <div>
-    <div class="row">
-      <div class="col-sm-12">
-        <div class="panel">
-          <div class="panel-body" id="report-section">
-            <div class="container-fluid py-4">
-              <h3 class="mb-4">Headcut Report</h3>
-              <div class="excel-workbook">
-                <!-- Excel Tabs -->
-                <div class="excel-tabs">
-                  <button
-                    v-for="date in sortedDates"
-                    @click="setActiveTab(date)"
-                    :class="['tab-button', { active: activeTab === date }]"
-                  >
-                    {{ formatTabDate(date) }}
-                  </button>
-                </div>
-
-                <!-- Active Sheet -->
-                <div class="excel-sheet">
-                  <table class="excel-table">
-                    <thead>
-                      <tr class="excel-header">
-                        <th width="50">SL</th>
-                        <th>Fabric Item</th>
-                        <th>Buyer</th>
-                        <th>Style</th>
-                        <th>Fabric Article</th>
-                        <th>Hour</th>
-                        <th>Total Target</th>
-                        <th>Target Achieve</th>
-                        <th>Short/ Excess</th>
-                        <th>Remarks</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <template v-if="currentTables">
-                        <template v-for="(rows, tableId) in currentTables">
-                          <!-- Table Header - Centered Title + Right Count -->
-                          <tr class="table-group-header" @click.stop="toggleTable(activeTab, tableId)">
-                            <td colspan="10" class="group-title text-center position-relative">
-                              <i :class="isTableExpanded(activeTab, tableId) ? 'fas fa-caret-down' : 'fas fa-caret-right'"></i>
-                              <strong>
-                                Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
-                                <span class="table-name" v-if="rows[0] && rows[0].name">
-                                  {{ rows[0].name }}
-                                </span>
-                              </strong>
-                              <span class="badge badge-light float-right">
-                                {{ rows.length }} items
-                              </span>
-                            </td>
-                          </tr>
-
-                          <!-- Data Rows -->
-                          <tr
-                            v-for="(item, idx) in rows"
-                            v-show="isTableExpanded(activeTab, tableId)"
-                            class="excel-row"
-                            :class="{ 'odd-row': idx % 2 === 0 }"
-                          >
-                            <td class="text-center">{{ serialNumber(activeTab, tableId, idx) }}</td>
-                            <td>{{ item.item_type }}</td>
-                            <td>{{ item.buyer }}</td>
-                            <td>{{ item.style }}</td>
-                            <td>{{ item.article }}</td>
-                            <td class="hour-cell">{{ item.time_slot }}</td>
-                            <td class="text-center">{{ item.target_roll }}</td>
-                            <td class="text-center achieve">{{ item.achieve_roll }}</td>
-                            <td class="text-center" :class="item.excess_roll > 0 ? 'excess' : 'short'">
-                              {{ item.excess_roll > 0 ? '+' + item.excess_roll : item.excess_roll }}
-                            </td>
-                            <td class="remarks">{{ item.remarks || '-' }}</td>
-                          </tr>
-                        </template>
-                      </template>
-
-                      <!-- No Data -->
-                      <tr v-if="!currentTables || Object.keys(currentTables).length === 0">
-                        <td colspan="10" class="no-data">
-                          No headcut data for {{ formatTabDate(activeTab) }}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
-<script>
-export default {
-  name: 'HourlyHeadcutReport',
-  props: {
-    item: {
-      type: Object,
-      required: true,
-      default: () => ({ data: {} })
-    }
-  },
-  data() {
-    return {
-      activeTab: null,
-      expandedTables: {}  // e.g., "2025-11-23_1": true
-    }
-  },
-  computed: {
-    reportData() {
-      return this.item.data.summary || {}
-    },
-    sortedDates() {
-      return Object.keys(this.reportData).sort()
-    },
-    currentTables() {
-      return this.reportData[this.activeTab] || {}
-    }
-  },
-  methods: {
-    formatTabDate(date) {
-      return new Date(date).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      })
-    },
-    setActiveTab(date) {
-      this.activeTab = date
-      // Auto-expand both tables when switching tabs
-      this.$set(this.expandedTables, `${date}_1`, true)
-      this.$set(this.expandedTables, `${date}_2`, true)
-    },
-    toggleTable(date, tableId) {
-      const key = `${date}_${tableId}`
-      this.$set(this.expandedTables, key, !this.expandedTables[key])
-    },
-    isTableExpanded(date, tableId) {
-      return !!this.expandedTables[`${date}_${tableId}`]
-    },
-    serialNumber(date, tableId, idx) {
-      let count = 0
-      const tables = this.reportData[date]
-      const tableIds = Object.keys(tables).sort((a, b) => a - b)
-      for (const tid of tableIds) {
-        if (tid < tableId) {
-          count += tables[tid].length
-        } else if (tid === tableId) {
-          return count + idx + 1
-        }
-      }
-      return count + idx + 1
-    }
-  },
-  mounted() {
-    if (this.sortedDates.length > 0) {
-      this.setActiveTab(this.sortedDates[0])
-    }
-  }
-}
-</script>
-
-<style scoped>
-.excel-workbook {
-  font-family: Calibri, 'Segoe UI', sans-serif;
-  background: #f1f1f1;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-  margin: 20px 0;
-}
-
-.excel-tabs {
-  display: flex;
-  background: #2b579a;
-  border-bottom: 1px solid #1f3a6b;
-}
-
-.tab-button {
-  padding: 12px 24px;
-  background: #4472c4;
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.tab-button:hover { background: #5b8ed8; }
-.tab-button.active {
-  background: white;
-  color: #1f3a6b;
-  border-top: 3px solid #ffc000;
-  margin-top: -3px;
-  z-index: 10;
-}
-
-.excel-sheet { background: white; }
-.excel-table { width: 100%; border-collapse: collapse; }
-
-.excel-header th {
-  background: linear-gradient(#4472c4, #2b579a);
-  color: white;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 1px;
-  padding: 14px 10px;
-  border: 1px solid #1f497d;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.table-group-header {
-  cursor: pointer;
-  background: #e6f0fa !important;
-}
-
-.group-title {
-  padding: 16px 20px !important;
-  background: #d0e6ff;
-  color: #1f497d;
-  font-weight: bold;
-  font-size: 15px;
-  border: 1px solid #9fc5f8;
-  position: relative;
-}
-
-.group-title .table-name {
-  color: #e67e22;
-  font-weight: normal;
-  margin-left: 8px;
-}
-
-.badge {
-  background: #5b9bd5;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.float-right {
-  position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.excel-row:hover { background-color: #fff2cc !important; }
-.excel-row td { padding: 10px; border: 1px solid #d0d0d0; font-size: 13px; }
-.odd-row { background-color: #f9f9f9; }
-
-.hour-cell { background-color: #f0f8ff; font-weight: 600; color: #1f497d; }
-.achieve { font-weight: bold; color: #006400; }
-.excess { color: #c00000; font-weight: bold; }
-.short { color: #006400; font-weight: bold; }
-.remarks { color: #666; font-style: italic; }
-.no-data { text-align: center; padding: 40px !important; color: #999; font-size: 16px; }
-
-i { margin-right: 10px; font-size: 16px; }
-</style> -->
-
 <template>
   <div>
     <div class="row">
@@ -276,7 +5,15 @@ i { margin-right: 10px; font-size: 16px; }
         <div class="panel">
           <div class="panel-body" id="report-section">
             <div class="container-fluid py-4">
-              <h3 class="mb-4">Headcut Report</h3>
+              <!-- <h3 class="mb-4">Headcut Report</h3> -->
+
+              <h3 class="mb-4 d-flex justify-content-between align-items-center">
+                Headcut Report
+                <!-- DOWNLOAD BUTTON -->
+                <button @click="exportToExcel" class="btn btn-success btn-sm">
+                  <i class="fas fa-file-excel"></i> Download Excel
+                </button>
+              </h3>
 
               <div class="excel-workbook">
                 <!-- Excel Tabs -->
@@ -349,7 +86,7 @@ i { margin-right: 10px; font-size: 16px; }
                   <!-- HOURLY SHEETS (Date Tabs) -->
                   <div v-else>
                     <table class="excel-table">
-                      <thead>
+                      <!-- <thead>
                         <tr class="excel-header">
                           <th width="50">SL</th>
                           <th>Fabric Item</th>
@@ -362,11 +99,70 @@ i { margin-right: 10px; font-size: 16px; }
                           <th>Short/ Excess</th>
                           <th>Remarks</th>
                         </tr>
-                      </thead>
+                      </thead> -->
                       <tbody>
                         <template v-if="currentDateTables">
                           <template v-for="(rows, tableId) in currentDateTables">
-                            <!-- Header Row -->
+                            <!-- BIG MERGED TITLE ROW (LIKE EXCEL) -->
+                            <tr class="merged-title-row">
+                              <td :colspan="10" class="merged-title-cell">
+                                <strong>
+                                  Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
+                                  <span class="table-name" v-if="rows[0] && rows[0].name">
+                                    – {{ rows[0].name }}
+                                  </span>
+                                </strong>
+                              </td>
+                            </tr>
+
+                            <!-- COLUMN HEADERS (REPEATED FOR EACH TABLE) -->
+                            <tr class="excel-header">
+                              <th width="50">SL</th>
+                              <th>Fabric Item</th>
+                              <th>Buyer</th>
+                              <th>Style</th>
+                              <th>Fabric Article</th>
+                              <th>Hour</th>
+                              <th>Total Target</th>
+                              <th>Target Achieve</th>
+                              <th>Short/ Excess</th>
+                              <th>Remarks</th>
+                            </tr>
+
+                            <!-- DATA ROWS -->
+                            <tr v-for="(item, idx) in rows"
+                                :key="`${tableId}_${idx}`"
+                                class="excel-row"
+                                :class="{ 'odd-row': idx % 2 === 0 }">
+                              <td class="text-center">{{ serialNumber(activeTab, tableId, idx) }}</td>
+                              <td>{{ item.item_type }}</td>
+                              <td>{{ item.buyer }}</td>
+                              <td>{{ item.style }}</td>
+                              <td>{{ item.article }}</td>
+                              <td class="hour-cell">{{ item.time_slot }}</td>
+                              <td class="text-center">{{ item.target_roll }}</td>
+                              <td class="text-center achieve">{{ item.achieve_roll }}</td>
+                              <td class="text-center" :class="item.excess_roll > 0 ? 'excess' : 'short'">
+                                {{ item.excess_roll > 0 ? '+' + item.excess_roll : item.excess_roll }}
+                              </td>
+                              <td class="remarks">{{ item.remarks || '-' }}</td>
+                            </tr>
+
+                            <!-- EMPTY ROW BETWEEN TABLES -->
+                            <tr><td colspan="10" style="height: 20px;"></td></tr>
+                          </template>
+                        </template>
+
+                        <tr v-else>
+                          <td colspan="10" class="no-data">
+                            No headcut data for {{ formatTabDate(activeTab) }}
+                          </td>
+                        </tr>
+                      </tbody>
+                      <!-- <tbody>
+                        <template v-if="currentDateTables">
+                          <template v-for="(rows, tableId) in currentDateTables">
+                           
                             <tr class="table-group-header">
                               <td colspan="10" class="group-title text-center position-relative">
                                 <i class="fas fa-caret-down"></i>
@@ -382,9 +178,8 @@ i { margin-right: 10px; font-size: 16px; }
                               </td>
                             </tr>
 
-                            <!-- Data Rows – ALWAYS VISIBLE -->
                             <tr v-for="(item, idx) in rows"
-                                :key="idx"
+                                :key="`${tableId}_${idx}`"
                                 class="excel-row"
                                 :class="{ 'odd-row': idx % 2 === 0 }">
                               <td class="text-center">{{ serialNumber(activeTab, tableId, idx) }}</td>
@@ -408,7 +203,7 @@ i { margin-right: 10px; font-size: 16px; }
                             No headcut data for {{ formatTabDate(activeTab) }}
                           </td>
                         </tr>
-                      </tbody>
+                      </tbody> -->
                     </table>
                   </div>
                 </div>
@@ -422,6 +217,8 @@ i { margin-right: 10px; font-size: 16px; }
 </template>
 
 <script>
+import { utils, writeFile } from 'xlsx'
+
 export default {
   name: 'HourlyHeadcutReport',
   props: {
@@ -459,6 +256,142 @@ export default {
     }
   },
   methods: {
+    exportToExcel() {
+      const wb = utils.book_new()
+
+      // ─────── SHEET 1: Package Details (WITH BOLD HEADERS) ───────
+      const packageHeaders = [
+        'Priority', 'Challan No', 'Item', 'Buyer', 'Supplier', 'Style', 'Order No',
+        'Fabric Article', 'Pkg', 'Headcut Done (Rolls)', 'Headcut Done Yds',
+        'Headcut Pending (Rolls)', 'Headcut Pending Yds', 'Priority List (As Per PCD)',
+        'Goods Received Date'
+      ]
+
+      const packageData = this.sortedPackageDetails.map((pkg, index) => [
+        index + 1,
+        pkg.challan_no,
+        pkg.item_type,
+        pkg.buyer,
+        pkg.supplier,
+        pkg.style,
+        pkg.pcd ? this.formatDate(pkg.pcd) : '-',
+        pkg.article,
+        pkg.package,
+        pkg.headcut_rolls,
+        parseFloat(pkg.headcut_yards || 0).toFixed(2),
+        pkg.remaining_rolls,
+        parseFloat(pkg.remaining_yards || 0).toFixed(2),
+        pkg.pcd ? this.formatDate(pkg.pcd) : 'No PCD',
+        this.formatDate(pkg.receive_date)
+      ])
+
+      const wsPackage = utils.aoa_to_sheet([packageHeaders, ...packageData])
+
+      // Style Package Details headers (Row 0)
+      for (let c = 0; c < packageHeaders.length; c++) {
+        const cellRef = utils.encode_cell({ r: 0, c })
+        if (wsPackage[cellRef]) {
+          wsPackage[cellRef].s = {
+            font: { bold: true, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '1F497D' } },
+            alignment: { horizontal: 'center', vertical: 'center' }
+          }
+        }
+      }
+
+      // Auto-size columns
+      wsPackage['!cols'] = Array(packageHeaders.length).fill({ wch: 18 })
+
+      utils.book_append_sheet(wb, wsPackage, 'Package Details')
+
+      // ─────── DATE SHEETS (WITH BOLD HEADERS) ───────
+      this.sortedDates.forEach(date => {
+        const tables = this.summary[date] || {}
+        const aoa = []
+
+        Object.keys(tables).sort((a, b) => a - b).forEach(tableId => {
+          const tableRows = tables[tableId]
+          const operatorName = tableRows[0]?.name || 'Unknown'
+
+          // Title Row
+          aoa.push([`Headcut Production Report ${tableId === '1' ? 'Table-1' : 'Table-2'} – ${operatorName}`])
+
+          // Column Headers
+          aoa.push([
+            'SL', 'Fabric Item', 'Buyer', 'Style', 'Fabric Article',
+            'Hour', 'Total Target', 'Target Achieve', 'Short/ Excess', 'Remarks'
+          ])
+
+          // Data Rows
+          tableRows.forEach((item, idx) => {
+            const serial = this.serialNumber(date, tableId, idx)
+            aoa.push([
+              serial,
+              item.item_type,
+              item.buyer,
+              item.style,
+              item.article,
+              item.time_slot,
+              item.target_roll,
+              item.achieve_roll,
+              item.excess_roll > 0 ? `+${item.excess_roll}` : item.excess_roll,
+              item.remarks || '-'
+            ])
+          })
+
+          aoa.push([]) // Empty row
+        })
+
+        const ws = utils.aoa_to_sheet(aoa)
+
+        // Merge title rows
+        const merges = []
+        aoa.forEach((row, i) => {
+          if (row.length === 1 && row[0]?.includes('Headcut Production Report')) {
+            merges.push({ s: { r: i, c: 0 }, e: { r: i, c: 9 } })
+          }
+        })
+        if (merges.length) ws['!merges'] = merges
+
+        // Style title + headers
+        aoa.forEach((row, i) => {
+          const isTitle = row.length === 1 && row[0]?.includes('Headcut Production Report')
+          const isHeader = i > 0 && aoa[i-1]?.length === 1 && aoa[i-1][0]?.includes('Headcut Production Report')
+
+          if (isTitle) {
+            const cell = ws[utils.encode_cell({ r: i, c: 0 })]
+            if (cell) {
+              cell.s = {
+                font: { bold: true, sz: 14, color: { rgb: '1F497D' } },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                fill: { fgColor: { rgb: 'D0E6FF' } }
+              }
+            }
+          }
+
+          if (isHeader) {
+            for (let c = 0; c < 10; c++) {
+              const cellRef = utils.encode_cell({ r: i, c })
+              if (ws[cellRef]) {
+                ws[cellRef].s = {
+                  font: { bold: true, color: { rgb: 'FFFFFF' } },
+                  fill: { fgColor: { rgb: '1F497D' } },
+                  alignment: { horizontal: 'center', vertical: 'center' }
+                }
+              }
+            }
+          }
+        })
+
+        ws['!cols'] = Array(10).fill({ wch: 18 })
+        const sheetName = this.formatTabDate(date).replace(/[/]/g, '-')
+        utils.book_append_sheet(wb, ws, sheetName)
+      })
+
+      // DOWNLOAD
+      const fileName = `Headcut_Report_${new Date().toISOString().slice(0,10)}.xlsx`
+      writeFile(wb, fileName)
+    },
     formatTabDate(date) {
       return new Date(date).toLocaleDateString('en-GB', {
         day: '2-digit',
@@ -518,4 +451,29 @@ export default {
 .remarks { color: #666; font-style: italic; }
 .no-data { text-align: center; padding: 40px !important; color: #999; font-size: 16px; }
 i { margin-right: 10px; font-size: 16px; }
+
+/* MERGED TITLE ROW - LOOKS EXACTLY LIKE EXCEL */
+.merged-title-row {
+  background: #D0E6FF !important;
+}
+
+.merged-title-cell {
+  padding: 16px 10px !important;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  color: #1F497D;
+  background: #D0E6FF;
+  border: 2px solid #9FC5F8;
+}
+
+.merged-title-cell strong {
+  font-size: 16px;
+}
+
+.table-name {
+  color: #E67E22;
+  font-weight: normal;
+  margin-left: 8px;
+}
 </style>

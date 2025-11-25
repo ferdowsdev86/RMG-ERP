@@ -128,7 +128,7 @@
             <div class="row">
               <div class="col-lg-12">
                 <div class="table-container">
-                  <table class="table table-bordered mb-0">
+                  <table class="table table-bordered mb-0 nowrap">
                     <thead>
                       <tr class="text-center bg-primary">
                         <th>Sl</th>
@@ -136,13 +136,14 @@
                           <input type="checkbox" v-model="checkAll" @change="toggleAll" />
                           <label :for="'itemAll'"></label>
                         </th>
-                        <th>Compliance Status</th>
+                        <th>Compliance</th>
                         <th>PO Reference</th>
                         <th>Created By</th>
                         <th>Bill Audit Stage</th>
                         <th>Unit</th>
                         <th>Date</th>
                         <th>PO Amount</th>
+                        <th>Vat D/ND</th>
                         <th>VAT %</th>
                         <th>VAT Amount</th>
                         <th>Tax %</th>
@@ -236,6 +237,11 @@
                           <td class="text-center">{{ dt.unit }}</td>
                           <td class="text-center">{{ dateFormat(dt.po_date) }}</td>
                           <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
+                          <td class="text-center">
+                            <input type="checkbox" :value="dt" v-model="dt.vat_compliance"
+                              :id="'vat-compliance-' + dt.id" :checked="parseInt(dt.vat_compliance) === 1" />
+                            <label class="mb-0" :for="'vat-compliance-' + dt.id">Vat Deduct</label>
+                          </td>
                           <td>
                             <input
                               type="text"
@@ -278,7 +284,7 @@
                                 @click="viewFile(dt.g_challan)"
                               >
                                 <i class="las la-image"></i> Challan
-                              </a> <hr class="my-1">
+                              </a><br>
                               
                               <!-- Invoices -->
                               <template v-if="Array.isArray(dt.g_invoice) && dt.g_invoice.length">
@@ -287,17 +293,16 @@
                                   class="text-primary border-right pr-2"
                                   @click="viewFile(inv)">
                                   <a v-if="inv">
-                                    <i class="las la-file-invoice"></i> Invoice {{ i + 1 }}
-                                  </a><hr class="my-1">
-                                </label>
-                                
+                                    <i class="las la-file-invoice"></i> INV-{{ i + 1 }}
+                                  </a>
+                                </label><br>
                               </template>
                               <!-- VAT files -->
                               <template v-if="Array.isArray(dt.g_vat) && dt.g_vat.length">
                                 <label for="" v-for="(vat, i) in dt.g_vat"
                                   :key="'vat-' + i" @click="viewFile(vat)" class="text-primary border-right pr-2">
                                   <a v-if="vat">
-                                    <i class="las la-file-alt"></i> {{ vat }} {{ i + 1 }}
+                                    <i class="las la-file-alt"></i> VAT-{{ i + 1 }}
                                   </a>
                                 </label>
                               </template>

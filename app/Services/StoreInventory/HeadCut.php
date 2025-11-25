@@ -8,8 +8,8 @@ use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
 
 class HeadCut
 {
-    const TABLE_ONE_USER  = '23F025037D';
-    const TABLE_TWO_USER  = '20F025017D';
+    const TABLE_ONE_USER  = '22J065334K';
+    const TABLE_TWO_USER  = '18B500336O';
     const TABLE_ONE       = 1;
     const TABLE_TWO       = 2;
 

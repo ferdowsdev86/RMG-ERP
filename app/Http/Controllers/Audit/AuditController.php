@@ -541,7 +541,7 @@ class AuditController extends Controller{
             'id',
             DB::raw("CONCAT(code, ' - ', name) as name")
         )
-        ->orderBy('coa.code', 'asc')
+        ->orderBy('code', 'asc')
         ->get();
         $data['data'] = [
             'title' => 'Entries',

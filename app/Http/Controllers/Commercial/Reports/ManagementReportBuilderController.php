@@ -5902,7 +5902,7 @@ class ManagementReportBuilderController extends Controller
                 })*/
                 ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
                 // ->whereDate('a.created_at', '>', $lastRunDate)
-                ->havingRaw("
+                /*->havingRaw("
                     (
                         -- 1) bl_date_old not null => use bl_expected_dt
                         (bl_date_old IS NOT NULL
@@ -5916,7 +5916,10 @@ class ManagementReportBuilderController extends Controller
                         (bl_date_old IS NULL
                         AND bl_date_new IS NOT NULL
                         AND invoice_expected_dt IS NOT NULL
-                        AND DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m')
+                        AND (
+                            (bl_expected_dt IS NULL) 
+                            OR (DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m'))
+                        )
                         AND invoice_expected_dt BETWEEN ? AND ?)
 
                         OR
@@ -5935,11 +5938,53 @@ class ManagementReportBuilderController extends Controller
                          AND expected_dt BETWEEN ? AND ?)
                     )
                 ", [
-                    // $startDate, $endDate, // for invoice_expected_dt not
                     $startDate, $endDate, // for bl_expected_dt
                     $startDate, $endDate, // for invoice_expected_dt (BL logic)
                     $startDate, $endDate, // for invoice_expected_dt (ex_factory_old)
                     $startDate, $endDate, // for expected_dt
+                ])*/
+                ->havingRaw("
+(
+                    -- 1) bl_date_old not null => use bl_expected_dt
+                    (bl_date_old IS NOT NULL
+                     AND bl_expected_dt IS NOT NULL
+                     AND DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m')
+                     AND bl_expected_dt BETWEEN ? AND ?)
+
+                    OR
+
+                    -- 2) bl_date_old null AND bl_date_new not null => use invoice_expected_dt
+                    (bl_date_old IS NULL
+                     AND bl_date_new IS NOT NULL
+                     AND invoice_expected_dt IS NOT NULL
+                     AND (
+                         (bl_expected_dt IS NULL) 
+                         OR (DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m'))
+                     )
+                     AND invoice_expected_dt BETWEEN ? AND ?)
+
+                    OR
+
+                    -- 3) ex_factory_date_old not null => use invoice_expected_dt
+                    (ex_factory_date_old IS NOT NULL
+                     AND invoice_expected_dt IS NOT NULL
+                     AND invoice_expected_dt BETWEEN ? AND ?)
+
+                    OR
+
+                    -- 4) ex_factory_date_old null AND ex_factory_date_new not null => use expected_dt
+                    -- ONLY when NO BL info exists (so BL logic already didn't apply)
+                    (ex_factory_date_old IS NULL
+                     AND ex_factory_date_new IS NOT NULL
+                     AND expected_dt IS NOT NULL
+                     AND expected_dt BETWEEN ? AND ?
+                     AND bl_date_new IS NULL)
+                )
+                ", [
+                    $startDate, $endDate, // bl_expected_dt
+                    $startDate, $endDate, // invoice_expected_dt (BL branch)
+                    $startDate, $endDate, // invoice_expected_dt (ex_factory_old branch)
+                    $startDate, $endDate, // expected_dt
                 ])
                 ->get()
                 ->toArray();
@@ -5965,6 +6010,7 @@ class ManagementReportBuilderController extends Controller
             $getRdtData = DB::table('mbmcomm.cm_bank_advice_child as bac')
                 ->select(
                     'e.invoice_no',
+                    'p.po_id',
                     'p.po_no',
                     'p.po_ex_fty',
                     'ecpi.po_qty',
@@ -6006,12 +6052,13 @@ class ManagementReportBuilderController extends Controller
                 })*/
                 ->whereBetween('bac.created_at', [$fromLogDate, $toLogDate])
                 // ->whereDate('bac.created_at', '>', $lastRunDate)
-                ->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt BETWEEN ? AND ?", [
+                ->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt NOT BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
                 ])
                 ->get()
                 ->toArray();
+            // dd($getRdtData);
             $getInvData = array_merge($getInvoiceData, $getRdtData);
             
             $increasePoData = collect($getPOStageData)->whereIn('po_id', $allPoIds)->values();
@@ -6019,25 +6066,30 @@ class ManagementReportBuilderController extends Controller
 
             $increaseInvData = collect($getInvData)->whereIn('po_id', $allPoIds)->values();
             $decreaseInvData = collect($getInvData)->whereNotIn('po_id', $allPoIds)->values();
+            // dd($decreaseInvData);
+            // value
+            $increase_po_value  = $increasePoData->unique('po_id')->sum('total_value');
+            $increase_inv_value = $increaseInvData->unique('po_id')->sum('total_value');
+
+            $decrease_po_value  = $decreasePoData->unique('po_id')->sum('total_value');
+            $decrease_inv_value = $decreaseInvData->unique('po_id')->sum('total_value');
 
             $increaseData = [
-                'name'         => 'Increase value',
-                'po_stage'     => $increasePoData,
-                'invoice_stage'=> $increaseInvData,
-                'po_value'     => round($increasePoData->sum('total_value'))??0,
-                'invoice_value'=> round($increaseInvData->sum('total_value'))??0,
-                'total_value'  => round($increasePoData->sum('total_value') 
-                                + $increaseInvData->sum('total_value'))
+                'name'          => 'Increase value',
+                'po_stage'      => $increasePoData,
+                'invoice_stage' => $increaseInvData,
+                'po_value'      => round($increase_po_value, 2),
+                'invoice_value' => round($increase_inv_value, 2),
+                'total_value'   => round($increase_po_value + $increase_inv_value, 2),
             ];
 
             $decreaseData = [
-                'name'         => 'Decrease value',
-                'po_stage'     => $decreasePoData,
-                'invoice_stage'=> $decreaseInvData,
-                'po_value'     => round($decreasePoData->sum('total_value'))??0,
-                'invoice_value'=> round($decreaseInvData->sum('total_value'))??0,
-                'total_value'  => round($decreasePoData->sum('total_value') 
-                                + $decreaseInvData->sum('total_value'))
+                'name'          => 'Decrease value',
+                'po_stage'      => $decreasePoData,
+                'invoice_stage' => $decreaseInvData,
+                'po_value'      => round($decrease_po_value, 2),
+                'invoice_value' => round($decrease_inv_value, 2),
+                'total_value'   => round($decrease_po_value + $decrease_inv_value, 2),
             ];
 
             $finalTotal = $increaseData['total_value'] - $decreaseData['total_value'];

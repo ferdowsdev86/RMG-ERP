@@ -1,5 +1,5 @@
 <?php return array (
-  'providers' => 
+  'providers' =>
   array (
     0 => 'Illuminate\\Auth\\AuthServiceProvider',
     1 => 'Illuminate\\Broadcasting\\BroadcastServiceProvider',
@@ -41,19 +41,28 @@
     37 => 'Rap2hpoutre\\FastExcel\\Providers\\FastExcelServiceProvider',
     38 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
     39 => 'Spatie\\Permission\\PermissionServiceProvider',
-    40 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    41 => 'Intervention\\Image\\ImageServiceProvider',
-    42 => 'Barryvdh\\DomPDF\\ServiceProvider',
-    43 => 'App\\Providers\\AppServiceProvider',
-    44 => 'App\\Providers\\AuthServiceProvider',
-    45 => 'App\\Providers\\RepositoryServiceProvider',
-    46 => 'App\\Providers\\BroadcastServiceProvider',
-    47 => 'App\\Providers\\EventServiceProvider',
-    48 => 'App\\Providers\\RouteServiceProvider',
-    49 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    50 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    40 => 'Yajra\\DataTables\\ButtonsServiceProvider',
+    41 => 'Yajra\\DataTables\\EditorServiceProvider',
+    42 => 'Yajra\\DataTables\\FractalServiceProvider',
+    43 => 'Yajra\\DataTables\\HtmlServiceProvider',
+    44 => 'Yajra\\DataTables\\DataTablesServiceProvider',
+    45 => 'Yajra\\Oci8\\Oci8ServiceProvider',
+    46 => 'Yajra\\Oci8\\Oci8ValidationServiceProvider',
+    47 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    48 => 'Yajra\\DataTables\\DataTablesServiceProvider',
+    49 => 'Intervention\\Image\\ImageServiceProvider',
+    50 => 'Yajra\\Oci8\\Oci8ServiceProvider',
+    51 => 'Barryvdh\\DomPDF\\ServiceProvider',
+    52 => 'App\\Providers\\AppServiceProvider',
+    53 => 'App\\Providers\\AuthServiceProvider',
+    54 => 'App\\Providers\\RepositoryServiceProvider',
+    55 => 'App\\Providers\\BroadcastServiceProvider',
+    56 => 'App\\Providers\\EventServiceProvider',
+    57 => 'App\\Providers\\RouteServiceProvider',
+    58 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    59 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
   ),
-  'eager' => 
+  'eager' =>
   array (
     0 => 'Illuminate\\Auth\\AuthServiceProvider',
     1 => 'Illuminate\\Cookie\\CookieServiceProvider',
@@ -80,19 +89,27 @@
     22 => 'Rap2hpoutre\\FastExcel\\Providers\\FastExcelServiceProvider',
     23 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
     24 => 'Spatie\\Permission\\PermissionServiceProvider',
-    25 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    26 => 'Intervention\\Image\\ImageServiceProvider',
-    27 => 'Barryvdh\\DomPDF\\ServiceProvider',
-    28 => 'App\\Providers\\AppServiceProvider',
-    29 => 'App\\Providers\\AuthServiceProvider',
-    30 => 'App\\Providers\\RepositoryServiceProvider',
-    31 => 'App\\Providers\\BroadcastServiceProvider',
-    32 => 'App\\Providers\\EventServiceProvider',
-    33 => 'App\\Providers\\RouteServiceProvider',
-    34 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
-    35 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    25 => 'Yajra\\DataTables\\ButtonsServiceProvider',
+    26 => 'Yajra\\DataTables\\EditorServiceProvider',
+    27 => 'Yajra\\DataTables\\FractalServiceProvider',
+    28 => 'Yajra\\DataTables\\HtmlServiceProvider',
+    29 => 'Yajra\\DataTables\\DataTablesServiceProvider',
+    30 => 'Yajra\\Oci8\\Oci8ServiceProvider',
+    31 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    32 => 'Yajra\\DataTables\\DataTablesServiceProvider',
+    33 => 'Intervention\\Image\\ImageServiceProvider',
+    34 => 'Yajra\\Oci8\\Oci8ServiceProvider',
+    35 => 'Barryvdh\\DomPDF\\ServiceProvider',
+    36 => 'App\\Providers\\AppServiceProvider',
+    37 => 'App\\Providers\\AuthServiceProvider',
+    38 => 'App\\Providers\\RepositoryServiceProvider',
+    39 => 'App\\Providers\\BroadcastServiceProvider',
+    40 => 'App\\Providers\\EventServiceProvider',
+    41 => 'App\\Providers\\RouteServiceProvider',
+    42 => 'Yoeunes\\Toastr\\ToastrServiceProvider',
+    43 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
   ),
-  'deferred' => 
+  'deferred' =>
   array (
     'Illuminate\\Broadcasting\\BroadcastManager' => 'Illuminate\\Broadcasting\\BroadcastServiceProvider',
     'Illuminate\\Contracts\\Broadcasting\\Factory' => 'Illuminate\\Broadcasting\\BroadcastServiceProvider',
@@ -197,59 +214,62 @@
     'auth.password.broker' => 'Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider',
     'translator' => 'Illuminate\\Translation\\TranslationServiceProvider',
     'translation.loader' => 'Illuminate\\Translation\\TranslationServiceProvider',
-    'validator' => 'Illuminate\\Validation\\ValidationServiceProvider',
-    'validation.presence' => 'Illuminate\\Validation\\ValidationServiceProvider',
+    'validator' => 'Yajra\\Oci8\\Oci8ValidationServiceProvider',
+    'validation.presence' => 'Yajra\\Oci8\\Oci8ValidationServiceProvider',
     'command.tinker' => 'Laravel\\Tinker\\TinkerServiceProvider',
     'html' => 'Collective\\Html\\HtmlServiceProvider',
     'form' => 'Collective\\Html\\HtmlServiceProvider',
     'Collective\\Html\\HtmlBuilder' => 'Collective\\Html\\HtmlServiceProvider',
     'Collective\\Html\\FormBuilder' => 'Collective\\Html\\HtmlServiceProvider',
   ),
-  'when' => 
+  'when' =>
   array (
-    'Illuminate\\Broadcasting\\BroadcastServiceProvider' => 
+    'Illuminate\\Broadcasting\\BroadcastServiceProvider' =>
     array (
     ),
-    'Illuminate\\Bus\\BusServiceProvider' => 
+    'Illuminate\\Bus\\BusServiceProvider' =>
     array (
     ),
-    'Illuminate\\Cache\\CacheServiceProvider' => 
+    'Illuminate\\Cache\\CacheServiceProvider' =>
     array (
     ),
-    'Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider' => 
+    'Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider' =>
     array (
     ),
-    'Illuminate\\Hashing\\HashServiceProvider' => 
+    'Illuminate\\Hashing\\HashServiceProvider' =>
     array (
     ),
-    'Illuminate\\Mail\\MailServiceProvider' => 
+    'Illuminate\\Mail\\MailServiceProvider' =>
     array (
     ),
-    'Illuminate\\Pipeline\\PipelineServiceProvider' => 
+    'Illuminate\\Pipeline\\PipelineServiceProvider' =>
     array (
     ),
-    'Illuminate\\Queue\\QueueServiceProvider' => 
+    'Illuminate\\Queue\\QueueServiceProvider' =>
     array (
     ),
-    'Illuminate\\Redis\\RedisServiceProvider' => 
+    'Illuminate\\Redis\\RedisServiceProvider' =>
     array (
     ),
-    'Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider' => 
+    'Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider' =>
     array (
     ),
-    'Illuminate\\Translation\\TranslationServiceProvider' => 
+    'Illuminate\\Translation\\TranslationServiceProvider' =>
     array (
     ),
-    'Illuminate\\Validation\\ValidationServiceProvider' => 
+    'Illuminate\\Validation\\ValidationServiceProvider' =>
     array (
     ),
-    'Laravel\\Tinker\\TinkerServiceProvider' => 
+    'Laravel\\Tinker\\TinkerServiceProvider' =>
     array (
     ),
-    'Collective\\Html\\HtmlServiceProvider' => 
+    'Collective\\Html\\HtmlServiceProvider' =>
     array (
     ),
-    'Queueworker\\SansDaemon\\SansDaemonServiceProvider' => 
+    'Queueworker\\SansDaemon\\SansDaemonServiceProvider' =>
+    array (
+    ),
+    'Yajra\\Oci8\\Oci8ValidationServiceProvider' =>
     array (
     ),
   ),

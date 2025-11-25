@@ -314,247 +314,202 @@
                                     <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                                 </div>
                                 <div v-else >
-                                    <!-- expected -->
-                                    <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
+                                    <h4 v-if="logInfo?.data?.final_total" class="text-center fwb">
+                                        Total Value: {{ Math.abs(logInfo.data.final_total) }}
+                                        (
+                                            <!-- Increase -->
+                                            <span class="badge badge-success" 
+                                                  v-if="logInfo.data.final_total > 0">
+                                                Increase
+                                            </span>
+
+                                            <!-- Decrease -->
+                                            <span class="badge badge-danger" 
+                                                  v-else-if="logInfo.data.final_total < 0">
+                                                Decrease
+                                            </span>
+
+                                            <!-- Zero change -->
+                                            <span class="badge badge-secondary" 
+                                                  v-else>
+                                                No Change
+                                            </span>
+                                        )
+                                    </h4>
+                                    <div v-if="logInfo.data.data" v-for="(stage_data, stageKey) in logInfo.data.data" class="panel panel-primary">
                                         <div class="panel-heading">
-                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PO Stage Expected Change Log</b>
+                                            <h4 class="fwb">{{ stage_data.name }} - Total Value: {{ stage_data.total_value }} </h4>
                                         </div>
-                                        <div v-if="expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.expected_data && logInfo.data.expected_data.length > 18?'height:calc(89vh);':'height:auto;'">
-                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
-                                                <thead class="table-primary">
-                                                    <tr>
-                                                        <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
-                                                        <th class="text-center vertical-align" rowspan="2">Order</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Buyer</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Country</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Qty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Selling Fob</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Total Value</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Action</th>
-                                                        <th class="text-center vertical-align" colspan="2">PO Qty</th>
-                                                        <th class="text-center vertical-align" colspan="2">Selling FOB</th>
-                                                        <th class="text-center vertical-align" colspan="2">Ex-factory</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Ageing</th>
-                                                        <th class="text-center vertical-align" colspan="2">Expected Date</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Modify Date</th>
-                                                    </tr>
-                                                    <tr class="second-head">
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <template v-if="logInfo.data.expected_data" v-for="row in logInfo.data.expected_data">
-                                                        <tr>
-                                                            <!-- <td></td> -->
-                                                            <td>{{ row.order_code }}</td>
-                                                            <td>{{ row.po_no }}</td>
-                                                            <td>{{ row.b_shortname }}</td>
-                                                            <td>{{ row.cnt_name }}</td>
-                                                            <td>{{ row.po_qty }}</td>
-                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
-                                                            <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
-                                                            <!-- <td>{{ row.ex_fty }}</td> -->
-                                                            <td>{{ row.action_type }}</td>
-                                                            <td>{{ row.po_qty_old }}</td>
-                                                            <td>{{ row.po_qty_new }}</td>
-                                                            <td>{{ row.selling_old }}</td>
-                                                            <td>{{ row.selling_new }}</td>
-                                                            <td nowrap="">{{ row.exfty_old }}</td>
-                                                            <td nowrap="">{{ row.exfty_new }}</td>
-                                                            <td>{{ row.ageing_days }}</td>
-                                                            <td nowrap="">{{ row.expected_dt }}</td>
-                                                            <td nowrap="">{{ row.expected_dt_new }}</td>
-                                                            <td nowrap="">{{ row.created_at }}</td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-if="logInfo.data.expected_data && logInfo.data.expected_data.length == 0">
-                                                        <tr>
-                                                            <td class="text-center" colspan="19"><h4>No data found!</h4></td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-else-if="logInfo.data.expected_data && logInfo.data.expected_data.length > 1">
-                                                        <tr>
-                                                            <td class="text-center" colspan="6"><h4>Total</h4></td>
-                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.exfac_total).toFixed(2) || 0 }}</h4></td>
-                                                            <td class="text-center" colspan="12"></td>
+                                        <div class="panel-body p-0 table-responsive">
+                                            <!-- expected -->
+                                            <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
+                                                <div class="panel-heading">
+                                                    <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order/PO Stage Change Log - Total Value: {{ parseFloat(stage_data.po_value).toFixed(2) || 0 }}</b>
+                                                </div>
+                                                <div v-if="expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.po_stage && stage_data.po_stage.length > 18?'height:calc(89vh);':'height:auto;'">
+                                                    <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
+                                                        <thead class="table-primary">
+                                                            <tr>
+                                                                <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
+                                                                <th class="text-center vertical-align" rowspan="2">Order</th>
+                                                                <th class="text-center vertical-align" rowspan="2">PO</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Buyer</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Country</th>
+                                                                <th class="text-center vertical-align" rowspan="2" nowrap>PO Ex-fty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">PO Qty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Selling Fob</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Total Value</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Action</th>
+                                                                <th class="text-center vertical-align" colspan="2">PO Qty</th>
+                                                                <th class="text-center vertical-align" colspan="2">Selling FOB</th>
+                                                                <th class="text-center vertical-align" colspan="2">Ex-factory</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Ageing</th>
+                                                                <th class="text-center vertical-align" colspan="2">Expected Date</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Modify Date</th>
+                                                            </tr>
+                                                            <tr class="second-head">
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-if="stage_data.po_stage" v-for="row in stage_data.po_stage">
+                                                                <tr>
+                                                                    <!-- <td></td> -->
+                                                                    <td>{{ row.order_code }}</td>
+                                                                    <td>{{ row.po_no }}</td>
+                                                                    <td>{{ row.b_shortname }}</td>
+                                                                    <td>{{ row.cnt_name }}</td>
+                                                                    <td>{{ row.po_ex_fty }}</td>
+                                                                    <td>{{ row.po_qty }}</td>
+                                                                    <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
+                                                                    <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
+                                                                    <!-- <td>{{ row.ex_fty }}</td> -->
+                                                                    <td>{{ row.action_type }}</td>
+                                                                    <td>{{ row.po_qty_old }}</td>
+                                                                    <td>{{ row.po_qty_new }}</td>
+                                                                    <td>{{ row.selling_old }}</td>
+                                                                    <td>{{ row.selling_new }}</td>
+                                                                    <td nowrap="">{{ row.exfty_old }}</td>
+                                                                    <td nowrap="">{{ row.exfty_new }}</td>
+                                                                    <td>{{ row.ageing_days }}</td>
+                                                                    <td nowrap="">{{ row.expected_dt }}</td>
+                                                                    <td nowrap="">{{ row.expected_dt_new }}</td>
+                                                                    <td nowrap="">{{ row.created_at }}</td>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-if="stage_data.po_stage && stage_data.po_stage.length == 0">
+                                                                <tr>
+                                                                    <td class="text-center" colspan="20"><h4>No data found!</h4></td>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-else-if="stage_data.po_stage && stage_data.po_stage.length > 1">
+                                                                <tr>
+                                                                    <td class="text-center" colspan="7"><h4>Total</h4></td>
+                                                                    <td class="text-center"><h4>{{ parseFloat(stage_data.po_value).toFixed(2) || 0 }}</h4></td>
+                                                                    <td class="text-center" colspan="12"></td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- confirm -->
+                                            <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
+                                                <div class="panel-heading">
+                                                    <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Invoice Stage Value Change Log - Total Value : {{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}</b>
+                                                </div>
+                                                <div v-if="invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">
+                                                    <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
+                                                        <thead class="table-primary">
+                                                            <tr>
+                                                                <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
+                                                                <th class="text-center vertical-align" rowspan="2">Invoice</th>
+                                                                <th class="text-center vertical-align" rowspan="2">PO</th>
+                                                                
+                                                                <th class="text-center vertical-align" rowspan="2">PO Qty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Inv Qty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Unit Price</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Total Value</th>
+                                                                <!-- <th class="text-center vertical-align" rowspan="2">Action</th> -->
+                                                                <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
+                                                                <th class="text-center vertical-align" colspan="2">BL</th>
+                                                                <th class="text-center vertical-align" colspan="2">RDT</th>
+                                                                <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">PO Expected</th>
+                                                                <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Invoice Expected</th>
+                                                                <th class="text-center vertical-align" rowspan="2">BL Ex-fty</th>
+                                                                <th class="text-center vertical-align" rowspan="2">BL Expected</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Buyer Again</th>
+                                                                <th class="text-center vertical-align" rowspan="2">Modify Date</th>
+                                                            </tr>
+                                                            <tr class="second-head">
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-if="stage_data.invoice_stage" v-for="row in stage_data.invoice_stage">
+                                                                <tr>
+                                                                    <!-- <td></td> -->
+                                                                    <td nowrap>{{ row.invoice_no }}</td>
+                                                                    <td nowrap>{{ row.po_no }}</td>
 
-                                                        </tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <!-- value -->
-                                    <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
-                                        <div class="panel-heading">
-                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="value_extend_status = !value_extend_status" :class="value_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order/PO Stage Value Change Log</b>
-                                        </div>
-                                        <div v-if="value_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.value_data && logInfo.data.value_data.length > 18?'height:calc(89vh);':'height:auto;'">
-                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
-                                                <thead class="table-primary">
-                                                    <tr>
-                                                        <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
-                                                        <th class="text-center vertical-align" rowspan="2">Order</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Buyer</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Country</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Qty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Selling Fob</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Total Value</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Action</th>
-                                                        <th class="text-center vertical-align" colspan="2">PO Qty</th>
-                                                        <th class="text-center vertical-align" colspan="2">Selling FOB</th>
-                                                        <th class="text-center vertical-align" colspan="2">Ex-factory</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Ageing</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Expected Date</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Modify Date</th>
-                                                    </tr>
-                                                    <tr class="second-head">
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <template v-if="logInfo.data.value_data" v-for="row in logInfo.data.value_data">
-                                                        <tr>
-                                                            <!-- <td></td> -->
-                                                            <td>{{ row.order_code }}</td>
-                                                            <td>{{ row.po_no }}</td>
-                                                            <td>{{ row.b_shortname }}</td>
-                                                            <td>{{ row.cnt_name }}</td>
-                                                            <td nowrap="">{{ row.po_ex_fty }}</td>
-                                                            <td>{{ row.po_qty }}</td>
-                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
-                                                            <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
-                                                            <td>{{ row.action_type }}</td>
-                                                            <td>{{ row.po_qty_old }}</td>
-                                                            <td>{{ row.po_qty_new }}</td>
-                                                            <td>{{ row.selling_old }}</td>
-                                                            <td>{{ row.selling_new }}</td>
-                                                            <td nowrap="">{{ row.exfty_old }}</td>
-                                                            <td nowrap="">{{ row.exfty_new }}</td>
-                                                            <td>{{ row.ageing_days }}</td>
-                                                            <td nowrap="">{{ row.expected_dt }}</td>
-                                                            <td nowrap="">{{ row.created_at }}</td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-if="logInfo.data.value_data && logInfo.data.value_data.length == 0">
-                                                        <tr>
-                                                            <td class="text-center" colspan="18"><h4>No data found!</h4></td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-else-if="logInfo.data.value_data && logInfo.data.value_data.length > 1">
-                                                        <tr>
-                                                            <td class="text-center" colspan="7"><h4>Total</h4></td>
-                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.value_total).toFixed(2) || 0 }}</h4></td>
-                                                            <td class="text-center" colspan="12"></td>
+                                                                    <td>{{ row.po_qty }}</td>
+                                                                    <td>{{ row.inv_qty }}</td>
+                                                                    <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
+                                                                    <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
+                                                                    
+                                                                    <td nowrap="">{{ row.ex_factory_date_old }}</td>
+                                                                    <td nowrap="">{{ row.ex_factory_date_new }}</td>
+                                                                    
+                                                                    <td nowrap="">{{ row.bl_date_old }}</td>
+                                                                    <td nowrap="">{{ row.bl_date_new }}</td>
+                                                                    <!-- rdt -->
+                                                                    <td nowrap="">{{ row.rdt_date_old }}</td>
+                                                                    <td nowrap="">{{ row.rdt_date_new }}</td>
+                                                                    <!-- po -->
+                                                                    <td nowrap="">{{ row.po_ex_fty }}</td>
+                                                                    <td nowrap="">{{ row.expected_dt }}</td>
+                                                                    <!-- invoice -->
+                                                                    <td nowrap="">{{ row.invoice_ex_fac_date }}</td>
+                                                                    <td nowrap="">{{ row.invoice_expected_dt }}</td>
+                                                                    <!-- bl -->
+                                                                    <td nowrap="">{{ row.bl_date }}</td>
+                                                                    <td nowrap="">{{ row.bl_expected_dt }}</td>
 
-                                                        </tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <!-- confirm -->
-                                    <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
-                                        <div class="panel-heading">
-                                            <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Invoice Stage Value Change Log</b>
-                                        </div>
-                                        <div v-if="invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="logInfo.data.invoice_data && logInfo.data.invoice_data.length > 18?'height:calc(89vh);':'height:auto;'">
-                                            <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
-                                                <thead class="table-primary">
-                                                    <tr>
-                                                        <!-- <th class="text-center vertical-align" rowspan="2">SL</th> -->
-                                                        <th class="text-center vertical-align" rowspan="2">Invoice</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO</th>
-                                                        
-                                                        <th class="text-center vertical-align" rowspan="2">PO Qty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Inv Qty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Unit Price</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Total Value</th>
-                                                        <!-- <th class="text-center vertical-align" rowspan="2">Action</th> -->
-                                                        <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
-                                                        <th class="text-center vertical-align" colspan="2">BL</th>
-                                                        <th class="text-center vertical-align" colspan="2">RDT</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">PO Expected</th>
-                                                        <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Invoice Expected</th>
-                                                        <th class="text-center vertical-align" rowspan="2">BL Ex-fty</th>
-                                                        <th class="text-center vertical-align" rowspan="2">BL Expected</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Buyer Again</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Modify Date</th>
-                                                    </tr>
-                                                    <tr class="second-head">
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                        <th class="text-center vertical-align">Old</th>
-                                                        <th class="text-center vertical-align">New</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <template v-if="logInfo.data.invoice_data" v-for="row in logInfo.data.invoice_data">
-                                                        <tr>
-                                                            <!-- <td></td> -->
-                                                            <td nowrap>{{ row.invoice_no }}</td>
-                                                            <td nowrap>{{ row.po_no }}</td>
-
-                                                            <td>{{ row.po_qty }}</td>
-                                                            <td>{{ row.inv_qty }}</td>
-                                                            <td>{{ parseFloat(row.selling_fob).toFixed(2) }}</td>
-                                                            <td>{{ parseFloat(row.total_value).toFixed(2) }}</td>
-                                                            
-                                                            <td nowrap="">{{ row.ex_factory_date_old }}</td>
-                                                            <td nowrap="">{{ row.ex_factory_date_new }}</td>
-                                                            
-                                                            <td nowrap="">{{ row.bl_date_old }}</td>
-                                                            <td nowrap="">{{ row.bl_date_new }}</td>
-                                                            <!-- rdt -->
-                                                            <td nowrap="">{{ row.rdt_date_old }}</td>
-                                                            <td nowrap="">{{ row.rdt_date_new }}</td>
-                                                            <!-- po -->
-                                                            <td nowrap="">{{ row.po_ex_fty }}</td>
-                                                            <td nowrap="">{{ row.expected_dt }}</td>
-                                                            <!-- invoice -->
-                                                            <td nowrap="">{{ row.invoice_ex_fac_date }}</td>
-                                                            <td nowrap="">{{ row.invoice_expected_dt }}</td>
-                                                            <!-- bl -->
-                                                            <td nowrap="">{{ row.bl_date }}</td>
-                                                            <td nowrap="">{{ row.bl_expected_dt }}</td>
-
-                                                            <td nowrap="">{{ row.buyer_ageing_day }}</td>
-                                                            <td nowrap="">{{ row.created_at }}</td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length == 0">
-                                                        <tr>
-                                                            <td class="text-center" colspan="20"><h4>No data found!</h4></td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-else-if="logInfo.data.invoice_data && logInfo.data.invoice_data.length > 1">
-                                                        <tr>
-                                                            <td class="text-center" colspan="5"><h4>Total</h4></td>
-                                                            <td class="text-center"><h4>{{ parseFloat(logInfo.data.summary.invoice_total).toFixed(2) || 0 }}</h4></td>
-                                                            <td class="text-center" colspan="14"></td>
-                                                        </tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
+                                                                    <td nowrap="">{{ row.buyer_ageing_day }}</td>
+                                                                    <td nowrap="">{{ row.created_at }}</td>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-if="stage_data.invoice_stage && stage_data.invoice_stage.length == 0">
+                                                                <tr>
+                                                                    <td class="text-center" colspan="20"><h4>No data found!</h4></td>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-else-if="stage_data.invoice_stage && stage_data.invoice_stage.length > 1">
+                                                                <tr>
+                                                                    <td class="text-center" colspan="5"><h4>Total</h4></td>
+                                                                    <td class="text-center"><h4>{{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}</h4></td>
+                                                                    <td class="text-center" colspan="14"></td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -610,11 +565,7 @@ export default {
             suppliers: [],
             logInfo: {
                 loader: false,
-                data: {
-                    expected_data: [],
-                    value_data: [],
-                    invoice_data: [],
-                },
+                data: []
             },
             dialog:false,
             export_invoices:[],
@@ -789,10 +740,7 @@ export default {
         logFilter() {
             let self = this;
             this.logInfo.loader = true;
-            this.logInfo.data = {
-                expected_data: [],
-                value_data: [],
-            };
+            this.logInfo.data = [];
             axios
                 .post("/commercial/management-reports/po_invoice_log", self.log_fields)
                 .then((response) => {

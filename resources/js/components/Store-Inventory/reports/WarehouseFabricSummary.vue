@@ -87,7 +87,7 @@
                                 </tr>
                                 <tr>
                                     <td :colspan="8"  style="text-align: center;font-weight: 10px;">
-                                        <b>Date: {{ item.input.date }}</b>
+                                        <b>Date: {{ item.input.from_date }} to {{ item.input.to_date }}</b>
                                     </td>
                                 </tr>
 

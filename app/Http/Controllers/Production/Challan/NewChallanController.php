@@ -2704,9 +2704,9 @@ class NewChallanController extends Controller
                 //         ->where('dp.mr_operation_type_id',1);
                 //     })
                  ->leftJoinSub($dpAgg, 'dp', function($join){
-        $join->on('dp.order_id', '=', 'o.order_id')
-             ->on('dp.clr_id', '=', 'po.clr_id');
-    })
+                    $join->on('dp.order_id', '=', 'o.order_id')
+                        ->on('dp.clr_id', '=', 'po.clr_id');
+                })
                 ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
                     $q->where('o.prod_unit',$unit_id);
                 })
@@ -2773,9 +2773,9 @@ class NewChallanController extends Controller
                 ->when($po_no,function($q) use ($po_no){
                     $q->where('po.po_no','like',"%{$po_no}%");
                 })
-                ->where('o.is_closed','<>',1)
-                ->where('po.po_qty','>',0)
-                ->where('po.po_ex_fty','>',date('Y-m-01', strtotime('-6 months')))
+                // ->where('o.is_closed','<>',1)
+                // ->where('po.po_qty','>',0)
+                // ->where('po.po_ex_fty','>',date('Y-m-01', strtotime('-6 months')))
                 ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty,o.order_code,s.stl_no,b.b_id,b.b_name,
                     po.po_ex_fty,o.order_id,s.stl_id,po.clr_id,c.cnt_name,c.cnt_id,
                     o.prod_unit as hr_unit_id,(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as color,mmc.clr_name,
@@ -2785,13 +2785,14 @@ class NewChallanController extends Controller
                 ->orderBy('po.po_ex_fty','asc')
                 ->orderBy('po.po_id','asc')
                 ->get();
+                // dd($purchase_orders);
             }
             
         }
 
         if($unit_id == 1)
         {
-             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type){
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {
@@ -2801,8 +2802,9 @@ class NewChallanController extends Controller
                         $balance =($q->reinstone_receive_qty - $q->reinstone_delivery_qty);
                     }else{
                         $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
+                        // $flag = $balance == 0 ? false : true;
                     }
-                    $flag = $balance == 0 ? false : true;
+                    
                 }
                  if($wash_type == 3){
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
@@ -2815,7 +2817,7 @@ class NewChallanController extends Controller
                 return $flag == true ? $q : null;
             })->filter()->values()->toArray();
         }else{
-             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type){
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {
@@ -2823,10 +2825,12 @@ class NewChallanController extends Controller
                         $balance =($q->rewash_receive_qty - $q->rewash_delivery_qty);
                     }elseif($wash_type == 3){
                         $balance =($q->reinstone_receive_qty - $q->reinstone_delivery_qty);
+                        // $flag = $balance == 0 ? false : true;
                     }else{
                         $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
+                        // $flag = $balance == 0 ? false : true;
                     }
-                    $flag = $balance == 0 ? false : true;
+                    
                 }
                 if($wash_type == 3){
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
@@ -2838,6 +2842,7 @@ class NewChallanController extends Controller
                 return $flag == true ? $q : null;
             })->filter()->values()->toArray();
         }
+        // dd($data);
         return response()->json($data);
     }
 

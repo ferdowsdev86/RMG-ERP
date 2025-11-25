@@ -536,15 +536,12 @@ class AuditController extends Controller{
     }
 
     public function getData(){
-        $coa_ids = DB::table('pms.audit_entry_items as ei')
-        ->join('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
+        $coa_ids = DB::table('pms.chart_of_accounts')
         ->select(
-            'coa.id',
-            DB::raw("CONCAT(coa.code, ' - ', coa.name) as name")
+            'id',
+            DB::raw("CONCAT(code, ' - ', name) as name")
         )
-        ->groupBy('ei.chart_of_account_id')
-        ->orderBy('ei.debit_credit', 'desc')
-        ->orderBy('coa.code', 'asc')
+        ->orderBy('code', 'asc')
         ->get();
         $data['data'] = [
             'title' => 'Entries',
@@ -570,15 +567,15 @@ class AuditController extends Controller{
     }
 
     public function entryUpdate(Request $req){
-        // dd($req->all());
         $data['success'] = false;
         DB::beginTransaction();
         try{
             foreach($req->toArray() as $ent){
+                // dd($ent['date']);
                 $entry = AuditEntry::find($ent['id']);
                 $entry->debit = collect($ent['items'])->where('debit_credit', 'D')->sum('amount');
                 $entry->credit = collect($ent['items'])->where('debit_credit', 'C')->sum('amount');
-                $entry->unit_id = $ent['unit_id'];
+                $entry->unit_id = $ent['unit']['hr_unit_id'];
                 $entry->notes = $ent['notes'];
                 $entry->date = $ent['date'];
                 if($entry->save()){
@@ -588,7 +585,7 @@ class AuditController extends Controller{
                         $entry_item->cost_centre_id = $ftc['cost_centre_id'];
                         $entry_item->chart_of_account_id = $ftc['chart_of_account_id'];
                         $entry_item->narration = $ftc['narration'];
-                        $entry_item->unit_id = $ent['unit_id'];
+                        $entry_item->unit_id = $ent['unit']['hr_unit_id'];
                         if($entry_item->save()){
 
                         } else {

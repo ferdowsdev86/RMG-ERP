@@ -58,7 +58,6 @@ class NewChallanController extends Controller
 
     public function wash_production()
     {
-        $orderIds = [19636];
         $order_color = DB::table('mr_purchase_order as po')
         ->join('mr_material_color as c','po.clr_id','c.clr_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
@@ -2676,16 +2675,26 @@ class NewChallanController extends Controller
         if(!empty($stl_no) || !empty($order_code) || !empty($clr_name) || !empty($po_no)){
             if($unit_id == 1)
             {
+                $dpAgg = DB::table('daily_productions')
+            ->select('order_id', 'clr_id', DB::raw('SUM(prod_qty) as cutting_qty'))
+            ->where('mr_operation_type_id', 1)
+            ->groupBy('order_id', 'clr_id');
+
                 $purchase_orders = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
                 ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
                 ->join('mr_brand as mbr', 'o.mr_brand_br_id', 'mbr.br_id')
-                 ->leftJoin("daily_productions as dp",function($join){
-                        $join->on('dp.order_id','o.order_id')
-                        ->on('dp.clr_id','po.clr_id')->where('dp.mr_operation_type_id',1);
-                    })
+                //  ->leftJoin("daily_productions as dp",function($join){
+                //         $join->on('dp.order_id','o.order_id')
+                //         ->on('dp.clr_id','po.clr_id')
+                //         ->where('dp.mr_operation_type_id',1);
+                //     })
+                 ->leftJoinSub($dpAgg, 'dp', function($join){
+        $join->on('dp.order_id', '=', 'o.order_id')
+             ->on('dp.clr_id', '=', 'po.clr_id');
+    })
                 ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
                     $q->where('o.prod_unit',$unit_id);
                 })
@@ -2703,9 +2712,6 @@ class NewChallanController extends Controller
                         ->orWhere('mmc.clr_addt_name','like',"%{$clr_name}%");
                     });
                 })
-                // ->when($po_no,function($q) use ($po_no){
-                //     $q->where('po.po_no','like',"%{$po_no}%");
-                // })
                  ->where('o.is_closed','<>',1)
                 ->groupBy(['po.mr_order_entry_order_id','po.clr_id'])
                 ->select(DB::raw("SUM(po.po_qty) as clr_qty"),'o.order_code','s.stl_no','b.b_id','b.b_name',
@@ -2719,7 +2725,7 @@ class NewChallanController extends Controller
                 DB::raw("SUM(po.rewash_delivery_qty) as rewash_delivery_qty"),
                 DB::raw("SUM(po.reinstone_receive_qty) as reinstone_receive_qty"),
                 DB::raw("SUM(po.reinstone_delivery_qty) as reinstone_delivery_qty"),
-                DB::raw("SUM(dp.prod_qty) as cutting_qty")
+               DB::raw("COALESCE(dp.cutting_qty, 0) as cutting_qty")
                 )
                 ->orderBy('po.po_ex_fty','asc')
                 ->orderBy('po.po_id','asc')

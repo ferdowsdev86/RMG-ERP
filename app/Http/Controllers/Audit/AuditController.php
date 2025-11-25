@@ -536,14 +536,11 @@ class AuditController extends Controller{
     }
 
     public function getData(){
-        $coa_ids = DB::table('pms.audit_entry_items as ei')
-        ->join('pms.chart_of_accounts as coa', 'ei.chart_of_account_id', 'coa.id')
+        $coa_ids = DB::table('pms.chart_of_accounts')
         ->select(
-            'coa.id',
-            DB::raw("CONCAT(coa.code, ' - ', coa.name) as name")
+            'id',
+            DB::raw("CONCAT(code, ' - ', name) as name")
         )
-        ->groupBy('ei.chart_of_account_id')
-        ->orderBy('ei.debit_credit', 'desc')
         ->orderBy('coa.code', 'asc')
         ->get();
         $data['data'] = [

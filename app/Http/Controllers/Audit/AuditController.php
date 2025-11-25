@@ -567,15 +567,15 @@ class AuditController extends Controller{
     }
 
     public function entryUpdate(Request $req){
-        // dd($req->all());
         $data['success'] = false;
         DB::beginTransaction();
         try{
             foreach($req->toArray() as $ent){
+                // dd($ent['date']);
                 $entry = AuditEntry::find($ent['id']);
                 $entry->debit = collect($ent['items'])->where('debit_credit', 'D')->sum('amount');
                 $entry->credit = collect($ent['items'])->where('debit_credit', 'C')->sum('amount');
-                $entry->unit_id = $ent['unit_id'];
+                $entry->unit_id = $ent['unit']['hr_unit_id'];
                 $entry->notes = $ent['notes'];
                 $entry->date = $ent['date'];
                 if($entry->save()){
@@ -585,7 +585,7 @@ class AuditController extends Controller{
                         $entry_item->cost_centre_id = $ftc['cost_centre_id'];
                         $entry_item->chart_of_account_id = $ftc['chart_of_account_id'];
                         $entry_item->narration = $ftc['narration'];
-                        $entry_item->unit_id = $ent['unit_id'];
+                        $entry_item->unit_id = $ent['unit']['hr_unit_id'];
                         if($entry_item->save()){
 
                         } else {

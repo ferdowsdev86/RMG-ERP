@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\SalesContract;
 use App\Exports\Commercial\CommercialManagementReportExport;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Illuminate\Support\LazyCollection;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 class ManagementReportBuilderController extends Controller
 {
@@ -5484,8 +5485,12 @@ class ManagementReportBuilderController extends Controller
             $startDate = date('Y-m-d', strtotime($request->from_date));
             $endDate = date('Y-m-d', strtotime($request->to_date));
             $lastRunDate = date('Y-m-d', strtotime($request->last_run_date));
+            $fromLogDate = date('Y-m-d H:i:s', strtotime($request->from_log_date.' 00:00:00'));
+            $toLogDate = date('Y-m-d H:i:s', strtotime($request->to_log_date.' 23:59:59'));
             $getPoIds = $request->po_ids;
             $getInvoicePoIds = $request->bl_po_ids;
+            $allPoIds = array_merge($getPoIds, $getInvoicePoIds);
+
             // dd($getInvoicePoIds);
             /*$getPoLog = DB::table('activity_log as a')
                 ->select(
@@ -5615,8 +5620,8 @@ class ManagementReportBuilderController extends Controller
                     JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
                     != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
                 ")
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 // filter by the computed expected_dt via HAVING (exclude NULL expected_dt)
                 ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
@@ -5624,7 +5629,7 @@ class ManagementReportBuilderController extends Controller
                 ])
                 ->orderBy('a.subject_id', 'asc')
                 ->orderBy('a.created_at', 'asc')
-                ->get();
+                ->cursor();
             // dd($getPoExfac);
             $expectedValue = "
                 DATE_ADD(
@@ -5658,6 +5663,7 @@ class ManagementReportBuilderController extends Controller
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
                     DB::raw("$expectedValue AS expected_dt"),
+                    DB::raw("'' AS expected_dt_new"),
                     DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
                 )
                 ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
@@ -5682,8 +5688,8 @@ class ManagementReportBuilderController extends Controller
                            ->whereRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS SIGNED) > 0");
                     });
                 })
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 /*->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
@@ -5696,8 +5702,7 @@ class ManagementReportBuilderController extends Controller
                   ", [$startDate, $endDate])
                 ->orderBy('a.subject_id', 'asc')
                 ->orderBy('a.created_at', 'asc')
-                ->get()
-                ->toArray();
+                ->cursor();
             // dd($getPoCreateUpdate);
             // deleted po
             $expectedPoDel = "
@@ -5742,6 +5747,7 @@ class ManagementReportBuilderController extends Controller
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_new"),
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_old"),
                     DB::raw("$expectedPoDel AS expected_dt"),
+                    DB::raw("'' AS expected_dt_new"),
                     DB::raw("(10 + COALESCE(ba.ageing, mb.ageing, 0)) AS ageing_days")
                 )
                 // join mr_order_entry on JSON mr_order_entry_order_id = o.order_id
@@ -5766,19 +5772,27 @@ class ManagementReportBuilderController extends Controller
                 })
                 ->where('a.log_name', 'po')
                 ->where('a.description', 'deleted')
-                // ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("expected_dt IS NOT NULL AND expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
                 ])
                 ->orderBy('a.subject_id', 'asc')
                 ->orderBy('a.created_at', 'asc')
-                ->get()
-                ->toArray();
-
-            $getPoValue = array_merge($getPoCreateUpdate, $getPoDelete);
-
+                ->cursor();
+            $getPOStageData = LazyCollection::make(function () use ($getPoExfac, $getPoCreateUpdate, $getPoDelete) {
+                foreach ($getPoExfac as $row) {
+                    yield (array) $row;
+                }
+                foreach ($getPoCreateUpdate as $row) {
+                    yield (array) $row;
+                }
+                foreach ($getPoDelete as $row) {
+                    yield (array) $row;
+                }
+            })->values()->all();
+            // dd($getPOStageData);
             // invoice part
             // Common ageing expression
             $ageingExpr = "COALESCE(
@@ -5883,24 +5897,27 @@ class ManagementReportBuilderController extends Controller
                             "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
                         );
                 })
-                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                /*->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
                     $q->whereNotIn('p.po_id', $getInvoicePoIds);
-                })
-                ->whereDate('a.created_at', '>', $lastRunDate)
+                })*/
+                ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("
                     (
                         -- 1) bl_date_old not null => use bl_expected_dt
                         (bl_date_old IS NOT NULL
-                         AND bl_expected_dt IS NOT NULL
-                         AND bl_expected_dt BETWEEN ? AND ?)
+                        AND bl_expected_dt IS NOT NULL
+                        AND DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m')
+                        AND bl_expected_dt BETWEEN ? AND ?)
 
                         OR
 
                         -- 2) bl_date_old null AND bl_date_new not null => use invoice_expected_dt
                         (bl_date_old IS NULL
-                         AND bl_date_new IS NOT NULL
-                         AND invoice_expected_dt IS NOT NULL
-                         AND invoice_expected_dt BETWEEN ? AND ?)
+                        AND bl_date_new IS NOT NULL
+                        AND invoice_expected_dt IS NOT NULL
+                        AND DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m')
+                        AND invoice_expected_dt BETWEEN ? AND ?)
 
                         OR
 
@@ -5918,6 +5935,7 @@ class ManagementReportBuilderController extends Controller
                          AND expected_dt BETWEEN ? AND ?)
                     )
                 ", [
+                    // $startDate, $endDate, // for invoice_expected_dt not
                     $startDate, $endDate, // for bl_expected_dt
                     $startDate, $endDate, // for invoice_expected_dt (BL logic)
                     $startDate, $endDate, // for invoice_expected_dt (ex_factory_old)
@@ -5983,10 +6001,11 @@ class ManagementReportBuilderController extends Controller
                     $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
                         ->on('ba.country_id', '=', 'des.cnt_id');
                 })
-                ->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
+                /*->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
                     $q->whereNotIn('p.po_id', $getInvoicePoIds);
-                })
-                ->whereDate('bac.created_at', '>', $lastRunDate)
+                })*/
+                ->whereBetween('bac.created_at', [$fromLogDate, $toLogDate])
+                // ->whereDate('bac.created_at', '>', $lastRunDate)
                 ->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
@@ -5994,19 +6013,53 @@ class ManagementReportBuilderController extends Controller
                 ->get()
                 ->toArray();
             $getInvData = array_merge($getInvoiceData, $getRdtData);
-            // dd($getInvData);
+            
+            $increasePoData = collect($getPOStageData)->whereIn('po_id', $allPoIds)->values();
+            $decreasePoData = collect($getPOStageData)->whereNotIn('po_id', $allPoIds)->values();
 
+            $increaseInvData = collect($getInvData)->whereIn('po_id', $allPoIds)->values();
+            $decreaseInvData = collect($getInvData)->whereNotIn('po_id', $allPoIds)->values();
+
+            $increaseData = [
+                'name'         => 'Increase value',
+                'po_stage'     => $increasePoData,
+                'invoice_stage'=> $increaseInvData,
+                'po_value'     => round($increasePoData->sum('total_value'))??0,
+                'invoice_value'=> round($increaseInvData->sum('total_value'))??0,
+                'total_value'  => round($increasePoData->sum('total_value') 
+                                + $increaseInvData->sum('total_value'))
+            ];
+
+            $decreaseData = [
+                'name'         => 'Decrease value',
+                'po_stage'     => $decreasePoData,
+                'invoice_stage'=> $decreaseInvData,
+                'po_value'     => round($decreasePoData->sum('total_value'))??0,
+                'invoice_value'=> round($decreaseInvData->sum('total_value'))??0,
+                'total_value'  => round($decreasePoData->sum('total_value') 
+                                + $decreaseInvData->sum('total_value'))
+            ];
+
+            $finalTotal = $increaseData['total_value'] - $decreaseData['total_value'];
+
+            $increaseValue = [];
+            $decreaseValue = [];
             $data['type'] = 'success'; 
             $data['values'] = 
             [
-                'expected_data' => $getPoExfac,
-                'value_data' => $getPoValue,
-                'invoice_data' => $getInvData,
-                'summary' => [
-                    'exfac_total' => collect($getPoExfac)->sum('total_value')??0,
-                    'value_total' => collect($getPoValue)->sum('total_value')??0,
-                    'invoice_total' => collect($getInvData)->sum('total_value')??0
+                'data' => [
+                    'increase_value' => $increaseData,
+                    'decrease_value' => $decreaseData,
                 ],
+                'final_total' => round($finalTotal),
+                // 'expected_data' => $getPoExfac,
+                // 'value_data' => $getPoValue,
+                // 'invoice_data' => $getInvData,
+                // 'summary' => [
+                //     'exfac_total' => collect($getPoExfac)->sum('total_value')??0,
+                //     'value_total' => collect($getPoValue)->sum('total_value')??0,
+                //     'invoice_total' => collect($getInvData)->sum('total_value')??0
+                // ],
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

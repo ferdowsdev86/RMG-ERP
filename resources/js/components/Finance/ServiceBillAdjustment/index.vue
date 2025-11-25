@@ -3103,12 +3103,18 @@ export default {
           currency_id: item.subject.currency,
           department_id: item.subject.department_id,
           bill_amount: item.subject?.amount,
-          vat_amount: item.subject?.vat_amount,
+          vat_amount:
+            item.subject?.compliance_status == 1 && item.subject?.vat_compliance == 1
+              ? parseFloat(item.subject?.vat_amount, 0)
+              : item.subject?.compliance_status == 1 && item.subject?.vat_compliance == 0
+              ? 0
+              : parseFloat(item.subject?.vat_amount, 0),
           tax_pct: item.subject?.tax_pct,
-          tax_amount: item.subject?.tax_amount,
-          actual_paid_amount: item.subject?.amount,
-          paid_amount: item.subject?.amount,
+          tax_amount: parseFloat(item.subject?.tax_amount, 0),
+          actual_paid_amount: parseFloat(item.subject?.amount, 0),
+          paid_amount: parseFloat(item.subject?.amount, 0),
           compliance_status: item.subject?.compliance_status,
+          vat_compliance: item.subject?.vat_compliance,
         }));
 
       this.inputFields.bills.forEach((bill) => {
@@ -3609,13 +3615,21 @@ export default {
       this.fieldsConfirm.index = k;
       this.fieldsConfirm.payment_date = null;
       this.fieldsConfirm.compliance_status = parseInt(data.subject.compliance_status);
-
-      this.fieldsConfirm.vat_amount = data.subject.vat_amount;
+      this.fieldsConfirm.vat_compliance = parseInt(data.subject.vat_compliance);
+      let comp_sts = this.fieldsConfirm.compliance_status;
+      let vat_comp = this.fieldsConfirm.vat_compliance;
+      let do_vat = data.subject.vat_amount;
+      this.fieldsConfirm.vat_amount =
+        comp_sts == 1 && vat_comp == 1
+          ? do_vat
+          : comp_sts == 1 && vat_comp == 0
+          ? 0
+          : do_vat;
       this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
       this.fieldsConfirm.tax_amount = data.subject.tax_amount;
       // console.log(this.fieldsConfirm.tax_amount, this.fieldsConfirm.compliance_status);
       if (this.fieldsConfirm.compliance_status == 1) {
-        if (data.subject.vat_amount > 0) {
+        if (do_vat > 0) {
           this.vat_apply_checked = true;
         }
         this.tax_apply_checked = true;

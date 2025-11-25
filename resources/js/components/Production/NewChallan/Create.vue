@@ -41,7 +41,7 @@
                         <marquee behavior="scroll" direction="left" v-if="parseInt(inputField.challan_type) === 0">
                             <strong class="text-danger font-weight-bold">এক্সপোর্ট চালান এর তারিখ প্রতিদিন সকাল ৮ টা থেকে পরের দিন সকাল ৭.৫৯ টা পর্যন্ত একই তারিখ থাকবে।</strong>
                         </marquee>
-                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1">
+                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && [1,2,3].includes(parseInt(inputField.to_unit))">
                             <div class="form-group has-float-label mb-0 mr-2">
                                 <input type="text" id="total_roll" :value="totalRoll" style="width: 120px;"
                                     class="form-control text-center" readonly>
@@ -61,14 +61,14 @@
                         </button>
                         
                         <button type="button" id="splTrackDone" class="btn btn-warning btn-sm text-white  mr-2"
-                                @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2">
-                                <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
-                            </button>
+                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && parseInt(inputField.material_type) === 1) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                            <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
+                        </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                 @click="save(1)" :disabled="btnDisable">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 1"></i><i v-else class="fa fa-save"></i> Save
                             </button>
-                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) !== 16 && !inputField.os_unit_id">
+                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && [1,2,3].includes(parseInt(inputField.to_unit))">
                             <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white ml-2" :disabled="btnDisableTransfer"
                                 @click="save(2)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer With Current Data
@@ -775,6 +775,7 @@
                                                 <th class="bg-primary sticky-head text-center">Article</th>
                                                 <th class="bg-primary sticky-head text-center">Pkg</th>
                                                 <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                                <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
                                                 <th class="bg-primary sticky-head text-center">Shade</th>
                                                 <th class="bg-primary sticky-head text-center">Pattern</th>
                                             </tr>
@@ -795,9 +796,18 @@
                                                     <td class="text-center">{{ roll.clr_name }}</td>
                                                     <td class="text-center">{{ roll.art_name }}</td>
                                                     <td class="text-center">{{ roll.package }}</td>
-                                                    <td class="text-center">{{ roll.inv_yds }}</td>
+                                                    <td class="text-center">{{ roll.actual_qty }}</td>
+                                                    <td class="text-center">
+                                                        <input type="number" min="0" class="form-control text-center" v-model.trim="roll.transfer_qty" :id="`transfer_qty_${i}`" />
+                                                    </td>
                                                     <td class="text-center">{{ roll.shade }}</td>
                                                     <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                </tr>
+                                                <tr class="sticky-footer">
+                                                    <td class="sticky-foot text-right" colspan="12"><b>Total</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.actual_qty||0),0) }}</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.transfer_qty||0),0) }}</b></td>
+                                                    <td class="sticky-foot" colspan="2"></td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -1356,18 +1366,32 @@
             <div role="document" class="modal-dialog modal-lg fixed-modal">
                 <div class="modal-content">
                     <div class="modal-header pb-0">
-                        <div class="col-md-5 d-flex">
+                        <div class="col-md-5 d-flex pt-0">
                             <a class="view prev_btn-job" @click="dialog=false" data-toggle="tooltip" data-dismiss="modal"
                             data-placement="top" title="" data-original-title="Challan List">
                             <i class="las la-chevron-right"></i>
                         </a>
-                            <h4 class="modal-title text-primary" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
-                            <h4 class="modal-title text-primary" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessories Information</h4>
-                            <h4 class="modal-title text-primary" v-else>PO Information</h4>
+                            <h4 class="modal-title text-primary ml-2" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
+                            <h4 class="modal-title text-primary ml-2" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessories Information</h4>
+                            <h4 class="modal-title text-primary ml-2" v-else>PO Information</h4>
                         </div>
                         <div class="col-md-7">
                             <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && (parseInt(inputField.material_type) === 1 || parseInt(inputField.material_type) === 2))">
-                                <div class="col-md-5 py-0 offset-md-5" v-if="parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                                <div class="col-md-2 py-0">
+                                    <div class="form-group has-float-label mb-0 mr-2">
+                                        <input type="text" id="total_roll" :value="selectedRolls.length" style="width: 120px;"
+                                            class="form-control text-center" readonly>
+                                        <label for="total_roll">Total Roll</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 py-0">
+                                    <div class="form-group has-float-label mb-0 mr-2">
+                                        <input type="text" id="total_roll" :value="selectedRolls.reduce((sum, roll) => parseFloat(sum) + parseFloat(roll.transfer_qty||0), 0)" style="width:150px;"
+                                            class="form-control text-center" readonly>
+                                        <label for="total_roll">Total Roll Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-5 py-0 offset-md-1" v-if="parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                                     <div class="form-group mb-0 has-float-label">
                                         <v-select v-model="os_order_id" :filterable="true"
                                             :options="orders" label="order_code" :reduce="(order) =>order.id"
@@ -1592,7 +1616,7 @@
                                                             <td class="text-center">{{ roll.package }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                                            <td class="text-center">{{ roll.inv_yds }}</td>
+                                                            <td class="text-center">{{ roll.transfer_qty }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-else>
@@ -2105,14 +2129,13 @@ export default {
                         po.transfer_qty = available_qty;
                     }
                 }else{
-                    const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
-                    console.log(available_qty);
-                    
-                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    {
-                        $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                        po.transfer_qty = available_qty;
-                    }
+                    // const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+
+                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                    // {
+                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                    //     po.transfer_qty = available_qty;
+                    // }
                 }
             }
         },
@@ -3231,6 +3254,13 @@ export default {
 }
 .sticky-top{
     z-index: 999 !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    z-index: 999 !important;
+    background:#089bab;
+    color:white;
 }
 .modal-header {
     position: sticky;

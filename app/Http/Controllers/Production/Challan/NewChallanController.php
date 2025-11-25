@@ -2737,7 +2737,10 @@ class NewChallanController extends Controller
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
                 ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
-                ->leftJoin("daily_productions as dp",'dp.po_id','po.po_id')
+                ->leftJoin("daily_productions as dp",function($join){
+                     $join->on('dp.po_id','po.po_id')
+                    ->where('dp.mr_operation_type_id',1);
+                })
                 ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                 ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
                     $q->where('o.prod_unit',$unit_id);

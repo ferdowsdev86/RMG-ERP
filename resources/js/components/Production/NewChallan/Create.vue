@@ -1528,6 +1528,13 @@
                                                 class="form-control"
                                                 placeholder="Search PO No...">
                                         </div>
+                                        <div class="col-md-3" :class="parseInt(inputField.challan_type) === 0 ? 'offset-md-9' : ''" v-else-if="parseInt(inputField.challan_type) === 3 || parseInt(inputField.challan_type) === 0">
+                                            <input type="text"
+                                                v-model="search_po_no"
+                                                @keyup.enter="addOrder"
+                                                class="form-control"
+                                                placeholder="Search PO No...">
+                                        </div>
                                     </template>
 
                                 </div>

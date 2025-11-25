@@ -532,6 +532,14 @@
                 ></HeadcutReport>
             </div>
             <!-- End :: Headcut Report -->
+             <!-- Start :: Hourly Headcut Report -->
+             <div v-else-if="fields.report_type === 'hourly_headcut_report'">
+                <HourlyHeadcutReport
+                    :item="getData"
+                    :fields="fields"
+                ></HourlyHeadcutReport>
+            </div>
+            <!-- End :: Hourly Headcut Report -->
              <!-- Start :: Fabric Current Inventory Summary -->
              <div v-else-if="fields.report_type === 'fabric_current_inventory'">
                 <FabricCurrentInventorySummary
@@ -1017,6 +1025,7 @@ import ERPStock from "./ERPStock";
 import ERPReturnReport from "./ERPReturnReport";
 import WarehouseFabricSummary from "./WarehouseFabricSummary";
 import HeadcutReport from "./HeadcutReport.vue";
+import HourlyHeadcutReport from "./HourlyHeadcutReport.vue";
 import FabricReturn from "./FabricReturn";
 import FabricCurrentInventorySummary from "./FabricCurrentInventorySummary";
 import FabricDeliveryReport from "./FabricDeliveryReport.vue";
@@ -1042,6 +1051,7 @@ export default {
         ERPReturnReport,
         ERPIssueReceiveReport,WarehouseFabricSummary,
         HeadcutReport,
+        HourlyHeadcutReport,
         FabricReturn,FabricCurrentInventorySummary,
         FabricReconcilitionReport,
         FabricTransactionReport

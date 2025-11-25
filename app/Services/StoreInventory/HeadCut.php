@@ -1,0 +1,272 @@
+<?php
+
+namespace App\Services\StoreInventory;
+
+use App\Models\Merch\McatItem;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
+
+class HeadCut
+{
+    const TABLE_ONE_USER  = '22J065334K';
+    const TABLE_TWO_USER  = '18B500336O';
+    const TABLE_ONE       = 1;
+    const TABLE_TWO       = 2;
+
+    protected $fabrics       = [];
+    protected $pocketings    = [];
+    protected $interlinings  = [];
+    protected $items         = [];
+
+    public function __construct()
+    {
+        $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+
+        $this->fabrics       = $FPIItems[McatItem::ITEM_FABRIC]       ?? []; // Fabric
+        $this->pocketings    = $FPIItems[McatItem::ITEM_POCKETING]    ?? []; // Pocketing
+        $this->interlinings  = $FPIItems[McatItem::ITEM_INTERLINING]  ?? []; // Interlining
+
+        $this->items = array_merge($this->fabrics, $this->pocketings, $this->interlinings);
+    }
+
+    /**
+     * Get table name based on logged-in user
+     */
+    public function getTableName(): ?string
+    {
+        if (auth()->check() && auth()->user()->associate_id === self::TABLE_ONE_USER) {
+            return 'Table One';
+        }
+
+        if (auth()->check() && auth()->user()->associate_id === self::TABLE_TWO_USER) {
+            return 'Table Two';
+        }
+
+        return null;
+    }
+
+    /**
+     * Get table ID (1 or 2)
+     */
+    public function getTableId(): ?int
+    {
+        if (auth()->check() && auth()->user()->associate_id === self::TABLE_ONE_USER) {
+            return self::TABLE_ONE;
+        }
+
+        if (auth()->check() && auth()->user()->associate_id === self::TABLE_TWO_USER) {
+            return self::TABLE_TWO;
+        }
+
+        return null;
+    }
+
+    /**
+     * Not needed anymore – handled by virtual column in DB
+     */
+    public function hourCalculation(): void
+    {
+        // Handled via virtual/generated column in database
+    }
+
+    /**
+     * Get headcut data grouped by date + time slot
+     */
+    public function getHeadcutByDateRange()
+    {
+        $fromDate = request()->input('from_date') . ' 00:00:00';
+        $toDate   = request()->input('to_date')   . ' 23:59:59';
+        $unitId   = request()->input('unit.0') ?? request()->unit[0] ?? null;
+
+        if (!$fromDate || !$toDate || !$unitId) {
+            return collect();
+        }
+
+        // Load lookup arrays
+        $buyers     = buyer_by_id();           // id => buyer object
+        $suppliers  = supplier_by_id();        // id => supplier object
+        $articles   = article_by_id();         // id => article object
+        $styles     = style_by_id();
+        // dd($styles);
+
+        // Get fabric/pocketing/interlining IDs from controller (cached in constructor)
+        $fabrics      = $this->fabrics;
+        $pocketings   = $this->pocketings;
+        $interlinings = $this->interlinings;
+
+        $summaries = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->select([
+                DB::raw('DATE(f.headcut_date) as headcutdate'), // Only date part: YYYY-MM-DD
+                'f.time_slot',
+                'gi.mr_supplier_id',
+                'gi.mr_buyer_b_id',
+                'f.art_id',
+                'f.item_id',
+                DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0) as stl_id"),
+                DB::raw('COUNT(*) as achieve_roll'),
+                DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as achieve_yards'),
+                DB::raw('50 as target_roll'),
+                DB::raw('50 - COUNT(*) as excess_roll'),
+                'f.headcut_table',
+                'u.name'
+            ])
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
+            ->leftJoin('mr_order_entry as o1', 'o1.order_id', 'f.order_id')
+            ->leftJoin('mr_order_entry as o2', 'o2.order_id', 'f.gi_order_id')
+            ->leftJoin('users as u', 'u.id', 'f.headcut_by')
+            ->whereBetween('f.headcut_date', [$fromDate, $toDate])
+            ->where('f.is_headcut', true)
+            ->where('f.unit_id', $unitId)
+            ->whereNotNull('f.headcut_date')
+            ->whereNotNull('f.time_slot')
+            ->when(request()->has('challans'), function ($q) {
+                $q->where('gi.id', request()->challans);
+            })
+            ->groupBy(DB::raw('DATE(f.headcut_date)'), 'f.time_slot', 'gi.mr_buyer_b_id', 'gi.mr_supplier_id', 'f.art_id', 'f.item_id')
+            ->orderBy('headcut_date')
+            // ->orderBy('f.time_slot')
+            ->get()
+            ->map(function ($item) use ($buyers, $suppliers, $articles, $fabrics, $pocketings, $interlinings, $styles) {
+                // Resolve buyer name
+                $item->buyer = $buyers[$item->mr_buyer_b_id]->b_shortname ?? '';
+
+                // Resolve supplier name
+                $item->supplier = $suppliers[$item->mr_supplier_id]->sup_name ?? '';
+
+                // Resolve article name
+                $item->article = $articles[$item->art_id]->art_name ?? '';
+                $item->style = $styles[$item->stl_id]['stl_no'] ?? '';
+
+                // Resolve item type: Fabric / Pocketing / Interlining
+                if (in_array($item->item_id, $fabrics)) {
+                    $item->item_type = 'Fabric';
+                } elseif (in_array($item->item_id, $pocketings)) {
+                    $item->item_type = 'Pocketing';
+                } elseif (in_array($item->item_id, $interlinings)) {
+                    $item->item_type = 'Interlining';
+                } else {
+                    $item->item_type = 'Other';
+                }
+
+                return $item;
+            })->groupBy(['headcutdate', 'headcut_table']);
+
+            // dd($unitId);
+        $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->select([
+                DB::raw('DATE(f.headcut_date) as headcutdate'),
+                // 'f.time_slot',
+                'gi.challan_no',
+                'gi.receive_date',
+                'gi.package',
+                'gi.mr_supplier_id',
+                'gi.mr_buyer_b_id',
+                'f.art_id',
+                'f.item_id',
+                DB::raw("COALESCE(o1.pcd, o2.pcd, '') as pcd"),
+                DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0) as stl_id"),
+
+                // === TOTAL FROM GATE IN (All rolls in this package) ===
+                DB::raw('COUNT(*) as total_rolls'),
+                DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as total_yards'),
+
+                // === HEADCUT DONE (is_headcut = true) ===
+                DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END) as headcut_rolls'),
+                DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END) as headcut_yards'),
+
+                // === REMAINING (Not yet headcut) ===
+                DB::raw('(COUNT(*) - SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END)) as remaining_rolls'),
+                DB::raw('(
+                    SUM(COALESCE(f.act_yds, f.inv_yds, 0)) - 
+                    SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END)
+                ) as remaining_yards'),
+            ])
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
+            ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'f.order_id')
+            ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'f.gi_order_id')
+            ->where('f.unit_id', $unitId)
+            ->whereBetween('f.headcut_date', [$fromDate, $toDate])
+            ->when(request()->has('challans'), function ($q) {
+                $q->where('gi.id', request()->challans);
+            })
+            // ->whereNotNull('f.headcut_date')
+            // ->whereNotNull('f.time_slot')
+            ->groupBy([
+                'gi.package',
+                'gi.mr_buyer_b_id',
+                'gi.mr_supplier_id',
+                'f.art_id',
+                'f.item_id',
+                'gi.challan_no',
+                'gi.receive_date',
+                DB::raw("COALESCE(o1.pcd, o2.pcd, '')"),
+                DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0)")
+            ])
+            ->orderBy('o1.pcd')
+            ->get()
+            ->map(function ($item) use ($buyers, $suppliers, $articles, $styles, $fabrics, $pocketings, $interlinings) {
+                $item->buyer    = $buyers[$item->mr_buyer_b_id]->b_shortname ?? '';
+                $item->supplier = $suppliers[$item->mr_supplier_id]->sup_name ?? '';
+                $item->article  = $articles[$item->art_id]->art_name ?? '';
+                $item->style    = $styles[$item->stl_id]['stl_no'] ?? '';
+
+                // Item Type
+                if (in_array($item->item_id, $fabrics)) {
+                    $item->item_type = 'Fabric';
+                } elseif (in_array($item->item_id, $pocketings)) {
+                    $item->item_type = 'Pocketing';
+                } elseif (in_array($item->item_id, $interlinings)) {
+                    $item->item_type = 'Interlining';
+                } else {
+                    $item->item_type = 'Other';
+                }
+
+                return $item;
+            });
+
+        // dd($packageDetails);
+        
+        return ['summary' => $summaries, 'package_details' => $packageDetails];
+
+        // dd($data);
+    }
+
+    /**
+     * Optional: Get raw rolls without grouping (if needed elsewhere)
+     */
+    public function getHeadcutRollsRaw()
+    {
+        $fromDate = request()->from_date . ' 00:00:00';
+        $toDate   = request()->to_date   . ' 23:59:59';
+        $unitId   = request()->unit[0] ?? null;
+
+        if (!$unitId) return collect();
+
+        return DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->whereBetween('headcut_date', [$fromDate, $toDate])
+            ->where('f.unit_id', $unitId)
+            ->whereNotNull('headcut_date')
+            ->get();
+    }
+
+    // Helper: get all item IDs (fabric + pocketing + interlining)
+    public function getAllItems(): array
+    {
+        return $this->items;
+    }
+
+    public function getFabrics(): array
+    {
+        return $this->fabrics;
+    }
+
+    public function getPocketings(): array
+    {
+        return $this->pocketings;
+    }
+
+    public function getInterlinings(): array
+    {
+        return $this->interlinings;
+    }
+}

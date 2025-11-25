@@ -42,6 +42,7 @@ use App\Exports\StoreInventory\HeadCutGateInWiseMBMFormat;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
+use App\Services\StoreInventory\HeadCut as HeadcutService;
 
 class FabricInitialInventoryController extends Controller
 {
@@ -1545,6 +1546,7 @@ class FabricInitialInventoryController extends Controller
 
     public function head_cut_roll_data_update(Request $request)
     {
+        $headcutService = new HeadcutService();
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1556,9 +1558,33 @@ class FabricInitialInventoryController extends Controller
                 $rolls = collect($color['rolls'])->chunk(100);
                 foreach ($rolls as $roll) {
                     foreach (collect($roll)->toArray() as $rollInfo) {
+                        $result = false; // inintially result is false
                         $rollId [] = $rollInfo;
-                        $result = FabricColorRoll::findOrFail($rollInfo['id'])
-                            ->update(collect($rollInfo)->only(["cutable_width", "sup_roll_no", "inv_width", "act_width", "inv_yds", "inv_mtr", "lot_no"])->all());
+                        // $result = FabricColorRoll::findOrFail($rollInfo['id'])
+                        //     ->update(collect($rollInfo)->only(["cutable_width", "sup_roll_no", "inv_width", "act_width", "inv_yds", "inv_mtr", "lot_no"])->all());
+
+                        $roll = FabricColorRoll::findOrFail($rollInfo['id']);
+                        $roll->cutable_width = $rollInfo['cutable_width'];
+                        $roll->sup_roll_no = $rollInfo['sup_roll_no'];
+                        $roll->inv_width = $rollInfo['inv_width'];
+                        $roll->act_width = $rollInfo['act_width'];
+                        $roll->inv_yds = $rollInfo['inv_yds'];
+                        $roll->inv_mtr = $rollInfo['inv_mtr'];
+                        $roll->lot_no = $rollInfo['lot_no'];
+
+                        if ($roll->isDirty()) {
+                            if ($roll->isDirty('act_width')) { // Headcut 
+                                // $headcutService->
+                                $roll->is_headcut = true;
+                                $roll->headcut_date = Carbon::now();
+                                // an virtual column will be populated based on headcut_date named time_slot
+                                $roll->headcut_by = auth()->user()->id;
+                                $roll->headcut_table = $headcutService->getTableId();
+                            }
+
+                            $result = $roll->save();
+                        }
+                        
                         if ($result) {
                             $counter++;
                         }

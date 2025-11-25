@@ -119,6 +119,9 @@ class HeadCut
             ->where('f.unit_id', $unitId)
             ->whereNotNull('f.headcut_date')
             ->whereNotNull('f.time_slot')
+            ->when(request()->has('challans'), function ($q) {
+                $q->where('gi.id', request()->challans);
+            })
             ->groupBy(DB::raw('DATE(f.headcut_date)'), 'f.time_slot', 'gi.mr_buyer_b_id', 'gi.mr_supplier_id', 'f.art_id', 'f.item_id')
             ->orderBy('headcut_date')
             // ->orderBy('f.time_slot')
@@ -183,6 +186,9 @@ class HeadCut
             ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'f.gi_order_id')
             ->where('f.unit_id', $unitId)
             ->whereBetween('f.headcut_date', [$fromDate, $toDate])
+            ->when(request()->has('challans'), function ($q) {
+                $q->where('gi.id', request()->challans);
+            })
             // ->whereNotNull('f.headcut_date')
             // ->whereNotNull('f.time_slot')
             ->groupBy([

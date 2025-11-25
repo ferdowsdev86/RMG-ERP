@@ -273,14 +273,28 @@
                                 <div class="form-group has-float-label">
                                     <input
                                         type="date"
-                                        v-model="log_fields.last_run_date"
+                                        v-model="log_fields.from_log_date"
                                         class="report_date datepicker form-control"
                                         id="to_date"
                                         placeholder="Y-m-d"
                                         autocomplete="off"
                                     />
                                     
-                                    <label for="to_date">Last Run Date</label>
+                                    <label for="to_date">From Log Date</label>
+                                </div>
+                            </div>
+                             <div class="col">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="date"
+                                        v-model="log_fields.to_log_date"
+                                        class="report_date datepicker form-control"
+                                        id="to_date"
+                                        placeholder="Y-m-d"
+                                        autocomplete="off"
+                                    />
+                                    
+                                    <label for="to_date">To Log Date</label>
                                 </div>
                             </div>
                             <div class="col">
@@ -477,7 +491,7 @@
                                                         <th class="text-center vertical-align" colspan="2">RDT</th>
                                                         <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
                                                         <th class="text-center vertical-align" rowspan="2">PO Expected</th>
-                                                        <th class="text-center vertical-align" rowspan="2">Invoice Ex-fty</th>
+                                                        <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
                                                         <th class="text-center vertical-align" rowspan="2">Invoice Expected</th>
                                                         <th class="text-center vertical-align" rowspan="2">BL Ex-fty</th>
                                                         <th class="text-center vertical-align" rowspan="2">BL Expected</th>
@@ -553,6 +567,7 @@
     </div>
 </template>
 <script>
+import moment from "moment";
 import VueRouter from "vue-router";
 import Report from "./Report";
 const router = new VueRouter({
@@ -607,6 +622,8 @@ export default {
                 from_date:'',
                 to_date:'',
                 last_run_date:'',
+                from_log_date:'',
+                to_log_date:'',
                 po_ids: [],
                 bl_po_ids: [],
             },
@@ -745,10 +762,13 @@ export default {
             }
         },
         poInvLog() {
+            var today = moment().format('YYYY-MM-DD');
             this.logInfo.loader = false;
             this.log_fields.from_date = this.fields.from_date;
             this.log_fields.to_date = this.fields.to_date;
             this.log_fields.last_run_date = this.fields.from_date;
+            this.log_fields.from_log_date = this.fields.from_date;
+            this.log_fields.to_log_date = today;
             let data = this.$refs.Report.getData.data;
             let poData = Object.values(data.po_confirm_data.PO.data);
             this.log_fields.po_ids = poData.map(item => item.po_id);

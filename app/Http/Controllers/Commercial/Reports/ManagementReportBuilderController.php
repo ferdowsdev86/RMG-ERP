@@ -5491,66 +5491,6 @@ class ManagementReportBuilderController extends Controller
             $getInvoicePoIds = $request->bl_po_ids;
             $allPoIds = array_merge($getPoIds, $getInvoicePoIds);
 
-            // dd($getInvoicePoIds);
-            /*$getPoLog = DB::table('activity_log as a')
-                ->select(
-                    'p.po_no', 'a.subject_id as po_id', 'a.description as action_type', 'a.properties',
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
-                )
-                ->leftJoin('mr_purchase_order as p', 'a.subject_id', 'p.po_id')
-                ->where('log_name', 'po')
-                ->whereBetween('a.created_at', [$startDate, $endDate])
-                ->where(function ($q) {
-                    $q->whereRaw("JSON_EXTRACT(properties, '$.attributes.po_qty') != JSON_EXTRACT(properties, '$.old.po_qty')")
-                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.selling_fob') != JSON_EXTRACT(properties, '$.old.selling_fob')")
-                      ->orWhereRaw("JSON_EXTRACT(properties, '$.attributes.po_ex_fty') != JSON_EXTRACT(properties, '$.old.po_ex_fty')");
-                })
-                ->orderBy('a.subject_id', 'asc')
-                ->get();*/
-            // running po
-            
-            /*$getPoIds = DB::table('mr_purchase_order as p')
-                ->select(
-                    'p.po_id'
-                )
-                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id', 'mb.b_id')
-                ->leftJoin('mr_country as des', 'p.po_delivery_country', 'des.cnt_id')
-                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba', function ($join) {
-                    $join->on('ba.buyer_id', '=', 'o.mr_buyer_b_id')
-                         ->on('ba.country_id', '=', 'des.cnt_id');
-                })
-                ->whereRaw("
-                    DATE_ADD(
-                        STR_TO_DATE(NULLIF(p.po_ex_fty, ''), '%Y-%m-%d'),
-                        INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
-                    ) BETWEEN ? AND ?
-                  ", [$startDate, $endDate])
-                ->pluck('po_id')->unique()->values();*/
-            /*$getPoIds = function ($q) use ($startDate, $endDate) {
-                $q->select('p2.po_id')
-                  ->from('mr_purchase_order as p2')
-                  ->leftJoin('mr_order_entry as o2', 'p2.mr_order_entry_order_id', '=', 'o2.order_id')
-                  ->leftJoin('mr_buyer as mb2', 'o2.mr_buyer_b_id', '=', 'mb2.b_id')
-                  ->leftJoin('mr_country as des2', 'p2.po_delivery_country', '=', 'des2.cnt_id')
-                  ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba2', function ($join) {
-                      $join->on('ba2.buyer_id', '=', 'o2.mr_buyer_b_id')
-                           ->on('ba2.country_id', '=', 'des2.cnt_id');
-                  })
-                  // compute expected_dt from p2.po_ex_fty column
-                  ->whereRaw("
-                    DATE_ADD(
-                        STR_TO_DATE(NULLIF(p2.po_ex_fty, ''), '%Y-%m-%d'),
-                        INTERVAL (10 + COALESCE(ba2.ageing, mb2.ageing, 0)) DAY
-                    ) BETWEEN ? AND ?
-                  ", [$startDate, $endDate]);
-            };*/
-            
             // expected
             $expectedExpr = "
                 DATE_ADD(
@@ -5570,9 +5510,31 @@ class ManagementReportBuilderController extends Controller
                     INTERVAL (10 + COALESCE(ba.ageing, mb.ageing, 0)) DAY
                 )
             ";
-            $poQtyOldExpr = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty'))";
-            $sellOldExpr  = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob'))";
+            /*$poQtyOldExpr = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty'))";
+            $sellOldExpr  = "JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob'))";*/
+            $poQtyOldExpr = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')), '')";
+            $poQtyNewExpr = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')), '')";
+            $sellOldExpr  = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')), '')";
+            $sellNewExpr  = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')), '')";
+            $totalValueExpr = "
+                CASE
+                    -- if all old/new values missing → use DB defaults
+                    WHEN (
+                        $poQtyOldExpr IS NULL AND 
+                        $poQtyNewExpr IS NULL AND 
+                        $sellOldExpr IS NULL AND 
+                        $sellNewExpr IS NULL
+                    )
+                    THEN (COALESCE(p.po_qty,0) * COALESCE(p.selling_fob,0))
 
+                    -- else compute ABS difference
+                    ELSE ABS(
+                        COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)
+                        -
+                        COALESCE(NULLIF($poQtyNewExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellNewExpr, '') + 0, p.selling_fob)
+                    )
+                END
+            ";
             $getPoExfac = DB::table('activity_log as a')
                 ->select(
                     'o.order_code',
@@ -5587,7 +5549,8 @@ class ManagementReportBuilderController extends Controller
                     'a.created_at',
 
                     // DB::raw("p.po_qty*p.selling_fob as total_value"),
-                    DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    // DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    DB::raw("$totalValueExpr AS total_value"),
                     DB::raw("COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) AS po_qty"),
                     DB::raw("COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob) AS selling_fob"),
                     // unquoted old/new ex-factory values
@@ -5653,7 +5616,8 @@ class ManagementReportBuilderController extends Controller
                     // 'p.selling_fob',
                     'a.created_at',
                     // DB::raw("(COALESCE(p.po_qty,0) * COALESCE(p.selling_fob,0)) as total_value"),
-                    DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    // DB::raw("(COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) * COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob)) AS total_value"),
+                    DB::raw("$totalValueExpr AS total_value"),
                     DB::raw("COALESCE(NULLIF($poQtyOldExpr, '') + 0, p.po_qty) AS po_qty"),
                     DB::raw("COALESCE(NULLIF($sellOldExpr, '') + 0, p.selling_fob) AS selling_fob"),
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
@@ -5703,7 +5667,8 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('a.subject_id', 'asc')
                 ->orderBy('a.created_at', 'asc')
                 ->cursor();
-            // dd($getPoCreateUpdate);
+                // ->get();
+
             // deleted po
             $expectedPoDel = "
                 DATE_ADD(
@@ -5944,7 +5909,7 @@ class ManagementReportBuilderController extends Controller
                     $startDate, $endDate, // for expected_dt
                 ])*/
                 ->havingRaw("
-(
+                (
                     -- 1) bl_date_old not null => use bl_expected_dt
                     (bl_date_old IS NOT NULL
                      AND bl_expected_dt IS NOT NULL
@@ -6100,8 +6065,8 @@ class ManagementReportBuilderController extends Controller
             $data['values'] = 
             [
                 'data' => [
-                    'increase_value' => $increaseData,
-                    'decrease_value' => $decreaseData,
+                    'increase' => $increaseData,
+                    'decrease' => $decreaseData,
                 ],
                 'final_total' => round($finalTotal),
                 // 'expected_data' => $getPoExfac,

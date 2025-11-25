@@ -1051,13 +1051,18 @@
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">{{ order_item.cnt_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2">{{ dateFormat(order_item.po_ex_fty) }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center">{{ parseInt(inputField.challan_type) === 2 ? order_item.clr_qty : order_item.po_qty }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">
+                                                                <template v-if="Number(inputField.challan_type) === 2">
+                                                                    {{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? order_item.po_qty : order_item.clr_qty }}
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{order_item.po_qty}}
+                                                                </template>
+                                                            </td>
                                                             <template  v-if="parseInt(inputField.challan_type) === 2 && parseInt(inputField.wash_type) !== 3">
-                                                                <td style="white-space: nowrap;" class="text-center table-warning">{{ order_item.order_delivery_date }}</td>
-                                                                
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #E1F5FE;">{{ parseInt(order_item.wash_receive_qty || 0) - parseInt(order_item.wash_delivery_qty || 0) }}</td>

@@ -2771,7 +2771,7 @@ class NewChallanController extends Controller
 
         if($unit_id == 1)
         {
-             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type){
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {
@@ -2795,7 +2795,7 @@ class NewChallanController extends Controller
                 return $flag == true ? $q : null;
             })->filter()->values()->toArray();
         }else{
-             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type){
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {

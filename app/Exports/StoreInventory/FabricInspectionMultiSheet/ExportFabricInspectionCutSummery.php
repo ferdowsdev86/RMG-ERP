@@ -51,7 +51,7 @@ class ExportFabricInspectionCutSummery extends DefaultValueBinder implements Fro
     public function setImage($workSheet)
     {
         $drawing = new Drawing();
-        $drawing->setPath(public_path($this->data['gate']->hr_unit_logo));
+        // $drawing->setPath(public_path($this->data['gate']->hr_unit_logo));
         $drawing->setHeight(40);
         $drawing->setCoordinates("A1");
         $drawing->setWorksheet($workSheet);

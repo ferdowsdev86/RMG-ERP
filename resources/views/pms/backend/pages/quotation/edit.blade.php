@@ -153,8 +153,21 @@
                                             <td class="text-right" id="discount_amount_{{$key+1}}" style="padding-right: 2.25rem !important;">{{$item->discount_amount}}</td>
                                             <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$key+1}}">{{$item->sub_total_price - $item->discount_amount}}</td>
                                             <td class="text-right">
-                                                <input type="text" step="0.01" name="form_data[{{$key+1}}][product_vat]" value="{{$item->vat_percentage}}" id="product_vat_{{$key+1}}"
-                                                data-id="{{$key+1}}"  class="form-control calculateProductVat mask-money" onkeyup="calculateSumOfVatValue('{{$key+1}}', true)"  onchange="calculateSumOfVatValue('{{$key+1}}', true)">
+                                                <div class="input-group">
+                                                    <input type="text" step="0.01" name="form_data[{{$key+1}}][product_vat]" value="{{$item->vat_percentage}}" id="product_vat_{{$key+1}}"
+                                                    data-id="{{$key+1}}" class="form-control calculateProductVat mask-money"
+                                                    onkeyup="calculateSumOfVatValue('{{$key+1}}', true)"
+                                                    onchange="calculateSumOfVatValue('{{$key+1}}', true)">
+                                                    <div class="input-group-append">
+                                                        <label class="input-group-text font-weight-bold">
+                                                            @if($item->vat_percentage > 0)
+                                                                <input type="checkbox" name="form_data[{{$key+1}}][vat_percentage]" id="vat_percentage{{$key+1}}" class="mr-2" onclick="calculateSumOfVatValue('{{$key+1}}', true)" checked="true"> %
+                                                            @else
+                                                                <input type="checkbox" name="form_data[{{$key+1}}][vat_percentage]" id="vat_percentage{{$key+1}}" class="mr-2" onclick="calculateSumOfVatValue('{{$key+1}}', true)"> %
+                                                            @endif
+                                                        </label>
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td class="text-right" id="sub_total_vat_price{{$key+1}}_show" style="padding-right: 2.25rem !important;">{{$item->vat}}</td>
                                             <td class="text-right summation-gross-amount" id="item_gross_total_{{$key+1}}">{{$item->total_price}}</td>
@@ -363,14 +376,20 @@
     }
 
     function calculateSumOfVatValue(id, summ = false) {
-        //console.log('calculateSumOfVatValue');
+        console.log(id);
 
         var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
         var discount_amount = parseFloat($('#itemWiseDiscount_'+id).val() != "" ? $('#itemWiseDiscount_'+id).val() : 0).toFixed(2);
-
+        //vat_percentage
+        //product_vat_
         var discounted = parseFloat(parseFloat(sub_total_price)-parseFloat(discount_amount)).toFixed(2);
         var product_vat = parseFloat($('#product_vat_'+id).val() != '' ? $('#product_vat_'+id).val() : 0);
-        var value = parseFloat(product_vat > 0 && discounted > 0 ? (discounted*(product_vat/100)) : 0).toFixed(2);
+        if($('#vat_percentage'+id).is(":checked")){
+            var value = parseFloat(product_vat > 0 && discounted > 0 ? (discounted*(product_vat/100)) : 0).toFixed(2);
+        } else {
+            var value = parseFloat(product_vat > 0 && discounted > 0 ? product_vat : 0).toFixed(2);
+        }
+
         $('#sub_total_vat_price'+id).val(parseFloat(value).toFixed(2));
         $('#sub_total_vat_price'+id+'_show').html(parseFloat(value).toFixed(2));
 

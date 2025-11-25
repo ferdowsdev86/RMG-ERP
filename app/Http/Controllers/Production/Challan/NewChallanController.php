@@ -66,8 +66,8 @@ class NewChallanController extends Controller
         ->where(function($q){
             $q->where('o.wash_receive_qty','>',0)->orWhere('o.wash_delivery_qty','>',0);
         })
-        ->where('po.po_ex_fty','>','2025-08-01')
-        ->where('o.prod_unit',1)
+        ->where('po.po_ex_fty','>','2025-06-01')
+        ->where('o.prod_unit',2)
         ->orderBy('po.po_ex_fty','asc')
         ->orderBy('po.po_id','asc')
         ->get();
@@ -611,7 +611,7 @@ class NewChallanController extends Controller
                 'clr_name' => $clrName,
                 'art_name' => $artName,
                 'receive_challan' => $request->req_type == 'os' ? 1 : 0,
-                'draft_status' => $request->draft_status ?? 0,
+                'draft_status' => $request->draft_status ?? 1,
             ]);
 
             if (isset($request->tracking_id)) {
@@ -862,38 +862,41 @@ class NewChallanController extends Controller
                 if(count($gsl_challan_rolls) > 0)
                 {
                     DB::table('mbm_production.pr_challan_child_general')->insert($gsl_challan_rolls);
-                    FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => 16]);
-                    if(count($st_inv_ids))
+                    if($request->draft_status == 2)
                     {
-                        $stockGroups = StInventory::whereIn('id',$st_inv_ids)
-                        ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
-                        ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
-                        ->get();
-
-                        if(!$stockGroups->isEmpty())
+                        FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => 16]);
+                        if(count($st_inv_ids))
                         {
-                            foreach ($stockGroups as $stock) {
-                                $stStock = StStocks::where([
-                                    'order_id' => $stock->order_id,
-                                    'clr_id' => $stock->clr_id,
-                                    'art_id' => $stock->art_id,
-                                    'item_id' => $stock->item_id
-                                ])->first();
-                                if($stStock)
-                                {
-                                    if($stock->roll_stage == 1)
+                            $stockGroups = StInventory::whereIn('id',$st_inv_ids)
+                            ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
+                            ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                            ->get();
+
+                            if(!$stockGroups->isEmpty())
+                            {
+                                foreach ($stockGroups as $stock) {
+                                    $stStock = StStocks::where([
+                                        'order_id' => $stock->order_id,
+                                        'clr_id' => $stock->clr_id,
+                                        'art_id' => $stock->art_id,
+                                        'item_id' => $stock->item_id
+                                    ])->first();
+                                    if($stStock)
                                     {
-                                        $stStock->qty = $stStock->qty - $stock->qty;
-                                    }elseif ($stock->roll_stage == 2) {
-                                        $stStock->stock = $stStock->stock - $stock->qty;
-                                    }elseif ($stock->roll_stage == 3) {
-                                        $stStock->leftover_qty = $stStock->leftover_qty - $stock->qty;
+                                        if($stock->roll_stage == 1)
+                                        {
+                                            $stStock->qty = $stStock->qty - $stock->qty;
+                                        }elseif ($stock->roll_stage == 2) {
+                                            $stStock->stock = $stStock->stock - $stock->qty;
+                                        }elseif ($stock->roll_stage == 3) {
+                                            $stStock->leftover_qty = $stStock->leftover_qty - $stock->qty;
+                                        }
+                                        $stStock->save();
                                     }
-                                    $stStock->save();
                                 }
                             }
+                            StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
                         }
-                        StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
                     }
                 }
             } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16 && empty($request->os_unit_id)) {
@@ -1575,6 +1578,7 @@ class NewChallanController extends Controller
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
+            // dd('ok');
             DB::commit();
             return $data;
         } catch (\Exception $e) {
@@ -2031,6 +2035,14 @@ class NewChallanController extends Controller
                     ->get();
                 }
                 
+            }
+
+            if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && !empty($data['master_data']->os_unit_id))
+            {
+                 $data['rolls'] = DB::table('mbm_production.pr_challan_child_general')
+                    ->where('pr_challan_master_id', $id)
+                    ->orderBy('id','ASC')
+                    ->get();
             }
 
             // dd($data);
@@ -2732,11 +2744,11 @@ class NewChallanController extends Controller
                 ->get();
             }else{
                 $purchase_orders = DB::table('mr_purchase_order as po')
-                ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-                ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-                ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+                ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->leftJoin('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+                ->leftJoin('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
                 ->leftJoin("daily_productions as dp",function($join){
                      $join->on('dp.po_id','po.po_id')
                     ->where('dp.mr_operation_type_id',1);
@@ -2764,7 +2776,6 @@ class NewChallanController extends Controller
                 ->where('o.is_closed','<>',1)
                 ->where('po.po_qty','>',0)
                 ->where('po.po_ex_fty','>',date('Y-m-01', strtotime('-6 months')))
-                ->groupBy(['po.mr_order_entry_order_id','po.clr_id'])
                 ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty,o.order_code,s.stl_no,b.b_id,b.b_name,
                     po.po_ex_fty,o.order_id,s.stl_id,po.clr_id,c.cnt_name,c.cnt_id,
                     o.prod_unit as hr_unit_id,(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as color,mmc.clr_name,

@@ -221,7 +221,11 @@
                             <template  v-if="Object.values(challan_data).length > 0">
                                 <template v-for="(challan_master,i) in challan_data">
                                     <tr v-for="(child_data,j) in challan_master.child_data" :key="i+'_'+j">
-                                        <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ i+1 }}</td>
+                                        
+                                        <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ i+1 }}
+
+                                            {{ JSON.stringify(child_data) }}
+                                        </td>
                                         <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_no }}</td>
                                         <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_date }}</td>
                                         <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)].hr_unit_short_name }}</td>
@@ -232,8 +236,8 @@
                                         <td style="text-align: center;">{{ child_data.order_code }}</td>
                                         <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
                                         <td style="text-align: center;">{{ child_data.po_qty }}</td>
-                                        <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ child_data.shift_qty }}</td>
-                                        <td style="text-align: center;" v-else>{{ child_data.received_qty }}</td>
+                                        <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ child_data.po_received_qty }}</td>
+                                        <td style="text-align: center;" v-else>{{ child_data.po_received_qty }}</td>
                                         <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ child_data.reject_qty }}</td>
                                         <td style="text-align: left;">{{ child_data.remarks }}</td>
                                     </tr>

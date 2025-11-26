@@ -338,33 +338,33 @@
                                                 </template>
                                                 
                                                 <template v-if="visibleColumns['cutting_return']">
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
+                                                    <td><b>{{ numberFormat(warehouse.cutting_return_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.cutting_return_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.cutting_return_interlining) }}</b></td>
                                                 </template>
                                                 
                                                 <template v-if="visibleColumns['transfer_from']">
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_floating_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_received_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_rejected_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_floating_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_received_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_rejected_interlining) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_floating_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_received_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_from_rejected_interlining) }}</b></td>
                                                 </template>
                                                 
                                                 <template v-if="visibleColumns['receive_into']">
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_floating_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_received_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_rejected_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_floating_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_received_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_rejected_interlining) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_floating_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_received_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.transfer_to_rejected_interlining) }}</b></td>
                                                 </template>
                                                 
                                                 <template v-if="visibleColumns['closing']">
@@ -410,31 +410,31 @@
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued_interlining}) => parseFloat(total)+parseFloat(total_day_issued_interlining||0),0)) }}</b></td>
                                             </template>
                                             <template v-if="visibleColumns['cutting_return']">
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{cutting_return_fabric}) => parseFloat(total)+parseFloat(cutting_return_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{cutting_return_pocketing}) => parseFloat(total)+parseFloat(cutting_return_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{cutting_return_interlining}) => parseFloat(total)+parseFloat(cutting_return_interlining||0),0)) }}</b></td>
                                             </template>
                                             <template v-if="visibleColumns['transfer_from']">
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_floating_fabric}) => parseFloat(total)+parseFloat(transfer_from_floating_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_received_fabric}) => parseFloat(total)+parseFloat(transfer_from_received_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_rejected_fabric}) => parseFloat(total)+parseFloat(transfer_from_rejected_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_floating_pocketing}) => parseFloat(total)+parseFloat(transfer_from_floating_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_received_pocketing}) => parseFloat(total)+parseFloat(transfer_from_received_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_rejected_pocketing}) => parseFloat(total)+parseFloat(transfer_from_rejected_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_floating_interlining}) => parseFloat(total)+parseFloat(transfer_from_floating_interlining||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_received_interlining}) => parseFloat(total)+parseFloat(transfer_from_received_interlining||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_rejected_interlining}) => parseFloat(total)+parseFloat(transfer_from_rejected_interlining||0),0)) }}</b></td>
                                             </template>
                                             <template v-if="visibleColumns['receive_into']">
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_floating_fabric}) => parseFloat(total)+parseFloat(transfer_to_floating_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_received_fabric}) => parseFloat(total)+parseFloat(transfer_to_received_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_rejected_fabric}) => parseFloat(total)+parseFloat(transfer_to_rejected_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_floating_pocketing}) => parseFloat(total)+parseFloat(transfer_to_floating_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_received_pocketing}) => parseFloat(total)+parseFloat(transfer_to_received_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_rejected_pocketing}) => parseFloat(total)+parseFloat(transfer_to_rejected_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_floating_interlining}) => parseFloat(total)+parseFloat(transfer_to_floating_interlining||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_received_interlining}) => parseFloat(total)+parseFloat(transfer_to_received_interlining||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_rejected_interlining}) => parseFloat(total)+parseFloat(transfer_to_rejected_interlining||0),0)) }}</b></td>
                                             </template>
                                             <template v-if="visibleColumns['closing']">
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{closing_count}) => parseFloat(total)+parseFloat(closing_count||0),0)) }}</b></td>

@@ -447,9 +447,10 @@
                                                                 <th class="text-center vertical-align" rowspan="2">Unit Price</th>
                                                                 <th class="text-center vertical-align" rowspan="2">Total Value</th>
                                                                 <!-- <th class="text-center vertical-align" rowspan="2">Action</th> -->
-                                                                <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
+                                                                <th class="text-center vertical-align" colspan="2" nowrap>Ex-Factory</th>
                                                                 <th class="text-center vertical-align" colspan="2">BL</th>
                                                                 <th class="text-center vertical-align" colspan="2">RDT</th>
+                                                                <th class="text-center vertical-align" colspan="2">Expected Date</th>
                                                                 <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
                                                                 <th class="text-center vertical-align" rowspan="2">PO Expected</th>
                                                                 <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
@@ -460,6 +461,8 @@
                                                                 <th class="text-center vertical-align" rowspan="2">Modify Date</th>
                                                             </tr>
                                                             <tr class="second-head">
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
                                                                 <th class="text-center vertical-align">Old</th>
                                                                 <th class="text-center vertical-align">New</th>
                                                                 <th class="text-center vertical-align">Old</th>
@@ -488,6 +491,9 @@
                                                                     <!-- rdt -->
                                                                     <td nowrap="">{{ row.rdt_date_old }}</td>
                                                                     <td nowrap="">{{ row.rdt_date_new }}</td>
+                                                                    <!-- expected date -->
+                                                                    <td nowrap="">{{ row.old_expected_date }}</td>
+                                                                    <td nowrap="">{{ row.new_expected_date }}</td>
                                                                     <!-- po -->
                                                                     <td nowrap="">{{ row.po_ex_fty }}</td>
                                                                     <td nowrap="">{{ row.expected_dt }}</td>
@@ -504,14 +510,14 @@
                                                             </template>
                                                             <template v-if="stage_data.invoice_stage && stage_data.invoice_stage.length == 0">
                                                                 <tr>
-                                                                    <td class="text-center" colspan="20"><h4>No data found!</h4></td>
+                                                                    <td class="text-center" colspan="22"><h4>No data found!</h4></td>
                                                                 </tr>
                                                             </template>
                                                             <template v-else-if="stage_data.invoice_stage && stage_data.invoice_stage.length > 1">
                                                                 <tr>
                                                                     <td class="text-center" colspan="5"><h4>Total</h4></td>
                                                                     <td class="text-center"><h4>{{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}</h4></td>
-                                                                    <td class="text-center" colspan="14"></td>
+                                                                    <td class="text-center" colspan="16"></td>
                                                                 </tr>
                                                             </template>
                                                         </tbody>

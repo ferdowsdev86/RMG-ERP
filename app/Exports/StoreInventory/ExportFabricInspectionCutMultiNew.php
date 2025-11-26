@@ -23,7 +23,7 @@ class ExportFabricInspectionCutMultiNew extends DefaultValueBinder implements Wi
     public function sheets(): array
     {
         $sheets = [
-            // 'Worksheet 1' => new ExportFabricInspectionCutSummery($this->data),
+            'Worksheet 1' => new ExportFabricInspectionCutSummery($this->data),
 
             'Worksheet 2' => new ExportFabricInspectionCutNew($this->data),
             'Worksheet 3' => new ExportFabricInspectionCutSecondNew($this->data),

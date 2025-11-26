@@ -104,9 +104,14 @@ class FabricInitialInventoryController extends Controller
                 'gi.packing_status',
                 'gi.bin_status',
                 'gi.receive_date',
-                'gi.color_source','gi.id as gi_id'
+                'gi.color_source',
+                'gi.id as gi_id',
+                'gi.mr_buyer_b_id',
+                'b.b_name',
+                'b.b_shortname',
             )
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
+            ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
             ->where('gi.status', '>', 0)
             ->where('gi.mr_cat_id', 1)
             ->when($request->filled('search'), function ($q) use ($request) {

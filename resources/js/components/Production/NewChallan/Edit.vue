@@ -38,7 +38,7 @@
                     </div>
                     <div class="col-md-6 text-right">
                         <button type="button" id="splTrackDone" class="btn btn-warning btn-sm text-white  mr-2"
-                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2">
+                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && parseInt(inputField.material_type) === 1) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                             <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
                         </button>
                         <button type="button" :disabled="btnDisable" id="splTrackDone" class="btn btn-primary btn-sm text-white"
@@ -58,6 +58,22 @@
                                         <label for="challan_type">Challan Type</label>
                                     </div>
                                 </div>
+                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="category" class="select-data" v-model="inputField.rm_garment"
+                                            :options="rm_garments" label="label" :reduce="(item) => item.value"
+                                            placeholder="Select Category..." disabled></v-select>
+                                        <label for="category">Category</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="inputField.rm_garment && parseInt(inputField.rm_garment) === 1">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="item" class="select-data" v-model="inputField.material_type"
+                                            :options="material_types" label="label" :reduce="(item) => item.value"
+                                            placeholder="Select Item..." disabled></v-select>
+                                        <label for="item">Item</label>
+                                    </div>
+                                </div>
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="wash_type" class="select-data" v-model="inputField.wash_type"
@@ -71,26 +87,35 @@
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..." disabled></v-select>
-                                        <label for="unit">{{ inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
+                                        <label for="unit">{{ inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }} </label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && [1,2,4,5].includes(parseInt(inputField.challan_type))">
-                                    <div class="form-group mb-0 has-float-label" :class="[1,2,4,5].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type))">
+                                    <div class="form-group mb-0 has-float-label" :class="[1,2,3].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
                                         <v-select id="unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
                                             :options="toUnits" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id"
-                                            placeholder="Select Unit..."></v-select>
+                                            placeholder="Select Unit..." disabled></v-select>
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) === 16">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <v-select id="os_unit_id" class="select-data" v-model="inputField.os_unit_id"
+                                            :options="Object.values($parent.attributes.os_units)" label="name"
+                                             :reduce="(unit) => unit.id"
+                                            placeholder="Select Unit..." disabled></v-select>
+                                        <label for="os_unit_id">GSL Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
@@ -104,7 +129,7 @@
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-1" v-if="![1,2,4,5].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
@@ -164,7 +189,7 @@
                                 </div>
 
                                 <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) !== 2">
-                                    <div class="form-group mb-0 has-required has-float-label">
+                                    <div class="form-group mb-0 has-float-label">
                                         <v-select id="ship_mode" class="select-data" v-model="inputField.ship_mode"
                                             :options="Object.values($parent.attributes.ship_mode)" label="label"
                                             :reduce="(ship_mode) => ship_mode.value"
@@ -585,6 +610,74 @@
                                     </div>
                                 </div>
                             </template>
+                             <!--START :: GSL FABRIC CHALLAN-->
+                            <template v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16)">
+                                 <div class="col-md-12 px-0 text-right">
+                                    <button type="button" class="btn btn-sm btn-outline-success" @click="rollModal()"><i class="fa fa-plus-circle"></i>Add Roll</button>
+                                </div>
+                                <div class="px-0 w-100 table-responsive"
+                                    style="max-height: calc(100vh - 220px); z-index: 0">
+                                    <table class="table table-sm table-bordered table-hover">
+                                        <thead>
+                                            <tr class="sticky-top" style="background: aliceblue;">
+                                                <th class="bg-primary sticky-head text-center"><i class="fa fa-trash text-white"></i></th>
+                                                <th class="bg-primary sticky-head text-center">Sl</th>
+                                                <th class="bg-primary sticky-head text-center">Challan No.</th>
+                                                <th class="bg-primary sticky-head text-center">Roll No.</th>
+                                                <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
+                                                <th class="bg-primary sticky-head text-center">GSL Order</th>
+                                                <th class="bg-primary sticky-head text-center">GSL Style</th>
+                                                <th class="bg-primary sticky-head text-center">Order</th>
+                                                <th class="bg-primary sticky-head text-center">Style</th>
+                                                <th class="bg-primary sticky-head text-center">Color</th>
+                                                <th class="bg-primary sticky-head text-center">Article</th>
+                                                <th class="bg-primary sticky-head text-center">Pkg</th>
+                                                <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                                <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
+                                                <th class="bg-primary sticky-head text-center">Shade</th>
+                                                <th class="bg-primary sticky-head text-center">Pattern</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            <template v-if="inputField.rolls.length > 0">
+                                                <tr v-for="(roll,i) in inputField.rolls" :key="i">
+                                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-center">{{ roll.challan_no }}</td>
+                                                    <td class="text-center">{{ roll.roll_no }}</td>
+                                                    <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                    <td class="text-center">{{ roll.os_order_code }}</td>
+                                                    <td class="text-center">{{ roll.style }}</td>
+                                                    <td class="text-center">{{ roll.order_code }}</td>
+                                                    <td class="text-center">{{ roll.stl_no }}</td>
+                                                    <td class="text-center">{{ roll.clr_name }}</td>
+                                                    <td class="text-center">{{ roll.art_name }}</td>
+                                                    <td class="text-center">{{ roll.package }}</td>
+                                                    <td class="text-center">{{ roll.actual_qty }}</td>
+                                                    <td class="text-center">
+                                                        <input type="number" min="0" class="form-control text-center" v-model.trim="roll.transfer_qty" @input="checkQtyCrossed(roll)" :max="roll.actual_qty" :id="`transfer_qty_${i}`" />
+                                                    </td>
+                                                    <td class="text-center">{{ roll.shade }}</td>
+                                                    <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                </tr>
+                                                <tr class="sticky-footer">
+                                                    <td class="sticky-foot text-right" colspan="12"><b>Total</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.actual_qty||0),0) }}</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.transfer_qty||0),0) }}</b></td>
+                                                    <td class="sticky-foot" colspan="2"></td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td colspan="15" class="text-center text-danger font-weight-bold">No Data Available</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                             <!--END :: GSL FABRIC CHALLAN-->
                         </div>
                      
                     </form>
@@ -679,18 +772,32 @@
                     <div role="document" class="modal-dialog modal-lg fixed-modal">
                         <div class="modal-content">
                             <div class="modal-header pb-0">
-                                <div class="col-md-5 d-flex">
+                                <div class="col-md-5 d-flex pt-0">
                                      <a class="view prev_btn-job" @click="dialog2=false" data-toggle="tooltip" data-dismiss="modal"
                             data-placement="top" title="" data-original-title="Challan List">
                             <i class="las la-chevron-right"></i>
                         </a>
-                                    <h4 class="modal-title text-primary" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
-                                    <h4 class="modal-title text-primary" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessries Information</h4>
-                                    <h4 class="modal-title text-primary" v-else>{{ parseInt(inputField.challan_type) !== 2 ? 'PO Information' : 'Color Information' }}</h4>
+                                    <h4 class="modal-title text-primary ml-2" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
+                                    <h4 class="modal-title text-primary ml-2" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessries Information</h4>
+                                    <h4 class="modal-title text-primary ml-2" v-else>{{ parseInt(inputField.challan_type) !== 2 ? 'PO Information' : 'Color Information' }}</h4>
                                 </div>
                                 <div class="col-md-7">
                                     <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && (parseInt(inputField.material_type) === 1 || parseInt(inputField.material_type) === 2))">
-                                        <div class="col-md-5 py-0 offset-md-5" v-if="parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                                         <div class="col-md-2 py-0">
+                                            <div class="form-group has-float-label mb-0 mr-2">
+                                                <input type="text" id="total_roll" :value="selectedRolls.length" style="width: 120px;"
+                                                    class="form-control text-center" readonly>
+                                                <label for="total_roll">Total Roll</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 py-0">
+                                            <div class="form-group has-float-label mb-0 mr-2">
+                                                <input type="text" id="total_roll" :value="selectedRolls.reduce((sum, roll) => parseFloat(sum) + parseFloat(roll.transfer_qty||0), 0)" style="width:150px;"
+                                                    class="form-control text-center" readonly>
+                                                <label for="total_roll">Total Roll Qty</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5 py-0 offset-md-1" v-if="parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                                             <div class="form-group mb-0 has-float-label">
                                                 <v-select v-model="os_order_id" :filterable="true"
                                                     :options="orders" label="order_code" :reduce="(order) =>order.id"
@@ -908,7 +1015,7 @@
                                                                     <td class="text-center">{{ roll.package }}</td>
                                                                     <td class="text-center">{{ roll.shade }}</td>
                                                                     <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                                                    <td class="text-center">{{ roll.inv_yds }}</td>
+                                                                    <td class="text-center">{{ roll.transfer_qty }}</td>
                                                                 </tr>
                                                             </template>
                                                             <template v-else>
@@ -1116,10 +1223,15 @@ export default {
                 challan_no: null,
                 challan_date_time: null,
                 challan_date: null,
+                rm_garment: null,
+                material_type: null,
+                os_unit_id:null,
+                challan_type_name: "",
                 ship_mode: "",
                 challan_type: 0,
                 order: [],
                 wash_po_data:[],
+                rolls:[],
                 remarks:'',
                 is_hub:false
             },
@@ -1138,6 +1250,8 @@ export default {
             search_style_no: "",
             search_order_no: "",
             search_clr: "",
+             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
+            material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
@@ -1154,7 +1268,42 @@ export default {
                 { key: 'uom', title: 'PKG UOM', isVisible: false },
                 { key: 'invoice', title: 'Invoice', isVisible: false },
                 { key: 'rmks', title: 'Remarks', isVisible: true }
-            ]
+            ],
+            search_params:{
+                challan_no:'',
+                package:'',
+                roll_no:'',
+                sup_roll_no:'',
+                order_code:'',
+                stl_id:'',
+                unit_id:'',
+                os_unit_id:'',
+                clr_name:'',
+                stl_no:'',
+                po_no:'',
+                after_clr_group_name:''
+            },
+            acc_search_params:{
+                challan_no:'',
+                package:'',
+                buyer:'',
+                item:'',
+                order_code:'',
+                clr_name:'',
+                stl_no:'',
+                unit_id:'',
+            },
+            orders: [],
+            styles: [],
+            delayTimeout:null,
+            selectedRolls:[],
+            os_order_id:null,
+            orders:[],
+            selectedAcc:[],
+            selected_outside_rolls:null,
+            roll_list:[],
+            check_all:false,
+            rollLoader: false,
         };
     },
     created() {
@@ -1178,6 +1327,9 @@ export default {
                     this.inputField.challan_date = master_data.challan_date ?? null;
                     this.inputField.ship_mode = master_data.ship_mode_id ?? null;
                     this.inputField.challan_type = parseInt(master_data.challan_type) ?? null;
+                    this.inputField.rm_garment = parseInt(master_data.rm_garment) ?? null;
+                    this.inputField.material_type = parseInt(master_data.material_type) ?? null;
+                    this.inputField.os_unit_id = master_data.os_unit_id ?? null;
 
                     this.inputField.challan_type_name = "General/Get Pass";
                     this.inputField.wash_type = null;
@@ -1187,6 +1339,13 @@ export default {
                     if (this.inputField.challan_type == 2) {
                         this.inputField.challan_type_name = "Wash";
                          this.inputField.wash_type = parseInt(master_data.wash_type);
+                    }
+                    if (this.inputField.challan_type == 3) {
+                        this.inputField.challan_type_name = "RM/Garments";
+                        if(this.inputField.rm_garment == 1 && this.inputField.material_type == 1 && this.inputField.os_unit_id){
+                            
+                         this.inputField.rolls =  this.resultData.rolls;
+                        }
                     }
 
                     this.inputField.to_address = master_data.to_address ?? null;
@@ -1292,6 +1451,110 @@ export default {
         }
     },
     methods: {
+         checkQtyCrossed(roll)
+        {
+            if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.actual_qty || 0)) {
+                $.notify(`Roll ${roll.roll_no} Transfer quantity cannot be greater than available quantity.`,"error");
+                roll.transfer_qty = roll.actual_qty;
+            }
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.orders = [];
+                    axios.get(`/store_inventory/gsl-challan-order-list?order_code=${search}&&os_unit_id=${this.inputField.os_unit_id}`)
+                        .then((response) => {
+                            this.orders = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+         confirmRoll()
+        {
+            if(this.os_order_id)
+            {
+                const gsl_order = this.orders.find(order => parseInt(order.id) === parseInt(this.os_order_id));
+                this.selectedRolls.forEach(roll => {
+                    roll.os_order_id = this.os_order_id,
+                    roll.os_order_code = gsl_order.os_order_code;
+                    roll.style = gsl_order.style;
+                    roll.season = gsl_order.season;
+                });
+                if(this.selectedRolls.length > 0)
+                {
+                    const newRolls = this.selectedRolls.filter(newRoll =>
+                        !this.inputField.rolls.some(existingRoll => existingRoll.roll_no === newRoll.roll_no)
+                    );
+                    this.inputField.rolls.push(...newRolls);
+                    this.selectedRolls = [];
+                    this.dialog2 = false;
+                }else{
+                    $.notify("Please select rolls","error");
+                }
+            }else{
+                $.notify("Please select GSL Order for selected rolls","error");
+            }
+        },
+        confirmAccessories()
+        {
+            if(this.inputField.to_unit === 16 && this.inputField.os_unit_id)
+            {
+                if(this.os_order_id)
+                {
+                    const gsl_order = this.orders.find(order => parseInt(order.id) === parseInt(this.os_order_id));
+                    this.selectedAcc.forEach(acc => {
+                        acc.os_order_id = this.os_order_id,
+                        acc.os_order_code = gsl_order.os_order_code;
+                        acc.style = gsl_order.style;
+                    });
+                }else{
+                    $.notify("Please select GSL Order for selected accessories","error");
+                    return;
+                }
+            }
+            if(this.selectedAcc.length > 0)
+            {
+                const newAccessories = this.selectedAcc.filter(newAcc =>
+                    !this.inputField.accessories.some(existingAcc => existingAcc.barcode === newAcc.barcode)
+                );
+                this.inputField.accessories.push(...newAccessories);
+                this.selectedAcc = [];
+                this.dialog2 = false;
+            }else{
+                $.notify("Please select accessories","error");
+            }
+
+        },
+        selectAll()
+        {
+            this.check_all = !this.check_all;
+            this.selectedRolls = this.check_all === true ? this.roll_list : [];
+        },
+        removeRoll(i)
+        {
+            if(confirm("Are you sure to remove this roll?"))
+            {
+                this.inputField.rolls.splice(i,1);
+            }
+        },
+        rollModal(){
+            if(!this.inputField.os_unit_id)
+            {
+                $.notify("Please select transfer GSL unit first","error");
+                return
+            }
+            this.dialog2 = true;
+            this.os_order_id = null;
+        },
         onTransferQtyInput(po)
         {
             if(Number(this.inputField.challan_type) === 2 && Number(this.inputField.wash_type) === 1)
@@ -1305,14 +1568,14 @@ export default {
                         po.transfer_qty = available_qty;
                     }
                 }else{
-                    const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
-                    console.log(available_qty);
+                    // const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+                    // console.log(available_qty);
                     
-                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    {
-                        $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                        po.transfer_qty = available_qty;
-                    }
+                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                    // {
+                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                    //     po.transfer_qty = available_qty;
+                    // }
                 }
             }
         },
@@ -1351,6 +1614,14 @@ export default {
             {
                 $.notify('From unit To unit must be different','error');
                 this.inputField.to_unit = '';
+            }
+        },
+        refreshOrder() {
+            if (this.inputField.buyer) {
+                if (this.inputField.challan_type == 0) {
+                    this.inputField.order = [];
+                }
+                this.order = [];
             }
         },
         resetColumnHide()
@@ -1452,6 +1723,42 @@ export default {
                 }
             }
         },
+        async getRollList() {
+            this.check_all = false;
+            this.roll_list = [];
+            this.search_params.unit_id = this.inputField.unit;
+            this.search_params.os_unit_id = this.inputField.os_unit_id;
+            const hasFilter = this.search_params.challan_no || this.search_params.package || this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_code || this.search_params.clr_name;
+            if (hasFilter) {
+                this.rollLoader = true;
+                await axios.post(`/store_inventory/gsl-challan-roll-list`,this.search_params)
+                    .then((response) => {
+                        this.roll_list = response.data;
+                        this.rollLoader = false;
+                    });
+            }else{
+                $.notify("Please enter any search data","error");
+            }
+        },
+        async getAccList()
+        {
+            this.check_all = false;
+            this.accessories = [];
+            this.accessories_columns = [];
+            this.acc_search_params.unit_id = this.inputField.unit;
+            const hasFilter = this.acc_search_params.challan_no || this.acc_search_params.package || this.acc_search_params.buyer || this.acc_search_params.item || this.acc_search_params.order_code || this.acc_search_params.clr_name || this.acc_search_params.stl_no;
+            if (hasFilter) {
+                this.rollLoader = true;
+                await axios.post(`/production/newchallan/accessories-data`,this.acc_search_params)
+                    .then((response) => {
+                        this.accessories = response.data.accessories;
+                        this.accessories_columns = response.data.columns;
+                        this.rollLoader = false;
+                    });
+            }else{
+                $.notify("Please enter any search data","error");
+            }
+        },
         done() {
             // let inputOrderCount = this.inputField.order.length;
             // let po_id = [];
@@ -1498,7 +1805,7 @@ export default {
             } else if (this.inputField.to_unit === -1 && !this.inputField.to_address) {
                 $.notify("To address is required!", "error");
                 return;
-            } else if (this.inputField.buyer == null && ![1,2,4,5,6].includes(parseInt(this.inputField.challan_type))) {
+            } else if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
                 $.notify("Provide Buyer First!", "error");
                 return;
             } else if (this.inputField.challan_type == null) {
@@ -1508,7 +1815,7 @@ export default {
                 if (this.inputField.challan_type == 1) {
                     this.inputField.tracking_id = null;
                 }
-                if([2,4,5,6].includes(parseInt(this.inputField.challan_type)))
+                if([2,3].includes(parseInt(this.inputField.challan_type)))
                 {
                     if(!this.inputField.to_unit && !this.inputField.destination)
                     {

@@ -798,7 +798,7 @@
                                                     <td class="text-center">{{ roll.package }}</td>
                                                     <td class="text-center">{{ roll.actual_qty }}</td>
                                                     <td class="text-center">
-                                                        <input type="number" min="0" class="form-control text-center" v-model.trim="roll.transfer_qty" :id="`transfer_qty_${i}`" />
+                                                        <input type="number" min="0" class="form-control text-center" v-model.trim="roll.transfer_qty" @input="checkQtyCrossed(roll)" :max="roll.actual_qty" :id="`transfer_qty_${i}`" />
                                                     </td>
                                                     <td class="text-center">{{ roll.shade }}</td>
                                                     <td class="text-center">{{ roll.shrinkage_group }}</td>
@@ -2116,6 +2116,13 @@ export default {
 
     },
     methods: {
+        checkQtyCrossed(roll)
+        {
+            if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.actual_qty || 0)) {
+                $.notify(`Roll ${roll.roll_no} Transfer quantity cannot be greater than available quantity.`,"error");
+                roll.transfer_qty = roll.actual_qty;
+            }
+        },
         onTransferQtyInput(po)
         {
             if(Number(this.inputField.challan_type) === 2 && Number(this.inputField.wash_type) === 1)
@@ -2125,7 +2132,7 @@ export default {
                     // const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
                     // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
                     // {
-                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                    //     $.notify("Transfer quantity cannot be greater than receive quantity.","error");
                     //     po.transfer_qty = available_qty;
                     // }
                 }else{

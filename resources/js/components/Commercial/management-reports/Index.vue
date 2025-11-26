@@ -315,7 +315,7 @@
                                 </div>
                                 <div v-else >
                                     <h4 v-if="logInfo?.data?.final_total" class="text-center fwb">
-                                        Total Value: {{ Math.abs(logInfo.data.final_total) }}
+                                        Total Value: ${{ parseFloat(Math.abs(logInfo.data.final_total)).toLocaleString('en-US') }}
                                         (
                                             <!-- Increase -->
                                             <span class="badge badge-success" 
@@ -338,15 +338,19 @@
                                     </h4>
                                     <div v-if="logInfo.data.data" v-for="(stage_data, stageKey) in logInfo.data.data" class="panel panel-primary">
                                         <div class="panel-heading">
-                                            <h4 class="fwb">{{ stage_data.name }} - Total Value: {{ stage_data.total_value }} </h4>
+                                            <h4 class="fwb">{{ stage_data.name }} - Total Value: ${{ parseFloat(stage_data.total_value).toLocaleString('en-US') }} </h4>
                                         </div>
                                         <div class="panel-body p-0 table-responsive">
                                             <!-- expected -->
                                             <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
                                                 <div class="panel-heading">
-                                                    <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Order/PO Stage Change Log - Total Value: {{ parseFloat(stage_data.po_value).toFixed(2) || 0 }}</b>
+                                                    <b>
+                                                        <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_expected_extend_status = !increase_expected_extend_status" :class="increase_expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                        <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                        Order/PO Stage Change Log - Total Value: ${{ parseFloat(stage_data.po_value).toLocaleString('en-US') || 0 }}
+                                                    </b>
                                                 </div>
-                                                <div v-if="expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.po_stage && stage_data.po_stage.length > 18?'height:calc(89vh);':'height:auto;'">
+                                                <div v-if="stageKey == 'increase'?increase_expected_extend_status:expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.po_stage && stage_data.po_stage.length > 18?'height:calc(89vh);':'height:auto;'">
                                                     <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                         <thead class="table-primary">
                                                             <tr>
@@ -424,9 +428,13 @@
                                             <!-- confirm -->
                                             <div class="panel panel-info" id="as_per_receive_details" style="border: 1px solid #ccc;">
                                                 <div class="panel-heading">
-                                                    <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Invoice Stage Value Change Log - Total Value : {{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}</b>
+                                                    <b>
+                                                        <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_invoice_extend_status = !increase_invoice_extend_status" :class="increase_invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                        <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }}
+                                                    </b>
                                                 </div>
-                                                <div v-if="invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">
+                                                <div v-if="stageKey == 'increase'?increase_invoice_extend_status:invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">
                                                     <table class="table table-bordered table-sm custom-table rcv-data table-head" style="width:100%;margin:0 !important;" border="1">
                                                         <thead class="table-primary">
                                                             <tr>
@@ -548,9 +556,11 @@ export default {
             base_url: window.location.origin,
             errors: [],
             reportShow: true,
-            expected_extend_status: true,
+            expected_extend_status: false,
+            increase_expected_extend_status: true,
             value_extend_status: false,
             invoice_extend_status: false,
+            increase_invoice_extend_status: false,
             monthSection: false,
             yearSection: true,
             supplierSection: false,

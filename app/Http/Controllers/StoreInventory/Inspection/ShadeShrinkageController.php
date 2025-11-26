@@ -1231,6 +1231,7 @@ class ShadeShrinkageController extends Controller
             }
 
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
+
                 // dd($data);
                 $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
 
@@ -1244,7 +1245,6 @@ class ShadeShrinkageController extends Controller
                 ]);
 
                 // return $data['inspection_data'];
-                // dd($data['inspection_data_grouped']);
 
                 $filename .= '.xlsx';
 

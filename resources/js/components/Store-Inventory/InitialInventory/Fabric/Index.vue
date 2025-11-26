@@ -973,6 +973,14 @@ export default {
                         orderable: false
                     },
                     {
+                        title: 'Buyer',
+                        type: 'text',
+                        key: 'b_shortname',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',

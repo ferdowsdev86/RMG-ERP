@@ -1816,7 +1816,7 @@
                                                     @click="onSaveDisposal()" data-toggle="tooltip" data-placement="top"
                                                     title="Save on disposal" data-original-title="Save on disposal"
                                                     style="font-size: 14px">
-                                                    <i class="fa fa-save"></i> Save
+                                                    <i class="fa fa-save"></i> Approve
                                                 </a>
                                             </div>
                                         </div>

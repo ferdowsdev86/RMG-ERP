@@ -87,6 +87,14 @@ export default {
                         orderable: false
                     },
                     {
+                        title: 'Buyer',
+                        type: 'text',
+                        key: 'b_shortname',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
@@ -165,13 +173,6 @@ export default {
                         title: 'Value',
                         type: 'text',
                         key: 'fab_value',
-                        isVisible: true,
-                        orderable: false
-                    },
-                    {
-                        title: 'Buyer',
-                        type: 'text',
-                        key: 'b_shortname',
                         isVisible: true,
                         orderable: false
                     },

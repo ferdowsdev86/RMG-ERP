@@ -491,6 +491,13 @@
                     :fields="fields"
                 ></ERPIssueReport>
             </div>
+
+            <div v-else-if="fields.report_type === 'booking_report'">
+                <BookingReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></BookingReport>
+            </div>
             <!-- End :: ERP Issue -->
             <!-- Start :: Fabric delivery report -->
             <div v-else-if="fields.report_type === 'fabric_delivery_report'">
@@ -1022,6 +1029,7 @@ import FabricCurrentInventorySummary from "./FabricCurrentInventorySummary";
 import FabricDeliveryReport from "./FabricDeliveryReport.vue";
 import FabricReconcilitionReport from "./FabricReconcilitionReport.vue";
 import FabricTransactionReport from "./FabricTransactionReport.vue";
+import BookingReport from "./BookingReport";
 
 export default {
     name: "filterReport",
@@ -1044,7 +1052,8 @@ export default {
         HeadcutReport,
         FabricReturn,FabricCurrentInventorySummary,
         FabricReconcilitionReport,
-        FabricTransactionReport
+        FabricTransactionReport,
+        BookingReport
     },
     data() {
         return {
@@ -1063,7 +1072,7 @@ export default {
             searchValue: "",
             urldata: "",
             staticReports: ['four_point_inspection','fabric_inspection','erp_issue_received','accessories_status','erp_issue','fabric_delivery_report','erp_received',
-            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary','fabric_return','fabric_current_inventory'],
+            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary','fabric_return','fabric_current_inventory','booking_report'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [

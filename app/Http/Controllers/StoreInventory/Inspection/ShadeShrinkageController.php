@@ -1245,7 +1245,6 @@ class ShadeShrinkageController extends Controller
                 ]);
 
                 // return $data['inspection_data'];
-                // dd($data['inspection_data_grouped']);
 
                 $filename .= '.xlsx';
 

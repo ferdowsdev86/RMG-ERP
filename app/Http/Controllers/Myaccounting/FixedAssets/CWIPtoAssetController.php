@@ -153,6 +153,16 @@ class CWIPtoAssetController extends Controller
                     $category = $product_category->name;
                 }
             }
+
+            $depreciation_rate = $product->depreciation_rate;
+            if($product->asset_category_code){
+                $major_code = substr($product->asset_category_code, 0, 2);
+                $asset_category_code = DB::table('pms.asset_major_category')->where('code', $major_code)->first();
+                $depreciation_rate = $asset_category_code ? $asset_category_code->depreciation_rate : $depreciation_rate;
+            } else {
+                $depreciation_rate = $product->depreciation_rate;
+            }
+            
             $product_data[] = [
                 'gris_id' => $product->id,
                 'grn_no' => $product->grn_no,
@@ -172,10 +182,9 @@ class CWIPtoAssetController extends Controller
                 
                 'cwip_account_id'   => $product->cwip_asset_account_id,
                 'asset_account_id'  => $cwip_accounts['137_'.$product->cwip_asset_account_id]->id ?? null,
-                // 'asset_account_id2'  => '137_'.$product->cwip_asset_account_id.'-'.$product->product_id,
                 'expense_account_id'  => $cwip_accounts['185_'.$product->cwip_asset_account_id]->id ?? null,
                 'accumulated_account_id'  => $cwip_accounts['138_'.$product->cwip_asset_account_id]->id ?? null,
-                'depreciation_rate' => $product->depreciation_rate, //$cwip_accounts['138_'.$product->cwip_asset_account_id]->depreciation_rate ?? 0,
+                'depreciation_rate' => $depreciation_rate,
 
                 'cost_center_id'    => $product->cost_centre_id ? (int) $product->cost_centre_id : null,
                 'hr_location_id'    => $product->hr_location_id ? (int) $product->hr_location_id : null,

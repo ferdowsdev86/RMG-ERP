@@ -197,7 +197,7 @@
                                 v-if="['erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"
                             >
 
-                                
+
                                 <v-select v-model="fields.orders" :filterable="false"
                                                     :options="orderList" label="order_code" :reduce="(order) => order.order_id" multiple
                                                     @search="onOrderSearch"
@@ -657,6 +657,7 @@ export default {
                 { key: "Fabric Current Inventory", value: "fabric_current_inventory" },
                 { key: "Fabric Reconcilition Report", value: "fabric_reconcilition_report" },
                 { key: "Monthy Fabric Transaction Report", value: "fabric_transaction_report" },
+                { key: "Booking Report", value: "booking_report" },
             ],
             items:[],
             category:[
@@ -829,14 +830,14 @@ export default {
                 if(this.fields.report_type != 'erp_issue'){
                     flag = false;
                     message = 'Please select at least one Category.';
-                }             
+                }
             }
             if (this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0) {
                 flag = false;
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report', 'hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report', 'booking_report'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

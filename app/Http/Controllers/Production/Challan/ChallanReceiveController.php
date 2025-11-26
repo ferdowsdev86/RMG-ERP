@@ -158,7 +158,10 @@ class ChallanReceiveController extends Controller
                 {
                     foreach ($colors as $order) {
                         $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",'dp.po_id','po.po_id')
+                            ->leftJoin("daily_productions as dp",function($join){
+                                    $join->on('dp.po_id','po.po_id')
+                                    ->where('dp.mr_operation_type_id',1);
+                                })
                             ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])
@@ -229,7 +232,10 @@ class ChallanReceiveController extends Controller
                 {
                     foreach ($colors as $order) {
                         $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",'dp.po_id','po.po_id')
+                            ->leftJoin("daily_productions as dp",function($join){
+                                $join->on('dp.po_id','po.po_id')
+                                ->where('dp.mr_operation_type_id',1);
+                            })
                             ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])
@@ -293,7 +299,10 @@ class ChallanReceiveController extends Controller
                 {
                     foreach ($colors as $order) {
                         $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",'dp.po_id','po.po_id')
+                            ->leftJoin("daily_productions as dp",function($join){
+                                $join->on('dp.po_id','po.po_id')
+                                ->where('dp.mr_operation_type_id',1);
+                            })
                             ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])

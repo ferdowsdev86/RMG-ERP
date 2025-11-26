@@ -1231,7 +1231,7 @@ class ShadeShrinkageController extends Controller
             }
 
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
-                ini_set('memory_limit', '512M');
+                ini_set('memory_limit', '1024M');
                 // dd($data);
                 $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
 

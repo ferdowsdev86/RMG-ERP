@@ -225,9 +225,20 @@
                             <div class="form-group has-float-label select-search-group"
                                 v-if="['erp_issue_received','warehouse_fabric_summary'].includes(fields.report_type)"
                             >
-                                <v-select
+                                <!-- <v-select
                                     v-model="fields.warehouse_id"
                                     :options="Object.values(warehouses)"
+                                    label="name"
+                                    :reduce="(w) => w.id"
+                                    placeholder="Choose warehouse..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search warehouse ...
+                                    </template>
+                                </v-select> -->
+                                <v-select
+                                    v-model="fields.warehouse_id"
+                                    :options="Object.values(currentWarehouse)"
                                     label="name"
                                     :reduce="(w) => w.id"
                                     placeholder="Choose warehouse..."
@@ -344,7 +355,7 @@
 
                             <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type) || ['date_range'].includes(fields.type)">
                                 <div class="col">
-                                    <div v-if="!['fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
+                                    <div v-if="!['fabric_reconcilition_report', 'fabric_transaction_report','warehouse_fabric_summary'].includes(fields.report_type)"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
                                             type="date"
                                             v-model="fields.from_date"
@@ -426,13 +437,26 @@
                                     <div class="form-group has-float-label">
                                         <input
                                             type="date"
-                                            v-model="fields.date"
+                                            v-model="fields.from_date"
                                             class="report_date datepicker form-control"
-                                            id="date"
+                                            id="from_date"
                                             placeholder="Y-m-d"
                                             autocomplete="off"
                                         />
-                                        <label for="date">Date</label>
+                                        <label for="from_date">From Date</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_date"
+                                            class="report_date datepicker form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_date">To Date</label>
                                     </div>
                                 </div>
                             </div>
@@ -620,6 +644,7 @@ export default {
                 { key: "Fabric Return", value: "fabric_return" },
                 { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Head Cut", value: "headcut_report" },
+                { key: "Head Cut Hourly", value: "hourly_headcut_report" },
                 // { key: "Shade Shrinkage", value: "shade_shrinkage_report" },
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
@@ -659,6 +684,13 @@ export default {
 
             return filteredLc;
         },
+        currentWarehouse: function () {
+            if (this.fields.unit.length > 0) {
+                return this.attributes.warehouses_by_unit[this.fields.unit[0]];
+            }
+            
+            return [];
+        }
     },
     created() {
         this.loadAttributes();
@@ -852,7 +884,12 @@ export default {
             }
             if(["warehouse_fabric_summary"].includes(this.fields.report_type))
             {
-                if(!this.fields.date)
+                if(!this.fields.from_date)
+                {
+                    $.notify("Please select date", "error");
+                    return;
+                }
+                if(!this.fields.to_date)
                 {
                     $.notify("Please select date", "error");
                     return;

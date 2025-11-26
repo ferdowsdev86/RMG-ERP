@@ -138,6 +138,7 @@ class BillTrackingController extends Controller{
                 "tax_pct" => $ftc['tax_pct'],
                 "verify_status" => 1,
                 "compliance_status" => $ftc['compliance_status'],
+                "vat_compliance" => isset($ftc['vat_compliance']) && $ftc['vat_compliance'] == 'on' ? 1 : 0,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);

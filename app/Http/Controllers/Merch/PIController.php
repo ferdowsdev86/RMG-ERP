@@ -174,10 +174,11 @@ class PIController extends Controller
 
         }
         $piDetails = DB::table('cm_pi_details as p')
-            ->select('p.*', 'b.mr_booking_id', 'b.art_id', 'o.mr_season_se_id', 's.sup_name', 'o.order_code', 'uom.measurement_short_name as uom_name')
+            ->select('p.*', 'b.mr_booking_id', 'b.art_id', 'o.mr_season_se_id', 's.sup_name', 'o.order_code', 'uom.measurement_short_name as uom_name','bom.thread_brand')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->leftJoin('mr_supplier as s', 'p.mr_supplier_sup_id', '=', 's.sup_id')
             ->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
+            ->leftJoin('mr_order_bom_costing_booking as bom', 'p.mr_order_bom_costing_booking_id', 'bom.id')
             ->leftJoin('uom', 'p.uom', 'uom.id')
             ->where('p.pi_id', $id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
@@ -303,10 +304,11 @@ class PIController extends Controller
 
                     })->values();
                 } elseif ($q->item_name == 'Thread' || $q->item_name == 'D-CORE') {
-                    $details = collect([]);
-                    $supTexes = collect($supplier_texes)->where('tex_type',$q->item_name);
-                    $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
 
+                    $details = collect([]);
+                    $supTexes = collect($supplier_texes)->where('tex_type',$q->thread_brand);
+                    $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                    // dd($size_details,$supTexes,$q->item_name);
                     $with_color = collect($size_details)->where('clr_id', '<>', 0);
 
                     if (count($with_color) > 0) {
@@ -407,7 +409,7 @@ class PIController extends Controller
                         $details = collect($details)->merge($without_color);
                     }
                     $q->po_size_details = $details;
-                    $q->total_tex = count($supplier_texes);
+                    $q->total_tex = count($supTexes);
                 } else {
                     if ($q->depends_on == 3) {
                         $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

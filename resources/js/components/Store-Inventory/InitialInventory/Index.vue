@@ -87,6 +87,14 @@ export default {
                         orderable: false
                     },
                     {
+                        title: 'Buyer',
+                        type: 'text',
+                        key: 'b_shortname',
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
@@ -271,6 +279,7 @@ export default {
             .then((response) => {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
+                    console.log(this.attributes);
                     this.pageLoader = false;
                     //unit in column head drop down
                     console.log(this.attributes.units);

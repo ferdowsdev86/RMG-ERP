@@ -139,14 +139,14 @@
                   <h4>{{ ledgerGroup }}</h4>
                 </td>
               </tr>
-              <tr class="text-center bg-primary">
+              <tr class="text-center">
                 <th width="50"><strong>Sl</strong></th>
                 <td width="100"><strong>Date</strong></td>
-                <td width="200"><strong>Cost Center</strong></td>
+                <td width="180"><strong>Cost Center</strong></td>
                 <td width="140"><strong>Reference</strong></td>
-                <td width="300"><strong>Ledger</strong></td>
-                <td width="500" class="print_cont">
-                  <strong>Narration</strong>
+                <td width="180"><strong>Ledger</strong></td>
+                <td width="180">
+                  <div class="print_cont"><strong>Narration</strong></div>
                 </td>
                 <td class="text-right" width="130"><strong>Debit</strong></td>
                 <td class="text-right" width="130"><strong>Credit</strong></td>
@@ -185,26 +185,26 @@
                   <td></td>
                 </tr>
                 <tr v-for="(dt, i) in unit.entries" :key="i">
-                  <td class="text-center">{{ i + 1 }}</td>
-                  <td class="text-center">{{ dt.date }}</td>
-                  <td>{{ dt.cost_center }}</td>
-                  <td class="text-center">
+                  <td width="50" class="text-center">{{ i + 1 }}</td>
+                  <td width="100" class="text-center">{{ dt.date }}</td>
+                  <td width="180">{{ dt.cost_center }}</td>
+                  <td width="140" class="text-center">
                     <a class="text-primary" @click="journalView(dt.id)">{{ dt.code }}</a>
                   </td>
-                  <td>
+                  <td width="180">
                     <p>Debit: {{ dt.debit_items }}</p>
                     <p>Credit: {{ dt.credit_items }}</p>
                   </td>
-                  <td width="500" class="print_cont">
-                    {{ dt.notes }}
+                  <td width="180">
+                    <div class="print_cont">{{ dt.notes }}</div>
                   </td>
-                  <td class="text-right">
+                  <td class="text-right" width="130">
                     {{ dt.debit > 0 ? parseFloat(dt.debit).toFixed(2) : 0 }}
                   </td>
-                  <td class="text-right">
+                  <td class="text-right" width="130">
                     {{ dt.credit > 0 ? parseFloat(dt.credit).toFixed(2) : 0 }}
                   </td>
-                  <td class="text-right">
+                  <td class="text-right" width="170">
                     {{ parseFloat(dt.unit_closing_balance).toFixed(2) }}
                   </td>
                 </tr>
@@ -228,10 +228,10 @@
               <tr>
                 <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
                 <td class="text-right">
-                  <strong>{{ this.rspData.grand_dr }}</strong>
+                  <strong>{{ parseFloat(this.rspData.grand_dr).toFixed(2) }}</strong>
                 </td>
                 <td class="text-right">
-                  <strong>{{ this.rspData.grand_cr }}</strong>
+                  <strong>{{ parseFloat(this.rspData.grand_cr).toFixed(2) }}</strong>
                 </td>
                 <td></td>
               </tr>
@@ -409,7 +409,23 @@ export default {
 .border-0 {
   border: none !important;
 }
+.print_cont {
+  white-space: normal !important;
+  width: 300px !important;
+  text-align: left !important;
+  overflow-wrap: break-word !important;
+  /* word-break: break-word !important; */
+  vertical-align: top !important;
+}
 @media print {
+  body,
+  html {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #export_data_excel {
+    margin-left: -30px !important;
+  }
   .iq-sidebar,
   #breadcrumbs,
   #report-form,

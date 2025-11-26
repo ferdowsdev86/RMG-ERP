@@ -109,8 +109,8 @@ class PackingController extends Controller
                     $isAssort = in_array($packingType, ['assort', 'combine']);
 
                     $po->update([
-                        'carton_qty'        => $carton['carton_qty'],
-                        'carton_size'       => $carton['carton_size'],
+                        // 'carton_qty'        => $carton['carton_qty'],
+                        // 'carton_size'       => $carton['carton_size'],
                         'cbm'               => $carton['cbm'],
                         'net_weight'        => $carton['net_weight'],
                         'gross_weight'      => $carton['gross_weight'],

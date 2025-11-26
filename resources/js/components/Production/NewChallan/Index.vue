@@ -69,6 +69,7 @@
 
                             <div class="col-sm-12 col-md-5 d-flex justify-content-end">
                                 <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
+                                <a class="btn btn-success btn-sm mr-3" @click="washProduction=true"> <i class="las la-plus-circle"></i> Wash Production </a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input style="height: 30px !important;" type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
@@ -252,7 +253,7 @@
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <template v-else>
-                                                    <tr  v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                    <tr  v-for="(row, row_index) in options.responseData" :key="row_index" :class="Number(row.draft_status) === 1 ? 'table-warning' : ''" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                         <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
                                                             <template v-if="column.type === 'sl'">
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
@@ -299,10 +300,12 @@
                                                                         <i class="las la-cog icon-action action-icon-group"></i>
                                                                     </a>
                                                                     <div class="dropdown-menu dropdown-button-menu">
-                                                                        <a v-if="parseInt(row.challan_type) == 2 && parseInt(row.receive_status) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                        <template v-if="parseInt(row.challan_type) === 2 || (parseInt(row.challan_type) === 3 && parseInt(row.material_type) === 1 && parseInt(row.os_unit_id) > 0)">
+                                                                        <a v-if="Number(row.draft_status) === 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                                 <span class="text-black">Edit </span>
                                                                             </a>
+                                                                        </template>
                                                                         <button  class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
                                                                             <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                             <span class="text-black">View </span>
@@ -385,6 +388,7 @@
                 <CreateModal v-if="createModal" :data="createData" @hideModal="createModal = false" />
                 <EditModal v-if="editModal" :data="editData" :challan_id="editChallanId" @hideModal="editModal = false" />
                 <CloneModal v-if="cloneModal" :data="editData" :challan_id="cloneChallanId" @hideModal="cloneModal = false" />
+                <WashProduction v-if="washProduction" @hideModal="washProduction = false" />
             </div>
         </div>
         <!-- /.page-content -->
@@ -421,6 +425,8 @@
                 </div>
             </div>
         </div>
+
+
     </div>
 </template>
 
@@ -430,6 +436,7 @@ import CreateModal from "./Create";
 import EditModal from "./Edit";
 import CloneModal from "./Clone";
 import moment from "moment-timezone";
+import WashProduction from "./WashProduction.vue";
 
     export default {
         name: "NewChallan_List",
@@ -437,7 +444,8 @@ import moment from "moment-timezone";
             ViweModal,
             CreateModal,
             EditModal,
-            CloneModal
+            CloneModal,
+            WashProduction
         },
         props: [ 'attributes' ],
         data() {
@@ -448,6 +456,7 @@ import moment from "moment-timezone";
                 expandedRows: {},
                 viewModal: false,
                 poNumbersModal: false,
+                washProduction: false,
                 poNumbers: "",
                 poInfo: {},
                 viewData: {},

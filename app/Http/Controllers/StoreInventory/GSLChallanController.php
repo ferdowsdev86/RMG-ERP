@@ -375,7 +375,10 @@ class GSLChallanController extends Controller
         ->leftJoin('mr_order_entry as gio','fcr.gi_order_id','gio.order_id')
         ->leftJoin('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
         ->selectRaw("fcr.id as fcr_id,fcr.gi_id,fcr.unit_id,fcr.roll_no,fcr.sup_roll_no,fcr.act_yds,fcr.inv_yds,g.challan_no,COALESCE(inv.art_id,fcr.art_id) as art_id,
-        COALESCE(inv.remaining_qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
+        (CASE WHEN inv.remaining_qty > 0 THEN inv.remaining_qty
+        WHEN fcr.act_yds > 0 THEN fcr.act_yds
+        WHEN fcr.inv_yds > 0 THEN fcr.inv_yds
+        ELSE '0' END) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
         COALESCE(o.order_id,gio.order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
         null as os_order_id,null as os_order_code,
@@ -416,6 +419,7 @@ class GSLChallanController extends Controller
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             $q->art_name =  $articles[$q->art_id] ?? null;
             $q->stl_no =  $styles[$q->stl_id] ?? null;
+            $q->actual_qty = $q->transfer_qty;
             return $q;
         });
         if (!empty($clr_name)) {

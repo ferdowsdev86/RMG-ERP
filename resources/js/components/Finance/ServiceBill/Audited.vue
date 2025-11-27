@@ -134,6 +134,7 @@
                         <th>Unit</th>
                         <th>Date</th>
                         <th>Bill Amount</th>
+                        <th>VAT D/ND</th>
                         <th>VAT %</th>
                         <th>VAT Amount</th>
                         <th>Tax %</th>
@@ -171,7 +172,7 @@
                               :id="'item-' + dt.id"
                             />
                           </td>
-                          
+
                           <td class="text-center">
                             <!-- When status = 1 (Yes) -->
                             <a
@@ -215,6 +216,27 @@
                           <td class="text-center">{{ dt.bill_unit }}</td>
                           <td class="text-center">{{ dateFormat(dt.created_at) }}</td>
                           <td class="text-right">{{ numberFormat(dt.amount) }}</td>
+                          <td class="text-right">
+                            <!-- When status = 1 (Yes) -->
+                            <a
+                              href="javascript:void(0)"
+                              class="badge badge-success"
+                              v-if="dt.vat_compliance == 1"
+                              @click="dt.vat_compliance = 0"
+                            >
+                              Yes
+                            </a>
+
+                            <!-- When status = 0 (No) -->
+                            <a
+                              href="javascript:void(0)"
+                              class="badge badge-danger"
+                              v-if="dt.vat_compliance == 0"
+                              @click="dt.vat_compliance = 1"
+                            >
+                              No
+                            </a>
+                          </td>
                           <td>
                             <input
                               type="text"

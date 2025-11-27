@@ -141,11 +141,12 @@
                       <th>Audit by</th>
                       <th>Audited at</th>
                       <th>PO Amount</th>
+                      <th>VAT D/ND</th>
                       <th>VAT %</th>
                       <th>VAT Amount</th>
                       <th>Tax %</th>
                       <th>Tax Amount</th>
-                      <th style="width: 120px;">Attachment</th>
+                      <th style="width: 120px">Attachment</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -181,17 +182,38 @@
                           <label :for="'item-' + dt.id"></label>
                         </td>
                         <td class="text-center">
-                          <a class="badge badge-success" v-if="dt.compliance_status == 1"
-                            >Yes</a
+                          <!-- When status = 1 (Yes) -->
+                          <a
+                            href="javascript:void(0)"
+                            class="badge badge-success"
+                            v-if="dt.compliance_status == 1"
+                            @click="dt.compliance_status = 0"
                           >
-                          <a class="badge badge-danger" v-if="dt.compliance_status == 0"
-                            >No</a
+                            Yes
+                          </a>
+
+                          <!-- When status = 0 (No) -->
+                          <a
+                            href="javascript:void(0)"
+                            class="badge badge-danger"
+                            v-if="dt.compliance_status == 0"
+                            @click="dt.compliance_status = 1"
                           >
+                            No
+                          </a>
                         </td>
                         <td class="text-center">
                           <a class="text-primary" @click="getPoInfo(dt.id)">{{
                             dt.reference_no
-                          }}</a> <a style="float: right;" target="_blank" :href="origin + '/pms/billing-audit/po-invoice-print/' + dt.id"><i style="font-size: 20px;" class="las la-file-invoice"></i></a>
+                          }}</a>
+                          <a
+                            style="float: right"
+                            target="_blank"
+                            :href="
+                              origin + '/pms/billing-audit/po-invoice-print/' + dt.id
+                            "
+                            ><i style="font-size: 20px" class="las la-file-invoice"></i
+                          ></a>
                         </td>
                         <td class="text-center">
                           <label
@@ -210,6 +232,27 @@
                         <td class="text-right">{{ dt.verifiedby }}</td>
                         <td class="text-right">{{ dt.verify_at }}</td>
                         <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
+                        <td class="text-right">
+                          <!-- When status = 1 (Yes) -->
+                          <a
+                            href="javascript:void(0)"
+                            class="badge badge-success"
+                            v-if="dt.vat_compliance == 1"
+                            @click="dt.vat_compliance = 0"
+                          >
+                            Yes
+                          </a>
+
+                          <!-- When status = 0 (No) -->
+                          <a
+                            href="javascript:void(0)"
+                            class="badge badge-danger"
+                            v-if="dt.vat_compliance == 0"
+                            @click="dt.vat_compliance = 1"
+                          >
+                            No
+                          </a>
+                        </td>
                         <td>
                           <input
                             type="text"
@@ -244,11 +287,35 @@
                         </td>
                         <td>
                           <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
-                            <a class="btn btn-sm btn-outline-info" title="Invoice" v-if="dt.g_invoice" target="_blank" :href="origin + '/' + dt.g_invoice"><i style="font-size: 16px;" class="las la-paperclip"></i> Invoice</a><br v-if="dt.g_invoice && dt.g_vat" />
-                            <a class="btn btn-sm btn-outline-warning" title="VAT" v-if="dt.g_vat" target="_blank" :href="origin + '/' + dt.g_vat"><i style="font-size: 16px;" class="las la-paperclip"></i> VAT</a><br v-if="dt.g_vat && dt.g_challan" />
-                            <a class="btn btn-sm btn-outline-success" title="Challan" v-if="dt.g_challan" target="_blank" :href="origin + '/' + dt.g_challan"><i style="font-size: 16px;" class="las la-paperclip"></i> Challan</a>
+                            <a
+                              class="btn btn-sm btn-outline-info"
+                              title="Invoice"
+                              v-if="dt.g_invoice"
+                              target="_blank"
+                              :href="origin + '/' + dt.g_invoice"
+                              ><i style="font-size: 16px" class="las la-paperclip"></i>
+                              Invoice</a
+                            ><br v-if="dt.g_invoice && dt.g_vat" />
+                            <a
+                              class="btn btn-sm btn-outline-warning"
+                              title="VAT"
+                              v-if="dt.g_vat"
+                              target="_blank"
+                              :href="origin + '/' + dt.g_vat"
+                              ><i style="font-size: 16px" class="las la-paperclip"></i>
+                              VAT</a
+                            ><br v-if="dt.g_vat && dt.g_challan" />
+                            <a
+                              class="btn btn-sm btn-outline-success"
+                              title="Challan"
+                              v-if="dt.g_challan"
+                              target="_blank"
+                              :href="origin + '/' + dt.g_challan"
+                              ><i style="font-size: 16px" class="las la-paperclip"></i>
+                              Challan</a
+                            >
                           </template>
-                          
+
                           <template v-else>N/a</template>
                         </td>
                       </tr>
@@ -468,7 +535,7 @@ export default {
       let vat = dt.total_price * (vat_p / 100);
       dt.vat = vat.toFixed(2);
       let tax_p = dt.tax_percentage;
-      let tax = (dt.total_price) * (tax_p / 100);
+      let tax = dt.total_price * (tax_p / 100);
       dt.tax = tax.toFixed(2);
     },
     async getListData(url) {

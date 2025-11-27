@@ -156,7 +156,8 @@ class PurchaseController extends BaseController
             'bm.invoice_file as g_invoice',
             'bm.vat_file as g_vat',
             'grn.challan_file as g_challan',
-            'po.bill_status'
+            'po.bill_status',
+            'po.vat_compliance'
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);

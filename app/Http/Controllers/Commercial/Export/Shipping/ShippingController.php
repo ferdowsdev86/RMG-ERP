@@ -1068,12 +1068,19 @@ class ShippingController extends Controller
     {
         $export_master = DB::table('mbmcomm.export_master as e')
         ->leftJoin('mbmcomm.stuffing_location as sl','e.staffing_location','sl.id')
+        ->leftJoin('cm_file as f','e.file_id','f.id')
+        ->leftJoin('hr_unit as h','f.hr_unit','h.hr_unit_id')
         ->selectRaw("e.invoice_no,DATE_FORMAT(e.invoice_date,'%d-%m-%Y') as invoice_date,e.exp_no,
-        DATE_FORMAT(e.exp_date,'%d-%m-%Y') as exp_date,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%m-%Y') as elc_date,sl.address as stuffing_location,
-        e.shipping_bill_no,DATE_FORMAT(e.shipping_bill_date,'%d-%m-%Y') as shipping_bill_date")
+        DATE_FORMAT(e.exp_date,'%d-%m-%Y') as exp_date,e.elc_no,DATE_FORMAT(e.elc_date,'%d-%m-%Y') as elc_date,sl.address as stuffing_location,sl.code as stuffing_location_code,
+        e.shipping_bill_no,DATE_FORMAT(e.shipping_bill_date,'%d-%m-%Y') as shipping_bill_date,e.buyer_id,h.hr_unit_name,h.hr_unit_address")
         ->where('e.id',$id)
         ->first();
-        $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code')->get();
+        if($export_master->buyer_id == 44){
+           
+        }else{
+
+        }
+        $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code','product_code')->orderBy('id','asc')->get();
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -1087,26 +1094,54 @@ class ShippingController extends Controller
                 'a.carton_qty',
                 'a.hs_code_id',
                 'a.fabric_description',
-                'a.garment_description',
+                'a.garment_description','d.buyer_contract','a.cat_no',
                 DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9")
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
-            ->get()->map(function($q) use ($garment_hs_codes){
+            ->get()->map(function($q) use ($garment_hs_codes,$export_master){
                 $hs_code_ids = $q->hs_code_id ? explode(',',$q->hs_code_id) : [];
-                $hs_codes = collect($garment_hs_codes)->whereIn('id', $hs_code_ids)->pluck('hs_code')->all();
+                if($export_master->buyer_id == 44)
+                {
+                    $hs_codes = collect($garment_hs_codes)->whereIn('id', $hs_code_ids)->pluck('product_code','hs_code')->unique()->filter()->all();
+                }else{
+                    $hs_codes = collect($garment_hs_codes)->whereIn('id', $hs_code_ids)->pluck('hs_code')->unique()->filter()->all();
+                }
+                
                 $q->hs_code = $hs_codes;
+                $q->fabric_description = preg_replace('/\s+/', ' ', trim($q->fabric_description));
                 $q->garment_description = preg_replace('/\s+/', ' ', trim($q->garment_description));
                 return $q;
             });
+        if($export_master->buyer_id == 44)
+        {
+            $export_master->hs_code = collect($exp_po)
+            ->reduce(function($carry, $q) {
+                if (!empty($q->hs_code) && is_array($q->hs_code)) {
+                    foreach ($q->hs_code as $k => $v) {
+                        if ($v === null || $v === '') continue;
+                        if (!isset($carry[$k])) {        // keep first occurrence
+                            $carry[$k] = $v;
+                        }
+                        // if you want to overwrite with later values, use:
+                        // $carry[$k] = $v;
+                    }
+                }
+                return $carry;
+            }, []);
 
-        $export_master->hs_code =  implode(', ',collect($exp_po)->flatMap(fn($q) => $q->hs_code)->unique()->filter()->toArray());
+        }else{
+            $export_master->hs_code =  implode(', ',collect($exp_po)->flatMap(fn($q) => $q->hs_code)->unique()->filter()->toArray());
+        }
+        
         $export_master->po_no = implode(', ',$exp_po->pluck('po_no')->unique()->filter()->toArray());
+        $export_master->cat_no = implode(', ',$exp_po->pluck('cat_no')->unique()->filter()->toArray());
         $export_master->stl_no = implode(', ',$exp_po->pluck('pc9')->unique()->filter()->toArray());
         $export_master->fabric_description = implode(', ',$exp_po->pluck('fabric_description')->unique()->filter()->toArray());
         $export_master->garment_description = implode(', ',$exp_po->pluck('garment_description')->unique()->filter()->toArray());
         $export_master->total_invoice_qty = $exp_po->sum('inv_qty');
         $export_master->total_ctn = $exp_po->sum('carton_qty');
+        $export_master->buyer_contract = $exp_po->first()->buyer_contract ?? null;
         return response()->json($export_master);
     }
 }

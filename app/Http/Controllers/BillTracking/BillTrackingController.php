@@ -102,6 +102,7 @@ class BillTrackingController extends Controller{
             'u.name as bill_author',
             'un.hr_unit_short_name as bill_unit',
             'br.compliance_status',
+            'br.vat_compliance',
             'br.bill_receive_type',
             'br.subject_id'
         )

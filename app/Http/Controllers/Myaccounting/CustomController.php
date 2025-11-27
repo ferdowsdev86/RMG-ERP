@@ -9,7 +9,7 @@ use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Services\Finance\FinanceService;
-use DB;
+use DB, Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\FixedAssets\DataImport;
@@ -30,6 +30,9 @@ use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
+use Illuminate\Support\Facades\Storage;
+use ZipArchive;
+use Illuminate\Support\Str;
 
 class CustomController extends Controller{
     protected $financeService;
@@ -64,6 +67,62 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        return view('accounting.backend.pages.entries.excel-import');
+        //download files from server as zip section start
+        // $billR = [
+        //     2507138730,2507160826,2507210769,2507210786,2507132183,2507214119,2507215091,2507214635,2507135561,2507211190,2507138369,2507139061,2507309370,2507305259,2507305239,2507306697,2507309353,2507307314,2507309660,2507131813,2507302595,2507301075,2507308846,2507309871,2507307508,2507219496,2507308416,2507219496,2507308416
+        // ];
+
+        // $files = DB::table('mbm_bt.bill_receive as br')
+        //     ->join('mbm_bt.bill_receive_file as file', 'file.bill_receive_id', 'br.id')
+        //     ->whereIn('br.invoice_no', $billR)
+        //     ->select('file.file_path', 'br.invoice_no')
+        //     ->get();
+
+        // if ($files->isEmpty()) {
+        //     return response()->json(['message' => 'No files found.'], 404);
+        // }
+
+        // // Temporary zip path
+        // $zipFileName = 'bills.zip';
+        // $zipFilePath = storage_path("app/temp/$zipFileName");
+
+        // $zip = new ZipArchive;
+        // if ($zip->open($zipFilePath, ZipArchive::CREATE) === TRUE) {
+        //     foreach ($files as $file) {
+        //         $url = 'https://erp.mbm.group/'.$file->file_path;
+        //         $fileContents = @file_get_contents($url);
+                
+        //         if ($fileContents !== false) {
+        //             $zip->addFromString($file->invoice_no.'-'.basename($url), $fileContents);
+        //         }
+        //     }
+        //     $zip->close();
+        // } else {
+        //     return response()->json(['message' => 'Failed to create zip file.'], 500);
+        // }
+
+        // return response()->download($zipFilePath);
+        //download files from server as zip section end
+        return 2;
+        $entry_ids = [93764];
+
+        $sourceTable = 'pms_27.entries';
+        $targetTable = 'pms.entries';
+
+        // Step 2: Fetch rows from source where ID is in $entry_ids
+        $rows = DB::table($sourceTable)
+            ->whereIn('id', $entry_ids)
+            ->where('subject_type', 'Bill Payable')
+            ->get();
+        // Step 3: Insert into target table if (id, code) doesn't exist
+        foreach ($rows as $row) {
+            $data = (array) $row;
+            DB::table($targetTable)->insert($data);
+        }
+
+        return 'Done';
+        
         $qry = DB::table('pms.entries as e')
         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
         ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
@@ -94,42 +153,72 @@ class CustomController extends Controller{
         return $qry;
 
         return 3;
+
+        //payable
         $master_entry = DB::table('pms.entries as e')
+        ->join('mbm_bt.bill_receive as br', 'br.id', 'e.subject_id')
         ->where('e.date', '<=', '2024-10-30')
-        ->where('e.subject_type', 'po-bill')
-        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'main' as etype"), 'e.credit as amount')
+        ->where('e.subject_type', 'Bill Payable')
+        ->where('br.supplier_id', '>', 0)
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', 'br.invoice_no', DB::raw("'main' as etype"), 'e.credit as amount')
         ->get()
         ->toArray();
 
         $master_logs = DB::table('pms.entries_logs as e')
+        ->join('mbm_bt.bill_receive as br', 'br.id', 'e.subject_id')
         ->where('e.date', '<=', '2024-10-30')
-        ->where('e.subject_type', 'po-bill')
-        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'log' as etype"), 'e.credit as amount')
-        ->get()
+        ->where('e.subject_type', 'Bill Payable')
+        ->where('br.supplier_id', '>', 0)
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', 'br.invoice_no', DB::raw("'main' as etype"), 'e.credit as amount')
         ->toArray();
 
         $pms_27 = DB::table('pms_27.entries as e')
+        ->join('mbm_bt.bill_receive as br', 'br.id', 'e.subject_id')
         ->where('e.date', '<=', '2024-10-30')
-        ->where('e.subject_type', 'po-bill')
-        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'pms27' as etype"), 'e.credit as amount')
-        ->get()
+        ->where('e.subject_type', 'Bill Payable')
+        ->where('br.supplier_id', '>', 0)
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', 'br.invoice_no', DB::raw("'main' as etype"), 'e.credit as amount')
         ->toArray();
 
         $pms_old = DB::table('pms_old.entries as e')
+        ->join('mbm_bt.bill_receive as br', 'br.id', 'e.subject_id')
         ->where('e.date', '<=', '2024-10-30')
-        ->where('e.subject_type', 'po-bill')
-        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'plsold' as etype"), 'e.credit as amount')
-        ->get()
+        ->where('e.subject_type', 'Bill Payable')
+        ->where('br.supplier_id', '>', 0)
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', 'br.invoice_no', DB::raw("'main' as etype"), 'e.credit as amount')
         ->toArray();
         $combined = array_merge($master_entry, $master_logs, $pms_27, $pms_old);
 
-        $results = DB::table('pms.bill_adjustment as ba')
-        ->join('pms.entries as e', 'e.subject_id', 'ba.id')
-        ->whereIn('e.subject_type', ['supplier-payment','bill_vat_tax'])
-        ->where('ba.bill_screen', 1)
+        //payment settlement
+        $ps_master_entry = DB::table('pms.entries as e')
         ->where('e.date', '>=', '2024-11-01')
-        ->select('ba.id', 'ba.bills', 'e.code', 'e.date', 'e.debit as amount', 'e.subject_type as source')
-        ->get();
+        ->whereIn('e.subject_type', ['supplier-payment', 'courier-bill-payment', 'bill_vat_tax', 'Bill Vat & Tax', 'Bill Settlement'])
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'main' as etype"), 'e.debit as amount')
+        ->get()
+        ->toArray();
+
+        $ps_master_logs = DB::table('pms.entries_logs as e')
+        ->where('e.date', '>=', '2024-11-01')
+        ->whereIn('e.subject_type', ['supplier-payment', 'courier-bill-payment', 'bill_vat_tax', 'Bill Vat & Tax', 'Bill Settlement'])
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'main' as etype"), 'e.debit as amount')
+        ->get()
+        ->toArray();
+
+        $ps_pms_27 = DB::table('pms_27.entries as e')
+        ->where('e.date', '>=', '2024-11-01')
+        ->whereIn('e.subject_type', ['supplier-payment', 'courier-bill-payment', 'bill_vat_tax', 'Bill Vat & Tax', 'Bill Settlement'])
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'main' as etype"), 'e.debit as amount')
+        ->get()
+        ->toArray();
+
+        $ps_pms_old = DB::table('pms_old.entries as e')
+        ->where('e.date', '>=', '2024-11-01')
+        ->whereIn('e.subject_type', ['supplier-payment', 'courier-bill-payment', 'bill_vat_tax', 'Bill Vat & Tax', 'Bill Settlement'])
+        ->select('e.subject_id as master_bill_id', 'e.code', 'e.date', DB::raw("'main' as etype"), 'e.debit as amount')
+        ->get()
+        ->toArray();
+        $ps_combined = array_merge($ps_master_entry, $ps_master_logs, $ps_pms_27, $ps_pms_old);
+
         $arr = [];
         foreach($results as $rslt){
             $bills = json_decode($rslt->bills);
@@ -195,7 +284,7 @@ class CustomController extends Controller{
         // Reindex the array if needed
         $filtered = array_values($filtered);
 
-        return (new FastExcel(collect($filtered)))->download('payable-before-Oct-31-24-payment-from-Nov-01-24.xlsx');
+        return (new FastExcel(collect($filtered)))->download('service-bill-payable-before-Oct-31-24-payment-from-Nov-01-24.xlsx');
         return $matched;
 
 

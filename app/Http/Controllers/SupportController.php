@@ -174,9 +174,16 @@ class SupportController extends Controller
                             $updateData['leftover_qty'] = $row->total_remaining_qty;
                         }
 
-                        DB::table('mbm_store_inventory.st_stocks')
-                            ->where('id', $stock->id)
-                            ->update($updateData);
+                        // DB::table('mbm_store_inventory.st_stocks')
+                        //     ->where('id', $stock->id)
+                        //     ->update($updateData);
+                        if (!empty($updateData)) {
+                            DB::table('mbm_store_inventory.st_stocks')
+                                ->where('id', $stock->id)
+                                ->update($updateData);
+                        } else {
+                            continue;
+                        }
 
                     } else {
                         $insertData = [

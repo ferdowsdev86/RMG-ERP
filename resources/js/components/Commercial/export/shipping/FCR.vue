@@ -44,7 +44,34 @@
                             <tbody>
                                 <tr>
                                     <td>
-                                        <p style="font-weight: bold;">
+                                        <p style="font-weight: bold;" v-if="parseInt(item.buyer_id) === 44">
+                                           
+                                            {{ item.fabric_description }}<br>
+                                            {{ item.garment_description }}<br>
+                                            CATEGORY-{{ item.cat_no }}<br>
+                                            <template v-if="Object.keys(item.hs_code).length">
+                                               <div v-for="(product, hs_code) in item.hs_code" :key="hs_code">
+                                                    H.S. CODE NO.: {{ hs_code }}<br>
+                                                    {{ product }}<br>
+                                               </div>
+                                            </template>
+                                            P.O. NUMBER: {{ item.po_no }}<br>
+                                            CONTRACT NUMBER: {{ item.buyer_contract }}<br>
+                                            INVOICE NO. {{ item.invoice_no }}<br>
+                                            DATED: {{ item.invoice_date }}<br>
+                                            EXP NO:  {{ item.exp_no }}<br>
+                                            DATED: {{ item.exp_date }}<br>
+                                            STUFFING CFS LOCATION-{{ item.stuffing_location_code }}<br>
+                                            SHIPPING BILL YEAR-{{ dateFormat(item.shipping_bill_date,'YYYY') }}<br>
+                                            SHIPPING BILL NUMBER: {{ item.shipping_bill_no }}<br>
+                                            SALES CONTRACT NO: 
+                                            {{ item.elc_no }}<br>
+                                            DATED: {{ item.elc_date }}<br>
+                                            NAME & ADDRESS:<br>
+                                            {{ item.hr_unit_name }}<br>
+                                            {{ item.hr_unit_address }}
+                                        </p>
+                                        <p style="font-weight: bold;" v-else>
                                             HS CODE: {{ item.hs_code }}<br>
                                             {{ item.garment_description }}<br>
                                             STYLE NO. {{ item.stl_no }}<br>
@@ -79,6 +106,7 @@
 </template>
 
 <script>
+import moment from "moment";
 export default {
     name: "FCR",
     props: ["id"],
@@ -98,6 +126,10 @@ export default {
     },
     props: ['id'],
     methods: {
+        dateFormat(value,format="DD-MM-YYYY")
+        {
+            return value ? moment(String(value)).format(format) : '';
+        },
         fetchData() {
             this.loader = true;
             axios

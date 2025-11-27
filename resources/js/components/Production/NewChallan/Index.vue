@@ -69,7 +69,7 @@
 
                             <div class="col-sm-12 col-md-5 d-flex justify-content-end">
                                 <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
-                                <a class="btn btn-success btn-sm mr-3" @click="washProduction=true"> <i class="las la-plus-circle"></i> Wash Production </a>
+                                <!-- <a class="btn btn-success btn-sm mr-3" @click="washProduction=true"> <i class="las la-plus-circle"></i> Wash Production </a> -->
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input style="height: 30px !important;" type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />

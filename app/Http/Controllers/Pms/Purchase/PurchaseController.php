@@ -99,7 +99,7 @@ class PurchaseController extends BaseController
                 "tax_percentage" => $ftc['tax_percentage'],
                 "verify_status" => 1,
                 "compliance_status" => $ftc['compliance_status_selected'] ? 1 : 0,
-                "vat_compliance" => $ftc['vat_compliance'] ? 1 : 0,
+                "vat_compliance" => isset($ftc['vat_compliance']) ? 1 : 0,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);

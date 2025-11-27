@@ -216,7 +216,7 @@
                           <td class="text-center">{{ dt.bill_unit }}</td>
                           <td class="text-center">{{ dateFormat(dt.created_at) }}</td>
                           <td class="text-right">{{ numberFormat(dt.amount) }}</td>
-                          <td class="text-right">
+                          <td class="text-center">
                             <!-- When status = 1 (Yes) -->
                             <a
                               href="javascript:void(0)"

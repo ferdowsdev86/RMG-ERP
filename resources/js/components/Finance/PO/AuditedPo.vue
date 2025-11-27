@@ -232,7 +232,7 @@
                         <td class="text-right">{{ dt.verifiedby }}</td>
                         <td class="text-right">{{ dt.verify_at }}</td>
                         <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
-                        <td class="text-right">
+                        <td class="text-center">
                           <!-- When status = 1 (Yes) -->
                           <a
                             href="javascript:void(0)"

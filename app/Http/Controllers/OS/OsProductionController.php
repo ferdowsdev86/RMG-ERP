@@ -542,10 +542,19 @@ class OsProductionController extends Controller
                         ];
 
                         $quantities = array_intersect_key($rowPo, array_flip($qtyKeys));
-                        $isNew = is_null($rowPo['id']);
-
+                        if(!isset($rowPo['id'])) {
+                            $isNew = true;
+                        } else {
+                            $isNew = is_null($rowPo['id']);
+                        }
+                        // check total quantity
+                        $checkTotalQty = array_sum(array_filter($quantities, function ($v) {
+                            return $v > 0;
+                        }));
                         if ($isNew) {
-                            $insertProd[] = $common + $quantities;
+                            if($checkTotalQty > 0) {
+                                $insertProd[] = $common + $quantities;
+                            }
                         } else {
                             $updateProd[] = ['data' => $quantities, 'keyval' => $rowPo['id']];
                         }

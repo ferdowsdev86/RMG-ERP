@@ -99,7 +99,7 @@ class PurchaseController extends BaseController
                 "tax_percentage" => $ftc['tax_percentage'],
                 "verify_status" => 1,
                 "compliance_status" => $ftc['compliance_status_selected'] ? 1 : 0,
-                "vat_compliance" => $ftc['vat_compliance'] ? 1 : 0,
+                "vat_compliance" => isset($ftc['vat_compliance']) ? 1 : 0,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);
@@ -156,7 +156,8 @@ class PurchaseController extends BaseController
             'bm.invoice_file as g_invoice',
             'bm.vat_file as g_vat',
             'grn.challan_file as g_challan',
-            'po.bill_status'
+            'po.bill_status',
+            'po.vat_compliance'
         )
         ->when($e->unit_id, function($q) use ($e){
             $q->whereIn('po.hr_unit_id', $e->unit_id);

@@ -861,7 +861,7 @@
                                                                         
                                                                     @endphp
                                                                     <td class="con_{{$poCatMcat['id']}}">
-                                                                        {{ $totalConsumption }}
+                                                                        {{ round($totalConsumption,4) }}
                                                                     </td>
                                                                     
                                                                     <!-- <td>{{ $poCatMcat['garments_qty'] }}</td> -->
@@ -873,7 +873,7 @@
                                                                     <td class="t_value_{{$poCatMcat['id']}}" width="80"> {{ $poCatMcat['precost_value'] }}</td>
                                                                     
                                                                     <td class="con_{{$poCatMcat['id']}}">
-                                                                        {{ $poCatMcat['pi_consumption'] }}
+                                                                        {{ round($poCatMcat['pi_consumption'],4) }}
                                                                     </td>
                                                                     <td class="unit_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_unit_price'] }}
@@ -1193,7 +1193,7 @@
                                                             <th class="cm_value">{{ round($piCostCM * $order->order_qty, 4) }}</th>
                                                             <td></td>
                                                             <td class="cm_column">
-                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $postCm }}</b>
+                                                                <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $order->order_status == 'Completed'?$other_cost->post_cm:0 }}</b>
                                                             </td>
                                                             <td></td>
                                                             <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>

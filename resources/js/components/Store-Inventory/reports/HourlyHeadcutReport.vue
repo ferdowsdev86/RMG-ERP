@@ -143,9 +143,21 @@
                               <td class="text-center">{{ item.target_roll }}</td>
                               <td class="text-center achieve">{{ item.achieve_roll }}</td>
                               <td class="text-center" :class="item.excess_roll > 0 ? 'excess' : 'short'">
-                                {{ item.excess_roll > 0 ? '+' + item.excess_roll : item.excess_roll }}
+                                {{ item.excess_roll > 0 ? '-' + item.excess_roll : Math.abs(item.excess_roll) }}
                               </td>
                               <td class="remarks">{{ item.remarks || '-' }}</td>
+                            </tr>
+                            <tr>
+                              <td>&nbsp;</td>
+                              <td>&nbsp;</td>
+                              <td>&nbsp;</td>
+                              <td>&nbsp;</td>
+                              <td>&nbsp;</td>
+                              <td style="font-weight: 700;" class="text-center">Total</td>
+                              <td style="font-weight: 700;" class="text-center">{{ rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) }}</td>
+                              <td style="font-weight: 700;" class="text-center achieve">{{ rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) }}</td>
+                              <td style="font-weight: 700;" class="text-center" :class="rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) > 0 ? 'excess' : 'short'">{{ rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) > 0 ? '-' + rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) : Math.abs(rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0)) }}</td>
+                              <td>&nbsp;</td>
                             </tr>
 
                             <!-- EMPTY ROW BETWEEN TABLES -->

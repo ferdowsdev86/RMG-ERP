@@ -5620,7 +5620,7 @@ class ManagementReportBuilderController extends Controller
                                 ->orderBy('a.created_at', 'asc');
 
             $getPoCreateUpdate = $getPoCreateUpdateQ->cursor();
-            
+
             // deleted po
             $expectedPoDel = "
                 DATE_ADD(
@@ -5724,37 +5724,66 @@ class ManagementReportBuilderController extends Controller
                 0
             )";
 
-            // JSON-based "old" date expressions, cleaned of 'null' and ''
-            $exFactoryOldExpr = "NULLIF(
-                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
-                ''
-            )";
-
-            $blOldExpr = "NULLIF(
-                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
-                ''
-            )";
-
             // === expected_dt (still based on PO ex-factory as before) ===
             $expectedValue = "DATE_ADD(
                 COALESCE(p.po_ex_fty),
                 INTERVAL (10 + $ageingExpr) DAY
             )";
 
-            // === invoice_expected_dt: use ex_factory_date_old if NOT NULL, else e.ex_factory_date ===
-            $invoiceExpectedValue = "DATE_ADD(
+            // invoice ex-factory
+            $exFactoryOldExpr = "NULLIF(
+                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
+                ''
+            )";
+            $exFactoryNewExpr = "NULLIF(
+                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
+                 ''
+            )";
+            // expected
+            $invoiceExpectedOld = "DATE_ADD(
                 COALESCE($exFactoryOldExpr, e.ex_factory_date),
                 INTERVAL (10 + $ageingExpr) DAY
             )";
 
+            $invoiceExpectedNew = "DATE_ADD(
+                COALESCE($exFactoryNewExpr, 'null'),
+                INTERVAL (10 + $ageingExpr) DAY
+            )";
+
+            $invoiceExpectedValue = "
+                DATE_ADD(
+                    COALESCE(
+                        STR_TO_DATE($exFactoryOldExpr, '%Y-%m-%d'),
+                        STR_TO_DATE($exFactoryNewExpr, '%Y-%m-%d'),
+                        e.ex_factory_date
+                    ),
+                    INTERVAL (10 + $ageingExpr) DAY
+                )
+            ";
+            
+            // bl
+            $blOldExpr = "NULLIF(
+                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
+                ''
+            )";
+            $blNewExpr = "NULLIF(
+                NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
+                ''
+            )";
             // === bl_expected_dt: use bl_date_old if NOT NULL, else e.bl_date ===
             $blExpectedValue = "DATE_ADD(
                 COALESCE($blOldExpr, e.bl_date),
                 INTERVAL $ageingExpr DAY
             )";
-
+            $blExpectedNew = "DATE_ADD(
+                COALESCE($blNewExpr, e.bl_date),
+                INTERVAL $ageingExpr DAY
+            )";
+            
             $getInvoiceData = DB::table('activity_log as a')
                 ->select(
+                    // 'a.id',
+                    // 'a.subject_id',
                     'e.invoice_no',
                     'p.po_id',
                     'p.po_no',
@@ -5767,21 +5796,11 @@ class ManagementReportBuilderController extends Controller
 
                     // old/new ex_factory_date
                     DB::raw("$exFactoryOldExpr AS ex_factory_date_old"),
-                    DB::raw("
-                        NULLIF(
-                            NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
-                            ''
-                        ) AS ex_factory_date_new
-                    "),
+                    DB::raw("$exFactoryNewExpr AS ex_factory_date_new"),
 
                     // old/new bl_date
                     DB::raw("$blOldExpr AS bl_date_old"),
-                    DB::raw("
-                        NULLIF(
-                            NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
-                            ''
-                        ) AS bl_date_new
-                    "),
+                    DB::raw("$blNewExpr AS bl_date_new"),
 
                     'e.ex_factory_date as invoice_ex_fac_date',
                     'e.bl_date',
@@ -5792,8 +5811,51 @@ class ManagementReportBuilderController extends Controller
                     DB::raw("NULL AS rdt_date_new"),
 
                     DB::raw("$expectedValue AS expected_dt"),
+
                     DB::raw("$invoiceExpectedValue AS invoice_expected_dt"),
+                    DB::raw("$invoiceExpectedOld AS old_invoice_expected_dt"),
+                    DB::raw("$invoiceExpectedNew AS new_invoice_expected_dt"),
+
                     DB::raw("$blExpectedValue AS bl_expected_dt"),
+                    DB::raw("$blExpectedNew AS new_bl_expected_dt"),
+
+                    // expected old new
+                    DB::raw("
+                        CASE 
+                            WHEN $exFactoryNewExpr IS NOT NULL AND $exFactoryOldExpr IS NULL 
+                                THEN $expectedValue
+
+                            WHEN $exFactoryNewExpr IS NOT NULL AND $exFactoryOldExpr IS NOT NULL 
+                                THEN $invoiceExpectedOld
+
+                            WHEN $blNewExpr IS NOT NULL AND $blOldExpr IS NULL
+                                THEN $invoiceExpectedOld
+
+                            WHEN $blNewExpr IS NOT NULL AND $blOldExpr IS NOT NULL
+                                THEN $blExpectedValue
+
+                            ELSE NULL
+                        END AS old_expected_date
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN $exFactoryNewExpr IS NOT NULL
+                                THEN $invoiceExpectedNew
+
+                            WHEN $exFactoryOldExpr IS NOT NULL
+                                THEN $invoiceExpectedOld
+
+                            WHEN $blNewExpr IS NOT NULL
+                                THEN $blExpectedNew
+
+                            WHEN $blOldExpr IS NOT NULL
+                                THEN $blExpectedValue
+
+                            ELSE NULL
+                        END AS new_expected_date
+                    "),
+
                 )
                 ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.subject_id', 'ecpi.export_master_id')
                 ->leftJoin('mbmcomm.export_master as e', 'ecpi.export_master_id', 'e.id')
@@ -5817,50 +5879,26 @@ class ManagementReportBuilderController extends Controller
                 /*->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
                     $q->whereNotIn('p.po_id', $getInvoicePoIds);
                 })*/
+                // ->where('p.po_no', '90224-55')
                 ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
                 // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("
-                (
-                    -- 1) bl_date_old not null => use bl_expected_dt
-                    (bl_date_old IS NOT NULL
-                     AND bl_expected_dt IS NOT NULL
-                     AND DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m')
-                     AND bl_expected_dt BETWEEN ? AND ?)
-
-                    OR
-
-                    -- 2) bl_date_old null AND bl_date_new not null => use invoice_expected_dt
-                    (bl_date_old IS NULL
-                     AND bl_date_new IS NOT NULL
-                     AND invoice_expected_dt IS NOT NULL
-                     AND (
-                         (bl_expected_dt IS NULL) 
-                         OR (DATE_FORMAT(invoice_expected_dt, '%Y-%m') <> DATE_FORMAT(bl_expected_dt, '%Y-%m'))
-                     )
-                     AND invoice_expected_dt BETWEEN ? AND ?)
-
-                    OR
-
-                    -- 3) ex_factory_date_old not null => use invoice_expected_dt
-                    (ex_factory_date_old IS NOT NULL
-                     AND invoice_expected_dt IS NOT NULL
-                     AND invoice_expected_dt BETWEEN ? AND ?)
-
-                    OR
-
-                    -- 4) ex_factory_date_old null AND ex_factory_date_new not null => use expected_dt
-                    -- ONLY when NO BL info exists (so BL logic already didn't apply)
-                    (ex_factory_date_old IS NULL
-                     AND ex_factory_date_new IS NOT NULL
-                     AND expected_dt IS NOT NULL
-                     AND expected_dt BETWEEN ? AND ?
-                     AND bl_date_new IS NULL)
-                )
+                    (
+                        (
+                            (old_expected_date IS NOT NULL AND old_expected_date BETWEEN ? AND ?)
+                            OR
+                            (new_expected_date IS NOT NULL AND new_expected_date BETWEEN ? AND ?)
+                        )
+                        AND
+                        (
+                            old_expected_date IS NOT NULL
+                            AND new_expected_date IS NOT NULL
+                            AND DATE_FORMAT(old_expected_date, '%Y-%m') <> DATE_FORMAT(new_expected_date, '%Y-%m')
+                        )
+                    )
                 ", [
-                    $startDate, $endDate, // bl_expected_dt
-                    $startDate, $endDate, // invoice_expected_dt (BL branch)
-                    $startDate, $endDate, // invoice_expected_dt (ex_factory_old branch)
-                    $startDate, $endDate, // expected_dt
+                    $startDate, $endDate,   // old_expected_date BETWEEN
+                    $startDate, $endDate    // new_expected_date BETWEEN
                 ])
                 ->get()
                 ->toArray();
@@ -5912,6 +5950,10 @@ class ManagementReportBuilderController extends Controller
                     DB::raw("$expectedValue AS expected_dt"),
                     DB::raw("$invoiceExpectedValue AS invoice_expected_dt"),
                     DB::raw("$blExpectedValue AS bl_expected_dt"),
+
+                    DB::raw("$blExpectedValue AS old_expected_date"),
+
+                    DB::raw("bac.rdt AS new_expected_date"),
                 )
                 ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'bac.export_master_id', 'ecpi.export_master_id')
                 ->leftJoin('mbmcomm.export_master as e', 'ecpi.export_master_id', 'e.id')
@@ -5928,10 +5970,28 @@ class ManagementReportBuilderController extends Controller
                 })*/
                 ->whereBetween('bac.created_at', [$fromLogDate, $toLogDate])
                 // ->whereDate('bac.created_at', '>', $lastRunDate)
-                ->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt NOT BETWEEN ? AND ?", [
+                ->havingRaw("
+                    (
+                        (
+                            (old_expected_date IS NOT NULL AND old_expected_date BETWEEN ? AND ?)
+                            OR
+                            (new_expected_date IS NOT NULL AND new_expected_date BETWEEN ? AND ?)
+                        )
+                        AND
+                        (
+                            old_expected_date IS NOT NULL
+                            AND new_expected_date IS NOT NULL
+                            AND DATE_FORMAT(old_expected_date, '%Y-%m') <> DATE_FORMAT(new_expected_date, '%Y-%m')
+                        )
+                    )
+                ", [
+                    $startDate, $endDate,   // old_expected_date BETWEEN
+                    $startDate, $endDate    // new_expected_date BETWEEN
+                ])
+                /*->havingRaw("bl_expected_dt IS NOT NULL AND bl_expected_dt NOT BETWEEN ? AND ?", [
                     $startDate,
                     $endDate
-                ])
+                ])*/
                 ->get()
                 ->toArray();
             // dd($getRdtData);
@@ -5944,11 +6004,11 @@ class ManagementReportBuilderController extends Controller
             $decreaseInvData = collect($getInvData)->whereNotIn('po_id', $allPoIds)->values();
             // dd($decreaseInvData);
             // value
-            $increase_po_value  = $increasePoData->unique('po_id')->sum('total_value');
-            $increase_inv_value = $increaseInvData->unique('po_id')->sum('total_value');
+            $increase_po_value  = $increasePoData->sum('total_value');
+            $increase_inv_value = $increaseInvData->sum('total_value');
 
-            $decrease_po_value  = $decreasePoData->unique('po_id')->sum('total_value');
-            $decrease_inv_value = $decreaseInvData->unique('po_id')->sum('total_value');
+            $decrease_po_value  = $decreasePoData->sum('total_value');
+            $decrease_inv_value = $decreaseInvData->sum('total_value');
 
             $increaseData = [
                 'name'          => 'Increase value',

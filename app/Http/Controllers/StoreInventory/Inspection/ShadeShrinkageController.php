@@ -1231,20 +1231,65 @@ class ShadeShrinkageController extends Controller
             }
 
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
+
                 // dd($data);
                 $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
 
                 $data['inspection_data_grouped'] = $data['inspection_data']->groupBy([
                     'shrinkage_group',
-                    'shade',
-                    'aw_clr_name',
+                    'package',
                     'stl_no',
                     'order_code',
+                    'aw_clr_name',
+                    'shade',
                     'inv_width',
                 ]);
 
+            
+                $data['inspection_data_grouped'] = $data['inspection_data_grouped']->map(function ($packages) {
+                    $packages = $packages->map(function ($styles) {
+                        $styles = $styles->map(function ($orders) {
+                            $orders = $orders->map(function ($colors) {
+                                $colors = $colors->map(function ($shades) {
+                                    $shade = $shades->map(function ($widths) {
+                                        $widths = $widths->map(function ($items) {
+                                            return ['rowspan' => $items->count(), 'details' => $items];
+                                        });
+                                        return [
+                                            'rowspan' => $widths->sum('rowspan'),
+                                            'details'    => $widths->values(), // keep the collection for Blade loop
+                                        ];
+                                    });
+                                    return [
+                                        'rowspan' => $shade->sum('rowspan'),
+                                        'details' => $shade->values(),
+                                    ];
+                                });
+
+                                return [
+                                    'rowspan' => $colors->sum('rowspan'),
+                                    'details' => $colors->values(),
+                                ];
+                            });
+
+                            return [
+                                'rowspan' => $orders->sum('rowspan'),
+                                'details' => $orders->values(),
+                            ];
+                        });
+
+                        return [
+                            'rowspan' => $styles->sum('rowspan'),
+                            'details' => $styles->values(),
+                        ];
+                    });
+
+                    return [
+                        'rowspan' => $packages->sum('rowspan'),
+                        'details' => $packages->values(),
+                    ];
+                });
                 // return $data['inspection_data'];
-                // dd($data['inspection_data_grouped']);
 
                 $filename .= '.xlsx';
 

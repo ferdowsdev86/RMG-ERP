@@ -8,17 +8,18 @@ use Illuminate\Support\Collection;
 use DB;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Models\Employee;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class DataImport implements ToCollection, WithHeadingRow
+class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
 {
     public function collection(Collection $rows)
     {
         $rows = json_decode(json_encode($rows));
-        // dd($rows);
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         $product_ids = collect($rows)->pluck('product_id');
         $products = DB::table('pms.products')->whereIn('id', $product_ids)->get()->keyBy('id');
-        foreach ($rows as $row) {            
+        foreach ($rows as $row) {
+            // dd($row);
             if($row->subject_id && $row->product_id && $row->major_code && $row->minor_code){
                 if($row->type == 'floor'){
                     $subject_type = 'App\Models\Hr\Floor';
@@ -35,7 +36,8 @@ class DataImport implements ToCollection, WithHeadingRow
                 // dd($batchStartNo);
                 $cost_center = NULL;
                 if(isset($row->unit_id) && isset($row->department_id)){
-                    $cost_center = DB::table('pms.cost_centres')->where('hr_unit_id', $row->unit_id)->where('hr_department_id', $row->department_id)->first()->id;
+                    $cost_center = DB::table('pms.cost_centres')->where('hr_unit_id', $row->unit_id)->where('hr_department_id', $row->department_id)->first();
+                    $cost_center = $cost_center ? $cost_center->id : NULL;
                 }
                 $product_info = $products[$row->product_id];
                 $expense_account_id = $product_info->asset_dep_exp_account_id ?? $product_info->expense_account_id;
@@ -67,8 +69,8 @@ class DataImport implements ToCollection, WithHeadingRow
                 
                 // if($user && $cost_center){
                     // dd($row->associate_id, $user->id);
-                    $purchase_date = Date::excelToDateTimeObject($row->purchase_date)->format('Y-m-d');
-                    $assign_date = Date::excelToDateTimeObject($row->assign_date)->format('Y-m-d');
+                    $purchase_date = $row->purchase_date; //Date::excelToDateTimeObject($row->purchase_date)->format('Y-m-d');
+                    $assign_date = $row->assign_date; //Date::excelToDateTimeObject($row->assign_date)->format('Y-m-d');
                     $qry = new FixedAssetBatch;
                     $qry->product_id  = $row->product_id;//
                     $qry->subject_type = $subject_type;//
@@ -82,7 +84,7 @@ class DataImport implements ToCollection, WithHeadingRow
                     $qry->vendor = isset($row->vendor) ?? NULL;
                     $qry->serial_number = $row->serial_number;//
                     $qry->batch = $batchNo;
-                    $qry->cost_centre_id = $row->cost_centre_id ?? $cost_center;//
+                    $qry->cost_centre_id = isset($row->cost_centre_id) ?? $cost_center;//
                     $qry->depreciation_rate = $row->depreciation_rate;//
 
                     $qry->expense_account_id = $expense_account_id;
@@ -96,7 +98,7 @@ class DataImport implements ToCollection, WithHeadingRow
                     $qry->qty =$row->qty;//
                     $qry->value = $row->price;//
                     $qry->price = $row->price;//
-                    $qry->hr_location_id = $row->hr_location_id;//
+                    $qry->hr_location_id = isset($row->hr_location_id) ?? NULL;//
                     $qry->version = isset($row->version) ?? NULL;
                     $qry->invoice_number = isset($row->invoice_number) ?? NULL;
                     $qry->save();

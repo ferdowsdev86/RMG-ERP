@@ -486,11 +486,11 @@
                                 <td></td>
 
                                 <td class="cm_column" @dblclick="handleDblClick($event)">
-                                  <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ postCm }}</b>
+                                  <b :class="postCostCM < 0 ? 'text-red' : 'text-success'">{{ other_cost.post_cm }}</b>
                                 </td>
 
                                 <td></td>
-                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(postCostCM * order.order_qty, 4) }}</th>
+                                <th class="cm_value" @dblclick="handleDblClick($event)">{{ roundNumber(other_cost.post_cm * order.order_qty, 4) }}</th>
 
                                 <td>
                                   <b :class="calPostCM < 0 ? 'text-red' : 'text-success'">{{ calPostCM }}</b>

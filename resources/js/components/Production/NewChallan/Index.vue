@@ -300,10 +300,12 @@
                                                                         <i class="las la-cog icon-action action-icon-group"></i>
                                                                     </a>
                                                                     <div class="dropdown-menu dropdown-button-menu">
+                                                                        <template v-if="parseInt(row.challan_type) === 2 || (parseInt(row.challan_type) === 3 && parseInt(row.material_type) === 1 && parseInt(row.os_unit_id) > 0)">
                                                                         <a v-if="Number(row.draft_status) === 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                                 <span class="text-black">Edit </span>
                                                                             </a>
+                                                                        </template>
                                                                         <button  class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
                                                                             <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                             <span class="text-black">View </span>

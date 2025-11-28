@@ -207,6 +207,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'booking_report') {
+                $data = $this->booking_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             } elseif ($input['report_type'] == 'erp_issue') {
                 $data = $this->erp_issue_report($input);
                 $result['data']     = $data;
@@ -4070,6 +4075,8 @@ class ReportBuilderController extends Controller
             ->orderBy('wb_key')
             ->get()->keyBy('wb_key');
 
+        // DB::enableQueryLog();
+        
         $cuttingReturn = DB::table('mbm_store_inventory.st_return_roll as rr')
             ->leftJoin('mbm_store_inventory.st_return as r', 'r.id', 'rr.return_id')
             ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', '=', 'rr.roll_no')
@@ -4105,7 +4112,7 @@ class ReportBuilderController extends Controller
                 SUM(CASE WHEN f.item_id IN (".implode(',', $interlinings).") THEN rr.qty ELSE 0 END) AS interlining_total_yds,
                 COUNT(DISTINCT CASE WHEN f.item_id IN (".implode(',', $interlinings).") THEN rr.roll_no END) AS interlining_roll_count
             ")
-            ->whereBetween('rr.created_at', [$fromDate, $toDate])
+            // ->whereBetween('rr.created_at', [$fromDate.' 00:00:01', $toDate.' 23:59:59'])
             ->when(isset($input['unit']) && in_array(Unit::CEIL, $input['unit']), function($q) {
                 $q->where("f.checked", 1);
             })
@@ -4126,14 +4133,14 @@ class ReportBuilderController extends Controller
                     ->orWhereIn('o3.mr_buyer_b_id', (array)$input['buyers']);
                 });
             })
-            ->whereBetween('rr.created_at', [$date.' 00:00:01', $date.' 23:59:59'])
-            ->where('gi.receive_date', '<', $date)
+            ->whereBetween('rr.created_at', [$fromDate.' 00:00:01', $toDate.' 23:59:59'])
+            ->where('gi.receive_date', '<', $toDate)
             ->where('gi.packing_status', 2)
             ->groupBy('wb_key')
             ->get()
             ->keyBy('wb_key');
 
-        // dd($cuttingReturn);
+        // dd(DB::getQueryLog(), $cuttingReturn);
 
         $rollIssue = DB::table('mbm_store_inventory.st_issue_roll as sir')
             ->join('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
@@ -4409,6 +4416,30 @@ class ReportBuilderController extends Controller
                 'total_closing_interlining' => 0,
 
                 'closing_count' => 0,
+
+                'cutting_return_fabric' => 0,
+                'cutting_return_pocketing' => 0,
+                'cutting_return_interlining' => 0,
+
+                'transfer_from_floating_fabric' => 0,
+                'transfer_from_floating_pocketing' => 0,
+                'transfer_from_floating_interlining' => 0,
+                'transfer_from_received_fabric' => 0,
+                'transfer_from_received_pocketing' => 0,
+                'transfer_from_received_interlining' => 0,
+                'transfer_from_rejected_fabric' => 0,
+                'transfer_from_rejected_pocketing' => 0,
+                'transfer_from_rejected_interlining' => 0,
+
+                'transfer_to_floating_fabric' => 0,
+                'transfer_to_floating_pocketing' => 0,
+                'transfer_to_floating_interlining' => 0,
+                'transfer_to_received_fabric' => 0,
+                'transfer_to_received_pocketing' => 0,
+                'transfer_to_received_interlining' => 0,
+                'transfer_to_rejected_fabric' => 0,
+                'transfer_to_rejected_pocketing' => 0,
+                'transfer_to_rejected_interlining' => 0,
             ];
 
             foreach ($buyers as $b_id => $b_name) {
@@ -4761,45 +4792,6 @@ class ReportBuilderController extends Controller
                         'interlining_issue_return_count' => $interliningIssueReturnCount,
                     ];
 
-                    // // opening += floating + receive [transfer_from goods, as those are transfered from ceil to other]
-                    // // opening -= receive [transfer_to goods to ceil] 
-                    // // fabric
-                    // $warehouse_summary['buyers'][$b_id]['opening_fabric'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric']);
-                    // // pocketing
-                    // $warehouse_summary['buyers'][$b_id]['opening_pocketing'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing']);
-                    // // interlining
-                    // $warehouse_summary['buyers'][$b_id]['opening_interlining'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining']);
-                    // // opening = fabric + pocketing + interlining
-                    // $warehouse_summary['buyers'][$b_id]['opening'] += ($warehouse_summary['buyers'][$b_id]['opening_fabric'] + $warehouse_summary['buyers'][$b_id]['opening_pocketing'] + $warehouse_summary['buyers'][$b_id]['opening_interlining']);
-
-                    // $warehouse_summary['buyers'][$b_id]['opening_fabric_count'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_fabric_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_fabric_count'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count']);
-                    // $warehouse_summary['buyers'][$b_id]['opening_pocketing_count'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_pocketing_count'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count']);
-                    // $warehouse_summary['buyers'][$b_id]['opening_interlining_count'] += 
-                    //     (($warehouse_summary['buyers'][$b_id]['transfer_from_floating_interlining_count'] + $warehouse_summary['buyers'][$b_id]['transfer_from_received_interlining_count'])
-                    //     - $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count']);
-                    // $warehouse_summary['buyers'][$b_id]['opening_count'] += ($warehouse_summary['buyers'][$b_id]['opening_fabric_count'] + $warehouse_summary['buyers'][$b_id]['opening_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['opening_interlining_count']);
-                    // // dd($warehouse_summary);
-
-                    // $warehouse_summary['buyers'][$b_id]['closing_fabric'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric'];
-                    // $warehouse_summary['buyers'][$b_id]['closing_pocketing'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'];
-                    // $warehouse_summary['buyers'][$b_id]['closing_interlining'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining'];
-                    // $warehouse_summary['buyers'][$b_id]['closing'] += ($warehouse_summary['buyers'][$b_id]['closing_fabric'] + $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing'] + $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining']);
-                    
-                    // $warehouse_summary['buyers'][$b_id]['closing_fabric_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_fabric_count'];
-                    // $warehouse_summary['buyers'][$b_id]['closing_pocketing_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_pocketing_count'];
-                    // $warehouse_summary['buyers'][$b_id]['closing_interlining_count'] += $warehouse_summary['buyers'][$b_id]['transfer_to_received_interlining_count'];
-                    // $warehouse_summary['buyers'][$b_id]['closing_count'] += ($warehouse_summary['buyers'][$b_id]['closing_fabric_count'] + $warehouse_summary['buyers'][$b_id]['closing_pocketing_count'] + $warehouse_summary['buyers'][$b_id]['closing_interlining_count']);
-
                     $warehouse_summary['total_opening'] += $openingStockQty;
                     $warehouse_summary['total_opening_fabric'] += $openingStockQtyFabric;
                     $warehouse_summary['total_opening_pocketing'] += $openingStockQtyPocketing;
@@ -4832,6 +4824,30 @@ class ReportBuilderController extends Controller
                     $warehouse_summary['total_closing_interlining'] += $closingStockQtyInterlining;
 
                     $warehouse_summary['closing_count'] += $closingStockQtyCount;
+
+                    $warehouse_summary['cutting_return_fabric'] += $fabricIssueReturn;
+                    $warehouse_summary['cutting_return_pocketing'] += $pocketingIssueReturn;
+                    $warehouse_summary['cutting_return_interlining'] += $interliningIssueReturn;
+
+                    $warehouse_summary['transfer_from_floating_fabric'] += $transferFromFloatingFabric;
+                    $warehouse_summary['transfer_from_floating_pocketing'] += $transferFromFloatingPocketing;
+                    $warehouse_summary['transfer_from_floating_interlining'] += $transferFromFloatingInterlining;
+                    $warehouse_summary['transfer_from_received_fabric'] += $transferFromReceivedFabric;
+                    $warehouse_summary['transfer_from_received_pocketing'] += $transferFromReceivedPocketing;
+                    $warehouse_summary['transfer_from_received_interlining'] += $transferFromReceivedInterlining;
+                    $warehouse_summary['transfer_from_rejected_fabric'] += $transferFromRejectedFabric;
+                    $warehouse_summary['transfer_from_rejected_pocketing'] += $transferFromRejectedPocketing;
+                    $warehouse_summary['transfer_from_rejected_interlining'] += $transferFromRejectedInterlining;
+
+                    $warehouse_summary['transfer_to_floating_fabric'] += $transferToFloatingFabric;
+                    $warehouse_summary['transfer_to_floating_pocketing'] += $transferToFloatingPocketing;
+                    $warehouse_summary['transfer_to_floating_interlining'] += $transferToFloatingInterlining;
+                    $warehouse_summary['transfer_to_received_fabric'] += $transferToReceivedFabric;
+                    $warehouse_summary['transfer_to_received_pocketing'] += $transferToReceivedPocketing;
+                    $warehouse_summary['transfer_to_received_interlining'] += $transferToReceivedInterlining;
+                    $warehouse_summary['transfer_to_rejected_fabric'] += $transferToRejectedFabric;
+                    $warehouse_summary['transfer_to_rejected_pocketing'] += $transferToRejectedPocketing;
+                    $warehouse_summary['transfer_to_rejected_interlining'] += $transferToRejectedInterlining;
                 }
             }
 
@@ -5957,4 +5973,120 @@ class ReportBuilderController extends Controller
     //     ->get();
     //     return $data;
     // }
+
+    
+    public function booking_report($input)
+    {
+        $from_date = $input['from_date'] ?? '';
+        $to_date   = $input['to_date'] ?? '';
+        $unit      = $input['unit'] ?? '';
+        $orders    = $input['orders'] ?? '';
+
+        $query = DB::table('mbm_store_inventory.st_stocks as ss')
+            ->join('mbm_store_inventory.st_inventory as si', function ($join) {
+                $join->on('ss.order_id', '=', 'si.order_id')
+                    ->on('ss.shade_id', '=', 'si.shade_id')
+                    ->on('ss.tex_id', '=', 'si.tex_id')
+                    ->on('ss.thread_brand', '=', 'si.thread_brand')
+                    ->where('si.inspection_type', '=', 'Accessories')
+                    ->where('si.roll_stage', '=', 2);
+            })
+            ->join('mr_buyer as b', 'si.buyer_id', 'b.b_id')
+            ->join('mr_supplier as sup', 'si.sup_id', 'sup.sup_id')
+            ->join('mr_order_entry as o', 'ss.order_id', 'o.order_id')
+            ->join('mr_supplier_shades as s', 'ss.shade_id', 's.id')
+            ->join('mr_tex_count as t', 'ss.tex_id', 't.id')
+            ->join('mr_thread_brand as tb', 'ss.thread_brand', 'tb.id')
+            ->leftJoin('mbm_store_inventory.stock_bookings as sb', 'sb.st_stock_id', '=', 'ss.id')
+            ->join('hr_unit as u', 'si.unit_id', '=', 'u.hr_unit_id')
+            ->where('ss.receive_stock', '>', 0);
+
+        // Filter by unit
+        if (!empty($unit)) {
+            $query->where('si.unit_id', $unit);
+        }
+
+        // ======================================
+        // 🟢 DATE FILTER USING stock_bookings.created_at
+        // ======================================
+        if (!empty($from_date) && !empty($to_date)) {
+            $query->whereExists(function ($q) use ($from_date, $to_date) {
+                $q->from('mbm_store_inventory.stock_bookings as f_sb')
+                    ->whereColumn('f_sb.st_stock_id', 'ss.id')
+                    ->whereDate('f_sb.created_at', '>=', $from_date)
+                    ->whereDate('f_sb.created_at', '<=', $to_date);
+            });
+        }
+
+        // Select raw (with st_stock_id)
+        $data = $query->selectRaw("
+                ss.id as st_stock_id,
+                ss.order_id,
+                ss.shade_id,
+                ss.tex_id,
+                ss.thread_brand,
+                s.shade_name,
+                t.tex_name,
+                t.length,
+                tb.name as thread_brand_name,
+                b.b_name as buyer_name,
+                sup.sup_name as supplier_name,
+                o.order_code,
+                u.hr_unit_short_name as unit_name,
+
+                TRUNCATE(SUM(ss.stock), 0) as total_stock,
+                TRUNCATE(SUM(sb.booking_qty), 0) as total_booking_qty,
+                (TRUNCATE(SUM(ss.stock),0) - TRUNCATE(SUM(sb.booking_qty),0)) as balance
+            ")
+            ->groupBy([
+                'ss.id',
+                'ss.order_id',
+                'ss.shade_id',
+                'ss.tex_id',
+                'ss.thread_brand',
+                's.shade_name',
+                't.tex_name',
+                't.length',
+                'tb.name',
+                'b.b_name',
+                'sup.sup_name',
+                'o.order_code',
+                'u.hr_unit_short_name'
+            ])
+            ->orderBy('ss.shade_id', 'asc')
+            ->orderBy('ss.thread_brand', 'asc')
+            ->orderBy('ss.tex_id', 'asc')
+            ->get();
+
+        // ===============================
+        // 🟢 Attach Booking Info (with date filter)
+        // ===============================
+        foreach ($data as $row) {
+            $row->booking_info = DB::table('mbm_store_inventory.stock_bookings as sb')
+                ->join('mr_booking_details as bd', 'sb.subject_id', '=', 'bd.id')
+                ->join('mr_booking as b', 'bd.booking_id', '=', 'b.id')
+                ->join('users as u', 'sb.created_by', '=', 'u.id')
+                ->join('mr_order_entry as o', 'sb.order_id', '=', 'o.order_id')
+                ->where('sb.st_stock_id', $row->st_stock_id)
+
+                // Apply date filter inside booking list
+                ->when(!empty($from_date) && !empty($to_date), function ($q) use ($from_date, $to_date) {
+                    $q->whereDate('sb.created_at', '>=', $from_date)
+                    ->whereDate('sb.created_at', '<=', $to_date);
+                })
+
+                ->select([
+                    'sb.id',
+                    'sb.booking_qty',
+                    'sb.created_at',
+                    'b.mr_booking_id',
+                    'o.order_code',
+                    'u.name as created_by',
+                ])
+                ->orderBy('sb.id', 'asc')
+                ->get();
+        }
+
+        return $data;
+    }
 }

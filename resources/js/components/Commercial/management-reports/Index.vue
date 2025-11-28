@@ -315,7 +315,7 @@
                                 </div>
                                 <div v-else >
                                     <h4 v-if="logInfo?.data?.final_total" class="text-center fwb">
-                                        Total Value: {{ Math.abs(logInfo.data.final_total) }}
+                                        Total Value: ${{ parseFloat(Math.abs(logInfo.data.final_total)).toLocaleString('en-US') }}
                                         (
                                             <!-- Increase -->
                                             <span class="badge badge-success" 
@@ -338,7 +338,7 @@
                                     </h4>
                                     <div v-if="logInfo.data.data" v-for="(stage_data, stageKey) in logInfo.data.data" class="panel panel-primary">
                                         <div class="panel-heading">
-                                            <h4 class="fwb">{{ stage_data.name }} - Total Value: {{ stage_data.total_value }} </h4>
+                                            <h4 class="fwb">{{ stage_data.name }} - Total Value: ${{ parseFloat(stage_data.total_value).toLocaleString('en-US') }} </h4>
                                         </div>
                                         <div class="panel-body p-0 table-responsive">
                                             <!-- expected -->
@@ -347,7 +347,7 @@
                                                     <b>
                                                         <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_expected_extend_status = !increase_expected_extend_status" :class="increase_expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
                                                         <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="expected_extend_status = !expected_extend_status" :class="expected_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
-                                                        Order/PO Stage Change Log - Total Value: {{ parseFloat(stage_data.po_value).toFixed(2) || 0 }}
+                                                        Order/PO Stage Change Log - Total Value: ${{ parseFloat(stage_data.po_value).toLocaleString('en-US') || 0 }}
                                                     </b>
                                                 </div>
                                                 <div v-if="stageKey == 'increase'?increase_expected_extend_status:expected_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.po_stage && stage_data.po_stage.length > 18?'height:calc(89vh);':'height:auto;'">
@@ -431,7 +431,7 @@
                                                     <b>
                                                         <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_invoice_extend_status = !increase_invoice_extend_status" :class="increase_invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
                                                         <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
-                                                        Invoice Stage Value Change Log - Total Value : {{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}
+                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }}
                                                     </b>
                                                 </div>
                                                 <div v-if="stageKey == 'increase'?increase_invoice_extend_status:invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">
@@ -447,9 +447,10 @@
                                                                 <th class="text-center vertical-align" rowspan="2">Unit Price</th>
                                                                 <th class="text-center vertical-align" rowspan="2">Total Value</th>
                                                                 <!-- <th class="text-center vertical-align" rowspan="2">Action</th> -->
-                                                                <th class="text-center vertical-align" colspan="2">Ex-Factory</th>
+                                                                <th class="text-center vertical-align" colspan="2" nowrap>Ex-Factory</th>
                                                                 <th class="text-center vertical-align" colspan="2">BL</th>
                                                                 <th class="text-center vertical-align" colspan="2">RDT</th>
+                                                                <th class="text-center vertical-align" colspan="2">Expected Date</th>
                                                                 <th class="text-center vertical-align" rowspan="2">PO Ex-fty</th>
                                                                 <th class="text-center vertical-align" rowspan="2">PO Expected</th>
                                                                 <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
@@ -460,6 +461,8 @@
                                                                 <th class="text-center vertical-align" rowspan="2">Modify Date</th>
                                                             </tr>
                                                             <tr class="second-head">
+                                                                <th class="text-center vertical-align">Old</th>
+                                                                <th class="text-center vertical-align">New</th>
                                                                 <th class="text-center vertical-align">Old</th>
                                                                 <th class="text-center vertical-align">New</th>
                                                                 <th class="text-center vertical-align">Old</th>
@@ -488,6 +491,9 @@
                                                                     <!-- rdt -->
                                                                     <td nowrap="">{{ row.rdt_date_old }}</td>
                                                                     <td nowrap="">{{ row.rdt_date_new }}</td>
+                                                                    <!-- expected date -->
+                                                                    <td nowrap="">{{ row.old_expected_date }}</td>
+                                                                    <td nowrap="">{{ row.new_expected_date }}</td>
                                                                     <!-- po -->
                                                                     <td nowrap="">{{ row.po_ex_fty }}</td>
                                                                     <td nowrap="">{{ row.expected_dt }}</td>
@@ -504,14 +510,14 @@
                                                             </template>
                                                             <template v-if="stage_data.invoice_stage && stage_data.invoice_stage.length == 0">
                                                                 <tr>
-                                                                    <td class="text-center" colspan="20"><h4>No data found!</h4></td>
+                                                                    <td class="text-center" colspan="22"><h4>No data found!</h4></td>
                                                                 </tr>
                                                             </template>
                                                             <template v-else-if="stage_data.invoice_stage && stage_data.invoice_stage.length > 1">
                                                                 <tr>
                                                                     <td class="text-center" colspan="5"><h4>Total</h4></td>
                                                                     <td class="text-center"><h4>{{ parseFloat(stage_data.invoice_value).toFixed(2) || 0 }}</h4></td>
-                                                                    <td class="text-center" colspan="14"></td>
+                                                                    <td class="text-center" colspan="16"></td>
                                                                 </tr>
                                                             </template>
                                                         </tbody>

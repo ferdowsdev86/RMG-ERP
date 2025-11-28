@@ -403,6 +403,7 @@ class GSLChallanController extends Controller
         ->when(!empty($request->unit_id),function($q) use ($request){
             $q->where('fcr.unit_id',$request->unit_id);
         })
+        ->where('fcr.roll_type','<>',4)
         ->get();
         $clr_name = $request->input('clr_name', null);
         $articleIds = $rolls->pluck('art_id')->unique()->all();
@@ -416,6 +417,7 @@ class GSLChallanController extends Controller
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             $q->art_name =  $articles[$q->art_id] ?? null;
             $q->stl_no =  $styles[$q->stl_id] ?? null;
+            $q->actual_qty = $q->transfer_qty;
             return $q;
         });
         if (!empty($clr_name)) {

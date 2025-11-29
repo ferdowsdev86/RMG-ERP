@@ -306,7 +306,7 @@ class PIController extends Controller
                 } elseif ($q->item_name == 'Thread' || $q->item_name == 'D-CORE') {
 
                     $details = collect([]);
-                    $supTexes = collect($supplier_texes)->where('tex_type',$q->thread_brand);
+                    $supTexes = collect($supplier_texes)->where('tex_type',$q->item_name == 'D-CORE' ? 'D-CORE' : 'Thread');
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                     // dd($size_details,$supTexes,$q->item_name);
                     $with_color = collect($size_details)->where('clr_id', '<>', 0);

@@ -190,6 +190,8 @@ class NewChallanController extends Controller
 
     public function dataTable(Request $request)
     {
+        ini_set('memory_limit', '1024M');
+        
         $includeUsers = User::with('employee')->whereHas('employee',function($q){
             $q->where('reporting_to',auth()->user()->associate_id);
         })->pluck('id')->toArray();
@@ -1850,6 +1852,21 @@ class NewChallanController extends Controller
                 'u.associate_id'
             )
             ->first();
+            // dd($data['master_data']->challan_type);
+
+            $data['finish_sizes'] = [];
+
+            if ($data['master_data']->challan_type == 4) {
+                DB::enableQueryLog();
+                $data['finish_sizes'] = DB::table('mbm_production.pr_challan_finish_child as fc')
+                    ->select("psz.mr_product_pallete_name as size", "fc.po_no", "fc.prod_qty", "fc.line_id", "cg.id as gc_id", "cg.order_code", "cg.stl_no", "cg.clr_name", "cg.po_qty", "cg.shift_qty", "l.hr_line_name")
+                    ->leftJoin('mbm_production.pr_challan_child_general as cg', 'cg.id', 'fc.pr_challan_child_general_id')
+                    ->leftJoin('hr_line as l', 'l.hr_line_id', 'fc.line_id')
+                    ->leftJoin('mr_product_size as psz', 'psz.id', 'fc.size_id')
+                    ->where('fc.pr_challan_master_id', $data['master_data']->id)
+                    ->get()->groupBy('gc_id')->values();
+                // dd(DB::getQueryLog());
+            }
 
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->to_unit_short_name = $units[$data['master_data']->to_unit_id]['hr_unit_short_name'] ?? null;

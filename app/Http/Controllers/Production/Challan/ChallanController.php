@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers\Production\Challan;
 
-use App\Exceptions\UserDisplayableException;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\BillTracking\TrackingBooking;
-use App\Models\Commercial\ExportMaster;
+use App\User;
+use Exception;
+use Validator;
+use Carbon\Carbon;
+use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Commercial\ExportMaster;
+use App\Services\Finance\FinanceService;
 use App\Models\Production\DailyProduction;
 use App\Models\Production\PrChallanMaster;
-use App\Services\Finance\FinanceService;
-use App\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Rap2hpoutre\FastExcel\FastExcel;
-use Validator;
+use App\Exceptions\UserDisplayableException;
+use App\Models\BillTracking\TrackingBooking;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class ChallanController extends Controller
 {
@@ -276,7 +279,8 @@ class ChallanController extends Controller
     }
 
 
-    public function check_challan_no($new_chalan_no){
+    public function check_challan_no($new_chalan_no)
+    {
         if(DB::table('mbm_production.pr_challan_master')->where('challan_no', 'like', "%{$new_chalan_no}%")->exists()){
             $new_chalan_no = $this->check_challan_no($new_chalan_no+1);
         }
@@ -2093,5 +2097,337 @@ class ChallanController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function getFinishingLines(Request $request)
+    {
+        return DB::table("hr_line")
+                    ->select("hr_line_id as value", "hr_line_name as label")
+                    ->where("hr_line_unit_id", $request->unit_id)
+                    ->where("opr_id", Line::OPR_FINISHING)
+                    ->get();
+    }
+
+    public function getPoDetails(Request $request)
+    {
+        $data = DB::table("daily_productions as dp")
+            ->leftJoin("mr_order_entry as o", "o.order_id", "dp.order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+            ->leftJoin("mr_material_color as c", "c.clr_id", "po.clr_id")
+            ->select(
+                DB::raw("false as checked"),
+                "s.stl_id",
+                "s.stl_no",
+                "o.order_id",
+                "o.order_code",
+                "po.po_id",
+                "po.po_no",
+                "po.po_qty",
+                "c.clr_id",
+                "c.clr_name",
+                "c.clr_addt_name",
+                DB::raw("po.wash_delivery_qty - COALESCE(po.wash_receive_qty, 0) AS wash_receivable"),
+
+                // Finish In
+                DB::raw("COALESCE(SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'In' THEN dp.prod_qty ELSE 0 END), 0) AS finish_in"),
+
+                // Finish Out
+                DB::raw("COALESCE(SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END), 0) AS finish_out"),
+
+                // Available = finish_in - finish_out (calculated in SQL!)
+                DB::raw("
+                    COALESCE(SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'In' THEN dp.prod_qty ELSE 0 END), 0) 
+                    - 
+                    COALESCE(SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END), 0) 
+                    AS finish_wip
+                ")
+            )
+            ->when(!empty($request->style), function ($q) use ($request) {
+                $q->where('s.stl_no', 'LIKE', '%'.$request->style.'%');
+            })
+            ->when(!empty($request->order), function ($q) use ($request) {
+                $q->where('o.order_code', 'LIKE', '%'.$request->order.'%');
+            })
+            ->when(!empty($request->po), function ($q) use ($request) {
+                $q->where('po.po_no', 'LIKE', '%'.$request->po.'%');
+            })
+            ->when(!empty($request->color), function ($q) use ($request) {
+                $q->where('c.clr_name', 'LIKE', '%'.$request->color.'%');
+            })
+            ->where("dp.prod_unit_id", $request->unit)
+            ->where("o.mr_buyer_b_id", $request->buyer)
+            ->whereRaw("po.wash_delivery_qty - COALESCE(po.wash_receive_qty, 0) > 0")
+            
+            ->groupBy("po.po_id")
+            ->orderBy("po.po_ex_fty", "DESC")
+            ->get()->map(function ($item) {
+                $item->checked = false;
+
+                return $item;
+            });
+
+        $poIds = $data->pluck('po_id')->toArray();
+
+        $data2 = DB::table("mr_purchase_order as po")
+            ->leftJoin("mr_po_size_qty as psz", "psz.po_id", "po.po_id")
+            ->leftJoin("mr_product_size as sz", "sz.id", "psz.mr_product_size_id")
+            ->select(
+                DB::raw("false as checked"),
+                DB::raw("null as line_id"),
+                DB::raw("null as prod_qty"),
+                "sz.id as size_id",
+                "po.po_id",
+                "po.po_no",
+                "po.po_qty",
+                "psz.qty",
+                "sz.mr_product_pallete_name"
+            )
+            ->whereIn("po.po_id", $poIds)
+            ->orderBy("po.po_ex_fty", "DESC")
+            ->get()->map(function ($item) {
+                $item->checked = false;
+                $item->line_id = null;
+                $item->prod_qty = 0;
+
+                return $item;
+            })->groupBy("po_id");
+
+        $data->map(function ($item) use ($data2) {
+            $item->sizes = $data2[$item->po_id];
+
+            return $item;
+        });
+
+        return response()->json($data, 200);
+    }
+
+    public function createFinishingChallan(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $request->input_fields; // create challan with this
+
+            // create production with the following
+            $productionalbleData = collect($request->lines);
+
+            $challan_no = $this->check_challan_no(substr($request->input_fields['challan_no'], -9));
+
+            $transfer_qty = $productionalbleData->sum('prod_qty');
+
+            $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
+                'unit_id' => $request->input_fields['unit'],
+                'mr_buyer_b_id' => $request->input_fields['buyer'],
+                'tracking_booking_id' => $request->input_fields['tracking_id'],
+                'challan_no' => substr($request->input_fields['challan_no'], 0, (strlen($request->input_fields['challan_no'])-9)).$challan_no,
+                'challan_date' => $request->input_fields['challan_date'] ? $request->input_fields['challan_date'] : date('Y-m-d'),
+                'ship_mode_id' => $request->input_fields['ship_mode'],
+                'challan_type' => $request->input_fields['challan_type'],
+                'licence_no' => $request->input_fields['licence_no']??'',
+                'lock_no' => $request->input_fields['lock_no']??'',
+                'transport_name' => $request->input_fields['transport_name']??'',
+                'driver_name' => $request->input_fields['driver_name']??'',
+                'contact' => $request->input_fields['contact']??'',
+                'destination' => $request->input_fields['destination']??'',
+                'to_address' => $request->input_fields['to_address']??'',
+                'vehicle_no' => $request->input_fields['vehicle_no']??'',
+                'created_by' => auth()->user()->id,
+                'transport_in_date' => $request->input_fields['transport_in_date'] ?? null,
+                'to_unit_id' => $request->input_fields['to_unit'] ?? null,
+                'remarks' => $request->input_fields['remarks'] ?? null,
+                'is_hub' => 0,
+                'wash_type' => $request->input_fields['wash_type'] ?? null,
+                'rm_garment' => $request->input_fields['rm_garment'] ?? null,
+                'material_type' => $request->input_fields['material_type'] ?? null,
+                'os_unit_id' => $request->input_fields['os_unit_id'] ?? null,
+                'total_rolls' => $request->input_fields['total_rolls'] ?? null,
+                'total_roll_qty' => $request->input_fields['total_roll_qty'] ?? null,
+                'total_shift_qty' => $transfer_qty,
+                'gi_id' => $request->input_fields['gi_id'] ?? null,
+                // 'order_code' => $orderCodes,
+                // 'style_no' => $styleNo,
+                // 'clr_name' => $clrName,
+                // 'art_name' => $artName,
+                'receive_challan' => 0,
+                'draft_status' => 2,
+            ]);
+
+            // insert po_wise data into 
+            // pr_challan_child_general
+            $productionalbleData->groupBy('po_id')->map(function ($item) use ($pr_challan_master_id, $request) {
+                $data = $item->first();
+                // dd($item, $data);
+                $transfer_qty = $item->sum('prod_qty');
+                
+                $generalId = DB::table('mbm_production.pr_challan_child_general')->insertGetId([
+                    'pr_challan_master_id' => $pr_challan_master_id,
+                    'po_id' => $data["po_id"] ?? null,
+                    'order_id' => $data["order_id"] ?? null,
+                    'stl_id' => $data["stl_id"] ?? null,
+                    'clr_id' => $data["clr_id"] ?? null,
+                    'buyer_id' => $request->input_fields['buyer'] ?? null,
+                    'brand_id' => null,
+                    'po_qty' => $data["po_qty"] ?? null,
+                    'shift_qty' => $transfer_qty ?? null,
+                    'po_no' => $data['po_no'] ?? null,
+                    'order_code' => $data["order_code"] ?? null,
+                    'stl_no' => $data["stl_no"] ?? null,
+                    'clr_name' => $data["clr_name"] ?? null,
+                    'remarks' => null,
+                ]);
+
+                // insert finishing data in to 
+                // pr_challan_finish_child
+                $item->map(function ($_item) use ($pr_challan_master_id, $generalId) {
+                    $finishChild = DB::table('mbm_production.pr_challan_finish_child')->insert([
+                        'po_id'                 => $_item['po_id'],
+                        'po_no'                 => $_item['po_no'],
+                        'size_id'               => $_item['size_id'],
+                        'prod_qty'              => $_item['prod_qty'],
+                        'line_id'               => $_item['line_id'],
+                        'pr_challan_master_id'  => $pr_challan_master_id,
+                        'pr_challan_child_general_id' => $generalId
+                    ]);
+                    // dd($finishChild);
+                });
+                // dd($item);
+            });
+
+            // insert into daily production
+
+            // find out the line and production date wise pt_sewing, if not found then create one
+
+
+            // Step 1: Get line IDs from your data
+            $lineIds = $productionalbleData->pluck('line_id')
+                ->map(function ($id) { return (int)$id; })
+                ->unique()
+                ->filter()
+                ->values()
+                ->toArray();
+
+            // Final result array
+            $pt = []; // line_id => pt_id
+
+            if (!empty($lineIds)) {
+
+                // Step 2: Get existing PT records (today, shift 1, finishing)
+                $existing = DB::table('pt_sewing_daily_line_targets')
+                    ->whereIn('hr_line_id', $lineIds)
+                    ->where('shift', 1)
+                    ->where('opr_id', Line::OPR_FINISHING)
+                    ->whereDate('production_date', Carbon::today())
+                    ->pluck('id', 'hr_line_id'); // ← key = line_id, value = pt_id
+
+                // Convert to array + force integer keys
+                foreach ($existing as $lineId => $ptId) {
+                    $pt[(int)$lineId] = (int)$ptId;
+                }
+
+                // Step 3: Find missing lines
+                $missingLineIds = array_diff($lineIds, array_keys($pt));
+
+                // Step 4: Insert missing ones
+                foreach ($missingLineIds as $lineId) {
+                    $floorId = DB::table('hr_line')
+                        ->where('hr_line_id', $lineId)
+                        ->value('hr_line_floor_id');
+
+                    if (!$floorId) continue;
+
+                    $newPtId = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                        'hr_unit_id'        => $request->input_fields['unit'],
+                        'hr_floor_id'       => $floorId,
+                        'hr_line_id'        => $lineId,
+                        'production_date'   => Carbon::today()->format('Y-m-d'),
+                        'shift'             => 1,
+                        'opr_id'            => Line::OPR_FINISHING,
+                        'hour'              => 8,
+                        'target_qty'        => 1000,
+                        'number_worker'     => 0,
+                        'created_by'        => auth()->id(),
+                        'updated_by'        => auth()->id(),
+                        'created_at'        => now(),
+                        'updated_at'        => now(),
+                        // add other default fields as needed
+                    ]);
+
+                    $pt[$lineId] = $newPtId; // Add to result
+                }
+            }
+
+            // insert production
+            $productionalbleData->groupBy('po_id')->map(function ($item) use ($pt, $request) {
+                $lineGrp = $item->groupBy('line_id');
+
+                $lineGrp->map(function ($_item) use ($pt, $request) {
+                    // dd($_item);
+                    $ptId = $pt[$_item->first()['line_id']];
+                    
+                    $dpId = DB::table("daily_productions")->insertGetId([
+                        'pt_daily_line_target_id' => $ptId,
+                        'hr_unit_id' => $request->input_fields['unit'],
+                        'stl_id' => $_item->first()['stl_id'],
+                        'order_id' => $_item->first()['order_id'],
+                        'mr_operation_type_id' => Line::OPR_FINISHING,
+                        'clr_id' => $_item->first()['clr_id'],
+                        'po_id' => $_item->first()['po_id'],
+                        'clr_qty' => $_item->first()['po_qty'],
+                        'prod_qty' => $_item->sum('prod_qty'),
+                        'defect_qty' => 0,
+                        'reject_qty' => 0,
+                        'status' => 'In',
+                        'washing_status' => NULL,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => Carbon::now(),
+                        'updated_by' => auth()->user()->id,
+                        'updated_at' => Carbon::now(),
+                        'po_status' => 0,
+                        'prod_date' => Carbon::now()->format('Y-m-d'),
+                        'prod_unit_id' => $request->input_fields['unit'],
+                        'out_status' => 0,
+                        'total_plan_target' => NULL,
+                        'e_stl_no' => $_item->first()['stl_no'],
+                        'e_order_code' => $_item->first()['order_code'],
+                        'e_po_no' => $_item->first()['po_no'],
+                        'e_clr_name' => $_item->first()['clr_name'],
+                        'rewash_status' => NULL,
+                        'rewash_qty' => NULL,
+                        'wash_send_unit_id' => NULL,
+                        'hr_line_id' => $_item->first()['line_id'],
+                        'cutting_history' => NULL,
+                        'os_order_id' => NULL,
+                        'log' => NULL,
+                    ]);
+
+                    $_item->map(function ($__item) use ($dpId) {
+                        DB::table("daily_production_size")->insert([
+                            'production_id' => $dpId,
+                            'po_id' => $__item['po_id'],
+                            'size_id' => $__item['size_id'],
+                            'po_qty' => $__item['po_qty'],
+                            'qty' => $__item['prod_qty'],
+                            'created_by' => auth()->user()->id,
+                            'created_at' => Carbon::now(),
+                            'updated_by' => auth()->user()->id,
+                            'updated_at' => Carbon::now(),
+                        ]);
+                    });
+                });
+            });
+
+
+            $data['challan_id'] = $pr_challan_master_id;
+            $data['type'] = 'success';
+            $data['message'] = 'Challan Has Been Inserted Successfully';
+
+            DB::commit();
+
+            return $data;
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(["message" => $ex->getMessage(), "status" => 'error'], 400);
+        }
     }
 }

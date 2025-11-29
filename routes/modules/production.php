@@ -113,6 +113,10 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('/gate-in-out-challan', 'ChallanController@gateInOutChallan');
     });
     Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
+        Route::get('get-finishing-lines', 'ChallanController@getFinishingLines');
+        Route::get('get-po-details', 'ChallanController@getPoDetails');
+        Route::post('finishing/store', 'ChallanController@createFinishingChallan');
+
         Route::post('get-new-challan-no', 'NewChallanController@getChallanNo');
         Route::get('dispatch/{id}', 'NewChallanController@challanDispatch');
         Route::get('wash-production', 'NewChallanController@wash_production');

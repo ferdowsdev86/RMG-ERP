@@ -128,8 +128,19 @@ class BillTrackingController extends Controller{
     
     public function sc_bill_audit_save(Request $req){
         $data = $req->all();
-        // dd($data);
         foreach($data as $ftc){
+            $compliance_status = 0;
+            $vat_compliance = 1;
+            if(isset($ftc['compliance_status_selected']) && $ftc['compliance_status_selected']){
+                $compliance_status = 1;
+            } else if(isset($ftc['compliance_status'])){
+                $compliance_status = $ftc['compliance_status'];
+            }
+
+            if(isset($ftc['vat_compliance'])){
+                $vat_compliance = $ftc['vat_compliance'];
+            }
+
             DB::table('mbm_bt.bill_receive')
             ->where('id', $ftc['id'])
             ->update([
@@ -138,8 +149,8 @@ class BillTrackingController extends Controller{
                 "tax_amount" => $ftc['tax_amount'],
                 "tax_pct" => $ftc['tax_pct'],
                 "verify_status" => 1,
-                "compliance_status" => $ftc['compliance_status'],
-                "vat_compliance" => isset($ftc['vat_compliance']) && $ftc['vat_compliance'] == 'on' ? 1 : 0,
+                "compliance_status" => $compliance_status,
+                "vat_compliance" => $vat_compliance,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);

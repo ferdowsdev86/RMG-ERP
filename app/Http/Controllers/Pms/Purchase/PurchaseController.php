@@ -90,6 +90,17 @@ class PurchaseController extends BaseController
         $data = $req->all();
         // dd($data);
         foreach($data as $ftc){
+            $compliance_status = $vat_compliance = 0;
+            if(isset($ftc['compliance_status_selected']) && $ftc['compliance_status_selected']){
+                $compliance_status = 1;
+            } else if(isset($ftc['compliance_status'])){
+                $compliance_status = $ftc['compliance_status'];
+            }
+
+            if(isset($ftc['vat_compliance'])){
+                $vat_compliance = $ftc['vat_compliance'];
+            }
+
             DB::table('pms.purchase_orders')
             ->where('id', $ftc['id'])
             ->update([
@@ -98,8 +109,8 @@ class PurchaseController extends BaseController
                 "tax" => $ftc['tax'],
                 "tax_percentage" => $ftc['tax_percentage'],
                 "verify_status" => 1,
-                "compliance_status" => $ftc['compliance_status_selected'] ? 1 : 0,
-                "vat_compliance" => isset($ftc['vat_compliance']) ? 1 : 0,
+                "compliance_status" => $compliance_status,
+                "vat_compliance" => $vat_compliance,
                 "verify_by" => auth()->user()->id,
                 "verify_at" => now(),
             ]);

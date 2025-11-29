@@ -228,6 +228,9 @@ class ReportBuilderController extends Controller
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
                 }
                 if (isset($input['style'])) {
+                    if(!empty($input['style']) && !is_array($input['style'])) {
+                        $input['style'] = [$input['style']];
+                    }
                     $input['style'] = collect(DB::table('mr_style')->whereIn('stl_id', $input['style'])->get())->pluck('stl_no');
                 }
                 if (isset($input['order'])) {

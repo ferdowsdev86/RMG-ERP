@@ -46,6 +46,7 @@ Vue.component('cut-plan', require('../components/ProductionTracking/CutPlan/Inde
 
 Vue.component('daily-quality-report', require('../components/ProductionTracking/reports/DailyQuality.vue').default);
 Vue.component('po-wise-production-tracking', require('../components/ProductionTracking/PoWiseProductionTracking.vue').default);
+Vue.component('production-data-bank', require('../components/ProductionTracking/ProductionDataBank.vue').default);
 
 // qr-generate
 

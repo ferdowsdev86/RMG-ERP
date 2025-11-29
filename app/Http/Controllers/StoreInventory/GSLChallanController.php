@@ -375,10 +375,7 @@ class GSLChallanController extends Controller
         ->leftJoin('mr_order_entry as gio','fcr.gi_order_id','gio.order_id')
         ->leftJoin('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
         ->selectRaw("fcr.id as fcr_id,fcr.gi_id,fcr.unit_id,fcr.roll_no,fcr.sup_roll_no,fcr.act_yds,fcr.inv_yds,g.challan_no,COALESCE(inv.art_id,fcr.art_id) as art_id,
-        (CASE WHEN inv.remaining_qty > 0 THEN inv.remaining_qty
-        WHEN fcr.act_yds > 0 THEN fcr.act_yds
-        WHEN fcr.inv_yds > 0 THEN fcr.inv_yds
-        ELSE '0' END) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
+        COALESCE(inv.remaining_qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
         COALESCE(o.order_id,gio.order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
         null as os_order_id,null as os_order_code,
@@ -406,6 +403,7 @@ class GSLChallanController extends Controller
         ->when(!empty($request->unit_id),function($q) use ($request){
             $q->where('fcr.unit_id',$request->unit_id);
         })
+        ->where('fcr.roll_type','<>',4)
         ->get();
         $clr_name = $request->input('clr_name', null);
         $articleIds = $rolls->pluck('art_id')->unique()->all();

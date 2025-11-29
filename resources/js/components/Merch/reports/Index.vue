@@ -2436,7 +2436,7 @@ export default {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                     loading(true);
-                    axios.get(this.url+'/merch/search/mbm-order-no', {
+                    axios.get(this.base_url+'/merch/search/mbm-order-no', {
                         params: {
                             keyword: search
                         }

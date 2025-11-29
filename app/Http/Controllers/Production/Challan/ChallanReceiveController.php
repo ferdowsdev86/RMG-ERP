@@ -166,8 +166,10 @@ class ChallanReceiveController extends Controller
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])
                             ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,(SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.wash_receive_qty,0)) as available_receive_qty,
+                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
+                            (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.wash_receive_qty,0)) as available_receive_qty,
                             COALESCE(po.wash_receive_qty,0)-COALESCE(po.wash_delivery_qty,0) as available_delivery_qty,po.wash_reject_qty")
+                            ->groupBy('po.po_id')
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
@@ -232,16 +234,19 @@ class ChallanReceiveController extends Controller
                 {
                     foreach ($colors as $order) {
                         $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",function($join){
-                                $join->on('dp.po_id','po.po_id')
-                                ->where('dp.mr_operation_type_id',1);
+                           ->leftJoin("daily_productions as dp", function($join) {
+                                $join->on('dp.po_id', 'po.po_id')
+                                    ->where('dp.mr_operation_type_id', 1);
                             })
                             ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])
                             ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,COALESCE(po.wash_delivery_qty,(SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0)),0)) as available_receive_qty,
-                            COALESCE(po.wash_receive_qty,(SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0)),0) as available_delivery_qty,po.wash_reject_qty")
+                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
+                            COALESCE(po.wash_delivery_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_receive_qty,
+                            COALESCE(po.wash_receive_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_delivery_qty,
+                            po.wash_reject_qty")
+                            ->groupBy('po.po_id')
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
@@ -307,8 +312,10 @@ class ChallanReceiveController extends Controller
                             ->where('po.mr_order_entry_order_id', $order['order_id'])
                             ->where('po.clr_id', $order['clr_id'])
                             ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,(SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.reinstone_receive_qty,0)) as available_receive_qty,
+                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
+                            (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.reinstone_receive_qty,0)) as available_receive_qty,
                             COALESCE(po.reinstone_receive_qty,0)-COALESCE(po.reinstone_delivery_qty,0) as available_delivery_qty,po.reinstone_reject_qty")
+                            ->groupBy('po.po_id')
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
@@ -722,7 +729,7 @@ class ChallanReceiveController extends Controller
                 $data['status'] = 'success';
                 $data['message'] = 'Received successfully';
             }
-        //    dd('ok');
+           dd('ok');
             DB::commit();
         } catch (\Exception $th) {
             DB::rollBack();

@@ -729,7 +729,6 @@ class ChallanReceiveController extends Controller
                 $data['status'] = 'success';
                 $data['message'] = 'Received successfully';
             }
-           dd('ok');
             DB::commit();
         } catch (\Exception $th) {
             DB::rollBack();

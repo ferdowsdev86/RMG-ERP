@@ -45,7 +45,8 @@ class ExportFabricInspectionCutSummery extends DefaultValueBinder implements Fro
     public function view(): View
     {
         $inspection_data_grouped = $this->data['inspection_data_grouped'];
-        return view('store_inventory.inspection.fabric.fabric_inspection_export_cut_summery', compact('inspection_data_grouped'));
+        $export = $this->data;
+        return view('store_inventory.inspection.fabric.fabric_inspection_export_cut_summery', compact('inspection_data_grouped', 'export'));
     }
 
     public function setImage($workSheet)

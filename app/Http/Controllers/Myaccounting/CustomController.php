@@ -84,7 +84,7 @@ class CustomController extends Controller{
 
             $qry = new FixedAssetBatch;
             $qry->product_id  = $row->product_id;//
-            $qry->subject_type = $row->subject_type;//
+            $qry->subject_type = 'App\Models\Hr\Floor';//
             $qry->subject_id = $row->subject_id;//
             $qry->requisition_delivery_item_id = 0;
             $qry->created_by = auth()->user()->id;

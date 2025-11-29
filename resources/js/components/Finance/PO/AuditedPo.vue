@@ -187,7 +187,7 @@
                             href="javascript:void(0)"
                             class="badge badge-success"
                             v-if="dt.compliance_status == 1"
-                            @click="dt.compliance_status = 0"
+                            @click="compliance_change(dt)"
                           >
                             Yes
                           </a>
@@ -197,7 +197,7 @@
                             href="javascript:void(0)"
                             class="badge badge-danger"
                             v-if="dt.compliance_status == 0"
-                            @click="dt.compliance_status = 1"
+                            @click="compliance_change(dt)"
                           >
                             No
                           </a>
@@ -492,6 +492,17 @@ export default {
     },
   },
   methods: {
+    compliance_change(dt) {
+      console.log(parseInt(dt.compliance_status));
+      if (parseInt(dt.compliance_status) === 0) {
+        dt.compliance_status_selected = true;
+        dt.compliance_status = 1;
+      } else if (parseInt(dt.compliance_status) === 1) {
+        dt.compliance_status_selected = false;
+        dt.compliance_status = 0;
+      }
+      console.log(parseInt(dt.compliance_status));
+    },
     async getPoInfo(po_id) {
       this.poViewModal = this.poViewLoading = true;
       this.modalBodyContent = "";

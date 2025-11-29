@@ -1629,7 +1629,7 @@ class EmployeeController extends Controller
         }
         $input = $request->all();
 
-        $emp = Employee::where('as_id', $input['as_id'])->first();
+        $emp = Employee::find($input['as_id']);
        
         DB::beginTransaction();
         
@@ -1737,8 +1737,8 @@ class EmployeeController extends Controller
                     $this->logFileWrite("Roaster Holiday added", $emp->as_id);
                 }
             }
-
-            $update = Employee::where('as_id', $emp->as_id)->update($update_array);
+            
+            $emp->update($update_array);
 
             // update basic line id for the employee
             if(isset($request->as_line_id)){

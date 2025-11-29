@@ -70,82 +70,100 @@
           </div>
 
           <!-- OT Settings -->
-          <div class="row" v-if="secondFlag">
-            
-            <div class="col-2 pr-0">
-              <div class="form-group has-float-label has-required">
-                <input
-                  type="number"
-                  class="form-control"
-                  id="ot_hour"
-                  v-model.number="fields.ot_hour"
-                  required
-                />
-                <label for="ot_hour">OT Hour</label>
+          <template v-if="secondFlag">
+            <div class="row justify-content-center">
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label has-required">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="ot_hour"
+                    v-model.number="fields.ot_hour"
+                    required
+                  />
+                  <label for="ot_hour">OT Hour</label>
+                </div>
               </div>
-            </div>
 
-            <div class="col-2 pr-0">
-              <div class="form-group has-float-label">
-                <input
-                  type="number"
-                  class="form-control"
-                  id="general_day_ot_hour"
-                  v-model.number="fields.general_day_ot_hour"
-                />
-                <label for="general_day_ot_hour">General Day OT Hour</label>
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="general_day_ot_hour"
+                    v-model.number="fields.general_day_ot_hour"
+                  />
+                  <label for="general_day_ot_hour">General Day Max OT Hour</label>
+                </div>
               </div>
-            </div>
 
-            <div class="col-2 pr-0">
-              <div class="form-group has-float-label">
-                <input
-                  type="number"
-                  class="form-control"
-                  id="max_ot_hour"
-                  v-model.number="fields.max_ot_hour"
-                />
-                <label for="max_ot_hour">Max OT Hour</label>
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="full_day_ot_hour"
+                    v-model.number="fields.full_day_ot_hour"
+                  />
+                  <label for="full_day_ot_hour">Full Day Max OT Hour</label>
+                </div>
               </div>
-            </div>
-            <div class="col-2 pr-0">
-              <div class="form-group has-float-label">
-                <input
-                  type="number"
-                  class="form-control"
-                  id="allow_monthly_max_days"
-                  v-model.number="fields.max_monthly_days"
-                />
-                <label for="allow_monthly_max_days">Allow Monthly Max Days</label>
-              </div>
-            </div>
-            <div class="col-2 pr-0">
-              <div class="form-group has-float-label">
-                <input
-                  type="number"
-                  class="form-control"
-                  id="allow_weekly_max_days"
-                  v-model.number="fields.max_weekly_days"
-                />
-                <label for="allow_weekly_max_days">Allow Weekly Max Days</label>
-              </div>
-            </div>
-            <!-- startProcessing/processNextChunk -->
-            <div class="col-2">
-              <div class="form-group">
-                <button
-                  @click="startProcessing"
-                  class="btn btn-primary nextBtn btn-lg pull-right"
-                  type="button"
-                  :disabled="isProcessing"
-                >
-                  <i class="las la-angle-right"></i>
-                  {{ isProcessing ? 'Processing...' : 'Start' }}
-                </button>
-              </div>
-            </div>
 
-          </div>
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="max_ot_hour"
+                    v-model.number="fields.max_ot_hour"
+                  />
+                  <label for="max_ot_hour">Max OT Hour</label>
+                </div>
+              </div>
+              
+            </div>
+            <div class="row justify-content-center">
+              
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="allow_monthly_max_days"
+                    v-model.number="fields.max_monthly_days"
+                  />
+                  <label for="allow_monthly_max_days">Allow Monthly Max Days</label>
+                </div>
+              </div>
+              <div class="col-2 pr-0">
+                <div class="form-group has-float-label">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="allow_weekly_max_days"
+                    v-model.number="fields.max_weekly_days"
+                  />
+                  <label for="allow_weekly_max_days">Allow Weekly Max Days</label>
+                </div>
+              </div>
+              <!-- startProcessing/processNextChunk -->
+              <div class="col-2">
+                <div class="form-group">
+                  <button
+                    @click="startProcessing"
+                    class="btn btn-primary nextBtn btn-lg pull-right"
+                    type="button"
+                    :disabled="isProcessing"
+                  >
+                    <i class="las la-angle-right"></i>
+                    {{ isProcessing ? 'Processing...' : 'Start' }}
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </template>
+          
 
           <!-- Loader Overlay -->
           <div
@@ -217,6 +235,7 @@ export default {
         month_year: null,
         ot_hour: 4,
         general_day_ot_hour: 4,
+        full_day_ot_hour: 12,
         max_ot_hour: null,
         max_monthly_days: 8,
         max_weekly_days: 2,
@@ -262,6 +281,9 @@ export default {
             this.fields.max_ot_hour = null;
           }
           this.fields.general_day_ot_hour = this.responseInitial.data?.general_hour ?? null;
+          if(this.fields.general_day_ot_hour != null) {
+            this.fields.full_day_ot_hour = parseInt(this.fields.general_day_ot_hour) + parseInt(8);
+          }
         }
         this.secondFlag = data.salary_status === 0;
       } catch {

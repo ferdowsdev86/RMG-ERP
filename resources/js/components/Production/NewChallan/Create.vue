@@ -2262,7 +2262,7 @@ export default {
                 return this.inputField.req_type === 'os' ?  (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0)).toFixed(2) : this.roll_list.filter(x => x.checked).reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0);
             }else if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) === 16)
             {
-                return (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0)).toFixed(2);
+                return (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0)).toFixed(2);
             }
             return 0;
 

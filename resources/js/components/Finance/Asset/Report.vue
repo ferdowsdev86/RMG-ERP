@@ -44,11 +44,17 @@
               <tbody>
                 <tr v-for="(dt, i) in rspData" :key="i">
                   <td class="text-center">{{ i + 1 }}</td>
-                  <td class="text-center">
-                    {{ dt.batch.split("-")[1].substring(0, 2) }}
+                  <td>
+                    [{{ dt.batch.split("-")[1].substring(0, 2) }}]
+                    {{ major_cats[dt.batch.split("-")[1].substring(0, 2)]?.name }}
                   </td>
-                  <td class="text-center">
-                    {{ dt.batch.split("-")[1].substring(2, 4) }}
+                  <td>
+                    [{{ dt.batch.split("-")[1].substring(2, 4) }}]
+                    {{
+                      minor_cats[dt.batch.split("-")[1].substring(2, 4)]
+                        ? minor_cats[dt.batch.split("-")[1].substring(2, 4)]?.name
+                        : minor_cats[dt.batch.split("-")[1].substring(2, 5)]?.name
+                    }}
                   </td>
                   <td>{{ dt.name }}</td>
                   <td class="text-center">{{ dt.rate }}</td>
@@ -98,6 +104,8 @@ export default {
       },
       rspData: [],
       units: [],
+      major_cats: [],
+      minor_cats: [],
       total_page: 0,
       current_page: 0,
       total_products: 0,
@@ -120,7 +128,9 @@ export default {
   created() {
     this.getData();
     this.units = Object.values(this.attrs.units);
-    console.log(this.units);
+    this.major_cats = this.attrs.major_cats;
+    this.minor_cats = this.attrs.minor_cats;
+    console.log(this.major_cats);
   },
   mounted() {},
   computed: {

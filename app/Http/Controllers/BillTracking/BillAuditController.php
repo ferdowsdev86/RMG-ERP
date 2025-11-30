@@ -547,7 +547,9 @@ class BillAuditController extends Controller
                     $getProcess = BillReceive::getBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }
+                
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
+                // dd($approvalProcessKeys);
                 $bill_status = $request->status;
                 if($approval->status == MrCommonApproval::STATUS_APPROVED) {
                     $finalFlag = 0;

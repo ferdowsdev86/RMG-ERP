@@ -1374,8 +1374,10 @@ class PoService
 
                     if (strpos($d, 'Pg: ') !== false && strpos($d, 'TRANS MODE') !== false) {
                         $l = substr($d, 0, strpos($d, "TRANS MODE"));
-                        $shipEx = array_values(array_filter(preg_split('/\t|\n/', $d)));
-                        $ship_mode = $shipEx[2]??'';
+                        /*$shipEx = array_values(array_filter(preg_split('/\t|\n/', $d)));
+                        $ship_mode = $shipEx[2]??'';*/
+                        preg_match('/TRANS MODE[^\n\r]*[\n\r]+([^\t\n\r]+)/i', $d, $m);
+                        $ship_mode = trim($m[1] ?? '');
                     } else {
                         $l = substr($d, 0, strpos($d, "Pg: "));
                     }
@@ -2320,18 +2322,18 @@ class PoService
                                 // dd($sizeQty);
                                 // group name
                                 $sizeFirstKey = array_key_first($sizeQty);
-                                $sizeKey = strtoupper(trim($sizeFirstKey));
+                                $sizeKeyData = strtoupper(trim($sizeFirstKey));
 
-                                if (strpos($sizeKey, 'PETITE') !== false) {
+                                if (strpos($sizeKeyData, 'PETITE') !== false) {
                                     $group = 'PETITE';
                                 }
-                                elseif (preg_match('/TALL$/', $sizeKey)) {
+                                elseif (preg_match('/TALL$/', $sizeKeyData)) {
                                     $group = 'TALL';
                                 }
-                                elseif (preg_match('/^\d+\s*[W]\s*\/\s*\d+$/i', $sizeKey)) {
+                                elseif (preg_match('/^\d+\s*[W]\s*\/\s*\d+$/i', $sizeKeyData)) {
                                     $group = 'PLUS';
                                 }
-                                elseif (preg_match('/(W|X)$/', $sizeKey)) {
+                                elseif (preg_match('/(W|X)$/', $sizeKeyData)) {
                                     $group = 'PLUS';
                                 }
                                 else {

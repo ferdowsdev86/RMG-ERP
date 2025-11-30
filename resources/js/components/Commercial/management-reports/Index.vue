@@ -431,7 +431,12 @@
                                                     <b>
                                                         <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_invoice_extend_status = !increase_invoice_extend_status" :class="increase_invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
                                                         <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
-                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }}
+                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }} &nbsp; &nbsp; 
+                                                        <template v-if="stageKey == 'increase'">
+                                                            Overdue Value: ${{ parseFloat(stage_data.overdue_value).toLocaleString('en-US') || 0 }} &nbsp; &nbsp; 
+                                                            Earlier Receive Value: ${{ parseFloat(stage_data.earlier_value).toLocaleString('en-US') || 0 }}
+                                                        </template>
+                                                        
                                                     </b>
                                                 </div>
                                                 <div v-if="stageKey == 'increase'?increase_invoice_extend_status:invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">
@@ -456,7 +461,7 @@
                                                                 <th class="text-center vertical-align" rowspan="2" nowrap>Invoice Ex-fty</th>
                                                                 <th class="text-center vertical-align" rowspan="2">Invoice Expected</th>
                                                                 <th class="text-center vertical-align" rowspan="2">BL Ex-fty</th>
-                                                                <th class="text-center vertical-align" rowspan="2">BL Expected</th>
+                                                                <th class="text-center vertical-align" rowspan="2"> Expected</th>
                                                                 <th class="text-center vertical-align" rowspan="2">Buyer Again</th>
                                                                 <th class="text-center vertical-align" rowspan="2">Modify Date</th>
                                                             </tr>
@@ -473,7 +478,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <template v-if="stage_data.invoice_stage" v-for="row in stage_data.invoice_stage">
-                                                                <tr>
+                                                                <tr :class="stageKey == 'increase' && row.old_expected_date < fields.from_date?'table-warning':stageKey == 'increase' && row.old_expected_date > fields.to_date?'table-success':''">
                                                                     <!-- <td></td> -->
                                                                     <td nowrap>{{ row.invoice_no }}</td>
                                                                     <td nowrap>{{ row.po_no }}</td>
@@ -563,7 +568,7 @@ export default {
             errors: [],
             reportShow: true,
             expected_extend_status: false,
-            increase_expected_extend_status: true,
+            increase_expected_extend_status: false,
             value_extend_status: false,
             invoice_extend_status: false,
             increase_invoice_extend_status: false,
@@ -1023,5 +1028,13 @@ export default {
     box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.4);
     color: #000;
     z-index: 1;
+}
+.table-warning td{
+    border: 1px solid #d8d8d8;
+    background-color: #f7f3cb;
+}
+.table-success > td {
+    background-color: #e1f3e9;
+    border: 1px solid #d8d8d8;
 }
 </style>

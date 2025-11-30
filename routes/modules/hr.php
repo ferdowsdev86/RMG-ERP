@@ -738,12 +738,12 @@ Route::get('hr/employee/show/{associate_id?}', 'EmployeeProfileController@index'
 
 Route::group(['middleware' => 'permission:Manage Employee|Basic Info Update|Unit Mapping Update|Area Mapping Update|Shift Mapping Update'], function(){
 	Route::get('hr/recruitment/employee/edit/{associate_id?}', 'Hr\Recruitment\EmployeeController@edit');
+	Route::post('hr/recruitment/employee/update_employee', 'Hr\Recruitment\EmployeeController@updateEmployee');
 });
 Route::group(['middleware' => 'permission:Manage Employee'], function(){
 	Route::get('hr/recruitment/employee/delete/{associate_id?}', 'Hr\Recruitment\EmployeeController@delete');
 	Route::get('hr/recruitment/employee/add_employee', 'Hr\Recruitment\EmployeeController@showEmployeeForm');
 	Route::post('hr/recruitment/employee/add_employee', 'Hr\Recruitment\EmployeeController@saveEmployee');
-	Route::post('hr/recruitment/employee/update_employee', 'Hr\Recruitment\EmployeeController@updateEmployee');
 });
 Route::get('hr/recruitment/employee/pdf/{associate_id}', 'Hr\Recruitment\EmployeeController@pdfEmployee');
 

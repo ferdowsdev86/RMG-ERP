@@ -77,9 +77,9 @@ table th {
                     <a href="#">Employee</a>
                 </li>
                 <li>
-                    <a href="{{ url("hr/recruitment/employee/show/$info->associate_id") }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='View Profile' class="font-weight-bold">{{$info->associate_id}}</a>
+                    <a href='{{ url("hr/recruitment/employee/show/$info->associate_id") }}' data-toggle="tooltip" data-placement="top" title="" data-original-title='View Profile' class="font-weight-bold">{{$info->associate_id}}</a>
                 </li>
-                @if(auth()->user()->canany(['Manage Employee']) && auth()->user()->employee)
+                @if(auth()->user()->canany(['Manage Employee', 'Basic Info Update', 'Unit Mapping Update', 'Area Mapping Update', 'Shift Mapping Update', 'Advance Info Update']) && auth()->user()->employee)
                 <li class="top-nav-btn">
                     @php 
                         $act_page = ''; 

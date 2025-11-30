@@ -431,7 +431,12 @@
                                                     <b>
                                                         <i v-if="stageKey == 'increase'" style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="increase_invoice_extend_status = !increase_invoice_extend_status" :class="increase_invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
                                                         <i v-else style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="invoice_extend_status = !invoice_extend_status" :class="invoice_extend_status ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
-                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }}
+                                                        Invoice Stage Value Change Log - Total Value : ${{ parseFloat(stage_data.invoice_value).toLocaleString('en-US') || 0 }} &nbsp; &nbsp; 
+                                                        <template v-if="stageKey == 'increase'">
+                                                            Overdue Value: ${{ parseFloat(stage_data.overdue_value).toLocaleString('en-US') || 0 }} &nbsp; &nbsp; 
+                                                            Earlier Value: ${{ parseFloat(stage_data.earlier_value).toLocaleString('en-US') || 0 }}
+                                                        </template>
+                                                        
                                                     </b>
                                                 </div>
                                                 <div v-if="stageKey == 'increase'?increase_invoice_extend_status:invoice_extend_status" class="panel-body p-0 table-responsive" style="overflow:auto" :style="stage_data.invoice_stage && stage_data.invoice_stage.length > 18?'height:calc(89vh);':'height:auto;'">

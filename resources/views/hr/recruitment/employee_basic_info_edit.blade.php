@@ -81,6 +81,7 @@
             <div class="row">
                 <div class="col-sm-4">
                     <div class="panel" style="margin-top: 70px;">
+                        @if(auth()->user()->canany(['Manage Employee']))
                         <div class="panel-body">
                             {{ Form::open(['url'=>'hr/recruitment/employee/update_employee', 'files' => true, 'class'=>'form-horizontal']) }}
                                 @csrf
@@ -105,6 +106,7 @@
                                 </div>
                             {{ Form::close() }}
                         </div>
+                        @endif
                     </div>
                 </div>
                 <div class="col-sm-8 pl-0">
@@ -113,6 +115,7 @@
                             <h6>Basic Information</h6>
                         </div>
                         <div class="panel-body">
+                            @if(auth()->user()->canany(['Manage Employee', 'Basic Info Update']))
                             <form class="edit-info" method="post">
                                 @csrf
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
@@ -219,6 +222,7 @@
                                     
                                 </div>
                             </form>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -229,6 +233,7 @@
                             <h6>Unit Mapping</h6>
                         </div>
                         <div class="panel-body">
+                            @if(auth()->user()->canany(['Manage Employee', 'Unit Mapping Update']))
                             <form class="edit-info" method="post">
                                 @csrf
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
@@ -260,6 +265,7 @@
                                     <button type="submit" class="btn btn-special">Update</button>
                                 </div>
                             </form>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -269,6 +275,7 @@
                             <h6>Area Mapping</h6>
                         </div>
                         <div class="panel-body">
+                            @if(auth()->user()->canany(['Manage Employee', 'Area Mapping Update']))
                             <form class="edit-info" method="post">
                                 @csrf
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
@@ -295,6 +302,7 @@
                                     <button type="submit" class="btn btn-special">Update</button>
                                 </div>
                             </form>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -304,6 +312,7 @@
                             <h6>Shift & Roaster</h6>
                         </div>
                         <div class="panel-body">
+                            @if(auth()->user()->canany(['Manage Employee', 'Shift Mapping Update']))
                             <form class="edit-info" method="post">
                                 @csrf
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
@@ -340,7 +349,8 @@
                                 <div class="form-group text-center">
                                     <button type="submit" class="btn btn-special">Update</button>
                                 </div>
-                            </form>  
+                            </form>
+                            @endif  
                         </div>
                     </div>
                 </div>

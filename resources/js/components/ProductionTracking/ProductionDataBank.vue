@@ -4,28 +4,29 @@
             <div class="active-mat clearfix">
                 <div class="container-fluid">
                     <p class="accordion-title">
-                    <div class="row">
-                        <div class="col-2 pb-0 pr-0">
-                            <span class="header-title"> Production Data Bank </span>
-                        </div>
-                        <div class="col-2 pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <input id="month" type="month" class="text form-control" placeholder="Month" v-model="fields.month" autocomplete="off">
-                                <label for="month"> Month</label>
+                        <div class="row">
+                            <div class="col-2 pb-0 pr-0">
+                                <span class="header-title"> Production Data Bank </span>
                             </div>
-                        </div>
+                            <div class="col-2 pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <input id="month" type="month" class="text form-control" placeholder="Month" v-model="fields.month" autocomplete="off">
+                                    <label for="month"> Month</label>
+                                </div>
+                            </div>
 
-                        <div class="col-1 pb-0 pl-0">
-                            <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="searchDataHistory()"><i
-                                        class="fa fa-search"></i> </button>
+                            <div class="col-1 pb-0 pl-0">
+                                <div class="form-group text-center pull-right">
+                                    <button type="button" class="btn btn-success" @click="searchDataHistory()"><i
+                                            class="fa fa-search"></i> </button>
+                                </div>
+                            </div>
+                            <div class="col-7 pb-0 pl-0 d-flex justify-content-end align-items-end" v-if="prodData.length > 0">
+                                <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
+                                    <i class="fa fa-file-excel-o"></i> Export Excel
+                                </button>
                             </div>
                         </div>
-                        <div class="col-7 pb-0 pl-0 align-self-end" v-if="prodData.length > 0">
-                            <a target="_blank" :href="`${url}/production/po-production-tracking?po_no=${fields.po_no}&action=download&type=excel`" class="btn btn-sm btn-outline-primary rounded-pill mb-3 pull-right"><i class="las la-file-excel"></i> Excel</a>
-                            <a target="_blank" :href="`${url}/production/po-production-tracking?po_no=${fields.po_no}&action=download&type=csv`" class="btn btn-sm btn-outline-info rounded-pill mb-3 mr-3 pull-right"><i class="las la-file-csv"></i> CSV</a>
-                        </div>
-                    </div>
                     </p>
                 </div>
             </div>
@@ -60,7 +61,7 @@
                                                 <th colspan="8" class="text-center">Sewing Section</th>
                                                 <th colspan="7" class="text-center">Wash Section</th>
                                                 <th colspan="7" class="text-center">Finishing & Packing Section</th>
-                                                <th colspan="6" rowspan="2" class="text-center"></th>
+                                                <th colspan="12" rowspan="2" class="text-center"></th>
                                             </tr>
                                             <tr>
                                                 <th colspan="4" class="text-center">Input</th>
@@ -121,6 +122,12 @@
                                                 <th>Deviation of Shipment</th>
                                                 <th>Invoice No.</th>
                                                 <th>Finishing Goods</th>
+                                                <th>Day OP Total</th>
+                                                <th>2nd Quality Ship Qty</th>
+                                                <th>Order To Cut Ratio</th>
+                                                <th>Order To Ship Ratio</th>
+                                                <th>Cut To Ship Ratio</th>
+                                                <th>Remarks</th>
                                             </tr>
                                         </thead>
                                         <tbody class="text-center">
@@ -135,13 +142,13 @@
                                                     <td>{{ data.clr_name }}</td>
                                                     <td>{{ data.cnt_name }}</td>
                                                     <td>{{ data.po_no }}</td>
-                                                    <td></td>
+                                                    <td>{{ data.clr_addt_name }}</td>
                                                     <td>{{ data.po_qty }}</td>
                                                     <td>{{ data.po_ex_fty }}</td>
                                                     <td>{{ data.audit_status }}</td>
                                                     <td>{{ getMinus7Date(data.po_ex_fty) }}</td>
                                                     <td>{{ getMinus7Date(data.po_ex_fty) }}</td>
-                                                    <td></td>
+                                                    <td>{{ getShipQtyTotal(data.challan) > 0 ? "ShipOut" : "" }}</td>
                                                     <td>
                                                         {{ data.cutting_out && data.cutting_out.length > 0 ? data.cutting_out[0].prod_date : '' }}
                                                     <!-- <div v-if="data.cutting_out && data.cutting_out.length">
@@ -155,8 +162,8 @@
                                                     </td>
                                                     <td></td>
                                                     <td>{{ getCuttingTotal(data.cutting_out) }}</td>
-                                                    <td></td>
-                                                    <td></td>
+                                                    <td>{{ data.po_qty - getCuttingTotal(data.cutting_out) }}</td>
+                                                    <td>{{ (getCuttingTotal(data.cutting_out) / data.po_qty).toFixed(2) }}</td>
                                                     <td>
                                                         {{ 
                                                             data.sewing_in && 
@@ -179,10 +186,10 @@
                                                             getSewingInTotal(data.sewing_in) - getSewingOutTotal(data.sewing_out)
                                                          }}
                                                          </td>
-                                                    <td></td>
+                                                    <td>CE</td>
                                                     <td></td>
                                                     <td>{{ data.wash_in.total }}</td>
-                                                    <td></td>
+                                                    <td>{{ getSewingOutTotal(data.sewing_out) - data.wash_in.total }}</td>
                                                     <td></td>
                                                     <td>{{ data.wash_out.total }}</td>
                                                     <td>{{ data.wash_in.total - data.wash_out.total }}</td>
@@ -190,14 +197,46 @@
                                                     <td>{{ getFinishingInTotal(data.finishing_in) }}</td>
                                                     <td></td>
                                                     <td>{{ getFinishingOutTotal(data.finishing_out) }}</td>
-                                                    <td></td>
+                                                    <td>{{ data.wash_out.total - getFinishingOutTotal(data.finishing_out) }}</td>
                                                     <td>{{ getFinishingInTotal(data.finishing_in) - getFinishingOutTotal(data.finishing_out) }}</td>
-                                                    <td></td>
+                                                    <td>{{ getSewingOutTotal(data.sewing_out) - getFinishingOutTotal(data.finishing_out) - (getFinishingInTotal(data.finishing_in) - getFinishingOutTotal(data.finishing_out)) }}</td>
                                                     <td>{{ data.challan.length ? data.challan[0].challan_date : '' }}</td>
                                                     <td>{{ getShipQtyTotal(data.challan) }}</td>
-                                                    <td></td>
+                                                    <td>{{ getShipQtyTotal(data.challan) }}</td>
+                                                    <td>{{ getShipQtyTotal(data.challan) - data.po_qty }}</td>                                                    
+                                                    <td>
+                                                    {{ data.invoice && data.invoice.length 
+                                                        ? data.invoice.map(inv => inv.invoice_no).join(', ')
+                                                        : '' 
+                                                    }}
+                                                    </td>                                                   
+                                                    <td>
+                                                    {{ getShipQtyTotal(data.challan) > 0 ? 0 : getFinishingOutTotal(data.finishing_out) }}
+                                                    </td>
+                                                   
                                                     <td></td>                                                    
-                                                    <td></td>                                                    
+                                                    <td>{{ getFinishingOutTotal(data.finishing_out) - getShipQtyTotal(data.challan) }}</td>                                                    
+                                                    <td>
+                                                    {{
+                                                        data.po_qty
+                                                        ? ((getCuttingTotal(data.cutting_out) / data.po_qty) * 100).toFixed(2) + '%'
+                                                        : '0.00%'
+                                                    }}
+                                                    </td>                                                    
+                                                    <td>
+                                                    {{
+                                                        data.po_qty
+                                                        ? ((getShipQtyTotal(data.challan) / data.po_qty) * 100).toFixed(2) + '%'
+                                                        : '0.00%'
+                                                    }}
+                                                    </td>                                                   
+                                                    <td>
+                                                    {{
+                                                        getCuttingTotal(data.cutting_out)
+                                                        ? ((getShipQtyTotal(data.challan) / getCuttingTotal(data.cutting_out)) * 100).toFixed(2) + '%'
+                                                        : '0.00%'
+                                                    }}
+                                                    </td>                                                   
                                                     <td></td>                                                    
                                                 </tr>
                                             </template>
@@ -216,7 +255,7 @@
 
 <script>
 import { get } from 'jquery';
-
+import * as XLSX from "xlsx";
 
 export default {
     name: "ProductionDataBank",
@@ -318,9 +357,134 @@ export default {
         getShipQtyTotal(shipQty) {
             if (!shipQty || !shipQty.length) return 0;
             return shipQty.reduce((sum, item) => {
-                return sum + Number(item.received_qty || 0);
+                return sum + Number(item.shift_qty || 0);
             }, 0);
         },
+
+        exportExcel() {
+            if (!this.prodData || this.prodData.length === 0) {
+                $.notify("No data available for export", "error");
+                return;
+            }
+
+            // Prepare Excel data
+            const data = this.prodData.map((row, index) => {
+                const cuttingTotal   = this.getCuttingTotal(row.cutting_out);
+                const sewingInTotal  = this.getSewingInTotal(row.sewing_in);
+                const sewingOutTotal = this.getSewingOutTotal(row.sewing_out);
+                const washInTotal    = row.wash_in?.total || 0;
+                const washOutTotal   = row.wash_out?.total || 0;
+                const finishingIn    = this.getFinishingInTotal(row.finishing_in);
+                const finishingOut   = this.getFinishingOutTotal(row.finishing_out);
+                const shipQty        = this.getShipQtyTotal(row.challan);
+                const poQty          = row.po_qty || 0;
+
+                const orderToCutRatio  = poQty
+                    ? ((cuttingTotal / poQty) * 100).toFixed(2) + '%'
+                    : '0.00%';
+
+                const orderToShipRatio = poQty
+                    ? ((shipQty / poQty) * 100).toFixed(2) + '%'
+                    : '0.00%';
+
+                const cutToShipRatio   = cuttingTotal
+                    ? ((shipQty / cuttingTotal) * 100).toFixed(2) + '%'
+                    : '0.00%';
+
+                const targetLineName =
+                    row.sewing_in &&
+                    row.sewing_in.length &&
+                    row.sewing_in[0].pt_details &&
+                    row.sewing_in[0].pt_details.length
+                        ? row.sewing_in[0].pt_details[0].target_line_name
+                        : '';
+
+                return {
+                    "Month of Shipment Schedule": this.formatPoDate(row.po_ex_fty),
+                    "Buyer": row.b_shortname || "",
+                    "MBMOrderNo": row.order_code || "",
+                    "Group Qty": row.order_qty || "",
+                    "Brand": row.br_name || "",
+                    "Style No": row.stl_no || "",
+                    "Color": row.clr_name || "",
+                    "Country": row.cnt_name || "",
+                    "Contract/Po": row.po_no || "",
+                    "Finish Name": row.clr_addt_name || "",
+                    "Order Qty": row.po_qty || "",
+                    "FOB DATE": row.po_ex_fty || "",
+                    "Inspection Status / Date": row.audit_status || "",
+                    "Early Shipment": this.getMinus7Date(row.po_ex_fty) || "",
+                    "Planned Ship Date": this.getMinus7Date(row.po_ex_fty) || "",
+                    "Goods Status": shipQty > 0 ? "ShipOut" : "",
+                    "Actual Cutting Start Date": (
+                        row.cutting_out && row.cutting_out.length > 0
+                            ? row.cutting_out[0].prod_date
+                            : ""
+                    ),
+                    "Day Cutting": "",
+                    "Total Cutting": cuttingTotal,
+                    "Cutting Balance": poQty - cuttingTotal,
+                    "Cutting Balance 2": poQty
+                        ? (cuttingTotal / poQty).toFixed(2)
+                        : "0.00",
+                    "Line No": targetLineName,
+                    "Day Sew Input": "",
+                    "Total Sew Input": sewingInTotal,
+                    "Input Balance": cuttingTotal - sewingInTotal,
+                    "Day Sewing": "",
+                    "Total Sewing": sewingOutTotal,
+                    "Line WIP": sewingInTotal - sewingOutTotal,
+                    "Sewing Balance": (cuttingTotal - sewingInTotal) + (sewingInTotal - sewingOutTotal),
+                    "Wash Plan": "CE",
+                    "Day W. Send": "",
+                    "Total W. Send": washInTotal,
+                    "W. Send Balance": sewingOutTotal - washInTotal,
+                    "Day W. Receive": "",
+                    "Total Wash Receive": washOutTotal,
+                    "Wash WIP": washInTotal - washOutTotal,
+                    "Day Finish Input": "",
+                    "Total Finish Input": finishingIn,
+                    "Day Finishing": "",
+                    "Total Finishing": finishingOut,
+                    "Finishing Balance": washOutTotal - finishingOut,
+                    "Finishing WIP": finishingIn - finishingOut,
+                    "Finishing Back-Log": sewingOutTotal - finishingOut - (finishingIn - finishingOut),
+                    "Actual Shipout Date": (row.challan && row.challan.length ? row.challan[0].challan_date : ""),
+                    "Ship Qty": shipQty,
+                    "Inspection Qty": shipQty,
+                    "Deviation of Shipment": shipQty - poQty,
+                    "Invoice No.": (
+                        row.invoice && row.invoice.length
+                            ? row.invoice.map(inv => inv.invoice_no).join(', ')
+                            : ""
+                    ),
+                    "Finishing Goods": shipQty > 0 ? 0 : finishingOut,
+                    "Day OP Total": "",
+                    "2nd Quality Ship Qty": finishingOut - shipQty,
+                    "Order To Cut Ratio": orderToCutRatio,
+                    "Order To Ship Ratio": orderToShipRatio,
+                    "Cut To Ship Ratio": cutToShipRatio,
+                    "Remarks": ""
+                };
+            });
+
+            // Create worksheet and workbook
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Production Data Bank");
+
+            // Auto column width
+            const firstRow = data[0] || {};
+            const colWidths = Object.keys(firstRow).map(key => ({
+                wch: Math.max(15, String(key).length + 2)
+            }));
+            worksheet["!cols"] = colWidths;
+
+            // Generate Excel file
+            const fileName = `ProductionDataBank_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        }
+
     }
 }
 </script>

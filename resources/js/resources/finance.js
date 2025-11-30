@@ -50,3 +50,4 @@ Vue.component('po-audit', require('./../components/Finance/PO/Audit.vue').defaul
 Vue.component('audited-po', require('./../components/Finance/PO/AuditedPo.vue').default); 
 Vue.component('service-bill-audit', require('../components/Finance/ServiceBill/Audit.vue').default);
 Vue.component('service-bill-audited', require('../components/Finance/ServiceBill/Audited.vue').default);
+Vue.component('operational-kpi', require('./../components/Finance/OperationalReport/OperationalKPI.vue').default);

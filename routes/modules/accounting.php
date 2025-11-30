@@ -419,6 +419,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('income-statement-report','Myaccounting\IncomeStatementReportController@index');
     Route::get('income-statement-report-data','Myaccounting\IncomeStatementReportController@report_data');
 
+    //Operational KPI
+    Route::get('operational-kpi-report','Myaccounting\OperationalKPIReportController@index');
+    Route::get('operational-kpi-report-data','Myaccounting\OperationalKPIReportController@report_data');
 
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');

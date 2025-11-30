@@ -2363,7 +2363,7 @@ class OrderController extends Controller
     public function costingView($id, $view_type)
     {
         $data = $this->bomCostingProcess($id);
-        // dd($data);
+        
         if($data['type'] == 'error') {
             return $data;
         }
@@ -2449,10 +2449,16 @@ class OrderController extends Controller
             // dd($poBomNCosting);
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
-                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
+                ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty',
+                    DB::raw("
+                        COALESCE(AVG(psd.pi_unit_consumption), pd.consumption) AS consumption
+                    ")
+                )
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
+                ->leftJoin('cm_pi_size_details as psd', 'pd.id', 'psd.cm_pi_details_id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
+                ->groupBy('pd.mr_order_bom_costing_booking_id')
                 ->get();
             $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone
             $getConePiDetails = [];
@@ -2465,7 +2471,6 @@ class OrderController extends Controller
                     ->selectRaw("cps.pi_unit_consumption,cps.pi_price,t.length,cps.cm_pi_details_id,cps.pi_qty,cps.pi_value,cps.clr_id,pd.mr_order_bom_costing_booking_id as bom_id")
                     ->orderBy('cps.id','asc')
                     ->get();
-                // dd($pi_details);
                 $count_color = $pi_details->pluck('clr_id')->unique()->filter()->count();
                 if($count_color > 0)
                 {

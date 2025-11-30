@@ -228,6 +228,7 @@ class AttModifyProcessController extends Controller
 
     public function process(Request $request)
     {
+        // dd($request->all());
         $unitId = $request->unit_id;
         $month = $request->month_year;
         $monthlyWeek = $this->getMonthWeeksDayBased($month);
@@ -236,7 +237,8 @@ class AttModifyProcessController extends Controller
         $limit = 50; // chunk size
         $otHour = $request->ot_hour ?? 0;
         $generalDayOtHour = $request->general_day_ot_hour ?? 0;
-        $maxFullOt = (8+$generalDayOtHour)??0;
+        // $fullDayOtHour = $request->full_day_ot_hour ?? 0;
+        $maxFullOt = $request->full_day_ot_hour ?? 0; // (8+$generalDayOtHour)??0;
         /*$request->general_days = DB::table('hr_yearly_holiday_planner')
             ->where('hr_yhp_unit', $request['unit_id'])
             ->where('hr_yhp_dates_of_holidays', 'LIKE', $request['month_year'].'%')
@@ -259,7 +261,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 100)
+            // ->where('as_id', 32607)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -273,7 +275,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 100)
+        // ->where('as_id', 32607)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -344,7 +346,7 @@ class AttModifyProcessController extends Controller
             // dd($userIds);
             $userKeyWise = collect($usersQuery)->keyBy('as_id');
             // get general holiday
-            $otEmpDays = [];
+            /*$otEmpDays = [];
             if(!empty($request->general_days)) {
                 $otEmpDays = DB::table('holiday_roaster')
                     ->select('as_id as associate_id', 'date')
@@ -355,7 +357,7 @@ class AttModifyProcessController extends Controller
                     ->map(function ($dates) {
                         return $dates->pluck('date', 'date')->toArray();
                     });
-            }
+            }*/
             $generalEmpDays = [];
             if($unitId == 1) {
                 $generalEmpDays = DB::table('holiday_roaster')
@@ -368,19 +370,18 @@ class AttModifyProcessController extends Controller
                     ->map(function ($dates) {
                         return $dates->pluck('date', 'date')->toArray();
                     });
-
-                $otEmpDays = DB::table('holiday_roaster')
-                    ->select('as_id as associate_id', 'date')
-                    ->whereIn('as_id', $associateIds)
-                    ->whereBetween('date', [$date, $endDate])
-                    ->where('remarks', 'OT')
-                    ->get()
-                    ->groupBy('associate_id')
-                    ->map(function ($dates) {
-                        return $dates->pluck('date', 'date')->toArray();
-                    });
             }
-            // dd($generalEmpDays);
+            $otEmpDays = DB::table('holiday_roaster')
+                ->select('as_id as associate_id', 'date')
+                ->whereIn('as_id', $associateIds)
+                ->whereBetween('date', [$date, $endDate])
+                ->where('remarks', 'OT')
+                ->get()
+                ->groupBy('associate_id')
+                ->map(function ($dates) {
+                    return $dates->pluck('date', 'date')->toArray();
+                });
+            // dd($generalEmpDays, $otEmpDays);
             $table_columns = Schema::getColumnListing($tableName);
             $exclude_columns = ['id'];
             $select = array_diff($table_columns, (array) $exclude_columns);
@@ -389,7 +390,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 100)
+                // ->where('as_id', 32607)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -406,7 +407,7 @@ class AttModifyProcessController extends Controller
                             return $dateBills->pluck('amount', 'bill_type');
                         });
                 });
-            // dd($getBill);
+            // dd($getAttendace);
             $insertData = [];
             foreach ($getAttendace as $userId => $userAtt) {
                 // Ensure array of objects (avoid collection overhead)
@@ -462,7 +463,8 @@ class AttModifyProcessController extends Controller
                         $finalAtt = $userAtt;
                     } else {
                         // --- Sort by OT DESC ---
-                        usort($userAtt, fn($a, $b) => $b->ot_hour <=> $a->ot_hour);
+                        // usort($userAtt, fn($a, $b) => $b->ot_hour <=> $a->ot_hour);
+                        usort($userAtt, fn($a, $b) => $a->ot_hour <=> $b->ot_hour);
                         if ($totalDays === 0) continue;
 
                         // weekly calculate
@@ -472,7 +474,8 @@ class AttModifyProcessController extends Controller
 
                         $allowMonthlyDays = $maxMonthlyDays;
                         $allowWeeklyDays = $maxWeeklyDays;
-
+                        // $monthlyWeek = [$monthlyWeek[2]];
+                        // dd($monthlyWeek);
                         foreach ($monthlyWeek as $wKey => $week) {
                             $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
                             $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
@@ -483,8 +486,35 @@ class AttModifyProcessController extends Controller
                             
                             $allowWeekDays = min($allowWeeklyDays, max(0, $allowMonthlyDays));
 
+                            // check full day ot exists
+                            if(isset($otEmpDays[$userInfo['associate_id']])) {
+                                $priorityAtt = collect($weeklyAtt)->whereIn('in_date', array_values($otEmpDays[$userInfo['associate_id']]))->sortByDesc('ot_hour')->values();
+                                if(count($priorityAtt) > 0) {
+                                    $normalAtt = collect($weeklyAtt)->whereNotIn('in_date', array_values($otEmpDays[$userInfo['associate_id']]))->sortBy('ot_hour')->values();
+                                    $weeklyAtt = $priorityAtt->merge($normalAtt)->values();
+                                }
+                            }
+                            /*if (isset($otEmpDays[$userInfo['associate_id']]) && !empty($otEmpDays[$userInfo['associate_id']])) {
+                                $specialDates = array_values($otEmpDays[$userInfo['associate_id']]); // preserve order from array
+                                $specialLookup = array_flip($specialDates); // date => index
+
+                                // priority items sorted by the index of date in $specialDates
+                                $priorityAtt = $weeklyAtt
+                                    ->filter(fn($r) => in_array($r['in_date'], $specialDates))
+                                    ->sortBy(fn($r) => $specialLookup[$r['in_date']] ?? PHP_INT_MAX)
+                                    ->values();
+
+                                if ($priorityAtt->isNotEmpty()) {
+                                    $normalAtt = $weeklyAtt
+                                        ->reject(fn($r) => in_array($r['in_date'], $specialDates))
+                                        ->values();
+
+                                    $weeklyAtt = $priorityAtt->concat($normalAtt)->values();
+                                }
+                            }*/
+
                             foreach ($weeklyAtt as $key => $attData) {
-                                $gFullDayOtFlag = false;
+                                $fullDayOtFlag = false;
                                 $limitAllow = false;
                                 $ot = (float) $attData->ot_hour;
                                 $attData->o_time = $attData->out_time;
@@ -508,12 +538,13 @@ class AttModifyProcessController extends Controller
 
                                 // allow days 
                                 if($remainingOt > 0 && $allowWeekDays > 0) {
-                                    if($ot < $remainingOt) {
+                                    if($ot <= $remainingOt && $ot > $otHour) {
                                         $limitAllow = true;
                                         $allowWeekDays = max(0, $allowWeekDays - 1);
                                         $allowMonthlyDays = max(0, $allowMonthlyDays - 1);
                                     }
                                 }
+                                
                                 // --- Max OT Hour Limitation ---
                                 if ($request->max_ot_hour > 0 && $attData->ot_hour > $request->max_ot_hour && $gOtDay == 0) {
                                     $attData->ot_hour = $request->max_ot_hour;
@@ -522,6 +553,7 @@ class AttModifyProcessController extends Controller
 
                                 // Determine allowed OT for the day
                                 $dayOt = $attData->ot_hour;
+
                                 if ($attData->ot_hour > $perDayOt && $limitAllow == false) {
                                     $dayOt = (round($perDayOt) > $remainingOt)
                                         ? floor($perDayOt * 2) / 2
@@ -536,11 +568,18 @@ class AttModifyProcessController extends Controller
                                         }
                                     }
                                 }
+                                // check exists then ot hour
+                                if($dayOt > $otHour && $allowWeekDays == 0 && $limitAllow == false) {
+                                    $dayOt = $otHour;
+                                }
 
                                 // Apply general day logic if applicable
-                                if (isset($request->general_days[$attData->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$attData->in_date]))) {
+                                if (isset($request->general_days[$attData->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$attData->in_date])) || $gOtDay == 1) {
                                     if ($gOtDay == 1) {
-                                        $gFullDayOtFlag = true;
+                                        if($maxFullOt == 0) { // full ot == 0 then weekend
+                                            continue;
+                                        }
+                                        $fullDayOtFlag = true;
                                         $dayOt = min($attData->ot_hour, $maxFullOt);
                                     } else {
                                         $dayOt = min($dayOt, $generalDayOtHour);
@@ -550,21 +589,34 @@ class AttModifyProcessController extends Controller
 
                                 // Limit by remaining OT
                                 $dayOt = min($dayOt, $remainingOt);
-
+                                
                                 // Calculate out time
                                 $hours = floor($dayOt);
                                 $minutes = round(($dayOt - $hours) * 60);
                                 if ($minutes == 0) {
                                     $minutes = rand(0, 8); // slight randomness if zero
                                 }
-                                if ($gFullDayOtFlag) {
-                                    $hours = $generalDayOtHour;
-                                }
-
+                                
                                 // Set out time if changed
 
                                 if ($dayOt != $ot) {
-                                    $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                    if ($fullDayOtFlag) {
+                                        // check break time
+                                        $modifyFullDayOt = 0;
+                                        if($hours == 8) {
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                        } elseif($hours < 8 && $hours > 4) {
+                                            $minutes = $attData->break_minute;
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_start)));
+                                        } else if($hours > 8) {
+                                            $hours = $hours - 8;
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                        } else {
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_start)));
+                                        }
+                                    }else {
+                                        $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                    }
                                 }
 
                                 // Update final values
@@ -593,6 +645,7 @@ class AttModifyProcessController extends Controller
                         usort($finalAtt, fn($a, $b) => strcmp($a->in_date, $b->in_date));
                     }
                 }
+                // dd($finalAtt);
                 // calculate tiffin/dinner/night
                 foreach ($finalAtt as &$attF) {
                     $attF->unit_id = $userInfo['as_unit_id'];

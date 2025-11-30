@@ -97,11 +97,12 @@ class TrackingController extends Controller
                 mb.b_shortname,
                 mc.cnt_name,
                 mmc.clr_name,
+                mmc.clr_addt_name,
                 ms.se_name,
                 mst.stl_no,
                 mbr.br_name,
                 CASE 
-                    WHEN mpo.audit_status = 1 THEN 'Audit'
+                    WHEN mpo.audit_status = 2 THEN 'Audit'
                     ELSE 'Not Audit'
                 END AS audit_status
             ")
@@ -163,23 +164,35 @@ class TrackingController extends Controller
          * 3) Get Challan data once
          *    - Ensure index: pr_challan_child_general.po_id, pr_challan_master.challan_date
          */
-        $challans = DB::table('mbm_production.pr_challan_child_general as pccg')
-            ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pccg.pr_challan_master_id')
-            ->whereIn('pccg.po_id', $poIds)
+        $challans = DB::table('mbm_production.pr_challan_child as pcc')
+            ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+            ->whereIn('pcc.po_id', $poIds)
             ->select(
-                'pccg.po_id',    
-                'pccg.po_qty',
-                'pccg.shift_qty',
-                'pccg.received_qty',
+                'pcc.po_id',    
+                'pcc.shift_qty',
                 'pcm.challan_no',
                 'pcm.challan_date'
             )
-            ->orderBy('pccg.po_id')
+            ->orderBy('pcc.po_id')
             ->orderBy('pcm.challan_date', 'asc')
             ->get();
 
         $challanGroupedByPo = $challans->groupBy('po_id');
 
+        $invoice = DB::table('mbmcomm.export_child_po_info as eci')
+            ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'eci.export_master_id')
+            ->whereIn('eci.mr_purchase_order_id', $poIds)
+            ->select(
+                'eci.mr_purchase_order_id',
+                'em.invoice_no',
+                'em.invoice_date'
+            )
+            ->orderBy('eci.mr_purchase_order_id')
+            ->orderBy('em.invoice_date', 'asc')
+            ->get();
+
+        $invoiceGroupedByPo = $invoice->groupBy('mr_purchase_order_id');
+        
         /**
          * 4) Wash data – PRELOAD master info in one query to avoid N+1
          */
@@ -466,7 +479,7 @@ class TrackingController extends Controller
         /**
          * 5) Build final structure
          */
-        $result = $pos->map(function ($po) use ($groupedByPo, $normalizeStatus, $mapRowWithPt, $challanGroupedByPo, $finalWash) {
+        $result = $pos->map(function ($po) use ($groupedByPo, $normalizeStatus, $mapRowWithPt, $challanGroupedByPo, $finalWash, $invoiceGroupedByPo) {
             $poProductions = $groupedByPo->get($po->po_id, collect());
             $poFinalWash   = $finalWash[$po->po_id] ?? ['IN' => ['values' => [], 'total' => 0], 'OUT' => ['values' => [], 'total' => 0]];
 
@@ -505,6 +518,7 @@ class TrackingController extends Controller
                 'b_shortname'        => $po->b_shortname,
                 'cnt_name'           => $po->cnt_name,
                 'clr_name'           => $po->clr_name,
+                'clr_addt_name'      => $po->clr_addt_name,
                 'se_name'            => $po->se_name,
                 'stl_no'             => $po->stl_no,
                 'br_name'            => $po->br_name,
@@ -518,7 +532,8 @@ class TrackingController extends Controller
                 'finishing_out' => $finishingOutRows->map($mapRowWithPt)->values(),
                 'challan'       => $challanGroupedByPo->get($po->po_id, collect()),
                 'wash_in'       => $poFinalWash['IN'],
-                'wash_out'      => $poFinalWash['OUT']
+                'wash_out'      => $poFinalWash['OUT'],
+                'invoice'       => $invoiceGroupedByPo->get($po->po_id, collect())
             ];
         });
 

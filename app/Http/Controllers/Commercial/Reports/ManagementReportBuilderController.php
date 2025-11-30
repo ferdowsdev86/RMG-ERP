@@ -5876,12 +5876,8 @@ class ManagementReportBuilderController extends Controller
                             "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
                         );
                 })
-                /*->when(!empty($getInvoicePoIds), function ($q) use ($getInvoicePoIds) {
-                    $q->whereNotIn('p.po_id', $getInvoicePoIds);
-                })*/
-                // ->where('p.po_no', '90224-55')
+                
                 ->whereBetween('a.created_at', [$fromLogDate, $toLogDate])
-                // ->whereDate('a.created_at', '>', $lastRunDate)
                 ->havingRaw("
                     (
                         (
@@ -6001,11 +5997,19 @@ class ManagementReportBuilderController extends Controller
             $decreasePoData = collect($getPOStageData)->whereNotIn('po_id', $allPoIds)->values();
 
             $increaseInvData = collect($getInvData)->whereIn('po_id', $allPoIds)->values();
+            $sortedInceInv = $increaseInvData->sortBy(function($r){
+                return $r->old_expected_date 
+                    ? strtotime($r->old_expected_date) 
+                    : PHP_INT_MAX;
+            })->values();
             $decreaseInvData = collect($getInvData)->whereNotIn('po_id', $allPoIds)->values();
+            
             // dd($decreaseInvData);
             // value
             $increase_po_value  = $increasePoData->sum('total_value');
             $increase_inv_value = $increaseInvData->sum('total_value');
+            $increase_overdue_value = $increaseInvData->where('old_expected_date', '<', $request->from_date)->sum('total_value');
+            $increase_earlier_value = $increaseInvData->where('old_expected_date', '>', $request->to_date)->sum('total_value');
 
             $decrease_po_value  = $decreasePoData->sum('total_value');
             $decrease_inv_value = $decreaseInvData->sum('total_value');
@@ -6013,12 +6017,14 @@ class ManagementReportBuilderController extends Controller
             $increaseData = [
                 'name'          => 'Increase value',
                 'po_stage'      => $increasePoData,
-                'invoice_stage' => $increaseInvData,
+                'invoice_stage' => $sortedInceInv->values(),
                 'po_value'      => round($increase_po_value, 2),
                 'invoice_value' => round($increase_inv_value, 2),
                 'total_value'   => round($increase_po_value + $increase_inv_value, 2),
+                'overdue_value' => round($increase_overdue_value, 2),
+                'earlier_value' => round($increase_earlier_value, 2),
             ];
-
+            // dd($increaseData['invoice_stage']);
             $decreaseData = [
                 'name'          => 'Decrease value',
                 'po_stage'      => $decreasePoData,

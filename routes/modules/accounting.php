@@ -381,6 +381,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('grn-journal/{id}','Myaccounting\FixedAssets\CWIPGRNController@grnJournal');
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
+    Route::get('asset-report','Myaccounting\FixedAssets\AssetController@assetReport');
+    Route::get('asset-report-data','Myaccounting\FixedAssets\AssetController@assetReportData');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
     Route::post('major-category-save','Myaccounting\FixedAssets\AssetController@majorCategorySave');
     Route::post('minor-category-save','Myaccounting\FixedAssets\AssetController@minorCategorySave');

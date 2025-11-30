@@ -230,6 +230,8 @@
                                   : batchDetails.depreciation_start_date
                               }}
                             </td>
+                            <td></td>
+                            <td></td>
                           </tr>
                         </tbody>
                       </table>
@@ -237,6 +239,12 @@
                         class="col-md-12 table-rsponsive p-0"
                         style="height: 500px; overflow-y: scroll"
                       >
+                        <a
+                          :href="`/accounting/print-fixed-asset-barcodes/${batchDetails.id}?product_id=${batchDetails.product_id}`"
+                          class="btn btn-primary"
+                          target="_blank"
+                          >Generate Barcode</a
+                        >
                         <table
                           class="table table-bordered table-sm"
                           style="width: auto; margin: 0 auto"

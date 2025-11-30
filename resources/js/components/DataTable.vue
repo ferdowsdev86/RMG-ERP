@@ -341,6 +341,21 @@
                     </template>
                   </th>
                 </tr>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td class="text-center">{{ total_qty }}</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
               </thead>
               <tbody>
                 <loader v-if="options.loader" :columns="columns" />
@@ -869,7 +884,11 @@ export default {
   created() {
     this.columns = this.columns;
   },
-  computed: {},
+  computed: {
+    total_qty() {
+      return this.options.responseData.reduce((sum, item) => sum + Number(item.qty), 0);
+    },
+  },
   methods: {
     update(callback) {
       if (typeof callback === "function") {

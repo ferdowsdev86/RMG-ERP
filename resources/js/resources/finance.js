@@ -23,6 +23,7 @@ Vue.component('monthly-budget-report', require('./../components/Finance/MonthlyB
 Vue.component('cwip-to-asset-list', require('./../components/Finance/CWIPToAsset/Index.vue').default);
 Vue.component('cwip-to-asset-report', require('./../components/Finance/CWIPToAsset/Report.vue').default);
 Vue.component('asset-list', require('./../components/Finance/Asset/Index.vue').default);
+Vue.component('asset-report', require('./../components/Finance/Asset/Report.vue').default);
 Vue.component('asset-category', require('./../components/Finance/Asset/Category.vue').default);
 Vue.component('asset-category-report', require('./../components/Finance/Asset/CategoryReport.vue').default);
 Vue.component('cwip-grn-list', require('./../components/Finance/GRN/Index.vue').default);

@@ -316,7 +316,7 @@
                                                                             <span class="text-black">Clone</span>
                                                                         </a>
 
-                                                                        <template v-if="![2,3].includes(parseInt(row.challan_type))">
+                                                                        <template v-if="![2,3,4].includes(parseInt(row.challan_type))">
                                                                             <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                                 <span class="text-black">Edit </span>

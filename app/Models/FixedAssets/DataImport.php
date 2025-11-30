@@ -20,6 +20,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
         $products = DB::table('pms.products')->whereIn('id', $product_ids)->get()->keyBy('id');
         foreach ($rows as $row) {
             // dd($row);
+            //product_id, assign_date, value, subject_type 
             if($row->subject_id && $row->product_id && $row->major_code && $row->minor_code){
                 if($row->type == 'floor'){
                     $subject_type = 'App\Models\Hr\Floor';
@@ -71,6 +72,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                     // dd($row->associate_id, $user->id);
                     $purchase_date = $row->purchase_date; //Date::excelToDateTimeObject($row->purchase_date)->format('Y-m-d');
                     $assign_date = $row->assign_date; //Date::excelToDateTimeObject($row->assign_date)->format('Y-m-d');
+//major_code,minor_code,product_id,subject_type,subject_id,purchase_date,assign_date,depreciation_start_date,cost_centre_id,depreciation_rate,expense_account_id,accumulated_account_id,cwip_account_id,asset_account_id,unit_id,product_unit_id,qty,value,price,hr_location_id
                     $qry = new FixedAssetBatch;
                     $qry->product_id  = $row->product_id;//
                     $qry->subject_type = $subject_type;//

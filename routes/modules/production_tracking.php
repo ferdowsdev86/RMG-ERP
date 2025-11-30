@@ -304,8 +304,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
 
     Route::get('po-production-tracking', 'TrackingController@poProductionGet');
     Route::post('po-production-tracking', 'TrackingController@poProductionPost');
-    // Route::post('production-data-bank-list','TrackingController@productionDataBankList');
-    Route::get('production-data-bank-list','TrackingController@productionDataBankList');
+    Route::post('production-data-bank-list','TrackingController@productionDataBankList');
+    // Route::get('production-data-bank-list','TrackingController@productionDataBankList');
     Route::get('production-data-bank','TrackingController@productionDataBank');
 
     Route::resource('laysheet','LaysheetController');

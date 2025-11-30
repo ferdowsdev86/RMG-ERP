@@ -115,6 +115,8 @@ class AssetController extends Controller
 
     public function assetReport(){
         $data['units'] = unit_by_id();
+        $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
+        $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
         return view('accounting.backend.pages.fixedAssets.asset.report', compact('data'));
     }
 
@@ -150,8 +152,29 @@ class AssetController extends Controller
     }
 
     public function dataTable(Request $request){
+        // dd($request->all());
+        $hr_floor_id = $prod_id = "";
+        if($request->filter){
+            $subj_name = isset(json_decode($request->filter)->subject_id) ? json_decode($request->filter)->subject_id : '';
+            $prod_name = isset(json_decode($request->filter)->product) ? json_decode($request->filter)->product : '';
+            if($subj_name){
+                $subj_qry = DB::table('hr_floor')->where('hr_floor_name', 'like', '%'.$subj_name.'%')->first();
+                $hr_floor_id = $subj_qry ? $subj_qry->hr_floor_id : "";   
+            }
+
+            if($prod_name){
+                $prod_qry = DB::table('pms.products')->where('name', $prod_name)->first();
+                $prod_id = $prod_qry ? $prod_qry->id : "";
+            }
+        }
         // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
         $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
+                ->when($hr_floor_id, function($q) use ($hr_floor_id){
+                    $q->where('subject_id', $hr_floor_id);
+                })
+                ->when($prod_id, function($q) use ($prod_id){
+                    $q->where('product_id', $prod_id);
+                })
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){

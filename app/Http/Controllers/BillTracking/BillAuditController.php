@@ -547,7 +547,9 @@ class BillAuditController extends Controller
                     $getProcess = BillReceive::getBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }
+                
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
+                // dd($approvalProcessKeys);
                 $bill_status = $request->status;
                 if($approval->status == MrCommonApproval::STATUS_APPROVED) {
                     $finalFlag = 0;
@@ -561,7 +563,7 @@ class BillAuditController extends Controller
 
                         $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                         $current_process = $approvalProcess[$current_permission];
-                        // dd($current_process);
+                        dd($current_process);
 
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head','TT Audit Head'])) {
                             $bl_status = "";

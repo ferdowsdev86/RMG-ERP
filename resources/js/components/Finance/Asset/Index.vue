@@ -99,12 +99,8 @@
                           <tr>
                             <td><b>Batch No.</b></td>
                             <td>{{ batchDetails.batch }}</td>
-                            <td><b>Reference No.</b></td>
-                            <td>
-                              <!-- {{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no }} -->
-                            </td>
                             <td><b>Product</b></td>
-                            <td>
+                            <td colspan="3">
                               {{ batchDetails.product.name }}
                               <!-- {{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_product.name }} -->
                             </td>
@@ -149,9 +145,25 @@
                                 "
                                 >Line</span
                               >
+                              <span
+                                v-else-if="
+                                  batchDetails.subject_type
+                                    ? batchDetails.subject_type.replace(/\\/g, '-') ==
+                                      'App-Models-Hr-Floor'
+                                    : ''
+                                "
+                                >Floor</span
+                              >
                             </td>
                             <td>
-                              <b>Assign To ({{ batchDetails.version }})</b>
+                              <b
+                                >Assign To
+                                {{
+                                  batchDetails.version
+                                    ? "(" + batchDetails.version + ")"
+                                    : ""
+                                }}</b
+                              >
                             </td>
                             <td>
                               <span
@@ -180,6 +192,14 @@
                                 "
                                 >{{ batchDetails.subject.hr_line_name }} |
                                 {{ batchDetails.subject.floor.hr_floor_name }}</span
+                              >
+                              <span
+                                v-else-if="
+                                  batchDetails.subject_type &&
+                                  batchDetails.subject_type.replace(/\\/g, '-') ==
+                                    'App-Models-Hr-Floor'
+                                "
+                                >{{ batchDetails.subject?.hr_floor_name }}</span
                               >
                             </td>
                             <td></td>

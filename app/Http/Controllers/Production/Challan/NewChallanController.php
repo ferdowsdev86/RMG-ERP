@@ -567,7 +567,7 @@ class NewChallanController extends Controller
 
             if ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1) {
                 // Sum transferable_qty from rolls
-                $transfer_qty = collect($request->rolls)->sum('transferable_qty');
+                $transfer_qty = collect($request->rolls)->sum('transfer_qty');
             } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2) {
                 // Sum transfer_qty from accessories
                 $transfer_qty = collect($request->accessories)->sum('transfer_qty');

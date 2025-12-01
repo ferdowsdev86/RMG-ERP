@@ -64,11 +64,11 @@
                                             <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.po_qty }}</td>
                                             <td :class="Number(po.wash_receive_qty) > Number(po.cut_qty) || Number(po.wash_delivery_qty) > Number(po.cut_qty) ? 'bg-danger' : ''">{{ po.cut_qty }}</td>
-                                            <td>
-                                                <input type="text" v-model="po.wash_receive_qty" class="form-control text-center">
+                                            <td class="table-success">
+                                                <input type="text" v-model="po.wash_receive_qty" class="form-control text-center bg-white">
                                             </td>
-                                            <td>
-                                                <input type="text" v-model="po.wash_delivery_qty" class="form-control text-center">
+                                            <td  class="table-info">
+                                                <input type="text" v-model="po.wash_delivery_qty" class="form-control text-center bg-white">
                                             </td>
                                             <td>
                                                 <button type="button" class="btb btn-sm btn-success" @click="saveInfo(po)">Save</button>

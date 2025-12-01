@@ -294,7 +294,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "Group-Income-Statement-Report.xls";
+            a.download = (report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_short_name : '')+"-Operational-KPI-Report.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

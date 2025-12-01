@@ -563,13 +563,16 @@ class BillAuditController extends Controller
 
                         $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                         $current_process = $approvalProcess[$current_permission];
-                        // dd($current_process);
+                        // dd($current_permission);
 
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head','TT Audit Head'])) {
                             $bl_status = "";
+                            $step_up = "";
+                            // dd($current_process);
+                            // dd($billReceive, $current_process);
                             //if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit','TT Audit Head'])) {
-                                if($current_process->max_amount > 0) {
-                                    if(($billReceive->currency == 2 && $billReceive->amount > $current_process->max_amount) || ($billReceive->root_currency == 1 && $billReceive->usd_amount > $current_process->max_amount)){
+                                if($current_process->audit_head_max_amount > 0) {
+                                    if(($billReceive->currency == 2 && $billReceive->amount > $current_process->audit_head_max_amount) || ($billReceive->root_currency == 1 && $billReceive->usd_amount > $current_process->audit_head_max_amount)){
                                         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                         $nextProcess = $approvalProcess[$nextPermission];
                                         $billReceive->status = 52;
@@ -586,10 +589,10 @@ class BillAuditController extends Controller
 
                                 $bl_status = $billReceive->status;
                                 // dd($billReceive->status, $billReceive->tt_rtgs);
-                                // dd($current_process->max_amount, $billReceive->currency, $billReceive->amount, $billReceive->root_currency, $billReceive->usd_amount, $billReceive->status);
+                                // dd($current_process->audit_head_max_amount, $billReceive->currency, $billReceive->amount, $billReceive->root_currency, $billReceive->usd_amount, $billReceive->status);
 
                                 if($billReceive->tt_rtgs == 2){
-                                    if($current_process->max_amount > 0) {
+                                    if($current_process->audit_head_max_amount > 0) {
 
                                     } else {
                                         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
@@ -602,7 +605,7 @@ class BillAuditController extends Controller
                                     $comment = 'Approved And Sent For Settlement';
                                 } else {
                                     if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit'])) {
-                                        $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3];
+                                        $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+ ($bl_status == 52 ? 2 : 3)];
                                         $nextProcess = $approvalProcess[$nextPermission];
                                     } elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit'])) {
                                         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
@@ -613,49 +616,6 @@ class BillAuditController extends Controller
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                     $comment = 'Approved And Sent For Finance Approval';    
                                 }
-
-                                // dd($billReceive->status);
-
-                                // $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
-                                // $current_process = $approvalProcess[$current_permission];
-                                // if($billReceive->tt_rtgs == 2){
-                                //     if($current_process->max_amount > 0) {
-                                //         if(($billReceive->currency == 1 && $billReceive->amount > $current_process->max_amount) || ($billReceive->root_currency == 1 && $billReceive->usd_amount > $current_process->max_amount)){
-                                //             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
-                                //             $nextProcess = $approvalProcess[$nextPermission];
-                                //             $billReceive->status = 52;
-                                //         } else {
-                                //             $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
-                                //             $nextProcess = $approvalProcess[$nextPermission];
-                                //             $billReceive->status = 9;
-                                //         }
-                                //     } else {
-                                //         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
-                                //         $nextProcess = $approvalProcess[$nextPermission];
-                                //         $billReceive->status = 9;
-                                //     }
-
-                                //     $notification_data['url'] = url('/accounting/bill-tracking-approval');
-                                //     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                                //     $comment = 'Approved And Sent For Settlement';
-                                // }  else {
-                                //     $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
-                                //     $nextProcess = $approvalProcess[$nextPermission];
-                                //     $billReceive->status = BillReceive::STATUS_SENT_TO_FINANCE;
-
-                                //     $notification_data['url'] = url('/accounting/service-bill-adjustment');
-                                //     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                                //     $comment = 'Approved And Sent For Finance Approval';
-                                // }
-                            // } elseif(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit Head','Bill Approval Audit Head','Courier Document Audit','TT Audit Head'])) {
-                            //     $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
-                            //     $nextProcess = $approvalProcess[$nextPermission];
-                            //     $billReceive->status = auth()->user()->canany(['TT Audit Head']) ?  9 : BillReceive::STATUS_SENT_TO_FINANCE;
-
-                            //     $notification_data['url'] = url('/accounting/service-bill-adjustment');
-                            //     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                            //     $comment = 'Approved And Sent For Finance Approval';
-                            // }
                         } else {
                             $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                             $current_process = $approvalProcess[$current_permission];
@@ -765,7 +725,8 @@ class BillAuditController extends Controller
                             }
 
                             // dd($billReceive->status, BillReceive::STATUS_SENT_TO_FINANCE);
-                            if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE )
+                            if(in_array($billReceive->status, [BillReceive::STATUS_SENT_TO_FINANCE, 52]))
+                            // if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE)
                             {
                                 // dd(2);
                                 // dd($billReceive->subject->type);

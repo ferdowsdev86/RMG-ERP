@@ -765,12 +765,24 @@ class ReportBuilderController extends Controller
         $month = date('m', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
         
-        $modifyLogs = DB::table('hr_salary_modify_log')
+        /*$modifyLogs = DB::table('hr_salary_modify_log')
             ->whereIn('unit_id', $getUnitTable->keys())
             ->where('s_month', $month)
             ->where('s_year', $year)
             ->where('status', 2)
             ->pluck('unit_id')
+            ->toArray();*/
+        $modifyLogs = DB::table('hr_salary_modify_log as sml')
+            ->join('salary_audit as sa', function ($join) {
+                $join->on('sml.unit_id', '=', 'sa.unit_id')
+                     ->on('sml.s_month', '=', 'sa.month')
+                     ->on('sml.s_year', '=', 'sa.year');
+            })
+            ->whereIn('sml.unit_id', $getUnitTable->keys())
+            ->where('sml.s_month', $month)
+            ->where('sml.s_year', $year)
+            ->where('sml.status', 2)
+            ->pluck('sml.unit_id')
             ->toArray();
 
         foreach ($getUnitTable as $unitId => $table) {

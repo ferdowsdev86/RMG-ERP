@@ -126,11 +126,17 @@ class SummaryReportController extends Controller
             if(!empty($input['from_date'])) {
                 $month = date('m', strtotime($input['from_date']));
                 $year = date('Y', strtotime($input['from_date']));
-                $checkModifyAtt = DB::table('hr_salary_modify_log')
-                    ->where('unit_id', $request['unit'])
-                    ->where('s_month', $month)
-                    ->where('s_year', $year)
-                    ->where('status', 2)
+                
+                $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                    ->join('salary_audit as sa', function ($join) {
+                        $join->on('sml.unit_id', '=', 'sa.unit_id')
+                             ->on('sml.s_month', '=', 'sa.month')
+                             ->on('sml.s_year', '=', 'sa.year');
+                    })
+                    ->where('sml.unit_id', $request['unit'])
+                    ->where('sml.s_month', $month)
+                    ->where('sml.s_year', $year)
+                    ->where('sml.status', 2)
                     ->exists();
                 if($checkModifyAtt) {
                     $tableName = 'hr_att_modification AS a';
@@ -598,11 +604,17 @@ class SummaryReportController extends Controller
         if(!empty($input['from_date'])) {
             $month = date('m', strtotime($input['from_date']));
             $year = date('Y', strtotime($input['from_date']));
-            $checkModifyAtt = DB::table('hr_salary_modify_log')
-                ->where('unit_id', $input['unit'])
-                ->where('s_month', $month)
-                ->where('s_year', $year)
-                ->where('status', 2)
+            
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $input['unit'])
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
                 ->exists();
             if($checkModifyAtt) {
                 $tableName = 'hr_att_modification AS a';

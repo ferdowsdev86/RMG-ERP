@@ -380,7 +380,7 @@ class GSLChallanController extends Controller
         WHEN fcr.inv_yds > 0 THEN fcr.inv_yds
         ELSE '0' END) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
-        COALESCE(o.order_id,gio.order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
+        COALESCE(fcr.order_id,fcr.gi_order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
         null as os_order_id,null as os_order_code,
         null as season,
         COALESCE(o.order_code,gio.order_code) as order_code,

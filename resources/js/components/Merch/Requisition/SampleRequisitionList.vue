@@ -377,7 +377,7 @@
                                     <template  v-for="(stage, idx) in stagesArray">
                                     <tr :key="stage.key"  class="text-center" v-if="['Material Collection','Goods Collection','Pattern Collection','Buyer Submission'].includes(stage.name)">
                                       <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
-                                      <td class="font-weight-bold text-center">{{ stage.name }}</td>
+                                      <td class="font-weight-bold text-center">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
                                       <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
                                       <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
                                       <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>

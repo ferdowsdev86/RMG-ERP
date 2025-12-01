@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\StoreInventory\PiForwardingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
@@ -77,6 +78,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', PiForwardingController::class);
         Route::post('/return_to_merch', 'PiForwardingController@returnToMerch');
         Route::post('/sent_to_commercial', 'PiForwardingController@sentToCommercial');
+
+        Route::patch('/back-to-merchendiser/{pi}', [PiForwardingController::class, 'backToMerchendiser']);
     });
 
     Route::group(['prefix' => 'direct_gate_in'], function () {

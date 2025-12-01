@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Notifications\Commercial\PiReturn;
-use App\Models\Commercial\CmPiMaster;
-use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
-use DB, Auth;
+use Auth;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
+use App\Notifications\Commercial\PiReturn;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class PiForwardingController extends Controller
 {
@@ -303,8 +305,24 @@ class PiForwardingController extends Controller
     }
 
     public function showList()
-    {
-        
+    {    
         return view("store_inventory.pi.pi_list_new");
+    }
+
+    public function backToMerchendiser($piId)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table("cm_pi_master")->where("id", $piId)->update(['status' => 0]);
+
+            DB::commit();
+
+            return response()->json([], 204);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(["status" => "error", "message" => $exception->getMessage()]);
+        }
+        
     }
 }

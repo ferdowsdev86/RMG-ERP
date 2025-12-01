@@ -335,6 +335,7 @@ class sampleRequisitionController extends Controller
                         "requisition_date"  => date("Y-m-d"),
                         "stl_smv"           => $stl_smv,
                         "hr_unit_id"        => $req['unit_id'],
+                        "requisition_type"  => $req['requisition_type']??null,
                         "entry_user"        => auth()->user()->associate_id,
                         "sample_types"      => 2,
                         "tracking_status"   => 0,
@@ -395,6 +396,7 @@ class sampleRequisitionController extends Controller
                         "size"              => isset($order['size']) ? $order['size'] : '',
                         "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0,
+                        "requisition_type"  => $req['requisition_type']??null,
                         "log_history"       => SampleRequisition::LOG_HISTORY
                     ];
                     
@@ -479,13 +481,15 @@ class sampleRequisitionController extends Controller
         $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
         $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
         $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
-        $data['sizes'] = DB::table('cuttingedgedb.mr_product_size')
+        /*$data['sizes'] = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
             ->where('mr_product_pallete_name', '!=', '-')
             ->groupBy('mr_product_pallete_name')
             ->orderBy('mr_product_pallete_name', 'asc')
-            ->get();
+            ->get();*/
+        $data['sizes'] = [];
+
         return view("merch/sample/sample_requisition_new", compact('data'));
 
         $data["unit"] = collect(unit_by_id())
@@ -566,7 +570,7 @@ class sampleRequisitionController extends Controller
         $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
         $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
         $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
-        $data['sizes'] = DB::table('cuttingedgedb.mr_product_size')
+        $data['sizes'] = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
             ->where('mr_product_pallete_name', '!=', '-')
@@ -2119,5 +2123,60 @@ class sampleRequisitionController extends Controller
         $html = view("merch.reports.sample_table", compact("data"))->render();
 
         return $html;
+    }
+
+    public function tna_data(int $req_id)
+    {
+        $sampleReq = SampleRequisition::findOrFail($req_id);
+        
+        $invoice_data = DB::table('mr_sample_courier as c')
+        ->leftJoin('users as u','c.created_by','u.id')
+        ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
+        ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
+        ->get();
+
+        $log_history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+        if(!$invoice_data->isEmpty())
+        {
+            $invoiceItem = [
+                'name' => 'Invoice',
+                'date' => date('d-M-Y h:i A',strtotime($invoice_data->first()->created_at)),
+                'created_by' => $invoice_data->first()->name.' ('.$invoice_data->first()->associate_id.')',
+                'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number')->unique()->toArray())),
+            ];
+        }else{
+             $invoiceItem = [
+                'name' => 'Invoice',
+                'date' => null,
+                'created_by' => null,
+                'value' => null,
+            ];
+        }
+        $log_history['invoice'] = $invoiceItem;
+        $sampleReq->log_history =  $log_history;
+        return response()->json($sampleReq);
+    }
+
+    public function getBuyerSize($bId)
+    {
+        $getSize = DB::table('mr_product_size as ps')
+            ->select(DB::raw('MIN(ps.id) as id'), 'ps.mr_product_pallete_name as name')
+            ->leftJoin('mr_product_size_group as psg', 'ps.mr_product_size_group_id', 'psg.id')
+            ->where('psg.b_id', $bId)
+            ->whereNotNull('ps.mr_product_pallete_name')
+            ->where('ps.mr_product_pallete_name', '!=', '-')
+            ->groupBy('ps.mr_product_pallete_name')
+            ->orderBy('ps.mr_product_pallete_name', 'asc')
+            ->get();
+        if(count($getSize) == 0) {
+            $getSize = DB::table('mr_product_size')
+            ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
+            ->whereNotNull('mr_product_pallete_name')
+            ->where('mr_product_pallete_name', '!=', '-')
+            ->groupBy('mr_product_pallete_name')
+            ->orderBy('mr_product_pallete_name', 'asc')
+            ->get();
+        }
+        return $getSize;
     }
 }

@@ -1256,6 +1256,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');
     Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
     Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
+    Route::get('/requisition/get-buyer-wise-size/{buyer_id}', 'sampleRequisitionController@getBuyerSize');
     Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
     Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
@@ -1275,6 +1276,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
     Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
     Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
+    Route::get('/tna_data/{req_id}', 'sampleRequisitionController@tna_data');
 
 
 });

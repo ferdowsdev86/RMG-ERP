@@ -136,7 +136,7 @@
                           v-model="dt.color"
                           :options="dt.style_colors_json"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Color..."
                           multiple
                           style="width: 100px"
@@ -147,7 +147,7 @@
                           v-model="dt.supplier"
                           :options="suppliers"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Supplier..."
                           @input="getSupplierInfo(dt)"
                           style="width: 100px"
@@ -177,7 +177,7 @@
                           v-model="dt.fabric_content"
                           :options="dt.fabric_contents"
                           label="composition"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Fabric Content..."
                           style="width: 100px"
                         ></v-select>
@@ -196,7 +196,7 @@
                           v-model="dt.sample_type_id"
                           :options="buyerSampleTypes"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Sample..."
                           style="width: 100px"
                         ></v-select>
@@ -216,7 +216,7 @@
                           v-model="dt.size"
                           :options="sizes"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Size..."
                           style="width: 100px"
                         ></v-select>
@@ -226,7 +226,7 @@
                           v-model="dt.season"
                           :options="buyerSeasons"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Season..."
                           style="width: 100px"
                         ></v-select>

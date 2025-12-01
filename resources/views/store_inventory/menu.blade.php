@@ -605,5 +605,22 @@
         </li>
         @endif
 
+        @if (auth()->user()->canany(['Store Support']))
+        <li class="@if($segment1 == 'support') active @endif">
+            <a href="#order_sync" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+               <i class="las la-headset"></i>
+               <span>Support</span>
+               <i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+
+            <ul id="order_sync" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+               <li class="@if($segment2=='sync-order') active @endif">
+                    <a href="{{ url('support/sync-order') }}">
+                        <i class="las la-sync"></i> Sync Order
+                    </a>
+               </li>
+            </ul>
+        </li>
+        @endif
     </ul>
 </nav>

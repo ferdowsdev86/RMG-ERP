@@ -307,6 +307,7 @@ class sampleRequisitionController extends Controller
                         "size"              => isset($order['size']) ? $order['size'] : '',
                         "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0,
+                        "requisition_type"  => $req['requisition_type']??null,
                         "log_history"       => SampleRequisition::LOG_HISTORY
                     ];
                     

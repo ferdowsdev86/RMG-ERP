@@ -2038,11 +2038,13 @@ class sampleRequisitionController extends Controller
     public function tna_data(int $req_id)
     {
         $sampleReq = SampleRequisition::findOrFail($req_id);
+        
         $invoice_data = DB::table('mr_sample_courier as c')
-        ->join('users as u','c.created_by','u.id')
-        ->whereJsonContains('c.order_json_data->order_id', $sampleReq->order_id)
+        ->leftJoin('users as u','c.created_by','u.id')
+        ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
         ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
         ->get();
+
         $log_history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
         if(!$invoice_data->isEmpty())
         {
@@ -2050,7 +2052,7 @@ class sampleRequisitionController extends Controller
                 'name' => 'Invoice',
                 'date' => date('d-M-Y h:i A',strtotime($invoice_data->first()->created_at)),
                 'created_by' => $invoice_data->first()->name.' ('.$invoice_data->first()->associate_id.')',
-                'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number'))),
+                'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number')->unique()->toArray())),
             ];
         }else{
              $invoiceItem = [

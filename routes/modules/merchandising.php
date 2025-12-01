@@ -1275,6 +1275,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
     Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
     Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
+    Route::get('/tna_data/{req_id}', 'sampleRequisitionController@tna_data');
 
 
 });

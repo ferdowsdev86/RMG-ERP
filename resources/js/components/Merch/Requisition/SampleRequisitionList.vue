@@ -145,6 +145,9 @@
                             >
                               <i class="fa fa-edit"></i> Edit
                             </a>
+                            <a @click="tnaData(dt)" class="dropdown-item">
+                              <i class="fa fa-sitemap"></i> TNA
+                            </a>
                           </div>
                         </div>
                       </td>
@@ -174,6 +177,18 @@
             ></i>
           </div>
           <div class="modal-body">
+            <div class="row mb-2">
+              <div class="col-lg-12">
+                <div class="form-group has-float-label">
+                  <v-select
+                    v-model="updateField.stage"
+                    :options="stages"
+                    placeholder="Select Stage..."
+                  ></v-select>
+                  <label>Select Stage</label>
+                </div>
+              </div>
+            </div>
             <div class="row mb-2">
               <div class="col-lg-12">
                 <div class="form-group has-float-label">
@@ -229,98 +244,156 @@
         </div>
       </div>
     </div>
-    <div
-      v-if="viewModal"
-      class="modal fade show d-block"
-      tabindex="-1"
-      aria-labelledby="right_modal_item"
-      aria-modal="true"
-    >
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h3 class="font-weight-bold">
-              <strong>Sample Requisition View <span v-html="req_no"></span> </strong>
-            </h3>
-            <i
-              class="fa fa-times-circle text-danger fa-2x"
-              @click="viewModal = false"
-            ></i>
-          </div>
-          <div class="modal-body">
-            <div v-if="viewModalLoader" class="panel">
-              <div class="panel-body pt-5">
-                <div class="pageload report-section-fixed">
-                  <div class="animationLoading">
-                    <div id="container-loader">
-                      <div id="one"></div>
-                      <div id="two"></div>
-                      <div id="three"></div>
+    <div v-if="viewModal" class="modal fade show d-block" tabindex="-1" aria-labelledby="right_modal_item"
+        aria-modal="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="font-weight-bold">
+                        <strong>Sample Requisition View <span v-html="req_no"></span> </strong>
+                    </h3>
+                    <i class="fa fa-times-circle text-danger fa-2x" @click="viewModal = false"></i>
+                </div>
+                <div class="modal-body">
+                    <div v-if="viewModalLoader" class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div id="four"></div>
-                    <div id="five"></div>
-                    <div id="six"></div>
-                  </div>
+                    <template v-else>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered nowrap">
+                                        <thead>
+                                            <tr class="bg-primary">
+                                                <th>Sl</th>
+                                                <th>Req No</th>
+                                                <th>Order Code</th>
+                                                <th>Unit</th>
+                                                <th>Buyer</th>
+                                                <th>Style</th>
+                                                <th>Color</th>
+                                                <th>Good Better</th>
+                                                <th>Supplier</th>
+                                                <th>FA Code</th>
+                                                <th>Article</th>
+                                                <th>Fabric Content</th>
+                                                <th>Sample Type</th>
+                                                <th>Size</th>
+                                                <th>Qty</th>
+                                                <th>Required Date</th>
+                                                <th>Wash</th>
+                                                <th>Season</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(dt, i) in viewModalData" :key="i">
+                                                <td>{{ i + 1 }}</td>
+                                                <td>{{ dt.req_no }}</td>
+                                                <td>{{ dt.order_code }}</td>
+                                                <td>{{ dt.unit }}</td>
+                                                <td>{{ dt.buyer }}</td>
+                                                <td>{{ dt.stl_no }}</td>
+                                                <td>{{ dt.color_name }}</td>
+                                                <td>{{ dt.good_better }}</td>
+                                                <td>{{ dt.sup_name }}</td>
+                                                <td>{{ dt.fa_code }}</td>
+                                                <td>{{ dt.art_name }}</td>
+                                                <td>{{ dt.composition }}</td>
+                                                <td>{{ dt.sample_name }}</td>
+                                                <td>{{ dt.size_name }}</td>
+                                                <td>{{ dt.quantity }}</td>
+                                                <td>{{ dt.required_date }}</td>
+                                                <td>{{ dt.wash }}</td>
+                                                <td>{{ dt.se_name }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
-              </div>
             </div>
-            <template v-else>
-              <div class="row">
-                <div class="col-lg-12">
-                  <div class="table-responsive">
-                    <table class="table table-bordered nowrap">
-                      <thead>
-                        <tr class="bg-primary">
-                          <th>Sl</th>
-                          <th>Req No</th>
-                          <th>Order Code</th>
-                          <th>Unit</th>
-                          <th>Buyer</th>
-                          <th>Style</th>
-                          <th>Color</th>
-                          <th>Good Better</th>
-                          <th>Supplier</th>
-                          <th>FA Code</th>
-                          <th>Article</th>
-                          <th>Fabric Content</th>
-                          <th>Sample Type</th>
-                          <th>Size</th>
-                          <th>Qty</th>
-                          <th>Required Date</th>
-                          <th>Wash</th>
-                          <th>Season</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="(dt, i) in viewModalData" :key="i">
-                          <td>{{ i + 1 }}</td>
-                          <td>{{ dt.req_no }}</td>
-                          <td>{{ dt.order_code }}</td>
-                          <td>{{ dt.unit }}</td>
-                          <td>{{ dt.buyer }}</td>
-                          <td>{{ dt.stl_no }}</td>
-                          <td>{{ dt.color_name }}</td>
-                          <td>{{ dt.good_better }}</td>
-                          <td>{{ dt.sup_name }}</td>
-                          <td>{{ dt.fa_code }}</td>
-                          <td>{{ dt.art_name }}</td>
-                          <td>{{ dt.composition }}</td>
-                          <td>{{ dt.sample_name }}</td>
-                          <td>{{ dt.size_name }}</td>
-                          <td>{{ dt.quantity }}</td>
-                          <td>{{ dt.required_date }}</td>
-                          <td>{{ dt.wash }}</td>
-                          <td>{{ dt.se_name }}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </div>
         </div>
-      </div>
+    </div>
+    <div id="right_modal_item" v-if="tnaModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="font-weight-bold">
+                        <strong>TNA <span v-html="req_no"></span> </strong>
+                    </h3>
+                    <i class="fa fa-times-circle text-danger fa-2x" @click="tnaModal = false"></i>
+                </div>
+                <div class="modal-body">
+                    <div v-if="tnaLoader" class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <template v-else>
+                        <div class="row">
+                            <div class="col-lg-12 text-center" v-if="stagesArray.length">
+                              
+                                <h3  class="font-weight-bold text-center">{{ req_no }} - TNA</h3>
+                               
+                                <table class="table table-bordered table-sm w-100">
+                                  <thead>
+                                    <tr class="text-center">
+                                      <th>SL</th>
+                                      <th>Stage</th>
+                                      <th>Status</th>
+                                      <th>Date</th>
+                                      <th>Action By</th>
+                                      <th>Details</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr  v-for="(stage, idx) in stagesArray" :key="stage.key"  class="text-center">
+                                      <td class="font-weight-bold text-center">{{ idx+1 }}</td>
+                                      <td class="font-weight-bold text-center"><h6 class="title">{{ stage.name }}</h6></td>
+                                      <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
+                                      <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                                      <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>
+                                      <td class="font-weight-bold text-center">
+                                        <template v-if="stage.value !== null && stage.value !== undefined" class="row">
+                                          {{stage.name === 'Invoice' ? 'Invoice No.' :'Quantity'}}:{{ stage.value }}
+                                        </template>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                          </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
     </div>
   </div>
 </template>
@@ -345,6 +418,19 @@ export default {
       buyerStyles: [],
       orderList: [],
       rspData: [],
+      tna_data:{},
+      tnaModal:false,
+      tnaLoader:false,
+      isSmall: false,
+      stages: [
+        "Goods Collection",
+        "Pattern Collection",
+        "Sewing",
+        "Send To Wash",
+        "Receive From Wash",
+        "Finishing",
+        "Buyer Submission",
+      ],
       delivery_status: [
         { label: "Pending", value: 0 },
         { label: "Completed", value: 1 },
@@ -356,6 +442,7 @@ export default {
         record_id: "",
       },
       updateField: {
+        stage: "",
         delivery_qty: 0,
         delivery_date: "",
         delivery_status: "",
@@ -379,21 +466,22 @@ export default {
     this.buyers = Object.values(this.attributes.buyers);
     this.getListData();
   },
-  watch: {
-    // radioType(newVal) {
-    //     if (newVal) {
-    //     // Switch to radio mode: uncheck all
-    //         this.orderList.forEach(dt => dt.selected = false);
-    //     }
-    // },
-    // orderList: {
-    //     handler() {
-    //         //Check if all items are selected
-    //         this.checkAll = this.orderList.every(item => item.selected);
-    //     },
-    //     deep: true, //Watch deeply for changes in nested properties
-    // },
+  computed: {
+    // convert log_history object to ordered array with key preserved
+   stagesArray() {
+      let obj = this.tna_data.log_history;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (e) { obj = {}; }
+      }
+      // if array already, map to objects preserving order/index
+      if (Array.isArray(obj)) {
+        return obj.map((s, i) => Object.assign({ key: s.key || i }, s));
+      }
+      // object: preserve insertion order of keys
+      return Object.keys(obj || {}).map((k, i) => Object.assign({ key: k }, obj[k] || {}));
+    }
   },
+
   methods: {
     viewData(req_no) {
       this.viewModal = this.viewModalLoader = true;
@@ -403,6 +491,26 @@ export default {
         console.log(rsp);
         this.viewModalData = rsp.data;
         this.viewModalLoader = false;
+      });
+    },
+    isCompleted(stage) {
+      // completed if date exists (customize as needed)
+      return !!(stage && stage.date && String(stage.date).trim() !== '');
+    },
+    statusShort(stage) {
+      return this.isCompleted(stage) ? 'Done' : 'Pending';
+    },
+    statusLabel(stage) {
+      return this.isCompleted(stage) ? 'Completed' : 'Not completed';
+    },
+    tnaData(req) {
+      this.req_no = req.req_no;
+      this.tnaModal = this.tnaLoader = true;
+      this.tna_data = {};
+      axios.get(`/merch/sample/tna_data/` + req.req_id).then((rsp) => {
+        console.log(rsp);
+        this.tna_data = rsp.data;
+        this.tnaLoader = false;
       });
     },
     statusUpdate(dt) {
@@ -425,6 +533,7 @@ export default {
           this.modalView = false;
           this.btnLoader = true;
           this.updateField = {
+            stage: "",
             delivery_qty: 0,
             delivery_date: "",
             delivery_status: "",
@@ -591,5 +700,157 @@ export default {
 <style scoped>
 .modal-header {
   align-items: center;
+}
+.timeline-wrap {
+  position: relative;
+  padding: 2rem 1rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* vertical center line */
+.timeline-line {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(59,130,246,0.18), rgba(16,185,129,0.08));
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(59,130,246,0.05) inset;
+  z-index: 1;
+}
+
+/* each timeline item */
+.timeline-item {
+  position: relative;
+  width: calc(50% - 40px);
+  padding: 0px 18px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+/* alternate left/right */
+.timeline-item.left {
+  left: 0;
+  margin-left: 0;
+  transform-origin: right center;
+  margin-right: calc(50% + 20px);
+}
+.timeline-item.right {
+  margin-left: calc(50% + 20px);
+  transform-origin: left center;
+}
+
+/* marker (dot + pulse) */
+.timeline-wrap .marker {
+  width: 56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  position: relative;
+}
+
+.timeline-wrap .dot {
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+  background: orange;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: 0 6px 18px rgba(8,145,178,0.12);
+  color: white;
+  font-weight:700;
+  position: relative;
+  transition: transform .18s ease;
+}
+
+.timeline-wrap .num { font-size: 16px; }
+
+.timeline-wrap .pulse {
+  position: absolute;
+  height: 52px;
+  width: 52px;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  animation: pulse 1.8s infinite;
+  filter: blur(6px);
+  z-index: 0;
+  background: radial-gradient(circle at center, rgba(16,185,129,0.35), rgba(16,185,129,0));
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  60% { transform: scale(1.8); opacity: 0.18; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* card */
+.timeline-wrap .card {
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 18px rgba(15,23,42,0.06);
+  border: 1px solid rgba(15,23,42,0.04);
+  width: 100%;
+  transform-origin: center;
+}
+
+.timeline-item:hover .card { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
+
+.timeline-wrap .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.timeline-wrap .title { font-size: 13px; font-weight: 700; color: #0f172a; text-transform: capitalize; margin:0; }
+.timeline-wrap .badge {
+    background: red;
+    color: white;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    border: 1px solid rgba(6, 78, 59, 0.06);
+}
+
+/* body rows */
+.timeline-wrap .card-body { display:flex; flex-direction:column; gap:6px; padding: 0 15px; }
+.timeline-wrap .row { display:flex; gap:8px; align-items:center; }
+.timeline-wrap .muted { color: #6b7280; font-size: 12px; min-width:48px; }
+.timeline-wrap .value { font-weight:600; color:#111827; }
+
+/* footer */
+.timeline-wrap .card-foot { display:flex; gap:8px; justify-content:flex-end; align-items:center; }
+.timeline-wrap .btn-link { background:none; border:none; color:#3b82f6; cursor:pointer; font-weight:600; padding:6px 8px; border-radius:6px; }
+.timeline-wrap .btn-primary { background: linear-gradient(90deg,#10b981,#06b6d4); color: #fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:700; }
+
+/* completed state - card accent and dot color */
+.timeline-item.completed .card {
+  border: 1px solid rgba(16,185,129,0.12);
+  box-shadow: 0 12px 30px rgba(6,95,70,0.06);
+  background: linear-gradient(180deg,#f8fffb,#ffffff);
+}
+.timeline-item.completed .dot {
+  background: #31c02c;
+}
+.timeline-item.completed .badge { background: #31c02c; color:white; }
+
+/* responsive: collapse to single column under 820px */
+@media (max-width: 820px) {
+  .timeline-line { left: 20px; transform: none; width:4px; height: calc(100% - 40px); top: 20px; }
+  .timeline-item { width: 100%; margin-left: 56px !important; margin-bottom: 18px; }
+  .timeline-item.right { margin-left: 56px !important; }
+  .timeline-wrap .marker { position: absolute; left: 0; top: 6px; }
+}
+
+/* small tweaks */
+.timeline-wrap .empty-state { padding: 22px; text-align: center; color: #6b7280; }
+.timeline-wrap .check { width: 22px; height: 22px; }
+.border-dashed {
+  border: 1px dashed #d8d8d8 !important;
 }
 </style>

@@ -358,56 +358,37 @@
                     </div>
                     <template v-else>
                         <div class="row">
-                            <div class="col-lg-12">
-                               <div class="timeline-wrap" v-if="stagesArray.length">
-
-                                <div class="timeline-line" aria-hidden="true"></div>
-
-                                <div
-                                  v-for="(stage, idx) in stagesArray"
-                                  :key="stage.key"
-                                  :class="['timeline-item', (idx % 2 === 0) ? 'left' : 'right', { completed: isCompleted(stage) }]"
-                                  :style="{ '--idx': idx }"
-                                >
-                                  <div class="marker">
-                                    <div class="dot">
-                                      <svg v-if="isCompleted(stage)" class="check" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path fill="none" stroke="white" stroke-width="2" d="M4 12l4 4L20 4"></path>
-                                      </svg>
-                                      <span v-else class="num">{{ idx + 1 }}</span>
-                                    </div>
-                                    <div class="pulse" v-if="isCompleted(stage)"></div>
-                                  </div>
-
-                                  <div class="card card py-0 border-dashed">
-                                    <div class="card-head card-head pt-2 pb-0">
-                                      <h4 class="title">{{ stage.name }}</h4>
-                                      <div class="badge" :title="statusLabel(stage)">{{ statusShort(stage) }}</div>
-                                    </div>
-
-                                    <div class="card-body">
-                                      <div class="row">
-                                        <small class="muted">Date</small>
-                                        <div class="value">{{ stage.date || '-' }}</div>
-                                      </div>
-                                      <div class="row">
-                                        <small class="muted">By</small>
-                                        <div class="value">{{ stage.created_by || '-' }}</div>
-                                      </div>
-                                      <div v-if="stage.value !== null && stage.value !== undefined" class="row">
-                                        <small class="muted">{{stage.name === 'Invoice' ? 'Invoice No.' :'Quantity'}}</small>
-                                        <div class="value">{{ stage.value }}</div>
-                                      </div>
-                                    </div>
-
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div v-else class="empty-state">
-                                <p>No stages to display.</p>
-                              </div>
-                            </div>
+                            <div class="col-lg-12 text-center" v-if="stagesArray.length">
+                              
+                                <h3  class="font-weight-bold text-center">{{ req_no }} - TNA</h3>
+                               
+                                <table class="table table-bordered table-sm w-100">
+                                  <thead>
+                                    <tr class="text-center">
+                                      <th>SL</th>
+                                      <th>Stage</th>
+                                      <th>Status</th>
+                                      <th>Date</th>
+                                      <th>Action By</th>
+                                      <th>Details</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr  v-for="(stage, idx) in stagesArray" :key="stage.key"  class="text-center">
+                                      <td class="font-weight-bold text-center">{{ idx+1 }}</td>
+                                      <td class="font-weight-bold text-center"><h6 class="title">{{ stage.name }}</h6></td>
+                                      <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
+                                      <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                                      <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>
+                                      <td class="font-weight-bold text-center">
+                                        <template v-if="stage.value !== null && stage.value !== undefined" class="row">
+                                          {{stage.name === 'Invoice' ? 'Invoice No.' :'Quantity'}}:{{ stage.value }}
+                                        </template>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                          </div>
                         </div>
                     </template>
                 </div>

@@ -102,7 +102,7 @@
 <script>
 import DataTable from '../DataTable.vue';
 export default {
-    name: "poList",
+    name: "ProformaInvoiceList",
     components: {
         DataTable
     },
@@ -424,6 +424,18 @@ export default {
                             }
                         },
                         {
+                            label: "Back to Merchendiser",
+                            icon: "fa-solid fa-angle-left",
+                            action: this.backToMerchendiser,
+                            disabled: row => {
+                                if (row.status == '3' && this.canAny(['PI Back to Merchendiser'])){
+                                    return false;
+                                }
+                                
+                                return true;
+                            }
+                        },
+                        {
                             label: "PI Delete",
                             icon: "fa-trash-o",
                             action: this.rollBackPI,
@@ -434,7 +446,7 @@ export default {
                                     return true;
                                 }
                             }
-                        },
+                        }
                     ],
                 },
             ],
@@ -455,6 +467,32 @@ export default {
      },
     computed: { },
     methods: {
+        backToMerchendiser(data, k)
+        {
+            if (confirm(`Are you sure you want to return PI "${data.pi_no}" to Merchendiser?`)) {
+                axios.patch(`/store_inventory/pi_forwarding_list/back-to-merchendiser/${data.id}`)
+                    .then(res => {
+                        if (res.status == 204) {
+                            $.notify("PI has been back to Merchendiser.", "success");
+                            this.$refs.inside.getListData();
+                        }
+                    })
+                    .catch(err => {
+                        console.log(err)
+                    })
+            }
+            // if(data.status>=5 || data.block_status==1){
+            //     $("#pi_sent_store_btn").prop("disabled",true);
+            // }else{
+            //     $("#pi_sent_store_btn").prop("disabled",false);
+            // }
+
+            // $('#pi_send_select').select2({
+            //     dropdownParent: $('#piSendModal')
+            // });
+            // $('#send_pi_id').val(data.id);
+            // $('#piSendModal').modal("show");
+        },
         loadAttributes() {
             this.pageLoader = true;
             axios.get(`/merch/proforma_invoice-attributes`)

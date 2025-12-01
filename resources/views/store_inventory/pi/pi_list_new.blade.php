@@ -2,7 +2,7 @@
     $layout = 'store_inventory.layout';
 @endphp
 @extends($layout)
-@section('title', 'PI List')
+@section('title', 'PI Forwarding List | Store Module')
 @section('main-content')
 @push('css')
 <style type="text/css">

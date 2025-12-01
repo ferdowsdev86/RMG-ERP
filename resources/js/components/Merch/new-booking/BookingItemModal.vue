@@ -193,6 +193,9 @@
                                         <td>{{ item.lc_contract_no }}</td>
                                         <td><span :class="order_type_badge[item.order_type_data]">{{ item.order_type_data }}</span></td>
                                     </tr>
+                                    <tr v-if="bookingItem.length == 0">
+                                        <td colspan="17" class="text-center"><h4>No data found!</h4></td>
+                                    </tr>
                                 </template>
                             </tbody>
                         </table>

@@ -2010,7 +2010,7 @@
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="!inputField.os_unit_id">{{ order_item.cnt_name }}</td>
-                                                    <td style="white-space: nowrap;background: #FBE9E7;" class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
+                                                    <td style="white-space: nowrap;background: #FBE9E7;" class="text-center">{{ order_item.po_ex_fty }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
                                                     <td style="white-space: nowrap;" class="text-center">
@@ -2262,7 +2262,7 @@ export default {
                 return this.inputField.req_type === 'os' ?  (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0)).toFixed(2) : this.roll_list.filter(x => x.checked).reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0);
             }else if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) === 16)
             {
-                return (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0)).toFixed(2);
+                return (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0)).toFixed(2);
             }
             return 0;
 

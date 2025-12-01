@@ -33,6 +33,8 @@ use App\Models\PmsModels\LicenseRenewalSupplier;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 use Illuminate\Support\Str;
+use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\FixedAssets\FixedAssetBatchItem;
 
 class CustomController extends Controller{
     protected $financeService;
@@ -67,6 +69,88 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        return 3;
+        $qry1 = DB::table('pms.fixed_asset_batches_dummy')->select(
+            'product_id',
+            'price',
+            'subject_id',
+            'serial_number',
+            'model_no',
+            'brand',
+            'specification',
+            'version',
+            'invoice_number',
+            'unit_price'
+        )->groupBy('product_id', 'subject_id', 'price')->get();
+        return $qry1;
+        $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
+        foreach($qry1 as $row){
+            $qry = FixedAssetBatch::where([
+                'product_id' => $row->product_id,
+                'subject_id' => $row->subject_id,
+                'price' => $row->price
+            ])->update([
+                'description' => 'Serial No: '.$row->serial_number.', Model No: '. $row->model_no.', Brand: '. $row->brand.', Version: '. $row->version.', Invoice No: '. $row->invoice_number,
+                'invoice_number' => $row->invoice_number,
+                'model_no' => $row->model_no,
+                'serial_number' => $row->serial_number,
+                'brand' => $row->brand,
+                'version' => $row->version
+            ]);
+            if($qry){
+                DB::table('pms.fixed_asset_batches_dummy')->where([
+                    'product_id' => $row->product_id,
+                    'subject_id' => $row->subject_id,
+                    'price' => $row->price
+                ])->delete();
+            }
+
+            // $code = $row->major_code.$row->minor_code;
+            // $unit = $hr_units[$row->unit_id]->hr_unit_short_name;
+            // $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$code."%")->count();
+            // $batchStartNo = ($count_batch+1);
+            // $batchNo =  $unit.'-'.$code.'-'.date('ymd').'-'.$batchStartNo;
+
+            // $qry = new FixedAssetBatch;
+            // $qry->product_id  = $row->product_id;//
+            // $qry->subject_type = 'App\Models\Hr\Floor';//
+            // $qry->subject_id = $row->subject_id;//
+            // $qry->requisition_delivery_item_id = 0;
+            // $qry->created_by = auth()->user()->id;
+            // $qry->purchase_date = $row->purchase_date;//
+            // $qry->assign_date = $row->assign_date;//
+            // $qry->depreciation_start_date = $row->depreciation_start_date;//
+            // $qry->vendor = $row->vendor;
+            // $qry->serial_number = $row->serial_number;//
+            // $qry->batch = $batchNo;
+            // $qry->cost_centre_id = $row->cost_centre_id;//
+            // $qry->depreciation_rate = $row->depreciation_rate;//
+
+            // $qry->expense_account_id = $row->expense_account_id;
+            // $qry->accumulated_account_id = $row->accumulated_account_id;
+            // $qry->cwip_account_id = $row->cwip_account_id;
+            // $qry->asset_account_id = $row->asset_account_id;
+
+            // $qry->depreciation_method_id = 1;
+            // $qry->unit_id = $row->unit_id;//
+            // $qry->product_unit_id = $row->product_unit_id;//
+            // $qry->qty = $row->qty;//
+            // $qry->value = $row->qty * $row->price;//
+            // $qry->price = $row->price;//
+            // $qry->hr_location_id = $row->hr_location_id;//
+            // $qry->save();
+
+            // for($qi = 1; $qi <= $row->qty; $qi++){
+            //     $fabi = new FixedAssetBatchItem;
+            //     $fabi->fixed_asset_batch_id = $qry->id;
+            //     $fabi->asset_code = $code . '-' . ($batchStartNo * 100000 + $qi);
+            //     $fabi->asset_value = $row->price;
+            //     $fabi->created_by = auth()->user()->id;
+            //     $fabi->save();    
+            // }
+        }
+        
+        return 2;
         return view('accounting.backend.pages.entries.excel-import');
         //download files from server as zip section start
         // $billR = [

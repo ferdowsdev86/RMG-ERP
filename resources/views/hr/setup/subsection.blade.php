@@ -21,6 +21,7 @@
            @include('hr.settings.library_menu')
        </div>
        <div class="col-lg-10 mail-box-detail">
+            @if(auth()->user()->can('Sub Section Add'))
             <div class="panel panel-info">
                 <div class="panel-heading">
                     <h6>
@@ -94,6 +95,7 @@
                     </form> 
                 </div>
             </div>
+            @endif
             <div id="list" class="panel panel-info">
                 <div class="panel-body">
                     <ul class="nav nav-tabs" id="myTab-1" role="tablist">

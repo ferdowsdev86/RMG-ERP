@@ -241,6 +241,91 @@
                                                     </template>
                                                    
                                                 </tr>
+                                                <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k+'_A4V'" v-show="paperType === 'A4V'">
+                                                    <template v-for="(part,l) in shade">
+                                                        <td :key="i+'_'+j+'_'+k+'_'+l+'_A4V'" :style="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k) ? 'padding: 10px 0 0 0 !important;' : 'padding: 0 !important;'" style="width: 22.75%;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
+                                                            <table class="table table-bordered sub-table" style="margin:0 !important;padding: 0 !important;width: 100%;">
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px;vertical-align: top; white-space: nowrap;" ><span style="font-size: 7pt;" v-if="part.st_ls">CUT CL#{{ part.st_ls }}</span></td>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px;vertical-align: top; white-space: nowrap;" >Part:</td>
+                                                                    <td class="" colspan="2" style="font-size: 7pt;vertical-align: top;white-space: nowrap;">{{ part.part }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px;vertical-align: top; white-space: nowrap;" >Style</td>
+                                                                    <td class="" colspan="6" style="font-size: 7pt;vertical-align: top;white-space: nowrap;">{{ part.stl_remarks.substr(0,36) }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px;vertical-align: top; white-space: nowrap;" >Color</td>
+                                                                    <td class="" colspan="6" style="font-size: 7pt;vertical-align: top;white-space: nowrap;">
+                                                                        <template v-if="part.bundle_category == 2">
+                                                                            {{ part.clr_addt_name ? part.clr_addt_name.substr(0,15)+' -':'' }}
+                                                                            {{ part.po_remarks.substr(0,12) }}
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{ part.clr_addt_name?part.clr_addt_name.substr(0,15)+' -':'' }}{{ (part.po_remarks.toString().slice(-3) || part.po_remarks.substr(0,4))+' (PO:'+part.po_no+') '+part.cnt_name }}
+                                                                        </template>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px;vertical-align: top; white-space: nowrap;" >Size</td>
+                                                                    <td class="" colspan="6" style="font-size: 7pt;vertical-align: top; white-space: nowrap;">
+                                                                        <b style="font-size: 7pt; white-space: nowrap;">{{ part.size }} ({{ part.size_group }})</b>
+                                                                    </td>
+                                                                </tr>
+                                                               <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px; white-space: nowrap;">Body</td>
+                                                                    <td class="td5" colspan="1" :class="part.stl_remarks.length > 20 ? 'td5p' : 'td5p5'" style="font-size: p7t; white-space: nowrap;">{{ part.product+part.body }}</td>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 1px; white-space: nowrap;">Buyer</td>
+                                                                    <td class="td5" colspan="1" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7pt;">{{ part.buyer }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px; white-space: nowrap;">Pttn Grp.</td>
+                                                                    <td class="td5" colspan="1" style="font-size: 7pt; white-space: nowrap;">{{ part.group_name }}</td>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 1px; white-space: nowrap;">Shade</td>
+                                                                    <td class="td5" colspan="1" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7pt;">{{ part.shade }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px; white-space: nowrap;">Bdl No.</td>
+                                                                    <td class="td5" colspan="1" style="font-size: 7pt; white-space: nowrap;">{{ part.bundle_no }}</td>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 1px; white-space: nowrap;">St. Ply:</td>
+                                                                    <td class="td5" colspan="1" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7pt;">{{ part.start_ply }}</b></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 2px; white-space: nowrap;">Bun Qty</td>
+                                                                    <td class="td5" colspan="1" style="font-size: 7pt; white-space: nowrap;">{{ part.qty }}</td>
+                                                                    <td class="td5" colspan="4" style="font-size: 7pt;padding-left: 1px; white-space: nowrap;">End Ply:</td>
+                                                                    <td class="td5" colspan="1" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7pt;">{{ part.end_ply }}</b></td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                        <template v-if="Object.values(shade).length < 4">
+                                                            <td style="width: 3%;"></td>
+                                                        </template>
+                                                        <template v-else>
+                                                            <td v-if="l !== shade.length - 1"  style="width: 3%;"></td>
+                                                        </template>
+                                                        
+
+                                                     </template>
+                                                    <template v-if="Object.values(shade).length < 4">
+
+                                                        <template v-if="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k)">
+                                                            <template v-for="(row,f) in (4-Object.values(shade).length)">
+                                                                <td  :style="`padding: 10px 0 0 0 !important;width:22.75%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                                <td v-if="f !== (4-Object.values(shade).length) - 1" style="width:3%;"></td>
+                                                            </template>
+                                                            
+                                                        </template>
+                                                        <template v-else>
+                                                            <template v-for="(row,f) in (4-Object.values(shade).length)">
+                                                                <td :style="`padding: 0 !important;width:22.75%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                                <td v-if="f !== (4-Object.values(shade).length) - 1" style="width:3%;"></td>
+                                                            </template>
+                                                            
+                                                        </template>
+                                                    </template>
+                                                   
+                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -268,6 +353,7 @@
                 paper_types: [
                     { text: 'ADC', value: 'ADC' },
                     { text: 'A4', value: 'A4' },
+                    { text: 'A4V', value: 'A4V' },
                 ],
             }
       },
@@ -348,8 +434,14 @@
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
-                      base_url + (this.paperType === 'ADC' ? "/assets/css/print/production/bundle_slip2.css?v=1.0" : '/assets/css/print/production/bundle_slip.css?v=2.0'),
-                  ],
+                    base_url +
+                        (this.paperType === 'ADC'
+                        ? '/assets/css/print/production/bundle_slip2.css?v=1.0'
+                        : this.paperType === 'A4'
+                        ? '/assets/css/print/production/bundle_slip.css?v=2.0'
+                        : '/assets/css/print/production/bundle_slip3.css?v=3.0'),
+                    ],
+
               });
               print.render(document.getElementById("printArea"));
             },

@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\ProcessModifySalary;
 use App\Models\Employee;
 use Carbon\Carbon;
-use DB;
+use DB, DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
@@ -228,6 +228,595 @@ class AttModifyProcessController extends Controller
 
     public function process(Request $request)
     {
+        // dd($request->all());
+        $unitId = $request->unit_id;
+        $month = $request->month_year;
+        $monthlyWeek = $this->getMonthWeeksDayBased($month);
+        // dd($monthlyWeek, $request->all());
+        $offset = $request->offset ?? 0;
+        $limit = 50; // chunk size
+        $otHour = $request->ot_hour ?? 0;
+        $generalDayOtHour = $request->general_day_ot_hour ?? 0;
+        // $fullDayOtHour = $request->full_day_ot_hour ?? 0;
+        $maxFullOt = $request->full_day_ot_hour ?? 0; // (8+$generalDayOtHour)??0;
+        /*$request->general_days = DB::table('hr_yearly_holiday_planner')
+            ->where('hr_yhp_unit', $request['unit_id'])
+            ->where('hr_yhp_dates_of_holidays', 'LIKE', $request['month_year'].'%')
+            ->where('hr_yhp_open_status', 1)
+            ->pluck('hr_yhp_dates_of_holidays', 'hr_yhp_dates_of_holidays')->toArray()??[];*/
+        // dd($request->general_days);
+        $maxMonthlyDays = $request->max_monthly_days??0;
+        $maxWeeklyDays = $request->max_weekly_days??0;
+        if($maxMonthlyDays == 0 && $maxWeeklyDays > 0) {
+            $maxMonthlyDays = $maxWeeklyDays*count($monthlyWeek);
+        }
+        if($maxWeeklyDays == 0 && $maxMonthlyDays > 0) {
+            $maxWeeklyDays = count($monthlyWeek) ? (int)ceil($maxMonthlyDays / count($monthlyWeek)) : 0;
+        }
+
+        $generalDays = array_values($request->general_days ?? []);
+        // Start of month
+        $date = date('Y-m-01', strtotime($month.'-01'));
+        $endDate = date('Y-m-t', strtotime($date));
+        // Get users for this chunk
+        $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
+            ->where('as_unit_id', $unitId)
+            // ->where('as_id', 32607)
+            ->where(function($q) use ($date) {
+                $q->where('as_status', 1)
+                  ->orWhere(function($q2) use ($date) {
+                      $q2->where('as_status_date', '>', $date)
+                         ->whereIn('as_status', [2,3,4,5,6,7,8]);
+                  });
+            })
+            ->skip($offset)
+            ->take($limit)
+            ->get();
+        
+        // Total users count
+        $totalUsers = Employee::where('as_unit_id', $unitId)
+        // ->where('as_id', 32607)
+            ->where(function($q) use ($date) {
+                $q->where('as_status', 1)
+                  ->orWhere(function($q2) use ($date) {
+                      $q2->where('as_status_date', '>', $date)
+                         ->whereIn('as_status', [2,3,4,5,6,7,8]);
+                  });
+            })->count();
+        $shiftTimeProcessMap = [];
+        $conditions = [];
+        if($unitId == 2) {
+            $shiftTimeProcessMap = [
+                '06:00:00' => [
+                    ['out_time_start' => '19:00:00', 'out_time_end' => '20:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '21:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '06:30:00' => [
+                    ['out_time_start' => '19:30:00', 'out_time_end' => '21:29:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '21:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '07:00:00' => [
+                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '08:00:00' => [
+                    ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '11:00:00' => [
+                    ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+                '14:00:00' => [
+                    ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+            ];
+            $conditions = [
+                [
+                    'sections' => [124, 170],
+                    'designations' => [225, 354, 432, 436],
+                    'amount' => 40,
+                    'new_amount' => 50,
+                ],
+                [
+                    'sections' => [124, 170],
+                    'designations' => [225, 354, 432, 436],
+                    'amount' => 30,
+                    'new_amount' => 35,
+                ],
+                [
+                    'sections' => [127, 171],
+                    'designations' => [255, 256, 271, 272, 302, 315, 355, 371],
+                    'amount' => 40,
+                    'new_amount' => 50,
+                ],
+                [
+                    'sections' => [127, 171],
+                    'designations' => [255, 256, 271, 272, 302, 315, 355, 371],
+                    'amount' => 30,
+                    'new_amount' => 35,
+                ],
+            ];
+        }
+        try {
+            $tableName = get_att_table($unitId);
+            $userIds = $usersQuery->pluck('as_id');
+            $associateIds = $usersQuery->pluck('associate_id');
+            // dd($userIds);
+            $userKeyWise = collect($usersQuery)->keyBy('as_id');
+            // get general holiday
+            /*$otEmpDays = [];
+            if(!empty($request->general_days)) {
+                $otEmpDays = DB::table('holiday_roaster')
+                    ->select('as_id as associate_id', 'date')
+                    ->whereIn('date', array_values($request->general_days))
+                    ->where('remarks', 'OT')
+                    ->get()
+                    ->groupBy('associate_id')
+                    ->map(function ($dates) {
+                        return $dates->pluck('date', 'date')->toArray();
+                    });
+            }*/
+            $generalEmpDays = [];
+            if($unitId == 1) {
+                $generalEmpDays = DB::table('holiday_roaster')
+                    ->select('as_id as associate_id', 'date')
+                    ->whereIn('as_id', $associateIds)
+                    ->whereBetween('date', [$date, $endDate])
+                    ->where('remarks', 'General')
+                    ->get()
+                    ->groupBy('associate_id')
+                    ->map(function ($dates) {
+                        return $dates->pluck('date', 'date')->toArray();
+                    });
+            }
+            $otEmpDays = DB::table('holiday_roaster')
+                ->select('as_id as associate_id', 'date')
+                ->whereIn('as_id', $associateIds)
+                ->whereBetween('date', [$date, $endDate])
+                ->where('remarks', 'OT')
+                ->get()
+                ->groupBy('associate_id')
+                ->map(function ($dates) {
+                    return $dates->pluck('date', 'date')->toArray();
+                });
+            // dd($generalEmpDays, $otEmpDays);
+            $table_columns = Schema::getColumnListing($tableName);
+            $exclude_columns = ['id'];
+            $select = array_diff($table_columns, (array) $exclude_columns);
+            $getAttendace = DB::table($tableName)
+                ->select($select)
+                ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
+                ->whereIn('as_id', $userIds)
+                ->whereBetween('in_date', [$date, $endDate])
+                // ->where('as_id', 32607)
+                ->orderBy('in_date', 'asc')
+                ->get()
+                ->groupBy('as_id');
+            // get bill
+            $getBill = DB::table('hr_bill')
+                ->select('as_id', 'bill_date', 'bill_type', 'amount')
+                ->whereIn('as_id', $userIds)
+                ->whereBetween('bill_date', [$date, $endDate])
+                ->get()
+                ->groupBy('as_id')
+                ->map(function ($userBills) {
+                    return $userBills->groupBy('bill_date')
+                        ->map(function ($dateBills) {
+                            return $dateBills->pluck('amount', 'bill_type');
+                        });
+                });
+            // dd($getAttendace);
+            $insertData = [];
+            foreach ($getAttendace as $userId => $userAtt) {
+                // Ensure array of objects (avoid collection overhead)
+                if ($userAtt instanceof \Illuminate\Support\Collection) {
+                    $userAtt = $userAtt->all();
+                }
+                $totalDays = count($userAtt);
+                $maxOtHour = $totalDays * $request->ot_hour;
+                $totalOt   = collect($userAtt)->sum('ot_hour');
+                $userInfo  = $userKeyWise[$userId];
+
+                if($userInfo['as_unit_id'] == 2 && $userInfo['as_subsection_id'] == 108) {
+                    $finalAtt = $userAtt;
+                } elseif($userInfo['as_ot'] == 0) {
+                    if ($request->max_ot_hour > 0) {
+                        foreach ($userAtt as &$uAtt) {
+
+                            // Calculate max allowed out time for the day
+                            $maxDayOutTime = date(
+                                'Y-m-d H:i:s',
+                                strtotime("+{$request->max_ot_hour} hours", strtotime($uAtt->shift_end))
+                            );
+                            if (isset($request->general_days[$uAtt->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$uAtt->in_date]))) {
+                                $maxDayOutTime = date(
+                                    'Y-m-d H:i:s',
+                                    strtotime("+{$generalDayOtHour} hours", strtotime($uAtt->shift_end))
+                                );
+                            }
+
+                            // Actual recorded out time
+                            $nonOtOutTime = date('Y-m-d H:i:s', strtotime($uAtt->out_time));
+                            
+                            // If employee stayed beyond allowed out limit
+                            if ($nonOtOutTime > $maxDayOutTime) {
+
+                                $uAtt->modify_flag = 1;
+                                $uAtt->o_time = $uAtt->out_time;
+
+                                // Add a small random offset to prevent exact same second overlap
+                                $extraSeconds = rand(1, 50);
+
+                                $uAtt->out_time = date(
+                                    'Y-m-d H:i:s',
+                                    strtotime("+{$extraSeconds} seconds", strtotime($maxDayOutTime))
+                                );
+                            }
+                        }
+                        unset($uAtt);
+                    }
+                    $finalAtt = $userAtt;
+                } else {
+                    if($totalOt == 0) {
+                        $finalAtt = $userAtt;
+                    } else {
+                        // --- Sort by OT DESC ---
+                        // usort($userAtt, fn($a, $b) => $b->ot_hour <=> $a->ot_hour);
+                        usort($userAtt, fn($a, $b) => $a->ot_hour <=> $b->ot_hour);
+                        if ($totalDays === 0) continue;
+
+                        // weekly calculate
+                        $makeAttData = [];
+                        $passedDates = [];
+                        $attCollection = collect($userAtt);
+
+                        $allowMonthlyDays = $maxMonthlyDays;
+                        $allowWeeklyDays = $maxWeeklyDays;
+                        // $monthlyWeek = [$monthlyWeek[2]];
+                        // dd($monthlyWeek);
+                        foreach ($monthlyWeek as $wKey => $week) {
+                            $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
+                            $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
+                            $weekTotalDays = count($weekActiveAtt);
+                            $remainingOt   = $weekTotalDays * $request->ot_hour;
+                            $weekTotalOt   = collect($weeklyAtt)->sum('ot_hour');
+                            $perDayOt      = ($remainingOt > 0 && $weekTotalDays > 0) ? $remainingOt / $weekTotalDays : 0;
+                            
+                            $allowWeekDays = min($allowWeeklyDays, max(0, $allowMonthlyDays));
+
+                            // check full day ot exists
+                            if(isset($otEmpDays[$userInfo['associate_id']])) {
+                                $priorityAtt = collect($weeklyAtt)->whereIn('in_date', array_values($otEmpDays[$userInfo['associate_id']]))->sortByDesc('ot_hour')->values();
+                                if(count($priorityAtt) > 0) {
+                                    $normalAtt = collect($weeklyAtt)->whereNotIn('in_date', array_values($otEmpDays[$userInfo['associate_id']]))->sortBy('ot_hour')->values();
+                                    $weeklyAtt = $priorityAtt->merge($normalAtt)->values();
+                                }
+                            }
+                            /*if (isset($otEmpDays[$userInfo['associate_id']]) && !empty($otEmpDays[$userInfo['associate_id']])) {
+                                $specialDates = array_values($otEmpDays[$userInfo['associate_id']]); // preserve order from array
+                                $specialLookup = array_flip($specialDates); // date => index
+
+                                // priority items sorted by the index of date in $specialDates
+                                $priorityAtt = $weeklyAtt
+                                    ->filter(fn($r) => in_array($r['in_date'], $specialDates))
+                                    ->sortBy(fn($r) => $specialLookup[$r['in_date']] ?? PHP_INT_MAX)
+                                    ->values();
+
+                                if ($priorityAtt->isNotEmpty()) {
+                                    $normalAtt = $weeklyAtt
+                                        ->reject(fn($r) => in_array($r['in_date'], $specialDates))
+                                        ->values();
+
+                                    $weeklyAtt = $priorityAtt->concat($normalAtt)->values();
+                                }
+                            }*/
+
+                            foreach ($weeklyAtt as $key => $attData) {
+                                $fullDayOtFlag = false;
+                                $limitAllow = false;
+                                $ot = (float) $attData->ot_hour;
+                                $attData->o_time = $attData->out_time;
+
+                                $gOtDay = isset($otEmpDays[$userInfo['associate_id']][$attData->in_date]) ? 1 : 0;
+                                $seconds = rand(0, 50);
+                                $minutes = 0;
+                                $hours = 0;
+
+                                // No OT possible
+                                if ($ot == 0 || $perDayOt == 0 || $remainingOt <= 0) {
+                                    $attData->ot_hour = 0;
+                                    $minutes = rand(0, 8);
+                                    $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                    if($ot != $attData->ot_hour) {
+                                        $attData->modify_flag = 1;
+                                    }
+                                    $makeAttData[] = $attData;
+                                    continue;
+                                }
+
+                                // allow days 
+                                if($remainingOt > 0 && $allowWeekDays > 0) {
+                                    if($ot <= $remainingOt && $ot > $otHour) {
+                                        $limitAllow = true;
+                                        $allowWeekDays = max(0, $allowWeekDays - 1);
+                                        $allowMonthlyDays = max(0, $allowMonthlyDays - 1);
+                                    }
+                                }
+                                
+                                // --- Max OT Hour Limitation ---
+                                if ($request->max_ot_hour > 0 && $attData->ot_hour > $request->max_ot_hour && $gOtDay == 0) {
+                                    $attData->ot_hour = $request->max_ot_hour;
+                                    $attData->modify_flag = 1;
+                                }
+
+                                // Determine allowed OT for the day
+                                $dayOt = $attData->ot_hour;
+
+                                if ($attData->ot_hour > $perDayOt && $limitAllow == false) {
+                                    $dayOt = (round($perDayOt) > $remainingOt)
+                                        ? floor($perDayOt * 2) / 2
+                                        : round(min($perDayOt, $remainingOt));
+
+                                    // Preserve fractional OT if exists
+                                    if (strpos((string)$ot, '.') !== false) {
+                                        [, $fraction] = explode('.', (string)$ot);
+                                        if ((int)$fraction > 0) {
+                                            $dayOt = (float)("{$dayOt}.{$fraction}");
+                                            $dayOt = min($dayOt, $ot, $remainingOt);
+                                        }
+                                    }
+                                }
+                                // check exists then ot hour
+                                if($dayOt > $otHour && $allowWeekDays == 0 && $limitAllow == false) {
+                                    $dayOt = $otHour;
+                                }
+
+                                // Apply general day logic if applicable
+                                if (isset($request->general_days[$attData->in_date]) || (isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$attData->in_date])) || $gOtDay == 1) {
+                                    if ($gOtDay == 1) {
+                                        if($maxFullOt == 0) { // full ot == 0 then weekend
+                                            continue;
+                                        }
+                                        $fullDayOtFlag = true;
+                                        $dayOt = min($attData->ot_hour, $maxFullOt);
+                                    } else {
+                                        $dayOt = min($dayOt, $generalDayOtHour);
+                                    }
+                                }
+
+
+                                // Limit by remaining OT
+                                $dayOt = min($dayOt, $remainingOt);
+                                
+                                // Calculate out time
+                                $hours = floor($dayOt);
+                                $minutes = round(($dayOt - $hours) * 60);
+                                if ($minutes == 0) {
+                                    $minutes = rand(0, 8); // slight randomness if zero
+                                }
+                                
+                                // Set out time if changed
+
+                                if ($dayOt != $ot) {
+                                    if ($fullDayOtFlag) {
+                                        // check break time
+                                        $modifyFullDayOt = 0;
+                                        if($hours == 8) {
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                        } elseif($hours < 8 && $hours > 4) {
+                                            $minutes = $attData->break_minute;
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_start)));
+                                        } else if($hours > 8) {
+                                            $hours = $hours - 8;
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                        } else {
+                                            $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_start)));
+                                        }
+                                    }else {
+                                        $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                    }
+                                }
+
+                                // Update final values
+                                if ($ot != $dayOt) {
+                                    $attData->modify_flag = 1;
+                                }
+                                $attData->ot_hour = $dayOt;
+
+                                // Update remaining OT
+                                $remainingOt -= $dayOt;
+                                $passedDates[$attData->in_date] = true;
+
+                                // Recalculate per-day OT
+                                if ($remainingOt > 0) {
+                                    $remainDays = count(array_filter($weekActiveAtt, fn($d) => !isset($passedDates[$d->in_date])));
+                                    $perDayOt = $remainDays > 0 ? $remainingOt / $remainDays : 0;
+                                } else {
+                                    $perDayOt = 0;
+                                }
+
+                                $makeAttData[] = $attData;
+                            }
+                            // dd($makeAttData, $week, $weekTotalDays, $weeklyMaxOtHour, $weekTotalOt, $weeklyAtt);
+                        }
+                        $finalAtt = $makeAttData;
+                        usort($finalAtt, fn($a, $b) => strcmp($a->in_date, $b->in_date));
+                    }
+                }
+                // dd($finalAtt);
+                // calculate tiffin/dinner/night
+                foreach ($finalAtt as &$attF) {
+                    $attF->unit_id = $userInfo['as_unit_id'];
+                    $billForDate = $getBill[$userId][$attF->in_date] ?? [];
+                    // Check ifter bill
+                    if (isset($billForDate[4])) {
+                        $attF->ifter_bill = $billForDate[4] ?? 0;
+                    }
+                    // Check dinner bill
+                    if (isset($billForDate[2])) {
+                        $attF->dinner_bill = $billForDate[2] ?? 0;
+                    }
+                    // tiffin and night and dinner
+                    if (!empty($billForDate)) {
+                        if($attF->modify_flag == 0) {
+                            // Check tiffin bill
+                            if (isset($billForDate[1])) {
+                                $attF->tiffin_bill = $billForDate[1]??0;
+                            }
+
+                            // Check night bill
+                            if (isset($billForDate[5])) {
+                                $attF->night_bill = $billForDate[5] ?? 0;
+                            }
+                        }else{
+                            if($userInfo['as_unit_id'] == 1) {
+                                // Check tiffin bill
+                                if (isset($billForDate[1]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+12 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                    $attF->tiffin_bill = 35;
+                                }
+
+                                // Check night bill
+                                if (isset($billForDate[5])) {
+                                    $attF->night_bill = $billForDate[5] ?? 0;
+                                }
+                            } elseif($userInfo['as_unit_id'] == 2) {
+                                // Check night bill
+                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+15 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                    $attF->night_bill = 100;
+                                }
+
+                                // Check tiffin bill
+                                if (isset($billForDate[1])) {
+                                    $shiftStartTime = date('H:i:s', strtotime($attF->shift_start));
+                                    $outTime        = date('H:i:s', strtotime($attF->out_time));
+                                    $tiffinBill     = 0;
+
+                                    if (!empty($shiftTimeProcessMap[$shiftStartTime])) {
+
+                                        foreach ($shiftTimeProcessMap[$shiftStartTime] as $rule) {
+                                            $day = $attF->in_date;
+                                            $dayOffset = $rule['day_offset'] ?? 0;
+                                            $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));
+                                            
+                                            // Define the out time range based on settings
+                                            $outStart = $adjustedDate . ' ' . $rule['out_time_start'];
+                                            $outEnd = $rule['out_time_end'] ? $adjustedDate . ' ' . $rule['out_time_end'] : null;
+
+                                            if ($outEnd) {
+                                                // If $outEnd exists, check if out_time is between $outStart and $outEnd
+                                                $validOutTime = ($attF->out_time >= $outStart && $attF->out_time <= $outEnd);
+                                            } else {
+                                                // If $outEnd is null, only check if out_time is after $outStart
+                                                $validOutTime = ($attF->out_time >= $outStart);
+                                            }
+                                            
+                                            if ($validOutTime) {
+                                                $billAmount = $rule['amount'];
+                                                
+                                                // Apply conditions only if available
+                                                if (!empty($conditions)) {
+                                                    foreach ($conditions as $cond) {
+                                                        if (
+                                                            in_array($userInfo['as_section_id'], $cond['sections'] ?? []) &&
+                                                            in_array($userInfo['as_designation_id'], $cond['designations'] ?? []) &&
+                                                            $billAmount == $cond['amount']
+                                                        ) {
+                                                            $billAmount = $cond['new_amount'];
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+
+                                                // Assign only tiffin bill
+                                                $tiffinBill = $billAmount;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    $attF->tiffin_bill = $tiffinBill;
+                                }
+                            }
+                        }
+                        
+                    }
+                    $insertData[] = (array)$attF;
+                }
+                unset($attF);
+                /*dd($maxOtHour, collect($finalAtt)->sum('ot_hour'), $finalAtt, collect($finalAtt)->map(function($q){
+                    return [$q->in_date => $q->ot_hour];
+                })->values());*/
+
+            }
+            // dd($insertData);
+            // inset data
+            if (count($insertData) > 0) {
+                collect($insertData)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_att_modification')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            // dd($insertData);
+            // job salary process
+            if(count($userIds) > 0) {
+                $sMonth = date('m', strtotime($date));
+                $sYear = date('Y', strtotime($date));
+                $queue = (new ProcessModifySalary($userIds, $sMonth, $sYear, $unitId))
+                ->onQueue('salarygenerate')
+                ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
+            }
+            
+            // Update offset and progress
+            $offset += $usersQuery->count();
+            $progress = $totalUsers ? ($offset / $totalUsers) * 100 : 100;
+
+            return response()->json([
+                'offset' => $offset,
+                'total' => $totalUsers,
+                'progress' => $progress,
+                'done' => $offset >= $totalUsers,
+            ]);
+
+        } catch (\Exception $e) {
+            // Handle any unexpected errors
+            return response()->json([
+                'error' => 'Processing failed at offset ' . $offset,
+                'message' => $e->getMessage(),
+                'offset' => $offset,
+                'progress' => $totalUsers ? ($offset / $totalUsers) * 100 : 0,
+                'done' => false
+            ], 500);
+        }
+    }
+
+    function getMonthWeeksDayBased(string $monthYear): array {
+        $firstDay = DateTime::createFromFormat('Y-m-d', $monthYear . '-01');
+        if (!$firstDay) throw new InvalidArgumentException("Invalid month format. Use YYYY-MM.");
+
+        $lastDay = (clone $firstDay)->modify('last day of this month');
+        $lastDayNum = (int)$lastDay->format('d');
+
+        $weeks = [];
+        $startDay = 1;
+
+        while ($startDay <= $lastDayNum) {
+            $endDay = min($startDay + 6, $lastDayNum);
+
+            $weeks[] = [
+                'week_start' => sprintf("%s-%02d", $monthYear, $startDay),
+                'week_end'   => sprintf("%s-%02d", $monthYear, $endDay),
+            ];
+
+            $startDay = $endDay + 1;
+        }
+
+        return $weeks;
+    }
+
+    public function processOld(Request $request)
+    {
         $unitId = $request->unit_id;
         $month = $request->month_year;
         $offset = $request->offset ?? 0;
@@ -235,13 +824,7 @@ class AttModifyProcessController extends Controller
         $otHour = $request->ot_hour ?? 0;
         $generalDayOtHour = $request->general_day_ot_hour ?? 0;
         $maxFullOt = (8+$generalDayOtHour)??0;
-        /*$request->general_days = DB::table('hr_yearly_holiday_planner')
-            ->where('hr_yhp_unit', $request['unit_id'])
-            ->where('hr_yhp_dates_of_holidays', 'LIKE', $request['month_year'].'%')
-            ->where('hr_yhp_open_status', 1)
-            ->pluck('hr_yhp_dates_of_holidays', 'hr_yhp_dates_of_holidays')->toArray()??[];*/
-        // dd($request->general_days);
-
+        
         $generalDays = array_values($request->general_days ?? []);
         // Start of month
         $date = date('Y-m-01', strtotime($month.'-01'));
@@ -397,7 +980,7 @@ class AttModifyProcessController extends Controller
                         });
                 });
             // dd($getBill);
-            
+
             $insertData = [];
             foreach ($getAttendace as $userId => $userAtt) {
                 // Ensure array of objects (avoid collection overhead)
@@ -531,24 +1114,6 @@ class AttModifyProcessController extends Controller
                                         'Y-m-d H:i:s',
                                         strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($fHAtt->shift_end))
                                     );
-                                    /*$otHourMinute = round($fHAtt->ot_hour, 1);
-                                    [$hours, $minutes] = explode('.', (string) $otHourMinute) + [0, 0];
-                                    $hours = (int)$hours;
-                                    $minutes = isset($minutes) ? round($minutes * 6) : rand(0, 8);
-                                    $seconds = rand(0, 50);
-
-                                    if ($minutes == 0) {
-                                        $minutes = rand(0, 8);
-                                    }
-
-                                    // For full-day OT, reset to general-day allowed OT hours
-                                    if ($fullDayOtFlag) {
-                                        $hours = $generalDayOtHour;
-                                    }
-                                    $fHAtt->out_time = date(
-                                        'Y-m-d H:i:s',
-                                        strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($fHAtt->shift_end))
-                                    );*/
                                     
                                 }
                             }
@@ -654,138 +1219,6 @@ class AttModifyProcessController extends Controller
                             }
 
                             $newActive[] = $attData;
-                            
-                            /*if ($ot == 0 || $perDayOt == 0 || $remainingOt <= 0) {
-                                $attData->ot_hour = 0;
-                                $minutes = rand(0,8);
-                                $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
-                            } else if($attData->ot_hour > $perDayOt) {
-
-                                if(round($perDayOt) > $remainingOt) {
-                                    // maybe fraction
-                                    $dayOt = floor($perDayOt * 2) / 2;
-                                } else {
-                                    $dayOt = round(min($perDayOt, $remainingOt));
-                                }
-                                
-                                // keep original decimal fraction if exists
-                                if (strpos((string)$ot, '.') !== false) {
-                                    [, $fraction] = explode('.', (string)$ot);
-                                    if ((int)$fraction > 0) {
-                                        $dayOt = (float)("{$dayOt}.{$fraction}");
-                                        if($dayOt > $ot) {
-                                            $dayOt = $ot;
-                                        }
-                                        if($dayOt > $remainingOt) {
-                                            $dayOt = $remainingOt;
-                                        }
-                                    }
-                                }
-                                // get general day ot
-                                if (isset($request->general_days[$attData->in_date])) {
-                                    if ($gOtDay == 1) {
-                                        // If it's an OT-marked day, deduct extra hours beyond allowed OT
-                                        $gFullDayOtFlag = true;
-                                        
-                                        if($attData->ot_hour > $maxFullOt) {
-                                            $dayOt = $maxFullOt;
-                                        }else {
-                                            $dayOt = $attData->ot_hour;
-                                        }
-                                        
-                                    } else {
-                                        if($dayOt > $generalDayOtHour) {
-                                            $dayOt = $generalDayOtHour;
-                                        }
-                                    } 
-                                }
-                                // set outtime
-                                $hourMinute = round($dayOt, 1);
-                                $dayOtEx = explode('.', $hourMinute);
-                                
-                                $hours = $dayOtEx[0]??0;
-                                if($gFullDayOtFlag) {
-                                    $hours = $generalDayOtHour;
-                                }
-                                if(isset($dayOtEx[1]) && $dayOtEx[1] > 0) {
-                                    $minutes = round($dayOtEx[1]*6);
-                                }
-                                if($minutes == 0) {
-                                    $minutes = rand(0,8);
-                                }
-                                if($dayOt != $ot) {
-                                    $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
-                                }
-
-                                $attData->ot_hour = $dayOt;
-                                $remainingOt -= $dayOt;
-                                $passedDates[$attData->in_date] = true;
-
-                                // recalc perDayOt for remaining
-                                if ($remainingOt > 0) {
-                                    $remainDays = 0;
-                                    foreach ($secondHalfActive as $d) {
-                                        if (!isset($passedDates[$d->in_date])) $remainDays++;
-                                    }
-                                    $perDayOt = $remainDays > 0 ? $remainingOt / $remainDays : 0;
-                                } else {
-                                    $perDayOt = 0;
-                                }
-                            }else{
-                                if (isset($request->general_days[$attData->in_date])) {
-                                    if ($gOtDay == 1) {
-                                        // If it's an OT-marked day, deduct extra hours beyond allowed OT
-                                        $gFullDayOtFlag = true;
-                                        
-                                        if($attData->ot_hour > $maxFullOt) {
-                                            $dayOt = $maxFullOt;
-                                        }else {
-                                            $dayOt = $attData->ot_hour;
-                                        }
-                                        
-                                    } else {
-                                        if($attData->ot_hour > $generalDayOtHour) {
-                                            $dayOt = $generalDayOtHour;
-                                        } else {
-                                            $dayOt = $attData->ot_hour;
-                                        }
-                                    }
-                                    if($dayOt > $remainingOt) {
-                                        $dayOt = $remainingOt;
-                                    }
-                                    $hourMinute = round($dayOt, 1);
-                                    $dayOtEx = explode('.', $hourMinute);
-                                    
-                                    $hours = $dayOtEx[0]??0;
-                                    if($gFullDayOtFlag) {
-                                        $hours = $generalDayOtHour;
-                                    }
-                                    if(isset($dayOtEx[1]) && $dayOtEx[1] > 0) {
-                                        $minutes = round($dayOtEx[1]*6);
-                                    }
-                                    if($dayOt != $ot) {
-                                        $attData->out_time = date('Y-m-d H:i:s', strtotime('+'.$hours.' hours '.$minutes.' minutes '.$seconds.'seconds', strtotime($attData->shift_end)));
-                                    }
-                                    $attData->ot_hour = $dayOt;
-                                    $remainingOt -= $dayOt;
-                                    $passedDates[$attData->in_date] = true;
-
-                                    // recalc perDayOt for remaining
-                                    if ($remainingOt > 0) {
-                                        $remainDays = 0;
-                                        foreach ($secondHalfActive as $d) {
-                                            if (!isset($passedDates[$d->in_date])) $remainDays++;
-                                        }
-                                        $perDayOt = $remainDays > 0 ? $remainingOt / $remainDays : 0;
-                                    } else {
-                                        $perDayOt = 0;
-                                    }
-                                }
-                            }
-                            if($ot != $attData->ot_hour) {
-                                $attData->modify_flag = 1;
-                            }
-                            $newActive[] = $attData;*/
                         }
 
                         // --- Merge final results ---

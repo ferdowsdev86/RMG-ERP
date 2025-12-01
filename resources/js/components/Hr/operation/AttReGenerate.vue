@@ -117,7 +117,7 @@
                     id="max_ot_hour"
                     v-model.number="fields.max_ot_hour"
                   />
-                  <label for="max_ot_hour">Max OT Hour</label>
+                  <label for="max_ot_hour">Allow Max OT Hour Per Day</label>
                 </div>
               </div>
               

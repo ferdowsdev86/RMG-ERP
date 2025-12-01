@@ -381,6 +381,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('grn-journal/{id}','Myaccounting\FixedAssets\CWIPGRNController@grnJournal');
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
+    Route::get('asset-report','Myaccounting\FixedAssets\AssetController@assetReport');
+    Route::get('asset-report-data','Myaccounting\FixedAssets\AssetController@assetReportData');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
     Route::post('major-category-save','Myaccounting\FixedAssets\AssetController@majorCategorySave');
     Route::post('minor-category-save','Myaccounting\FixedAssets\AssetController@minorCategorySave');
@@ -417,6 +419,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('income-statement-report','Myaccounting\IncomeStatementReportController@index');
     Route::get('income-statement-report-data','Myaccounting\IncomeStatementReportController@report_data');
 
+    //Operational KPI
+    Route::get('operational-kpi-report','Myaccounting\OperationalKPIReportController@index');
+    Route::get('operational-kpi-report-data','Myaccounting\OperationalKPIReportController@report_data');
 
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');

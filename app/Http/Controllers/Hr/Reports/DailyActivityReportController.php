@@ -467,15 +467,23 @@ class DailyActivityReportController extends Controller
             $month = date('m', strtotime($request['date']));
             $year = date('Y', strtotime($request['date']));
             $tableName = get_att_table($request['unit']).' AS a';
-            $checkModifyAtt = DB::table('hr_salary_modify_log')
-                ->where('unit_id', $request['unit'])
-                ->where('s_month', $month)
-                ->where('s_year', $year)
-                ->where('status', 2)
+            
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $request['unit'])
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
                 ->exists();
+
             if($checkModifyAtt) {
                 $tableName = 'hr_att_modification AS a';
             }
+            
             if ($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing') {
                 $attData = DB::table($tableName)
                 ->where('a.in_date', $request['date']);
@@ -893,12 +901,18 @@ class DailyActivityReportController extends Controller
             $tableName = get_att_table($request['unit']).' AS a';
             $month = date('m', strtotime($request['date']));
             $year = date('Y', strtotime($request['date']));
-            $checkModifyAtt = DB::table('hr_salary_modify_log')
-                ->where('unit_id', $request['unit'])
-                ->where('s_month', $month)
-                ->where('s_year', $year)
-                ->where('status', 2)
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $request['unit'])
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
                 ->exists();
+            
             if($checkModifyAtt) {
                 $tableName = 'hr_att_modification AS a';
             }
@@ -1262,12 +1276,18 @@ class DailyActivityReportController extends Controller
 
             foreach ($unitWiseEId as $key => $value) {
                 $table = get_att_table($key);
-                $checkModifyAtt = DB::table('hr_salary_modify_log')
-                    ->where('unit_id', $key)
-                    ->where('s_month', $month)
-                    ->where('s_year', $year)
-                    ->where('status', 2)
+                $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                    ->join('salary_audit as sa', function ($join) {
+                        $join->on('sml.unit_id', '=', 'sa.unit_id')
+                             ->on('sml.s_month', '=', 'sa.month')
+                             ->on('sml.s_year', '=', 'sa.year');
+                    })
+                    ->where('sml.unit_id', $key)
+                    ->where('sml.s_month', $month)
+                    ->where('sml.s_year', $year)
+                    ->where('sml.status', 2)
                     ->exists();
+                
                 if($checkModifyAtt) {
                     $table = 'hr_att_modification';
                 }
@@ -1291,12 +1311,18 @@ class DailyActivityReportController extends Controller
             $pr = $attPr;
         } else {
             $table = get_att_table($input['unit']);
-            $checkModifyAtt = DB::table('hr_salary_modify_log')
-                ->where('unit_id', $input['unit'])
-                ->where('s_month', $month)
-                ->where('s_year', $year)
-                ->where('status', 2)
-                ->exists();
+            
+            $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                    ->join('salary_audit as sa', function ($join) {
+                        $join->on('sml.unit_id', '=', 'sa.unit_id')
+                             ->on('sml.s_month', '=', 'sa.month')
+                             ->on('sml.s_year', '=', 'sa.year');
+                    })
+                    ->where('sml.unit_id', $input['unit'])
+                    ->where('sml.s_month', $month)
+                    ->where('sml.s_year', $year)
+                    ->where('sml.status', 2)
+                    ->exists();
             if($checkModifyAtt) {
                 $table = 'hr_att_modification';
             }
@@ -1637,11 +1663,17 @@ class DailyActivityReportController extends Controller
         $department = department_by_id();
         $designation = designation_by_id();
         $section = section_by_id();
-        $checkModifyAtt = DB::table('hr_salary_modify_log')
-            ->where('unit_id', $request['unit'])
-            ->where('s_month', $month)
-            ->where('s_year', $year)
-            ->where('status', 2)
+        
+        $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+            ->join('salary_audit as sa', function ($join) {
+                $join->on('sml.unit_id', '=', 'sa.unit_id')
+                     ->on('sml.s_month', '=', 'sa.month')
+                     ->on('sml.s_year', '=', 'sa.year');
+            })
+            ->where('sml.unit_id', $request['unit'])
+            ->where('sml.s_month', $month)
+            ->where('sml.s_year', $year)
+            ->where('sml.status', 2)
             ->exists();
         if($checkModifyAtt) {
             $tableName = 'hr_att_modification AS a';
@@ -1703,12 +1735,18 @@ class DailyActivityReportController extends Controller
             if(!empty($input['date'])) {
                 $month = date('m', strtotime($input['date']));
                 $year = date('Y', strtotime($input['date']));
-                $checkModifyAtt = DB::table('hr_salary_modify_log')
-                    ->where('unit_id', $input['unit'])
-                    ->where('s_month', $month)
-                    ->where('s_year', $year)
-                    ->where('status', 2)
-                    ->exists();
+                
+                $checkModifyAtt = DB::table('hr_salary_modify_log as sml')
+                ->join('salary_audit as sa', function ($join) {
+                    $join->on('sml.unit_id', '=', 'sa.unit_id')
+                         ->on('sml.s_month', '=', 'sa.month')
+                         ->on('sml.s_year', '=', 'sa.year');
+                })
+                ->where('sml.unit_id', $input['unit'])
+                ->where('sml.s_month', $month)
+                ->where('sml.s_year', $year)
+                ->where('sml.status', 2)
+                ->exists();
                 if($checkModifyAtt) {
                     $tableName = 'hr_att_modification AS a';
                 }

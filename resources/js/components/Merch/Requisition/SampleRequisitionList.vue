@@ -394,7 +394,7 @@
                                         <div class="value">{{ stage.created_by || '-' }}</div>
                                       </div>
                                       <div v-if="stage.value !== null && stage.value !== undefined" class="row">
-                                        <small class="muted">Quantity</small>
+                                        <small class="muted">{{stage.name === 'Invoice' ? 'Invoice No.' :'Quantity'}}</small>
                                         <div class="value">{{ stage.value }}</div>
                                       </div>
                                     </div>

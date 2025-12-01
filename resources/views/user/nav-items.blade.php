@@ -257,23 +257,6 @@
          </li> --}}
 
          <li class="@if($segment1 == 'ess') active @endif">
-            <a href="#recruitment" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
-               <i class="las la-headset"></i>
-               <span>Support</span>
-               <i class="las la-angle-right iq-arrow-right"></i>
-            </a>
-
-            <ul id="recruitment" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-               <li class="@if($segment2=='leave_application') active @endif">
-                     <a href="{{ url('support/sync-order') }}">
-                        <i class="las la-sync"></i> Sync Order
-                     </a>
-               </li>
-            </ul>
-         </li>
-
-
-         <li class="@if($segment1 == 'ess') active @endif">
             <a href="#recruitment" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-user-tie"></i><span>ESS</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="recruitment" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                <li class="@if( $segment2=='leave_application') active @endif"><a href="{{ url('ess/leave_application') }}"><i class="las la-file-alt"></i>Leave Application</a></li>

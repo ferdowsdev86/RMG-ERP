@@ -119,54 +119,130 @@ class OperationalKPIReportController extends Controller
             ->get()
             ->keyBy('month_name');
 
-            // dd($month_wise_working_days,$monthly_lines,$salary_table_data,$production_data,$cpm);
-         $data = [];
-         $monthly_working_days = (int) $month_wise_working_days[$month]->working_days;
-         $yearly_working_days = (int) collect($month_wise_working_days)->sum('working_days');
-         $monthly_working_lines = (int) $monthly_lines[$month]->total_lines;
-         $yearly_working_lines = (int) round(collect($monthly_lines)->avg('total_lines'));
-         $monthly_production_qty = (int) $production_data[$month]->total_output_qty ?? 0;
-         $yearly_production_qty = collect($production_data)->sum('total_output_qty');
-         $monthly_sewing_produced_minutes = $production_data[$month]->total_day_sah ?? 0;
-         $yearly_sewing_produced_minutes = collect($production_data)->sum('total_day_sah');
-         $monthly_sewing_worked_minutes = $salary_table_data[$month]->worked_minutes ?? 0;
-         $yearly_sewing_worked_minutes = collect($salary_table_data)->sum('worked_minutes');
-         $monthly_sewing_eff = $monthly_sewing_worked_minutes > 0 ? number_format(($monthly_sewing_produced_minutes/$monthly_sewing_worked_minutes)*100,2,'.','') : 0;
-         $yearly_sewing_eff = $yearly_sewing_worked_minutes > 0 ? number_format(($yearly_sewing_produced_minutes/$yearly_sewing_worked_minutes)*100,2,'.','') : 0;
 
-         $monthly_avg_sewing_smv =  $monthly_production_qty > 0 ?  number_format($monthly_sewing_produced_minutes/ $monthly_production_qty,2,'.','') : 0;
-         $yearly_avg_sewing_smv =  $yearly_production_qty > 0 ?  number_format($yearly_sewing_produced_minutes/ $yearly_production_qty,2,'.','') : 0;
-         
-        $data['production_in_house']          = ['month' => $monthly_production_qty,'year' => $yearly_production_qty,'decimal' => 0];
-        $data['per_day_avg_production']       = [ 
-            'month' => $monthly_working_days > 0 ? round($monthly_production_qty/$monthly_working_days) : 0,
-            'year' => $yearly_working_days > 0 ? round($yearly_production_qty/$yearly_working_days) : 0,
-            'decimal' => 0
-        ];
-        
-        // $data['avg_per_hour_productivity']    = ['month' => $production_data[$month]->total_output_qty,'year' => collect($production_data)->sum('total_output_qty')];
-        // $data['avg_working_hours']            = ['month' => $production_data[$month]->total_output_qty,'year' => collect($production_data)->sum('total_output_qty')];
+        $mwDays   = collect($month_wise_working_days); // keyed by year_month
+        $lines    = collect($monthly_lines);
+        $prod     = collect($production_data);
+        $salary   = collect($salary_table_data);
+        $cpmColl  = collect($cpm);
 
-        $data['avg_sewing_smv']               = ['month' => $monthly_avg_sewing_smv,'year' =>$yearly_avg_sewing_smv,'decimal' => 2];
-        $data['avg_sewing_efficiency']        = ['month' => $monthly_sewing_eff,'year' => $yearly_sewing_eff,'decimal' => 2];
-        $data['working_days']                 = ['month' => $monthly_working_days,'year' =>$yearly_working_days,'decimal' => 0];
-        $data['working_lines']                = ['month' => $monthly_working_lines,'year' =>$yearly_working_lines,'decimal' => 0];
-        $data['sewing_produced_minutes']      = ['month' => $monthly_sewing_produced_minutes,'year' => $yearly_sewing_produced_minutes,'decimal' => 0];
-        $data['sewing_worked_minutes']        = ['month' => $monthly_sewing_worked_minutes,'year' =>  $yearly_sewing_worked_minutes,'decimal' => 0];
-        $data['direct_workforce']             = ['month' => $salary_table_data[$month]->direct_worker,'year' => (int) round(collect( $salary_table_data)->avg('direct_worker')),'decimal' => 0];
-        $data['total_workforce']              = ['month' => $salary_table_data[$month]->total_worker,'year' => (int) round(collect( $salary_table_data)->avg('total_worker')),'decimal' => 0];
+        // small helper to avoid division by zero and format decimals
+        $safe_div = function($num, $den, $decimals = 2) {
+            if ($den == 0 || $den === null) return 0;
+            return (float) number_format($num / $den, $decimals, '.', '');
+        };
 
-        $data['cost_per_minutes']             = ['month' => $cpm[$month]->cpm,'year' => collect($cpm)->avg('cpm'),'decimal' => 3];
+        // helpers to safely fetch month-keyed values (works if the collections are keyed by year_month)
+        $get = function($collection, $key, $field, $default = 0) {
+            // data_get works with arrays/objects/collections
+            return data_get($collection->get($key), $field, $default);
+        };
 
-        $data['cost_per_unit']                = ['month' => number_format($data['cost_per_minutes']['month'] *  $data['avg_sewing_smv']['month'],2,'.',''),'year' => number_format($data['cost_per_minutes']['year'] *  $data['avg_sewing_smv']['year'],2,'.',''),'decimal' => 2];
+        // --- Monthly values (safe retrieval with defaults) ---
+        $monthly_working_days            = (int) $get($mwDays, $month, 'working_days', 0);
+        $monthly_working_lines           = (int) $get($lines,  $month, 'total_lines', 0);
+        $monthly_production_qty          = (int) $get($prod,   $month, 'total_output_qty', 0);
+        $monthly_sewing_produced_minutes = (float) $get($prod,   $month, 'total_day_sah', 0);
+        $monthly_sewing_worked_minutes   = (float) $get($salary, $month, 'worked_minutes', 0);
+        $monthly_direct_worker           = (int)   $get($salary, $month, 'direct_worker', 0);
+        $monthly_total_worker            = (int)   $get($salary, $month, 'total_worker', 0);
+        $monthly_cpm                     = (float) $get($cpmColl, $month, 'cpm', 0);
+
+        // --- Yearly aggregates (computed once) ---
+        $yearly_working_days  = (int) $mwDays->sum('working_days');
+        $yearly_production_qty = (int) $prod->sum('total_output_qty');
+        $yearly_sewing_produced_minutes = (float) $prod->sum('total_day_sah');
+        $yearly_sewing_worked_minutes = (float) $salary->sum('worked_minutes');
+
+        $avg_monthly_lines = (int) round($lines->avg('total_lines') ?: 0);
+        $avg_direct_worker = (int) round($salary->avg('direct_worker') ?: 0);
+        $avg_total_worker  = (int) round($salary->avg('total_worker') ?: 0);
+        $avg_cpm_year      = (float) $cpmColl->avg('cpm') ?: 0.0;
+
+        // --- Key KPIs (safe calculations) ---
+        $monthly_sewing_eff = $monthly_sewing_worked_minutes > 0
+            ? $safe_div($monthly_sewing_produced_minutes, $monthly_sewing_worked_minutes, 2) * 100
+            : 0;
+
+        $yearly_sewing_eff = $yearly_sewing_worked_minutes > 0
+            ? $safe_div($yearly_sewing_produced_minutes, $yearly_sewing_worked_minutes, 2) * 100
+            : 0;
+
+        $monthly_avg_sewing_smv = $monthly_production_qty > 0
+            ? $safe_div($monthly_sewing_produced_minutes, $monthly_production_qty, 2)
+            : 0;
+
+        $yearly_avg_sewing_smv = $yearly_production_qty > 0
+            ? $safe_div($yearly_sewing_produced_minutes, $yearly_production_qty, 2)
+            : 0;
+
+        // average working hours: (worked minutes) / (direct_worker * working_days * 60)
+        $monthly_avg_working_hours = ($monthly_direct_worker > 0 && $monthly_working_days > 0)
+            ? $safe_div($monthly_sewing_worked_minutes, ($monthly_direct_worker * $monthly_working_days * 60), 2)
+            : 0;
+
+        $yearly_avg_working_hours = ($avg_direct_worker > 0 && $yearly_working_days > 0)
+            ? $safe_div($yearly_sewing_worked_minutes, ($avg_direct_worker * $yearly_working_days * 60), 2)
+            : 0;
+
+        // per-day production
+        $monthly_per_day_production = $monthly_working_days > 0
+            ? (int) round($monthly_production_qty / $monthly_working_days)
+            : 0;
+
+        $yearly_per_day_production = $yearly_working_days > 0
+            ? (int) round($yearly_production_qty / $yearly_working_days)
+            : 0;
+
+        // avg per hour productivity: (per day production / working lines) / avg working hours
+        $monthly_avg_per_hour_productivity = ($monthly_avg_working_hours > 0 && $monthly_working_lines > 0)
+            ? (int) round(($monthly_per_day_production / $monthly_working_lines) / $monthly_avg_working_hours)
+            : 0;
+
+        $yearly_avg_per_hour_productivity = ($yearly_avg_working_hours > 0 && $avg_monthly_lines > 0)
+            ? (int) round(($yearly_per_day_production / $avg_monthly_lines) / $yearly_avg_working_hours)
+            : 0;
+
+        // cost per minute & cost per unit
+        $monthly_cost_per_minute = $monthly_cpm;
+        $yearly_cost_per_minute  = $avg_cpm_year;
+
+        $monthly_cost_per_unit = number_format($monthly_cost_per_minute * $monthly_avg_sewing_smv, 2, '.', '');
+        $yearly_cost_per_unit  = number_format($yearly_cost_per_minute * $yearly_avg_sewing_smv, 2, '.', '');
+
+        // --- Build data array (same shape as your original) ---
+        $data = [];
+
+        $data['production_in_house']       = ['month' => $monthly_production_qty, 'year' => $yearly_production_qty, 'decimal' => 0];
+        $data['per_day_avg_production']    = ['month' => $monthly_per_day_production, 'year' => $yearly_per_day_production, 'decimal' => 0];
+        $data['avg_per_hour_productivity'] = ['month' => $monthly_avg_per_hour_productivity, 'year' => $yearly_avg_per_hour_productivity, 'decimal' => 0];
+        $data['avg_working_hours']         = ['month' => $monthly_avg_working_hours, 'year' => $yearly_avg_working_hours, 'decimal' => 2];
+
+        $data['avg_sewing_smv']            = ['month' => $monthly_avg_sewing_smv, 'year' => $yearly_avg_sewing_smv, 'decimal' => 2];
+        $data['avg_sewing_efficiency']     = ['month' => number_format($monthly_sewing_eff, 2, '.', ''), 'year' => number_format($yearly_sewing_eff, 2, '.', ''), 'decimal' => 2];
+
+        $data['working_days']              = ['month' => $monthly_working_days, 'year' => $yearly_working_days, 'decimal' => 0];
+        $data['working_lines']             = ['month' => $monthly_working_lines, 'year' => $avg_monthly_lines, 'decimal' => 0];
+
+        $data['sewing_produced_minutes']   = ['month' => (int)$monthly_sewing_produced_minutes, 'year' => (int)$yearly_sewing_produced_minutes, 'decimal' => 0];
+        $data['sewing_worked_minutes']     = ['month' => (int)$monthly_sewing_worked_minutes, 'year' => (int)$yearly_sewing_worked_minutes, 'decimal' => 0];
+
+        $data['direct_workforce']          = ['month' => $monthly_direct_worker, 'year' => $avg_direct_worker, 'decimal' => 0];
+        $data['total_workforce']           = ['month' => $monthly_total_worker,  'year' => $avg_total_worker,  'decimal' => 0];
+
+        $data['cost_per_minutes']          = ['month' => $monthly_cost_per_minute, 'year' => $yearly_cost_per_minute, 'decimal' => 3];
+        $data['cost_per_unit']             = ['month' => $monthly_cost_per_unit, 'year' => $yearly_cost_per_unit, 'decimal' => 2];
+
+        // meta/result
         $result = [
-            'values' => $data,
-            'month'  => $month,
-            'year'   => $year,
-            'unit_id'   => $unit_id,
-            'generated_at'           => date('d F, Y h:i: A'),
-            'generated_by'           => ucwords(strtolower(auth()->user()->name))
+            'values'       => $data,
+            'month'        => $month,
+            'year'         => $year ?? date('Y'),
+            'unit_id'      => $unit_id ?? null,
+            'generated_at' => date('d F, Y h:i: A'),
+            'generated_by' => isset(auth()->user()->name) ? ucwords(strtolower(auth()->user()->name)) : null
         ];
+
         return response()->json($result);
     }
 

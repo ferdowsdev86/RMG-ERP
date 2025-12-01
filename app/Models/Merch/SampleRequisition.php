@@ -22,7 +22,7 @@ class SampleRequisition extends Model
 
     public CONST LOG_HISTORY = [
         'goods_collection' => [
-            'name' => 'Goods Collection',
+            'name' => 'Material Collection',
             'date' => null,
             'created_by' => null,
             'value' => null,

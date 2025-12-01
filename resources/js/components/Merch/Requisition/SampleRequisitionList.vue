@@ -365,7 +365,7 @@
                                 <table class="table table-bordered table-sm w-100">
                                   <thead>
                                     <tr class="text-center">
-                                      <th>SL</th>
+                                      <!-- <th>SL</th> -->
                                       <th>Stage</th>
                                       <th>Status</th>
                                       <th>Date</th>
@@ -374,9 +374,10 @@
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    <tr  v-for="(stage, idx) in stagesArray" :key="stage.key"  class="text-center">
-                                      <td class="font-weight-bold text-center">{{ idx+1 }}</td>
-                                      <td class="font-weight-bold text-center"><h6 class="title">{{ stage.name }}</h6></td>
+                                    <template  v-for="(stage, idx) in stagesArray">
+                                    <tr :key="stage.key"  class="text-center" v-if="['Material Collection','Goods Collection','Pattern Collection','Buyer Submission'].includes(stage.name)">
+                                      <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
+                                      <td class="font-weight-bold text-center">{{ stage.name }}</td>
                                       <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
                                       <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
                                       <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>
@@ -386,6 +387,7 @@
                                         </template>
                                       </td>
                                     </tr>
+                                    </template>
                                   </tbody>
                                 </table>
                           </div>

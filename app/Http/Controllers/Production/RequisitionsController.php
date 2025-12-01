@@ -282,12 +282,14 @@ class RequisitionsController extends Controller
                 }
             }
 
-            $sampleReq = SampleRequisition::findOrFail($request->req_rq);
-            $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
-            $history['goods_collection']['date']= date('d-M-Y h:i: A');
-            $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['goods_collection']['value']= $requisition_qty;
-            $sampleReq->update(['log_history' => $history]);
+            if(isset($request->req_rq)){
+                $sampleReq = SampleRequisition::findOrFail($request->req_rq);
+                $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+                $history['goods_collection']['date']= date('d-M-Y h:i: A');
+                $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+                $history['goods_collection']['value']= $requisition_qty;
+                $sampleReq->update(['log_history' => $history]);    
+            }            
             
             DB::commit();
             $data['type'] = 'success';

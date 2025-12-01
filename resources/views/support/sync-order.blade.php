@@ -1,4 +1,5 @@
-@extends('accounting.backend.layouts.master-layout')
+{{-- @extends('accounting.backend.layouts.master-layout') --}}
+@extends('store_inventory.layout')
 
 @section('title', $title)
 

@@ -886,7 +886,7 @@ class RequisitionController extends Controller
         )
         ->distinct('sr.id')
         ->join('mbm_store_inventory.st_requisition_details as srd', 'srd.requisition_id', '=', 'sr.id')
-        ->join('cuttingedgedb.mr_cat_item as mci', 'mci.id', '=', 'srd.item_id')
+        ->join('mr_cat_item as mci', 'mci.id', '=', 'srd.item_id')
         ->where('sr.status', 0)
         ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
         ->orderBy('sr.id', 'desc')

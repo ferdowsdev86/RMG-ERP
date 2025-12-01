@@ -18,7 +18,7 @@
                     <li>
                         <a href="#">Sample</a>
                     </li>
-                    <li class="active">Sample Requisition</li>
+                    <li class="active">New Requisition</li>
                 </ul><!-- /.breadcrumb -->
 
             </div>

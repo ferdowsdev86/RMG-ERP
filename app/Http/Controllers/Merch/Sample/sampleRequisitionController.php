@@ -4,36 +4,66 @@ namespace App\Http\Controllers\Merch\Sample;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\Brand;
-use App\Models\Merch\Country;
-use App\Models\Merch\ProductType;
-use App\Models\Merch\ProductSize;
-use App\Models\Merch\ProductSizeGroup;
-use App\Models\Merch\Operation;
-use App\Models\Merch\Spmachine;
-use App\Models\Merch\GarmentsType;
 use App\Models\Merch\OrderEntry;
-use App\Models\Merch\Season;
-use App\Models\Merch\SampleType;
 use App\Models\Merch\Style;
-use App\Models\Merch\StyleOperation;
-use App\Models\Merch\StyleImage;
 use App\Models\Merch\SampleRequisition;
-use App\Models\Merch\WashType;
 use App\Models\Merch\WashCategory;
-use App\Models\Merch\StlWashType;
 use App\Exports\Merch\SampleExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Merch\MrTeam;
 use App\User;
 use App\Notifications\Merch\SampleNotification;
 use DataTables;
-use BD, auth, Validator, DB;
+use DB;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class sampleRequisitionController extends Controller
 {
+    private CONST LOG_HISTORY = [
+        'goods_collection' => [
+            'name' => 'Goods Collection',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'pattern_collection' => [
+            'name' => 'Pattern Collection',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'sewing' => [
+            'name' => 'Sewing',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'wash_send' => [
+            'name' => 'Send To Wash',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'wash_receive' => [
+            'name' => 'Receive From Wash',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'finishing' => [
+            'name' => 'Finishing',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+        'buyer_submission' => [
+            'name' => 'Buyer Submission',
+            'date' => null,
+            'created_by' => null,
+            'value' => null,
+        ],
+    ];
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');
@@ -61,10 +91,16 @@ class sampleRequisitionController extends Controller
 
     public function updateStatus(Request $req){
         // dd($req->all());
-        DB::table('mr_sample_requisition')->where('req_id', $req->req_id)->update([
+        $sampleReq = SampleRequisition::findOrFail($req->req_id);
+        $history = $sampleReq->log_history ? $sampleReq->log_history : self::LOG_HISTORY;
+        $history['sewing']['date']= date('d-M-Y h:i: A');
+        $history['sewing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+        $history['sewing']['value']= $req->delivery_qty;
+        $sampleReq->update([
             'delivery_qty'          => $req->delivery_qty,
             'sample_delevary_date'  => $req->delivery_date,
             'tracking_status'       => $req->delivery_status,
+            'log_history'           => $history            
         ]);
         return 1;
     }
@@ -188,9 +224,10 @@ class sampleRequisitionController extends Controller
                         "tracking_status"   => 0,
                         "req_no"            => 'SMP-'.$code,
                         "parent_order_id"   => $order['ex_order_id'],
-                        "new_order"         => 1
+                        "new_order"         => 1,
+                        "log_history"       => self::LOG_HISTORY
                     ];
-                    $reqData = DB::table("mr_sample_requisition")->insert($orderData);
+                    $reqData = SampleRequisition::create($orderData);
                     if(!$reqData){
                         DB::rollback();
                         $data['message'] = 'Unable to create requisition';
@@ -241,10 +278,11 @@ class sampleRequisitionController extends Controller
                         "wash"              => isset($order['wash']) ? $order['wash'] : '',
                         "size"              => isset($order['size']) ? $order['size'] : '',
                         "req_no"            => 'SMP-'.$code,
-                        "tracking_status"   => 0
+                        "tracking_status"   => 0,
+                        "log_history"       => self::LOG_HISTORY
                     ];
                     
-                    $reqData = DB::table("mr_sample_requisition")->insert($orderData);
+                    $reqData = SampleRequisition::create($orderData);
                     if(!$reqData){
                         DB::rollback();
                         $data['message'] = 'Unable to create requisition';
@@ -398,6 +436,34 @@ class sampleRequisitionController extends Controller
     }
 
     //  sample requisition data table query
+    public function editSampleReq($req_no){
+        $data["units"]          = unit_by_id();
+        $data["colors"]         = DB::table('mr_material_color')
+            ->select(
+                'clr_id as id',
+                DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
+                'clr_addt_name as add_name'
+            )
+            ->get();
+        $data["buyers"]         = DB::table('mr_buyer')->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')->get();
+        $data["seasons"]         = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
+        $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
+        $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data['sizes'] = DB::table('cuttingedgedb.mr_product_size')
+            ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
+            ->whereNotNull('mr_product_pallete_name')
+            ->where('mr_product_pallete_name', '!=', '-')
+            ->groupBy('mr_product_pallete_name')
+            ->orderBy('mr_product_pallete_name', 'asc')
+            ->get();
+
+        $data['data'] = $this->getRequisitionDetails($req_no);
+        $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
+        // return $data['info'];
+        return view('merch/sample/sample_requisition_edit_new', compact('data'));
+    }
+
     public function getRequisitionDetails($req_no){
         $qry = DB::table("mr_sample_requisition as a")
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")

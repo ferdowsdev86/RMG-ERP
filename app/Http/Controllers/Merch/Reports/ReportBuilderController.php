@@ -6949,7 +6949,7 @@ class ReportBuilderController extends Controller
         $getProductType = product_type_by_id();
         // dd($master_data);
         $poIdsGet = collect($master_data->get())->pluck('po_id')->unique();
-        $osPoIds = collect($data)->where('os_status', 1)->pluck('po_id')->unique();
+        $osPoIds = collect($data)->where('os_status', '!=', 0)->pluck('po_id')->unique();
         
         $getGslProduction = collect(DB::table('mbm_os.os_daily_productions')
             ->selectRaw('mr_order_id as order_id, po_id,
@@ -7041,7 +7041,7 @@ class ReportBuilderController extends Controller
                     'order_qty'            => $orderData->order_qty,
                 ];
 
-                $osProd = $orderData->os_status == 1 ? ($getGslProduction[$orderData->order_id] ?? null) : null;
+                $osProd = $orderData->os_status != 0 ? ($getGslProduction[$orderData->order_id] ?? null) : null;
 
                 $singleOrderManHrs = 0;
                 $productionSmv = 0;
@@ -7075,14 +7075,14 @@ class ReportBuilderController extends Controller
                             $po->bg_color = '';
                         }
                     }
-
+                    
                     // OS production additions
                     if ($osProd) {
                         $osPoData = $osProd[$po->po_id] ?? null;
                         if ($osPoData) {
                             $po->po_cutting   += $osPoData->cutting_qty;
                             $po->po_sewing    += $osPoData->sewing_qty;
-                            $po->po_wash      += $osPoData->wash_qty;
+                            // $po->po_wash      += $osPoData->wash_qty;
                             $po->po_finishing += $osPoData->finish_qty;
                             $po->po_packing   += $osPoData->packing_qty;
                         }

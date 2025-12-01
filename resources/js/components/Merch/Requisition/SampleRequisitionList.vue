@@ -329,9 +329,9 @@
             </div>
         </div>
     </div>
-    <div v-if="tnaModal" class="modal fade show d-block" tabindex="-1" aria-labelledby="right_modal_item"
-        aria-modal="true">
-        <div class="modal-dialog modal-xl">
+    <div id="right_modal_item" v-if="tnaModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="font-weight-bold">
@@ -358,8 +358,9 @@
                     </div>
                     <template v-else>
                         <div class="row">
-                            <div class="col-lg-12" style="height: 450px;overflow-y: scroll;">
+                            <div class="col-lg-12">
                                <div class="timeline-wrap" v-if="stagesArray.length">
+
                                 <div class="timeline-line" aria-hidden="true"></div>
 
                                 <div

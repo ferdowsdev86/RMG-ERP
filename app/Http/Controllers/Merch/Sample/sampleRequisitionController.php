@@ -19,50 +19,7 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class sampleRequisitionController extends Controller
 {
-    private CONST LOG_HISTORY = [
-        'goods_collection' => [
-            'name' => 'Goods Collection',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'pattern_collection' => [
-            'name' => 'Pattern Collection',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'sewing' => [
-            'name' => 'Sewing',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'wash_send' => [
-            'name' => 'Send To Wash',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'wash_receive' => [
-            'name' => 'Receive From Wash',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'finishing' => [
-            'name' => 'Finishing',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-        'buyer_submission' => [
-            'name' => 'Buyer Submission',
-            'date' => null,
-            'created_by' => null,
-            'value' => null,
-        ],
-    ];
+    
 
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
@@ -92,16 +49,86 @@ class sampleRequisitionController extends Controller
     public function updateStatus(Request $req){
         // dd($req->all());
         $sampleReq = SampleRequisition::findOrFail($req->req_id);
-        $history = $sampleReq->log_history ? $sampleReq->log_history : self::LOG_HISTORY;
-        $history['sewing']['date']= date('d-M-Y h:i: A');
-        $history['sewing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-        $history['sewing']['value']= $req->delivery_qty;
-        $sampleReq->update([
-            'delivery_qty'          => $req->delivery_qty,
-            'sample_delevary_date'  => $req->delivery_date,
-            'tracking_status'       => $req->delivery_status,
-            'log_history'           => $history            
-        ]);
+        $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+        
+        $stage = [];
+        if($req->stage == 'Goods Collection'){
+            $history['goods_collection']['date']= date('d-M-Y h:i: A');
+            $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['goods_collection']['value']= $req->delivery_qty;
+            $stage = [
+                'delivery_qty'          => $req->delivery_qty,
+                'sample_delevary_date'  => $req->delivery_date,
+                'tracking_status'       => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Pattern Collection'){
+            //pattern_collection_qty, pattern_collection_date, pattern_collection_status
+            $history['pattern_collection']['date']= date('d-M-Y h:i: A');
+            $history['pattern_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['pattern_collection']['value']= $req->delivery_qty;
+            $stage = [
+                'pattern_collection_qty' => $req->delivery_qty,
+                'pattern_collection_date' => $req->delivery_date,
+                'pattern_collection_status' => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Sewing'){
+            $history['sewing']['date']= date('d-M-Y h:i: A');
+            $history['sewing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['sewing']['value']= $req->delivery_qty;
+            $stage = [
+                'delivery_qty'          => $req->delivery_qty,
+                'sample_delevary_date'  => $req->delivery_date,
+                'tracking_status'       => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Send To Wash'){
+            //wash_send_qty, wash_send_date, wash_send_status
+            $history['wash_send']['date']= date('d-M-Y h:i: A');
+            $history['wash_send']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['wash_send']['value']= $req->delivery_qty;
+            $stage = [
+                'wash_send_qty' => $req->delivery_qty,
+                'wash_send_date' => $req->delivery_date,
+                'wash_send_status' => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Receive From Wash'){
+            //wash_receive_qty, wash_receive_date, wash_receive_status
+            $history['wash_receive']['date']= date('d-M-Y h:i: A');
+            $history['wash_receive']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['wash_receive']['value']= $req->delivery_qty;
+            $stage = [
+                'wash_receive_qty' => $req->delivery_qty,
+                'wash_receive_date' => $req->delivery_date,
+                'wash_receive_status' => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Finishing'){
+            //finishing_qty, finishing_date, finishing_status
+            $history['finishing']['date']= date('d-M-Y h:i: A');
+            $history['finishing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['finishing']['value']= $req->delivery_qty;
+            $stage = [
+                'finishing_qty' => $req->delivery_qty,
+                'finishing_date' => $req->delivery_date,
+                'finishing_status' => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        } else if($req->stage == 'Buyer Submission'){
+            //buyer_submission_qty, buyer_submission_date, buyer_submission_status
+            $history['buyer_submission']['date']= date('d-M-Y h:i: A');
+            $history['buyer_submission']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            $history['buyer_submission']['value']= $req->delivery_qty;
+            $stage = [
+                'buyer_submission_qty' => $req->delivery_qty,
+                'buyer_submission_date' => $req->delivery_date,
+                'buyer_submission_status' => $req->delivery_status,
+                'log_history' => $history   
+            ];
+        }
+        $sampleReq->update($stage);
         return 1;
     }
 
@@ -225,7 +252,7 @@ class sampleRequisitionController extends Controller
                         "req_no"            => 'SMP-'.$code,
                         "parent_order_id"   => $order['ex_order_id'],
                         "new_order"         => 1,
-                        "log_history"       => self::LOG_HISTORY
+                        "log_history"       => SampleRequisition::LOG_HISTORY
                     ];
                     $reqData = SampleRequisition::create($orderData);
                     if(!$reqData){
@@ -279,7 +306,7 @@ class sampleRequisitionController extends Controller
                         "size"              => isset($order['size']) ? $order['size'] : '',
                         "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0,
-                        "log_history"       => self::LOG_HISTORY
+                        "log_history"       => SampleRequisition::LOG_HISTORY
                     ];
                     
                     $reqData = SampleRequisition::create($orderData);

@@ -180,6 +180,18 @@
             <div class="row mb-2">
               <div class="col-lg-12">
                 <div class="form-group has-float-label">
+                  <v-select
+                    v-model="updateField.stage"
+                    :options="stages"
+                    placeholder="Select Stage..."
+                  ></v-select>
+                  <label>Select Stage</label>
+                </div>
+              </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-lg-12">
+                <div class="form-group has-float-label">
                   <input
                     type="text"
                     class="form-control"
@@ -428,6 +440,15 @@ export default {
       tnaModal:false,
       tnaLoader:false,
       isSmall: false,
+      stages: [
+        "Goods Collection",
+        "Pattern Collection",
+        "Sewing",
+        "Send To Wash",
+        "Receive From Wash",
+        "Finishing",
+        "Buyer Submission",
+      ],
       delivery_status: [
         { label: "Pending", value: 0 },
         { label: "Completed", value: 1 },
@@ -439,6 +460,7 @@ export default {
         record_id: "",
       },
       updateField: {
+        stage: "",
         delivery_qty: 0,
         delivery_date: "",
         delivery_status: "",
@@ -529,6 +551,7 @@ export default {
           this.modalView = false;
           this.btnLoader = true;
           this.updateField = {
+            stage: "",
             delivery_qty: 0,
             delivery_date: "",
             delivery_status: "",

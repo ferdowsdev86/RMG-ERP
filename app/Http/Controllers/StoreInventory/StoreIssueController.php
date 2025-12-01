@@ -2500,7 +2500,7 @@ class StoreIssueController extends Controller
                             }elseif($value['item_name'] == 'Thread'){
                                 // per price calculate
                                 $texLength = $getTex[$value['tex_id']]->length??1;
-                                $texPcs = round($texLength/$value['pi_consumption'])??1;
+                                $texPcs = (int)$value['pi_consumption'] > 0 ? round($texLength/$value['pi_consumption']) : 1;
                                 if($grnFlag == 1){
                                     $grn_per_price = number_format($grn_price / $texPcs, 3, '.', '');
                                 }

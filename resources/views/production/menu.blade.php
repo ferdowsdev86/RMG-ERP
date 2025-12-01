@@ -452,7 +452,7 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
-                @if (auth()->user()->canany(['PO Production Report']))
+                @if (auth()->user()->canany(['Production Data Bank']))
                 <li class="{{ $segment3 == 'production-data-bank' ? 'active' : '' }}">
                     <a href="{{ url('/production/production-data-bank')}}" class="iq-waves-effect">
                         <i class="las la-calendar-day"></i><span>Production Data Bank</span>

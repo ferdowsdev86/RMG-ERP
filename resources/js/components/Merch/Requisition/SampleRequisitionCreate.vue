@@ -40,19 +40,11 @@
                 label="buyer_short_name"
                 :reduce="(buyer) => buyer.id"
                 placeholder="Select Buyer..."
-                @input="onClickBuyer()"
               ></v-select>
               <label for="buyer_id">Buyer</label>
             </div>
           </div>
-          <div class="col-lg-2">
-            <div class="form-group mb-0 has-required has-float-label">
-              <v-select v-model="inputField.requisition_type" :options="requistionType" placeholder="Choose..." label="key" :reduce="(type) => type.value" required id="requisition_type">
-              </v-select>
-              <label for="requisition_type">Requisition Type</label>
-            </div>
-          </div>
-          <div class="col-lg-6 text-right">
+          <div class="col-lg-8 text-right">
             <button class="btn btn-primary" @click="getExistingOrders()">
               Existing Orders
             </button>
@@ -72,7 +64,7 @@
         <template v-if="parseFloat(inputField.selected_orders.length)">
           <div class="row mt-3">
             <div class="col-lg-12">
-              <div class="table-responsive" style="height: calc(100vh - 270px);">
+              <div class="table-responsive">
                 <table class="table table-bordered mb-0 nowrap">
                   <thead>
                     <tr class="text-center fw-bold">
@@ -83,14 +75,14 @@
                       <th>Style</th>
                       <th>Good/Better</th>
                       <th>Color</th>
-                      <th nowrap>Mill / Supplier</th>
+                      <th>Mill</th>
                       <th>FA Code</th>
                       <th>Article</th>
                       <th>Fabric Content</th>
                       <th>Sample Type</th>
+                      <th>Size</th>
                       <th>Season</th>
                       <th>Item</th>
-                      <th>Size</th>
                       <th>Qty</th>
                       <th>Required Date</th>
                       <th>Wash</th>
@@ -144,18 +136,18 @@
                           v-model="dt.color"
                           :options="dt.style_colors_json"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Color..."
                           multiple
                           style="width: 100px"
                         ></v-select>
                       </td>
-                      <td nowrap>
+                      <td>
                         <v-select
                           v-model="dt.supplier"
                           :options="suppliers"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Supplier..."
                           @input="getSupplierInfo(dt)"
                           style="width: 100px"
@@ -185,7 +177,7 @@
                           v-model="dt.fabric_content"
                           :options="dt.fabric_contents"
                           label="composition"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Fabric Content..."
                           style="width: 100px"
                         ></v-select>
@@ -204,7 +196,7 @@
                           v-model="dt.sample_type_id"
                           :options="buyerSampleTypes"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Sample..."
                           style="width: 100px"
                         ></v-select>
@@ -219,28 +211,27 @@
                           <i class="fa fa-plus-circle"></i> New Sample
                         </a>
                       </td>
-                      
-                      <td>
-                        <v-select
-                          v-model="dt.season"
-                          :options="buyerSeasons"
-                          label="name"
-                          :reduce="(e) => e.id"
-                          placeholder="Select Season..."
-                          style="width: 100px"
-                        ></v-select>
-                      </td>
-                      <td>{{ dt.item }}</td>
                       <td>
                         <v-select
                           v-model="dt.size"
                           :options="sizes"
                           label="name"
-                          :reduce="(e) => e.id"
+                          :reduce="(dt) => dt.id"
                           placeholder="Select Size..."
                           style="width: 100px"
                         ></v-select>
                       </td>
+                      <td>
+                        <v-select
+                          v-model="dt.season"
+                          :options="buyerSeasons"
+                          label="name"
+                          :reduce="(dt) => dt.id"
+                          placeholder="Select Season..."
+                          style="width: 100px"
+                        ></v-select>
+                      </td>
+                      <td>{{ dt.item }}</td>
                       <td width="100">
                         <input
                           type="text"
@@ -446,7 +437,7 @@
               </div>
             </div>
             <template v-else-if="parseFloat(orderList.length)">
-              <div style="height: calc(100vh - 170px); overflow-y: scroll">
+              <div style="height: 700px; overflow-y: scroll">
                 <table class="table table-bordered mb-0 table-striped table-hover">
                   <thead>
                     <tr class="text-center">
@@ -575,7 +566,6 @@ export default {
       inputField: {
         selected_orders: [],
         new_orders: [],
-        requisition_type: 'Sample',
       },
       checkAll: false,
       dataUrl: "requisition",
@@ -583,10 +573,6 @@ export default {
       radioType: false,
       radioSelectedOrderId: null,
       rowIndex: 0,
-      requistionType: [
-        { key: "Sample", value: "Sample" },
-        { key: "Bulk Sample", value: "Bulk Sample" },
-      ],
     };
   },
   created() {
@@ -631,13 +617,6 @@ export default {
       dt.fabric_contents = this.articles.filter(
         (item) => parseInt(item.id) === parseInt(dt.article)
       );
-      const articleCon = Object.values(dt.fabric_contents);
-
-      if (articleCon[0]?.id) {
-        dt.fabric_content = articleCon[0].id;
-      }else{
-        dt.fabric_content = null;
-      }
     },
     getSupplierInfo(dt) {
       dt.articles = this.articles.filter(
@@ -684,15 +663,6 @@ export default {
         this.buyerStyles = rsp.data;
       });
     },
-
-    onClickBuyer() {
-      if(parseInt(this.inputField.buyer_id) > 0) {
-        axios.get(`${this.dataUrl}/get-buyer-wise-size/` + this.inputField.buyer_id).then((rsp) => {
-          this.sizes = rsp.data;
-        });
-      }
-    },
-
     createNewOrder() {
       this.inputField.selected_orders = [];
       if (this.inputField.unit_id && this.inputField.buyer_id) {

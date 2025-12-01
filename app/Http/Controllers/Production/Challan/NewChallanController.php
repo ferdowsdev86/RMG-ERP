@@ -66,7 +66,7 @@ class NewChallanController extends Controller
         ->where(function($q){
             $q->where('o.wash_receive_qty','>',0)->orWhere('o.wash_delivery_qty','>',0);
         })
-        ->where('po.po_ex_fty','>','2025-06-01')
+        ->where('po.po_ex_fty','>','2025-01-01')
         ->where('o.prod_unit',2)
         ->orderBy('po.po_ex_fty','asc')
         ->orderBy('po.po_id','asc')
@@ -158,12 +158,14 @@ class NewChallanController extends Controller
         $data['os_units']   = DB::table('mbm_os.os_units')->select('id', 'shortcode as name','address','replaced_by')->get()->keyBy('id');
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
         $data['wash_challan'] = false;
+        $data['wash_production'] = false;
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add']    = true;
             $data['edit']   = true;
             $data['view']   = true;
             $data['delete'] = true;
+            $data['wash_production'] = true;
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
         }

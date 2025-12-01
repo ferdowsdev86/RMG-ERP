@@ -2040,7 +2040,7 @@ class sampleRequisitionController extends Controller
         ->whereJsonContains('c.order_json_data->order_id', $sampleReq->order_id)
         ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
         ->get();
-        $log_history = $sampleReq->log_history;
+        $log_history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [

@@ -67,40 +67,49 @@ class TrackingController extends Controller
         return view('production.report.production-data-bank');
     }
 
-    public function productionDataBankList(Request $request)
+   public function productionDataBankList(Request $request)
     {
-        $isDateRange = (int) $request->input('is_date_range', 0); // 0 = fixed, 1 = dynamic
+        $isDateRange = (int) $request->input('is_date_range', 0); 
         $unitId      = $request->input('unit_id', 1);
 
-        // Pagination inputs
-        $page    = max(1, (int) $request->input('page', 1));         // default page 1
-        $perPage = max(1, (int) $request->input('per_page', 2000));   // default 2000 rows
-
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ PAGINATION ▬▬▬▬▬▬▬▬▬▬▬▬
+        $page    = max(1, (int) $request->input('page', 1));
+        $perPage = max(1, (int) $request->input('per_page', 100));
         $offset  = ($page - 1) * $perPage;
 
-        // -------------------------
-        // 1) Date range handling
-        // -------------------------
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ DATE RANGE (for PO filter only) ▬▬▬▬▬▬▬▬▬▬▬▬
         if ($isDateRange === 0) {
-            // Fixed date range: 2025-01-01 to today
             $fromDate = '2025-01-01';
             $toDate   = \Carbon\Carbon::today()->format('Y-m-d');
         } else {
-            $fromDate = $request->input('from_date');
-            $toDate   = $request->input('to_date');
-
-            if (empty($fromDate)) {
-                $fromDate = \Carbon\Carbon::today()->format('Y-m-d');
-            }
-            if (empty($toDate)) {
-                $toDate = \Carbon\Carbon::today()->format('Y-m-d');
-            }
+            $fromDate = $request->input('from_date') ?? \Carbon\Carbon::today()->format('Y-m-d');
+            $toDate   = $request->input('to_date')   ?? \Carbon\Carbon::today()->format('Y-m-d');
         }
 
-        // -------------------------
-        // 2) Main production query
-        // -------------------------
-        $baseQuery = DB::table('daily_productions as dp')
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ STEP-1: GET POs BASED ON DATE RANGE ▬▬▬▬▬▬▬▬▬▬▬▬
+        $poIds = DB::table('daily_productions as dp')
+            ->where('dp.prod_unit_id', $unitId)
+            ->whereBetween('dp.prod_date', [$fromDate, $toDate])
+            ->pluck('dp.po_id')
+            ->unique()
+            ->values()
+            ->toArray();
+
+        if (empty($poIds)) {
+            return response()->json([
+                'total' => 0,
+                'data'  => []
+            ]);
+        }
+
+        // Total PO count
+        $total = count($poIds);
+
+        // PAGINATION on PO list
+        $poIds = array_slice($poIds, $offset, $perPage);
+
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ STEP-2: GET FULL PRODUCTION DATA OF THESE POs ▬▬▬▬▬▬▬▬▬▬▬▬
+        $productions = DB::table('daily_productions as dp')
             ->leftJoin('pt_sewing_daily_line_targets as psdlt', 'psdlt.id', '=', 'dp.pt_daily_line_target_id')
             ->leftJoin('hr_line as hl', 'hl.hr_line_id', '=', 'psdlt.hr_line_id')
             ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', '=', 'psdlt.hr_floor_id')
@@ -114,16 +123,7 @@ class TrackingController extends Controller
             ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'moe.mr_brand_br_id')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'moe.unit_id')
             ->where('dp.prod_unit_id', $unitId)
-            ->whereIn('dp.mr_operation_type_id', [1, 2, 3])
-            ->whereBetween('dp.prod_date', [$fromDate, $toDate]);
-
-        // Total count of DISTINCT POs in this date range + unit
-        $total = (clone $baseQuery)
-            ->select(DB::raw('COUNT(DISTINCT dp.po_id) as total_po'))
-            ->value('total_po');
-
-        // Now select actual rows with pagination
-        $productions = $baseQuery
+            ->whereIn('dp.po_id', $poIds)   // IMPORTANT — remove date filter here
             ->select(
                 'dp.po_id',
                 'dp.prod_date',
@@ -156,423 +156,398 @@ class TrackingController extends Controller
                 'mbr.br_name',
                 DB::raw('CASE WHEN mpo.audit_status = 2 THEN "Audit" ELSE "Not Audit" END AS audit_status')
             )
-            ->orderBy('dp.prod_date', 'asc')
-            ->offset($offset)
-            ->limit($perPage)
+            ->orderBy('dp.po_id')
+            ->orderBy('dp.prod_date')
             ->get();
 
-        // If no productions, return empty immediately (saves time)
-        if ($productions->isEmpty()) {
-            return response()->json([
-                'total' => $total,
-                'data'  => [],
-            ]);
-        }
-
-        // dd($productions);
-
-        // groupBy PO **after** we know we have data
         $groupedByPo = $productions->groupBy('po_id');
 
-
-        // Unique PO IDs of this page
-        $poIds = $productions->pluck('po_id')->unique()->values()->toArray();
-
-        // dd($poIds);
-
-        // --------------------------------
-        // 3) Challan data (only if poIds)
-        // --------------------------------
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ STEP-3: Load challan, invoice, wash (same logic) ▬▬▬▬▬▬▬▬▬▬▬▬
         $challanGroupedByPo = collect();
-        if (!empty($poIds)) {
-            $challans = DB::table('mbm_production.pr_challan_child as pcc')
-                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pcc.pr_challan_master_id')
-                ->whereIn('pcc.po_id', $poIds)
-                ->select(
-                    'pcc.po_id',
-                    'pcc.shift_qty',
-                    'pcm.challan_no',
-                    'pcm.challan_date'
-                )
-                ->orderBy('pcc.po_id')
-                ->orderBy('pcm.challan_date', 'asc')
-                ->get();
+            if (!empty($poIds)) {
+                $challans = DB::table('mbm_production.pr_challan_child as pcc')
+                    ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                    ->whereIn('pcc.po_id', $poIds)
+                    ->select(
+                        'pcc.po_id',
+                        'pcc.shift_qty',
+                        'pcm.challan_no',
+                        'pcm.challan_date'
+                    )
+                    ->orderBy('pcc.po_id')
+                    ->orderBy('pcm.challan_date', 'asc')
+                    ->get();
 
-            $challanGroupedByPo = $challans->groupBy('po_id');
-        }
-
-        // --------------------------------
-        // 4) Invoice data (per PO)
-        // --------------------------------
-        $invoiceGroupedByPo = collect();
-        if (!empty($poIds)) {
-            $invoice = DB::table('mbmcomm.export_child_po_info as eci')
-                ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'eci.export_master_id')
-                ->whereIn('eci.mr_purchase_order_id', $poIds)
-                ->select(
-                    'eci.mr_purchase_order_id',
-                    'em.invoice_no',
-                    'em.invoice_date'
-                )
-                ->orderBy('eci.mr_purchase_order_id')
-                ->orderBy('em.invoice_date', 'asc')
-                ->get();
-
-            $invoiceGroupedByPo = $invoice->groupBy('mr_purchase_order_id');
-        }
-
-        // --------------------------------
-        // 5) Wash data (IN/OUT per PO)
-        // --------------------------------
-        $washByPo = [];
-        $washMasterInfos = collect();
-
-        if (!empty($poIds)) {
-            // 5.1) Wash rows
-            $washRows = DB::table('mbm_production.pr_challan_child_general as pccg')
-                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pccg.pr_challan_master_id')
-                ->leftJoin('cuttingedgedb.mr_purchase_order as mpo', 'mpo.po_id', '=', 'pccg.po_id')
-                ->leftJoin('cuttingedgedb.users as u', 'u.id', '=', 'pcm.created_by')
-                ->whereIn('pccg.po_id', $poIds)
-                ->where('pcm.wash_type', 1)
-                ->where('pcm.challan_type', 2)
-                ->where(function ($q) use ($unitId) {
-                    $q->where('pcm.unit_id', $unitId)
-                    ->orWhere('pcm.to_unit_id', $unitId);
-                })
-                ->selectRaw("
-                    pccg.po_id,
-                    pccg.po_no,
-                    pccg.order_code,
-                    pccg.stl_no,
-                    pccg.clr_name,
-                    pccg.received_qty as prod_qty,
-                    pcm.challan_no,
-                    pcm.challan_date as prod_date,
-                    pcm.unit_id,
-                    pcm.created_at,
-                    pcm.to_unit_id,
-                    u.name,
-                    'G-FLOOR' AS floor_name,
-                    'WS' AS line_name,
-                    SUM(pccg.received_qty) AS total_received_qty,
-                    mpo.wash_receive_qty,
-                    mpo.wash_delivery_qty,
-                    CASE 
-                        WHEN pcm.unit_id = ? THEN 'IN'
-                        WHEN pcm.to_unit_id = ? THEN 'OUT'
-                        ELSE 'OTHER'
-                    END AS status
-                ", [$unitId, $unitId])
-                ->groupBy(
-                    'pccg.po_id',
-                    'pccg.po_no',
-                    'pccg.order_code',
-                    'pccg.stl_no',
-                    'pccg.clr_name',
-                    'pcm.challan_no',
-                    'pcm.challan_date',
-                    'pcm.unit_id',
-                    'pcm.created_at',
-                    'pcm.to_unit_id',
-                    'u.name',
-                    'mpo.wash_receive_qty',
-                    'mpo.wash_delivery_qty'
-                )
-                ->orderBy('pccg.po_id')
-                ->orderBy('pcm.challan_no')
-                ->get();
-
-            foreach ($washRows as $row) {
-                $poId = $row->po_id;
-                if (!isset($washByPo[$poId])) {
-                    $washByPo[$poId] = [
-                        'rows'             => [],
-                        'wash_receive_qty' => $row->wash_receive_qty,
-                        'wash_delivery_qty'=> $row->wash_delivery_qty,
-                        'po_no'            => $row->po_no,
-                        'order_code'       => $row->order_code,
-                        'stl_no'           => $row->stl_no,
-                        'clr_name'         => $row->clr_name,
-                    ];
-                }
-                $washByPo[$poId]['rows'][] = $row;
+                $challanGroupedByPo = $challans->groupBy('po_id');
             }
 
-            // 5.2) Master wash info per PO
-            $washMasterInfos = DB::table('cuttingedgedb.mr_purchase_order as mpo')
-                ->leftJoin('cuttingedgedb.mr_order_entry as moe', 'moe.order_id', '=', 'mpo.mr_order_entry_order_id')
-                ->leftJoin('cuttingedgedb.mr_style as ms', 'moe.mr_style_stl_id', '=', 'ms.stl_id')
-                ->leftJoin('cuttingedgedb.mr_style_color as msc', 'ms.stl_id', '=', 'msc.stl_id')
-                ->leftJoin('cuttingedgedb.mr_material_color as mmc', 'mmc.clr_id', '=', 'msc.clr_id')
-                ->whereIn('mpo.po_id', $poIds)
-                ->select(
-                    'mpo.po_id',
-                    'mpo.po_no',
-                    'mpo.wash_receive_qty',
-                    'mpo.wash_delivery_qty',
-                    'moe.order_code',
-                    'ms.stl_no',
-                    'mmc.clr_name'
-                )
-                ->get()
-                ->keyBy('po_id');
-        }
+            $invoiceGroupedByPo = collect();
+            if (!empty($poIds)) {
+                $invoice = DB::table('mbmcomm.export_child_po_info as eci')
+                    ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'eci.export_master_id')
+                    ->whereIn('eci.mr_purchase_order_id', $poIds)
+                    ->select(
+                        'eci.mr_purchase_order_id',
+                        'em.invoice_no',
+                        'em.invoice_date'
+                    )
+                    ->orderBy('eci.mr_purchase_order_id')
+                    ->orderBy('em.invoice_date', 'asc')
+                    ->get();
 
-        // 5.3) Build final wash data per PO
+                $invoiceGroupedByPo = $invoice->groupBy('mr_purchase_order_id');
+            }
+        
+        $washByPo = [];
+            $washMasterInfos = collect();
+
+            if (!empty($poIds)) {
+                // 5.1) Wash rows
+                $washRows = DB::table('mbm_production.pr_challan_child_general as pccg')
+                    ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcm.id', '=', 'pccg.pr_challan_master_id')
+                    ->leftJoin('cuttingedgedb.mr_purchase_order as mpo', 'mpo.po_id', '=', 'pccg.po_id')
+                    ->leftJoin('cuttingedgedb.users as u', 'u.id', '=', 'pcm.created_by')
+                    ->whereIn('pccg.po_id', $poIds)
+                    ->where('pcm.wash_type', 1)
+                    ->where('pcm.challan_type', 2)
+                    ->where(function ($q) use ($unitId) {
+                        $q->where('pcm.unit_id', $unitId)
+                        ->orWhere('pcm.to_unit_id', $unitId);
+                    })
+                    ->selectRaw("
+                        pccg.po_id,
+                        pccg.po_no,
+                        pccg.order_code,
+                        pccg.stl_no,
+                        pccg.clr_name,
+                        pccg.received_qty as prod_qty,
+                        pcm.challan_no,
+                        pcm.challan_date as prod_date,
+                        pcm.unit_id,
+                        pcm.created_at,
+                        pcm.to_unit_id,
+                        u.name,
+                        'G-FLOOR' AS floor_name,
+                        'WS' AS line_name,
+                        SUM(pccg.received_qty) AS total_received_qty,
+                        mpo.wash_receive_qty,
+                        mpo.wash_delivery_qty,
+                        CASE 
+                            WHEN pcm.unit_id = ? THEN 'IN'
+                            WHEN pcm.to_unit_id = ? THEN 'OUT'
+                            ELSE 'OTHER'
+                        END AS status
+                    ", [$unitId, $unitId])
+                    ->groupBy(
+                        'pccg.po_id',
+                        'pccg.po_no',
+                        'pccg.order_code',
+                        'pccg.stl_no',
+                        'pccg.clr_name',
+                        'pcm.challan_no',
+                        'pcm.challan_date',
+                        'pcm.unit_id',
+                        'pcm.created_at',
+                        'pcm.to_unit_id',
+                        'u.name',
+                        'mpo.wash_receive_qty',
+                        'mpo.wash_delivery_qty'
+                    )
+                    ->orderBy('pccg.po_id')
+                    ->orderBy('pcm.challan_no')
+                    ->get();
+
+                foreach ($washRows as $row) {
+                    $poId = $row->po_id;
+                    if (!isset($washByPo[$poId])) {
+                        $washByPo[$poId] = [
+                            'rows'             => [],
+                            'wash_receive_qty' => $row->wash_receive_qty,
+                            'wash_delivery_qty'=> $row->wash_delivery_qty,
+                            'po_no'            => $row->po_no,
+                            'order_code'       => $row->order_code,
+                            'stl_no'           => $row->stl_no,
+                            'clr_name'         => $row->clr_name,
+                        ];
+                    }
+                    $washByPo[$poId]['rows'][] = $row;
+                }
+
+                // 5.2) Master wash info per PO
+                $washMasterInfos = DB::table('cuttingedgedb.mr_purchase_order as mpo')
+                    ->leftJoin('cuttingedgedb.mr_order_entry as moe', 'moe.order_id', '=', 'mpo.mr_order_entry_order_id')
+                    ->leftJoin('cuttingedgedb.mr_style as ms', 'moe.mr_style_stl_id', '=', 'ms.stl_id')
+                    ->leftJoin('cuttingedgedb.mr_style_color as msc', 'ms.stl_id', '=', 'msc.stl_id')
+                    ->leftJoin('cuttingedgedb.mr_material_color as mmc', 'mmc.clr_id', '=', 'msc.clr_id')
+                    ->whereIn('mpo.po_id', $poIds)
+                    ->select(
+                        'mpo.po_id',
+                        'mpo.po_no',
+                        'mpo.wash_receive_qty',
+                        'mpo.wash_delivery_qty',
+                        'moe.order_code',
+                        'ms.stl_no',
+                        'mmc.clr_name'
+                    )
+                    ->get()
+                    ->keyBy('po_id');
+            }
         $finalWash = [];
-        foreach ($poIds as $po_id) {
-            $grouped = [
-                'IN'  => ['values' => [], 'total' => 0],
-                'OUT' => ['values' => [], 'total' => 0],
-            ];
+            foreach ($poIds as $po_id) {
+                $grouped = [
+                    'IN'  => ['values' => [], 'total' => 0],
+                    'OUT' => ['values' => [], 'total' => 0],
+                ];
 
-            $total_in_received_qty_all  = 0;
-            $total_out_received_qty_all = 0;
-            $has_in  = false;
-            $has_out = false;
+                $total_in_received_qty_all  = 0;
+                $total_out_received_qty_all = 0;
+                $has_in  = false;
+                $has_out = false;
 
-            $po_no            = null;
-            $order_code       = null;
-            $stl_no           = null;
-            $clr_name         = null;
-            $wash_receive_qty = null;
-            $wash_delivery_qty= null;
+                $po_no            = null;
+                $order_code       = null;
+                $stl_no           = null;
+                $clr_name         = null;
+                $wash_receive_qty = null;
+                $wash_delivery_qty= null;
 
-            if (isset($washByPo[$po_id])) {
-                $info = $washByPo[$po_id];
+                if (isset($washByPo[$po_id])) {
+                    $info = $washByPo[$po_id];
 
-                $po_no            = $info['po_no'];
-                $order_code       = $info['order_code'];
-                $stl_no           = $info['stl_no'];
-                $clr_name         = $info['clr_name'];
-                $wash_receive_qty = $info['wash_receive_qty'];
-                $wash_delivery_qty= $info['wash_delivery_qty'];
+                    $po_no            = $info['po_no'];
+                    $order_code       = $info['order_code'];
+                    $stl_no           = $info['stl_no'];
+                    $clr_name         = $info['clr_name'];
+                    $wash_receive_qty = $info['wash_receive_qty'];
+                    $wash_delivery_qty= $info['wash_delivery_qty'];
 
-                foreach ($info['rows'] as $row) {
-                    if ($row->status === 'IN') {
-                        $grouped['IN']['values'][] = $row;
-                        $total_in_received_qty_all += $row->total_received_qty;
-                        $has_in = true;
-                    } elseif ($row->status === 'OUT') {
-                        $grouped['OUT']['values'][] = $row;
-                        $total_out_received_qty_all += $row->total_received_qty;
-                        $has_out = true;
+                    foreach ($info['rows'] as $row) {
+                        if ($row->status === 'IN') {
+                            $grouped['IN']['values'][] = $row;
+                            $total_in_received_qty_all += $row->total_received_qty;
+                            $has_in = true;
+                        } elseif ($row->status === 'OUT') {
+                            $grouped['OUT']['values'][] = $row;
+                            $total_out_received_qty_all += $row->total_received_qty;
+                            $has_out = true;
+                        }
                     }
                 }
-            }
 
-            $total_in  = $has_in  ? ($wash_receive_qty  - $total_in_received_qty_all)  : null;
-            $total_out = $has_out ? ($wash_delivery_qty - $total_out_received_qty_all) : null;
+                $total_in  = $has_in  ? ($wash_receive_qty  - $total_in_received_qty_all)  : null;
+                $total_out = $has_out ? ($wash_delivery_qty - $total_out_received_qty_all) : null;
 
-            $po_info = $washMasterInfos->get($po_id);
+                $po_info = $washMasterInfos->get($po_id);
 
-            if ((!$has_in && !$has_out) || !isset($washByPo[$po_id])) {
-                // No wash rows -> create from master
-                if ($po_info) {
-                    // IN row
-                    $grouped['IN']['values'][] = (object)[
-                        'po_no'            => $po_info->po_no,
-                        'order_code'       => $po_info->order_code,
-                        'stl_no'           => $po_info->stl_no,
-                        'clr_name'         => $po_info->clr_name,
-                        'wash_receive_qty' => $po_info->wash_receive_qty,
-                        'prod_qty'         => $po_info->wash_receive_qty,
-                        'prod_date'        => '2025-10-14',
-                        'status'           => 'IN',
-                        'floor_name'       => 'G-FLOOR',
-                        'line_name'        => 'WS',
-                        'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at'       => '2025-10-14',
-                    ];
-                    $grouped['IN']['total'] = $po_info->wash_receive_qty;
+                if ((!$has_in && !$has_out) || !isset($washByPo[$po_id])) {
+                    // No wash rows -> create from master
+                    if ($po_info) {
+                        // IN row
+                        $grouped['IN']['values'][] = (object)[
+                            'po_no'            => $po_info->po_no,
+                            'order_code'       => $po_info->order_code,
+                            'stl_no'           => $po_info->stl_no,
+                            'clr_name'         => $po_info->clr_name,
+                            'wash_receive_qty' => $po_info->wash_receive_qty,
+                            'prod_qty'         => $po_info->wash_receive_qty,
+                            'prod_date'        => '2025-10-14',
+                            'status'           => 'IN',
+                            'floor_name'       => 'G-FLOOR',
+                            'line_name'        => 'WS',
+                            'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
+                            'created_at'       => '2025-10-14',
+                        ];
+                        $grouped['IN']['total'] = $po_info->wash_receive_qty;
 
-                    // OUT row
-                    $grouped['OUT']['values'][] = (object)[
-                        'po_no'             => $po_info->po_no,
-                        'order_code'        => $po_info->order_code,
-                        'stl_no'            => $po_info->stl_no,
-                        'clr_name'          => $po_info->clr_name,
-                        'wash_delivery_qty' => $po_info->wash_delivery_qty,
-                        'prod_qty'          => $po_info->wash_delivery_qty,
-                        'prod_date'         => '2025-10-14',
-                        'status'            => 'OUT',
-                        'floor_name'        => 'G-FLOOR',
-                        'line_name'         => 'WS',
-                        'name'              => $unitId == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
-                        'created_at'        => '2025-10-14',
-                    ];
-                    $grouped['OUT']['total'] = $po_info->wash_delivery_qty;
-                }
-            } else {
-                // IN logic
-                if ($total_in === null) {
-                    $grouped['IN']['values'][] = (object)[
-                        'po_no'            => $po_no,
-                        'order_code'       => $order_code,
-                        'stl_no'           => $stl_no,
-                        'clr_name'         => $clr_name,
-                        'wash_receive_qty' => $wash_receive_qty,
-                        'prod_qty'         => $wash_receive_qty,
-                        'prod_date'        => '2025-10-14',
-                        'status'           => 'IN',
-                        'floor_name'       => 'G-FLOOR',
-                        'line_name'        => 'WS',
-                        'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at'       => '2025-10-14',
-                    ];
-                    $grouped['IN']['total'] = $wash_receive_qty;
+                        // OUT row
+                        $grouped['OUT']['values'][] = (object)[
+                            'po_no'             => $po_info->po_no,
+                            'order_code'        => $po_info->order_code,
+                            'stl_no'            => $po_info->stl_no,
+                            'clr_name'          => $po_info->clr_name,
+                            'wash_delivery_qty' => $po_info->wash_delivery_qty,
+                            'prod_qty'          => $po_info->wash_delivery_qty,
+                            'prod_date'         => '2025-10-14',
+                            'status'            => 'OUT',
+                            'floor_name'        => 'G-FLOOR',
+                            'line_name'         => 'WS',
+                            'name'              => $unitId == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
+                            'created_at'        => '2025-10-14',
+                        ];
+                        $grouped['OUT']['total'] = $po_info->wash_delivery_qty;
+                    }
                 } else {
-                    $grouped['IN']['values'][] = (object)[
-                        'po_no'            => $po_no,
-                        'order_code'       => $order_code,
-                        'stl_no'           => $stl_no,
-                        'clr_name'         => $clr_name,
-                        'wash_receive_qty' => $wash_receive_qty,
-                        'prod_qty'         => $total_in,
-                        'prod_date'        => '2025-10-14',
-                        'status'           => 'IN',
-                        'floor_name'       => 'G-FLOOR',
-                        'line_name'        => 'WS',
-                        'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at'       => '2025-10-14',
-                    ];
-                    $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+                    // IN logic
+                    if ($total_in === null) {
+                        $grouped['IN']['values'][] = (object)[
+                            'po_no'            => $po_no,
+                            'order_code'       => $order_code,
+                            'stl_no'           => $stl_no,
+                            'clr_name'         => $clr_name,
+                            'wash_receive_qty' => $wash_receive_qty,
+                            'prod_qty'         => $wash_receive_qty,
+                            'prod_date'        => '2025-10-14',
+                            'status'           => 'IN',
+                            'floor_name'       => 'G-FLOOR',
+                            'line_name'        => 'WS',
+                            'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
+                            'created_at'       => '2025-10-14',
+                        ];
+                        $grouped['IN']['total'] = $wash_receive_qty;
+                    } else {
+                        $grouped['IN']['values'][] = (object)[
+                            'po_no'            => $po_no,
+                            'order_code'       => $order_code,
+                            'stl_no'           => $stl_no,
+                            'clr_name'         => $clr_name,
+                            'wash_receive_qty' => $wash_receive_qty,
+                            'prod_qty'         => $total_in,
+                            'prod_date'        => '2025-10-14',
+                            'status'           => 'IN',
+                            'floor_name'       => 'G-FLOOR',
+                            'line_name'        => 'WS',
+                            'name'             => $unitId == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
+                            'created_at'       => '2025-10-14',
+                        ];
+                        $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+                    }
+
+                    // OUT logic
+                    if ($has_out && $total_out !== null) {
+                        $grouped['OUT']['values'][] = (object)[
+                            'po_no'             => $po_no,
+                            'order_code'        => $order_code,
+                            'stl_no'            => $stl_no,
+                            'clr_name'          => $clr_name,
+                            'wash_delivery_qty' => $wash_delivery_qty,
+                            'prod_qty'          => $total_out,
+                            'prod_date'         => '2025-10-14',
+                            'status'            => 'OUT',
+                            'floor_name'        => 'G-FLOOR',
+                            'line_name'         => 'WS',
+                            'name'              => $unitId == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
+                            'created_at'        => '2025-10-14',
+                        ];
+                        $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                    }
                 }
 
-                // OUT logic
-                if ($has_out && $total_out !== null) {
-                    $grouped['OUT']['values'][] = (object)[
-                        'po_no'             => $po_no,
-                        'order_code'        => $order_code,
-                        'stl_no'            => $stl_no,
-                        'clr_name'          => $clr_name,
-                        'wash_delivery_qty' => $wash_delivery_qty,
-                        'prod_qty'          => $total_out,
-                        'prod_date'         => '2025-10-14',
-                        'status'            => 'OUT',
-                        'floor_name'        => 'G-FLOOR',
-                        'line_name'         => 'WS',
-                        'name'              => $unitId == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
-                        'created_at'        => '2025-10-14',
-                    ];
-                    $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
-                }
+                $finalWash[$po_id] = $grouped;
             }
 
-            $finalWash[$po_id] = $grouped;
-        }
-
-        // -------------------------
-        // Helpers
-        // -------------------------
+        // ▬▬▬▬▬▬▬▬▬▬▬▬ STEP-4: BUILD FINAL RESPONSE (same logic) ▬▬▬▬▬▬▬▬▬▬▬▬
         $normalizeStatus = function ($status) {
-            $s = strtolower((string) $status);
-            if (in_array($s, ['1', 'in', 'true', 'entered'], true)) {
-                return 'in';
-            }
-            if (in_array($s, ['2', 'out', 'false', 'exited'], true)) {
-                return 'out';
-            }
-            return $s;
-        };
-
-        $mapRowWithPt = function ($row) {
-            return [
-                'prod_date'  => $row->prod_date ?? null,
-                'prod_qty'   => $row->prod_qty ?? null,
-                'status'     => $row->status ?? null,
-                'pt_details' => [
-                    [
-                        'pt_daily_line_target_id' => $row->pt_daily_line_target_id ?? null,
-                        'target_id'               => $row->target_id ?? null,
-                        'target_line'             => $row->target_line ?? null,
-                        'target_line_name'        => $row->target_line_name ?? null,
-                        'target_floor'            => $row->target_floor ?? null,
-                        'target_floor_name'       => $row->target_floor_name ?? null,
-                        'target_qty'              => $row->target_qty ?? null,
-                        'prod_date'               => $row->prod_date ?? null,
-                        'prod_qty'                => $row->prod_qty ?? null,
-                    ]
-                ]
-            ];
-        };
-
-        // ------------------------------------------------
-        // 6) Build final structure per PO (using first row
-        //    of productions per PO as "header" source)
-        // ------------------------------------------------
-        $pos = $groupedByPo->map(function ($rows) {
-            // first row for header info
-            return $rows->first();
-        })->values();
-
-        // dd($pos);
-
-        $result = $pos->map(function ($po) use ($groupedByPo, $normalizeStatus, $mapRowWithPt, $challanGroupedByPo, $finalWash, $invoiceGroupedByPo) {
-            $poProductions = $groupedByPo->get($po->po_id, collect());
-            $poFinalWash   = $finalWash[$po->po_id] ?? ['IN' => ['values' => [], 'total' => 0], 'OUT' => ['values' => [], 'total' => 0]];
-
-            $filterByOpAndStatus = function ($opType, $wantedStatus) use ($poProductions, $normalizeStatus) {
-                return $poProductions
-                    ->filter(function ($r) use ($opType, $wantedStatus, $normalizeStatus) {
-                        $opCheck = (int) ($r->mr_operation_type_id ?? 0) === (int) $opType;
-                        $stat    = $normalizeStatus($r->status ?? '');
-                        return $opCheck && $stat === $wantedStatus;
-                    })
-                    ->values();
+                $s = strtolower((string) $status);
+                if (in_array($s, ['1', 'in', 'true', 'entered'], true)) {
+                    return 'in';
+                }
+                if (in_array($s, ['2', 'out', 'false', 'exited'], true)) {
+                    return 'out';
+                }
+                return $s;
             };
 
-            // Cutting
-            $cuttingInRows  = $filterByOpAndStatus(1, 'in');
-            $cuttingOutRows = $filterByOpAndStatus(1, 'out');
+        $mapRowWithPt = function ($row) {
+                return [
+                    'prod_date'  => $row->prod_date ?? null,
+                    'prod_qty'   => $row->prod_qty ?? null,
+                    'status'     => $row->status ?? null,
+                    'pt_details' => [
+                        [
+                            'pt_daily_line_target_id' => $row->pt_daily_line_target_id ?? null,
+                            'target_id'               => $row->target_id ?? null,
+                            'target_line'             => $row->target_line ?? null,
+                            'target_line_name'        => $row->target_line_name ?? null,
+                            'target_floor'            => $row->target_floor ?? null,
+                            'target_floor_name'       => $row->target_floor_name ?? null,
+                            'target_qty'              => $row->target_qty ?? null,
+                            'prod_date'               => $row->prod_date ?? null,
+                            'prod_qty'                => $row->prod_qty ?? null,
+                        ]
+                    ]
+                ];
+            };
 
-            // Sewing
-            $sewingInRows  = $filterByOpAndStatus(2, 'in');
-            $sewingOutRows = $filterByOpAndStatus(2, 'out');
+        $pos = $groupedByPo->map(function ($rows) {
+                // first row for header info
+                return $rows->first();
+            })->values();
 
-            // Finishing
-            $finishingInRows  = $filterByOpAndStatus(3, 'in');
-            $finishingOutRows = $filterByOpAndStatus(3, 'out');
+        // Pick header row per PO
+        $result = $pos->map(function ($po) use ($groupedByPo, $normalizeStatus, $mapRowWithPt, $challanGroupedByPo, $finalWash, $invoiceGroupedByPo) {
+                $poProductions = $groupedByPo->get($po->po_id, collect());
+                $poFinalWash   = $finalWash[$po->po_id] ?? ['IN' => ['values' => [], 'total' => 0], 'OUT' => ['values' => [], 'total' => 0]];
 
-            return [
-                'po_id'              => (string) $po->po_id,
-                'hr_unit_short_name' => $po->hr_unit_short_name,
-                'po_no'              => $po->po_no,
-                'po_qty'             => (string) $po->po_qty,
-                'po_ex_fty'          => $po->po_ex_fty,
-                'order_code'         => $po->order_code,
-                'order_qty'          => (string) $po->order_qty,
-                'b_name'             => $po->b_name,
-                'b_shortname'        => $po->b_shortname,
-                'cnt_name'           => $po->cnt_name,
-                'clr_name'           => $po->clr_name,
-                'clr_addt_name'      => $po->clr_addt_name,
-                'se_name'            => $po->se_name,
-                'stl_no'             => $po->stl_no,
-                'br_name'            => $po->br_name,
-                'audit_status'       => $po->audit_status,
+                $filterByOpAndStatus = function ($opType, $wantedStatus) use ($poProductions, $normalizeStatus) {
+                    return $poProductions
+                        ->filter(function ($r) use ($opType, $wantedStatus, $normalizeStatus) {
+                            $opCheck = (int) ($r->mr_operation_type_id ?? 0) === (int) $opType;
+                            $stat    = $normalizeStatus($r->status ?? '');
+                            return $opCheck && $stat === $wantedStatus;
+                        })
+                        ->values();
+                };
 
-                'cutting_in'    => $cuttingInRows->map($mapRowWithPt)->values(),
-                'cutting_out'   => $cuttingOutRows->map($mapRowWithPt)->values(),
-                'sewing_in'     => $sewingInRows->map($mapRowWithPt)->values(),
-                'sewing_out'    => $sewingOutRows->map($mapRowWithPt)->values(),
-                'finishing_in'  => $finishingInRows->map($mapRowWithPt)->values(),
-                'finishing_out' => $finishingOutRows->map($mapRowWithPt)->values(),
-                'challan'       => $challanGroupedByPo->get($po->po_id, collect()),
-                'wash_in'       => $poFinalWash['IN'],
-                'wash_out'      => $poFinalWash['OUT'],
-                'invoice'       => $invoiceGroupedByPo->get($po->po_id, collect())
-            ];
-        });
+                // Cutting
+                $cuttingInRows  = $filterByOpAndStatus(1, 'in');
+                $cuttingOutRows = $filterByOpAndStatus(1, 'out');
 
-        return response()->json([
-            'total' => $total,
-            'data'  => $result,
-        ]);
+                // Sewing
+                $sewingInRows  = $filterByOpAndStatus(2, 'in');
+                $sewingOutRows = $filterByOpAndStatus(2, 'out');
+
+                // Finishing
+                $finishingInRows  = $filterByOpAndStatus(3, 'in');
+                $finishingOutRows = $filterByOpAndStatus(3, 'out');
+
+                // Wash
+                $washInRows  = $filterByOpAndStatus(9, 'in');
+                $washOutRows = $filterByOpAndStatus(9, 'out');
+
+                $isFirstTimeProduction = $poProductions->count() === 1;
+
+                $po->is_first_time_prod = $isFirstTimeProduction;
+
+                // dd($po);
+
+                return [
+                    'po_id'              => (string) $po->po_id,
+                    'hr_unit_short_name' => $po->hr_unit_short_name,
+                    'po_no'              => $po->po_no,
+                    'po_qty'             => (string) $po->po_qty,
+                    'po_ex_fty'          => $po->po_ex_fty,
+                    'order_code'         => $po->order_code,
+                    'order_qty'          => (string) $po->order_qty,
+                    'b_name'             => $po->b_name,
+                    'b_shortname'        => $po->b_shortname,
+                    'cnt_name'           => $po->cnt_name,
+                    'clr_name'           => $po->clr_name,
+                    'clr_addt_name'      => $po->clr_addt_name,
+                    'se_name'            => $po->se_name,
+                    'stl_no'             => $po->stl_no,
+                    'br_name'            => $po->br_name,
+                    'audit_status'       => $po->audit_status,
+                    'is_first_time_prod' => $po->is_first_time_prod,
+                    'cutting_in'    => $cuttingInRows->map($mapRowWithPt)->values(),
+                    'cutting_out'   => $cuttingOutRows->map($mapRowWithPt)->values(),
+                    'sewing_in'     => $sewingInRows->map($mapRowWithPt)->values(),
+                    'sewing_out'    => $sewingOutRows->map($mapRowWithPt)->values(),
+                    'finishing_in'  => $finishingInRows->map($mapRowWithPt)->values(),
+                    'finishing_out' => $finishingOutRows->map($mapRowWithPt)->values(),
+                    'challan'       => $challanGroupedByPo->get($po->po_id, collect()),
+                    'wash_in'       => $poFinalWash['IN'],
+                    'wash_out'      => $poFinalWash['OUT'],
+                    'wash_in_day'   => $washInRows->map($mapRowWithPt)->values(),
+                    'wash_out_day'  => $washOutRows->map($mapRowWithPt)->values(),
+                    'invoice'       => $invoiceGroupedByPo->get($po->po_id, collect())
+                ];
+            });
+
+            return response()->json([
+                'total' => $total,
+                'data'  => $result,
+            ]);
     }
-
-
 
 
     private function _downloadResponse($po, $type = 'csv')

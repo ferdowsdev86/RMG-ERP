@@ -9,12 +9,66 @@ use DB;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Models\Employee;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
+use App\Models\FixedAssets\MajorCategory;
+use App\Models\FixedAssets\MinorCategory;
 
 class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
 {
+    public function randomLetters(int $len = 3): string {
+        $chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $out = '';
+        for ($i = 0; $i < $len; $i++) {
+            $out .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+        return $out;
+    }
+
     public function collection(Collection $rows)
     {
         $rows = json_decode(json_encode($rows));
+        foreach ($rows as $row) {
+            $data = [
+                'name' => $row->name,
+                'depreciation_rate' => $row->depreciation_rate,
+                'major_code' => $row->major_code,
+                'minor_code' => $row->minor_code,
+                'product_id' => $row->product_id,
+                'cwip_account_id' => $row->cwip_account_id,
+                'asset_account_id' => $row->asset_account_id,
+                'accumulated_account_id' => $row->accumulated_account_id,
+                'expense_account_id' => $row->expense_account_id,
+                'unit_id' => $row->unit_id,
+                'assign_date' => $row->assign_date,
+                'purchase_date' => $row->purchase_date,
+                'product_unit_id' => $row->product_unit_id,
+                'qty' => $row->qty,
+                'price' => $row->price,
+                'serial_number' => $row->serial_number,
+                'model_no' => $row->model_no,
+                'subject_id' => $row->subject_id,
+                'brand' => $row->brand,
+                'specification'=>  $row->specification
+            ];
+            
+            $qry = DB::table('pms.fixed_asset_batches_dummy')->insert($data);
+            // $minor_code = $row->minor_code;
+            // if($row->minor_code == '' || $row->minor_code == NULL){
+            //     $minor_code_cq = DB::table('pms.asset_minor_category')->where('name', $row->minor_category);
+            //     $major_cat_id = DB::table('pms.asset_major_category')->where('code', $row->major_code);
+            //     if($minor_code_cq->exists()){
+            //         $minor_code = $minor_code_cq->code;
+            //     } else {
+            //         $dt = new MinorCategory;
+            //         $dt->major_category_id = $major_cat_id ? $major_cat_id->id : '';
+            //         $dt->name = ucwords($row->minor_category);
+            //         $dt->code = $this->randomLetters(3);
+            //         $dt->save();
+            //         $minor_code = $dt->code;
+            //     }
+            // }
+        }
+        return 3;
+
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         $product_ids = collect($rows)->pluck('product_id');
         $products = DB::table('pms.products')->whereIn('id', $product_ids)->get()->keyBy('id');

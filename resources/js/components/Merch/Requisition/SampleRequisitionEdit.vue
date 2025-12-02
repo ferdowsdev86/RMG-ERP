@@ -136,7 +136,7 @@
                           v-model="dt.color"
                           :options="dt.style_colors_json"
                           label="name"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Color..."
                           multiple
                           style="width: 100px"
@@ -147,7 +147,7 @@
                           v-model="dt.supplier"
                           :options="suppliers"
                           label="name"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Supplier..."
                           @input="getSupplierInfo(dt)"
                           style="width: 100px"
@@ -163,7 +163,7 @@
                       </td>
                       <td>
                         <v-select
-                          v-model="dt.article"
+                          v-model="dt.artical"
                           :options="dt.articles"
                           label="name"
                           :reduce="(ct) => ct.id"
@@ -177,7 +177,7 @@
                           v-model="dt.fabric_content"
                           :options="dt.fabric_contents"
                           label="composition"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Fabric Content..."
                           style="width: 100px"
                         ></v-select>
@@ -196,7 +196,7 @@
                           v-model="dt.sample_type_id"
                           :options="buyerSampleTypes"
                           label="name"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Sample..."
                           style="width: 100px"
                         ></v-select>
@@ -216,7 +216,7 @@
                           v-model="dt.size"
                           :options="sizes"
                           label="name"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Size..."
                           style="width: 100px"
                         ></v-select>
@@ -226,7 +226,7 @@
                           v-model="dt.season"
                           :options="buyerSeasons"
                           label="name"
-                          :reduce="(dt) => dt.id"
+                          :reduce="(e) => e.id"
                           placeholder="Select Season..."
                           style="width: 100px"
                         ></v-select>
@@ -236,7 +236,7 @@
                         <input
                           type="text"
                           class="form-control"
-                          v-model="dt.qty"
+                          v-model="dt.quantity"
                           style="width: 100px"
                         />
                       </td>
@@ -595,16 +595,42 @@ export default {
       if (this.exData.length > 0) {
         this.exData.forEach((el) => {
           this.inputField.new_orders.push({
+            id: el.req_id,
             order_code: "",
             ex_order_id: "",
             new_order_code: el.order_code,
             new_stl: false,
-            style: parseInt(el.style),
+            style: el.style,
             qty: el.quantity,
           });
         });
       }
+      this.getBuyerStyles(this.inputField.buyer_id);
       this.createNewOrder();
+    } else {
+      this.inputField.selected_orders = this.exData.map((item) => {
+        let articles = this.articles.filter((el) => el.supplier_id == item.supplier);
+        let fabric_contents = this.articles.filter((el) => el.id == item.artical);
+
+        return {
+          ...item,
+          new_stl: false,
+          new_style_no: "",
+          new_sample: false,
+          style_colors_json: item.style_colors_json
+            ? JSON.parse(item.style_colors_json)
+            : this.colors,
+          articles: articles,
+          fabric_contents: fabric_contents,
+        };
+      });
+      this.getBuyerStyles(this.inputField.buyer_id);
+      this.buyerSeasons = this.seasons.filter(
+        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
+      );
+      this.buyerSampleTypes = this.sample_types.filter(
+        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
+      );
     }
   },
   watch: {
@@ -641,6 +667,7 @@ export default {
       );
     },
     getSupplierInfo(dt) {
+      console.log(dt);
       dt.articles = this.articles.filter(
         (item) => parseInt(item.supplier_id) === parseInt(dt.supplier)
       );
@@ -656,7 +683,7 @@ export default {
       dt.new_sample = flag === true;
     },
     async addMoreNewOrder() {
-      console.log(this.inputField.new_orders.length);
+      //   console.log(this.inputField.new_orders.length);
       this.createNewOrderBtnLoader = true;
       await axios
         .get(`/merch/sample/requisition/get-order-code`, {
@@ -665,7 +692,7 @@ export default {
           },
         })
         .then((rsp) => {
-          console.log(rsp);
+          //   console.log(rsp);
           this.inputField.new_orders.push({
             order_code: "",
             ex_order_id: "",
@@ -707,19 +734,21 @@ export default {
       try {
         this.btnLoader = true;
         this.inputField.with_new_order = val;
-        await axios.post(`${this.dataUrl}/save`, this.inputField).then((rsp) => {
-          console.log(rsp);
-          if (rsp.status == false) {
-            this.errorMsg = rsp.message;
-          } else {
-            this.btnLoader = false;
-            this.inputField = {
-              selected_orders: [],
-              new_orders: [],
-            };
-            window.location = "/merch/sample/sample_requisition_list";
-          }
-        });
+        await axios
+          .post(`/merch/sample/requisition/update`, this.inputField)
+          .then((rsp) => {
+            console.log(rsp);
+            // if (rsp.status == false) {
+            //   this.errorMsg = rsp.message;
+            // } else {
+            //   this.btnLoader = false;
+            //   this.inputField = {
+            //     selected_orders: [],
+            //     new_orders: [],
+            //   };
+            //   window.location = "/merch/sample/sample_requisition_list";
+            // }
+          });
       } catch (e) {
         console.log(e);
         this.btnLoader = false;
@@ -730,7 +759,7 @@ export default {
       this.modalView = false;
       if (this.radioType) {
         let selectedRadio = this.orderList.filter((order) => order.selected);
-        console.log(selectedRadio);
+        // console.log(selectedRadio);
         this.inputField.new_orders[this.rowIndex]["order_code"] =
           selectedRadio[0]["order_code"];
         this.inputField.new_orders[this.rowIndex]["style"] =
@@ -795,7 +824,7 @@ export default {
             },
           })
           .then((rsp) => {
-            console.log(rsp);
+            // console.log(rsp);
             this.orderDataLoader = false;
             let orders = rsp.data;
             this.orderList = orders.map((item) => ({

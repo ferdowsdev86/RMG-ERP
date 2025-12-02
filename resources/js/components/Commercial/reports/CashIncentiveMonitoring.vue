@@ -68,6 +68,8 @@
                                     <th class="bg-primary">Invoice No.</th>
                                     <th class="bg-primary">Invoice Value ($)</th>
                                     <th class="bg-primary">Realization Value ($)</th>
+                                    <th class="bg-primary">Fread Value ($)</th>
+                                    <th class="bg-primary">Insurance Value ($)</th>
                                     <th class="bg-primary">Realization Date</th>
                                     <th class="bg-primary">Shipment Date</th>
                                     <th class="bg-primary">Net FOB Value ($)</th>
@@ -88,6 +90,8 @@
                                     <th colspan="8" style="text-align: right;"><b>Total</b></th>
                                     <th style="text-align: right;">{{ item.total_invoice_value }}</th>
                                     <th style="text-align: right;">{{ item.total_rim_value }}</th>
+                                    <th style="text-align: right;">{{ item.total_fread_value }}</th>
+                                    <th style="text-align: right;">{{ item.total_insurance_value }}</th>
                                     <th colspan="2"></th>
                                     <th style="text-align: right;">{{ item.total_net_fob_value }}</th>
                                     <th></th>
@@ -110,6 +114,8 @@
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.invoice_no }}</td>
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.invoice_value }}</td>
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.rim_value }}</td>
+                                        <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.fread_amount }}</td>
+                                        <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.insurance_amount }}</td>
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.rdt }}</td>
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.vsl_sail }}</td>
                                         <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.net_fob_value }}</td>
@@ -220,7 +226,7 @@ import * as XLSX from "xlsx";
       // 1️⃣ Table headers
       const headers = [
         "SL","Unit","Bank","File No.","Buyer","Exp No.","Country","Invoice No",
-        "Invoice Value ($)","Realization Value ($)","Realization Date","Shipment Date","Net FOB Value ($)",
+        "Invoice Value ($)","Realization Value ($)","Fread Value ($)","Insurance Value ($)","Realization Date","Shipment Date","Net FOB Value ($)",
         "Cash Incentive %","Incentive Amount ($)","Application Amount ($)","Application Date",
         "Differents Amount ($)","Certificate Received Amount (৳)","Certificate Received Date",
         "Fund Credit Date","Audit Firm","Status"
@@ -233,6 +239,8 @@ import * as XLSX from "xlsx";
         "", "", "", "", "", "", "", "Total",
         this.item.total_invoice_value,
         this.item.total_rim_value,
+        this.item.total_fread_value,
+        this.item.total_insurance_value,
         "", "",
         this.item.total_net_fob_value,
         "",
@@ -258,6 +266,8 @@ import * as XLSX from "xlsx";
             inv.invoice_no,              // Invoice No.
             inv.invoice_value,           // Invoice Value
             inv.rim_value,               // Realization Value
+            inv.fread_amount,               // Fread Value
+            inv.insurance_amount,               // Insurance Value
             inv.rdt,                     // Realization Date
             inv.vsl_sail,                // Shipment Date
             inv.net_fob_value,           // Net FOB Value

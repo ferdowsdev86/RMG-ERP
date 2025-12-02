@@ -872,6 +872,8 @@ export default {
                 const sewingOutTotal = this.getSewingOutTotal(row.sewing_out);
                 const washInTotal = this.getWashInTotal(row.wash_in);
                 const washOutTotal = this.getWashOutTotal(row.wash_out);
+                const washInDayTotal = this.getWashInDayTotal(row.wash_in_day);
+                const washOutDayTotal = this.getWashOutDayTotal(row.wash_out_day);
                 const finishingIn = this.getFinishingInTotal(row.finishing_in);
                 const finishingOut = this.getFinishingOutTotal(row.finishing_out);
                 const shipQty = this.getShipQtyTotal(row.challan);
@@ -920,10 +922,10 @@ export default {
                     "Line WIP": sewingInTotal - sewingOutTotal,
                     "Sewing Balance": (cuttingTotal - sewingInTotal) + (sewingInTotal - sewingOutTotal),
                     "Wash Plan": "CE",
-                    "Day W. Send": isSingleDay ? washInTotal : "",
+                    "Day W. Send": isSingleDay ? washInDayTotal : "",
                     "Total W. Send": washInTotal,
                     "W. Send Balance": sewingOutTotal - washInTotal,
-                    "Day W. Receive": isSingleDay ? washOutTotal : "",
+                    "Day W. Receive": isSingleDay ? washOutDayTotal : "",
                     "Total Wash Receive": washOutTotal,
                     "Wash WIP": washInTotal - washOutTotal,
                     "Day Finish Input": isSingleDay ? finishingIn : "",
@@ -939,7 +941,7 @@ export default {
                     "Deviation of Shipment": shipQty - poQty,
                     "Invoice No.": (row.invoice && row.invoice.length ? row.invoice.map(inv => inv.invoice_no).join(', ') : ""),
                     "Finishing Goods": shipQty > 0 ? 0 : finishingOut,
-                    "Day OP Total": "",
+                    "Day OP Total": isSingleDay ? (cuttingTotal + sewingInTotal + sewingOutTotal + finishingIn + finishingOut + washInDayTotal + washOutDayTotal) : "",
                     "2nd Quality Ship Qty": finishingOut - shipQty,
                     "Order To Cut Ratio": orderToCutRatio,
                     "Order To Ship Ratio": orderToShipRatio,

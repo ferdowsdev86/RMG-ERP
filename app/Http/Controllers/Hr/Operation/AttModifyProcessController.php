@@ -21,7 +21,7 @@ class AttModifyProcessController extends Controller
 
     public function index()
     {
-        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2])->sortBy('hr_unit_id')
+        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,8])->sortBy('hr_unit_id')
             ->map(function($q){
                 return [
                     'unit_id' => $q['hr_unit_id'],

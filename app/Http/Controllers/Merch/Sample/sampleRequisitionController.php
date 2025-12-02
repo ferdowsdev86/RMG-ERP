@@ -223,6 +223,7 @@ class sampleRequisitionController extends Controller
 
     // Sample Requisition save
     public function requisitionSave(Request $req){
+        // dd($req->all());
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -233,7 +234,7 @@ class sampleRequisitionController extends Controller
             } else if($req_no < 10){
                 $code = $code.'00'.$req_no;
             }
-
+            $insertBom = [];
             if($req->with_new_order){
                 //create new order first
                 $orders = $req->new_orders;
@@ -354,6 +355,7 @@ class sampleRequisitionController extends Controller
             } else {
                 $orders = $req->selected_orders;
                 foreach($orders as $k => $order){
+                    $sizeJson = collect($order['sizes'])->where('size_qty', '>', 0)->values();
                     if($order['new_stl']){
                         DB::table('mr_style')->where('stl_id', $order['mr_style_stl_id'])->update([
                             'stl_no' => $order['stl_no']
@@ -392,23 +394,42 @@ class sampleRequisitionController extends Controller
                         "fabric_content"    => isset($order['fabric_content']) ? $order['fabric_content'] : '',
                         "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
                         "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
-                        "wash"              => isset($order['wash']) ? $order['wash'] : '',
-                        "size"              => isset($order['size']) ? $order['size'] : '',
+                        "wash"              => isset($order['wash']) ? json_encode($order['wash']) : '',
+                        "size"              => $sizeJson,
                         "req_no"            => 'SMP-'.$code,
                         "tracking_status"   => 0,
                         "requisition_type"  => $req['requisition_type']??null,
-                        "log_history"       => SampleRequisition::LOG_HISTORY
+                        "log_history"       => SampleRequisition::LOG_HISTORY,
                     ];
                     
                     $reqData = SampleRequisition::create($orderData);
+
                     if(!$reqData){
                         DB::rollback();
                         $data['message'] = 'Unable to create requisition';
                         return $data;
                     }
+                    // requisition bom
+                    $bomData = collect($order['bom_info'])->where('status', true)->values();
+                    
+                    foreach ($bomData as $key => $value) {
+                        $bom = is_array($value) ? $value : (array) $value;
+                        unset($bom['status']);
+                        unset($bom['order_id']);
+                        $bom['requisition_id'] = $reqData->req_id;
+                        $insertBom[] = $bom;
+                    }
                 }
             }
-
+            // dd($insertBom);
+            // if bom item
+            if(count($insertBom) > 0){
+                $chunk = collect($insertBom)->chunk(70);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('mr_sample_requisition_bom')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            $data['status'] = true;
             DB::commit();
             $data['message'] = "Requisition Successfully Saved";
         } catch (\Exception $e) {
@@ -419,6 +440,13 @@ class sampleRequisitionController extends Controller
     }
 
     public function getOrders(Request $req){
+        $unitId = $req->unit_id;
+        $units = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql',
+        ];
+        $unitName = $units[$unitId];
         $orders = DB::table('mr_order_entry as moe')
             ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
             ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
@@ -437,17 +465,20 @@ class sampleRequisitionController extends Controller
             ) as color_data'), 'color_data.stl_id', '=', 'moe.mr_style_stl_id')
             
             ->where('moe.order_type', 2)
-            ->where('moe.unit_id', $req->unit_id)
+            ->where('moe.unit_id', $unitId)
             ->where('moe.mr_buyer_b_id', $req->buyer_id)
             ->where('moe.order_status', 'Active')
             ->select(
                 'moe.*',
                 'stl.stl_no',
+                'stl.stl_description',
                 'prod.prd_type_name as item',
                 'stl.prd_type_id as prd_type_id',
                 'stl.gmt_id as gmt_id',
                 'stl.mr_season_se_id as se_id',
-                'stl.stl_smv as smv',
+                'stl.gender',
+                // 'stl.unit_wise_stl_smv',
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_stl_smv, '$.$unitName')) as smv"),
                 'br.b_shortname as buyer',
                 DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
             )
@@ -468,7 +499,7 @@ class sampleRequisitionController extends Controller
         //     ]);
         // }
         // return 3;
-        $data["units"]          = unit_by_id();
+        $data["units"]          = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8]);
         $data["colors"]         = DB::table('mr_material_color')
             ->select(
                 'clr_id as id',
@@ -480,7 +511,7 @@ class sampleRequisitionController extends Controller
         $data["seasons"]         = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
         $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
         $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
-        $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data["sample_types"]   = DB::table('mr_sample_type')->where('status', 2)->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
         /*$data['sizes'] = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
@@ -2178,5 +2209,93 @@ class sampleRequisitionController extends Controller
             ->get();
         }
         return $getSize;
+    }
+
+    public function orderOtherData(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $stlWiseWash = DB::table('mr_stl_wash_type as swt')
+                ->select('swt.mr_style_stl_id as stl_id', 'wt.id', 'wt.wash_name')
+                ->leftJoin('mr_wash_type as wt', 'swt.mr_wash_type_id', 'wt.id')
+                ->whereIn('swt.mr_style_stl_id', $request->stl_ids)
+                ->get()
+                ->groupBy('stl_id');
+            // style wise size
+            $stlWiseSize = DB::table('mr_stl_size_group as ssg')
+                ->select('ssg.mr_style_stl_id as stl_id', 'pz.id as id', 'pz.mr_product_pallete_name as name',
+                    DB::raw("'0' as size_qty")
+                )
+                ->leftJoin('mr_product_size as pz', 'ssg.mr_product_size_group_id', 'pz.mr_product_size_group_id')
+                ->whereIn('ssg.mr_style_stl_id', $request->stl_ids)
+                ->get()
+                ->groupBy('stl_id');
+
+            $getBOM = DB::table('mr_order_bom_costing_booking as bom')
+                ->select('bom.order_id', 'i.item_name', 'bom.mr_cat_item_id as item_id', 'bom.id as bom_id', 'bom.item_description', 'bom.mr_supplier_sup_id as sup_id', 'bom.mr_article_id as art_id', 'bom.mr_material_category_mcat_id as cat_id', 
+                    DB::raw('((consumption/100)*extra_percent)+consumption AS total_consumption'),
+                    DB::raw('false as status'),
+                    DB::raw("'' as in_house_status"),
+                    DB::raw("'' as hand_over_date"),
+                )
+                ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
+                ->whereIn('bom.order_id', $request->order_ids)
+                ->get()
+                ->map(function ($row) {
+                    $row->status = false;
+                    return $row;
+                });
+
+            $orderWiseSupInfo = collect($getBOM)
+                ->where('cat_id', 1)
+                ->groupBy('order_id')
+                ->map(function($items){
+                    $fabricItem = $items->sortByDesc('total_consumption')->first();
+                    if($fabricItem != null) {
+                        return [
+                            'sup_id' => $fabricItem->sup_id,
+                            'art_id' => $fabricItem->art_id,
+                        ];
+                    }
+                })->filter();
+
+            $orderWiseBOM = collect($getBOM)->groupBy('order_id');
+
+            $orderWisePoSize = DB::table('mr_purchase_order as p')
+                ->select(
+                    'p.mr_order_entry_order_id as order_id',
+                    'pz.id as id',
+                    'pz.mr_product_pallete_name as name',
+                    DB::raw('0 as size_qty')
+                )
+                ->leftJoin('mr_po_size_qty as psq', 'p.po_id', '=', 'psq.po_id')
+                ->leftJoin('mr_product_size as pz', 'psq.mr_product_size_id', '=', 'pz.id')
+                ->whereIn('p.mr_order_entry_order_id', $request->order_ids)
+                ->groupBy('p.mr_order_entry_order_id', 'pz.mr_product_pallete_name')
+                ->get()
+                ->groupBy('order_id');
+
+            $order_info = [];
+            foreach ($request->order_style as $key => $ord) {
+                $ordStl = json_decode($ord);
+                $ordId = $ordStl->order_id;
+                $stlId = $ordStl->style_id;
+
+                $order_info[$ordId] = [
+                    'order_id' => $ordId,
+                    'sizes' => isset($orderWisePoSize[$ordId])?$orderWisePoSize[$ordId]:($stlWiseSize[$stlId]??[]),
+                    'wash_info' => $stlWiseWash[$stlId]??[],
+                    'bom_info' => $orderWiseBOM[$ordId]??[],
+                    'sup_info' => $orderWiseSupInfo[$ordId]??[]
+                ];
+            }
+            $data['type'] = 'success';
+            $data['values'] = $order_info;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        // dd($data['values']);
+        return response()->json($data);
     }
 }

@@ -149,7 +149,7 @@
                 <tr>
                     <th style="width:26%;text-align:left;padding-left:5px;">PURCHASE ORDER NO</th>
                     <td style="width:74%;text-align:center;" colspan="3">
-                        {{ !empty($po->po_no) ? 'RA' . $po->po_no : null }}
+                        {{ !empty($po->po_no) ? 'AR' . $po->po_no : null }}
                     </td>
                 </tr>
                 <tr>

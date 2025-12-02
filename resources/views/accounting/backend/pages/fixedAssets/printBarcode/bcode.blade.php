@@ -11,6 +11,12 @@
             display: none;
         }
     }
+
+    @media print {
+        .page-break {
+            page-break-before: always !important;
+        }
+    }
 </style>
 @endsection
 @section('main-content')
@@ -36,18 +42,19 @@
                 <div class="panel-boby p-3">
                     <div class="row pr-3">
                         @foreach($items as $key => $item)
-                        <div class="col-md-2 text-center d-flex flex-column">
+                        <div class="col-md-12 text-center d-flex flex-column">
                             <div>{{ $item->name }}</div>
                             <div id="qrcode-{{$key}}" class="m-auto"></div>
                             <div>{{ $item->asset_code }}</div>
                         </div>
+                        <div class="page-break"></div>
                         @endforeach
                     </div>
 
                     <a href="javascript:" class="btn btn-primary btn-sm mt-3 no-print" onclick="print()">
                         <i class="las la-print"></i> Print
                     </a>
-                </div>
+                </div> 
             </div>
         </div>
     </div>

@@ -103,7 +103,13 @@ class CustomController extends Controller{
         if(request()->has('nuk')){
             return view('accounting.backend.pages.entries.excel-import');
         }        
-        $qry1 = DB::table('pms.fixed_asset_batches_dummy')->groupBy('product_id', 'subject_id', 'price')->get();
+        $qry1 = DB::table('pms.fixed_asset_batches_dummy')
+        ->select(
+            '*',
+            DB::raw("sum(qty) as qty"),
+            DB::raw("sum(price) as price")
+        )
+        ->groupBy('product_id', 'subject_id', 'price')->get();
         // return $qry1->count();
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach($qry1 as $row){
@@ -164,7 +170,7 @@ class CustomController extends Controller{
             $qry->unit_id = $row->unit_id;//
             $qry->product_unit_id = $row->product_unit_id;//
             $qry->qty = $row->qty;//
-            $qry->value = $row->qty * $row->unit_price;//
+            $qry->value = $row->price;//
             $qry->price = $row->unit_price;//
             $qry->hr_location_id = 17;//$row->hr_location_id;//
             $qry->save();

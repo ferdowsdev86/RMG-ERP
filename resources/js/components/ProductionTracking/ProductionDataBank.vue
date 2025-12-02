@@ -438,7 +438,7 @@ export default {
             },
             prodData: [],
             page: 1,
-            per_page: 100,
+            per_page: 2000,
             total: 0,
             hasMore: true,
         }

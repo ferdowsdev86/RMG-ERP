@@ -359,7 +359,7 @@ class AttModifyProcessController extends Controller
                     });
             }*/
             $generalEmpDays = [];
-            if($unitId == 1) {
+            if(in_array($unitId, [1,8])) {
                 $generalEmpDays = DB::table('holiday_roaster')
                     ->select('as_id as associate_id', 'date')
                     ->whereIn('as_id', $associateIds)
@@ -678,7 +678,10 @@ class AttModifyProcessController extends Controller
                                 }
 
                                 // Check night bill
-                                if (isset($billForDate[5])) {
+                                // if (isset($billForDate[5])) {
+                                //     $attF->night_bill = $billForDate[5] ?? 0;
+                                // }
+                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+15 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
                                     $attF->night_bill = $billForDate[5] ?? 0;
                                 }
                             } elseif($userInfo['as_unit_id'] == 2) {

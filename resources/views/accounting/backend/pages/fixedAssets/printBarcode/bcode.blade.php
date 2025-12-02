@@ -11,6 +11,12 @@
             display: none;
         }
     }
+
+    @media print {
+        .page-break {
+            page-break-before: always !important;
+        }
+    }
 </style>
 @endsection
 @section('main-content')
@@ -41,6 +47,7 @@
                             <div id="qrcode-{{$key}}" class="m-auto"></div>
                             <div>{{ $item->asset_code }}</div>
                         </div>
+                        <div class="page-break"></div>
                         @endforeach
                     </div>
 

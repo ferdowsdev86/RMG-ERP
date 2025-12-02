@@ -145,7 +145,7 @@
                                             <th></th>
                                             <th colspan="12" class="text-center"></th>
                                         </tr>
-                                        <tr class="text-center">
+                                        <tr class="text-center sticky-head ">
                                             <th>Month of Shipmet Schedue</th>
                                             <th>Buyer</th>
                                             <th>MBMOrderNo</th>
@@ -230,7 +230,7 @@
                                             </td>
 
                                             <!-- Day Cutting -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getCuttingDayTotal(data.cutting_out, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -263,7 +263,7 @@
                                             </td>
 
                                             <!-- Day Sew Input -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getSewingInDayTotal(data.sewing_in, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -284,7 +284,7 @@
                                             }}</td>
 
                                             <!-- Day Sewing (out) -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getSewingOutDayTotal(data.sewing_out, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -314,7 +314,7 @@
                                             <td>CE</td>
 
                                             <!-- Day W. Send (assuming wash_in has prod_date list, not just total) -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getWashInDayTotal(data.wash_in_day, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -332,7 +332,7 @@
                                             </td>
 
                                             <!-- Day W. Receive -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getWashOutDayTotal(data.wash_out_day, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -349,7 +349,7 @@
                                             <td>{{ (data.wash_in?.total || 0) - (data.wash_out?.total || 0) }}</td>
 
                                             <!-- Day Finish Input -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getFinishingInDayTotal(data.finishing_in, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -368,7 +368,7 @@
                                             <td>{{ getFinishingInTotal(data.finishing_in) }}</td>
 
                                             <!-- Day Finishing -->
-                                            <td :class="data.is_first_time_prod
+                                            <td :class="isSingleDaySearch() && data.is_first_time_prod
                                                     ? 'bg-warning'
                                                     : (isSingleDaySearch() && getFinishingOutDayTotal(data.finishing_out, fields.from_date) > 0
                                                         ? 'bg-success'
@@ -1034,5 +1034,12 @@ td {
     .pagebreak {
         page-break-before: always !important;
     }
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    background: #089bab;
+    color: white;
 }
 </style>

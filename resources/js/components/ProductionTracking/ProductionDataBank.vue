@@ -37,7 +37,7 @@
                         </div>
 
                         <!-- Export Button -->
-                        <div class="col-3 pb-0 pl-0 d-flex justify-content-end align-items-end"
+                        <div class="col-5 pb-0 pl-0 d-flex justify-content-end align-items-end"
                             v-if="prodData.length > 0">
                             <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
                                 <i class="fa fa-file-excel-o"></i> Export Excel
@@ -50,7 +50,19 @@
             <hr>
             <div class="accordion-details">
                 <div class="panel">
-                    <div class="panel-body">
+                    <!-- MAIN LOADER (full data fetch) -->
+                    <div v-if="loading" class="animationLoading">
+                        <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
+                        <div id="seven"></div>
+                    </div>
+                    <div v-else class="panel-body">
                         <div v-if="prodData.length > 0" class="text-center my-2">
                             <button v-if="hasMore" type="button" class="btn btn-primary btn-sm" @click="loadMore"
                                 :disabled="loadingMore">
@@ -98,7 +110,9 @@
                                             <th></th>
                                             <th></th>
                                             <th></th>
-                                            <th class="text-center">{{ getAllDaySewingInSum() }}</th>
+                                            <th :class="isSingleDaySearch()
+                                                ? 'bg-success text-white text-center'
+                                                : ''">{{ getAllDaySewingInSum() }}</th>
                                             <th class="text-center">{{ getAllSewingInTotalSum() }}</th>
                                             <th></th>
                                             <th :class="isSingleDaySearch()
@@ -108,7 +122,9 @@
                                             <th></th>
                                             <th></th>
                                             <th></th>
-                                            <th class="text-center">{{ getAllDayWashInSum() }}</th>
+                                            <th :class="isSingleDaySearch()
+                                                ? 'bg-success text-white text-center'
+                                                : ''">{{ getAllDayWashInSum() }}</th>
                                             <th class="text-center">{{ getAllWashInTotalSum() }}</th>
                                             <th></th>
                                             <th :class="isSingleDaySearch()
@@ -116,7 +132,9 @@
                                                 : ''">{{ getAllDayWashOutSum() }}</th>
                                             <th class="text-center">{{ getAllWashOutTotalSum() }}</th>
                                             <th></th>
-                                            <th class="text-center">{{ getAllDayFinishingInSum() }}</th>
+                                            <th :class="isSingleDaySearch()
+                                                ? 'bg-success text-white text-center'
+                                                : ''">{{ getAllDayFinishingInSum() }}</th>
                                             <th class="text-center">{{ getAllFinishingInTotalSum() }}</th>
                                             <th :class="isSingleDaySearch()
                                                 ? 'bg-success text-white text-center'
@@ -212,9 +230,13 @@
                                             </td>
 
                                             <!-- Day Cutting -->
-                                            <td :class="isSingleDaySearch() && getCuttingDayTotal(data.cutting_out, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getCuttingDayTotal(data.cutting_out, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getCuttingDayTotal(data.cutting_out, fields.from_date)
@@ -227,7 +249,7 @@
 
                                             <td>{{ data.po_qty - getCuttingTotal(data.cutting_out) }}</td>
                                             <td>{{ (getCuttingTotal(data.cutting_out) / (data.po_qty || 1)).toFixed(2)
-                                                }}</td>
+                                            }}</td>
 
                                             <td>
                                                 {{
@@ -241,9 +263,13 @@
                                             </td>
 
                                             <!-- Day Sew Input -->
-                                            <td :class="isSingleDaySearch() && getSewingInDayTotal(data.sewing_in, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getSewingInDayTotal(data.sewing_in, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getSewingInDayTotal(data.sewing_in, fields.from_date)
@@ -255,12 +281,16 @@
                                             <td>{{ getSewingInTotal(data.sewing_in) }}</td>
 
                                             <td>{{ getCuttingTotal(data.cutting_out) - getSewingInTotal(data.sewing_in)
-                                                }}</td>
+                                            }}</td>
 
                                             <!-- Day Sewing (out) -->
-                                            <td :class="isSingleDaySearch() && getSewingOutDayTotal(data.sewing_out, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getSewingOutDayTotal(data.sewing_out, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getSewingOutDayTotal(data.sewing_out, fields.from_date)
@@ -272,7 +302,7 @@
                                             <td>{{ getSewingOutTotal(data.sewing_out) }}</td>
 
                                             <td>{{ getSewingInTotal(data.sewing_in) - getSewingOutTotal(data.sewing_out)
-                                                }}</td>
+                                            }}</td>
 
                                             <td>
                                                 {{
@@ -284,9 +314,14 @@
                                             <td>CE</td>
 
                                             <!-- Day W. Send (assuming wash_in has prod_date list, not just total) -->
-                                            <td
-                                                :class="isSingleDaySearch() && getWashInDayTotal(data.wash_in, fields.from_date) > 0 ? 'bg-success' : ''">
-                                                {{ isSingleDaySearch() ? getWashInDayTotal(data.wash_in,
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getWashInDayTotal(data.wash_in_day, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
+                                                {{ isSingleDaySearch() ? getWashInDayTotal(data.wash_in_day,
                                                     fields.from_date) : '' }}
                                             </td>
 
@@ -297,9 +332,14 @@
                                             </td>
 
                                             <!-- Day W. Receive -->
-                                            <td
-                                                :class="isSingleDaySearch() && getWashOutDayTotal(data.wash_out, fields.from_date) > 0 ? 'bg-success' : ''">
-                                                {{ isSingleDaySearch() ? getWashOutDayTotal(data.wash_out,
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getWashOutDayTotal(data.wash_out_day, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
+                                                {{ isSingleDaySearch() ? getWashOutDayTotal(data.wash_out_day,
                                                     fields.from_date) : '' }}
                                             </td>
 
@@ -309,9 +349,14 @@
                                             <td>{{ (data.wash_in?.total || 0) - (data.wash_out?.total || 0) }}</td>
 
                                             <!-- Day Finish Input -->
-                                            <td :class="isSingleDaySearch() && getFinishingInDayTotal(data.finishing_in, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getFinishingInDayTotal(data.finishing_in, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
+
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getFinishingInDayTotal(data.finishing_in, fields.from_date)
@@ -323,9 +368,13 @@
                                             <td>{{ getFinishingInTotal(data.finishing_in) }}</td>
 
                                             <!-- Day Finishing -->
-                                            <td :class="isSingleDaySearch() && getFinishingOutDayTotal(data.finishing_out, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td :class="data.is_first_time_prod
+                                                    ? 'bg-warning'
+                                                    : (isSingleDaySearch() && getFinishingOutDayTotal(data.finishing_out, fields.from_date) > 0
+                                                        ? 'bg-success'
+                                                        : ''
+                                                    )
+                                                ">
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getFinishingOutDayTotal(data.finishing_out, fields.from_date)
@@ -368,9 +417,7 @@
                                                 getFinishingOutTotal(data.finishing_out) }}</td>
 
                                             <!-- Day OP Total (sum of all day columns) -->
-                                            <td :class="isSingleDaySearch() && getDayTotalSum(data, fields.from_date) > 0
-                                                ? 'bg-success'
-                                                : ''">
+                                            <td>
                                                 {{
                                                     isSingleDaySearch()
                                                         ? getDayTotalSum(data, fields.from_date)
@@ -438,7 +485,7 @@ export default {
             },
             prodData: [],
             page: 1,
-            per_page: 2000,
+            per_page: 1000,
             total: 0,
             hasMore: true,
         }
@@ -611,16 +658,12 @@ export default {
         },
 
         getWashInDayTotal(washIn, date) {
-            if (!washIn || !washIn.values || !washIn.values.length) return 0;
-
-            const filtered = washIn.values.filter(item => item.prod_date === date);
+            const filtered = this.filterByDate(washIn, 'prod_date', date);
             return filtered.reduce((sum, item) => sum + Number(item.prod_qty || 0), 0);
         },
 
         getWashOutDayTotal(washOut, date) {
-            if (!washOut || !washOut.values || !washOut.values.length) return 0;
-
-            const filtered = washOut.values.filter(item => item.prod_date === date);
+            const filtered = this.filterByDate(washOut, 'prod_date', date);
             return filtered.reduce((sum, item) => sum + Number(item.prod_qty || 0), 0);
         },
 
@@ -633,8 +676,8 @@ export default {
             const sewingOut = Number(this.getSewingOutDayTotal(row.sewing_out, date) || 0);
             const finishingIn = Number(this.getFinishingInDayTotal(row.finishing_in, date) || 0);
             const finishingOut = Number(this.getFinishingOutDayTotal(row.finishing_out, date) || 0);
-            const washIn = Number(this.getWashInDayTotal(row.wash_in, date) || 0);
-            const washOut = Number(this.getWashOutDayTotal(row.wash_out, date) || 0);
+            const washIn = Number(this.getWashInDayTotal(row.wash_in_day, date) || 0);
+            const washOut = Number(this.getWashOutDayTotal(row.wash_out_day, date) || 0);
 
             return cutting + sewingIn + sewingOut + finishingIn + finishingOut + washIn + washOut;
         },
@@ -714,7 +757,7 @@ export default {
 
             const date = this.fields.from_date;
             return this.prodData.reduce((sum, row) => {
-                return sum + this.getWashInDayTotal(row.wash_in, date);
+                return sum + this.getWashInDayTotal(row.wash_in_day, date);
 
             }, 0);
         },
@@ -730,7 +773,7 @@ export default {
 
             const date = this.fields.from_date;
             return this.prodData.reduce((sum, row) => {
-                return sum + this.getWashOutDayTotal(row.wash_out, date);
+                return sum + this.getWashOutDayTotal(row.wash_out_day, date);
             }, 0);
         },
 

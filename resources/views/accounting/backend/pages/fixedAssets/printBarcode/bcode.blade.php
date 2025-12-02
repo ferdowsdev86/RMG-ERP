@@ -54,7 +54,7 @@
                     <a href="javascript:" class="btn btn-primary btn-sm mt-3 no-print" onclick="print()">
                         <i class="las la-print"></i> Print
                     </a>
-                </div>
+                </div> 
             </div>
         </div>
     </div>

@@ -42,6 +42,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                 'purchase_date' => $row->purchase_date,
                 'product_unit_id' => $row->product_unit_id,
                 'qty' => $row->qty,
+                'unit_price' => $row->unit_price,
                 'price' => $row->price,
                 'serial_number' => $row->serial_number,
                 'model_no' => $row->model_no,
@@ -49,7 +50,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                 'brand' => $row->brand,
                 'specification'=>  $row->specification
             ];
-            
+
             $qry = DB::table('pms.fixed_asset_batches_dummy')->insert($data);
             // $minor_code = $row->minor_code;
             // if($row->minor_code == '' || $row->minor_code == NULL){

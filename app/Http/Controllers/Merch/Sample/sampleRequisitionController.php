@@ -132,6 +132,95 @@ class sampleRequisitionController extends Controller
         return 1;
     }
 
+    //sample requisition update
+    public function requisitionUpdate(Request $req){
+        // dd($req->all());
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            if(isset($req->selected_orders) && count($req->selected_orders)){
+                $orders = $req->selected_orders;
+                foreach($orders as $k => $order){
+                    if($order['new_stl']){
+                        DB::table('mr_style')->where('stl_id', $order['mr_style_stl_id'])->update([
+                            'stl_no' => $order['stl_no']
+                        ]);
+                    }
+                    if($order['new_sample']){
+                        $sample_id = DB::table('mr_sample_type')->insertGetId([
+                            'sample_name' => $order['new_sample_name'],
+                            'b_id' => $req->buyer_id
+                        ]);
+                        $order['sample_type_id'] = $sample_id;
+                    }
+
+                    $orderData = [
+                        "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
+                        "parent_order_id"   => isset($order['parent_order_id']) ? $order['parent_order_id'] : '',
+                        "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
+                        "buyer"             => isset($req->buyer_id) ? $req->buyer_id : '',
+                        "style"             => isset($order['style']) ? $order['style'] : '',
+                        "style_code"        => isset($order['style_code']) ? $order['style_code'] : '',
+                        "brand"             => isset($order['brand']) ? $order['brand'] : '',
+                        "product_type"      => isset($order['product_type']) ? $order['product_type'] : '',
+                        "garment_type"      => isset($order['garment_type']) ? $order['garment_type'] : '',
+                        "season"            => isset($order['season']) ? $order['season'] : '',
+                        "quantity"          => isset($order['quantity']) ? $order['quantity'] : '',
+                        "requisition_date"  => isset($order['requisition_date']) ? $order['requisition_date'] : '',
+                        "stl_smv"           => isset($order['stl_smv']) ? $order['stl_smv'] : '',
+                        "hr_unit_id"        => isset($req['unit_id']) ? $req['unit_id'] : '',
+                        "sample_types"      => isset($order['sample_types']) ? $order['sample_types'] : '',
+                        "sample_type_id"    => isset($order['sample_type_id']) ? $order['sample_type_id'] : '',
+                        "good_better"       => isset($order['good_better']) ? $order['good_better'] : '',
+                        "color"             => isset($order['color']) ? json_encode($order['color']) : '',
+                        "supplier"          => isset($order['supplier']) ? $order['supplier'] : '',
+                        "artical"           => isset($order['artical']) ? $order['artical'] : '',
+                        "fabric_content"    => isset($order['fabric_content']) ? $order['fabric_content'] : '',
+                        "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
+                        "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
+                        "wash"              => isset($order['wash']) ? $order['wash'] : '',
+                        "size"              => isset($order['size']) ? $order['size'] : ''
+                    ];
+                    
+                    $reqData = DB::table('mr_sample_requisition')->where('req_id', $order['req_id'])->update($orderData);
+                    if(!$reqData){
+                        DB::rollback();
+                        $data['message'] = 'Unable to update requisition';
+                        return $data;
+                    }
+                }
+
+                DB::commit();
+                $data['message'] = "Requisition Successfully Updated";
+                return $data;
+            } else if(isset($req->new_orders) && count($req->new_orders) > 0){
+                $orders = $req->new_orders;
+                foreach($orders as $k => $order){
+                    $orderData = [
+                        "style"         => isset($order['style']) ? $order['style'] : '',
+                        "quantity"      => isset($order['qty']) ? $order['qty'] : ''
+                    ];
+                    
+                    $reqData = DB::table('mr_sample_requisition')->where('req_id', $order['id'])->update($orderData);
+                    if(!$reqData){
+                        DB::rollback();
+                        $data['message'] = 'Unable to update requisition';
+                        return $data;
+                    }
+                }
+
+                DB::commit();
+                $data['message'] = "Requisition Successfully Updated";
+                return $data;
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+        
+    }
+
     // Sample Requisition save
     public function requisitionSave(Request $req){
         // dd($req->all());

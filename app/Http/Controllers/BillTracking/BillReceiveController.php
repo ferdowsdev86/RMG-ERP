@@ -1955,7 +1955,9 @@ class BillReceiveController extends Controller
                 'Courier Document Audit' => 'Document on Audit',
                 'Courier Document Finance Approve' => 'Document Finance Approve',
                 'Courier Document Finance Settlement' => 'Document Finance Settlement',
-                'Courier Document Finance Bill Submission' => 'Courier Document Bill Submission'
+                'Courier Document Finance Bill Submission' => 'Courier Document Bill Submission',
+                'TT Next 2 HOD' => 'TT Next 2 HOD',
+                'Bill Approval Top Management' => 'Sent to Management for Approval'
             ];
 
             foreach ($bill_history as $value) {

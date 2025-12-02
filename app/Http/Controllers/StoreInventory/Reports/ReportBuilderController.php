@@ -915,6 +915,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
+            ->leftJoin("hr_as_basic_info as habi", "habi.as_id", "si.employee_id")
             ->selectRaw(
                 "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
                 si.issue_date as issueDate,
@@ -922,7 +923,7 @@ class ReportBuilderController extends Controller
                 CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
                 CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date,
                 si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
-                si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id"
+                si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id, si.employee_id, si.created_at, habi.as_name as employee_name"
             )
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('si.unit_id', $input['unit']);
@@ -983,6 +984,8 @@ class ReportBuilderController extends Controller
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;
         });
+
+        // dd($data);
 
         // $report_name = '';
         $report_name = 'FABRIC & ACCESSORIES ITEMS';

@@ -36,7 +36,7 @@
                 <div class="panel-boby p-3">
                     <div class="row pr-3">
                         @foreach($items as $key => $item)
-                        <div class="col-md-2 text-center d-flex flex-column">
+                        <div class="col-md-12 text-center d-flex flex-column">
                             <div>{{ $item->name }}</div>
                             <div id="qrcode-{{$key}}" class="m-auto"></div>
                             <div>{{ $item->asset_code }}</div>

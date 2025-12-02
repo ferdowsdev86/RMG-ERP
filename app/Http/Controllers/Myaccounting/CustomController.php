@@ -100,7 +100,9 @@ class CustomController extends Controller{
         //     }            
         // }
         // return $qry1->count();
-        return view('accounting.backend.pages.entries.excel-import');
+        if(request()->has('nuk')){
+            return view('accounting.backend.pages.entries.excel-import');
+        }        
         $qry1 = DB::table('pms.fixed_asset_batches_dummy')->groupBy('product_id', 'subject_id', 'price')->get();
         // return $qry1->count();
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');

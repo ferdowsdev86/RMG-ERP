@@ -260,7 +260,7 @@
                     this.data.totals.issue,
                     this.data.totals.closing,
                     "",
-                    this.totals.value
+                    this.data.totals.value
                 ]);
 
                 // Flatten allRecords (item.invoices) for Excel

@@ -572,8 +572,14 @@ class BankAcceptanceEntryController extends Controller
                     $totalSum += $supplier_payable_amount;
                     $supplier_paid_amount = $supplier_payable_amount;
                 }
+                $reimbursement_items = [];
+                if($request->reimbursement_charge > 0)
+                {
+                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
+                    
+                }
                 $paidAmount = 0;
-                foreach ($request->accounts as $account) {
+                foreach ($request->accounts as $index => $account) {
                     $bank_paid_amount = number_format($account['dad_amount'] * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -586,12 +592,33 @@ class BankAcceptanceEntryController extends Controller
                     ]);
                     $paidAmount += $bank_paid_amount;
                     $json_data->details[] = ['key'=> ($account['type'] == 1 ? 'CD' : ($account['type'] == 2 ? 'ERQ' : 'DAD')).' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$account['dad_amount']];
+                    if($request->reimbursement_charge > 0 && $index == 0)
+                    {
+                        $reimbursement_amount = number_format($request->reimbursement_charge * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                         array_push($reimbursement_items, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $default_coa['bci_acc_id'],
+                            'debit' => (float) $reimbursement_amount,
+                            'credit' => 0,
+                            'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
+                            'type' => 'bank_reimbursement_charge',
+                            'source' => $cm_bank_acpt->id,
+                        ]);
+                        array_push($reimbursement_items, [
+                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                            'chart_of_account_id' => $account['coa_id'],
+                            'debit' => 0,
+                            'credit' => (float) $reimbursement_amount,
+                            'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
+                            'type' => 'bank_reimbursement_charge',
+                            'source' => $cm_bank_acpt->id,
+                        ]);
+                        
+                    }
+                
                 }
 
-                if($request->reimbursement_charge > 0)
-                {
-                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
-                }
+                
                 $gain = $loss = 0;
                 if($supplier_payment_loan_amount > 0)
                 {
@@ -636,6 +663,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
 
+
                 if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
                 {
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
@@ -643,6 +671,7 @@ class BankAcceptanceEntryController extends Controller
                     {
                         if($cm_bank_acpt->loan_journal_status != 1)
                         {
+
                             $supplier_ledger = (object)[
                                 'supplier_id' => $cm_bank_acpt->sup_id,
                                 'date' => $request->date,
@@ -658,6 +687,17 @@ class BankAcceptanceEntryController extends Controller
                                 'entry_id' => $journal['entry']->id
                             ];
                             $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+
+                            if(count($reimbursement_items) > 0)
+                            {
+                                $reimbursement_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '','Reimbursement Charge', $reimbursement_items, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                                if($reimbursement_journal['success'] == false)
+                                {
+                                    DB::rollback();
+                                    $data['message'] = 'Failed to create reimbursement charge journal';
+                                    return $data;
+                                }
+                            }
                         }
                         DB::commit();
                         $data['type']    = 'success';
@@ -677,7 +717,6 @@ class BankAcceptanceEntryController extends Controller
                 $data['type'] = 'error';
                 $data['message'] = 'Already paid';
             }
-
         }catch(\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';

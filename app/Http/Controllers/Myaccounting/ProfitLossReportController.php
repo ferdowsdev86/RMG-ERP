@@ -511,8 +511,10 @@ class ProfitLossReportController extends Controller
                 return [
                     'total_value' => $total_value,
                     'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                        $unit_qty = $u->sum('ship_qty');
                         $unit_value = $u->sum('after_discount_ship_value');
                         return [
+                            'total_qty' => $unit_qty,
                             'total_value' => $unit_value,
                             'pct' => $unit_value/$total_value
                         ];
@@ -556,8 +558,10 @@ class ProfitLossReportController extends Controller
                     return [
                         'total_value' => $total_value,
                         'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                            $unit_qty = $u->sum('ship_qty');
                             $unit_value = $u->sum('after_discount_ship_value');
                             return [
+                                'total_qty' => $unit_qty,
                                 'total_value' => $unit_value,
                                 'pct' => $unit_value/$total_value
                             ];
@@ -567,6 +571,7 @@ class ProfitLossReportController extends Controller
                 $replace_month = array_key_first($april_month_charges_unit_ratio);
                 $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
         }
+        // dd($other_charges_unit_ratio);
 
         $month_wise_total_expense = [];
 
@@ -1106,6 +1111,11 @@ class ProfitLossReportController extends Controller
         $data['expense_data']           = $month_wise_total_expense;
         $data['earning_data']           = $month_wise_total_earning;
         $data['profit_loss_data']       = $month_wise_total_profit_loss;
+        if(isset($request->performancce_report))
+        {
+            $data['other_charges_unit_ratio'] = $other_charges_unit_ratio;
+            return $data;
+        }
         $data['expense_ledger_data']    = $expense_heads;
         $data['unit_id']                = $unit_id;
         $data['sub_unit_id']            = $sub_unit_id;
@@ -1123,34 +1133,87 @@ class ProfitLossReportController extends Controller
         return response()->json($data);
     }
 
+    // private function getRelatedGroups($id, $allGroups)
+    // {
+    //     $allGroups = $allGroups->toArray();
+    //     $relatedIds = [];
+    //     function findParents($id, &$relatedIds, $allGroups)
+    //     {
+    //         foreach ($allGroups as $group) {
+    //             if ($group->id == $id && $group->parent_id) {
+    //                 $relatedIds[] = $group->parent_id;
+    //                 findParents($group->parent_id, $relatedIds, $allGroups);
+    //             }
+    //         }
+    //     }
+
+    //     function findChildren($id, &$relatedIds, $allGroups)
+    //     {
+    //         foreach ($allGroups as $group) {
+    //             if ($group->parent_id == $id) {
+    //                 $relatedIds[] = $group->id;
+    //                 findChildren($group->id, $relatedIds, $allGroups);
+    //             }
+    //         }
+    //     }
+
+    //     $relatedIds[] = $id;
+    //     findParents($id, $relatedIds, $allGroups);
+    //     findChildren($id, $relatedIds, $allGroups);
+    //     return array_unique($relatedIds);
+    // }
+
     private function getRelatedGroups($id, $allGroups)
     {
-        $allGroups = $allGroups->toArray();
+        // accept Collection or array
+        $groups = $allGroups instanceof \Illuminate\Support\Collection
+            ? $allGroups->toArray()
+            : (is_array($allGroups) ? $allGroups : (array)$allGroups);
+
         $relatedIds = [];
-        function findParents($id, &$relatedIds, $allGroups)
-        {
-            foreach ($allGroups as $group) {
-                if ($group->id == $id && $group->parent_id) {
-                    $relatedIds[] = $group->parent_id;
-                    findParents($group->parent_id, $relatedIds, $allGroups);
-                }
-            }
-        }
-
-        function findChildren($id, &$relatedIds, $allGroups)
-        {
-            foreach ($allGroups as $group) {
-                if ($group->parent_id == $id) {
-                    $relatedIds[] = $group->id;
-                    findChildren($group->id, $relatedIds, $allGroups);
-                }
-            }
-        }
-
         $relatedIds[] = $id;
-        findParents($id, $relatedIds, $allGroups);
-        findChildren($id, $relatedIds, $allGroups);
-        return array_unique($relatedIds);
+
+        // collect parents
+        $this->collectParents($id, $groups, $relatedIds);
+
+        // collect children
+        $this->collectChildren($id, $groups, $relatedIds);
+
+        return array_values(array_unique($relatedIds));
+    }
+
+
+    private function collectParents($id, array $groups, array &$relatedIds): void
+    {
+        foreach ($groups as $group) {
+            // $group might be stdClass or array
+            $gid = is_object($group) ? ($group->id ?? null) : ($group['id'] ?? null);
+            $parent = is_object($group) ? ($group->parent_id ?? null) : ($group['parent_id'] ?? null);
+
+            if ($gid == $id && $parent) {
+                // avoid infinite loop if already added
+                if (!in_array($parent, $relatedIds, true)) {
+                    $relatedIds[] = $parent;
+                    $this->collectParents($parent, $groups, $relatedIds);
+                }
+            }
+        }
+    }
+
+
+    private function collectChildren($id, array $groups, array &$relatedIds): void
+    {
+        foreach ($groups as $group) {
+            $gid = is_object($group) ? ($group->id ?? null) : ($group['id'] ?? null);
+            $parent = is_object($group) ? ($group->parent_id ?? null) : ($group['parent_id'] ?? null);
+
+            if ($parent == $id) {
+                if (!in_array($gid, $relatedIds, true)) {
+                    $relatedIds[] = $gid;
+                    $this->collectChildren($gid, $groups, $relatedIds);
+                }
+            }
+        }
     }
 
     private function wash_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds,$sub_unit_id)

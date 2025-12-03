@@ -41,7 +41,7 @@ class OperationalKPIReportController extends Controller
 
         $month_wise_working_days = DB::table('hr_yearly_holiday_planner')
         ->where('hr_yhp_unit', $unit_id)
-        ->where('hr_yhp_open_status', '<>', 1)
+        ->where('hr_yhp_open_status', '0')
         ->whereBetween('hr_yhp_dates_of_holidays', [$from_date, $to_date])
         ->selectRaw("
             DATE_FORMAT(hr_yhp_dates_of_holidays, '%Y-%m') as `year_month`,

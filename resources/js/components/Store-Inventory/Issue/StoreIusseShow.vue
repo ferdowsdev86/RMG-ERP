@@ -175,7 +175,7 @@
                                                     </span>
                                                 </td>
                                                 <td class="text-center">
-                                                    {{data.qty}}
+                                                    {{data.total_qty}}
                                                     <span v-if="tableData.requisition.item_type == 1">
                                                         Yds
                                                     </span>

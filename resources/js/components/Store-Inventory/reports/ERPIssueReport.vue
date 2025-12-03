@@ -59,6 +59,8 @@
                                         <th>App. Cons.</th>
                                         <th>Issue&nbsp;Date</th>
                                         <th>Issue By</th>
+                                        <th>Received&nbsp;Date</th>
+                                        <th>Received By</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -87,6 +89,10 @@
                                             <td class="text-center">{{ item.issue_date }}</td>
                                             <td class="text-center">
                                                 <a target="_blank" :href="base_url+'/hr/recruitment/employee/show/'+item.associate_id">{{ item.issue_by }}</a>
+                                            </td>
+                                            <td class="text-center">{{ item.created_at }}</td>
+                                            <td class="text-center">
+                                                {{ item.employee_name }}
                                             </td>
                                         </tr>
                                     </template>

@@ -60,8 +60,12 @@
                   <td class="text-center">{{ dt.rate }}</td>
                   <td class="text-center">{{ dt.qty }}</td>
                   <td class="text-right">{{ parseFloat(dt.value).toFixed(2) }}</td>
-                  <td class="text-right">{{ parseFloat(dt.dep_amount).toFixed(2) }}</td>
-                  <td class="text-right">{{ parseFloat(dt.wdv).toFixed(2) }}</td>
+                  <td class="text-right">
+                    {{ dt.dep_amount ? parseFloat(dt.dep_amount).toFixed(2) : 0 }}
+                  </td>
+                  <td class="text-right">
+                    {{ dt.wdv ? parseFloat(dt.wdv).toFixed(2) : 0 }}
+                  </td>
                 </tr>
                 <tr>
                   <td colspan="5" class="text-center font-weight-bold">Total</td>

@@ -116,6 +116,7 @@ class FixedAssetBarcodeController extends Controller
             $data = [
                 'title' => $data['title'],
                 'items' => $arr,
+                'batch_id' => $batch_id
             ];
             // return $data;
             if(request()->has('print')){

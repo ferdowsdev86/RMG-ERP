@@ -51,7 +51,7 @@
                         @endforeach
                     </div>
 
-                    <a href="{{ url('accounting/print-fixed-asset-barcodes/4181?product_id='.request()->product_id.'&print') }}" class="btn btn-primary btn-sm mt-3 no-print" id="printBtn">
+                    <a href="{{ url('accounting/print-fixed-asset-barcodes/'.$batch_id.'?product_id='.request()->product_id.'&print') }}" class="btn btn-primary btn-sm mt-3 no-print" id="printBtn">
                         <i class="las la-print"></i> Print
                     </a>
                 </div> 

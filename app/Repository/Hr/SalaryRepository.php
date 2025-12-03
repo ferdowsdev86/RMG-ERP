@@ -1573,6 +1573,13 @@ class SalaryRepository implements SalaryInterface
                 ->groupBy('as_id')
                 ->get()
                 ->keyBy('as_id');
+            $spAtt = DB::table('hr_att_special')
+                ->select('as_id', DB::raw('SUM(ot_hour) as ot_hour'))
+                ->whereIn('as_id', $asIds)
+                ->whereBetween('in_date', [$startDate, $endDate])
+                ->groupBy('as_id')
+                ->pluck('ot_hour', 'as_id');
+
             if(count($getAtt) == 0) {
                 $data['message'] = 'No attendance found';
                 return $data;
@@ -1637,6 +1644,11 @@ class SalaryRepository implements SalaryInterface
                 }
                 $change = 0;
                 if($salary->ot_status == 1) {
+                    // att special ot
+                    $fridayOt = $spAtt[$asId]??0;
+                    if($fridayOt > 0) {
+                        $attInfo->ot_hour = (float) $attInfo->ot_hour + $fridayOt;
+                    }
                     if($salary->ot_hour != $attInfo->ot_hour) {
                         $change = 1;
                         $salary->ot_hour = $attInfo->ot_hour;

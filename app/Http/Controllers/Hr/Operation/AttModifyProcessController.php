@@ -261,7 +261,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 13928)
+            // ->where('as_id', 27135)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -275,7 +275,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-            // ->where('as_id', 13928)
+            // ->where('as_id', 27135)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -390,7 +390,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 13928)
+                // ->where('as_id', 27135)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -684,7 +684,7 @@ class AttModifyProcessController extends Controller
                                 // if (isset($billForDate[5])) {
                                 //     $attF->night_bill = $billForDate[5] ?? 0;
                                 // }
-                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+15 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
                                     $attF->night_bill = $billForDate[5] ?? 0;
                                 }
                             } elseif($userInfo['as_unit_id'] == 2) {

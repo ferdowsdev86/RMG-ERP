@@ -14,6 +14,10 @@
         .page-break {
             page-break-before: always !important;
         }
+        div, p, span, label{
+            font-size: 13px !important;
+        }
+        
     }
     </style>
 </head>
@@ -23,9 +27,9 @@
     @foreach($items as $key => $item)
     <div style="width: 2in;height: 2in;text-align: center; margin-top: 7px;">
         <div style="width: 1.6in;height: 1.6in; display: flex;flex-direction: column;">
-            <div>{{ $item->name }}</div>
+            <div style="max-width: 1.6in; overflow: hidden; font-size: 10px;">{{ $item->name }}</div>
             <div id="qrcode-{{$key}}" class="m-auto"></div>
-            <div>{{ $item->asset_code }}</div>
+            <div style="max-width: 1.6in; overflow: hidden; font-size: 10px;">{{ $item->asset_code }}</div>
         </div>
     </div>
     <div class="page-break"></div>

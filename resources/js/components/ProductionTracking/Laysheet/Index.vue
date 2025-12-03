@@ -1896,23 +1896,77 @@ export default {
             }
         },
 
+        // calculateRollUsedData(roll)
+        // {
+        //     if(parseFloat(roll.remaining_qty) < 0)
+        //     {
+        //         roll.remaining_qty = 0;
+
+        //     }
+        //     const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+        //     roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
+        //     this.calculateTotal();
+        // },
+
         calculateRollUsedData(roll)
         {
+
             if(parseFloat(roll.remaining_qty) < 0)
             {
                 roll.remaining_qty = 0;
-
             }
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            const total_qty = parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0);
+            const max_qty = parseFloat(roll.qty||0) + (parseFloat(roll.qty||0) * 0.2);
+            if(parseFloat(total_qty) > parseFloat(max_qty))
+            {
+                $.notify(`Maximum allowed qty is ${max_qty}`,'error');
+                roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+                roll.short_qty = null;
+                this.calculateTotal();
+                // this.debounceUpdateRollEndBit(roll,'update');
+                return;
+            }
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             this.calculateTotal();
+            // this.debounceUpdateRollEndBit(roll,'update');
         },
 
+        // calculateRollData(roll)
+        // {
+        //     roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
+        //     roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
+        //     const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+        //     roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
+        //     let ttl_lay = 0;
+        //     this.fields.rolls.forEach(roll => {
+        //         ttl_lay += parseInt(roll.lay||0);
+        //         roll.total_lay = ttl_lay;
+        //     });
+        //     this.calculateTotal();
+        // },
         calculateRollData(roll)
         {
             roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
             roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
             const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
+            const total_qty = parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0);
+            const max_qty = parseFloat(roll.qty||0) + (parseFloat(roll.qty||0) * 0.2);
+            if(parseFloat(total_qty) > parseFloat(max_qty))
+            {
+                $.notify(`Maximum allowed qty is ${max_qty}`,'error');
+                roll.lay = null;
+                roll.used_qty = null;
+                roll.remaining_qty = null;
+                roll.short_qty = null;
+                 let ttl_lay = 0;
+                this.fields.rolls.forEach(roll => {
+                    ttl_lay += parseInt(roll.lay||0);
+                    roll.total_lay = ttl_lay;
+                });
+                this.calculateTotal();
+                return;
+            }
             roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
             let ttl_lay = 0;
             this.fields.rolls.forEach(roll => {

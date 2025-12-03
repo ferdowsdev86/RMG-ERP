@@ -34,7 +34,7 @@
                   <th>Major Category</th>
                   <th>Minor Category</th>
                   <th>Item</th>
-                  <th>Dep. Rate</th>
+                  <th nowrap>Dep. Rate</th>
                   <th>Qty</th>
                   <th>Value</th>
                   <th>Depreciation</th>
@@ -58,7 +58,9 @@
                   </td>
                   <td>{{ dt.name }}</td>
                   <td class="text-center">{{ dt.rate }}</td>
-                  <td class="text-center">{{ dt.qty }}</td>
+                  <td class="text-center">
+                    <a class="text-success" @click="onClickDetails(dt)">{{ dt.qty }}</a>
+                  </td>
                   <td class="text-right">{{ parseFloat(dt.value).toFixed(2) }}</td>
                   <td class="text-right">
                     {{ dt.dep_amount ? parseFloat(dt.dep_amount).toFixed(2) : 0 }}
@@ -80,10 +82,113 @@
         </div>
       </div>
     </div>
+    <!-- item details modal -->
+    <div class="modal fade apps-modal apps-data-modal" id="itemDetailsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content" style="height:auto;left:0%;width: 100%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+              <div class="content-area p-4">
+                  <h4 class="font-weight-bold text-center"> 
+                    Batch Details 
+                    <a @click="excelDownload()" class="btn btn-primary btn-sm"><i class="fa fa-file-excel-o"></i> Excel</a>
+                  </h4>
+                  <hr>
+                  <div v-if="details_data.loader" class="panel">
+                      <div class="panel-body">
+                          <div class="pageload report-section-fixed">
+                              <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                          </div>
+                      </div>
+                  </div>
+                  <div v-else class="item_section row">
+                    <table v-if="details_data?.info?.batch && details_data.info.batch != null" class="table table-bordered">
+                      <thead class="table-info">
+                        <tr>
+                          <td>Major Category</td>
+                          <td>Minor Category</td>
+                          <td>Item</td>
+                          <td>Qty</td>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            [{{ details_data.info.batch.split("-")[1].substring(0, 2) }}]
+                            {{ major_cats[details_data.info.batch.split("-")[1].substring(0, 2)]?.name }}
+                          </td>
+                          <td>
+                            [{{ details_data.info.batch.split("-")[1].substring(2, 4) }}]
+                            {{
+                              minor_cats[details_data.info.batch.split("-")[1].substring(2, 4)]
+                                ? minor_cats[details_data.info.batch.split("-")[1].substring(2, 4)]?.name
+                                : minor_cats[details_data.info.batch.split("-")[1].substring(2, 5)]?.name
+                            }}
+                          </td>
+                          <td>
+                            {{ details_data.info.name }}
+                          </td>
+                          <td>{{ details_data.info.qty }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div class='col quick-bom-table table-custom-scrollbar'  id="excelSection">
+                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                            <thead>
+                                <tr class="bg-primary">
+                                    <!-- <th nowrap>Batch</th>
+                                    <th nowrap>Batch Qty</th> -->
+                                    <th nowrap>Batch Item</th>
+                                    <!-- <th nowrap>Type</th> -->
+                                    <th nowrap>Model</th>
+                                    <th nowrap>Brand</th>
+                                    <th nowrap>Floor</th>
+                                    <th nowrap>Line</th>
+                                </tr>
+                            </thead>
+                            <tbody v-if="details_data.batch_items.length > 0">
+                              <template v-for="batch in details_data.batch_items">
+                                <tr class="table-success">
+                                  <td colspan="2"><b>{{ batch.name }}</b></td>
+                                  <td><b>{{ batch.qty }}</b></td>
+                                  <td colspan="3"></td>
+                                </tr>
+                                <tr v-for="item in batch.items">
+                                  <td>{{ item.asset_code }}</td>
+                                  <td>{{ item.model_no }}</td>
+                                  <td>{{ item.brand }}</td>
+                                  <td>{{ item.hr_floor_name }}</td>
+                                  <td>{{ item.hr_line_name }}</td>
+                                </tr>
+                              </template>
+                                
+                            </tbody>
+                            
+                        </table>
+                    </div>
+                  </div>
+                  <hr>
+                  <div class="row">
+                      <div class="col">
+                          <div class="info-box1 has-float-text">
+                              <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ total_roll_yds(roll_info.data) }}</a>
+                              <p>Total Qty</p> -->
+                          </div>
+                      </div>
+                      <div class="col pl-0">
+                          <div class="submit-invoice invoice-save-btn pull-right">
+                              <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
   </div>
 </template>
 
 <script>
+import * as XLSX from "xlsx-js-style";
 export default {
   name: "AssetReport",
   components: {},
@@ -126,6 +231,11 @@ export default {
       journal_data: {},
       locations: [],
       projects: [],
+      details_data: {
+        loader: false,
+        info: {},
+        batch_items: []
+      }
     };
   },
   props: ["attrs"],
@@ -182,6 +292,96 @@ export default {
         name: null,
       };
     },
+    okModal() {
+      $("#itemDetailsModal").modal('hide');
+    },
+    async onClickDetails(row) {
+      // console.log(row)
+      $("#itemDetailsModal").modal('show');
+      this.details_data.loader = true;
+      this.details_data.info = row;
+      await axios
+        .get(`/accounting/asset-batch-items`, {
+          params: {
+            batch_no: row.batch,
+            product_id: row.product_id
+          },
+        })
+        .then((res) => {
+          // this.rspData = res.data;
+          console.log(res.data);
+          if(res.data.type == 'success') {
+            this.details_data.batch_items = res.data.values;
+            this.details_data.loader = false;
+          }
+        })
+        .catch((error) => {
+          this.errors = true;
+        });
+    },
+    /*excelDownload() {
+        var myBlob = new Blob([$("#excelSection").html()], { type: 'application/vnd.ms-excel' });
+        var url = window.URL.createObjectURL(myBlob);
+        var a = document.createElement("a");
+        document.body.appendChild(a);
+        a.href = url;
+        a.download = "Batch-Item.xls";
+        a.click();
+        setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
+    },*/
+    excelDownload() {
+      const table = document.getElementById("excelSection");
+      const worksheet = XLSX.utils.table_to_sheet(table);
+      const workbook = XLSX.utils.book_new();
+
+      const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+          const cell = worksheet[cellRef];
+          if (!cell) continue;
+
+          // ===== STYLE SETTINGS =====
+          const baseBorder = {
+            top: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } },
+          };
+
+          // Summary header (first row)
+          if (R === 0) {
+            cell.s = {
+              fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+              font: { bold: true, color: { rgb: "000000" } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: baseBorder,
+            };
+          }
+          // Body rows
+          else {
+            cell.s = {
+              border: baseBorder,
+              alignment: { horizontal: "left", vertical: "center" },
+            };
+          }
+        }
+      }
+
+      // Optional: Auto column width
+      const colCount = range.e.c - range.s.c + 1;
+      worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+      XLSX.writeFile(workbook, "Batch-Item.xlsx");
+    }
   },
 };
 </script>
+
+<style scoped>
+  .modal-open .apps-modal .modal-dialog {
+    left: 10%;
+  }
+</style>

@@ -120,6 +120,37 @@ class AssetController extends Controller
         return view('accounting.backend.pages.fixedAssets.asset.report', compact('data'));
     }
 
+    public function assetBatchItems(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $getProdBatch = DB::table('pms.fixed_asset_batches as fab')
+                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand')
+                ->join('pms.fixed_asset_batch_items as fabi', 'fab.id', 'fabi.fixed_asset_batch_id')
+                ->leftJoin('pms.products as p', 'fab.product_id', 'p.id')
+                
+                ->leftJoin('hr_floor as f', 'fabi.floor_id', 'f.hr_floor_id')
+                ->leftJoin('hr_line as l', 'fabi.line_id', 'l.hr_line_id')
+                ->where('fab.product_id', $request->product_id)
+                ->get();
+            $getBatches = collect($getProdBatch)->groupBy('batch', true)
+                ->map(function($q){
+                    $batch = (object)[];
+                    $batchFirst = $q->first();
+                    $batch->name = $batchFirst->batch;
+                    $batch->qty = $batchFirst->qty;
+                    $batch->items = $q;
+                    return $batch;
+                })->values();
+            $data['type'] = 'success';
+            $data['values'] = $getBatches;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function assetReportData(Request $req){
         // dd($req->all());
         $depreciationSub = DB::table('pms.fixed_asset_batch_item_depreciations')

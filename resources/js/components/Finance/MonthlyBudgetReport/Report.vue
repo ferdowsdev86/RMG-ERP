@@ -138,7 +138,7 @@
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h6 class="date_range"
                                                                     style="font-weight:bold;margin: 0 0 5px 0;">Month:
-                                                                    {{ report_data.month }}</h6>
+                                                                    {{ report_data.month }}  (Figure In {{ report_data.currency }})</h6>
                                                             </td>
                                                             <td></td>
                                                         </tr>
@@ -161,7 +161,7 @@
                                                             <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-right: none;" :style="i !== 0 ? 'border-left: none;' : ''"
                                                                 v-for="(month,i) in report_data.months" :key="i">
-                                                                {{month.month_year}} ({{ report_data.currency }})
+                                                                {{month.month_year}}
                                                             </th>
                                                             <th class="sticky-head bg-primary text-white"
                                                                 style="text-align: center;white-space: nowrap;border-left: none;">Total
@@ -732,7 +732,7 @@ th, td{
     overflow: auto;
     top: 0;
 }
-.cursor-pointer{cursor: pointer;position: absolute;left: -45px;}
+.cursor-pointer{cursor: pointer;position: absolute;left: -30px;}
 .fs-18{font-size: 18px;}
 .pl-40{padding-left: 40px !important;}
 .table-bordered th, .table-bordered td {
@@ -742,5 +742,10 @@ th, td{
 .checkbox-container {
   display: block;
   margin-bottom: 10px;
+}
+.custom-table th,.custom-table td,.custom-table b,.custom-table strong,.custom-table span {
+    white-space: nowrap !important;
+    font-size: 12px !important;
+    padding: 0px 2px !important;
 }
 </style>

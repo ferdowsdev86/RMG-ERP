@@ -480,6 +480,31 @@ class CWIPtoAssetController extends Controller
         return response()->json($data);
     }
 
+    public function floor_line_list()
+    {
+        $data['floor_list'] = DB::table('hr_floor')->where('hr_floor_unit_id','<>',5)->select('hr_floor_unit_id as unit_id', 'hr_floor_id as id','hr_floor_name as name')->get()->groupBy('unit_id');
+        $data['line_list'] = DB::table('hr_line')->where('hr_line_unit_id','<>',5)->select('hr_line_unit_id as unit_id', 'hr_line_floor_id as floor_id', 'hr_line_id as id','hr_line_name as name')->get()->groupBy('floor_id');
+        return response()->json($data);
+    }
+
+    public function updateFloorLine(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $item = FixedAssetBatchItem::findOrFail($request->id);
+            $item->update([
+                'floor_id' => $request->floor_id,
+                'line_id' => $request->line_id,
+            ]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Line/Floor Update';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function location_list()
     {
         $data = location_by_id();

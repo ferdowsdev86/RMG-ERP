@@ -258,6 +258,8 @@
                               <th>Written Down Value (BDT)</th>
                               <th>Disposal Type</th>
                               <th>Gain Loss</th>
+                              <th>Floor</th>
+                              <th>Line</th>
                               <th>Action</th>
                             </tr>
                           </thead>
@@ -304,6 +306,22 @@
                                 >
                               </td>
                               <td>
+                                <v-select v-if="typeof floors[batchDetails.unit_id] !== 'undefined'" v-model="item.floor_id" :options="Object.values(floors[batchDetails.unit_id])" :reduce="(floor) => floor.id" label="name" placeholder="Choose..."  :id="'item-floor'+i">
+                                </v-select>
+                              </td>
+                              <td>
+                                <v-select v-if="typeof lines[item.floor_id] !== 'undefined'" v-model="item.line_id" :options="Object.values(lines[item.floor_id])" :reduce="(line) => line.id" label="name" placeholder="Choose..."  :id="'item-line'+i">
+                                </v-select>
+                              </td>
+                              <td>
+                                <button
+                                  v-if="item.floor_id != null && item.line_id != null"
+                                  type="button"
+                                  class="btn btn-outline-danger btn-sm mr-3"
+                                  @click="updateLineFloor(item)"
+                                >
+                                  Line/Floor Update
+                                </button>
                                 <template v-if="item.disposal_type == 'pending'">
                                   <button
                                     type="button"
@@ -325,7 +343,7 @@
                                   class="btn btn-outline-primary btn-sm"
                                   @click="getDepreciationList(item)"
                                 >
-                                  Depreciations
+                                  Depreciation's
                                 </button>
                               </td>
                             </tr>
@@ -370,7 +388,7 @@
                 <i class="las la-chevron-left"></i>
               </a>
               <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">
-                {{ depreciateData.asset_code }} Asset Batch Item Depreciations
+                {{ depreciateData.asset_code }} Asset Batch Item Depreciation's
               </h5>
             </div>
             <div class="col-md-7 d-flex p-0" style="justify-content: end">
@@ -694,6 +712,8 @@ export default {
       left: "0px",
       index: "",
       units: [],
+      floors: [],
+      lines: [],
       cwip_ledgers: [],
       asset_ledgers: [],
       batchDetailsModal: false,
@@ -708,6 +728,7 @@ export default {
   },
   created() {
     this.fetchUnits();
+    this.fetchFloorLine();
     this.fetchLedgers();
   },
   computed: {},
@@ -724,12 +745,27 @@ export default {
         );
       });
     },
+    async updateLineFloor(item) {
+      $('.app-loader').show();
+      await axios.post(`/accounting/update-floor-line`, item).then((rsp) => {
+        $('.app-loader').hide();
+        $.notify(rsp.data.message, rsp.data.type)
+      });
+    },
     async fetchUnits() {
       this.units = [];
       await axios.get(`/accounting/unit-list`).then((response) => {
         this.units = response.data;
         // const unitColumn = this.columns.find(column => column.key === 'unit_id');
         // unitColumn.options = response.data;
+      });
+    },
+    async fetchFloorLine() {
+      this.floors = [];
+      this.lines = [];
+      await axios.get(`/accounting/floor-line-list`).then((response) => {
+        this.floors = response.data.floor_list;
+        this.lines = response.data.line_list;
       });
     },
     async fetchLedgers() {

@@ -118,6 +118,9 @@ class FixedAssetBarcodeController extends Controller
                 'items' => $arr,
             ];
             // return $data;
+            if(request()->has('print')){
+                return view('accounting.backend.pages.fixedAssets.printBarcode.bcodeprint', $data);
+            }
             return view('accounting.backend.pages.fixedAssets.printBarcode.bcode', $data);
             return viewMPDF('accounting.backend.pages.fixedAssets.printBarcode.barcodes', $data, $title, $title);
         }catch (\Throwable $th){

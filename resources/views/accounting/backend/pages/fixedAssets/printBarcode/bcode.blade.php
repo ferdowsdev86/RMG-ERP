@@ -40,8 +40,7 @@
         <div class="page-content">
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
-                    <div class="row pr-3">
-                        
+                    <div class="row pr-3" id="printArea">                        
                         @foreach($items as $key => $item)
                         <div class="col-md-12 text-center d-flex flex-column">
                             <div>{{ $item->name }}</div>
@@ -52,7 +51,7 @@
                         @endforeach
                     </div>
 
-                    <a href="javascript:" class="btn btn-primary btn-sm mt-3 no-print" onclick="print()">
+                    <a href="{{ url('accounting/print-fixed-asset-barcodes/4181?product_id='.request()->product_id.'&print') }}" class="btn btn-primary btn-sm mt-3 no-print" id="printBtn">
                         <i class="las la-print"></i> Print
                     </a>
                 </div> 

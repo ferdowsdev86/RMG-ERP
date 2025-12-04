@@ -13,3 +13,4 @@ Vue.component('export-challan-invoice-tracking-report', require('../components/G
 Vue.component('order-reconciliation-report', require('../components/Global-Setting/OrderReconciliationReport.vue').default);
 Vue.component('erp-usage-tracking', require('../components/Global-Setting/ERPUsageTracking/Index.vue').default);
 Vue.component('po-short-cutting-monitoring', require('../components/Global-Setting/PoShortCuttingMonitoring.vue').default);
+Vue.component('shipment-cost-analysis', require('../components/Global-Setting/ShipmentCostAnalysis.vue').default);

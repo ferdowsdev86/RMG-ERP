@@ -100,6 +100,7 @@ Vue.component('order-reconciliation', require('./../components/Merch/reconciliat
 //courier sample document
 Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);
 //sample requisition
+Vue.component('sample-dashboard', require('../components/Merch/Requisition/Dashboard.vue').default);
 Vue.component('sample-requisition-list', require('./../components/Merch/Requisition/SampleRequisitionList.vue').default);
 Vue.component('sample-requisition-create', require('./../components/Merch/Requisition/SampleRequisitionCreate.vue').default);
 Vue.component('sample-requisition-edit', require('./../components/Merch/Requisition/SampleRequisitionEdit.vue').default);

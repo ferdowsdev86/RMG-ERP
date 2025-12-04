@@ -140,6 +140,13 @@
                         class="las fa-shopping-cart"></i><span>Sample</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Sample Requisition'))
+                        <li class="@if($segment2 == 'dashboard' && $segment3=='dashboard') active @endif">
+                            <a href="{{ url('merch/sample/dashboard') }}">
+                                <i class="las la-book-medical"></i> Dashboard
+                            </a>
+                        </li>
+                    @endif
                     @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample' && $segment3=='sample_requisition') active @endif">
                             <a href="{{ url('merch/sample/sample_requisition') }}">

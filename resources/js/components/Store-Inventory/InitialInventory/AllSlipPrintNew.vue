@@ -149,13 +149,17 @@
                     <tr>
                         <td colspan="2" style="padding:2px; 5px;"> 
                             <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
-                                {{ roll.composition.length > 28 ? roll.composition.slice(0, 28) + '..' : roll.composition }}
+                                <!-- {{ roll.composition.length > 28 ? roll.composition.slice(0, 28) + '..' : roll.composition }} -->
+                                {{ roll.composition ? (roll.composition.length > 28 ? roll.composition.slice(0,28)+'..' : roll.composition) : '' }}
                             </b>
                         </td>
                     </tr>
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b v-if="gate_in_data.inv_no != null">Invoice: {{ gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0, 16) + '..' : gate_in_data.inv_no }}</b>
+                            <b v-if="gate_in_data.inv_no != null">Invoice: 
+                                <!-- {{ gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0, 16) + '..' : gate_in_data.inv_no }} -->
+                                  {{ gate_in_data.inv_no ? (gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0,16)+'..' : gate_in_data.inv_no) : '' }}
+                            </b>
                             <b v-else>Challan: {{ gate_in_data.challan_no.length > 16 ? gate_in_data.challan_no.slice(0, 16) + '..' : gate_in_data.challan_no }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">

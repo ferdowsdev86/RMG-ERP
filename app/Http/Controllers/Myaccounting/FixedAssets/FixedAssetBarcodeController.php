@@ -98,6 +98,8 @@ class FixedAssetBarcodeController extends Controller
                         'sku' => $item->product->sku,
                         'name' => $item->product->name,
                         'vendor' => $item->vendor,
+                        'model' => $item->model_no,
+                        'brand' => $item->brand,
                         'purchase_date' => date('d-m-Y', strtotime($item->purchase_date)),
                         'serial_number' => $item->serial_number,
                         'unit' => $item->unit->hr_unit_short_name,
@@ -108,13 +110,18 @@ class FixedAssetBarcodeController extends Controller
                     ];    
                 }                
             }
+            // dd($arr);
             // return $arr;
             $data['title'] = 'Print Barcodes for Batches #'.$items->pluck('batch')->implode(', ');
             $data = [
                 'title' => $data['title'],
                 'items' => $arr,
+                'batch_id' => $batch_id
             ];
             // return $data;
+            if(request()->has('print')){
+                return view('accounting.backend.pages.fixedAssets.printBarcode.bcodeprint', $data);
+            }
             return view('accounting.backend.pages.fixedAssets.printBarcode.bcode', $data);
             return viewMPDF('accounting.backend.pages.fixedAssets.printBarcode.barcodes', $data, $title, $title);
         }catch (\Throwable $th){

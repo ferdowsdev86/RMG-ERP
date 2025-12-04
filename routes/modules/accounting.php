@@ -382,6 +382,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
     Route::get('asset-report','Myaccounting\FixedAssets\AssetController@assetReport');
+    Route::get('asset-batch-items','Myaccounting\FixedAssets\AssetController@assetBatchItems');
     Route::get('asset-report-data','Myaccounting\FixedAssets\AssetController@assetReportData');
     Route::get('asset-data','Myaccounting\FixedAssets\AssetController@dataTable');
     Route::post('major-category-save','Myaccounting\FixedAssets\AssetController@majorCategorySave');
@@ -405,6 +406,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('project-list','Myaccounting\FixedAssets\CWIPtoAssetController@projectList');
     Route::get('asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@assetLedgers');
     Route::get('unit-list','Myaccounting\FixedAssets\CWIPtoAssetController@unit_list');
+    Route::get('floor-line-list','Myaccounting\FixedAssets\CWIPtoAssetController@floor_line_list');
+    Route::post('update-floor-line','Myaccounting\FixedAssets\CWIPtoAssetController@updateFloorLine');
     Route::get('cwip-asset-ledger-list','Myaccounting\FixedAssets\CWIPtoAssetController@cwip_asset_account_list');
     Route::get('location-list','Myaccounting\FixedAssets\CWIPtoAssetController@location_list');
 
@@ -422,6 +425,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //Operational KPI
     Route::get('operational-kpi-report','Myaccounting\OperationalKPIReportController@index');
     Route::get('operational-kpi-report-data','Myaccounting\OperationalKPIReportController@report_data');
+    
+    //Operational KPI
+    Route::get('production-performance','Myaccounting\ProductionPerformanceReportController@index');
+    Route::get('production-performance-data','Myaccounting\ProductionPerformanceReportController@report_data');
 
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');

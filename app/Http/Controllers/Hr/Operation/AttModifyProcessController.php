@@ -21,7 +21,7 @@ class AttModifyProcessController extends Controller
 
     public function index()
     {
-        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2])->sortBy('hr_unit_id')
+        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,8])->sortBy('hr_unit_id')
             ->map(function($q){
                 return [
                     'unit_id' => $q['hr_unit_id'],
@@ -261,7 +261,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 32607)
+            // ->where('as_id', 27135)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -275,7 +275,7 @@ class AttModifyProcessController extends Controller
         
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-        // ->where('as_id', 32607)
+            // ->where('as_id', 27135)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -359,7 +359,7 @@ class AttModifyProcessController extends Controller
                     });
             }*/
             $generalEmpDays = [];
-            if($unitId == 1) {
+            if(in_array($unitId, [1,8])) {
                 $generalEmpDays = DB::table('holiday_roaster')
                     ->select('as_id as associate_id', 'date')
                     ->whereIn('as_id', $associateIds)
@@ -390,7 +390,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 32607)
+                // ->where('as_id', 27135)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -540,8 +540,8 @@ class AttModifyProcessController extends Controller
                                 if($remainingOt > 0 && $allowWeekDays > 0) {
                                     if($ot <= $remainingOt && $ot > $otHour) {
                                         $limitAllow = true;
-                                        $allowWeekDays = max(0, $allowWeekDays - 1);
-                                        $allowMonthlyDays = max(0, $allowMonthlyDays - 1);
+                                        // $allowWeekDays = max(0, $allowWeekDays - 1);
+                                        // $allowMonthlyDays = max(0, $allowMonthlyDays - 1);
                                     }
                                 }
                                 
@@ -624,7 +624,10 @@ class AttModifyProcessController extends Controller
                                     $attData->modify_flag = 1;
                                 }
                                 $attData->ot_hour = $dayOt;
-
+                                if($dayOt > $otHour) {
+                                    $allowWeekDays = max(0, $allowWeekDays - 1);
+                                    $allowMonthlyDays = max(0, $allowMonthlyDays - 1);
+                                }
                                 // Update remaining OT
                                 $remainingOt -= $dayOt;
                                 $passedDates[$attData->in_date] = true;
@@ -678,7 +681,10 @@ class AttModifyProcessController extends Controller
                                 }
 
                                 // Check night bill
-                                if (isset($billForDate[5])) {
+                                // if (isset($billForDate[5])) {
+                                //     $attF->night_bill = $billForDate[5] ?? 0;
+                                // }
+                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
                                     $attF->night_bill = $billForDate[5] ?? 0;
                                 }
                             } elseif($userInfo['as_unit_id'] == 2) {

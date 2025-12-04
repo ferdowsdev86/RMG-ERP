@@ -110,7 +110,7 @@ class AssetController extends Controller
         $units = unit_by_id();
         // $products = DB::table('pms.fixed_asset_batches as fab')
         // ->join('pms.products as p', 'p.id', 'fab.');
-        return auth()->user()->canany(['CWIP To Asset']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
+        return auth()->user()->canany(['Asset List']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
     }
 
     public function assetReport(){
@@ -118,6 +118,37 @@ class AssetController extends Controller
         $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
         $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
         return view('accounting.backend.pages.fixedAssets.asset.report', compact('data'));
+    }
+
+    public function assetBatchItems(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $getProdBatch = DB::table('pms.fixed_asset_batches as fab')
+                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand')
+                ->join('pms.fixed_asset_batch_items as fabi', 'fab.id', 'fabi.fixed_asset_batch_id')
+                ->leftJoin('pms.products as p', 'fab.product_id', 'p.id')
+                
+                ->leftJoin('hr_floor as f', 'fabi.floor_id', 'f.hr_floor_id')
+                ->leftJoin('hr_line as l', 'fabi.line_id', 'l.hr_line_id')
+                ->where('fab.product_id', $request->product_id)
+                ->get();
+            $getBatches = collect($getProdBatch)->groupBy('batch', true)
+                ->map(function($q){
+                    $batch = (object)[];
+                    $batchFirst = $q->first();
+                    $batch->name = $batchFirst->batch;
+                    $batch->qty = $batchFirst->qty;
+                    $batch->items = $q;
+                    return $batch;
+                })->values();
+            $data['type'] = 'success';
+            $data['values'] = $getBatches;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     public function assetReportData(Request $req){
@@ -153,28 +184,39 @@ class AssetController extends Controller
 
     public function dataTable(Request $request){
         // dd($request->all());
-        $hr_floor_id = $prod_id = "";
+        $unit_ids = auth()->user()->unit_permissions;
+        $unit_ids = explode(",", $unit_ids);
+        // dd($unit_ids);
+        $hr_floor_ids = [];
+        $prod_id = "";
         if($request->filter){
             $subj_name = isset(json_decode($request->filter)->subject_id) ? json_decode($request->filter)->subject_id : '';
             $prod_name = isset(json_decode($request->filter)->product) ? json_decode($request->filter)->product : '';
+            $unit_name = isset(json_decode($request->filter)->unit_id) ? json_decode($request->filter)->unit_id : '';
             if($subj_name){
-                $subj_qry = DB::table('hr_floor')->where('hr_floor_name', 'like', '%'.$subj_name.'%')->first();
-                $hr_floor_id = $subj_qry ? $subj_qry->hr_floor_id : "";   
+                $hr_floor_ids = DB::table('hr_floor')->where('hr_floor_name', 'like', '%'.$subj_name.'%')->pluck('hr_floor_id');
             }
 
             if($prod_name){
                 $prod_qry = DB::table('pms.products')->where('name', $prod_name)->first();
                 $prod_id = $prod_qry ? $prod_qry->id : "";
             }
+            
+            if($unit_name){
+                $unit_ids = DB::table('hr_unit')->where('hr_unit_short_name', 'like', '%'.$unit_name.'%')->pluck('hr_unit_id');
+            }
+            // dd($hr_floor_ids, $unit_ids, $unit_name);
         }
         // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+
         $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
-                ->when($hr_floor_id, function($q) use ($hr_floor_id){
-                    $q->where('subject_id', $hr_floor_id);
+                ->when($hr_floor_ids, function($q) use ($hr_floor_ids){
+                    $q->whereIn('subject_id', $hr_floor_ids);
                 })
                 ->when($prod_id, function($q) use ($prod_id){
                     $q->where('product_id', $prod_id);
                 })
+                ->whereIn('unit_id', $unit_ids)
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -197,35 +239,35 @@ class AssetController extends Controller
                             $value = trim($value);
                             if (!empty($value)) {
                                 switch ($name) {
-                                    case 'order_consumption_code':
-                                        $q->where('order_code','LIKE',"%". $value."%");
-                                        break;
-                                    case 'unit_id':
-                                        $q->where('unit_id', $value);
-                                        break;
-                                    case 'prod_unit':
-                                        $q->where('prod_unit', $value);
-                                        break;
-                                    case 'mr_buyer_b_id':
-                                        $q->where('mr_buyer_b_id', $value);
-                                        break;
-                                    case 'mr_brand_br_id':
-                                        $q->where('mr_brand_br_id', $value);
-                                        break;
-                                    case 'mr_season_se_id':
-                                        $q->where('mr_season_se_id', $value);
-                                        break;
-                                    case 'bulk_consumption':
-                                        $q->where('bulk_consumption', $value);
-                                        break;
-                                    case 'order_qty':
-                                        $q->where('bulk_consumption', $value);
-                                        break;
-                                    case 'stl_no':
-                                        $q->whereHas('style',function($s) use ($value){
-                                            $s->where('stl_no', 'like', "%{$value}%");
-                                        });
-                                        break;
+                                    // case 'order_consumption_code':
+                                    //     $q->where('order_code','LIKE',"%". $value."%");
+                                    //     break;
+                                    // case 'unit_id':
+                                    //     $q->where('unit_id', $value);
+                                    //     break;
+                                    // case 'prod_unit':
+                                    //     $q->where('prod_unit', $value);
+                                    //     break;
+                                    // case 'mr_buyer_b_id':
+                                    //     $q->where('mr_buyer_b_id', $value);
+                                    //     break;
+                                    // case 'mr_brand_br_id':
+                                    //     $q->where('mr_brand_br_id', $value);
+                                    //     break;
+                                    // case 'mr_season_se_id':
+                                    //     $q->where('mr_season_se_id', $value);
+                                    //     break;
+                                    // case 'bulk_consumption':
+                                    //     $q->where('bulk_consumption', $value);
+                                    //     break;
+                                    // case 'order_qty':
+                                    //     $q->where('bulk_consumption', $value);
+                                    //     break;
+                                    // case 'stl_no':
+                                    //     $q->whereHas('style',function($s) use ($value){
+                                    //         $s->where('stl_no', 'like', "%{$value}%");
+                                    //     });
+                                    //     break;
                                 }
                             }
                         }
@@ -379,19 +421,26 @@ class AssetController extends Controller
         $filename = 'Asset-List.xlsx';
 
         $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList) {
+            $product_unit_name = "";
+            if(isset($row->uom) && isset($row->uom->unit_name)){
+                $product_unit_name = $row->uom->unit_name;
+            }
+            
+            $floor_qry = DB::table('hr_floor')->where('hr_floor_id', $row->subject_id)->first();
             return [
                 'Batch No' => $row->batch,
                 'Unit' => $row->unit->hr_unit_short_name,
                 'Location' => $row->location->hr_location_name,
                 // 'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
                 // 'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
-                'Quantity' => $row->qty.' '.$row->uom->unit_name,
+                'Quantity' => $row->qty.' '. $product_unit_name ,
                 'Depreciation Rate (%)' => $row->depreciation_rate,
                 'Asset Value' => $row->value,
                 'Last Month Dep. Value' => $row->order_qty,
                 'Total Dep. Value' => $row->order_delivery_date,
-                'PCD' => $row->pcd,
-                'Bulk Consumption' => !$row->color_bulk_consumption->isEmpty() ? 'Complete' : 'Pending',
+                'Floor' => $floor_qry ? $floor_qry->hr_floor_name : ''
+                // 'PCD' => $row->pcd,
+                // 'Bulk Consumption' => !$row->color_bulk_consumption->isEmpty() ? 'Complete' : 'Pending',
             ];
         });
 

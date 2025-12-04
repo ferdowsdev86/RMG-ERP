@@ -11,6 +11,12 @@
             display: none;
         }
     }
+
+    @media print {
+        .page-break {
+            page-break-before: always !important;
+        }
+    }
 </style>
 @endsection
 @section('main-content')
@@ -34,20 +40,21 @@
         <div class="page-content">
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
-                    <div class="row pr-3">
+                    <div class="row pr-3" id="printArea">                        
                         @foreach($items as $key => $item)
-                        <div class="col-md-2 text-center d-flex flex-column">
+                        <div class="col-md-12 text-center d-flex flex-column">
                             <div>{{ $item->name }}</div>
                             <div id="qrcode-{{$key}}" class="m-auto"></div>
                             <div>{{ $item->asset_code }}</div>
                         </div>
+                        <div class="page-break"></div>
                         @endforeach
                     </div>
 
-                    <a href="javascript:" class="btn btn-primary btn-sm mt-3 no-print" onclick="print()">
+                    <a href="{{ url('accounting/print-fixed-asset-barcodes/'.$batch_id.'?product_id='.request()->product_id.'&print') }}" class="btn btn-primary btn-sm mt-3 no-print" id="printBtn">
                         <i class="las la-print"></i> Print
                     </a>
-                </div>
+                </div> 
             </div>
         </div>
     </div>
@@ -64,25 +71,31 @@ $(items).each(function(key){
         height : 100
     });
 
-    var cont = this.name;
+    var cont = 'Typ#'+this.name;
     if(this.invoice_number){
-        cont += '\nInv: '+this.invoice_number;
+        cont += '\nInv#'+this.invoice_number;
+    }
+    if(this.brand){
+        cont += '\nBrnd#'+this.brand;
+    }
+    if(this.model){
+        cont += '\nMod#'+this.model;
     }
     if(this.vendor){
-        cont += '\nVendor: '+ this.vendor;
+        cont += '\nV#'+ this.vendor;
     }
     if(this.purchase_date){
-        cont += '\nPurc: '+this.purchase_date;
+        cont += '\nPur#'+this.purchase_date;
     }
     if(this.assign_date){
-        cont += '\nAssigned: '+this.assign_date;
+        cont += '\nSt#'+this.assign_date;
     }
-    if(this.serial_number){
+    /*if(this.serial_number){
         cont += '\nSl: '+ this.serial_number;
     }
     if(this.assign_to){
-        cont += '\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
-    }
+        cont += '\nAss to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
+    }*/
     //  + +'\nVendor: '+ (this.vendor ? this.vendor : 'N/A') +'\nPurc: '+this.purchase_date +'\nAssigned: '+this.assign_date +'\nSl: '+ (this.serial_number ? this.serial_number : 'N/A') +'\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
     qrcode.makeCode(cont);
 });

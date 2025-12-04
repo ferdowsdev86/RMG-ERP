@@ -38,6 +38,28 @@
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
+
+    $("#printBtn").click(function () {
+        console.log(3);
+        var content = $("#printArea").html(); // area you want to print
+        var WinPrint = window.open('', '', 'width=900,height=700');
+
+        WinPrint.document.write(`
+            <html>
+                <head>
+                    <title>Print</title>
+                </head>
+                <body>
+                    ${content}
+                </body>
+            </html>
+        `);
+
+        WinPrint.document.close();
+        WinPrint.focus();
+        WinPrint.print();
+        WinPrint.close();
+    });
 </script>
 @yield('page-script')
 @include('accounting.backend.layouts.toster-script')

@@ -29,7 +29,7 @@
                             'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No',
                             'Package', 'Item', 'UOM', 'Aging (days)', 'Receive Qty.', 'Inprocess', 'Inprocess Roll Count', 'Non QC Inv', 'Non QC Roll Count', 'QC Inv', 'QC INV Roll Count', 'SQC Inv', 'SQC INV Roll Count', 'Total Inv', 'Stock Qty.', 'Stock Roll Count', 'Liability', 'Liability Roll Count',
                             'Leftover Qty.', 'Leftover Roll Count', 'Issue Qty.', 'Store in Hand', 'Store in Hand Rolls (Count)', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
-                            'Pre Cost Unit Price'
+                            'Pre Cost Unit Price', 'KEY'
                         ];
                     @endphp
 
@@ -44,6 +44,7 @@
                 @foreach ($data as $key => $row)
                     @if (isset($row->details))
                         @foreach ($row->details as $_key => $_data)
+                            {{-- @dd($_data) --}}
                             @if ($_key == 0)
                                 <tr data-key="{{ $key }}_{{ $_key }}">
                                     <td style="{{ $tdStyle }} text-align: right;">{{ $serial }}</td>
@@ -89,7 +90,7 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
-                                </tr>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->order_id . "-" . $_data->aw_clr_id . "-" . $_data->art_id . "-" . $_data->item_id }}</td>
                                 @php $serial++; @endphp
                             @else
                                 <tr data-key="{{ $key }}_{{ $_key }}">
@@ -134,6 +135,7 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->order_id . "-" . $_data->aw_clr_id . "-" . $_data->art_id . "-" . $_data->item_id }}</td>
                                 </tr>
                                 @php $serial++; @endphp
                             @endif

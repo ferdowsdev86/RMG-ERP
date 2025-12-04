@@ -66,7 +66,7 @@
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">Yard</td>
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
-                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->receive, 2, '.', ',') }}</td>
+                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($row->receive, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inprocess_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->non_qc_inv, 2, '.', ',') }}</td>
@@ -82,7 +82,7 @@
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->liability_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover_rolls, 2, '.', ',') }}</td>
-                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->issue, 2, '.', ',') }}</td>
+                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($row->issued_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->store_in_hand_rolls, 0, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>

@@ -742,6 +742,18 @@
                                           </a>
                                         </div>
                                         <div class="col-sm-25  ml-4 mr-0">
+                                          <a href="{{ url('/shipment-cost-analysis-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                <i class="las la-file-invoice"></i>
+                                              </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Shipment Cost Analysis</h5>
+                                                </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25  ml-4 mr-0">
                                           <a href="{{ url('/fabric-usage-dashboard') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">

@@ -65,10 +65,10 @@
                             <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="save(1)" :disabled="btnDisable">
+                                @click="save(1)" v-if="parseInt(inputField.challan_type) !== 4" :disabled="btnDisable">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 1"></i><i v-else class="fa fa-save"></i> Save
                             </button>
-                        <button type="button" class="btn btn-primary btn-sm text-white" @click="createFinishingChallan()">Create Finishing Challan</button>
+                        <button v-if="parseInt(inputField.challan_type) === 4" type="button" class="btn btn-primary btn-sm text-white" @click="createFinishingChallan()">Create Finishing Challan</button>
                         <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && [1,2,3].includes(parseInt(inputField.to_unit))">
                             <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white ml-2" :disabled="btnDisableTransfer"
                                 @click="save(2)">

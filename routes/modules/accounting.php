@@ -380,6 +380,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('grn-list-data','Myaccounting\FixedAssets\CWIPGRNController@dataTable');
     Route::get('grn-journal/{id}','Myaccounting\FixedAssets\CWIPGRNController@grnJournal');
 
+    Route::get('asset-monitoring-report','Myaccounting\FixedAssets\AssetMonitoringController@index');
+    Route::get('asset-monitoring-report-data','Myaccounting\FixedAssets\AssetMonitoringController@reportData');
+
     Route::resource('asset','Myaccounting\FixedAssets\AssetController');
     Route::get('asset-report','Myaccounting\FixedAssets\AssetController@assetReport');
     Route::get('asset-batch-items','Myaccounting\FixedAssets\AssetController@assetBatchItems');

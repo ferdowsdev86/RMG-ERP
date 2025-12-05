@@ -1250,7 +1250,8 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 
 
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
-
+    Route::get('/dashboard', 'sampleRequisitionController@index');
+    Route::get('/month-wise-sample-requisition-data', 'sampleRequisitionController@monthWiseData');
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
     Route::get('/sample_requisition/edit/{req_no}', 'sampleRequisitionController@editSampleReq');
     Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');

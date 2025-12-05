@@ -39,7 +39,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                 'expense_account_id' => $row->expense_account_id,
                 'unit_id' => $row->unit_id,
                 'assign_date' => $row->assign_date,
-                'purchase_date' => $row->purchase_date,
+                'purchase_date' => date('Y-m-d', strtotime($row->purchase_date)),
                 'product_unit_id' => $row->product_unit_id,
                 'qty' => $row->qty,
                 'unit_price' => $row->unit_price,
@@ -48,6 +48,7 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                 'model_no' => $row->model_no,
                 'subject_id' => $row->subject_id,
                 'brand' => $row->brand,
+                'hr_location_id' => $row->hr_location_id,
                 'specification'=>  $row->specification
             ];
 

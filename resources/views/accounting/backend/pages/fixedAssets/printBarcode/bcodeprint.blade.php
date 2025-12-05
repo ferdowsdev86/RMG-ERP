@@ -27,7 +27,7 @@
     @foreach($items as $key => $item)
     <div style="width: 2in;height: 2in;text-align: center; margin-top: 7px;">
         <div style="width: 1.6in;height: 1.6in; display: flex;flex-direction: column;">
-            <div style="max-width: 1.6in; overflow: hidden; font-size: 10px;">{{ $item->name }}</div>
+            <div style="max-width: 1.6in; font-size: 10px; text-overflow: hidden">{{ $item->name }}</div>
             <div id="qrcode-{{$key}}" class="m-auto"></div>
             <div style="max-width: 1.6in; overflow: hidden; font-size: 10px;">{{ $item->asset_code }}</div>
         </div>

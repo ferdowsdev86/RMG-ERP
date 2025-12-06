@@ -114,9 +114,28 @@ class AssetController extends Controller
     }
 
     public function assetReport(){
-        $data['units'] = unit_by_id();
-        $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
-        $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
+        // $data['units'] = unit_by_id();
+        // $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
+        // $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
+
+        $data['major_categories'] = DB::table('pms.asset_major_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name")->get()->keyBy('id');
+        $data['minor_categories'] = DB::table('pms.asset_minor_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name,major_category_id")->get()->keyBy('id');
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')){
+            $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            array_unshift($data['units'], (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
+            $data['default_unit_id'] = -1;
+        }else{
+            $data['units'] = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
+            $data['default_unit_id'] = count($data['units']) > 0 ? collect($data['units'])->first()->hr_unit_id : null;
+        }
+        $data['floors'] = floor_by_id();
+        $data['lines'] = line_by_id();
+        $data['products'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('pms.products as p', 'b.product_id', 'p.id')
+        ->select('p.id','p.name')
+        ->distinct()
+        ->get();
+
         return view('accounting.backend.pages.fixedAssets.asset.report', compact('data'));
     }
 
@@ -158,6 +177,8 @@ class AssetController extends Controller
         ->groupBy('fixed_asset_batch_id');
 
         $qry = DB::table('pms.fixed_asset_batches as fab')
+        ->join('pms.asset_major_category as amc', 'amc.id', 'fab.major_category_id')
+        ->join('pms.asset_minor_category as amic', 'amic.id', 'fab.minor_category_id')
         ->join('pms.products as p', 'p.id', 'fab.product_id')
         ->leftJoinSub($depreciationSub, 'dep', function($join){
             $join->on('dep.fixed_asset_batch_id', '=', 'fab.id');
@@ -176,6 +197,8 @@ class AssetController extends Controller
         })
         ->select(
             'fab.product_id', 
+            'amc.name as major_category', 
+            'amic.name as minor_category', 
             'fab.batch',
             'p.name',
             'fab.depreciation_rate as rate',
@@ -197,7 +220,7 @@ class AssetController extends Controller
         $unit_ids = explode(",", $unit_ids);
         // dd($unit_ids);
         $hr_floor_ids = [];
-        $prod_id = "";
+        $prod_ids = "";
         if($request->filter){
             $subj_name = isset(json_decode($request->filter)->subject_id) ? json_decode($request->filter)->subject_id : '';
             $prod_name = isset(json_decode($request->filter)->product) ? json_decode($request->filter)->product : '';
@@ -207,8 +230,7 @@ class AssetController extends Controller
             }
 
             if($prod_name){
-                $prod_qry = DB::table('pms.products')->where('name', $prod_name)->first();
-                $prod_id = $prod_qry ? $prod_qry->id : "";
+                $prod_ids = DB::table('pms.products')->where('name', 'like', '%'.$prod_name.'%')->pluck('id');
             }
             
             if($unit_name){
@@ -222,8 +244,8 @@ class AssetController extends Controller
                 ->when($hr_floor_ids, function($q) use ($hr_floor_ids){
                     $q->whereIn('subject_id', $hr_floor_ids);
                 })
-                ->when($prod_id, function($q) use ($prod_id){
-                    $q->where('product_id', $prod_id);
+                ->when($prod_ids, function($q) use ($prod_ids){
+                    $q->whereIn('product_id', $prod_ids);
                 })
                 ->whereIn('unit_id', $unit_ids)
                 ->when($request->filled('search'), function ($q) use ($request) {

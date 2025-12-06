@@ -689,7 +689,7 @@ class AttModifyProcessController extends Controller
                                 }
                             } elseif($userInfo['as_unit_id'] == 2) {
                                 // Check night bill
-                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+15 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
                                     $attF->night_bill = 100;
                                 }
 

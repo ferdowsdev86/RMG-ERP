@@ -13,6 +13,8 @@ class AssetMonitoringController extends Controller
     protected $product_id = null;
     protected $floor_id = null;
     protected $line_id = null;
+    protected $model_no = null;
+    protected $brand = null;
     
     public function index()
     {
@@ -42,7 +44,7 @@ class AssetMonitoringController extends Controller
 
     public function reportData(Request $request)
     {
-        $fields = ['major_category_id','minor_category_id','unit_id','product_id','floor_id','line_id'];
+        $fields = ['major_category_id','minor_category_id','unit_id','product_id','floor_id','line_id','model_no','brand'];
 
         foreach ($fields as $field) {
             $this->$field = $request->$field ?? null;
@@ -57,6 +59,8 @@ class AssetMonitoringController extends Controller
             ->when($this->product_id,fn($q) => $q->where('b.product_id',$this->product_id))
             ->when($this->floor_id,fn($q) => $q->where('bi.floor_id',$this->floor_id))
             ->when($this->line_id,fn($q) => $q->where('bi.line_id',$this->line_id))
+            ->when($this->model_no,fn($q) => $q->where('b.model_no','LIKE','%'.$this->model_no.'%'))
+            ->when($this->brand,fn($q) => $q->where('b.brand','LIKE','%'.$this->brand.'%'))
             ->when($this->major_category_id,fn($q) => $q->where('b.major_category_id',$this->major_category_id))
             ->when($this->minor_category_id,fn($q) => $q->where('b.minor_category_id',$this->minor_category_id))
             ->get();

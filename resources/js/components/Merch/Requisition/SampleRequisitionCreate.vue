@@ -756,7 +756,7 @@
                                             <input v-else type="text" v-model="size.name" class="form-control size-qty action-input text-left" readonly>
                                         </th>
                                         <td style="padding: 3px;" :class="size.size_qty>0?'highlight':''">
-                                            <input type="text" v-model="size.size_qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" @input="onChangeSizeQty(size_modal.data)">
+                                            <input type="number" v-model="size.size_qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onClick="this.select()" @input="onChangeSizeQty(size_modal.data)" :disabled="!size.name">
                                         </td>
                                     </tr>
                                 </tbody>

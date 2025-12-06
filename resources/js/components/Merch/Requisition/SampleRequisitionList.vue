@@ -390,7 +390,7 @@
                                     <td>{{ item.color_name }}</td>
                                     <td>
                                       <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
-                                        {{ wash.wash_name }},
+                                        {{ wash.wash_name ? wash.wash_name : wash }},
                                       </span>
                                     </td>
                                     <td>{{ item.fa_code }}</td>
@@ -486,7 +486,7 @@
                               </thead>
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
-                                  <td>{{ item.style }}</td>
+                                  <td>{{ item.style_code }}</td>
                                   <td>{{ item.stl_smv }}</td>
                                   <td>{{ item.order_code }}</td>
                                   <td>
@@ -502,7 +502,7 @@
                                   <td nowrap>{{ item.qty }}</td>
                                   <td>
                                     <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
-                                      {{ wash.wash_name }},
+                                      {{ wash.wash_name ? wash.wash_name : wash }},
                                     </span>
                                   </td>
                                   

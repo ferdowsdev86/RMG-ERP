@@ -18,10 +18,50 @@ use DB;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class sampleRequisitionController extends Controller
-{
-    
-    public function getOrderCode(Request $req)
-    {
+{   
+    public function index(){
+        return view('merch.sample.sample_dashboard');
+    }
+
+    public function monthWiseData(Request $request){
+        $monthYear = $request->month_year;   // example: "2025-12"
+
+        if (!$monthYear) {
+            return response()->json(['message' => 'month_year required'], 422);
+        }
+
+        // Convert "2025-12" → start & end dates
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
+
+        $data = DB::table('cuttingedgedb.mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'hu.hr_unit_name',
+                'mb.b_shortname',
+                'mb.b_name',
+                'mst.sample_name'
+            )
+            ->leftJoin('cuttingedgedb.hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('cuttingedgedb.mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('cuttingedgedb.mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            
+            // ---- REQUIRED SORTING ----
+            ->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
+            ->orderBy('msr.buyer', 'asc')          // 2nd: Buyer wise sorting (inside each unit)
+            ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
+
+            ->get();
+
+        return response()->json([
+            'month' => $monthYear,
+            'data'  => $data
+        ]);
+    }
+
+    public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');
         $monthShort = date('m');

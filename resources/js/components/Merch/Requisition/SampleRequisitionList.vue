@@ -486,7 +486,7 @@
                               </thead>
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
-                                  <td>{{ item.style }}</td>
+                                  <td>{{ item.style_code }}</td>
                                   <td>{{ item.stl_smv }}</td>
                                   <td>{{ item.order_code }}</td>
                                   <td>

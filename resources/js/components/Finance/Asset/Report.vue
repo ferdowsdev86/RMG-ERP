@@ -146,7 +146,8 @@
     </div>
     <!-- item details modal -->
     <div
-      class="modal fade apps-modal apps-data-modal"
+      v-if="itemDetailsModal"
+      class="modal fade apps-modal apps-data-modal show"
       id="itemDetailsModal"
       tabindex="-1"
       role="dialog"
@@ -154,8 +155,9 @@
       aria-hidden="true"
       data-backdrop="static"
       data-keyboard="false"
+      style="padding-right: 8px; display: block"
     >
-      <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
         <div
           class="modal-content"
           style="
@@ -168,7 +170,13 @@
             box-shadow: 1px 1px 0px 0px #ccc;
           "
         >
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <button
+            type="button"
+            @click="itemDetailsModal = false"
+            class="close"
+            data-dismiss="modal"
+            aria-label="Close"
+          >
             <i class="fa fa-times"></i>
           </button>
           <div class="content-area p-4">
@@ -227,7 +235,7 @@
                       <!-- <th nowrap>Batch</th>
                                     <th nowrap>Batch Qty</th> -->
                       <th nowrap>Batch Item</th>
-                      <!-- <th nowrap>Type</th> -->
+                      <th nowrap>Serial Number</th>
                       <th nowrap>Model</th>
                       <th nowrap>Brand</th>
                       <th nowrap>Floor</th>
@@ -247,6 +255,7 @@
                       </tr>
                       <tr v-for="item in batch.items">
                         <td>{{ item.asset_code }}</td>
+                        <td>{{ item.serial_number }}</td>
                         <td>{{ item.model_no }}</td>
                         <td>{{ item.brand }}</td>
                         <td>{{ item.hr_floor_name }}</td>
@@ -292,6 +301,7 @@ export default {
       searchBtnLoader: false,
       assetReport: true,
       assetMonitoringReport: false,
+      itemDetailsModal: false,
       btnDisable: false,
       btnLoader: false,
       inventory_account_id: null,
@@ -345,6 +355,7 @@ export default {
   created() {
     this.getData();
     this.units = Object.values(this.attrs.units);
+    console.log(this.units);
     this.major_cats = this.attrs.major_categories;
     this.major_cat_values = Object.values(this.attrs.major_categories);
     console.log(this.major_cat_values);
@@ -420,11 +431,13 @@ export default {
       };
     },
     okModal() {
-      $("#itemDetailsModal").modal("hide");
+      // $("#itemDetailsModal").modal("hide");
+      this.itemDetailsModal = false;
     },
     async onClickDetails(row) {
       // console.log(row)
-      $("#itemDetailsModal").modal("show");
+      // $("#itemDetailsModal").modal("show");
+      this.itemDetailsModal = true;
       this.details_data.loader = true;
       this.details_data.info = row;
       await axios
@@ -510,5 +523,19 @@ export default {
 <style scoped>
 .modal-open .apps-modal .modal-dialog {
   left: 10%;
+}
+.modal-xl {
+  max-width: 82% !important;
+}
+#itemDetailsModal button.close {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+.modal-backdrop {
+  z-index: 1040 !important;
+}
+.modal {
+  z-index: 1050 !important;
 }
 </style>

@@ -107,10 +107,30 @@ class AssetController extends Controller
         //     ];
         // }
         // return $arr;
-        $units = unit_by_id();
+        $data['units'] = DB::table('pms.fixed_asset_batches as fab')
+            ->join('hr_unit as u', 'u.hr_unit_id', 'fab.unit_id')
+            ->select('u.hr_unit_id','u.hr_unit_name','u.hr_unit_short_name')
+            ->groupBy('fab.unit_id')
+            ->get()
+            ->toArray();
+        $data['locations'] = location_by_id();
+        $data['floors'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('hr_floor as p', 'b.subject_id', 'p.hr_floor_id')
+        ->select('p.hr_floor_id','p.hr_floor_name')
+        ->where('b.subject_type', 'like', '%Floor%')
+        ->where('p.hr_floor_active', 1)
+        ->groupBy('b.subject_id')
+        ->get();
+        $data['lines'] = line_by_id();
+        $data['products'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('pms.products as p', 'b.product_id', 'p.id')
+        ->select('p.id','p.name')
+        ->distinct()
+        ->orderBy('p.name', 'asc')
+        ->get();
         // $products = DB::table('pms.fixed_asset_batches as fab')
         // ->join('pms.products as p', 'p.id', 'fab.');
-        return auth()->user()->canany(['Asset List']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
+        return auth()->user()->canany(['Asset List']) ? view('accounting.backend.pages.fixedAssets.asset.index', ['data' => $data]) : $this->backWithError('Unauthorized');
     }
 
     public function assetReport(){
@@ -121,7 +141,14 @@ class AssetController extends Controller
         $data['major_categories'] = DB::table('pms.asset_major_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name")->get()->keyBy('id');
         $data['minor_categories'] = DB::table('pms.asset_minor_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name,major_category_id")->get()->keyBy('id');
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')){
-            $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            // $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $data['units'] = DB::table('pms.fixed_asset_batches as fab')
+                ->join('hr_unit as u', 'u.hr_unit_id', 'fab.unit_id')
+                ->select('u.hr_unit_id','u.hr_unit_name','u.hr_unit_short_name')
+                ->groupBy('fab.unit_id')
+                ->get()
+                ->toArray();
+            // DB::table('hr_unit')->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($data['units'], (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['default_unit_id'] = -1;
         }else{
@@ -145,7 +172,7 @@ class AssetController extends Controller
         $data['type'] = 'error';
         try {
             $getProdBatch = DB::table('pms.fixed_asset_batches as fab')
-                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand')
+                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand', 'fabi.mc_origin_serial')
                 ->join('pms.fixed_asset_batch_items as fabi', 'fab.id', 'fabi.fixed_asset_batch_id')
                 ->leftJoin('pms.products as p', 'fab.product_id', 'p.id')
                 
@@ -171,7 +198,7 @@ class AssetController extends Controller
     }
 
     public function assetReportData(Request $req){
-        // dd($req->all());
+        // dd($req->unit_id);
         $depreciationSub = DB::table('pms.fixed_asset_batch_item_depreciations')
         ->select('fixed_asset_batch_id', DB::raw("SUM(amount) as depreciation_amount"))
         ->groupBy('fixed_asset_batch_id');
@@ -183,7 +210,7 @@ class AssetController extends Controller
         ->leftJoinSub($depreciationSub, 'dep', function($join){
             $join->on('dep.fixed_asset_batch_id', '=', 'fab.id');
         })
-        ->when($req->unit_id, function($q) use($req){
+        ->when($req->unit_id && !in_array('-1', $req->unit_id), function($q) use($req){
             $q->whereIn('fab.unit_id', $req->unit_id);
         })
         ->when($req->major_category_id, function($q) use($req){
@@ -241,13 +268,19 @@ class AssetController extends Controller
         // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
 
         $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
-                ->when($hr_floor_ids, function($q) use ($hr_floor_ids){
-                    $q->whereIn('subject_id', $hr_floor_ids);
+                ->when($request->floor_id, function($q) use ($request){
+                    $q->where('subject_id', $request->floor_id);
                 })
-                ->when($prod_ids, function($q) use ($prod_ids){
-                    $q->whereIn('product_id', $prod_ids);
+                ->when($request->product_id, function($q) use ($request){
+                    $q->where('product_id', $request->product_id);
                 })
-                ->whereIn('unit_id', $unit_ids)
+                ->when($request->location_id, function($q) use ($request){
+                    $q->where('hr_location_id', $request->location_id);
+                })
+                ->when($request->unit_id, function($q) use ($request){
+                    $q->where('unit_id', $request->unit_id);
+                })
+                // ->whereIn('unit_id', $unit_ids)
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -323,9 +356,10 @@ class AssetController extends Controller
         }
 
         $perPage = $request->input('per_page', 15);
+        $total_qty = $query->sum('qty');
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
 
-        $results->getCollection()->transform(function ($batch) {
+        $results->getCollection()->transform(function ($batch) use($total_qty){
             // dd($batch);
             // Add custom accessor fields to the existing model attributes
             $batch->item_depreciations_total_amount = number_format($batch->item_depreciations_total_amount,2,'.','');
@@ -333,6 +367,8 @@ class AssetController extends Controller
             $batch->current_amount = number_format($batch->value - $batch->item_depreciations_total_amount,2,'.','');
             $batch->item_depreciations_current_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
             $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
+            $batch->total_qty = $total_qty;
+            $batch->mc_origin_serial = $batch->mc_origin_serial;
             return $batch;
         });
         return new QueryBuilderBaseDataTableCollection($results);
@@ -485,6 +521,7 @@ class AssetController extends Controller
         $items = FixedAssetBatchItem::with('depreciations')->where('fixed_asset_batch_id',$id)->get()->map(function($q){
             $q->item_depreciations_total_amount = number_format($q->item_depreciations_total_amount,2,'.','');
             $q->current_value = number_format($q->asset_value - $q->item_depreciations_total_amount,2,'.','');
+            $q->mc_origin_serial = $q->mc_origin_serial;
             return $q;
         });
         return response()->json($items);

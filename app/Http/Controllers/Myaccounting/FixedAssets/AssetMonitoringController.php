@@ -51,8 +51,7 @@ class AssetMonitoringController extends Controller
         }
 
         $asset_data = DB::table('pms.fixed_asset_batches as b')
-            ->selectRaw("b.id as batch_id,b.unit_id,b.product_id,b.qty,b.batch,bi.id as batch_item_id,bi.asset_code,
-            bi.floor_id,bi.line_id,p.name as product_name,b.model_no,b.brand,b.minor_category_id,b.major_category_id,b.serial_number")
+            ->selectRaw("b.id as batch_id,b.unit_id,b.product_id,b.qty,b.batch,bi.id as batch_item_id,bi.asset_code,bi.mc_origin_serial,bi.floor_id,bi.line_id,p.name as product_name,b.model_no,b.brand,b.minor_category_id,b.major_category_id,b.serial_number")
             ->leftJoin('pms.fixed_asset_batch_items as bi', 'b.id', 'bi.fixed_asset_batch_id')
             ->leftJoin('pms.products as p', 'b.product_id', 'p.id')
             ->when($this->unit_id && $this->unit_id != -1,fn($q) => $q->where('b.unit_id',$this->unit_id))
@@ -79,7 +78,7 @@ class AssetMonitoringController extends Controller
                 $batch_data->batch_id = $batch_info->batch_id;
                 $batch_data->unit_id = $batch_info->unit_id;
                 $batch_data->batch_no = $batch_info->batch;
-                $batch_data->serial_no = $batch_info->serial_number;
+                // $batch_data->serial_no = $batch_info->serial_number;
                 $batch_data->model_no = $batch_info->model_no;
                 $batch_data->brand = $batch_info->brand;
                 $batch_data->qty = $batch_info->qty;
@@ -88,6 +87,7 @@ class AssetMonitoringController extends Controller
                     $item_data->asset_code = $i->asset_code;
                     $item_data->floor_id = $i->floor_id;
                     $item_data->line_id = $i->line_id;
+                    $item_data->mc_origin_serial = $i->mc_origin_serial;
                     return $item_data;
                 })->values();
                 return $batch_data;

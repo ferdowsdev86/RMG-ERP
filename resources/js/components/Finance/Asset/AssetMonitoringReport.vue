@@ -68,6 +68,18 @@
                                 <label for="line_id">Line No</label>
                             </div>
                         </div>
+                        <div class="col-md-2 px-1 ">
+                            <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                                <input type="text" class="form-control" v-model="fields.model_no" id="model">
+                                <label for="model">Model</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 px-1 ">
+                            <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                                <input type="text" class="form-control" v-model="fields.brand" id="brand">
+                                <label for="brand">Brand</label>
+                            </div>
+                        </div>
 
 
                         <div class="col-md-12 text-right">
@@ -127,7 +139,9 @@ export default {
                 major_category_id:null,
                 minor_category_id:null,
                 floor_id:null,
-                line_id:null
+                line_id:null,
+                model_no:null,
+                brand:null,
             },
 
         };
@@ -158,7 +172,9 @@ export default {
                 major_category_id:null,
                 minor_category_id:null,
                 floor_id:null,
-                line_id:null
+                line_id:null,
+                model_no:null,
+                brand:null,
             };
             this.report_data        = {};
             this.fields.unit_id     = this.attributes.default_unit_id;

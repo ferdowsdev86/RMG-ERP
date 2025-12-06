@@ -35,6 +35,7 @@ use ZipArchive;
 use Illuminate\Support\Str;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\FixedAssets\MajorCategory;
 use App\Models\FixedAssets\MinorCategory;
 class CustomController extends Controller{
     protected $financeService;
@@ -78,28 +79,21 @@ class CustomController extends Controller{
     }
 
     public function index(){
-        // $qry1 = DB::table('pms.fixed_asset_batches_dummy')->select(
-        //     'name',
-        //     'major_id'
-        // )->groupBy('name', 'major_id')->get();
-        // foreach($qry1 as $row){
-        //     $code = $this->randomLetters(3);
-        //     $minor_cq = MinorCategory::where('name', $row->name)->exists();
-        //     if(!$minor_cq){
-        //         $ins = new MinorCategory;
-        //         $ins->name = $row->name;
-        //         $ins->major_category_id = $row->major_id;
-        //         $ins->code = $code;
-        //         $ins->save();
-        //         if($ins){
-        //             DB::table('pms.fixed_asset_batches_dummy')->where([
-        //                 'name' => $row->name,
-        //                 'major_id' => $row->major_id
-        //             ])->delete();
-        //         }
-        //     }            
+        // $qry = DB::table('pms.fixed_asset_batches')->whereNull('major_category_id')->get();
+        // foreach($qry as $ftc){
+        //     $major_cat = explode('-', $ftc->batch);
+        //     $major_cat = $major_cat[1];
+        //     $major_code = substr($major_cat, 0, 2);
+        //     $minor_code = substr($major_cat, 2, 2);
+        //     $minor_code2 = substr($major_cat, 2, 3);
+        //     $major_cat_id = MajorCategory::where('code', $major_code)->first();
+        //     $minor_cat_id = MinorCategory::where('code', $minor_code)->orWhere('code', $minor_code2)->first();
+        //     DB::table('pms.fixed_asset_batches')->where('id', $ftc->id)->update([
+        //         'major_category_id' => $major_cat_id ? $major_cat_id->id : NULL,
+        //         'minor_category_id' => $minor_cat_id ? $minor_cat_id->id : NULL
+        //     ]);
         // }
-        // return $qry1->count();
+        // return 3;
         if(request()->has('nuk')){
             return view('accounting.backend.pages.entries.excel-import');
         }
@@ -111,29 +105,9 @@ class CustomController extends Controller{
             DB::raw("sum(price) as price")
         )
         ->groupBy('product_id', 'subject_id', 'price')->get();
-        // return $qry1->count();
+        
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach($qry1 as $row){
-            // $qry = FixedAssetBatch::where([
-            //     'product_id' => $row->product_id,
-            //     'subject_id' => $row->subject_id,
-            //     'price' => $row->price
-            // ])->update([
-            //     'description' => 'Serial No: '.$row->serial_number.', Model No: '. $row->model_no.', Brand: '. $row->brand.', Version: '. $row->version.', Invoice No: '. $row->invoice_number,
-            //     'invoice_number' => $row->invoice_number,
-            //     'model_no' => $row->model_no,
-            //     'serial_number' => $row->serial_number,
-            //     'brand' => $row->brand,
-            //     'version' => $row->version
-            // ]);
-            // if($qry){
-            //     DB::table('pms.fixed_asset_batches_dummy')->where([
-            //         'product_id' => $row->product_id,
-            //         'subject_id' => $row->subject_id,
-            //         'price' => $row->price
-            //     ])->delete();
-            // }
-
             if($row->minor_code){
                 $code = $row->major_code.$row->minor_code;
             } else {
@@ -148,19 +122,19 @@ class CustomController extends Controller{
             $batchNo =  $unit.'-'.$code.'-'.date('ymd').'-'.$batchStartNo;
 
             $qry = new FixedAssetBatch;
-            $qry->product_id  = $row->product_id;//
-            $qry->subject_type = 'App\Models\Hr\Floor';//
-            $qry->subject_id = $row->subject_id;//
+            $qry->product_id  = $row->product_id;
+            $qry->subject_type = 'App\Models\Hr\Floor';
+            $qry->subject_id = $row->subject_id;
             $qry->requisition_delivery_item_id = 0;
             $qry->created_by = auth()->user()->id;
-            $qry->purchase_date = $row->purchase_date;//
-            $qry->assign_date = $row->assign_date;//
-            $qry->depreciation_start_date = $row->assign_date;//
+            $qry->purchase_date = $row->purchase_date;
+            $qry->assign_date = $row->assign_date;
+            $qry->depreciation_start_date = $row->assign_date;
             $qry->vendor = $row->vendor;
-            $qry->serial_number = $row->serial_number;//
+            $qry->serial_number = $row->serial_number;
             $qry->batch = $batchNo;
-            $qry->cost_centre_id = $row->cost_centre_id;//
-            $qry->depreciation_rate = $row->depreciation_rate;//
+            $qry->cost_centre_id = $row->cost_centre_id;
+            $qry->depreciation_rate = $row->depreciation_rate;
 
             $qry->expense_account_id = $row->expense_account_id;
             $qry->accumulated_account_id = $row->accumulated_account_id;
@@ -168,12 +142,12 @@ class CustomController extends Controller{
             $qry->asset_account_id = $row->asset_account_id;
 
             $qry->depreciation_method_id = 1;
-            $qry->unit_id = $row->unit_id;//
-            $qry->product_unit_id = $row->product_unit_id;//
-            $qry->qty = $row->qty;//
-            $qry->value = $row->price;//
-            $qry->price = $row->unit_price;//
-            $qry->hr_location_id = 17;//$row->hr_location_id;//
+            $qry->unit_id = $row->unit_id;
+            $qry->product_unit_id = $row->product_unit_id;
+            $qry->qty = $row->qty;
+            $qry->value = $row->price;
+            $qry->price = $row->unit_price;
+            $qry->hr_location_id = $row->hr_location_id;
             $qry->save();
 
             for($qi = 1; $qi <= $row->qty; $qi++){
@@ -182,6 +156,7 @@ class CustomController extends Controller{
                 $fabi->asset_code = $code . '-' . ($batchStartNo * 100000 + $qi);
                 $fabi->asset_value = $row->price;
                 $fabi->created_by = auth()->user()->id;
+                $fabi->floor_id = $row->subject_id;
                 $fabi->save();    
             }
         }

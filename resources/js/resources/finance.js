@@ -53,3 +53,4 @@ Vue.component('service-bill-audit', require('../components/Finance/ServiceBill/A
 Vue.component('service-bill-audited', require('../components/Finance/ServiceBill/Audited.vue').default);
 Vue.component('operational-kpi', require('./../components/Finance/OperationalReport/OperationalKPI.vue').default);
 Vue.component('production-performance', require('./../components/Finance/OperationalReport/ProductionPerformance.vue').default);
+Vue.component('asset-monitoring-report', require('./../components/Finance/Asset/AssetMonitoringReport.vue').default);

@@ -139,12 +139,12 @@
                             <a @click="viewData(dt.req_no)" class="dropdown-item">
                               <i class="fa fa-eye"></i> View
                             </a>
-                            <a
+                            <!-- <a
                               :href="`/merch/sample/sample_requisition/edit/${dt.req_no}`"
                               class="dropdown-item"
                             >
                               <i class="fa fa-edit"></i> Edit
-                            </a>
+                            </a> -->
                             <a @click="tnaData(dt)" class="dropdown-item">
                               <i class="fa fa-sitemap"></i> TNA
                             </a>
@@ -251,10 +251,11 @@
                 <div class="modal-header">
                     <h3 class="font-weight-bold">
                         <strong>Sample Requisition View <span v-html="req_no"></span> </strong>
+                        <a @click="printRequisition()" class="btn btn-sm btn-primary"> <i class="fa fa-print"></i> Print</a>
                     </h3>
                     <i class="fa fa-times-circle text-danger fa-2x" @click="viewModal = false"></i>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body modal-scroll-height w-100">
                     <div v-if="viewModalLoader" class="panel">
                         <div class="panel-body pt-5">
                             <div class="pageload report-section-fixed">
@@ -272,58 +273,263 @@
                         </div>
                     </div>
                     <template v-else>
-                        <div class="row">
-                            <div class="col-lg-12">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered nowrap">
-                                        <thead>
-                                            <tr class="bg-primary">
-                                                <th>Sl</th>
-                                                <th>Req No</th>
-                                                <th>Order Code</th>
-                                                <th>Unit</th>
-                                                <th>Buyer</th>
-                                                <th>Style</th>
-                                                <th>Color</th>
-                                                <th>Good Better</th>
-                                                <th>Supplier</th>
-                                                <th>FA Code</th>
-                                                <th>Article</th>
-                                                <th>Fabric Content</th>
-                                                <th>Sample Type</th>
-                                                <th>Size</th>
-                                                <th>Qty</th>
-                                                <th>Required Date</th>
-                                                <th>Wash</th>
-                                                <th>Season</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(dt, i) in viewModalData" :key="i">
-                                                <td>{{ i + 1 }}</td>
-                                                <td>{{ dt.req_no }}</td>
-                                                <td>{{ dt.order_code }}</td>
-                                                <td>{{ dt.unit }}</td>
-                                                <td>{{ dt.buyer }}</td>
-                                                <td>{{ dt.stl_no }}</td>
-                                                <td>{{ dt.color_name }}</td>
-                                                <td>{{ dt.good_better }}</td>
-                                                <td>{{ dt.sup_name }}</td>
-                                                <td>{{ dt.fa_code }}</td>
-                                                <td>{{ dt.art_name }}</td>
-                                                <td>{{ dt.composition }}</td>
-                                                <td>{{ dt.sample_name }}</td>
-                                                <td>{{ dt.size_name }}</td>
-                                                <td>{{ dt.quantity }}</td>
-                                                <td>{{ dt.required_date }}</td>
-                                                <td>{{ dt.wash }}</td>
-                                                <td>{{ dt.se_name }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                      <div id="printArea">
+                        <div v-if="viewModalData.b_id != 68" class="w-100" >
+                          <div v-for="item in viewModalData.data">
+                            <div class="row">
+                              <div class="col-2">
+                                <img :src="item.unit_logo" :alt="item.unit_name" style="height:50px;">
+                              </div>
+                              <div class="col-8">
+                                <h2 class="text-center fwb">{{ item.unit_name }}</h2>
+                              </div>
+                              <div class="col-2"></div>
+                            </div>
+                            <table class="table table-bordered" border=1>
+                              <tr>
+                                <td><h4 class="text-center">SAMPLE REQUISITION - {{ item.req_no }}</h4></td>
+                              </tr>
+                            </table>
+                            <div class="top-content">
+                              <div class="row">
+                                <div class="col-8">
+                                  <table class="table table-bordered table-info-head">
+                                      <tr>
+                                          <th>ATTN</th>
+                                          <td></td>
+                                          <th>Requisition Date#</th>
+                                          <td>{{ item.requisition_date }}</td>
+                                      </tr>
+                                      <tr>
+                                          <th>FROM</th>
+                                          <td>{{ item.prepared_by }}</td>
+                                          <th>GMT Delivery Date#</th>
+                                          <td>{{ item.required_date }}</td>
+                                      </tr>
+                                      <tr>
+                                          <th>Buyer Name</th>
+                                          <td>{{ item.buyer }}</td>
+                                          <th>SMV</th>
+                                          <td>{{ item.stl_smv }}</td>
+                                      </tr>
+                                      
+                                      <tr>
+                                          <th>Style No</th>
+                                          <td>{{ item.stl_no }}</td>
+                                          <th>Season</th>
+                                          <td>{{ item.se_name }}</td>
+                                      </tr>
+                                      
+                                      <tr>
+                                          <th>Category</th>
+                                          <td>{{ item.requisition_type }}</td>
+                                          <th>Type OF Sample</th>
+                                          <td>{{ item.sample_name }}</td>
+                                      </tr>
+                                      <tr>
+                                          <th>Order No</th>
+                                          <td>{{ item.order_code }}</td>
+                                          <th>Qty</th>
+                                          <td>{{ item.quantity }}</td>
+                                      </tr>
+                                      <tr>
+                                          <th>Gender</th>
+                                          <td>{{ item.gender }}</td>
+                                          <th>Delivery Qty</th>
+                                          <td>{{ item.delivery_qty }}</td>
+                                      </tr>
+                                  </table>
+                                </div>
+                                <div class="col-4 pl-0">
+                                  <table class="table table-bordered">
+                                      <thead>
+                                        <tr class="table-success">
+                                          <th class="text-center">Size No</th>
+                                          <th class="text-center">Quantity</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr v-if="Array.isArray(item.size_qty)" v-for="size in item.size_qty">
+                                          <td class="text-center">{{ size.name }}</td>
+                                          <td class="text-center">{{ size.size_qty }}</td>
+                                        </tr>
+                                        <tr v-else>
+                                          <td colspan="2" class="text-center">No record found!</td>
+                                        </tr>
+                                      </tbody>
+                                  </table>
+                                </div>
+                              </div>
+                            </div>
+                            <br>
+                            <h4 class="text-center fwb">Fabric Details</h4>
+                            <div class="table-responsive">
+                              <table class="table table-hover table-bordered">
+                                <thead>
+                                  <tr class="table-active">
+                                    <th>Item</th>
+                                    <th width="20%">Fabric Mill</th>
+                                    <th>Article</th>
+                                    <th>Content</th>
+                                    <th>Color</th>
+                                    <th>Wash</th>
+                                    <th>FA Code</th>
+                                    <template v-if="item.b_id == 68">
+                                      <th>Good/Better</th>
+                                      <!-- <th>Gender</th> -->
+                                    </template>
+                                    <th>Remark</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr>
+                                    <td>{{ item.item }}</td>
+                                    <td>{{ item.sup_name }}</td>
+                                    <td>{{ item.art_name }}</td>
+                                    <td>{{ item.composition }}</td>
+                                    <td>{{ item.color_name }}</td>
+                                    <td>
+                                      <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
+                                        {{ wash.wash_name }},
+                                      </span>
+                                    </td>
+                                    <td>{{ item.fa_code }}</td>
+                                    <template v-if="item.b_id == 68">
+                                      <td>{{ item.good_better }}</td>
+                                      <!-- <td>{{ item.gender }}</td> -->
+                                    </template>
+                                    <td>{{ item.remark }}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            <br>
+                            <h4 class="text-center fwb">BOM Details</h4>
+                            
+                            <div class="row">
+                              <div class="col table-responsive">
+                                <table class="table table-bordered w-100 table-head table-hover">
+                                  <thead>
+                                    <tr class="table-info">
+                                      <th width="10%">SL</th>
+                                      <th width="15%">Item</th>
+                                      <th width="25%">Description</th>
+                                      <th width="10%" nowrap="">In House Status</th>
+                                      <th width="10%" nowrap="">Hand Over Date</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr v-if="item.bom_info.length > 0" v-for="(bom, k) in item.bom_info">
+                                      <td>{{ k+1 }}</td>
+                                      <td>{{ bom.item_name }}</td>
+                                      <td>{{ bom.item_descrption }}</td>
+                                      <td class="capitalize">{{ bom.in_house_status }}</td>
+                                      <td>{{ bom.hand_over_date }}</td>
+                                    </tr>
+                                    <tr v-else>
+                                      <td class="text-center">No record found!</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                            <!-- footer -->
+                            <div class="row text-center mt-4">
+                                <div class="col-4">
+                                    <strong>{{ item.prepared_by }}</strong><br>
+                                    PREPARED BY
+                                </div>
+                                <div class="col-4">
+                                  <strong>&nbsp;</strong><br>
+                                    CHECKED BY
+                                </div>
+                                <div class="col-4">
+                                  <strong>&nbsp;</strong><br>
+                                    RECEIVED BY
                                 </div>
                             </div>
+                          </div>
                         </div>
+                        <div v-else class="w-100">
+                          <div class="row">
+                            <div class="col-2">
+                              <img :src="viewModalData.unit_logo" :alt="viewModalData.unit_name" style="height:50px;">
+                            </div>
+                            <div class="col-8">
+                              <h2 class="text-center fwb">{{ viewModalData.unit_name }}</h2>
+                            </div>
+                            <div class="col-2">
+                              Buyer: Levi's
+                            </div>
+                          </div>
+                          <!-- content -->
+                          <div>
+                            <div class="table-responsive">
+                            <table class="table table-hover table-bordered">
+                              <thead>
+                                <tr class="table-active">
+                                  <th>Style</th>
+                                  <th>SMV</th>
+                                  <th>Order</th>
+                                  <th>BOM</th>
+                                  <th nowrap>Good/ Better</th>
+                                  <th>COLOR</th>
+                                  <th>MILL</th>
+                                  <th nowrap>FA Code</th>
+                                  <th>Article</th>
+                                  <th nowrap>FABRIC CONTENT</th>
+                                  <th>SIZE</th>
+                                  <th>QTYS</th>
+                                  <th>Wash</th>
+                                  <th>Remark</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr v-for="item in viewModalData.data">
+                                  <td>{{ item.style }}</td>
+                                  <td>{{ item.stl_smv }}</td>
+                                  <td>{{ item.order_code }}</td>
+                                  <td>
+                                    <a @click="onClickBomReport(item)" class="btn btn-sm btn-outline-primary"><i class="fa fa-file-text-o f-25"></i></a>
+                                  </td>
+                                  <td>{{ item.good_better }}</td>
+                                  <td nowrap>{{ item.color_name }}</td>
+                                  <td nowrap>{{ item.sup_name }}</td>
+                                  <td nowrap>{{ item.fa_code }}</td>
+                                  <td nowrap>{{ item.art_name }}</td>
+                                  <td nowrap>{{ item.composition }}</td>
+                                  <td nowrap>{{ item.size }}</td>
+                                  <td nowrap>{{ item.qty }}</td>
+                                  <td>
+                                    <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
+                                      {{ wash.wash_name }},
+                                    </span>
+                                  </td>
+                                  
+                                  <td>{{ item.remark }}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          </div>
+                          <!-- footer -->
+                          <div class="row text-center mt-4">
+                              <div class="col-4">
+                                  <strong>{{ viewModalData.prepared_by }}</strong><br>
+                                  PREPARED BY
+                              </div>
+                              <div class="col-4">
+                                <strong>&nbsp;</strong><br>
+                                  CHECKED BY
+                              </div>
+                              <div class="col-4">
+                                <strong>&nbsp;</strong><br>
+                                  RECEIVED BY
+                              </div>
+                          </div>
+                        </div>
+                      </div>
+                        
                     </template>
                 </div>
             </div>
@@ -397,6 +603,57 @@
             </div>
         </div>
     </div>
+    <!-- bom modal -->
+    <div class="modal fade apps-modal" id="bomListModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true"  data-backdrop="static" data-keyboard="false" >
+      <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content" style="height:auto;width: 55%;left: 5%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
+              <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
+              <div class="content-area p-4">
+                  <h4 class="font-weight-bold text-center"> {{ bom_modal.data.order_code }} - BOM</h4>
+                  <hr>
+                  <div class="item_section quick-bom-table">
+                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                      <thead>
+                        <tr class="text-center active">
+                          <th rowspan="2" width="50" class="vertical-align">Item </th>
+                          <th rowspan="2" width="150" class="vertical-align">Description </th>
+                          <th rowspan="2" width="120" class="vertical-align" nowrap>In House Status</th>
+                          <th rowspan="2" width="80" class="vertical-align" nowrap>Hand Over Date</th>
+                        </tr>
+                      </thead>
+                      <tbody class="xyz-body">
+                        <tr v-for="(item, k) in bom_modal.data.bom_info" :key="k" class="text-center active">
+                          <td nowrap>
+                            {{ item.item_name }}
+                          </td>
+                          <td nowrap>
+                            {{ item.item_description }}
+                          </td>
+                          <td class="capitalize">
+                            {{ item.in_house_status }}
+                          </td>
+                          <td nowrap>
+                            {{ item.hand_over_date }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                  <div class="col-sm-8">
+                    
+                  </div>
+                    
+                  <div class="col-sm-4">
+                    <div class="submit-invoice invoice-save-btn pull-right">
+                        <button type="button" class="btn btn-outline-success" @click="closeModal()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -442,6 +699,10 @@ export default {
         selected_orders: [],
         new_orders: [],
         record_id: "",
+      },
+      bom_modal:{
+        key: null,
+        data: [],
       },
       updateField: {
         stage: "",
@@ -490,7 +751,7 @@ export default {
       this.viewModalData = [];
       this.req_no = "#" + req_no;
       axios.get(`/merch/sample/get-requisition-details/` + req_no).then((rsp) => {
-        console.log(rsp);
+        // console.log(rsp);
         this.viewModalData = rsp.data;
         this.viewModalLoader = false;
       });
@@ -551,10 +812,29 @@ export default {
           params: this.filter,
         })
         .then((rsp) => {
-          console.log(rsp);
+          // console.log(rsp);
           this.rspData = rsp.data.data;
           this.orderListLoading = false;
         });
+    },
+    printRequisition() {
+      var base_url = window.location.origin;
+      // console.log(base_url + "/assets/css/your.css");
+      var print = new SimplePrint({
+        styles: [
+          base_url + "/assets/css/bootstrap-5-2-0.css",
+          base_url + "/assets/css/print/merch/order-details-report.css",
+        ],
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    onClickBomReport(item) {
+      this.bom_modal.data = item;
+      $("#bomListModal").modal('show')
+      // console.log(this.bom_modal)
+    },
+    closeModal(bom){
+      $("#bomListModal").modal('hide')
     },
     // newStyleBox(dt, flag) {
     //     dt.new_stl = flag === true;
@@ -854,5 +1134,15 @@ export default {
 .timeline-wrap .check { width: 22px; height: 22px; }
 .border-dashed {
   border: 1px dashed #d8d8d8 !important;
+}
+.table-info-head th {
+    background-color: rgba(0, 0, 0, 0.075);
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.modal-scroll-height{
+    overflow: auto;
+    padding: 15px;
+    height: calc(100vh - 100px);
 }
 </style>

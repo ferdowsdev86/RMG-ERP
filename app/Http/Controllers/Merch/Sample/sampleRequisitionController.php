@@ -593,7 +593,7 @@ class sampleRequisitionController extends Controller
         $orders = DB::table('mr_order_entry as moe')
             ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
             ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
-            ->join('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+            ->leftJoin('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
 
             ->leftJoin(DB::raw('(
                 SELECT 

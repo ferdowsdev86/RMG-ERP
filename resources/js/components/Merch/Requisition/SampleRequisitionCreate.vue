@@ -74,7 +74,7 @@
             <div class="col-lg-12">
               <div class="table-responsive" style="height: calc(100vh - 270px);">
                 <table class="table table-bordered mb-0 nowrap">
-                  <thead>
+                  <thead class="bg-primary">
                     <tr class="text-center fw-bold">
                       <th></th>
                       <th>Sl</th>
@@ -99,15 +99,16 @@
                       <!-- <th>Qty</th> -->
                       <th>Required Date</th>
                       <th>Wash</th>
+                      <th>Remark</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(dt, i) in inputField.selected_orders" :key="i">
-                      <td>
-                        <a class="btn btn-primary btn-sm" @click="cloneRow(i)"
+                      <td nowrap>
+                        <a class="btn btn-primary btn-sm" @click="cloneRow(i, 'selected_orders')"
                           ><i class="fa fa-copy"></i
                         ></a>
-                        <a class="btn btn-danger btn-sm" @click="deleteRow(i)"
+                        <a class="btn btn-danger btn-sm" @click="deleteRow(i, 'selected_orders')"
                           ><i class="fa fa-trash"></i
                         ></a>
                       </td>
@@ -294,6 +295,13 @@
                           placeholder="Add a new tag"
                         />
                       </td>
+                      <td width="125">
+                        <input
+                          type="text"
+                          class="form-control text-center"
+                          v-model="dt.remark"
+                        />
+                      </td>
                     </tr>
                     <tr>
                       <td colspan="2">
@@ -326,20 +334,45 @@
 
         <template v-if="parseFloat(inputField.new_orders.length)">
           <div class="row mt-3">
-            <div class="col-lg-12">
+            <div class="col-lg-12 table-responsive" style="height: calc(100vh - 270px);">
               <table class="table table-bordered mb-0">
-                <thead>
+                <thead class="bg-primary">
                   <tr class="text-center fw-bold">
+                    <th></th>
                     <th>Sl</th>
-                    <th>Order Code</th>
+                    <th nowrap>Order Code</th>
                     <th>Style</th>
-                    <th>Qty</th>
-                    <th>Goods Issue Order No</th>
-                    <th>Existing Order</th>
+                    <th nowrap>Goods Issue Order</th>
+                    <th nowrap>Existing Order</th>
+                    <th>SMV</th>
+                    <th>Materials</th>
+                    <th v-if="inputField.buyer_id == 68">Good/Better</th>
+                    <th>Color</th>
+                    <th nowrap>Size Qty</th>
+                    <th>FA Code</th>
+                    <th nowrap>Mill / Supplier</th>
+                      <th>Article</th>
+                      <th>Fabric Content</th>
+                    <th>Sample Type</th>
+                    <th>Season</th>
+                    <th>Item</th>
+                    <th v-if="inputField.buyer_id == 68">Gender</th>
+                    <th>Required Date</th>
+                    <th>Wash</th>
+                    <th>Remark</th>
+                    
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(dt, i) in inputField.new_orders" :key="i">
+                    <td>
+                        <a class="btn btn-primary btn-sm" @click="cloneRow(i, 'new_orders')"
+                        ><i class="fa fa-copy"></i
+                      ></a>
+                      <a class="btn btn-danger btn-sm" @click="deleteRow(i, 'new_orders')"
+                        ><i class="fa fa-trash"></i
+                      ></a>
+                    </td>
                     <td width="100" class="text-center">{{ i + 1 }}</td>
                     <td width="200">
                       <input
@@ -364,26 +397,21 @@
                         label="stl_no"
                         :reduce="(stl) => stl.stl_id"
                         placeholder="Select Style..."
+                        class="nowrap"
                       ></v-select>
 
                       <a
                         v-if="dt.new_stl"
-                        class="text-primary"
+                        class="text-primary nowrap"
                         @click="newStyleBox(dt, false)"
                       >
-                        <i class="fa fa-plus-circle"></i> Existing Orders
+                        <i class="fa fa-plus-circle"></i> Existing Style
                       </a>
-                      <a v-else class="text-primary" @click="newStyleBox(dt, true)">
+                      <a v-else class="text-primary nowrap" @click="newStyleBox(dt, true)">
                         <i class="fa fa-plus-circle"></i> Create New Style
                       </a>
                     </td>
-                    <td width="125">
-                      <input
-                        type="text"
-                        class="form-control text-center"
-                        v-model="dt.qty"
-                      />
-                    </td>
+                    
                     <td width="200">
                       <input
                         type="text"
@@ -399,6 +427,138 @@
                       >
                         Select Order
                       </button>
+                    </td>
+                    <td>
+                      <input type="text" class="form-control" v-model="dt.smv" style="width: 50px;">
+                    </td>
+                    <td>
+                      <a @click="itemBomModal(dt, i)" class="btn btn-sm btn-outline-primary" :class="dt.bom_status?'text-success':'text-yellow'"><i class="fa fa-file-text-o f-25"></i></a>
+                    </td>
+                    <td v-if="inputField.buyer_id == 68">
+                      <input
+                        type="text"
+                        class="form-control"
+                        v-model="dt.good_better"
+                      />
+                    </td>
+                    <td>
+                      <v-select
+                        v-if="parseInt(dt.style_colors_json?.length) > 0"
+                        v-model="dt.color"
+                        :options="dt?.style_colors_json"
+                        label="name"
+                        :reduce="(e) => e.id"
+                        placeholder="Select Color..."
+                        multiple
+                        style="width: 100px"
+                      ></v-select>
+                    </td>
+                    <td width="100">
+                      <a class="text-primary" @click="onClickSizeQty(dt, i)">{{ dt.qty }}</a>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="form-control"
+                        v-model="dt.fa_code"
+                        style="width: 100px"
+                      />
+                    </td>
+                    <td nowrap>
+                      <v-select
+                        v-model="dt.supplier"
+                        :options="suppliers"
+                        label="name"
+                        :reduce="(e) => e.id"
+                        placeholder="Select Supplier..."
+                        @input="getSupplierInfo(dt)"
+                        style="width: 100px"
+                      ></v-select>
+                    </td>
+                    
+                    <td>
+                      <v-select
+                        v-model="dt.article"
+                        :options="dt.articles"
+                        label="name"
+                        :reduce="(ct) => ct.id"
+                        placeholder="Select Article..."
+                        @input="getFabricContent(dt)"
+                        style="width: 100px"
+                      ></v-select>
+                    </td>
+                    <td>
+                      {{ dt.fabric_content }}
+                    </td>
+                    <td>
+                      <input
+                        v-if="dt.new_sample"
+                        type="text"
+                        class="form-control"
+                        v-model="dt.new_sample_name"
+                        placeholder="Sample Name"
+                        style="width: 100px"
+                      />
+                      <v-select
+                        v-else
+                        v-model="dt.sample_type_id"
+                        :options="buyerSampleTypes"
+                        label="name"
+                        :reduce="(e) => e.id"
+                        placeholder="Select Sample..."
+                        style="width: 100px"
+                      ></v-select>
+                      <a
+                        v-if="dt.new_sample"
+                        class="text-primary"
+                        @click="newSampleBox(dt, false)"
+                      >
+                        <i class="fa fa-plus-circle"></i> Existing Sample
+                      </a>
+                      <a v-else class="text-primary" @click="newSampleBox(dt, true)">
+                        <i class="fa fa-plus-circle"></i> New Sample
+                      </a>
+                    </td>
+                    
+                    <td>
+                      <v-select
+                        v-model="dt.season"
+                        :options="buyerSeasons"
+                        label="name"
+                        :reduce="(e) => e.id"
+                        placeholder="Select Season..."
+                        style="width: 100px"
+                      ></v-select>
+                    </td>
+                    <td>{{ dt.item }}</td>
+                    <td v-if="inputField.buyer_id == 68">{{ dt.gender }}</td>
+                    
+                    <td>
+                      <input
+                        type="date"
+                        class="form-control"
+                        v-model="dt.required_date"
+                        style="width: 100px"
+                      />
+                    </td>
+                    <td style="min-width: 200px;">
+                      
+                      <v-select
+                        v-model="dt.wash"
+                        :options="dt.wash_info"
+                        label="wash_name"
+                        multiple
+                        :taggable="true"
+                        @tag="addWashTag(dt, $event)"
+                        placeholder="Add a new tag"
+                      />
+                    </td>
+                    <td width="125">
+                      <input
+                        type="text"
+                        class="form-control text-center"
+                        v-model="dt.remark"
+                      />
                     </td>
                   </tr>
                   <tr>
@@ -419,7 +579,8 @@
                         :disabled="btnLoader"
                       >
                         <i v-if="btnLoader" class="fa fa-spin fa-spinner"></i>
-                        <span v-else v-html="saveBtnHtml"></span>
+                        <i v-else class="fa fa-save"></i>
+                        <span v-html="saveBtnHtml"></span>
                       </button>
                     </td>
                   </tr>
@@ -643,12 +804,22 @@
                         </tr>
                       </thead>
                       <tbody class="xyz-body">
+                        <tr v-if="bom_modal?.data?.bom_info?.length > 0" class="table-primary table-sec-head">
+                          <td colspan="3"></td>
+                          <td>
+                            <v-select v-model="global_field.in_house_status" :options="in_house_data" label="value" :reduce="inhouse=>inhouse.key" placeholder="Choose..." @input="onChangeBom('in_house_status', bom_modal.data.bom_info)">
+                            </v-select>
+                          </td>
+                          <td><input type="date" class="form-control" v-model="global_field.hand_over_date" @input="onChangeBom('hand_over_date', bom_modal.data.bom_info)"></td>
+                        </tr>
                         <tr v-for="(item, k) in bom_modal.data.bom_info" :key="k" class="text-center active">
                           <td>
                             <input type="checkbox" v-model="item.status" class="check-box-size" @input="onChangeCheck(bom_modal.data)">
                           </td>
                           <td>
-                            {{ item.item_name }}
+                            <v-select v-if="item.bom_id == null" v-model="item.selectedItem" :options="items" label="item_name" :reduce="(bom_item) =>bom_item" :id="'item'+k" placeholder="Search item ..." @input="onSelectItem(item)"></v-select>
+                            <h5 v-else>{{ item.item_name }}</h5>
+                            
                           </td>
                           <td>
                             {{ item.item_description }}
@@ -663,7 +834,9 @@
                     </table>
                 </div>
                 <div class="row">
-                  <div class="col-sm-8"></div>
+                  <div class="col-sm-8">
+                    <a class="add-new-item btn btn-sm btn-outline-success" @click="addMoreItem"><i class="las la-folder-plus"></i> New Item</a>
+                  </div>
                     
                   <div class="col-sm-4">
                     <div class="submit-invoice invoice-save-btn pull-right">
@@ -699,8 +872,14 @@ export default {
       buyerSampleTypes: [],
       articles: [],
       sizes: [],
+      items: [],
       sample_types: [],
       orderList: [],
+      global_field: {
+        in_house_status: null,
+        hand_over_date: null
+
+      },
       inputField: {
         selected_orders: [],
         new_orders: [],
@@ -739,6 +918,7 @@ export default {
     this.articles = Object.values(this.attributes.articles);
     this.sample_types = Object.values(this.attributes.sample_types);
     this.sizes = Object.values(this.attributes.sizes);
+    this.items = Object.values(this.attributes.items);
     this.colors = Object.values(this.attributes.colors);
   },
   watch: {
@@ -757,17 +937,41 @@ export default {
     },
   },
   methods: {
-    deleteRow(index) {
+    /*deleteRow(index, field) {
       const conf = confirm("Are you sure to remove selected row?");
       if (conf === false) {
         return;
       }
-      this.inputField.selected_orders.splice(index, 1);
+      this.inputField.[field].splice(index, 1);
     },
-    cloneRow(index) {
-      const rowToClone = this.inputField.selected_orders[index];
+    cloneRow(index, field) {
+      const rowToClone = this.inputField.[field][index];
       const clonedRow = { ...rowToClone };
-      this.inputField.selected_orders.splice(index + 1, 0, clonedRow);
+      this.inputField.[field].splice(index + 1, 0, clonedRow);
+    },*/
+    deleteRow(index, field) {
+      const conf = confirm('Are you sure to remove selected row?');
+      if (!conf) return;
+
+      const arr = this.inputField[field];
+      if (!Array.isArray(arr)) return;
+      if (index < 0 || index >= arr.length) return;
+
+      arr.splice(index, 1);
+    },
+
+    cloneRow(index, field) {
+      const arr = this.inputField[field];
+      if (!Array.isArray(arr)) return;
+      if (index < 0 || index >= arr.length) return;
+
+      const rowToClone = arr[index];
+
+      // deep clone to avoid shared references (works for plain data)
+      const clonedRow = JSON.parse(JSON.stringify(rowToClone));
+
+      // insert cloned row after the original
+      arr.splice(index + 1, 0, clonedRow);
     },
     getFabricContent(dt) {
       dt.fabric_contents = this.articles.filter(
@@ -797,7 +1001,7 @@ export default {
       dt.new_sample = flag === true;
     },
     async addMoreNewOrder() {
-      console.log(this.inputField.new_orders.length);
+      // console.log(this.inputField.new_orders.length);
       this.createNewOrderBtnLoader = true;
       await axios
         .get(`/merch/sample/requisition/get-order-code`, {
@@ -806,12 +1010,13 @@ export default {
           },
         })
         .then((rsp) => {
-          console.log(rsp);
+          // console.log(rsp);
           this.inputField.new_orders.push({
             order_code: "",
+            new_stl: true,
+            required_date: null,
             ex_order_id: "",
             new_order_code: rsp.data + this.inputField.new_orders.length,
-            new_stl: false,
             style: "",
           });
           this.createNewOrderBtnLoader = false;
@@ -858,28 +1063,57 @@ export default {
         let flag = 0;
         if(val == 0) {
           $.each(this.inputField.selected_orders, function(index, val) {
+            if(val.bom_status === false) {
+              flag = 1;
+              $.notify(val.order_code+' order BOM not set', 'error');
+              return;
+            }
             if(parseInt(val.qty) == 0) {
               flag = 1;
               $.notify(val.order_code+' order qty can not be 0', 'error');
               return;
             }
+            if(val.required_date == null) {
+              flag = 1;
+              $.notify(val.order_code+' required date is required', 'error');
+              return;
+            }
+          });
+        }else {
+          $.each(this.inputField.new_orders, function(index, val) {
+            if(val.bom_status === false) {
+              flag = 1;
+              $.notify(val.order_code+' order BOM not set', 'error');
+              return;
+            }
+            if(parseInt(val.qty) == 0) {
+              flag = 1;
+              $.notify(val.order_code+' order qty can not be 0', 'error');
+              return;
+            }
+            if(val.required_date == null) {
+              flag = 1;
+              $.notify(val.order_code+' required date is required', 'error');
+              return;
+            }
           });
         }
-        this.btnLoader = true;
         if(flag == 0) {
+          this.btnLoader = true;
           this.inputField.with_new_order = val;
           await axios.post(`${this.dataUrl}/save`, this.inputField).then((rsp) => {
-            // console.log(rsp);
-            if (rsp.status === false) {
-              this.errorMsg = rsp.message;
-            } else {
+            console.log(rsp);
+            if(rsp.data.status == 'success') {
               this.btnLoader = false;
+              window.location = "/merch/sample/sample_requisition_list";
               this.inputField = {
                 selected_orders: [],
                 new_orders: [],
               };
-              window.location = "/merch/sample/sample_requisition_list";
+            }else {
+              this.errorMsg = rsp.message;
             }
+            
           });
         }
         
@@ -891,6 +1125,7 @@ export default {
     },
     orderSelectionDone() {
       if (this.radioType) {
+        $('.app-loader').show();
         let selectedRadio = this.orderList.filter((order) => order.selected);
         // console.log(selectedRadio);
         this.inputField.new_orders[this.rowIndex]["order_code"] =
@@ -899,7 +1134,76 @@ export default {
           selectedRadio[0]["mr_style_stl_id"];
         this.inputField.new_orders[this.rowIndex]["ex_order_id"] =
           selectedRadio[0]["order_id"];
-        this.modalView = false;
+        let stl_id = this.inputField.new_orders[this.rowIndex]["style"];
+        let ordId = this.inputField.new_orders[this.rowIndex]["ex_order_id"];
+        axios
+        .get(`/merch/sample/requisition/get-order-wise-other-data`, {
+          params: {
+            order_id: ordId,
+            stl_id: stl_id,
+            unit_id: this.inputField.unit_id
+          },
+        })
+        .then((response) => {
+          // console.log(response.data)
+          if(response.data.type == 'success') {
+            const details = response?.data?.values ?? null;
+            let dt = this.inputField.new_orders[this.rowIndex];
+            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : this.colors;
+
+            this.$set(dt, 'qty', 0);
+            this.$set(dt, 'style_colors_json', styleColors ?? null);
+            this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
+            this.$set(dt, 'smv', null);
+            this.$set(dt, 'remark', null);
+            this.$set(dt, 'season', details?.stl_info?.se_id);
+            this.$set(dt, 'stl_description', details?.stl_info?.stl_description);
+            this.$set(dt, 'item', details?.stl_info?.item);
+            this.$set(dt, 'gender', details?.stl_info?.gender);
+            this.$set(dt, 'sizes', details?.sizes ?? []);
+            this.$set(dt, 'wash_info', details?.wash_info ?? []);
+            this.$set(dt, 'wash', details?.wash_info ?? []);
+            this.$set(dt, 'bom_info', details?.bom_info ?? []);
+            this.$set(dt, 'bom_status', false);
+            this.$set(dt, 'sup_info', details?.sup_info ?? {});
+            this.$set(dt, 'supplier', details?.sup_info?.sup_id ?? null);
+            this.$set(dt, 'article', details?.sup_info?.art_id ?? null);
+            this.$set(dt, 'articles', details?.sup_info?.sup_id
+                ? this.articles.filter(a => Number(a.supplier_id) === Number(details.sup_info.sup_id))
+                : []);
+            const contents = Array.isArray(this.articles)
+              ? this.articles.filter(a => Number(a.id) === Number(dt.article))
+              : [];
+
+            // reactive update
+            this.$set(dt, 'fabric_contents', contents);
+            this.buyerSeasons = this.seasons.filter(
+              (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+            );
+            this.buyerSampleTypes = this.sample_types.filter(
+              (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+            );
+            const firstArticle = dt.fabric_contents && dt.fabric_contents.length
+              ? dt.fabric_contents[0]
+              : null;
+
+            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.name : null);
+
+            // Set color if only one color exists
+            if (dt.style_colors_json && dt.style_colors_json.length === 1) {
+              this.$set(dt, 'color', dt.style_colors_json[0].id);
+            }
+            this.modalView = false;
+          }else{
+            $.notify(response.data.message, response.data.type)
+          }
+          $('.app-loader').hide();
+          
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+        
       } else {
         $('.app-loader').show();
         let selected_orders_1 = this.orderList.filter((order) => order.selected);
@@ -911,7 +1215,7 @@ export default {
         }));
         if(orderId.length > 0) {
           axios
-          .get(`/merch/sample/requisition/get-order-wise-other-data`, {
+          .get(`/merch/sample/requisition/get-orders-wise-other-data`, {
             params: {
               order_ids: orderId,
               stl_ids: stlId,
@@ -942,6 +1246,7 @@ export default {
                   sample_type_id: '',
                   fabric_content: '',
                   good_better: '',
+                  remark: null,
                   fa_code: '',
                   required_date: '',
                   qty: 0,
@@ -1049,7 +1354,7 @@ export default {
             },
           })
           .then((rsp) => {
-            console.log(rsp);
+            // console.log(rsp);
             this.orderDataLoader = false;
             let orders = rsp.data;
             this.orderList = orders.map((item) => ({
@@ -1107,6 +1412,9 @@ export default {
     addMoreSize(){
       this.size_modal.data.sizes.push({stl_id:null, id: null, name: null, size_qty:0});
     },
+    addMoreItem(){
+      this.bom_modal.data.bom_info.push({art_id:null, bom_id: null, cat_id: null, hand_over_date:null, in_house_status:null, item_description:null, item_id: null, item_name:null, order_id:null, status: false, sup_id: null, total_consumption:0});
+    },
     addWashTag(dt, newTag) {
       const newItem = {
         id: null,
@@ -1146,6 +1454,119 @@ export default {
     },
     onChangeCheck(data) {
       data.bom_status = true;
+    },
+    onSelectItem(item) {
+      if (item.selectedItem) {
+        item.item_name = item.selectedItem.item_name;
+        item.item_id = item.selectedItem.id;
+      }
+    },
+    onChangeBom(field, bomArr) {
+      if (!Array.isArray(bomArr)) return;
+      
+      const value = this.global_field[field];
+
+      bomArr.forEach(item => {
+        if (item.status) {
+          this.$set(item, field, value);
+        }
+      });
+    },
+    onChangeStyle(dt) {
+      if(parseInt(dt.style) == 0 || parseInt(this.inputField.unit_id) == 0) {
+        return ;
+      }
+      $('.app-loader').show();
+      axios
+        .get(`/merch/sample/requisition/get-style-wise-other-data`, {
+          params: {
+            stl_id: dt.style,
+            unit_id: this.inputField.unit_id
+          },
+        })
+        .then((response) => {
+          console.log(response.data)
+          if(response.data.type == 'success') {
+            const details = response?.data?.values ?? null;
+            /*dt.style_colors_json = details?.stl_info?.style_colors_json ?? null;
+            dt.season = details?.stl_info?.se_id;
+            dt.smv = details?.stl_info?.smv;
+            dt.stl_description = details?.stl_info?.stl_description;
+            dt.item = details?.stl_info?.item;
+            dt.gender = details?.stl_info?.gender;
+            dt.sizes = details?.sizes ?? [],
+            dt.wash_info = details?.wash_info ?? [],
+            dt.wash = details?.wash_info ?? [],
+            dt.bom_info = details?.bom_info ?? [],
+            dt.bom_status = false,
+            dt.sup_info = details?.sup_info ?? {},
+            dt.supplier = details?.sup_info?.sup_id ?? null,
+            dt.article = details?.sup_info?.art_id ?? null,
+            dt.articles = details?.sup_info?.sup_id
+                ? (this.articles.filter(a => Number(a.supplier_id) === Number(details.sup_info.sup_id)) || [])
+                : [];
+            dt.fabric_contents = Array.isArray(this.articles)
+              ? this.articles.filter(a => Number(a.id) === Number(dt.article))
+              : [];
+
+            // take first matching fabric id or null
+            const firstArticle = dt.fabric_contents[0];
+            dt.fabric_content = firstArticle?.name ?? null;
+            if (dt.style_colors_json?.length === 1) {
+              dt.color = dt.style_colors_json[0].id;
+            }*/
+            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : this.colors;
+
+            this.$set(dt, 'qty', 0);
+            this.$set(dt, 'style_colors_json', styleColors ?? null);
+            this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
+            this.$set(dt, 'smv', details?.stl_info?.smv ?? null);
+            this.$set(dt, 'season', details?.stl_info?.se_id);
+            this.$set(dt, 'stl_description', details?.stl_info?.stl_description);
+            this.$set(dt, 'item', details?.stl_info?.item);
+            this.$set(dt, 'gender', details?.stl_info?.gender);
+            this.$set(dt, 'sizes', details?.sizes ?? []);
+            this.$set(dt, 'wash_info', details?.wash_info ?? []);
+            this.$set(dt, 'wash', details?.wash_info ?? []);
+            this.$set(dt, 'bom_info', details?.bom_info ?? []);
+            this.$set(dt, 'bom_status', false);
+            this.$set(dt, 'sup_info', details?.sup_info ?? {});
+            this.$set(dt, 'supplier', details?.sup_info?.sup_id ?? null);
+            this.$set(dt, 'article', details?.sup_info?.art_id ?? null);
+            this.$set(dt, 'articles', details?.sup_info?.sup_id
+                ? this.articles.filter(a => Number(a.supplier_id) === Number(details.sup_info.sup_id))
+                : []);
+            const contents = Array.isArray(this.articles)
+              ? this.articles.filter(a => Number(a.id) === Number(dt.article))
+              : [];
+
+            // reactive update
+            this.$set(dt, 'fabric_contents', contents);
+            this.buyerSeasons = this.seasons.filter(
+              (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+            );
+            this.buyerSampleTypes = this.sample_types.filter(
+              (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+            );
+            const firstArticle = dt.fabric_contents && dt.fabric_contents.length
+              ? dt.fabric_contents[0]
+              : null;
+
+            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.name : null);
+
+            // Set color if only one color exists
+            if (dt.style_colors_json && dt.style_colors_json.length === 1) {
+              this.$set(dt, 'color', dt.style_colors_json[0].id);
+            }
+          }else{
+            $.notify(response.data.message, response.data.type)
+          }
+          $('.app-loader').hide();
+          
+        })
+        .catch((error) => {
+          console.log(error);
+        });
     }
   },
 };
@@ -1156,5 +1577,13 @@ export default {
     height: 25px;
     width: 20px;
   }
-
+  .table-sec-head {
+    position: sticky;
+    top: 39px;
+    left: 0px;
+    z-index: 2;
+  }
+  .vs__selected-options {
+    text-wrap: nowrap; 
+  }
 </style>

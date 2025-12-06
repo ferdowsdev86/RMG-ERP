@@ -165,6 +165,15 @@ class AssetController extends Controller
         ->when($req->unit_id, function($q) use($req){
             $q->whereIn('fab.unit_id', $req->unit_id);
         })
+        ->when($req->major_category_id, function($q) use($req){
+            $q->where('fab.major_category_id', $req->major_category_id);
+        })
+        ->when($req->minor_category_id, function($q) use($req){
+            $q->where('fab.minor_category_id', $req->minor_category_id);
+        })
+        ->when($req->product_id, function($q) use($req){
+            $q->where('fab.product_id', $req->product_id);
+        })
         ->select(
             'fab.product_id', 
             'fab.batch',

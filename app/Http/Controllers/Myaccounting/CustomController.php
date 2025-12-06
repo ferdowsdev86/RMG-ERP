@@ -35,6 +35,7 @@ use ZipArchive;
 use Illuminate\Support\Str;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\FixedAssets\MajorCategory;
 use App\Models\FixedAssets\MinorCategory;
 class CustomController extends Controller{
     protected $financeService;
@@ -78,6 +79,21 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        // $qry = DB::table('pms.fixed_asset_batches')->whereNull('major_category_id')->get();
+        // foreach($qry as $ftc){
+        //     $major_cat = explode('-', $ftc->batch);
+        //     $major_cat = $major_cat[1];
+        //     $major_code = substr($major_cat, 0, 2);
+        //     $minor_code = substr($major_cat, 2, 2);
+        //     $minor_code2 = substr($major_cat, 2, 3);
+        //     $major_cat_id = MajorCategory::where('code', $major_code)->first();
+        //     $minor_cat_id = MinorCategory::where('code', $minor_code)->orWhere('code', $minor_code2)->first();
+        //     DB::table('pms.fixed_asset_batches')->where('id', $ftc->id)->update([
+        //         'major_category_id' => $major_cat_id ? $major_cat_id->id : NULL,
+        //         'minor_category_id' => $minor_cat_id ? $minor_cat_id->id : NULL
+        //     ]);
+        // }
+        // return 3;
         if(request()->has('nuk')){
             return view('accounting.backend.pages.entries.excel-import');
         }

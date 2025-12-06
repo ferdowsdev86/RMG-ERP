@@ -390,7 +390,7 @@
                                     <td>{{ item.color_name }}</td>
                                     <td>
                                       <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
-                                        {{ wash.wash_name }},
+                                        {{ wash.wash_name ? wash.wash_name : wash }},
                                       </span>
                                     </td>
                                     <td>{{ item.fa_code }}</td>
@@ -502,7 +502,7 @@
                                   <td nowrap>{{ item.qty }}</td>
                                   <td>
                                     <span class="nowrap" v-if="Array.isArray(item.wash_names)" v-for="wash in item.wash_names">
-                                      {{ wash.wash_name }},
+                                      {{ wash.wash_name ? wash.wash_name : wash }},
                                     </span>
                                   </td>
                                   

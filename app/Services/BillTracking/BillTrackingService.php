@@ -1611,20 +1611,13 @@ class BillTrackingService
             }
 
             $debit_acc_id = $credit_acc_id = '';
-            // if(in_array($billReceive->bill_receive_type,[13]))//Insurance charge (import)
-            // {
-            //     $debit_acc_id = $supplier['debit_account_id'];
-            //     $credit_acc_id = $supplier['credit_account_id'];
-            // }else{
-                if($billReceive->bill->grir_status == 1)
-                {
-                    $debit_acc_id = $default_coa['grir_account'];
-                    $credit_acc_id = $supplier['credit_account_id'];
-                }else{
-                    $debit_acc_id = $supplier['debit_account_id'];
-                    $credit_acc_id = $supplier['credit_account_id'];
-                }
-            // }
+            if($billReceive->bill->grir_status == 1){
+                $debit_acc_id = $default_coa['grir_account'];
+                $credit_acc_id = $supplier['credit_account_id'];
+            }else{
+                $debit_acc_id = $supplier['debit_account_id'];
+                $credit_acc_id = $supplier['credit_account_id'];
+            }
 
             //ait provision code start
             $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
@@ -1635,7 +1628,7 @@ class BillTrackingService
                 'debit' => $billReceive->tax_amount + $billReceive->vat_amount,
                 'credit' => 0,
                 'narration' => 'AIT Provision',
-                'type' => 'po-bill-ait-provision',
+                'type' => 'service-bill-ait-provision',
                 'source' => $billReceive->id
             ];
             if($billReceive->vat_amount > 0){

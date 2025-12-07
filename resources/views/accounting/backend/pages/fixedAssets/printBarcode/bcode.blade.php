@@ -21,16 +21,27 @@
 </style>
 @endsection
 @section('main-content')
-<div id="printArea">
+<div id="printArea" style="text-align:center">
     @foreach($items as $key => $item)
-    <div style="width: 38mm;height: 38mm;text-align: center; margin-top: 13px; margin-left:10px;">
-        <div style="text-align:center;">
-            <div></div>
-            <div id="qrcode-{{$key}}" class="m-auto"></div>
-            <div style="text-align:left; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</div>
+        @if($key == 0)
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 20px; margin-left: 10px;">
+            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 20px">
+                <div></div>
+                <div id="qrcode-{{$key}}" class="m-auto"></div>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
+            </div>
         </div>
-    </div>
-    <div class="page-break" style=" margin-bottom: 15px;"></div>
+        @else 
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 15px; margin-left: 10px;">
+            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
+                <div></div>
+                <div id="qrcode-{{$key}}" class="m-auto"></div>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
+            </div>
+        </div>
+        @endif
+    
+    <div class="page-break" style="margin-top: 10px"></div>
     @endforeach
 </div>
 <button onClick="printMe('printArea')">Print</button>
@@ -42,11 +53,11 @@
 var items = <?=json_encode($items);?>;
 $(items).each(function(key){
     var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
-        width : 120,
-        height : 110
+        width : 200,
+        height : 200
     });
 
-    var cont = 'Typ#'+this.name;
+    var cont = 'Type#'+this.name;
     // if(this.asset_code){
         cont += '\nCode#'+this.asset_code;
     // }
@@ -57,13 +68,13 @@ $(items).each(function(key){
         cont += '\nBrnd#'+this.brand;
     // }
     // if(this.model){
-        cont += '\nMod#'+this.model;
+        cont += '\nModl#'+this.model;
     // }
     // if(this.vendor){
         // cont += '\nV#'+ this.vendor;
     // }
     // if(this.purchase_date){
-        // cont += '\nPur#'+this.purchase_date;
+        cont += '\nPurc#'+this.purchase_date;
     // }
     // if(this.assign_date){
         cont += '\nSt#'+this.assign_date;

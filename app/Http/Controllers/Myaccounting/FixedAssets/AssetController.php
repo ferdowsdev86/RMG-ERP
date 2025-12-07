@@ -243,29 +243,6 @@ class AssetController extends Controller
 
     public function dataTable(Request $request){
         // dd($request->all());
-        $unit_ids = auth()->user()->unit_permissions;
-        $unit_ids = explode(",", $unit_ids);
-        // dd($unit_ids);
-        $hr_floor_ids = [];
-        $prod_ids = "";
-        // if($request->filter){
-        //     $subj_name = isset(json_decode($request->filter)->subject_id) ? json_decode($request->filter)->subject_id : '';
-        //     $prod_name = isset(json_decode($request->filter)->product) ? json_decode($request->filter)->product : '';
-        //     $unit_name = isset(json_decode($request->filter)->unit_id) ? json_decode($request->filter)->unit_id : '';
-        //     if($subj_name){
-        //         $hr_floor_ids = DB::table('hr_floor')->where('hr_floor_name', 'like', '%'.$subj_name.'%')->pluck('hr_floor_id');
-        //     }
-
-        //     if($prod_name){
-        //         $prod_ids = DB::table('pms.products')->where('name', 'like', '%'.$prod_name.'%')->pluck('id');
-        //     }
-            
-        //     if($unit_name){
-        //         $unit_ids = DB::table('hr_unit')->where('hr_unit_short_name', 'like', '%'.$unit_name.'%')->pluck('hr_unit_id');
-        //     }
-        // }
-        // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
-        // dd($request->batch_no);
         $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
                 ->when($request->floor_id, function($q) use ($request){
                     $q->where('subject_id', $request->floor_id);
@@ -288,7 +265,6 @@ class AssetController extends Controller
                 ->when($request->assign_date && $request->assign_date_to, function($q) use ($request){
                     $q->whereBetween('assign_date', [$request->assign_date, $request->assign_date_to]);
                 })
-                // ->whereIn('unit_id', $unit_ids)
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){

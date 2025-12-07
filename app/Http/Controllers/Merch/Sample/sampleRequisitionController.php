@@ -428,6 +428,10 @@ class sampleRequisitionController extends Controller
                         $color = json_encode($colors);
                     }
                     $sizeJson = collect($order['sizes'])->where('size_qty', '>', 0)->values();
+                    $sizeForDb = '[]';
+                    if ($sizeJson && $sizeJson->count() > 0) {
+                        $sizeForDb = json_encode($sizeJson->toArray());
+                    }
                     $orderData = [
                         "order_id"          => $orderDataInsert,
                         "order_code"        => $od_code.$k,
@@ -458,7 +462,7 @@ class sampleRequisitionController extends Controller
                         "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
                         "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
                         "wash"              => isset($order['wash']) ? json_encode($order['wash']) : '',
-                        "size"              => $sizeJson,
+                        "size"              => $sizeForDb,
                         "remark"            => isset($order['remark']) ? $order['remark'] : '',
                         "log_history"       => SampleRequisition::LOG_HISTORY
                     ];
@@ -510,7 +514,10 @@ class sampleRequisitionController extends Controller
                         // encode
                         $color = json_encode($colors);
                     }
-
+                    $sizeForDb = '[]';
+                    if ($sizeJson && $sizeJson->count() > 0) {
+                        $sizeForDb = json_encode($sizeJson->toArray());
+                    }
                     $orderData = [
                         "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
                         "parent_order_id"   => isset($order['order_id']) ? $order['order_id'] : '',
@@ -537,7 +544,7 @@ class sampleRequisitionController extends Controller
                         "fa_code"           => isset($order['fa_code']) ? $order['fa_code'] : '',
                         "required_date"     => isset($order['required_date']) ? $order['required_date'] : '',
                         "wash"              => isset($order['wash']) ? json_encode($order['wash']) : '',
-                        "size"              => $sizeJson,
+                        "size"              => $sizeForDb,
                         "req_no"            => $newReqNo,
                         "remark"            => isset($order['remark']) ? $order['remark'] : '',
                         "tracking_status"   => 0,
@@ -729,8 +736,8 @@ class sampleRequisitionController extends Controller
     // sample requisition list
 
     public function list(){
-        $data["units"] = unit_by_id();
-        $data["buyers"] = buyer_by_id();
+        $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data["buyers"] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         return view("merch.sample.sample_requisition_list_new", compact('data'));
     }
 
@@ -868,22 +875,70 @@ class sampleRequisitionController extends Controller
     public function listSelect(Request $request)
     {
         $baseQry = DB::table("mr_sample_requisition as a")
-            ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
-            ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
+            // ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
+            // ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
             ->leftJoin("mr_style as c", "a.style", "c.stl_id")
-            ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
-            ->leftJoin("mr_article as art", "art.id", "a.artical")
+            // ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
+            // ->leftJoin("mr_article as art", "art.id", "a.artical")
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->select(
                 "a.*",
-                "u.hr_unit_short_name as unit",
-                "b.b_shortname as buyer",
+                // "u.hr_unit_short_name as unit",
+                // "b.b_shortname as buyer",
                 "c.stl_no",
-                "sp.sup_name",
-                "art.art_name",
+                // "sp.sup_name",
+                // "art.art_name",
                 "smp.sample_name",
             )
-            ->orderBy('req_id', 'desc');
+            ->whereIn('a.buyer', auth()->user()->buyer_permissions())
+            ->orderBy('req_id', 'desc')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('a.order_code', 'like', "%{$request->search}%")
+                ->orWhere('c.stl_no', "%{$request->search}%")
+                ->orWhere('a.req_no', 'like', "%{$request->search}%")
+                ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
+                ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
+                ->orWhere('a.quantity', "{$request->search}");
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'hr_unit_id':
+                                    $q->where('a.hr_unit_id', $value);
+                                    break;
+                                case 'order_code':
+                                    $q->where('a.order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'buyer':
+                                    $q->where('a.buyer', $value);
+                                    break;
+                                case 'stl_no':
+                                    $q->where('c.stl_no', 'like', "%{$value}%");
+                                    break;
+                                case 'req_no':
+                                    $q->where('a.req_no', 'like', "%{$value}%");
+                                    break;
+                                case 'requisition_date':
+                                    $q->where('a.requisition_date', 'like', "%{$value}%");
+                                    break;
+                                case 'sample_delevary_date':
+                                    $q->where('a.sample_delevary_date', 'like', "%{$value}%");
+                                    break;
+                                case 'quantity':
+                                    $q->where('a.quantity', "{$value}");
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }
+            });
 
         if ($request->per_page == 'All') {
             // clone the query for counting to avoid resetting builder

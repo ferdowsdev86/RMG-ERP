@@ -302,39 +302,6 @@
                     </h6>
                     <h5 style="font-weight: bold; margin: 0">Narration:</h5>
                     <h6 style="font-weight: normal">{{ entry.notes }}</h6>
-
-                    <table class="w-100 mt-5 text-center" style="table-layout: fixed">
-                      <tr>
-                        <td></td>
-                        <td>
-                          {{ entry.prepared_by?.name }}<br />
-                          <hr class="my-0" />
-                          Prepared by
-                        </td>
-                        <td></td>
-                        <td>
-                          <template v-if="entry.updated_by">
-                            {{ entry.updated_by.name }}
-                          </template>
-                          <template v-else><br /><br /></template>
-                          <hr class="my-0" />
-                          Updated by
-                        </td>
-                        <td></td>
-                        <td>
-                          <br /><br />
-                          <hr class="my-0" />
-                          Checked by
-                        </td>
-                        <td></td>
-                        <td>
-                          <br /><br />
-                          <hr class="my-0" />
-                          Received by
-                        </td>
-                        <td></td>
-                      </tr>
-                    </table>
                   </div>
                 </div>
               </div>

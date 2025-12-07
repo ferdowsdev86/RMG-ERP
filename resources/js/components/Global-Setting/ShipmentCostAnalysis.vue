@@ -318,8 +318,8 @@
                                                                 <td class="text-right">{{ numberFormat(order.label_acc_used_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.others_acc_used_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_acc_used_value,2) }}</td>
-                                                                <td class="text-right">{{ numberFormat(order.value_added_cost,2) }}</td>
-                                                                <td class="text-right">{{ numberFormat(order.total_wash_cost,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.post_value_added_cost,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.post_total_wash_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_used_value,2) }}</td>
                                                                 <td class="text-right"  :style="parseFloat(order.post_cost_cm) < 0 ? 'color:red;font-weight:bold;' : ''">{{ numberFormat(order.post_cost_cm,2) }}</td>
                                                             </tr>
@@ -449,8 +449,8 @@
                                                             <th class="text-right">{{ numberFormat(totals.total_acc_used_value,2) }}</th>
 
                                                             <!-- totals for value added, wash and total used -->
-                                                            <th class="text-right">{{ numberFormat(totals.value_added_cost,2) }}</th>
-                                                            <th class="text-right">{{ numberFormat(totals.total_wash_cost,2) }}</th>
+                                                            <th class="text-right">{{ numberFormat(totals.post_value_added_cost,2) }}</th>
+                                                            <th class="text-right">{{ numberFormat(totals.post_total_wash_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_used_value,2) }}</th>
 
                                                             <!-- post_cost_cm (leave blank) -->
@@ -562,6 +562,8 @@ export default {
             "label_acc_used_value",
             "others_acc_used_value",
             "total_acc_used_value",
+            "post_value_added_cost",
+            "post_total_wash_cost",
             "total_used_value",
             "post_cost_cm"
         ]

@@ -259,10 +259,14 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_wash_cost  = number_format($q->order_qty * ($wash_cost[$q->order_id] ?? 0),2,'.','');
             $q->total_costing_value = $q->total_fabric_costing_value + $q->total_acc_costing_value + $q->value_added_cost + $q->total_wash_cost;
             $q->total_pi_value = $q->total_fabric_pi_value + $q->total_acc_pi_value + $q->value_added_cost + $q->total_wash_cost;
-            $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->value_added_cost + $q->total_wash_cost;
+            
 
             $q->pre_costing_cm = $q->order_value - $q->total_costing_value;
             $q->pi_cm = $q->order_value - $q->total_pi_value;
+
+            $q->post_value_added_cost = number_format($q->shipped_qty * 0.6,2,'.','');
+            $q->post_total_wash_cost  = number_format($q->shipped_qty * ($wash_cost[$q->order_id] ?? 0),2,'.','');
+            $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->post_value_added_cost + $q->post_total_wash_cost;
             $q->post_cost_cm = $q->shipped_value - $q->total_used_value;
             return $q;
         });

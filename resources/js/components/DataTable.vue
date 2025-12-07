@@ -874,6 +874,8 @@ export default {
   },
   created() {
     this.columns = this.columns;
+    let fullUrl = window.location.href;
+    console.log(fullUrl);
   },
   computed: {},
   methods: {
@@ -1063,6 +1065,7 @@ export default {
     },
     async getListData(url) {
       const dataUrl = window.location.origin + this.dataUrl;
+      console.log(dataUrl, url);
       this.options.loader = true;
       this.options.responseData = [];
       this.options.meta = {};

@@ -255,7 +255,7 @@
                       </tr>
                       <tr v-for="item in batch.items">
                         <td>{{ item.asset_code }}</td>
-                        <td>{{ item.serial_number }}</td>
+                        <td>{{ item.mc_origin_serial }}</td>
                         <td>{{ item.model_no }}</td>
                         <td>{{ item.brand }}</td>
                         <td>{{ item.hr_floor_name }}</td>

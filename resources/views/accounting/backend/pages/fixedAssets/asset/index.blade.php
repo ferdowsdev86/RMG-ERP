@@ -5,7 +5,7 @@
 <div class="main-content">
     <div class="main-content-inner">
         @include('inc/message')
-        <asset-list />
+        <asset-list :attrs='@json($data)'></asset-list>
     </div>
 </div>
 

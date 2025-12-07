@@ -53,12 +53,12 @@
                   <th>Qty</th>
                   <th></th>
                   <th>Batch No</th>
-                  <th>Serial No</th>
                   <th>Model</th>
                   <th>Brand</th>
                   <th>Unit</th>
                   <th></th>
                   <th>Batch Item No</th>
+                  <th>Serial Number</th>
                   <th>Floor</th>
                   <th>Line No</th>
                 </tr>
@@ -105,9 +105,6 @@
                         {{ batch.batch_no }}
                       </td>
                       <td v-if="k === 0" :rowspan="batch.items.length">
-                        {{ batch.serial_no }}
-                      </td>
-                      <td v-if="k === 0" :rowspan="batch.items.length">
                         {{ batch.model_no }}
                       </td>
                       <td v-if="k === 0" :rowspan="batch.items.length">
@@ -118,6 +115,7 @@
                       </td>
                       <td>{{ k + 1 }}</td>
                       <td>{{ item.asset_code }}</td>
+                      <td>{{ item.mc_origin_serial }}</td>
                       <td>
                         {{
                           item.floor_id

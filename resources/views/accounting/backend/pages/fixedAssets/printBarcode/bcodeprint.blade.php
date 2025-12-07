@@ -23,13 +23,13 @@
 </head>
 <body>
 <!-- <body onload="window.print()"> -->
-<div style="width: 2in; margin: auto;">
+<div style="width: 50.8mm; margin: auto;" id="printArea">
     @foreach($items as $key => $item)
-    <div style="width: 2in;height: 2in;text-align: center; margin-top: 7px;">
-        <div style="width: 1.6in;height: 1.6in; display: flex;flex-direction: column;">
-            <div style="max-width: 1.6in; font-size: 10px; text-overflow: hidden">{{ $item->name }}</div>
+    <div style="width: 50.8mm;height: 50.8mm;text-align: center; margin-top: 7px;">
+        <div style="width: 40.64mm;height: 40.64mm; display: flex;flex-direction: column;">
+            <div style="max-width: 40.64mm; font-size: 10px; text-overflow: hidden">{{ $item->name }}</div>
             <div id="qrcode-{{$key}}" class="m-auto"></div>
-            <div style="max-width: 1.6in; overflow: hidden; font-size: 10px;">{{ $item->asset_code }}</div>
+            <div style="max-width: 40.64mm; overflow: hidden; font-size: 10px;">{{ $item->asset_code }}</div>
         </div>
     </div>
     <div class="page-break"></div>
@@ -81,6 +81,7 @@ window.onload = function() {
 window.onafterprint = function () {
     window.close();
 };
+
 </script>
 </body>
 </html>

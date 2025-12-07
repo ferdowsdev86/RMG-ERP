@@ -481,6 +481,7 @@ class sampleRequisitionController extends Controller
                         unset($bom['status']);
                         unset($bom['order_id']);
                         unset($bom['stl_id']);
+                        unset($bom['selectedItem']);
                         $bom['requisition_id'] = $reqData->req_id;
                         $insertBom[] = $bom;
                     }
@@ -566,6 +567,7 @@ class sampleRequisitionController extends Controller
                         $bom = is_array($value) ? $value : (array) $value;
                         unset($bom['status']);
                         unset($bom['order_id']);
+                        unset($bom['selectedItem']);
                         $bom['requisition_id'] = $reqData->req_id;
                         $insertBom[] = $bom;
                     }

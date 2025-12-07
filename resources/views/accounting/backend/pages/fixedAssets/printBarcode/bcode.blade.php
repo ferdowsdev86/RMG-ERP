@@ -16,49 +16,35 @@
         .page-break {
             page-break-before: always !important;
         }
+        .iq-top-navbar{display: none !important;}
     }
 </style>
 @endsection
 @section('main-content')
-<div class="main-content">
-    <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state no-print" id="breadcrumbs">
-            <ul class="breadcrumb">
-                <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="{{  route('pms.dashboard') }}">{{ __('Home') }}</a>
-                </li>
-                <li><a href="#">PMS</a></li>
-                <li class="active">Accounts</li>
-                <li class="active">{{__($title)}}</li>
-                <li class="top-nav-btn">
-                    <a href="javascript:history.back()" class="btn btn-danger btn-sm"><i class="las la-arrow-left"></i> Back</a>
-                </li>
-            </ul>
-        </div>
-
-        <div class="page-content">
-            <div class="panel panel-info mt-3">
-                <div class="panel-boby p-3">
-                    <div class="row pr-3" id="printArea">                        
-                        @foreach($items as $key => $item)
-                        <div class="col-md-12 text-center d-flex flex-column">
-                            <div>{{ $item->name }}</div>
-                            <div id="qrcode-{{$key}}" class="m-auto"></div>
-                            <div>{{ $item->asset_code }}</div>
-                        </div>
-                        <div class="page-break"></div>
-                        @endforeach
-                    </div>
-
-                    <a href="{{ url('accounting/print-fixed-asset-barcodes/'.$batch_id.'?product_id='.request()->product_id.'&print') }}" class="btn btn-primary btn-sm mt-3 no-print" id="printBtn">
-                        <i class="las la-print"></i> Print
-                    </a>
-                </div> 
+<div id="printArea" style="text-align:center">
+    @foreach($items as $key => $item)
+        @if($key == 0)
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 20px; margin-left: 10px;">
+            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 20px">
+                <div></div>
+                <div id="qrcode-{{$key}}" class="m-auto"></div>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
             </div>
         </div>
-    </div>
+        @else 
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 15px; margin-left: 10px;">
+            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
+                <div></div>
+                <div id="qrcode-{{$key}}" class="m-auto"></div>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
+            </div>
+        </div>
+        @endif
+    
+    <div class="page-break" style="margin-top: 10px"></div>
+    @endforeach
 </div>
+<button onClick="printMe('printArea')">Print</button>
 @endsection
 
 @section('page-script')
@@ -67,29 +53,32 @@
 var items = <?=json_encode($items);?>;
 $(items).each(function(key){
     var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
-        width : 100,
-        height : 100
+        width : 200,
+        height : 200
     });
 
-    var cont = 'Typ#'+this.name;
-    if(this.invoice_number){
-        cont += '\nInv#'+this.invoice_number;
-    }
-    if(this.brand){
+    var cont = 'Type#'+this.name;
+    // if(this.asset_code){
+        cont += '\nCode#'+this.asset_code;
+    // }
+    // if(this.invoice_number){
+        // cont += '\nInv#'+this.invoice_number;
+    // }
+    // if(this.brand){
         cont += '\nBrnd#'+this.brand;
-    }
-    if(this.model){
-        cont += '\nMod#'+this.model;
-    }
-    if(this.vendor){
-        cont += '\nV#'+ this.vendor;
-    }
-    if(this.purchase_date){
-        cont += '\nPur#'+this.purchase_date;
-    }
-    if(this.assign_date){
+    // }
+    // if(this.model){
+        cont += '\nModl#'+this.model;
+    // }
+    // if(this.vendor){
+        // cont += '\nV#'+ this.vendor;
+    // }
+    // if(this.purchase_date){
+        cont += '\nPurc#'+this.purchase_date;
+    // }
+    // if(this.assign_date){
         cont += '\nSt#'+this.assign_date;
-    }
+    // }
     /*if(this.serial_number){
         cont += '\nSl: '+ this.serial_number;
     }
@@ -99,5 +88,6 @@ $(items).each(function(key){
     //  + +'\nVendor: '+ (this.vendor ? this.vendor : 'N/A') +'\nPurc: '+this.purchase_date +'\nAssigned: '+this.assign_date +'\nSl: '+ (this.serial_number ? this.serial_number : 'N/A') +'\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
     qrcode.makeCode(cont);
 });
+
 </script>
 @endsection

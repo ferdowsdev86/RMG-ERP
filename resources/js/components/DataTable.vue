@@ -33,6 +33,10 @@
       </div>
     </div>
     <div class="row">
+      <template v-if="dataUrl.includes('asset-data')">
+        <label class="total-qty">Total Qty - {{ total_qty }}</label>
+      </template>
+
       <div class="col-sm-12 col-md-8">
         <div class="btn-group" role="group">
           <button
@@ -808,6 +812,7 @@ export default {
     return {
       baseUrl: window.location.origin,
       defaultOrder: "",
+      total_qty: 0,
       daterange: {
         from: "",
         to: "",
@@ -869,6 +874,8 @@ export default {
   },
   created() {
     this.columns = this.columns;
+    let fullUrl = window.location.href;
+    console.log(fullUrl);
   },
   computed: {},
   methods: {
@@ -1058,6 +1065,7 @@ export default {
     },
     async getListData(url) {
       const dataUrl = window.location.origin + this.dataUrl;
+      console.log(dataUrl, url);
       this.options.loader = true;
       this.options.responseData = [];
       this.options.meta = {};
@@ -1075,6 +1083,7 @@ export default {
           console.log(res);
           this.options.loader = false;
           this.options.responseData = res.data.data;
+          this.total_qty = this.options.responseData[0]?.total_qty;
           this.options.links = res.data.links;
           this.options.meta = res.data.meta;
         })
@@ -1389,5 +1398,15 @@ a.dropdown-item.btn:hover {
 }
 table#app-table tr th.sticky-left-col {
   z-index: 12;
+}
+.total-qty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: auto;
+  text-align: center;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: bold;
 }
 </style>

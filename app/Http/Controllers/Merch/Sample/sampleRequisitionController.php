@@ -34,7 +34,7 @@ class sampleRequisitionController extends Controller
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
 
-        $data = DB::table('cuttingedgedb.mr_sample_requisition as msr')
+        $data = DB::table('mr_sample_requisition as msr')
             ->select(
                 'msr.*',
                 'hu.hr_unit_short_name',
@@ -43,9 +43,9 @@ class sampleRequisitionController extends Controller
                 'mb.b_name',
                 'mst.sample_name'
             )
-            ->leftJoin('cuttingedgedb.hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
-            ->leftJoin('cuttingedgedb.mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
-            ->leftJoin('cuttingedgedb.mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
             ->whereBetween('msr.required_date', [$startDate, $endDate])
             
             // ---- REQUIRED SORTING ----

@@ -1,75 +1,107 @@
 <template>
   <div>
-    <div class="bg-white p-2">
-      <div class="row mb-3">
-        <div class="col-lg-2">
-          <div class="form-group has-float-label mb-0">
-            <v-select
-              v-model="filter.unit_id"
-              :options="units"
-              label="hr_unit_short_name"
-              :reduce="(hr_unit_short_name) => hr_unit_short_name.hr_unit_id"
-              placeholder="Choose Unit..."
-              id="unit"
-              @input="getUnitWiseFloors"
-            >
-            </v-select>
-            <label for="unit">Unit </label>
-          </div>
-        </div>
-        <div class="col-lg-2">
-          <div class="form-group has-float-label mb-0">
-            <v-select
-              v-model="filter.floor_id"
-              :options="unit_wise_floors"
-              label="hr_floor_name"
-              :reduce="(flr) => flr.hr_floor_id"
-              placeholder="Choose Floor..."
-              id="floor"
-            >
-            </v-select>
-            <label for="floor">Floor </label>
-          </div>
-        </div>
-        <div class="col-lg-2">
-          <div class="form-group has-float-label mb-0">
-            <v-select
-              v-model="filter.location_id"
-              :options="locations"
-              label="hr_location_name"
-              :reduce="(lc) => lc.hr_location_id"
-              placeholder="Choose Unit..."
-              id="location"
-            >
-            </v-select>
-            <label for="location">Location </label>
-          </div>
-        </div>
-        <div class="col-lg-2">
-          <div class="form-group has-float-label mb-0">
-            <v-select
-              v-model="filter.product_id"
-              :options="products"
-              label="name"
-              :reduce="(prod) => prod.id"
-              placeholder="Choose Product..."
-              id="product_id"
-            >
-            </v-select>
-            <label for="product_id">Product </label>
-          </div>
-        </div>
-        <div class="col-lg-2">
-          <button class="btn btn-primary btn-sm" @click="getNUK">
-            <i class="fa fa-search"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
     <div class="row">
       <div class="col-md-12">
         <div class="panel panel-info">
+          <div class="panel-body pb-0">
+            <div class="row">
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.unit_id"
+                    :options="units"
+                    label="hr_unit_short_name"
+                    :reduce="(hr_unit_short_name) => hr_unit_short_name.hr_unit_id"
+                    placeholder="Choose Unit..."
+                    id="unit"
+                    @input="getUnitWiseFloors"
+                  >
+                  </v-select>
+                  <label for="unit">Unit </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.floor_id"
+                    :options="unit_wise_floors"
+                    label="hr_floor_name"
+                    :reduce="(flr) => flr.hr_floor_id"
+                    placeholder="Choose Floor..."
+                    id="floor"
+                  >
+                  </v-select>
+                  <label for="floor">Floor </label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.location_id"
+                    :options="locations"
+                    label="hr_location_name"
+                    :reduce="(lc) => lc.hr_location_id"
+                    placeholder="Choose Unit..."
+                    id="location"
+                  >
+                  </v-select>
+                  <label for="location">Location </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.product_id"
+                    :options="products"
+                    label="name"
+                    :reduce="(prod) => prod.id"
+                    placeholder="Choose Product..."
+                    id="product_id"
+                  >
+                  </v-select>
+                  <label for="product_id">Product </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="text"
+                    class="form-control"
+                    v-model="filter.batch_no"
+                    id="batch_no"
+                  />
+                  <label for="batch_no">Batch Number</label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="filter.assign_date"
+                    id="assign_date"
+                  />
+                  <label for="assign_date">Assign Date From</label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="filter.assign_date_to"
+                    id="assign_date_to"
+                  />
+                  <label for="assign_date_to">Assign Date To</label>
+                </div>
+              </div>
+              <div class="col-lg-1">
+                <button class="btn btn-primary btn-sm" @click="getNUK">
+                  <i class="fa fa-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
           <div class="panel-body">
             <DataTable
               :dataUrl="dataUrl"
@@ -671,7 +703,7 @@ export default {
           type: "text",
           key: "batch",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
         },
@@ -780,10 +812,10 @@ export default {
         },
         {
           title: "Assign Date",
-          type: "daterange",
+          type: "text",
           key: "assign_date",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "100px",
@@ -821,6 +853,9 @@ export default {
         product_id: "",
         floor_id: "",
         line_id: "",
+        batch_no: "",
+        assign_date: "",
+        assign_date_to: "",
       },
     };
   },
@@ -831,8 +866,8 @@ export default {
     this.fetchLedgers();
     this.units = this.attrs.units;
     this.locations = Object.values(this.attrs.locations);
-    console.log(this.units);
-    console.log(this.locations);
+    //console.log(this.units);
+    //console.log(this.locations);
     this.products = this.attrs.products;
   },
   computed: {},
@@ -846,8 +881,15 @@ export default {
         "&product_id=" +
         this.filter.product_id +
         "&floor_id=" +
-        this.filter.floor_id;
-      this.$refs.inside.getListData();
+        this.filter.floor_id +
+        "&batch_no=" +
+        this.filter.batch_no +
+        "&assign_date=" +
+        this.filter.assign_date +
+        "&assign_date_to=" +
+        this.filter.assign_date_to;
+      //console.log(this.dataUrl);
+      this.$refs.inside.getListData(this.dataUrl);
     },
     getUnitWiseFloors() {
       this.unit_wise_floors = [];
@@ -856,10 +898,12 @@ export default {
         (el) => el.hr_floor_unit_id == this.filter.unit_id
       );
       this.unit_wise_floors = unit_wise_floors;
+      console.log(this.unit_wise_floors);
+      console.log(unit_wise_floors);
     },
     async dispose_item() {
       await axios.post(`/accounting/dispose-item`, this.disposeFields).then((rsp) => {
-        console.log(rsp);
+        //console.log(rsp);
         this.disposalModal = false;
         this.disposalModalLoader = false;
         this.getDepreciationData(
@@ -899,7 +943,7 @@ export default {
       });
     },
     async showBatchItem(row) {
-      console.log(row);
+      //console.log(row);
       this.batchDetailsModal = true;
       this.loader = true;
       await axios.get(`/accounting/asset/${row.id}`).then((response) => {

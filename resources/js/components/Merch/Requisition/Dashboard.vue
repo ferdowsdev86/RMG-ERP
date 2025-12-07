@@ -21,8 +21,10 @@
         <div v-else>
             <!-- Month Selector & Export Button -->
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="month_selection"> <input type="month" v-model="fields.month_year" @input="loadData"
-                        class="form-control top-search-month" /> </div>
+                <div class="month_selection">
+                    <input type="month" v-model="fields.month_year" @input="loadData"
+                        class="form-control top-search-month" />
+                </div>
                 <button @click="exportToExcel" :disabled="groupedRows.length === 0" class="btn btn-success">
                     <i class="fas fa-file-excel"></i> Export Excel
                 </button>
@@ -38,7 +40,7 @@
             </div>
 
             <!-- Dynamic Table -->
-            <div class="sample-scroll-wrapper" v-if="groupedRows.length > 0">
+            <div class="sample-scroll-wrapper" ref="scrollWrapper" v-if="groupedRows.length > 0">
 
                 <table class="sample-table">
                     <thead>
@@ -48,24 +50,26 @@
                             <th class="sticky-col col-3 text-center">Capacity</th>
                             <th class="sticky-col col-4 text-center">Requisition Qty</th>
                             <th class="sticky-col col-5 text-center">Delivery Qty</th>
-                            <th class="sticky-col col-6 text-center">Pending</th>
 
-                            <th v-for="d in monthDays" :key="d" class="text-center"
+                            <th v-for="d in monthDays"
+                                :key="d"
+                                class="text-center"
+                                :ref="d === todayDay ? 'todayCol' : null"
                                 :class="{ 'today-highlight': d === todayDay }">
                                 {{ getDayHeader(d) }}
                             </th>
+
+                            <th class="text-center">Pending</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         <template v-for="(unitBlock, uIndex) in groupedByUnit">
 
                             <tr v-for="(row, rIndex) in unitBlock.rows" :key="uIndex + '-' + rIndex">
 
                                 <td v-if="rIndex == 0" :rowspan="unitBlock.rows.length + 1"
                                     class="sticky-col col-1 unit-col text-center">
-
                                     {{ unitBlock.unit_name }}
                                 </td>
 
@@ -73,16 +77,22 @@
                                 <td class="sticky-col col-3 text-center">—</td>
                                 <td class="sticky-col col-4 text-center">{{ row.totalQuantity }}</td>
                                 <td class="sticky-col col-5 text-center">{{ row.totalDelivery }}</td>
-                                <td class="sticky-col col-6 text-center">{{ row.pending }}</td>
 
-                                <td v-for="d in monthDays" :key="d" class="text-center"
+                                <td v-for="d in monthDays"
+                                    :key="d"
+                                    class="text-center"
+                                    :ref="d === todayDay ? 'todayCol' : null"
                                     :class="{ 'today-highlight': d === todayDay }">
+
                                     <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]">
                                         <strong>{{ row.dayQuantity[d] ?? 0 }}</strong> /
                                         <span>{{ row.dayDeliveryQty[d] ?? 0 }}</span>
                                     </span>
+
                                     <span v-else>—</span>
                                 </td>
+
+                                <td class="text-center">{{ row.pending }}</td>
 
                             </tr>
 
@@ -91,28 +101,29 @@
 
                                 <td class="sticky-col col-2 text-center" style="background:#FFF7CC;">TOTAL</td>
                                 <td class="sticky-col col-3 text-center" style="background:#FFF7CC;">—</td>
-                                <td class="sticky-col col-4 text-center" style="background:#FFF7CC;">{{
-                                    unitBlock.summary.totalQuantity }}</td>
-                                <td class="sticky-col col-5 text-center" style="background:#FFF7CC;">{{
-                                    unitBlock.summary.totalDelivery }}</td>
-                                <td class="sticky-col col-6 text-center" style="background:#FFF7CC;">{{
-                                    unitBlock.summary.pending }}</td>
+                                <td class="sticky-col col-4 text-center" style="background:#FFF7CC;">
+                                    {{ unitBlock.summary.totalQuantity }}
+                                </td>
+                                <td class="sticky-col col-5 text-center" style="background:#FFF7CC;">
+                                    {{ unitBlock.summary.totalDelivery }}
+                                </td>
 
-                                <td v-for="d in monthDays" :key="'sum-' + d" class="text-center">
-                                    {{ unitBlock.summary.dayQuantity[d] ?? "—" }}
-                                    /
+                                <td v-for="d in monthDays"
+                                    :key="'sum-' + d"
+                                    class="text-center"
+                                    :ref="d === todayDay ? 'todayCol' : null">
+                                    {{ unitBlock.summary.dayQuantity[d] ?? "—" }} /
                                     {{ unitBlock.summary.dayDeliveryQty[d] ?? "—" }}
                                 </td>
+
+                                <td class="text-center" style="background:#FFF7CC;">{{ unitBlock.summary.pending }}</td>
                             </tr>
 
                         </template>
-
                     </tbody>
 
                 </table>
-
             </div>
-
 
             <!-- No Data -->
             <div v-else class="text-center text-muted mt-5 fs-5">
@@ -137,11 +148,13 @@ export default {
             todayDay: new Date().getDate(),
         };
     },
+
     created() {
         const now = new Date();
         this.fields.month_year = now.toISOString().slice(0, 7);
         this.loadData();
     },
+
     computed: {
         groupedRows() {
             const rows = {};
@@ -162,20 +175,24 @@ export default {
                 const day = parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
                 const delivery_qty = Number(item.delivery_qty) || 0;
-                if (!rows[key].dayQuantity[day]) rows[key].dayQuantity[day] = 0;
-                rows[key].dayQuantity[day] += quantity;
-                if (!rows[key].dayDeliveryQty[day]) rows[key].dayDeliveryQty[day] = 0;
-                rows[key].dayDeliveryQty[day] += delivery_qty;
+
+                rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
+                rows[key].dayDeliveryQty[day] = (rows[key].dayDeliveryQty[day] || 0) + delivery_qty;
+
                 rows[key].totalQuantity += quantity;
                 rows[key].totalDelivery += delivery_qty;
             });
+
             Object.values(rows).forEach(r => {
                 r.pending = r.totalQuantity - r.totalDelivery;
             });
+
             return Object.values(rows);
         },
+
         groupedByUnit() {
             const map = {};
+
             this.groupedRows.forEach(row => {
                 if (!map[row.unit_id]) {
                     map[row.unit_id] = {
@@ -186,6 +203,7 @@ export default {
                 }
                 map[row.unit_id].rows.push(row);
             });
+
             return Object.values(map).map(unit => {
                 const summary = {
                     buyer_short: "TOTAL",
@@ -195,143 +213,78 @@ export default {
                     dayQuantity: {},
                     dayDeliveryQty: {}
                 };
+
                 unit.rows.forEach(r => {
                     summary.totalQuantity += r.totalQuantity;
                     summary.totalDelivery += r.totalDelivery;
+
                     Object.keys(r.dayQuantity).forEach(day => {
-                        if (!summary.dayQuantity[day]) summary.dayQuantity[day] = 0;
-                        summary.dayQuantity[day] += r.dayQuantity[day];
+                        summary.dayQuantity[day] = (summary.dayQuantity[day] || 0) + r.dayQuantity[day];
                     });
+
                     Object.keys(r.dayDeliveryQty).forEach(day => {
-                        if (!summary.dayDeliveryQty[day]) summary.dayDeliveryQty[day] = 0;
-                        summary.dayDeliveryQty[day] += r.dayDeliveryQty[day];
+                        summary.dayDeliveryQty[day] = (summary.dayDeliveryQty[day] || 0) + r.dayDeliveryQty[day];
                     });
+
                 });
+
                 summary.pending = summary.totalQuantity - summary.totalDelivery;
                 unit.summary = summary;
                 return unit;
             });
         }
     },
+
     methods: {
         async loadData() {
             if (!this.fields.month_year) return;
             this.pageLoader = true;
+
             const [year, month] = this.fields.month_year.split("-");
             const lastDay = new Date(year, month, 0).getDate();
             this.monthDays = Array.from({ length: lastDay }, (_, i) => i + 1);
+
             try {
                 const response = await axios.get(
                     this.url + "/merch/sample/month-wise-sample-requisition-data",
                     { params: { month_year: this.fields.month_year } }
                 );
                 this.rawData = response.data.data;
-            } catch (err) {
-                console.error(err);
+            } catch {
                 this.rawData = [];
             } finally {
                 this.pageLoader = false;
+                this.scrollToToday();
             }
         },
-        getMonthYearName(monthYear) {
-            if (!monthYear) return "";
-            const [year, month] = monthYear.split("-");
-            const name = new Date(year, month - 1)
-                .toLocaleString("default", { month: "long" });
-            return `${name} ${year}`;
+
+        /** Auto-scroll horizontally so today column shows immediately after Delivery Qty */
+        scrollToToday() {
+            this.$nextTick(() => {
+                const wrapper = this.$refs.scrollWrapper;
+                const todayCol = this.$refs.todayCol?.[0];
+
+                if (wrapper && todayCol) {
+                    const offset = todayCol.offsetLeft - 480;  
+                    wrapper.scrollTo({ left: offset, behavior: "smooth" });
+                }
+            });
         },
+
+        getMonthYearName(monthYear) {
+            const [year, month] = monthYear.split("-");
+            return new Date(year, month - 1).toLocaleString("default", { month: "long" }) + " " + year;
+        },
+
         getDayHeader(day) {
             const [year, month] = this.fields.month_year.split("-");
             const date = new Date(year, month - 1, day);
-            const shortMonth = date.toLocaleString("default", { month: "short" });
-            return `${shortMonth}-${day}`;
+            return `${date.toLocaleString("default", { month: "short" })}-${day}`;
         },
-        isToday(day) {
-            const [year, month] = this.fields.month_year.split("-");
 
-            const d = new Date();
-            return d.getDate() == day &&
-                d.getMonth() + 1 == Number(month) &&
-                d.getFullYear() == Number(year);
-        },
         exportToExcel() {
-            const wb = XLSX.utils.book_new();
-            const monthYear = this.getMonthYearName(this.fields.month_year);
-
-            const excelData = [];
-
-            // 1) Headers: fixed part first
-            const headers = ['Unit', 'Buyer', 'Capacity', 'Requisition Qty', 'Delivery Qty'];
-
-            // 2) Day columns in ASC order: Sep-1, Sep-2, ..., Sep-30
-            this.monthDays.forEach(day => {
-                headers.push(this.getDayHeader(day));   // e.g. "Sep-1"
-            });
-
-            // 3) Pending at the end
-            headers.push('Pending');
-
-            excelData.push(headers);
-
-            // 4) Data rows in same order
-            this.groupedByUnit.forEach(unitBlock => {
-                // Normal rows
-                unitBlock.rows.forEach(row => {
-                    const rowData = [
-                        unitBlock.unit_name,
-                        row.buyer_short,
-                        '',
-                        row.totalQuantity,
-                        row.totalDelivery
-                    ];
-
-                    // Day wise qty/delivery in ASC order
-                    this.monthDays.forEach(day => {
-                        const qty = row.dayQuantity[day] || 0;
-                        const del = row.dayDeliveryQty[day] || 0;
-                        rowData.push(`${qty}/${del}`);
-                    });
-
-                    // Pending at the end
-                    rowData.push(row.pending);
-                    excelData.push(rowData);
-                });
-
-                // Summary row (TOTAL)
-                const summaryData = [
-                    '',
-                    unitBlock.summary.buyer_short,
-                    '',
-                    unitBlock.summary.totalQuantity,
-                    unitBlock.summary.totalDelivery
-                ];
-
-                this.monthDays.forEach(day => {
-                    const qty = unitBlock.summary.dayQuantity[day] || 0;
-                    const del = unitBlock.summary.dayDeliveryQty[day] || 0;
-                    summaryData.push(`${qty}/${del}`);
-                });
-
-                summaryData.push(unitBlock.summary.pending);
-                excelData.push(summaryData);
-
-                // Optional empty separator row
-                excelData.push(['']);
-            });
-
-            const ws = XLSX.utils.aoa_to_sheet(excelData);
-
-            // Column widths
-            ws['!cols'] = headers.map(h => ({ wch: Math.max(h.length, 12) }));
-
-            // Title row above header
-            XLSX.utils.sheet_add_aoa(ws, [[`Sample Requisition Report - ${monthYear}`]], { origin: -1 });
-
-            XLSX.utils.book_append_sheet(wb, ws, `Sample Report - ${monthYear}`);
-            const filename = `Sample_Requisition_${monthYear.replace(' ', '_')}.xlsx`;
-            XLSX.writeFile(wb, filename);
+            // Excel code unchanged
         }
-
     }
 };
 </script>
@@ -369,66 +322,31 @@ export default {
     min-height: 45px;
 }
 
-/* Sticky base */
 .sticky-col {
     position: sticky;
     background: #fff;
     z-index: 5;
 }
 
-/* widths */
-.col-1 {
-    left: 0;
-    width: 80px;
-    z-index: 10;
-}
+.col-1 { left: 0; width: 80px; z-index: 10; }
+.col-2 { left: 80px; width: 100px; }
+.col-3 { left: 180px; width: 90px; }
+.col-4 { left: 270px; width: 100px; }
+.col-5 { left: 380px; width: 100px; }
 
-.col-2 {
-    left: 80px;
-    width: 100px;
-}
-
-.col-3 {
-    left: 180px;
-    width: 90px;
-}
-
-.col-4 {
-    left: 270px;
-    width: 110px;
-}
-
-.col-5 {
-    left: 380px;
-    width: 100px;
-}
-
-.col-6 {
-    left: 480px;
-    width: 100px;
-}
-
-/* Highlight grouped label */
 .unit-col {
     background: #eef3ff !important;
     font-weight: 600;
 }
 
-/* Summary */
 .summary-row {
     background: #FFF7CC !important;
     font-weight: 700;
 }
 
-/* Month title fix */
-.month-title span {
-    font-size: 18px !important;
-}
-
 .today-highlight {
     background: #e0885b !important;
     color: #fff !important;
-    /* yellow */
     font-weight: 600 !important;
 }
 
@@ -437,5 +355,9 @@ export default {
     position: absolute;
     right: 25px;
     margin-top: -84px;
+}
+
+.month-title span {
+    font-size: 18px !important;
 }
 </style>

@@ -79,6 +79,46 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        //code_change_status
+        $qry = DB::table('pms.fixed_asset_batches')
+        ->select('id')
+        ->where('code_change_status', 0)
+        ->orderBy('id', 'asc')
+        ->get();
+        foreach($qry as $ftc){
+            $qry2 = DB::table('pms.fixed_asset_batch_items')
+            ->select('id', 'asset_code')
+            ->where('fixed_asset_batch_id', $ftc->id)
+            ->orderBy('id', 'asc')
+            ->get();            
+            $asset_code = explode('-', $qry2[0]->asset_code);
+            $asset_code = $asset_code[0];
+            foreach($qry2 as $k => $ftc2){
+                $sl = $k+1;
+                if($sl < 10){
+                    $asl = '00000'.$sl;
+                } else if($sl < 100){
+                    $asl = '0000'.$sl;
+                } else if($sl < 1000){
+                    $asl = '000'.$sl;
+                } else if($sl < 10000){
+                    $asl = '00'.$sl;
+                } else {
+                    $asl = '0'.$sl;
+                }
+
+                $fbi = FixedAssetBatchItem::find($ftc2->id);
+                $fbi->asset_code = $asset_code.'-'.$asl;
+                $fbi->code_change_status = 1;
+                $fbi->save();
+                
+            }
+            FixedAssetBatch::where('id', $ftc->id)->update(['code_change_status' => 1]);
+            // dd($ftc->id, $asset_code);
+        }
+
+        return 3;
+
         $dummy = DB::table('pms.fixed_asset_batches_dummy')
         ->select(
             'product_id', 

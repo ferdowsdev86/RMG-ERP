@@ -24,19 +24,19 @@
 <div id="printArea" style="text-align:center">
     @foreach($items as $key => $item)
         @if($key == 0)
-        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 20px; margin-left: 10px;">
-            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 20px">
-                <div></div>
-                <div id="qrcode-{{$key}}" class="m-auto"></div>
-                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
-            </div>
-        </div>
-        @else 
-        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 15px; margin-left: 10px;">
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 20px;">
             <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
                 <div></div>
                 <div id="qrcode-{{$key}}" class="m-auto"></div>
-                <p style="text-align: center; margin-top: 5px; font-size: 14px;">{{ $item->asset_code }}</p>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px; margin-left: -40px">{{ $item->asset_code }}</p>
+            </div>
+        </div>
+        @else 
+        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 15px;">
+            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
+                <div></div>
+                <div id="qrcode-{{$key}}" class="m-auto"></div>
+                <p style="text-align: center; margin-top: 5px; font-size: 14px; margin-left: -40px">{{ $item->asset_code }}</p>
             </div>
         </div>
         @endif
@@ -44,7 +44,8 @@
     <div class="page-break" style="margin-top: 10px"></div>
     @endforeach
 </div>
-<button onClick="printMe('printArea')">Print</button>
+<!-- <button onClick="printMe('printArea')">Print</button> -->
+<button onClick="window.print()" class="no-print my-5 btn btn-primary">Print</button>
 @endsection
 
 @section('page-script')
@@ -53,8 +54,8 @@
 var items = <?=json_encode($items);?>;
 $(items).each(function(key){
     var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
-        width : 200,
-        height : 200
+        width : 150,
+        height : 130
     });
 
     var cont = 'Type#'+this.name;

@@ -2602,10 +2602,10 @@ class OrderController extends Controller
                             'total_issue_qty' => $item->total_issue_qty,
                             'total_issue_price' => round($item->total_issue_price, 2),
                         ];
-                    }),
+                    })->values(),
                 ];
             });
-
+            // dd($getIssued);
             // dd($fabricInventory, $fabricOrder, $trimsInventory);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());

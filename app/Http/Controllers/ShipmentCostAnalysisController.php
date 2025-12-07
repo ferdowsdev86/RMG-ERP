@@ -76,6 +76,12 @@ class ShipmentCostAnalysisController extends Controller
 
         $orderIds = $shipmentData->pluck('order_id')->toArray();
 
+        $wash_cost = DB::table('mr_order_operation_n_cost')
+        ->whereIn('mr_order_entry_order_id',$orderIds)
+        ->where('mr_operation_opr_id',9)
+        ->pluck('unit_price','mr_order_entry_order_id')
+        ->toArray();
+
         $sales_contract_data = DB::table("mr_order_entry as o")
         ->leftJoin('mr_order_bom_other_costing as c', 'o.order_id', 'c.mr_order_entry_order_id')
         ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
@@ -164,7 +170,7 @@ class ShipmentCostAnalysisController extends Controller
             ];
         });
 
-        $order_data =  $shipmentData->map(function($q) use ($sales_contract_data,$order_item_data){
+        $order_data =  $shipmentData->map(function($q) use ($sales_contract_data,$order_item_data,$wash_cost){
             $q->agent_fob = $sales_contract_data[$q->order_id]->agent_fob ?? 0;
             $q->order_value =  number_format($q->agent_fob * $q->order_qty,2,'.','');
             $q->file_no = $sales_contract_data[$q->order_id]->file_no ?? null;
@@ -250,7 +256,7 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_acc_used_value = $q->zipper_acc_used_value + $q->thread_acc_used_value + $q->button_acc_used_value + $q->label_acc_used_value + $q->others_acc_used_value;
 
             $q->value_added_cost = number_format($q->order_qty * 0.6,2,'.','');
-            $q->total_wash_cost  = number_format($q->order_qty * 0.8,2,'.','');
+            $q->total_wash_cost  = number_format($q->order_qty * ($wash_cost[$q->order_id] ?? 0),2,'.','');
             $q->total_costing_value = $q->total_fabric_costing_value + $q->total_acc_costing_value + $q->value_added_cost + $q->total_wash_cost;
             $q->total_pi_value = $q->total_fabric_pi_value + $q->total_acc_pi_value + $q->value_added_cost + $q->total_wash_cost;
             $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->value_added_cost + $q->total_wash_cost;

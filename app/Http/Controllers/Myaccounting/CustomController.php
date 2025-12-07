@@ -79,6 +79,53 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $dummy = DB::table('pms.fixed_asset_batches_dummy')
+        ->select(
+            'product_id', 
+            'subject_id', 
+            'price',
+            DB::raw("GROUP_CONCAT(serial_number ORDER BY serial_number SEPARATOR ',') as serial_numbers")
+        )
+        ->where('serial_number', '!=', '')
+        ->groupBy('product_id', 'subject_id', 'price')
+        ->get();
+
+        $qry = DB::table('pms.fixed_asset_batches')
+        ->select(
+            'id',
+            'product_id', 
+            'subject_id', 
+            'price'
+        )
+        ->groupBy('product_id', 'subject_id', 'price')
+        ->orderBy('id', 'asc')
+        ->get();
+
+        // dd($dummy, $qry);
+        foreach($qry as $kk => $ftc){
+            foreach($dummy as $k => $dummy_ftc){
+                if($ftc->product_id == $dummy_ftc->product_id && $ftc->subject_id == $dummy_ftc->subject_id && $ftc->price == $dummy_ftc->price){
+                    $serial_numbers = explode(',', $dummy_ftc->serial_numbers);
+                    $items = FixedAssetBatchItem::where('fixed_asset_batch_id', $ftc->id)->get();
+                    // dd($serial_numbers, $items);
+                    foreach($items as $ik => $item){
+                        if(isset($serial_numbers[$ik])) {
+                            // dump($item->id.'-'.$serial_numbers[$ik]);
+                            $q = FixedAssetBatchItem::find($item->id);
+                            $q->mc_origin_serial = $serial_numbers[$ik];
+                            $q->save();
+
+                            DB::table('pms.fixed_asset_batches_dummy')
+                            ->where('product_id', $dummy_ftc->product_id)
+                            ->where('subject_id', $dummy_ftc->subject_id)
+                            ->where('price', $dummy_ftc->price)
+                            ->delete();
+                        }
+                    }
+                }
+            }
+        }
+        return 1;
         // $qry = DB::table('pms.fixed_asset_batches')->whereNull('major_category_id')->get();
         // foreach($qry as $ftc){
         //     $major_cat = explode('-', $ftc->batch);

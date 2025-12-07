@@ -107,16 +107,62 @@ class AssetController extends Controller
         //     ];
         // }
         // return $arr;
-        $units = unit_by_id();
+        $data['units'] = DB::table('pms.fixed_asset_batches as fab')
+            ->join('hr_unit as u', 'u.hr_unit_id', 'fab.unit_id')
+            ->select('u.hr_unit_id','u.hr_unit_name','u.hr_unit_short_name')
+            ->groupBy('fab.unit_id')
+            ->get()
+            ->toArray();
+        $data['locations'] = location_by_id();
+        $data['floors'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('hr_floor as p', 'b.subject_id', 'p.hr_floor_id')
+        ->select('p.hr_floor_id','p.hr_floor_name','p.hr_floor_unit_id')
+        ->where('b.subject_type', 'like', '%Floor%')
+        ->where('p.hr_floor_active', 1)
+        ->groupBy('b.subject_id')
+        ->get();
+        $data['lines'] = line_by_id();
+        $data['products'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('pms.products as p', 'b.product_id', 'p.id')
+        ->select('p.id','p.name')
+        ->distinct()
+        ->orderBy('p.name', 'asc')
+        ->get();
         // $products = DB::table('pms.fixed_asset_batches as fab')
         // ->join('pms.products as p', 'p.id', 'fab.');
-        return auth()->user()->canany(['Asset List']) ? view('accounting.backend.pages.fixedAssets.asset.index') : $this->backWithError('Unauthorized');
+        return auth()->user()->canany(['Asset List']) ? view('accounting.backend.pages.fixedAssets.asset.index', ['data' => $data]) : $this->backWithError('Unauthorized');
     }
 
     public function assetReport(){
-        $data['units'] = unit_by_id();
-        $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
-        $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
+        // $data['units'] = unit_by_id();
+        // $data['major_cats'] = DB::table('pms.asset_major_category')->get()->keyBy('code');
+        // $data['minor_cats'] = DB::table('pms.asset_minor_category')->get()->keyBy('code');
+
+        $data['major_categories'] = DB::table('pms.asset_major_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name")->get()->keyBy('id');
+        $data['minor_categories'] = DB::table('pms.asset_minor_category')->selectRaw("id,CONCAT('[',code,'] ',name) as name,major_category_id")->get()->keyBy('id');
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management')){
+            // $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $data['units'] = DB::table('pms.fixed_asset_batches as fab')
+                ->join('hr_unit as u', 'u.hr_unit_id', 'fab.unit_id')
+                ->select('u.hr_unit_id','u.hr_unit_name','u.hr_unit_short_name')
+                ->groupBy('fab.unit_id')
+                ->get()
+                ->toArray();
+            // DB::table('hr_unit')->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            array_unshift($data['units'], (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
+            $data['default_unit_id'] = -1;
+        }else{
+            $data['units'] = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
+            $data['default_unit_id'] = count($data['units']) > 0 ? collect($data['units'])->first()->hr_unit_id : null;
+        }
+        $data['floors'] = floor_by_id();
+        $data['lines'] = line_by_id();
+        $data['products'] = DB::table('pms.fixed_asset_batches as b')
+        ->leftJoin('pms.products as p', 'b.product_id', 'p.id')
+        ->select('p.id','p.name')
+        ->distinct()
+        ->get();
+
         return view('accounting.backend.pages.fixedAssets.asset.report', compact('data'));
     }
 
@@ -126,7 +172,7 @@ class AssetController extends Controller
         $data['type'] = 'error';
         try {
             $getProdBatch = DB::table('pms.fixed_asset_batches as fab')
-                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand')
+                ->select('fab.batch', 'fab.qty', 'fab.depreciation_start_date', 'fabi.asset_code', 'fabi.floor_id', 'fabi.line_id', 'f.hr_floor_name', 'l.hr_line_name', 'p.name', 'fab.model_no', 'fab.brand', 'fabi.mc_origin_serial')
                 ->join('pms.fixed_asset_batch_items as fabi', 'fab.id', 'fabi.fixed_asset_batch_id')
                 ->leftJoin('pms.products as p', 'fab.product_id', 'p.id')
                 
@@ -152,17 +198,19 @@ class AssetController extends Controller
     }
 
     public function assetReportData(Request $req){
-        // dd($req->all());
+        // dd($req->unit_id);
         $depreciationSub = DB::table('pms.fixed_asset_batch_item_depreciations')
         ->select('fixed_asset_batch_id', DB::raw("SUM(amount) as depreciation_amount"))
         ->groupBy('fixed_asset_batch_id');
 
         $qry = DB::table('pms.fixed_asset_batches as fab')
+        ->join('pms.asset_major_category as amc', 'amc.id', 'fab.major_category_id')
+        ->join('pms.asset_minor_category as amic', 'amic.id', 'fab.minor_category_id')
         ->join('pms.products as p', 'p.id', 'fab.product_id')
         ->leftJoinSub($depreciationSub, 'dep', function($join){
             $join->on('dep.fixed_asset_batch_id', '=', 'fab.id');
         })
-        ->when($req->unit_id, function($q) use($req){
+        ->when($req->unit_id && !in_array('-1', $req->unit_id), function($q) use($req){
             $q->whereIn('fab.unit_id', $req->unit_id);
         })
         ->when($req->major_category_id, function($q) use($req){
@@ -176,6 +224,8 @@ class AssetController extends Controller
         })
         ->select(
             'fab.product_id', 
+            'amc.name as major_category', 
+            'amic.name as minor_category', 
             'fab.batch',
             'p.name',
             'fab.depreciation_rate as rate',
@@ -193,39 +243,28 @@ class AssetController extends Controller
 
     public function dataTable(Request $request){
         // dd($request->all());
-        $unit_ids = auth()->user()->unit_permissions;
-        $unit_ids = explode(",", $unit_ids);
-        // dd($unit_ids);
-        $hr_floor_ids = [];
-        $prod_id = "";
-        if($request->filter){
-            $subj_name = isset(json_decode($request->filter)->subject_id) ? json_decode($request->filter)->subject_id : '';
-            $prod_name = isset(json_decode($request->filter)->product) ? json_decode($request->filter)->product : '';
-            $unit_name = isset(json_decode($request->filter)->unit_id) ? json_decode($request->filter)->unit_id : '';
-            if($subj_name){
-                $hr_floor_ids = DB::table('hr_floor')->where('hr_floor_name', 'like', '%'.$subj_name.'%')->pluck('hr_floor_id');
-            }
-
-            if($prod_name){
-                $prod_qry = DB::table('pms.products')->where('name', $prod_name)->first();
-                $prod_id = $prod_qry ? $prod_qry->id : "";
-            }
-            
-            if($unit_name){
-                $unit_ids = DB::table('hr_unit')->where('hr_unit_short_name', 'like', '%'.$unit_name.'%')->pluck('hr_unit_id');
-            }
-            // dd($hr_floor_ids, $unit_ids, $unit_name);
-        }
-        // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
-
         $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
-                ->when($hr_floor_ids, function($q) use ($hr_floor_ids){
-                    $q->whereIn('subject_id', $hr_floor_ids);
+                ->when($request->floor_id, function($q) use ($request){
+                    $q->where('subject_id', $request->floor_id);
                 })
-                ->when($prod_id, function($q) use ($prod_id){
-                    $q->where('product_id', $prod_id);
+                ->when($request->product_id, function($q) use ($request){
+                    $q->where('product_id', $request->product_id);
                 })
-                ->whereIn('unit_id', $unit_ids)
+                ->when($request->location_id, function($q) use ($request){
+                    $q->where('hr_location_id', $request->location_id);
+                })
+                ->when($request->unit_id, function($q) use ($request){
+                    $q->where('unit_id', $request->unit_id);
+                })
+                ->when($request->batch_no, function($q) use ($request){
+                    $q->where('batch', $request->batch_no);
+                })
+                ->when($request->assign_date, function($q) use ($request){
+                    $q->where('assign_date', $request->assign_date);
+                })
+                ->when($request->assign_date && $request->assign_date_to, function($q) use ($request){
+                    $q->whereBetween('assign_date', [$request->assign_date, $request->assign_date_to]);
+                })
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -244,10 +283,10 @@ class AssetController extends Controller
                 ->when($request->filled('filter'), function ($q) use ($request) {
                     $filter = json_decode($request->filter, true);
                     if ($filter) {
-                        foreach ($filter as $name => $value) {
-                            $value = trim($value);
-                            if (!empty($value)) {
-                                switch ($name) {
+                        // foreach ($filter as $name => $value) {
+                        //     $value = trim($value);
+                        //     if (!empty($value)) {
+                        //         switch ($name) {
                                     // case 'order_consumption_code':
                                     //     $q->where('order_code','LIKE',"%". $value."%");
                                     //     break;
@@ -277,9 +316,9 @@ class AssetController extends Controller
                                     //         $s->where('stl_no', 'like', "%{$value}%");
                                     //     });
                                     //     break;
-                                }
-                            }
-                        }
+                        //         }
+                        //     }
+                        // }
                     }
                 })
                 ->when($request->filled('range'),function($q) use ($request){
@@ -301,9 +340,10 @@ class AssetController extends Controller
         }
 
         $perPage = $request->input('per_page', 15);
+        $total_qty = $query->sum('qty');
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
 
-        $results->getCollection()->transform(function ($batch) {
+        $results->getCollection()->transform(function ($batch) use($total_qty){
             // dd($batch);
             // Add custom accessor fields to the existing model attributes
             $batch->item_depreciations_total_amount = number_format($batch->item_depreciations_total_amount,2,'.','');
@@ -311,6 +351,8 @@ class AssetController extends Controller
             $batch->current_amount = number_format($batch->value - $batch->item_depreciations_total_amount,2,'.','');
             $batch->item_depreciations_current_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
             $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
+            $batch->total_qty = $total_qty;
+            $batch->mc_origin_serial = $batch->mc_origin_serial;
             return $batch;
         });
         return new QueryBuilderBaseDataTableCollection($results);
@@ -463,6 +505,7 @@ class AssetController extends Controller
         $items = FixedAssetBatchItem::with('depreciations')->where('fixed_asset_batch_id',$id)->get()->map(function($q){
             $q->item_depreciations_total_amount = number_format($q->item_depreciations_total_amount,2,'.','');
             $q->current_value = number_format($q->asset_value - $q->item_depreciations_total_amount,2,'.','');
+            $q->mc_origin_serial = $q->mc_origin_serial;
             return $q;
         });
         return response()->json($items);

@@ -3,6 +3,105 @@
     <div class="row">
       <div class="col-md-12">
         <div class="panel panel-info">
+          <div class="panel-body pb-0">
+            <div class="row">
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.unit_id"
+                    :options="units"
+                    label="hr_unit_short_name"
+                    :reduce="(hr_unit_short_name) => hr_unit_short_name.hr_unit_id"
+                    placeholder="Choose Unit..."
+                    id="unit"
+                    @input="getUnitWiseFloors"
+                  >
+                  </v-select>
+                  <label for="unit">Unit </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.floor_id"
+                    :options="unit_wise_floors"
+                    label="hr_floor_name"
+                    :reduce="(flr) => flr.hr_floor_id"
+                    placeholder="Choose Floor..."
+                    id="floor"
+                  >
+                  </v-select>
+                  <label for="floor">Floor </label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.location_id"
+                    :options="locations"
+                    label="hr_location_name"
+                    :reduce="(lc) => lc.hr_location_id"
+                    placeholder="Choose Unit..."
+                    id="location"
+                  >
+                  </v-select>
+                  <label for="location">Location </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <v-select
+                    v-model="filter.product_id"
+                    :options="products"
+                    label="name"
+                    :reduce="(prod) => prod.id"
+                    placeholder="Choose Product..."
+                    id="product_id"
+                  >
+                  </v-select>
+                  <label for="product_id">Product </label>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="text"
+                    class="form-control"
+                    v-model="filter.batch_no"
+                    id="batch_no"
+                  />
+                  <label for="batch_no">Batch Number</label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="filter.assign_date"
+                    id="assign_date"
+                  />
+                  <label for="assign_date">Assign Date From</label>
+                </div>
+              </div>
+              <div class="col-lg-1 pr-0">
+                <div class="form-group has-float-label mb-0">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="filter.assign_date_to"
+                    id="assign_date_to"
+                  />
+                  <label for="assign_date_to">Assign Date To</label>
+                </div>
+              </div>
+              <div class="col-lg-1">
+                <button class="btn btn-primary btn-sm" @click="getNUK">
+                  <i class="fa fa-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
           <div class="panel-body">
             <DataTable
               :dataUrl="dataUrl"
@@ -253,6 +352,7 @@
                             <tr class="text-center sticky-header">
                               <th>SL</th>
                               <th>Batch Item Code</th>
+                              <th>Serial Number</th>
                               <th>Asset Value (BDT)</th>
                               <th>Depreciate Value (BDT)</th>
                               <th>Written Down Value (BDT)</th>
@@ -267,6 +367,7 @@
                             <tr v-for="(item, i) in batchDetails.items" :key="i">
                               <td class="text-center">{{ i + 1 }}</td>
                               <td class="text-center">{{ item.asset_code }}</td>
+                              <td class="text-center">{{ item.mc_origin_serial }}</td>
                               <td class="text-right">
                                 {{ numberFormat(item.asset_value) }}
                               </td>
@@ -306,11 +407,29 @@
                                 >
                               </td>
                               <td>
-                                <v-select v-if="typeof floors[batchDetails.unit_id] !== 'undefined'" v-model="item.floor_id" :options="Object.values(floors[batchDetails.unit_id])" :reduce="(floor) => floor.id" label="name" placeholder="Choose..."  :id="'item-floor'+i">
+                                <v-select
+                                  v-if="
+                                    typeof floors[batchDetails.unit_id] !== 'undefined'
+                                  "
+                                  v-model="item.floor_id"
+                                  :options="Object.values(floors[batchDetails.unit_id])"
+                                  :reduce="(floor) => floor.id"
+                                  label="name"
+                                  placeholder="Choose..."
+                                  :id="'item-floor' + i"
+                                >
                                 </v-select>
                               </td>
                               <td>
-                                <v-select v-if="typeof lines[item.floor_id] !== 'undefined'" v-model="item.line_id" :options="Object.values(lines[item.floor_id])" :reduce="(line) => line.id" label="name" placeholder="Choose..."  :id="'item-line'+i">
+                                <v-select
+                                  v-if="typeof lines[item.floor_id] !== 'undefined'"
+                                  v-model="item.line_id"
+                                  :options="Object.values(lines[item.floor_id])"
+                                  :reduce="(line) => line.id"
+                                  label="name"
+                                  placeholder="Choose..."
+                                  :id="'item-line' + i"
+                                >
                                 </v-select>
                               </td>
                               <td>
@@ -540,6 +659,7 @@
   </div>
 </template>
 <script>
+import { filter } from "lodash";
 import DataTable from "../../DataTable.vue";
 export default {
   name: "CWIPToAsset",
@@ -583,7 +703,7 @@ export default {
           type: "text",
           key: "batch",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
         },
@@ -592,7 +712,7 @@ export default {
           type: "text",
           key: "unit_id",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "100px",
@@ -603,7 +723,7 @@ export default {
           type: "text",
           key: "hr_location_id",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "100px",
@@ -614,7 +734,7 @@ export default {
           type: "text",
           key: "product",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "100px",
@@ -685,17 +805,17 @@ export default {
           type: "text",
           key: "subject_id",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "90px",
         },
         {
           title: "Assign Date",
-          type: "daterange",
+          type: "text",
           key: "assign_date",
           isVisible: true,
-          isFilter: true,
+          isFilter: false,
           orderable: true,
           textAlign: "center",
           width: "100px",
@@ -714,6 +834,9 @@ export default {
       units: [],
       floors: [],
       lines: [],
+      unit_wise_floors: [],
+      locations: [],
+      products: [],
       cwip_ledgers: [],
       asset_ledgers: [],
       batchDetailsModal: false,
@@ -724,18 +847,63 @@ export default {
       depreciateLoader: false,
       depcreciateModal: false,
       depreciateData: {},
+      filter: {
+        unit_id: "",
+        location_id: "",
+        product_id: "",
+        floor_id: "",
+        line_id: "",
+        batch_no: "",
+        assign_date: "",
+        assign_date_to: "",
+      },
     };
   },
+  props: ["attrs"],
   created() {
     this.fetchUnits();
     this.fetchFloorLine();
     this.fetchLedgers();
+    this.units = this.attrs.units;
+    this.locations = Object.values(this.attrs.locations);
+    //console.log(this.units);
+    //console.log(this.locations);
+    this.products = this.attrs.products;
   },
   computed: {},
   methods: {
+    getNUK() {
+      this.dataUrl =
+        "/accounting/asset-data?asset-data&unit_id=" +
+        this.filter.unit_id +
+        "&location_id=" +
+        this.filter.location_id +
+        "&product_id=" +
+        this.filter.product_id +
+        "&floor_id=" +
+        this.filter.floor_id +
+        "&batch_no=" +
+        this.filter.batch_no +
+        "&assign_date=" +
+        this.filter.assign_date +
+        "&assign_date_to=" +
+        this.filter.assign_date_to;
+      //console.log(this.dataUrl);
+      this.$refs.inside.getListData(this.dataUrl);
+    },
+    getUnitWiseFloors() {
+      this.unit_wise_floors = [];
+      console.log(this.attrs.floors);
+      let unit_wise_floors = this.attrs.floors.filter(
+        (el) => el.hr_floor_unit_id == this.filter.unit_id
+      );
+      this.unit_wise_floors = unit_wise_floors;
+      console.log(this.unit_wise_floors);
+      console.log(unit_wise_floors);
+    },
     async dispose_item() {
       await axios.post(`/accounting/dispose-item`, this.disposeFields).then((rsp) => {
-        console.log(rsp);
+        //console.log(rsp);
         this.disposalModal = false;
         this.disposalModalLoader = false;
         this.getDepreciationData(
@@ -746,19 +914,17 @@ export default {
       });
     },
     async updateLineFloor(item) {
-      $('.app-loader').show();
+      $(".app-loader").show();
       await axios.post(`/accounting/update-floor-line`, item).then((rsp) => {
-        $('.app-loader').hide();
-        $.notify(rsp.data.message, rsp.data.type)
+        $(".app-loader").hide();
+        $.notify(rsp.data.message, rsp.data.type);
       });
     },
     async fetchUnits() {
-      this.units = [];
+      /*this.units = [];
       await axios.get(`/accounting/unit-list`).then((response) => {
         this.units = response.data;
-        // const unitColumn = this.columns.find(column => column.key === 'unit_id');
-        // unitColumn.options = response.data;
-      });
+      });*/
     },
     async fetchFloorLine() {
       this.floors = [];
@@ -777,7 +943,7 @@ export default {
       });
     },
     async showBatchItem(row) {
-      console.log(row);
+      //console.log(row);
       this.batchDetailsModal = true;
       this.loader = true;
       await axios.get(`/accounting/asset/${row.id}`).then((response) => {

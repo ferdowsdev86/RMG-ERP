@@ -482,7 +482,7 @@ class CWIPtoAssetController extends Controller
 
     public function floor_line_list()
     {
-        $data['floor_list'] = DB::table('hr_floor')->where('hr_floor_unit_id','<>',5)->select('hr_floor_unit_id as unit_id', 'hr_floor_id as id','hr_floor_name as name')->get()->groupBy('unit_id');
+        $data['floor_list'] = DB::table('hr_floor')->where('hr_floor_unit_id','<>',5)->where('hr_floor_active', 1)->select('hr_floor_unit_id as unit_id', 'hr_floor_id as id','hr_floor_name as name')->get()->groupBy('unit_id');
         $data['line_list'] = DB::table('hr_line')->where('hr_line_unit_id','<>',5)->select('hr_line_unit_id as unit_id', 'hr_line_floor_id as floor_id', 'hr_line_id as id','hr_line_name as name')->get()->groupBy('floor_id');
         return response()->json($data);
     }

@@ -664,7 +664,7 @@ class sampleRequisitionController extends Controller
         $data["buyers"]       = DB::table('mr_buyer')->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
         $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
-        $data["articles"]     = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
+        $data["articles"]     = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
         $data["items"]        = DB::table('mr_cat_item')
                                 ->select('id', 'item_name')
                                 ->get();
@@ -777,6 +777,7 @@ class sampleRequisitionController extends Controller
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
             ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
             ->leftJoin("mr_style as c", "a.style", "c.stl_id")
+            ->leftJoin("mr_brand as bra", "c.mr_brand_br_id", "bra.br_id")
             ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
             ->leftJoin("mr_article as art", "art.id", "a.artical")
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
@@ -790,6 +791,7 @@ class sampleRequisitionController extends Controller
                 "b.b_shortname as buyer",
                 "b.b_id",
                 "c.stl_no",
+                "bra.br_name",
                 "c.gender",
                 'prod.prd_type_name as item',
                 "sp.sup_name",
@@ -2555,15 +2557,35 @@ class sampleRequisitionController extends Controller
                 $ordStl = json_decode($ord);
                 $ordId = $ordStl->order_id;
                 $stlId = $ordStl->style_id;
-
+                // bom info
+                $bomInfo = $orderWiseBOM[$ordId]??[];
+                $items = collect($bomInfo);
+                $existingIds = $items->pluck('item_id')->unique()->toArray();
+                $fabricItems = [23,739,227];
+                $trimsItems = [
+                    26 => "Zipper",
+                    167 => "Thread",
+                    203 => "Button",
+                ];
+                if (!array_intersect($fabricItems, $existingIds)) {
+                    $this->pushItem($items, $ordId, 23, 'Shell', 1);
+                }
+                
+                $trimItemIds = array_keys($trimsItems);
+                foreach ($trimItemIds as $key => $id) {
+                    if(!in_array($id, $existingIds)) {
+                        $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
+                    }
+                }
                 $order_info[$ordId] = [
                     'order_id' => $ordId,
                     'sizes' => isset($orderWisePoSize[$ordId])?$orderWisePoSize[$ordId]:($stlWiseSize[$stlId]??[]),
                     'wash_info' => $stlWiseWash[$stlId]??[],
-                    'bom_info' => $orderWiseBOM[$ordId]??[],
+                    'bom_info' => $items->values()->all(),
                     'sup_info' => $orderWiseSupInfo[$ordId]??[]
                 ];
             }
+            // dd($items->values()->all());
             $data['type'] = 'success';
             $data['values'] = $order_info;
         } catch (\Exception $e) {
@@ -2571,6 +2593,24 @@ class sampleRequisitionController extends Controller
         }
         // dd($data['values']);
         return response()->json($data);
+    }
+
+    protected function pushItem(&$items, $orderId, $itemId, $itemName, $catId = 1)
+    {
+        $items->push((object)[
+            'order_id'         => $orderId,
+            'item_name'        => $itemName,
+            'item_id'          => $itemId,
+            'bom_id'           => 0,
+            'item_description' => '',
+            'sup_id'           => null,
+            'art_id'           => null,
+            'cat_id'           => $catId,
+            'total_consumption'=> 0,
+            'status'           => false,
+            'in_house_status'  => '',
+            'hand_over_date'   => '',
+        ]);
     }
 
     public function styleOtherData(Request $request)
@@ -2670,6 +2710,7 @@ class sampleRequisitionController extends Controller
         // dd($request->all());
         $data['type'] = 'error';
         try {
+            $ordId = $request->order_id;
             $unitId = $request->unit_id;
             $units = [
                 1 => 'mbm',
@@ -2752,11 +2793,30 @@ class sampleRequisitionController extends Controller
                 ->where('p.mr_order_entry_order_id', $request->order_id)
                 ->groupBy('p.mr_order_entry_order_id', 'pz.mr_product_pallete_name')
                 ->get();
+            // bom info
+            $items = collect($getBOM);
+            $existingIds = $items->pluck('item_id')->unique()->toArray();
+                $fabricItems = [23,739,227];
+                $trimsItems = [
+                    26 => "Zipper",
+                    167 => "Thread",
+                    203 => "Button",
+                ];
+                if (!array_intersect($fabricItems, $existingIds)) {
+                    $this->pushItem($items, $ordId, 23, 'Shell', 1);
+                }
+                
+                $trimItemIds = array_keys($trimsItems);
+                foreach ($trimItemIds as $key => $id) {
+                    if(!in_array($id, $existingIds)) {
+                        $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
+                    }
+                }
             $style_info = [
                 'stl_info' => $stlInfo,
                 'sizes' => (isset($orderWisePoSize) && count($orderWisePoSize) > 0)?$orderWisePoSize:($stlWiseSize??[]),
                 'wash_info' => $stlWiseWash??[],
-                'bom_info' => $getBOM??[],
+                'bom_info' => $items->values()->all(),
                 'sup_info' => $stlWiseSupInfo??[]
             ];
             $data['type'] = 'success';

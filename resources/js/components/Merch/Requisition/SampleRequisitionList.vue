@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="card">
+    <!-- <div class="card">
       <div class="card-header">
         <h3 class="card-title mb-0 font-weight-bold">Sample Requisition</h3>
       </div>
@@ -139,12 +139,12 @@
                             <a @click="viewData(dt.req_no)" class="dropdown-item">
                               <i class="fa fa-eye"></i> View
                             </a>
-                            <!-- <a
+                            <a
                               :href="`/merch/sample/sample_requisition/edit/${dt.req_no}`"
                               class="dropdown-item"
                             >
                               <i class="fa fa-edit"></i> Edit
-                            </a> -->
+                            </a>
                             <a @click="tnaData(dt)" class="dropdown-item">
                               <i class="fa fa-sitemap"></i> TNA
                             </a>
@@ -158,6 +158,16 @@
             </div>
           </div>
         </div>
+      </div>
+    </div> -->
+    <div class="panel">
+      <div class="panel-body">
+        <DataTable
+            :dataUrl="dataUrl"
+            :columns="columns"
+            ref="inside"
+            :exports="exports"
+        />
       </div>
     </div>
     <div
@@ -197,7 +207,7 @@
                     class="form-control"
                     v-model="updateField.delivery_qty"
                   />
-                  <label for="delivery_qty">Delivery Qty</label>
+                  <label for="delivery_qty"> Qty</label>
                 </div>
               </div>
             </div>
@@ -209,7 +219,7 @@
                     class="form-control"
                     v-model="updateField.delivery_date"
                   />
-                  <label for="delivery_date">Delivery Date</label>
+                  <label for="delivery_date"> Date</label>
                 </div>
               </div>
             </div>
@@ -581,7 +591,7 @@
                                   </thead>
                                   <tbody>
                                     <template  v-for="(stage, idx) in stagesArray">
-                                    <tr :key="stage.key"  class="text-center" v-if="['Material Collection','Goods Collection','Pattern Collection','Buyer Submission'].includes(stage.name)">
+                                    <tr :key="stage.key"  class="text-center" v-if="['Material Collection','Goods Collection','Pattern Collection', 'Sewing','Buyer Submission'].includes(stage.name)">
                                       <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
                                       <td class="font-weight-bold text-center">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
                                       <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
@@ -658,6 +668,7 @@
 </template>
 
 <script>
+import DataTable from '../../DataTable.vue';
 export default {
   name: "SampleRequisitionList",
   props: ["attributes"],
@@ -682,12 +693,12 @@ export default {
       tnaLoader:false,
       isSmall: false,
       stages: [
-        "Goods Collection",
+        // "Goods Collection",
         "Pattern Collection",
         "Sewing",
-        "Send To Wash",
-        "Receive From Wash",
-        "Finishing",
+        // "Send To Wash",
+        // "Receive From Wash",
+        // "Finishing",
         "Buyer Submission",
       ],
       delivery_status: [
@@ -712,7 +723,7 @@ export default {
         req_id: "",
       },
       checkAll: false,
-      dataUrl: "requisition",
+      // dataUrl: "requisition",
       errorMsg: "",
       radioType: false,
       radioSelectedOrderId: null,
@@ -722,12 +733,186 @@ export default {
         unit_id: "",
         buyer_id: "",
       },
+      dataUrl: "/merch/sample/sample_requisition_listcollect",
+      columns: [
+        {
+            title: "SL",
+            type: "sl",
+            key: "sl",
+            isVisible: true,
+            orderable: true,
+            textAlign: 'center'
+        },
+        {
+            title: "Sample No",
+            type: "text",
+            key: "req_no",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '120px',
+        },
+        {
+            title: "Order No",
+            type: "text",
+            key: "order_code",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            // render: this.renderOrderNo,
+            stickyLeft: true,
+        },
+        {
+            title: "Unit",
+            type: "select",
+            options: [],
+            key: "hr_unit_id",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '80px',
+            render: row => this.attributes.units[row.hr_unit_id]
+        },
+        {
+            title: "Buyer",
+            type: "select",
+            options: [],
+            key: "buyer",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '80px',
+            render: row => this.attributes.buyers[row.buyer]
+        },
+        {
+            title: "Style",
+            type: "text",
+            key: "stl_no",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+        },
+        {
+            title: "Req. Qty",
+            type: "text",
+            key: "quantity",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '60px',
+        },
+        {
+            title: "Req. Date",
+            type: "text",
+            key: "requisition_date",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '90px',
+        },
+        {
+            title: "Delivery Qty",
+            type: "text",
+            key: "delivery_qty",
+            isVisible: true,
+            isFilter: false,
+            orderable: true,
+            textAlign: 'center',
+            width: '90px',
+        },
+        {
+            title: "Delivery Date",
+            type: "text",
+            key: "sample_delevary_date",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '90px',
+        },
+        {
+            title: "Status",
+            type: "custom-html",
+            key: "tracking_status",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            render: this.renderSampleStatus
+        },
+        {
+            title: "Action",
+            type: "action",
+            key: "actions",
+            isVisible: true,
+            orderable: false,
+            componentName: "action-button",
+            textAlign: 'center',
+            actions: [
+              {
+                  label: "Good Requisition",
+                  icon: "fa fa-reply",
+                  url: row => `production/raw-material/foc-requisitions/create?rq=${row.req_id}`,
+                  target: "_blank",
+                  disabled: row => {
+                    return false;
+                  }
+              },
+              {
+                  label: "Status Update",
+                  icon: "fa fa-upload",
+                  action: this.statusUpdate,
+                  disabled: row => {
+                      if (row.tracking_status == 1) {
+                          return true;
+                      } else {
+                          return false;
+                      }
+                  }
+              },
+              {
+                  label: "View",
+                  icon: "fa fa-eye",
+                  action: this.viewData,
+                  disabled: row => {
+                    return false;
+                  }
+              },
+              {
+                  label: "TNA",
+                  icon: "fa fa-sitemap",
+                  action: this.tnaData,
+                  disabled: row => {
+                    return false;
+                  }
+              },
+              
+            ],
+        },
+      ],
+      exports: {
+        csv: "",
+        excel: true,
+        pdf: "",
+        print: true,
+      },
     };
   },
+  components: {
+    DataTable,
+  },
   created() {
-    this.units = Object.values(this.attributes.units);
-    this.buyers = Object.values(this.attributes.buyers);
-    this.getListData();
+    this.units = this.attributes.units;
+    this.buyers = this.attributes.buyers;
+    this.loadHeaderItem()
+    // this.getListData();
   },
   computed: {
     // convert log_history object to ordered array with key preserved
@@ -746,11 +931,32 @@ export default {
   },
 
   methods: {
-    viewData(req_no) {
+    loadHeaderItem(){
+      const unitOptions = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
+      const unitColumn = this.columns.find(column => column.key === 'hr_unit_id');
+      if (unitColumn) {
+          unitColumn.options = unitOptions;
+      }
+      const buyerOptions = Object.keys(this.attributes.buyers).map(key => ({ value: key, label: this.attributes.buyers[key] }));
+      const buyerColumn = this.columns.find(column => column.key === 'buyer');
+      if (buyerColumn) {
+          buyerColumn.options = buyerOptions;
+      }
+    },
+    renderSampleStatus(row) {
+      if (parseInt(row.tracking_status) == 1) {
+        return `<span class="badge badge-success">Completed</span>`;
+      }  else if (parseInt(row.tracking_status) == 2) {
+        return `<span class="badge badge-danger">Not Completed</span>`;
+      } else {
+        return `<span class="badge badge-warning">Pending</span>`;
+      }
+    },
+    viewData(row) {
       this.viewModal = this.viewModalLoader = true;
       this.viewModalData = [];
-      this.req_no = "#" + req_no;
-      axios.get(`/merch/sample/get-requisition-details/` + req_no).then((rsp) => {
+      this.req_no = "#" + row.req_no;
+      axios.get(`/merch/sample/get-requisition-details/` + row.req_no).then((rsp) => {
         // console.log(rsp);
         this.viewModalData = rsp.data;
         this.viewModalLoader = false;
@@ -771,7 +977,7 @@ export default {
       this.tnaModal = this.tnaLoader = true;
       this.tna_data = {};
       axios.get(`/merch/sample/tna_data/` + req.req_id).then((rsp) => {
-        console.log(rsp);
+        // console.log(rsp);
         this.tna_data = rsp.data;
         this.tnaLoader = false;
       });
@@ -787,14 +993,15 @@ export default {
     },
     updateStatus() {
       this.btnLoader = true;
-      console.log(this.updateField);
+      // console.log(this.updateField);
       axios
         .post(`/merch/sample/requisition/update-status`, this.updateField)
         .then((rsp) => {
-          console.log(rsp);
-          this.getListData();
+          // console.log(rsp);
+          // this.getListData();
           this.modalView = false;
-          this.btnLoader = true;
+          this.btnLoader = false;
+          this.$refs.inside.refreshTable();
           this.updateField = {
             stage: "",
             delivery_qty: 0,

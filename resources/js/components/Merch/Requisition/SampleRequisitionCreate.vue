@@ -1103,6 +1103,7 @@ export default {
           this.inputField.with_new_order = val;
           await axios.post(`${this.dataUrl}/save`, this.inputField).then((rsp) => {
             console.log(rsp);
+            $.notify(rsp.data.message, rsp.data.status);
             if(rsp.data.status == 'success') {
               this.btnLoader = false;
               window.location = "/merch/sample/sample_requisition_list";

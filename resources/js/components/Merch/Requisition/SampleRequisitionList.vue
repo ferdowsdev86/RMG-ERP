@@ -802,6 +802,15 @@ export default {
             textAlign: 'center',
         },
         {
+            title: "Color",
+            type: "text",
+            key: "color",
+            isVisible: true,
+            isFilter: false,
+            orderable: true,
+            textAlign: 'center',
+        },
+        {
             title: "Req. Qty",
             type: "text",
             key: "quantity",

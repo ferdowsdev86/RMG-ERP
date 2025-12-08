@@ -951,8 +951,30 @@ class sampleRequisitionController extends Controller
         } else {
             $per_page = $request->per_page ?? 100;
         }
-
         $qry = $baseQry->paginate($per_page);
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+            
+        $qry->getCollection()->transform(function ($q) use ($colors) {
+            // dd($q);
+            if (!empty($q->color)) {
+                $colorsMap = $colors ?? [];
+
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colorsMap[$v] ?? null)
+                    ->filter()                 // remove nulls / unknown keys
+                    ->implode(', ');
+            }
+            return $q;
+        });
 
         return new QueryBuilderBaseDataTableCollection($qry);
 

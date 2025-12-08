@@ -220,7 +220,7 @@ class NewChallanController extends Controller
                 DB::raw("case when pcm.os_unit_id then ou.shortcode else u.hr_unit_short_name end as hr_unit_short_name")
             )
             ->whereNotIn('pcm.challan_type', [6])
-            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
+            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Challan User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
             ->when($request->req_type && $request->req_type == 'os', function($q){
@@ -372,7 +372,7 @@ class NewChallanController extends Controller
             return $item;
         });
 
-
+        dd($pr_challan_master);
 
         $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;

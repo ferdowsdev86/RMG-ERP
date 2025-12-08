@@ -479,6 +479,21 @@ class ReportBuilderController extends Controller
         return response()->json($result);
     }
 
+    public function setHeadcutRemarks(Request $request)
+    {
+        try {
+            $fcrIds = explode(', ', $request->fcr_ids);
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+            ->whereIn("id", $fcrIds)
+            ->update(["headcut_remarks" => $request->headcut_remarks]);
+
+            return response()->json([], 204);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+    }
+
     private function _hourlyHeadcutReport($input)
     {
         $headCutService = new HeadCut();

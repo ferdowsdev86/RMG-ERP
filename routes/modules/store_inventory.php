@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::put('set-headcut-remarks', 'Reports\ReportBuilderController@setHeadcutRemarks');
+
     Route::post('update-gsm-on-pi', 'FabricInitialInventoryController@updateGsmOnPi');
     Route::post('update-cw-on-pi', 'FabricInitialInventoryController@updateCwOnPi');
     Route::get('/', 'DashboardController@index');
@@ -148,7 +150,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('fabric-grn/{id}', 'FabricInitialInventoryController@fabric_grn');
 
     Route::group(['prefix' => 'initial_inventory','name' => 'initial.inventory'], function () {
-        
+        // Route::get('/po-search', 'InitialInventoryController@getPoList');
         Route::get('/initial-inventory-accessories-attributes', 'InitialInventoryController@accessAttributes');
         Route::get('/export-csv', 'InitialInventoryController@exportCsv');
         Route::get('/export-excel', 'InitialInventoryController@exportExcel');

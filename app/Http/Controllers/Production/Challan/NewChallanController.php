@@ -372,7 +372,7 @@ class NewChallanController extends Controller
             return $item;
         });
 
-        dd($pr_challan_master);
+        // dd($pr_challan_master);
 
         $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;

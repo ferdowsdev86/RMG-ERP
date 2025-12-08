@@ -21,27 +21,27 @@
 </style>
 @endsection
 @section('main-content')
-<div id="printArea" style="text-align:center">
+<div id="printArea" style="text-align:center !important">
     @foreach($items as $key => $item)
         @if($key == 0)
-        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 20px;">
-            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
+        <div style="width: 50.8mm !important; height: 50.8mm !important; text-align: center !important; margin-top: 18px !important;">
+            <div style="text-align: center !important; width: 50.8mm !important; height: 50.8mm !important; left: auto !important;">
                 <div></div>
                 <div id="qrcode-{{$key}}" class="m-auto"></div>
-                <p style="text-align: center; margin-top: 5px; font-size: 14px; margin-left: -40px">{{ $item->asset_code }}</p>
+                <p style="text-align: center !important; margin-top: 3px !important; font-size: 14px !important; margin-left: -40px !important">{{ $item->asset_code }}</p>
             </div>
         </div>
         @else 
-        <div style="width: 50.8mm; height: 50.8mm; text-align: center; margin-top: 15px;">
-            <div style="text-align: center; width: 50.8mm; height: 50.8mm; left: auto; margin-top: 15px">
+        <div style="width: 50.8mm !important; height: 50.8mm !important; text-align: center !important; margin-top: 12px !important;">
+            <div style="text-align: center !important; width: 50.8mm !important; height: 50.8mm !important; left: auto !important;">
                 <div></div>
                 <div id="qrcode-{{$key}}" class="m-auto"></div>
-                <p style="text-align: center; margin-top: 5px; font-size: 14px; margin-left: -40px">{{ $item->asset_code }}</p>
+                <p style="text-align: center !important; margin-top: 3px !important; font-size: 14px !important; margin-left: -40px !important">{{ $item->asset_code }}</p>
             </div>
         </div>
         @endif
     
-    <div class="page-break" style="margin-top: 10px"></div>
+    <div class="page-break" style="margin-top: 10px !important"></div>
     @endforeach
 </div>
 <!-- <button onClick="printMe('printArea')">Print</button> -->

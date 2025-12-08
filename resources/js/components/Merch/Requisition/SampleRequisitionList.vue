@@ -318,7 +318,7 @@
                                       </tr>
                                       <tr>
                                           <th>Buyer Name</th>
-                                          <td>{{ item.buyer }}</td>
+                                          <td>{{ item.buyer }}, {{ item.br_name }}</td>
                                           <th>SMV</th>
                                           <td>{{ item.stl_smv }}</td>
                                       </tr>
@@ -479,6 +479,7 @@
                               <thead>
                                 <tr class="table-active">
                                   <th>Style</th>
+                                  <th>Brand</th>
                                   <th>SMV</th>
                                   <th>Order</th>
                                   <th>BOM</th>
@@ -496,7 +497,8 @@
                               </thead>
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
-                                  <td>{{ item.style_code }}</td>
+                                  <td>{{ item.stl_no }}</td>
+                                  <td>{{ item.br_name }}</td>
                                   <td>{{ item.stl_smv }}</td>
                                   <td>{{ item.order_code }}</td>
                                   <td>
@@ -625,6 +627,7 @@
                     <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                       <thead>
                         <tr class="text-center active">
+                          <th rowspan="2" width="50" class="vertical-align">SL </th>
                           <th rowspan="2" width="50" class="vertical-align">Item </th>
                           <th rowspan="2" width="150" class="vertical-align">Description </th>
                           <th rowspan="2" width="120" class="vertical-align" nowrap>In House Status</th>
@@ -633,6 +636,7 @@
                       </thead>
                       <tbody class="xyz-body">
                         <tr v-for="(item, k) in bom_modal.data.bom_info" :key="k" class="text-center active">
+                          <td>{{ k+1 }}</td>
                           <td nowrap>
                             {{ item.item_name }}
                           </td>
@@ -794,6 +798,15 @@ export default {
             key: "stl_no",
             isVisible: true,
             isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+        },
+        {
+            title: "Color",
+            type: "text",
+            key: "color",
+            isVisible: true,
+            isFilter: false,
             orderable: true,
             textAlign: 'center',
         },

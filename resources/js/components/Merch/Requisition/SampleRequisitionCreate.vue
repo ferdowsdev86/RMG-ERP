@@ -796,16 +796,24 @@
                     <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                       <thead>
                         <tr class="text-center active">
-                          <th rowspan="2" width="15" class="vertical-align">&nbsp; &nbsp;</th>
-                          <th rowspan="2" width="50" class="vertical-align">Item </th>
-                          <th rowspan="2" width="150" class="vertical-align">Description </th>
-                          <th rowspan="2" width="120" class="vertical-align">In House Status</th>
-                          <th rowspan="2" width="80" class="vertical-align">Hand Over Date</th>
+                          <th width="15" class="vertical-align">&nbsp;</th>
+                          <th width="50" class="vertical-align">Item </th>
+                          <th width="150" class="vertical-align">Description </th>
+                          <th width="120" class="vertical-align">In House Status</th>
+                          <th width="80" class="vertical-align">Hand Over Date</th>
                         </tr>
                       </thead>
                       <tbody class="xyz-body">
                         <tr v-if="bom_modal?.data?.bom_info?.length > 0" class="table-primary table-sec-head">
-                          <td colspan="3"></td>
+                          <td width="15" class="vertical-align text-center">
+                            <input
+                              type="checkbox"
+                              class="check-box-size"
+                              :checked="isAllSelected"
+                              @change="toggleCheckBoxAll($event.target.checked)"
+                            />
+                          </td>
+                          <td colspan="2"></td>
                           <td>
                             <v-select v-model="global_field.in_house_status" :options="in_house_data" label="value" :reduce="inhouse=>inhouse.key" placeholder="Choose..." @input="onChangeBom('in_house_status', bom_modal.data.bom_info)">
                             </v-select>
@@ -936,6 +944,18 @@ export default {
       deep: true, //Watch deeply for changes in nested properties
     },
   },
+  computed: {
+    isAllSelected() {
+      const list = this.bom_modal && this.bom_modal.data && this.bom_modal.data.bom_info
+        ? this.bom_modal.data.bom_info
+        : [];
+
+      if (!list.length) return false;
+
+      // true only if every item.status is truthy
+      return list.every(item => !!item.status);
+    }
+  },
   methods: {
     /*deleteRow(index, field) {
       const conf = confirm("Are you sure to remove selected row?");
@@ -980,7 +1000,7 @@ export default {
       const articleCon = Object.values(dt.fabric_contents);
 
       if (articleCon[0]?.id) {
-        dt.fabric_content = articleCon[0].name;
+        dt.fabric_content = articleCon[0].fabric_content;
       }else{
         dt.fabric_content = null;
       }
@@ -1103,6 +1123,7 @@ export default {
           this.inputField.with_new_order = val;
           await axios.post(`${this.dataUrl}/save`, this.inputField).then((rsp) => {
             console.log(rsp);
+            $.notify(rsp.data.message, rsp.data.status);
             if(rsp.data.status == 'success') {
               this.btnLoader = false;
               window.location = "/merch/sample/sample_requisition_list";
@@ -1149,10 +1170,10 @@ export default {
           if(response.data.type == 'success') {
             const details = response?.data?.values ?? null;
             let dt = this.inputField.new_orders[this.rowIndex];
-            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : this.colors;
+            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : null;
 
             this.$set(dt, 'qty', 0);
-            this.$set(dt, 'style_colors_json', styleColors ?? null);
+            this.$set(dt, 'style_colors_json', this.colors ?? null);
             this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
             this.$set(dt, 'smv', null);
             this.$set(dt, 'remark', null);
@@ -1187,12 +1208,13 @@ export default {
               ? dt.fabric_contents[0]
               : null;
 
-            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.name : null);
+            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.fabric_content : null);
 
             // Set color if only one color exists
-            if (dt.style_colors_json && dt.style_colors_json.length === 1) {
-              this.$set(dt, 'color', dt.style_colors_json[0].id);
+            if (styleColors && styleColors.length === 1) {
+              this.$set(dt, 'color', String(styleColors[0].id));
             }
+            // this.$set(dt, 'style_colors_json', this.colors ?? null);
             this.modalView = false;
           }else{
             $.notify(response.data.message, response.data.type)
@@ -1232,9 +1254,9 @@ export default {
                 // safe parse for style_colors_json
                 let styleColors;
                 try {
-                  styleColors = order.style_colors_json ? JSON.parse(order.style_colors_json) : this.colors;
+                  styleColors = order.style_colors_json ? JSON.parse(order.style_colors_json) : null;
                 } catch (e) {
-                  styleColors = this.colors;
+                  styleColors = null;
                 }
 
                 const merged = {
@@ -1252,7 +1274,7 @@ export default {
                   qty: 0,
                   style: order.mr_style_stl_id,
                   season: order.se_id,
-                  style_colors_json: styleColors,
+                  style_colors_json: this.colors,
 
                   // order-wise merged fields (defaults if missing)
                   sizes: details?.sizes ?? [],
@@ -1280,10 +1302,11 @@ export default {
 
                 // take first matching fabric id or null
                 const firstArticle = merged.fabric_contents[0];
-                merged.fabric_content = firstArticle?.name ?? null;
-                if (merged.style_colors_json?.length === 1) {
-                  merged.color = merged.style_colors_json[0].id;
+                merged.fabric_content = firstArticle?.fabric_content ?? null;
+                if (styleColors?.length === 1) {
+                  merged.color = String(styleColors[0].id);
                 }
+                // merged.style_colors_json = this.colors;
                 return merged;
               });
 
@@ -1452,6 +1475,23 @@ export default {
         $("#bomModal").modal('hide')
       }
     },
+    toggleCheckBoxAll(checked) {
+      const list = this.bom_modal && this.bom_modal.data && this.bom_modal.data.bom_info
+        ? this.bom_modal.data.bom_info
+        : [];
+
+      list.forEach(item => {
+        // if status might not exist initially, ensure reactivity:
+        if (Object.prototype.hasOwnProperty.call(item, 'status')) {
+          item.status = checked;
+        } else {
+          this.$set(item, 'status', checked);
+        }
+      });
+
+      // reuse your existing logic if you need to update global state
+      this.onChangeCheck(list);
+    },
     onChangeCheck(data) {
       data.bom_status = true;
     },
@@ -1515,10 +1555,10 @@ export default {
             if (dt.style_colors_json?.length === 1) {
               dt.color = dt.style_colors_json[0].id;
             }*/
-            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : this.colors;
+            let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : null;
 
             this.$set(dt, 'qty', 0);
-            this.$set(dt, 'style_colors_json', styleColors ?? null);
+            this.$set(dt, 'style_colors_json', this.colors ?? null);
             this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
             this.$set(dt, 'smv', details?.stl_info?.smv ?? null);
             this.$set(dt, 'season', details?.stl_info?.se_id);
@@ -1552,11 +1592,11 @@ export default {
               ? dt.fabric_contents[0]
               : null;
 
-            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.name : null);
+            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.fabric_content : null);
 
             // Set color if only one color exists
-            if (dt.style_colors_json && dt.style_colors_json.length === 1) {
-              this.$set(dt, 'color', dt.style_colors_json[0].id);
+            if (styleColors && styleColors.length === 1) {
+              this.$set(dt, 'color', String(styleColors[0].id));
             }
           }else{
             $.notify(response.data.message, response.data.type)

@@ -980,7 +980,8 @@
                                                                                 <input v-if="!ex_fty" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
                                                                             </template>
 
-                                                                            {{ po_list.po_no }}
+                                                                            {{ po_list.po_no }} <span v-if="parseInt(fields.buyer_id) === 49">/{{
+                                                                                po_list.stl_no}}</span>
                                                                         </td>
                                                                         <td class="text-center">
                                                                             {{

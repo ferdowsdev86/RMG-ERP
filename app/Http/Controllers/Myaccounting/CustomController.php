@@ -81,16 +81,21 @@ class CustomController extends Controller{
     public function index(){
         //code_change_status
         $qry = DB::table('pms.fixed_asset_batches')
-        ->select('id')
+        ->select(
+            'product_id',
+            DB::raw("GROUP_CONCAT(id ORDER BY id ASC SEPARATOR ',') as ids")
+        )
         ->where('code_change_status', 0)
+        ->groupBy('product_id')
         ->orderBy('id', 'asc')
         ->get();
         foreach($qry as $ftc){
+            $bids = explode(',', $ftc->ids);
             $qry2 = DB::table('pms.fixed_asset_batch_items')
             ->select('id', 'asset_code')
-            ->where('fixed_asset_batch_id', $ftc->id)
+            ->whereIn('fixed_asset_batch_id', $bids)
             ->orderBy('id', 'asc')
-            ->get();            
+            ->get();
             $asset_code = explode('-', $qry2[0]->asset_code);
             $asset_code = $asset_code[0];
             foreach($qry2 as $k => $ftc2){
@@ -111,9 +116,8 @@ class CustomController extends Controller{
                 $fbi->asset_code = $asset_code.'-'.$asl;
                 $fbi->code_change_status = 1;
                 $fbi->save();
-                
             }
-            FixedAssetBatch::where('id', $ftc->id)->update(['code_change_status' => 1]);
+            FixedAssetBatch::whereIn('id', $bids)->update(['code_change_status' => 1]);
             // dd($ftc->id, $asset_code);
         }
 

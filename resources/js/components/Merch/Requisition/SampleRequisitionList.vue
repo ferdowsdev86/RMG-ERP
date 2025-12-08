@@ -162,6 +162,15 @@
     </div> -->
     <div class="panel">
       <div class="panel-body">
+        <div class="extra-search-section">
+          <div class="input-group mb-3">
+            <input type="text" v-model="input.req_no" class="form-control" placeholder="Search Sample invoice" aria-label="Search Sample no" aria-describedby="basic-addon2">
+            <div class="input-group-append">
+              <a class="btn btn-sm btn-outline-primary pt-2" @click="viewData(input)"><i class="fa fa-file-text-o"></i> View</a>
+            </div>
+          </div>
+        </div>
+          
         <DataTable
             :dataUrl="dataUrl"
             :columns="columns"
@@ -262,6 +271,8 @@
                     <h3 class="font-weight-bold">
                         <strong>Sample Requisition View <span v-html="req_no"></span> </strong>
                         <a @click="printRequisition()" class="btn btn-sm btn-primary"> <i class="fa fa-print"></i> Print</a>
+                        &nbsp; &nbsp;
+                        <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
                     </h3>
                     <i class="fa fa-times-circle text-danger fa-2x" @click="viewModal = false"></i>
                 </div>
@@ -469,7 +480,9 @@
                               <h2 class="text-center fwb">{{ viewModalData.unit_name }}</h2>
                             </div>
                             <div class="col-2">
-                              Buyer: Levi's
+                              <b>Buyer: Levi's</b>
+                              <br>
+                              <b>Quantity: {{ viewModalData.total_qty }}</b>
                             </div>
                           </div>
                           <!-- content -->
@@ -518,7 +531,7 @@
                                     </span>
                                   </td>
                                   
-                                  <td>{{ item.remark }}</td>
+                                  <td nowrap="">{{ item.remark }}</td>
                                 </tr>
                               </tbody>
                             </table>
@@ -672,6 +685,7 @@
 </template>
 
 <script>
+import * as XLSX from "xlsx-js-style";
 import DataTable from '../../DataTable.vue';
 export default {
   name: "SampleRequisitionList",
@@ -696,6 +710,9 @@ export default {
       tnaModal:false,
       tnaLoader:false,
       isSmall: false,
+      input: {
+        req_no: null,
+      },
       stages: [
         // "Goods Collection",
         "Pattern Collection",
@@ -966,6 +983,9 @@ export default {
       }
     },
     viewData(row) {
+      if(row.req_no == null || row.req_no == '') {
+        return ;
+      }
       this.viewModal = this.viewModalLoader = true;
       this.viewModalData = [];
       this.req_no = "#" + row.req_no;
@@ -1047,6 +1067,54 @@ export default {
         ],
       });
       print.render(document.getElementById("printArea"));
+    },
+    
+    excelDownload() {
+      const table = document.getElementById("printArea");
+      const worksheet = XLSX.utils.table_to_sheet(table);
+      const workbook = XLSX.utils.book_new();
+
+      const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+          const cell = worksheet[cellRef];
+          if (!cell) continue;
+
+          // ===== STYLE SETTINGS =====
+          const baseBorder = {
+            top: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } },
+          };
+
+          // Summary header (first row)
+          if (R === 0) {
+            cell.s = {
+              fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+              font: { bold: true, color: { rgb: "000000" } },
+              alignment: { horizontal: "center", vertical: "center", wrapText: true },
+              border: baseBorder,
+            };
+          }
+          // Body rows
+          else {
+            cell.s = {
+              border: baseBorder,
+              alignment: { horizontal: "left", vertical: "center" },
+            };
+          }
+        }
+      }
+
+      // Optional: Auto column width
+      const colCount = range.e.c - range.s.c + 1;
+      worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+      XLSX.writeFile(workbook, "Sample-Requisition.xlsx");
     },
     onClickBomReport(item) {
       this.bom_modal.data = item;
@@ -1364,5 +1432,10 @@ export default {
     overflow: auto;
     padding: 15px;
     height: calc(100vh - 100px);
+}
+.extra-search-section {
+    position: absolute;
+    right: 35%;
+    z-index: 1;
 }
 </style>

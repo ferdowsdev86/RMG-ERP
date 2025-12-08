@@ -312,7 +312,7 @@
                           <i class="fa fa-plus-circle"></i>
                         </a>
                       </td>
-                      <td colspan="16">
+                      <td colspan="6">
                         <button
                           type="button"
                           class="btn btn-primary btn-sm"
@@ -324,6 +324,33 @@
                           <span v-html="saveBtnHtml"></span>
                         </button>
                       </td>
+                      <td v-if="inputField.buyer_id == 68"></td>
+                      <td colspan="6"></td>
+                      <td>
+                        <!-- sample type -->
+                        <v-select
+                          v-model="global_field.sample_type_id"
+                          :options="buyerSampleTypes"
+                          label="name"
+                          :reduce="(e) => e.id"
+                          placeholder="Select Sample..."
+                          style="width: 100px"
+                          @input="onChangeGlobal('sample_type_id', inputField.selected_orders, 'yes')"
+                        ></v-select>
+                      </td>
+                      <td colspan="2"></td>
+                      <td v-if="inputField.buyer_id == 68"></td>
+                      <td>
+                        <!-- require date -->
+                        <input
+                          type="date"
+                          class="form-control"
+                          v-model="global_field.required_date"
+                          style="width: 100px"
+                          @input="onChangeGlobal('required_date', inputField.selected_orders, 'yes')"
+                        />
+                      </td>
+                      <td colspan="2"></td>
                     </tr>
                   </tbody>
                 </table>
@@ -815,10 +842,10 @@
                           </td>
                           <td colspan="2"></td>
                           <td>
-                            <v-select v-model="global_field.in_house_status" :options="in_house_data" label="value" :reduce="inhouse=>inhouse.key" placeholder="Choose..." @input="onChangeBom('in_house_status', bom_modal.data.bom_info)">
+                            <v-select v-model="global_field.in_house_status" :options="in_house_data" label="value" :reduce="inhouse=>inhouse.key" placeholder="Choose..." @input="onChangeGlobal('in_house_status', bom_modal.data.bom_info)">
                             </v-select>
                           </td>
-                          <td><input type="date" class="form-control" v-model="global_field.hand_over_date" @input="onChangeBom('hand_over_date', bom_modal.data.bom_info)"></td>
+                          <td><input type="date" class="form-control" v-model="global_field.hand_over_date" @input="onChangeGlobal('hand_over_date', bom_modal.data.bom_info)"></td>
                         </tr>
                         <tr v-for="(item, k) in bom_modal.data.bom_info" :key="k" class="text-center active">
                           <td>
@@ -884,6 +911,8 @@ export default {
       sample_types: [],
       orderList: [],
       global_field: {
+        sample_type_id: null,
+        required_date: null,
         in_house_status: null,
         hand_over_date: null
 
@@ -1472,6 +1501,8 @@ export default {
         bom.bom_status = false;
       }
       if(flag == 0) {
+        this.global_field.in_house_status = null;
+        this.global_field.hand_over_date = null;
         $("#bomModal").modal('hide')
       }
     },
@@ -1501,16 +1532,17 @@ export default {
         item.item_id = item.selectedItem.id;
       }
     },
-    onChangeBom(field, bomArr) {
+    onChangeGlobal(field, bomArr, index=null) {
       if (!Array.isArray(bomArr)) return;
       
       const value = this.global_field[field];
 
       bomArr.forEach(item => {
-        if (item.status) {
+        if (item.status || index == 'yes') {
           this.$set(item, field, value);
         }
       });
+      // this.global_field[field] = null;
     },
     onChangeStyle(dt) {
       if(parseInt(dt.style) == 0 || parseInt(this.inputField.unit_id) == 0) {

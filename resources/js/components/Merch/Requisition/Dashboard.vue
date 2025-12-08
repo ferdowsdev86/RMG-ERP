@@ -32,8 +32,8 @@
             <!-- Month Title -->
             <div class="month_showing">
                 <h5 class="text-center month-title">
-                    <span class="text-primary fw-bold text-capitalize">
-                        Month Of {{ getMonthYearName(fields.month_year) }}
+                    <span class="text-primary fw-bold uppercase">
+                        Month of {{ getMonthYearName(fields.month_year) }}
                     </span>
                 </h5>
             </div>
@@ -107,7 +107,7 @@
                                             <strong>{{ row.dayQuantity[d] ?? 0 }}</strong> /
                                             <span>{{ row.dayDeliveryQty[d] ?? 0 }}</span>
                                         </span>
-                                        <span v-else></span>
+                                        <span v-else class="text-primary">-</span>
                                     </td>
                                     <!-- Week totals for this row -->
                                     <td class="text-center week-total-cell">
@@ -138,7 +138,7 @@
                                             {{ unitBlock.summary.dayQuantity[d] ?? 0 }} /
                                             {{ unitBlock.summary.dayDeliveryQty[d] ?? 0 }}
                                         </span>
-                                        <span v-else></span>
+                                        <span v-else class="text-primary">-</span>
                                     </td>
                                     <!-- Week totals for summary -->
                                     <td class="text-center week-total-cell" style="background:#FFF7CC;">
@@ -170,7 +170,7 @@
                                         {{ overallTotal.dayQuantity[d] ?? 0 }} /
                                         {{ overallTotal.dayDeliveryQty[d] ?? 0 }}
                                     </span>
-                                    <span v-else></span>
+                                    <span v-else class="text-primary">-</span>
                                 </td>
                                 <!-- Week-wise grand totals -->
                                 <td class="text-center" style="background:#f7dcdd; color: #000;">
@@ -642,7 +642,7 @@ export default {
 }
 
 .gross-total-row td {
-    border-color: #c0392b !important;
+    border-color: #f0f9f8 !important;
 }
 
 .today-highlight {

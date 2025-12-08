@@ -598,7 +598,7 @@ class sampleRequisitionController extends Controller
             2 => 'ceil',
             3 => 'aql',
         ];
-        $unitName = $units[$unitId];
+        $unitName = $units[$unitId]??null;
         $orders = DB::table('mr_order_entry as moe')
             ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
             ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
@@ -617,7 +617,7 @@ class sampleRequisitionController extends Controller
             ) as color_data'), 'color_data.stl_id', '=', 'moe.mr_style_stl_id')
             
             ->where('moe.order_type', 2)
-            ->where('moe.unit_id', $unitId)
+            // ->where('moe.unit_id', $unitId)
             ->where('moe.mr_buyer_b_id', $req->buyer_id)
             ->where('moe.order_status', 'Active')
             ->select(
@@ -630,7 +630,21 @@ class sampleRequisitionController extends Controller
                 'stl.mr_season_se_id as se_id',
                 'stl.gender',
                 // 'stl.unit_wise_stl_smv',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_stl_smv, '$.$unitName')) as smv"),
+                // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_stl_smv, '$.$unitName')) as smv"),
+                DB::raw("
+                    JSON_UNQUOTE(
+                        JSON_EXTRACT(
+                            stl.unit_wise_stl_smv,
+                            CONCAT('$.', 
+                                CASE moe.prod_unit
+                                    WHEN 1 THEN 'mbm'
+                                    WHEN 2 THEN 'ceil'
+                                    WHEN 3 THEN 'aql'
+                                END
+                            )
+                        )
+                    ) as smv
+                "),
                 'br.b_shortname as buyer',
                 DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
             )
@@ -661,7 +675,12 @@ class sampleRequisitionController extends Controller
             ->whereNotNull('clr_name')
             ->where('clr_name', '!=', '')
             ->get();
-        $data["buyers"]       = DB::table('mr_buyer')->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')->get();
+        $data["buyers"]       = DB::table('mr_buyer')
+                                ->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')
+                                ->whereIn(
+                                    "b_id", auth()->user()->buyer_permissions()
+                                )
+                                ->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
         $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
         $data["articles"]     = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
@@ -815,6 +834,7 @@ class sampleRequisitionController extends Controller
         if($qry == null) {
             return $qry;
         }
+        $totalQty = collect($qry)->sum('quantity')??0;
         $reqIds = collect($qry)->pluck('req_id')->unique();
         // requisition wise bom data
         $getBom = DB::table('mr_sample_requisition_bom')
@@ -866,9 +886,10 @@ class sampleRequisitionController extends Controller
             }
             $qry = $qryData;
         }
-        // dd($qry);
+
         return [
             'data' => $qry,
+            'total_qty' => $totalQty,
             'b_id' => $reqFirst->b_id,
             'unit_name' => $unitInfo['hr_unit_name'],
             'unit_logo' => url('/').$unitInfo['hr_unit_logo'],
@@ -957,7 +978,7 @@ class sampleRequisitionController extends Controller
                 $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
                 return [$item->clr_id => $label];
             });
-            
+
         $qry->getCollection()->transform(function ($q) use ($colors) {
             // dd($q);
             if (!empty($q->color)) {

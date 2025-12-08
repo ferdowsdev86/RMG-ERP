@@ -96,19 +96,27 @@ class HeadCut
 
         $summaries = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
+                DB::raw("GROUP_CONCAT(DISTINCT f.id SEPARATOR ', ') as fcr_ids"),
                 DB::raw('DATE(f.headcut_date) as headcutdate'), // Only date part: YYYY-MM-DD
                 'f.time_slot',
-                'gi.mr_supplier_id',
-                'gi.mr_buyer_b_id',
-                'f.art_id',
-                'f.item_id',
+                // 'gi.mr_supplier_id',
+                DB::raw("GROUP_CONCAT(DISTINCT gi.mr_supplier_id SEPARATOR ', ') as mr_supplier_id"),
+                // 'gi.mr_buyer_b_id',
+                DB::raw("GROUP_CONCAT(DISTINCT gi.mr_buyer_b_id SEPARATOR ', ') as mr_buyer_b_id"),
+                DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
+                // 'f.art_id',
+                DB::raw("GROUP_CONCAT(DISTINCT f.art_id SEPARATOR ', ') as art_id"),
+                // 'f.item_id',
+                DB::raw("GROUP_CONCAT(DISTINCT f.item_id SEPARATOR ', ') as item_id"),
+                
                 DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0) as stl_id"),
                 DB::raw('COUNT(*) as achieve_roll'),
                 DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as achieve_yards'),
                 DB::raw('50 as target_roll'),
                 DB::raw('50 - COUNT(*) as excess_roll'),
                 'f.headcut_table',
-                'u.name'
+                'u.name',
+                'f.headcut_remarks as remarks'
             ])
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
             ->leftJoin('mr_order_entry as o1', 'o1.order_id', 'f.order_id')
@@ -128,26 +136,52 @@ class HeadCut
             ->get()
             ->map(function ($item) use ($buyers, $suppliers, $articles, $fabrics, $pocketings, $interlinings, $styles) {
                 // Resolve buyer name
-                $item->buyer = $buyers[$item->mr_buyer_b_id]->b_shortname ?? '';
+                $_buyers = explode(', ',$item->mr_buyer_b_id);
+                $item->buyer = '';
+                foreach ($_buyers as $buyer) {
+                    $item->buyer .=  $buyers[$buyer]->b_shortname . ', ' ?? '';
+                }
+
+                $item->buyer = rtrim($item->buyer, ', ');
 
                 // Resolve supplier name
-                $item->supplier = $suppliers[$item->mr_supplier_id]->sup_name ?? '';
+                $_suppliers = explode(', ', $item->mr_supplier_id);
+                $item->supplier = '';
+                foreach ($_suppliers as $supplier) {
+                    $item->supplier .=  $suppliers[$supplier]->sup_name . ', ' ?? '';
+                }
+
+                $item->supplier = rtrim($item->supplier, ', ');
 
                 // Resolve article name
-                $item->article = $articles[$item->art_id]->art_name ?? '';
+                $_articles = explode(', ', $item->art_id);
+                $item->article = '';
+                foreach ($_articles as $article) {
+                    $item->article .=  $articles[$article]->art_name . ', ' ?? '';
+                }
+
+                $item->article = rtrim($item->article, ', ');
+
                 $item->style = $styles[$item->stl_id]['stl_no'] ?? '';
 
                 // Resolve item type: Fabric / Pocketing / Interlining
-                if (in_array($item->item_id, $fabrics)) {
-                    $item->item_type = 'Fabric';
-                } elseif (in_array($item->item_id, $pocketings)) {
-                    $item->item_type = 'Pocketing';
-                } elseif (in_array($item->item_id, $interlinings)) {
-                    $item->item_type = 'Interlining';
-                } else {
-                    $item->item_type = 'Other';
+                
+                $_items = explode(', ', $item->item_id);
+                $item->item_type = '';
+                foreach ($_items as $_item) {
+                    if (in_array($_item, $fabrics)) {
+                        $item->item_type .= 'Fabric, ';
+                    } elseif (in_array($_item, $pocketings)) {
+                        $item->item_type .= 'Pocketing, ';
+                    } elseif (in_array($_item, $interlinings)) {
+                        $item->item_type .= 'Interlining, ';
+                    } else {
+                        $item->item_type .= 'Other ,';
+                    }
                 }
 
+                $item->item_type = rtrim($item->item_type, ', ');
+                
                 return $item;
             })->groupBy(['headcutdate', 'headcut_table']);
 

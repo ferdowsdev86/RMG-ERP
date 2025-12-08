@@ -100,28 +100,30 @@
                           <th>Remarks</th>
                         </tr>
                       </thead> -->
-                      <tbody>
-                        <template v-if="currentDateTables">
-                          <template v-for="(rows, tableId) in currentDateTables">
-                            <!-- BIG MERGED TITLE ROW (LIKE EXCEL) -->
-                            <tr class="merged-title-row">
-                              <td :colspan="10" class="merged-title-cell">
+
+                     <tbody>
+                        <template v-if="currentDateTables || !currentDateTables">
+                          <template v-for="tableId in ['1', '2']">
+                            <!-- Title -->
+                            <tr class="merged-title-row" :key="`header_${tableId}`">
+                              <td :colspan="11" class="merged-title-cell">
                                 <strong>
                                   Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
-                                  <span class="table-name" v-if="rows[0] && rows[0].name">
-                                    – {{ rows[0].name }}
+                                  <span class="table-name" v-if="currentDateTables?.[tableId]?.[0]?.name">
+                                    – {{ currentDateTables[tableId][0].name }}
                                   </span>
                                 </strong>
                               </td>
                             </tr>
 
-                            <!-- COLUMN HEADERS (REPEATED FOR EACH TABLE) -->
-                            <tr class="excel-header">
+                            <!-- Header -->
+                            <tr class="excel-header" :key="`table_${tableId}`">
                               <th width="50">SL</th>
                               <th>Fabric Item</th>
                               <th>Buyer</th>
                               <th>Style</th>
                               <th>Fabric Article</th>
+                              <th>PKG</th>
                               <th>Hour</th>
                               <th>Total Target</th>
                               <th>Target Achieve</th>
@@ -129,93 +131,89 @@
                               <th>Remarks</th>
                             </tr>
 
-                            <!-- DATA ROWS -->
-                            <tr v-for="(item, idx) in rows"
-                                :key="`${tableId}_${idx}`"
-                                class="excel-row"
-                                :class="{ 'odd-row': idx % 2 === 0 }">
-                              <td class="text-center">{{ serialNumber(activeTab, tableId, idx) }}</td>
-                              <td>{{ item.item_type }}</td>
-                              <td>{{ item.buyer }}</td>
-                              <td>{{ item.style }}</td>
-                              <td>{{ item.article }}</td>
-                              <td class="hour-cell">{{ item.time_slot }}</td>
-                              <td class="text-center">{{ item.target_roll }}</td>
-                              <td class="text-center achieve">{{ item.achieve_roll }}</td>
-                              <td class="text-center" :class="item.excess_roll > 0 ? 'excess' : 'short'">
-                                {{ item.excess_roll > 0 ? '-' + item.excess_roll : Math.abs(item.excess_roll) }}
+                            <!-- 16 HOUR SLOTS: 8 AM → 12 AM (midnight) -->
+                            <template v-for="hourIndex in 16">
+                              <tr :key="`${tableId}_hour_${hourIndex}`"
+                                  class="excel-row"
+                                  :class="{ 'odd-row': hourIndex % 2 === 0 }">
+
+                                <!-- Expected time slot in server format -->
+                                <template v-if="getHourDataForTable(tableId, hourIndex)">
+                                  <td class="text-center">{{ serialNumber(activeTab, tableId, hourIndex - 1) }}</td>
+                                  <td>{{ getHourDataForTable(tableId, hourIndex).item_type }}</td>
+                                  <td>{{ getHourDataForTable(tableId, hourIndex).buyer }}</td>
+                                  <td>{{ getHourDataForTable(tableId, hourIndex).style }}</td>
+                                  <td>{{ getHourDataForTable(tableId, hourIndex).article }}</td>
+                                  <td>{{ getHourDataForTable(tableId, hourIndex).package }}</td>
+                                  <td class="hour-cell font-weight-bold">
+                                    {{ formatHourSlotAMPM(hourIndex) }}
+                                  </td>
+                                  <td class="text-center">{{ getHourDataForTable(tableId, hourIndex).target_roll }}</td>
+                                  <td class="text-center achieve">{{ getHourDataForTable(tableId, hourIndex).achieve_roll }}</td>
+                                  <td class="text-center" 
+                                      :class="getExcess(getHourDataForTable(tableId, hourIndex)) > 0 ? 'excess' : 'short'">
+                                    {{ getExcess(getHourDataForTable(tableId, hourIndex)) > 0 
+                                        ? '-' + getExcess(getHourDataForTable(tableId, hourIndex))
+                                        : Math.abs(getExcess(getHourDataForTable(tableId, hourIndex))) }}
+                                  </td>
+                                  <td class="remarks"
+                                      :class="(d = getHourDataForTable(tableId, hourIndex)).achieve_roll ? 'hover-bg' : ''"
+                                      :style="{ cursor: d.achieve_roll ? 'pointer' : 'inherit' }"
+                                      @click="d.achieve_roll ? openRemarksModal(getHourDataForTable(tableId, hourIndex), tableId, hourIndex) : null"
+                                  >
+                                      {{ d.remarks || '-' }}
+                                  </td>
+                                  <!-- <td class="remarks">{{ getHourDataForTable(tableId, hourIndex).remarks || '-' }}</td> -->
+                                </template>
+
+                                <!-- NO DATA → Empty row -->
+                                <template v-else>
+                                  <td class="text-center">{{ serialNumber(activeTab, tableId, hourIndex - 1) }}</td>
+                                  <td class="text-muted">-</td>
+                                  <td class="text-muted">-</td>
+                                  <td class="text-muted">-</td>
+                                  <td class="text-muted">-</td>
+                                  <td class="text-muted">-</td>
+                                  <td class="hour-cell font-weight-bold">
+                                    {{ formatHourSlotAMPM(hourIndex) }}
+                                  </td>
+                                  <td class="text-center">0</td>
+                                  <td class="text-center achieve">0</td>
+                                  <td class="text-center short">0</td>
+                                  <td class="remarks">-</td>
+                                </template>
+                              </tr>
+                            </template>
+
+                            <!-- Total Row -->
+                            <tr class="bg-light font-weight-bold">
+                              <td colspan="7" class="text-right pr-3">Total</td>
+                              <td class="text-center">
+                                {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) }}
                               </td>
-                              <td class="remarks">{{ item.remarks || '-' }}</td>
-                            </tr>
-                            <tr>
-                              <td>&nbsp;</td>
-                              <td>&nbsp;</td>
-                              <td>&nbsp;</td>
-                              <td>&nbsp;</td>
-                              <td>&nbsp;</td>
-                              <td style="font-weight: 700;" class="text-center">Total</td>
-                              <td style="font-weight: 700;" class="text-center">{{ rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) }}</td>
-                              <td style="font-weight: 700;" class="text-center achieve">{{ rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) }}</td>
-                              <td style="font-weight: 700;" class="text-center" :class="rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) > 0 ? 'excess' : 'short'">{{ rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) > 0 ? '-' + rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0) : Math.abs(rows.reduce((sum, item) => sum + (Number(item.target_roll) || 0), 0) - rows.reduce((sum, item) => sum + (Number(item.achieve_roll) || 0), 0)) }}</td>
+                              <td class="text-center achieve">
+                                {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) }}
+                              </td>
+                              <td class="text-center short">
+                                {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) 
+                                  - getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) }}
+                              </td>
                               <td>&nbsp;</td>
                             </tr>
 
-                            <!-- EMPTY ROW BETWEEN TABLES -->
+                            <!-- Spacer -->
                             <tr><td colspan="10" style="height: 20px;"></td></tr>
                           </template>
                         </template>
 
+                        <!-- No data for date -->
                         <tr v-else>
                           <td colspan="10" class="no-data">
                             No headcut data for {{ formatTabDate(activeTab) }}
                           </td>
                         </tr>
                       </tbody>
-                      <!-- <tbody>
-                        <template v-if="currentDateTables">
-                          <template v-for="(rows, tableId) in currentDateTables">
-                           
-                            <tr class="table-group-header">
-                              <td colspan="10" class="group-title text-center position-relative">
-                                <i class="fas fa-caret-down"></i>
-                                <strong>
-                                  Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
-                                  <span class="table-name" v-if="rows[0] && rows[0].name">
-                                    {{ rows[0].name }}
-                                  </span>
-                                </strong>
-                                <span class="badge badge-light float-right">
-                                  {{ rows.length }} items
-                                </span>
-                              </td>
-                            </tr>
 
-                            <tr v-for="(item, idx) in rows"
-                                :key="`${tableId}_${idx}`"
-                                class="excel-row"
-                                :class="{ 'odd-row': idx % 2 === 0 }">
-                              <td class="text-center">{{ serialNumber(activeTab, tableId, idx) }}</td>
-                              <td>{{ item.item_type }}</td>
-                              <td>{{ item.buyer }}</td>
-                              <td>{{ item.style }}</td>
-                              <td>{{ item.article }}</td>
-                              <td class="hour-cell">{{ item.time_slot }}</td>
-                              <td class="text-center">{{ item.target_roll }}</td>
-                              <td class="text-center achieve">{{ item.achieve_roll }}</td>
-                              <td class="text-center" :class="item.excess_roll > 0 ? 'excess' : 'short'">
-                                {{ item.excess_roll > 0 ? '+' + item.excess_roll : item.excess_roll }}
-                              </td>
-                              <td class="remarks">{{ item.remarks || '-' }}</td>
-                            </tr>
-                          </template>
-                        </template>
-
-                        <tr v-else>
-                          <td colspan="10" class="no-data">
-                            No headcut data for {{ formatTabDate(activeTab) }}
-                          </td>
-                        </tr>
-                      </tbody> -->
                     </table>
                   </div>
                 </div>
@@ -225,6 +223,26 @@
         </div>
       </div>
     </div>
+
+    <div v-if="showRemarksModal" class="modal fade show" id="remarksModal" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #000000a1;">
+      <div class="modal-dialog" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="remarksModalLabel">Remarks</h5>
+                  <button @click="showRemarksModal = false; selectedRow = { 'remarks' : null, }; tableId = null" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                  </button>
+              </div>
+              <div class="modal-body">
+                  <input type="text" v-model="selectedRow.remarks" class="form-control" />
+
+                  <button type="button" class="mt-5 pull-right btn btn-sm btn-success" @click="saveRemarks">Save</button>
+                  <button type="button" class="mt-5 pull-right btn btn-sm btn-danger" data-bs-dismiss="modal" @click="showRemarksModal = false; selectedRow = { 'remarks' : null, }; tableId = null">Close</button>
+                  
+              </div>
+          </div>
+      </div>
+  </div>
+
   </div>
 </template>
 
@@ -242,7 +260,12 @@ export default {
   },
   data() {
     return {
-      activeTab: 'package_details'
+      activeTab: 'package_details',
+      showRemarksModal: false, // modal visibility
+      selectedRow: {
+        'remarks' : null,
+      },
+      tableId: null,
     }
   },
   computed: {
@@ -268,141 +291,402 @@ export default {
     }
   },
   methods: {
-    exportToExcel() {
-      const wb = utils.book_new()
+    async saveRemarks () {
+      await axios.put('/store_inventory/set-headcut-remarks', {
+          fcr_ids: this.selectedRow.fcr_ids,
+          headcut_remarks: this.selectedRow.remarks
+        })
+        .then(res => {
+          if (res.status == 204) {
+            $.notify("Remarks update successful!", "success");
 
-      // ─────── SHEET 1: Package Details (WITH BOLD HEADERS) ───────
+            let table = this.currentDateTables[this.tableId];
+            let idx = table.findIndex(item => item.time_slot = this.selectedRow.time_slot);
+
+            if (idx != -1) {
+              table[idx].remarks = this.selectedRow.remarks
+            }
+
+            this.showRemarksModal = false;
+
+            this.selectedRow = {
+              'remarks' : null,
+            };
+            this.tableId = null
+          }
+        })
+        .catch(err => {
+          console.log(err)
+        })
+    },
+    openRemarksModal(data, tableId, hourIndex) {
+      this.selectedRow = data;
+      this.tableId = tableId;
+
+      this.showRemarksModal = true;
+
+      
+      // console.log(this.currentDateTables[tableId][hourIndex])
+    },
+    // Generate exact format: "8 AM - 9 AM", "12 PM - 1 PM", etc.
+    formatHourSlotAMPM(hourIndex) {
+      const hour24 = 7 + hourIndex;
+      let hour12 = hour24 > 12 ? hour24 - 12 : hour24;
+      if (hour24 === 24) hour12 = 12;
+      const period = hour24 >= 12 ? 'PM' : 'AM';
+      const nextHour24 = hour24 + 1;
+      const nextHour12 = nextHour24 > 12 ? nextHour24 - 12 : (nextHour24 === 24 ? 12 : nextHour24);
+      const nextPeriod = nextHour24 >= 12 ? 'PM' : 'AM';
+      if (hour24 === 23) return '11 PM - 12 AM';
+      return `${hour12} ${period} - ${nextHour12} ${nextPeriod}`;
+    },
+    // This matches ANY format: 8 AM, 08:00, 8-9, 8 AM - 9 AM, etc.
+    normalizeHour(hourStr) {
+      if (!hourStr) return null;
+      const h = hourStr.toString().toLowerCase().trim();
+      // Extract first number (8, 9, 10, ...)
+      const match = h.match(/(\d{1,2})/);
+      if (!match) return null;
+      const hour = parseInt(match[1]);
+      return hour >= 8 && hour <= 20 ? hour : null;
+    },
+    formatHourSlot(hourIndex) {
+      const hour = 7 + hourIndex;
+      return `${hour.toString().padStart(2,'0')}:00-${(hour+1).toString().padStart(2,'0')}:00`;
+    },
+
+    getHourData(rows, hourIndex) {
+      const targetHour = 7 + hourIndex; // 1 → 8, 2 → 9, ..., 14 → 20
+
+      return rows.find(item => {
+        const itemHour = this.normalizeHour(item.time_slot);
+        return itemHour === targetHour;
+      });
+    },
+
+    // Match server data exactly: "10 AM - 11 AM"
+    getHourDataForTable(tableId, hourIndex) {
+      if (!this.currentDateTables || !this.currentDateTables[tableId]) return null;
+
+      const expectedSlot = this.formatHourSlotAMPM(hourIndex); // e.g. "10 AM - 11 AM"
+
+      return this.currentDateTables[tableId].find(item => 
+        item.time_slot === expectedSlot
+      );
+    },
+
+    getTableRows(tableId) {
+      return (this.currentDateTables && this.currentDateTables[tableId]) 
+        ? this.currentDateTables[tableId] 
+        : [];
+    },
+
+    getExcess(item) {
+      if (!item) return 0;
+      return (Number(item.target_roll) || 0) - (Number(item.achieve_roll) || 0);
+    },
+    // getExcess(item) {
+    //   if (!item) return 0;
+    //   return (Number(item.target_roll) || 0) - (Number(item.achieve_roll) || 0);
+    // },
+
+    // exportToExcel() {
+    //   const wb = utils.book_new()
+
+    //   // ─────── SHEET 1: Package Details (WITH BOLD HEADERS) ───────
+    //   const packageHeaders = [
+    //     'Priority', 'Challan No', 'Item', 'Buyer', 'Supplier', 'Style', 'Order No',
+    //     'Fabric Article', 'Pkg', 'Headcut Done (Rolls)', 'Headcut Done Yds',
+    //     'Headcut Pending (Rolls)', 'Headcut Pending Yds', 'Priority List (As Per PCD)',
+    //     'Goods Received Date'
+    //   ]
+
+    //   const packageData = this.sortedPackageDetails.map((pkg, index) => [
+    //     index + 1,
+    //     pkg.challan_no,
+    //     pkg.item_type,
+    //     pkg.buyer,
+    //     pkg.supplier,
+    //     pkg.style,
+    //     pkg.pcd ? this.formatDate(pkg.pcd) : '-',
+    //     pkg.article,
+    //     pkg.package,
+    //     pkg.headcut_rolls,
+    //     parseFloat(pkg.headcut_yards || 0).toFixed(2),
+    //     pkg.remaining_rolls,
+    //     parseFloat(pkg.remaining_yards || 0).toFixed(2),
+    //     pkg.pcd ? this.formatDate(pkg.pcd) : 'No PCD',
+    //     this.formatDate(pkg.receive_date)
+    //   ])
+
+    //   const wsPackage = utils.aoa_to_sheet([packageHeaders, ...packageData])
+
+    //   // Style Package Details headers (Row 0)
+    //   for (let c = 0; c < packageHeaders.length; c++) {
+    //     const cellRef = utils.encode_cell({ r: 0, c })
+    //     if (wsPackage[cellRef]) {
+    //       wsPackage[cellRef].s = {
+    //         font: { bold: true, color: { rgb: 'FFFFFF' } },
+    //         fill: { fgColor: { rgb: '1F497D' } },
+    //         alignment: { horizontal: 'center', vertical: 'center' }
+    //       }
+    //     }
+    //   }
+
+    //   // Auto-size columns
+    //   wsPackage['!cols'] = Array(packageHeaders.length).fill({ wch: 18 })
+
+    //   utils.book_append_sheet(wb, wsPackage, 'Package Details')
+
+    //   // ─────── DATE SHEETS (WITH BOLD HEADERS) ───────
+    //   this.sortedDates.forEach(date => {
+    //     const tables = this.summary[date] || {}
+    //     const aoa = []
+
+    //     Object.keys(tables).sort((a, b) => a - b).forEach(tableId => {
+    //       const tableRows = tables[tableId]
+    //       const operatorName = tableRows[0]?.name || 'Unknown'
+
+    //       // Title Row
+    //       aoa.push([`Headcut Production Report ${tableId === '1' ? 'Table-1' : 'Table-2'} – ${operatorName}`])
+
+    //       // Column Headers
+    //       aoa.push([
+    //         'SL', 'Fabric Item', 'Buyer', 'Style', 'Fabric Article',
+    //         'Hour', 'Total Target', 'Target Achieve', 'Short/ Excess', 'Remarks'
+    //       ])
+
+    //       // Data Rows
+    //       tableRows.forEach((item, idx) => {
+    //         const serial = this.serialNumber(date, tableId, idx)
+    //         aoa.push([
+    //           serial,
+    //           item.item_type,
+    //           item.buyer,
+    //           item.style,
+    //           item.article,
+    //           item.time_slot,
+    //           item.target_roll,
+    //           item.achieve_roll,
+    //           item.excess_roll > 0 ? `+${item.excess_roll}` : item.excess_roll,
+    //           item.remarks || '-'
+    //         ])
+    //       })
+
+    //       aoa.push([]) // Empty row
+    //     })
+
+    //     const ws = utils.aoa_to_sheet(aoa)
+
+    //     // Merge title rows
+    //     const merges = []
+    //     aoa.forEach((row, i) => {
+    //       if (row.length === 1 && row[0]?.includes('Headcut Production Report')) {
+    //         merges.push({ s: { r: i, c: 0 }, e: { r: i, c: 9 } })
+    //       }
+    //     })
+    //     if (merges.length) ws['!merges'] = merges
+
+    //     // Style title + headers
+    //     aoa.forEach((row, i) => {
+    //       const isTitle = row.length === 1 && row[0]?.includes('Headcut Production Report')
+    //       const isHeader = i > 0 && aoa[i-1]?.length === 1 && aoa[i-1][0]?.includes('Headcut Production Report')
+
+    //       if (isTitle) {
+    //         const cell = ws[utils.encode_cell({ r: i, c: 0 })]
+    //         if (cell) {
+    //           cell.s = {
+    //             font: { bold: true, sz: 14, color: { rgb: '1F497D' } },
+    //             alignment: { horizontal: 'center', vertical: 'center' },
+    //             fill: { fgColor: { rgb: 'D0E6FF' } }
+    //           }
+    //         }
+    //       }
+
+    //       if (isHeader) {
+    //         for (let c = 0; c < 10; c++) {
+    //           const cellRef = utils.encode_cell({ r: i, c })
+    //           if (ws[cellRef]) {
+    //             ws[cellRef].s = {
+    //               font: { bold: true, color: { rgb: 'FFFFFF' } },
+    //               fill: { fgColor: { rgb: '1F497D' } },
+    //               alignment: { horizontal: 'center', vertical: 'center' }
+    //             }
+    //           }
+    //         }
+    //       }
+    //     })
+
+    //     ws['!cols'] = Array(10).fill({ wch: 18 })
+    //     const sheetName = this.formatTabDate(date).replace(/[/]/g, '-')
+    //     utils.book_append_sheet(wb, ws, sheetName)
+    //   })
+
+    //   // DOWNLOAD
+    //   const fileName = `Headcut_Report_${new Date().toISOString().slice(0,10)}.xlsx`
+    //   writeFile(wb, fileName)
+    // },
+
+    exportToExcel() {
+      const wb = utils.book_new();
+
+      // ─────── SHEET 1: Package Details ───────
       const packageHeaders = [
         'Priority', 'Challan No', 'Item', 'Buyer', 'Supplier', 'Style', 'Order No',
         'Fabric Article', 'Pkg', 'Headcut Done (Rolls)', 'Headcut Done Yds',
         'Headcut Pending (Rolls)', 'Headcut Pending Yds', 'Priority List (As Per PCD)',
         'Goods Received Date'
-      ]
+      ];
 
-      const packageData = this.sortedPackageDetails.map((pkg, index) => [
-        index + 1,
-        pkg.challan_no,
-        pkg.item_type,
-        pkg.buyer,
-        pkg.supplier,
-        pkg.style,
+      const packageData = this.sortedPackageDetails.map((pkg, i) => [
+        i + 1,
+        pkg.challan_no || '-',
+        pkg.item_type || '-',
+        pkg.buyer || '-',
+        pkg.supplier || '-',
+        pkg.style || '-',
         pkg.pcd ? this.formatDate(pkg.pcd) : '-',
-        pkg.article,
-        pkg.package,
-        pkg.headcut_rolls,
+        pkg.article || '-',
+        pkg.package || '-',
+        pkg.headcut_rolls || 0,
         parseFloat(pkg.headcut_yards || 0).toFixed(2),
-        pkg.remaining_rolls,
+        pkg.remaining_rolls || 0,
         parseFloat(pkg.remaining_yards || 0).toFixed(2),
         pkg.pcd ? this.formatDate(pkg.pcd) : 'No PCD',
-        this.formatDate(pkg.receive_date)
-      ])
+        this.formatDate(pkg.receive_date) || '-'
+      ]);
 
-      const wsPackage = utils.aoa_to_sheet([packageHeaders, ...packageData])
+      const wsPackage = utils.aoa_to_sheet([packageHeaders, ...packageData]);
+      this.styleHeaderRow(wsPackage, packageHeaders.length);
+      wsPackage['!cols'] = Array(packageHeaders.length).fill({ wch: 18 });
+      utils.book_append_sheet(wb, wsPackage, 'Package Details');
 
-      // Style Package Details headers (Row 0)
-      for (let c = 0; c < packageHeaders.length; c++) {
-        const cellRef = utils.encode_cell({ r: 0, c })
-        if (wsPackage[cellRef]) {
-          wsPackage[cellRef].s = {
-            font: { bold: true, color: { rgb: 'FFFFFF' } },
-            fill: { fgColor: { rgb: '1F497D' } },
-            alignment: { horizontal: 'center', vertical: 'center' }
-          }
-        }
-      }
-
-      // Auto-size columns
-      wsPackage['!cols'] = Array(packageHeaders.length).fill({ wch: 18 })
-
-      utils.book_append_sheet(wb, wsPackage, 'Package Details')
-
-      // ─────── DATE SHEETS (WITH BOLD HEADERS) ───────
+      // ─────── DATE SHEETS (8 AM – 12 AM, 16 Hours) ───────
       this.sortedDates.forEach(date => {
-        const tables = this.summary[date] || {}
-        const aoa = []
+        const tables = this.summary[date] || {};
+        const aoa = [];
 
-        Object.keys(tables).sort((a, b) => a - b).forEach(tableId => {
-          const tableRows = tables[tableId]
-          const operatorName = tableRows[0]?.name || 'Unknown'
+        ['1', '2'].forEach(tableId => {
+          const rows = tables[tableId] || [];
+          const tableName = rows[0]?.name || 'Unknown';
 
-          // Title Row
-          aoa.push([`Headcut Production Report ${tableId === '1' ? 'Table-1' : 'Table-2'} – ${operatorName}`])
+          // Title
+          aoa.push([`Headcut Production Report ${tableId === '1' ? 'Table-1' : 'Table-2'} – ${tableName}`]);
+          aoa.push([]);
 
-          // Column Headers
+          // Header
           aoa.push([
-            'SL', 'Fabric Item', 'Buyer', 'Style', 'Fabric Article',
+            'SL', 'Fabric Item', 'Buyer', 'Style', 'Fabric Article', 'PKG',
             'Hour', 'Total Target', 'Target Achieve', 'Short/ Excess', 'Remarks'
-          ])
+          ]);
 
-          // Data Rows
-          tableRows.forEach((item, idx) => {
-            const serial = this.serialNumber(date, tableId, idx)
-            aoa.push([
-              serial,
-              item.item_type,
-              item.buyer,
-              item.style,
-              item.article,
-              item.time_slot,
-              item.target_roll,
-              item.achieve_roll,
-              item.excess_roll > 0 ? `+${item.excess_roll}` : item.excess_roll,
-              item.remarks || '-'
-            ])
-          })
+          // 16 HOUR SLOTS: 8 AM → 12 AM
+          for (let h = 1; h <= 16; h++) {
+            const expectedSlot = this.formatHourSlotAMPM(h);
+            const item = rows.find(r => r.time_slot === expectedSlot);
 
-          aoa.push([]) // Empty row
-        })
+            // Correct Serial Number (critical!)
+            const serial = this.serialNumber(date, tableId, h - 1);
 
-        const ws = utils.aoa_to_sheet(aoa)
+            if (item) {
+              const excess = (Number(item.target_roll) || 0) - (Number(item.achieve_roll) || 0);
+              aoa.push([
+                serial,
+                item.item_type || '-',
+                item.buyer || '-',
+                item.style || '-',
+                item.article || '-',
+                item.package || '-',
+                expectedSlot,
+                item.target_roll || 0,
+                item.achieve_roll || 0,
+                excess > 0 ? `-${excess}` : Math.abs(excess),
+                item.remarks || '-'
+              ]);
+            } else {
+              aoa.push([
+                serial,
+                '-', '-', '-', '-', '-',
+                expectedSlot,
+                0, 0, 0, '-'
+              ]);
+            }
+          }
+
+          // Total Row
+          const totalTarget = rows.reduce((s, i) => s + (Number(i.target_roll) || 0), 0);
+          const totalAchieve = rows.reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0);
+          aoa.push(['', '', '', '', '', '', 'Total', totalTarget, totalAchieve, totalTarget - totalAchieve, '']);
+          aoa.push([]); // spacer
+          aoa.push([]); // extra spacer
+        });
+
+        const ws = utils.aoa_to_sheet(aoa);
 
         // Merge title rows
-        const merges = []
+        const merges = [];
         aoa.forEach((row, i) => {
           if (row.length === 1 && row[0]?.includes('Headcut Production Report')) {
-            merges.push({ s: { r: i, c: 0 }, e: { r: i, c: 9 } })
+            merges.push({ s: { r: i, c: 0 }, e: { r: i, c: 9 } });
           }
-        })
-        if (merges.length) ws['!merges'] = merges
+        });
+        if (merges.length) ws['!merges'] = merges;
 
-        // Style title + headers
-        aoa.forEach((row, i) => {
-          const isTitle = row.length === 1 && row[0]?.includes('Headcut Production Report')
-          const isHeader = i > 0 && aoa[i-1]?.length === 1 && aoa[i-1][0]?.includes('Headcut Production Report')
+        // Apply styling
+        this.styleDateSheet(ws, aoa);
+        ws['!cols'] = Array(10).fill({ wch: 18 });
 
-          if (isTitle) {
-            const cell = ws[utils.encode_cell({ r: i, c: 0 })]
-            if (cell) {
-              cell.s = {
-                font: { bold: true, sz: 14, color: { rgb: '1F497D' } },
-                alignment: { horizontal: 'center', vertical: 'center' },
-                fill: { fgColor: { rgb: 'D0E6FF' } }
-              }
+        const sheetName = this.formatTabDate(date).replace(/[/]/g, '-');
+        utils.book_append_sheet(wb, ws, sheetName);
+      });
+
+      // Download
+      const fileName = `Headcut_Report_${new Date().toISOString().slice(0,10)}.xlsx`;
+      writeFile(wb, fileName);
+    },
+    // ─────── Helper Methods (Keep These) ───────
+    styleHeaderRow(ws, count) {
+      for (let c = 0; c < count; c++) {
+        const ref = utils.encode_cell({ r: 0, c });
+        if (ws[ref]) {
+          ws[ref].s = {
+            font: { bold: true, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '1F497D' } },
+            alignment: { horizontal: 'center' }
+          };
+        }
+      }
+    },
+
+    styleDateSheet(ws, aoa) {
+      aoa.forEach((row, i) => {
+        const isTitle = row.length === 1 && row[0]?.includes('Headcut Production Report');
+        const isHeader = row.length === 10 && row[5] === 'Hour';
+
+        if (isTitle) {
+          const cell = ws[utils.encode_cell({ r: i, c: 0 })];
+          if (cell) {
+            cell.s = {
+              font: { bold: true, sz: 14, color: { rgb: '1F497D' } },
+              alignment: { horizontal: 'center' },
+              fill: { fgColor: { rgb: 'D0E6FF' } }
+            };
+          }
+        }
+
+        if (isHeader) {
+          for (let c = 0; c < 10; c++) {
+            const ref = utils.encode_cell({ r: i, c });
+            if (ws[ref]) {
+              ws[ref].s = {
+                font: { bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '1F497D' } },
+                alignment: { horizontal: 'center' }
+              };
             }
           }
-
-          if (isHeader) {
-            for (let c = 0; c < 10; c++) {
-              const cellRef = utils.encode_cell({ r: i, c })
-              if (ws[cellRef]) {
-                ws[cellRef].s = {
-                  font: { bold: true, color: { rgb: 'FFFFFF' } },
-                  fill: { fgColor: { rgb: '1F497D' } },
-                  alignment: { horizontal: 'center', vertical: 'center' }
-                }
-              }
-            }
-          }
-        })
-
-        ws['!cols'] = Array(10).fill({ wch: 18 })
-        const sheetName = this.formatTabDate(date).replace(/[/]/g, '-')
-        utils.book_append_sheet(wb, ws, sheetName)
-      })
-
-      // DOWNLOAD
-      const fileName = `Headcut_Report_${new Date().toISOString().slice(0,10)}.xlsx`
-      writeFile(wb, fileName)
+        }
+      });
     },
     formatTabDate(date) {
       return new Date(date).toLocaleDateString('en-GB', {
@@ -417,21 +701,27 @@ export default {
     formatYards(yards) {
       return parseFloat(yards || 0).toFixed(2)
     },
-    serialNumber(date, tableId, idx) {
-      const tables = this.summary[date]
-      if (!tables) return idx + 1
-
-      let count = 0
-      const tableIds = Object.keys(tables).sort((a, b) => a - b)
-      for (const tid of tableIds) {
-        if (tid < tableId) {
-          count += tables[tid].length
-        } else if (tid === tableId) {
-          return count + idx + 1
-        }
-      }
-      return count + idx + 1
+    serialNumber(date, tableId, hourIndex) {
+      return hourIndex + 1;
     }
+    // serialNumber(date, tableId, hourIndex) {
+    //   const tables = this.summary[date] || {};
+    //   let count = 0;
+
+    //   // Count all rows from previous tables (Table-1 before Table-2)
+    //   ['1', '2'].forEach(tid => {
+    //     if (tid < tableId) {
+    //       // Always count 16 rows per table (even if empty)
+    //       count += 16;
+    //     }
+    //   });
+
+    //   // Count current table's previous hour slots
+    //   // Even if no data → still count the slot!
+    //   count += hourIndex; // hourIndex starts from 0 → so at hourIndex=0 → count = 0, hourIndex=1 → count = 1, etc.
+
+    //   return count + 1; // +1 because serial starts from 1
+    // }
   }
 }
 </script>
@@ -487,5 +777,9 @@ i { margin-right: 10px; font-size: 16px; }
   color: #E67E22;
   font-weight: normal;
   margin-left: 8px;
+}
+
+.hover-bg:hover {
+    background: #d7e6f9 !important;
 }
 </style>

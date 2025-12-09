@@ -310,7 +310,7 @@ export default {
             // per-item columns
             row[10] = itemIdx + 1;
             row[11] = item.asset_code || "";
-            row[12] = batch.serial_no || "";
+            row[12] = item.mc_origin_serial || "";
             row[13] = item.floor_id
               ? this.$parent.attributes.floors[item.floor_id]?.hr_floor_name || ""
               : "";

@@ -26,6 +26,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\AccessoriesGateInResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
 use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
@@ -6852,7 +6853,8 @@ class GateIn2InventoryController extends Controller
             ), "gate-in-to-inventory-".time().".xlsx");
         }
 
-        if ((request()->has('new_response') && request()->new_response == 1) && (request()->has('action') && request()->action == 'excel')) {
+
+        if ((request()->has('new_response') && request()->new_response == 1) && (request()->has('action') && (request()->action == 'excel' || request()->action == 'fast-download'))) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
 
             $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
@@ -6889,44 +6891,160 @@ class GateIn2InventoryController extends Controller
 
             $data = $data->toArray();
 
-            array_push($data, (object) [
-                'serial'                => '-1',
-                'order_qty'             => $collectionOfGrpData->sum('order_qty'),
-                'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
-                'liability_rolls'       => $collectionOfGrpData->sum('liability_rolls'),
-                'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
-                'inprocess_rolls'  => $collectionOfGrpData->sum('inprocess_rolls'),
-                'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
-                'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
-                'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
-                'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
-                'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
-                // 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
-                'non_qc_inv_rolls'      => $collectionOfGrpData->sum('non_qc_inv_rolls'),
-                'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
-                'inventory_rolls'       => $collectionOfGrpData->sum('inventory_rolls'),
-                'inv_total_qty'         => $collectionOfGrpData->sum('inv_total_qty'),
-                'sqc_inventory_qty'     => $collectionOfGrpData->sum('sqc_inventory_qty'),
-                'sqc_inventory_rolls'   => $collectionOfGrpData->sum('sqc_inventory_rolls'),
-                'qc_inventory_qty'      => $collectionOfGrpData->sum('qc_inventory_qty'),
-                'qc_inventory_rolls'    => $collectionOfGrpData->sum('qc_inventory_rolls'),
-                'stock_qty'             => $collectionOfGrpData->sum('stock_qty'),
-                'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
-                'leftover'              => $collectionOfGrpData->sum('leftover'),
-                'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
-                'store_in_hand'         => $collectionOfGrpData->sum('store_in_hand'),
-                'store_in_hand_rolls'   => $collectionOfGrpData->sum('store_in_hand_rolls'),
-                'receive'               => $receiveQty,
-                'issue'                 => $issuedQty,
-            ]);
+            if (request()->action == 'excel') {
+                array_push($data, (object) [
+                    'serial'                => '-1',
+                    'order_qty'             => $collectionOfGrpData->sum('order_qty'),
+                    'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
+                    'liability_rolls'       => $collectionOfGrpData->sum('liability_rolls'),
+                    'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
+                    'inprocess_rolls'       => $collectionOfGrpData->sum('inprocess_rolls'),
+                    'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
+                    'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
+                    'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
+                    'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
+                    'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
+                    // 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
+                    'non_qc_inv_rolls'      => $collectionOfGrpData->sum('non_qc_inv_rolls'),
+                    'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
+                    'inventory_rolls'       => $collectionOfGrpData->sum('inventory_rolls'),
+                    'inv_total_qty'         => $collectionOfGrpData->sum('inv_total_qty'),
+                    'sqc_inventory_qty'     => $collectionOfGrpData->sum('sqc_inventory_qty'),
+                    'sqc_inventory_rolls'   => $collectionOfGrpData->sum('sqc_inventory_rolls'),
+                    'qc_inventory_qty'      => $collectionOfGrpData->sum('qc_inventory_qty'),
+                    'qc_inventory_rolls'    => $collectionOfGrpData->sum('qc_inventory_rolls'),
+                    'stock_qty'             => $collectionOfGrpData->sum('stock_qty'),
+                    'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
+                    'leftover'              => $collectionOfGrpData->sum('leftover'),
+                    'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
+                    'store_in_hand'         => $collectionOfGrpData->sum('store_in_hand'),
+                    'store_in_hand_rolls'   => $collectionOfGrpData->sum('store_in_hand_rolls'),
+                    'receive'               => $receiveQty,
+                    'issue'                 => $issuedQty,
+                ]);
 
-            return Excel::download(new GateInToInventoryFabricExcel(
-                $data,
-                [
-                    'title' => "Gate In To Inventory Report",
-                    'prev_request' => request()->all(),
-                ]
-            ), "gate-in-to-inventory-".time().".xlsx");
+                return Excel::download(new GateInToInventoryFabricExcel(
+                    $data,
+                    [
+                        'title' => "Gate In To Inventory Report",
+                        'prev_request' => request()->all(),
+                    ]
+                ), "gate-in-to-inventory-".time().".xlsx");
+            }
+            
+            if (request()->action == 'fast-download') {
+                $_data = [
+                    ['Serial', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Order Year', 'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No', 'Package', 'Item', 'UOM', 'Aging (Days)', 'Revceive Qty.', 'Inprocess', 'Inprocess Roll Count', 'Non QC Inv', 'Non QC Roll Count', 'QC Inv', 'QC Inv Roll Count', 'SQC Inv', 'SQC Inv Roll Count', 'Total Inv', 'Srock Qty.', 'Stock Roll Count', 'Liability', 'Liability Roll Count', 'Leftover Qty.', 'Leftover Roll Count', 'Issue Qty', 'Store In Hand', 'Store In Hand Roll Count', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count', 'Pre Cost Unit Price'],
+                ];
+
+                $serial = 0;
+                collect($data)->map(function ($item) use (&$_data, &$serial) {
+                    // dd($item);
+                    $receive = $item->receive;
+                    $issue = $item->issued_qty;
+
+                    $item->details->map(function ($_item) use (&$_data, &$serial, $receive, $issue) {
+                        $serial++;
+                        $_data[] = [
+                            $serial,
+                            $_item->buyer ?? '',
+                            $_item->sup_name ?? '',
+                            $_item->unit ?? '',
+                            $_item->order_code ?? '',
+                            $_item->order_month ?? '',
+                            $_item->order_year ?? '',
+                            $_item->pcd ?? '',
+                            $_item->ex_factory_date ?? '',
+                            $_item->order_qty ?? '',
+                            $_item->color ?? '',
+                            $_item->stl_no ?? '',
+                            $_item->art_name ?? '',
+                            $_item->pi_no ?? '',
+                            $_item->gate_in_code ?? '',
+                            $_item->challan_no ?? '',
+                            $_item->package ?? '',
+                            $_item->item_name ?? '',
+                            'Yard',
+                            $_item->aging ?? '',
+                            $receive,
+                            $_item->incomplete_stock_qty ?? '',
+                            $_item->inprocess_rolls ?? '',
+                            $_item->non_qc_inv ?? '',
+                            $_item->non_qc_inv_rolls ?? '',
+                            $_item->qc_inventory_qty ?? '',
+                            $_item->qc_inventory_rolls ?? '',
+                            $_item->sqc_inventory_qty ?? '',
+                            $_item->sqc_inventory_rolls ?? '',
+                            $_item->inv_total_qty ?? '',
+                            $_item->stock_qty ?? '',
+                            $_item->stock_rolls ?? '',
+                            $_item->liability_qty ?? '',
+                            $_item->liability_rolls ?? '',
+                            $_item->leftover ?? '',
+                            $_item->leftover_rolls ?? '',
+                            $issue,
+                            $_item->store_in_hand ?? '',
+                            $_item->store_in_hand_rolls ?? '',
+                            $_item->receive_date ?? '',
+                            $_item->total_claimed_yds ?? '',
+                            $_item->total_claimed_rolls ?? '',
+                            $_item->precost_unit_price ?? '',
+                        ];
+                    });
+                    
+                });
+                $_data[] =[
+                    '','','','','','','','','','','','','','','','','','','','Total',
+                    $receiveQty, 
+                    $collectionOfGrpData->sum('incomplete_stock_qty'),
+                    $collectionOfGrpData->sum('inprocess_rolls'),
+                    $collectionOfGrpData->sum('non_qc_inv'),
+                    $collectionOfGrpData->sum('non_qc_inv_rolls'),
+                    $collectionOfGrpData->sum('qc_inventory_qty'),
+                    $collectionOfGrpData->sum('qc_inventory_rolls'),
+                    $collectionOfGrpData->sum('sqc_inventory_qty'),
+                    $collectionOfGrpData->sum('sqc_inventory_rolls'),
+                    $collectionOfGrpData->sum('inv_total_qty'),
+                    $collectionOfGrpData->sum('stock_qty'),
+                    $collectionOfGrpData->sum('stock_rolls'),
+                    $collectionOfGrpData->sum('liability_qty'),
+                    $collectionOfGrpData->sum('liability_rolls'),
+                    $collectionOfGrpData->sum('leftover'),
+                    $collectionOfGrpData->sum('leftover_rolls'),
+                    $issuedQty,
+                    $collectionOfGrpData->sum('store_in_hand'),
+                    $collectionOfGrpData->sum('store_in_hand_rolls'),
+                    '',
+                    $collectionOfGrpData->sum('total_claimed_yds'),
+                    $collectionOfGrpData->sum('total_claimed_rolls'),
+                    ''
+                ];
+                $filename = "gate_in_to_inventory_" . date('Y-m-d_H-i-s') . ".csv";
+
+                $headers = [
+                    'Content-Type' => 'text/csv; charset=UTF-8',
+                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                    'Pragma' => 'no-cache',
+                    'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+                    'Expires' => '0',
+                ];
+
+                $callback = function () use ($_data) {
+                    $file = fopen('php://output', 'w');
+
+                    // Add BOM for proper UTF-8 support in Excel (optional but recommended)
+                    fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+
+                    foreach ($_data as $row) {
+                        // Ensure all values are strings and properly escaped
+                        fputcsv($file, $row);
+                    }
+
+                    fclose($file);
+                };
+
+                return new StreamedResponse($callback, 200, $headers);
+            }
         }
 
         // dd($data);

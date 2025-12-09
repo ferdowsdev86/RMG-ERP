@@ -212,7 +212,7 @@ th, td{
 }
 .custom-table th,.custom-table td,.custom-table b,.custom-table strong,.custom-table span {
     white-space: nowrap !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     padding: 0px 2px !important;
 }
 </style>

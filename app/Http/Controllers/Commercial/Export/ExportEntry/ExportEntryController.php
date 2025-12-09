@@ -655,7 +655,7 @@ class ExportEntryController extends Controller
         $data->notify_party_contacts = $export_invoice->notify_party_contact_id ? explode(',', $export_invoice->notify_party_contact_id) : [];
         $export_po_list = DB::table('mbmcomm.export_child_po_info as epo')
             ->selectRaw("epo.id,epo.export_master_id, epo.mr_purchase_order_id as po_id, 
-            CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT(po.po_no,IFNULL(CONCAT(' (', po.others, ')'), '')) ELSE po.po_no END as po_no,
+            CASE WHEN o.mr_buyer_b_id IN (68,197) THEN CONCAT(po.po_no,IFNULL(CONCAT(' (', po.others, ')'), '')) ELSE po.po_no END as po_no,
              epo.mr_order_entry_order_id as order_id, o.order_code as order_no,
             epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
             epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, po.po_qty as actual_qty,epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
@@ -736,7 +736,7 @@ class ExportEntryController extends Controller
             $po->old_price = $po->selling_fob;
             $po->price_status = $po->upx == $po->selling_fob ? false : true;
             // $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
-            // $po->upx = $po->upx == $po->selling_fob ? $po->upx : $po->selling_fob;
+            $po->upx = number_format($po->upx - ($po->upx*0.03),2,'.','');
             $po->rand_code = date('YmdHis').$key.rand(111,999);
             $po->upx_uom = 'Pcs';
             $po->order_uom = 'Pcs';
@@ -2858,8 +2858,8 @@ class ExportEntryController extends Controller
                     'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id'
                 )
                 ->selectRaw("(CASE
-                WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
-                WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id = 68 THEN o.lsa_status
+                WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+                WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id IN (68,197) THEN o.lsa_status
                 ELSE 'NON LSA' END) as lsa_status")
                 ->orderBy('po.po_id')
                 ->get();
@@ -2876,15 +2876,15 @@ class ExportEntryController extends Controller
             // ->where([['sc.id', $contract_id], ['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
-                'po.po_id', DB::raw("CASE WHEN ord.mr_buyer_b_id = 68 THEN CONCAT(po.po_no,IFNULL(CONCAT(' (', po.others, ')'), '')) ELSE po.po_no END as po_no"), 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
+                'po.po_id', DB::raw("CASE WHEN ord.mr_buyer_b_id IN (68,197) THEN CONCAT(po.po_no,IFNULL(CONCAT(' (', po.others, ')'), '')) ELSE po.po_no END as po_no"), 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
                 'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id'
             )
             ->selectRaw("(CASE
-            WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
-            WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id = 68 THEN ord.lsa_status
+            WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+            WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id IN (68,197) THEN ord.lsa_status
             ELSE 'NON LSA' END) as lsa_status")
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS

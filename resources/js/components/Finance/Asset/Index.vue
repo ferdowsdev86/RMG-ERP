@@ -367,7 +367,9 @@
                             <tr v-for="(item, i) in batchDetails.items" :key="i">
                               <td class="text-center">{{ i + 1 }}</td>
                               <td class="text-center">{{ item.asset_code }}</td>
-                              <td class="text-center">{{ item.mc_origin_serial }}</td>
+                              <td class="text-center" style="width: 110px;">
+                                <input type="text" v-model="item.mc_origin_serial" class="form-control">
+                              </td>
                               <td class="text-right">
                                 {{ numberFormat(item.asset_value) }}
                               </td>
@@ -432,14 +434,14 @@
                                 >
                                 </v-select>
                               </td>
-                              <td>
+                              <td nowrap>
                                 <button
-                                  v-if="item.floor_id != null && item.line_id != null"
+                                  v-if="(item.floor_id != null && item.line_id != null) || item.mc_origin_serial != null"
                                   type="button"
                                   class="btn btn-outline-danger btn-sm mr-3"
                                   @click="updateLineFloor(item)"
                                 >
-                                  Line/Floor Update
+                                <i class="fa fa-save"></i>  Info Update
                                 </button>
                                 <template v-if="item.disposal_type == 'pending'">
                                   <button

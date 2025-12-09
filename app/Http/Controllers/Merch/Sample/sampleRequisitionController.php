@@ -372,7 +372,7 @@ class sampleRequisitionController extends Controller
                             'stl.stl_smv as stl_smv'
                         )
                         ->first();
-                    $se_id = isset($order['season']) ? $order['season'] : $ex_ord_info->se_id;
+                    $se_id = isset($order['season']) ? $order['season'] : ($ex_ord_info->se_id??null);
                     if($ex_ord_info){
                         $brand_id = $ex_ord_info->brand_id;
                         // $se_id = $ex_ord_info->se_id;
@@ -392,7 +392,7 @@ class sampleRequisitionController extends Controller
                         'order_year'        => date('Y'),
                         'res_id'            => $res_info ? $res_info->id : 0,
                         'mr_brand_br_id'    => $brand_id,
-                        'mr_season_se_id'   => $se_id,
+                        'mr_season_se_id'   => $se_id??null,
                         'mr_style_stl_id'   => $stl_id,                        
                         'order_status'      => 'Active',
                         'product_no'        => 1,
@@ -410,7 +410,7 @@ class sampleRequisitionController extends Controller
                     if(isset($order['new_sample']) && $order['new_sample']){
                         $sample_id = DB::table('mr_sample_type')->insertGetId([
                             'sample_name' => $order['new_sample_name'],
-                            'b_id' => $order['mr_buyer_b_id']
+                            'b_id' => $order['mr_buyer_b_id']??$req['buyer_id']
                         ]);
                         $order['sample_type_id'] = $sample_id;
                     }
@@ -441,7 +441,7 @@ class sampleRequisitionController extends Controller
                         "brand"             => $brand_id,
                         "product_type"      => $prd_type_id,
                         "garment_type"      => $gmt_id,
-                        "season"            => $se_id,
+                        "season"            => $se_id??null,
                         "quantity"          => $order['qty'],
                         "requisition_date"  => date("Y-m-d"),
                         "stl_smv"           => isset($order['smv']) ? $order['smv'] : '',
@@ -498,7 +498,7 @@ class sampleRequisitionController extends Controller
                     if($order['new_sample']){
                         $sample_id = DB::table('mr_sample_type')->insertGetId([
                             'sample_name' => $order['new_sample_name'],
-                            'b_id' => $order['mr_buyer_b_id']
+                            'b_id' => $order['mr_buyer_b_id']??$req['buyer_id']
                         ]);
                         $order['sample_type_id'] = $sample_id;
                     }
@@ -523,7 +523,7 @@ class sampleRequisitionController extends Controller
                         "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
                         "parent_order_id"   => isset($order['order_id']) ? $order['order_id'] : '',
                         "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
-                        "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : '',
+                        "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : ($req['buyer_id']??''),
                         "style"             => isset($order['mr_style_stl_id']) ? $order['mr_style_stl_id'] : '',
                         "style_code"        => isset($order['stl_no']) ? $order['stl_no'] : '',
                         "brand"             => isset($order['mr_brand_br_id']) ? $order['mr_brand_br_id'] : '',
@@ -921,6 +921,7 @@ class sampleRequisitionController extends Controller
                 $q->where('a.order_code', 'like', "%{$request->search}%")
                 ->orWhere('c.stl_no', "%{$request->search}%")
                 ->orWhere('a.req_no', 'like', "%{$request->search}%")
+                ->orWhere('smp.sample_name', 'like', "%{$request->search}%")
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
                 ->orWhere('a.quantity', "{$request->search}");
@@ -946,6 +947,9 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'req_no':
                                     $q->where('a.req_no', 'like', "%{$value}%");
+                                    break;
+                                case 'sample_name':
+                                    $q->where('smp.sample_name', 'like', "%{$value}%");
                                     break;
                                 case 'requisition_date':
                                     $q->where('a.requisition_date', 'like', "%{$value}%");
@@ -2667,7 +2671,7 @@ class sampleRequisitionController extends Controller
                 2 => 'ceil',
                 3 => 'aql',
             ];
-            $unitName = $units[$unitId];
+            $unitName = $units[$unitId]??null;
             $stlWiseWash = DB::table('mr_stl_wash_type as swt')
                 ->select('swt.mr_style_stl_id as stl_id', 'wt.id', 'wt.wash_name')
                 ->leftJoin('mr_wash_type as wt', 'swt.mr_wash_type_id', 'wt.id')
@@ -2760,7 +2764,7 @@ class sampleRequisitionController extends Controller
                 2 => 'ceil',
                 3 => 'aql',
             ];
-            $unitName = $units[$unitId];
+            $unitName = $units[$unitId]??null;
             $stlWiseWash = DB::table('mr_stl_wash_type as swt')
                 ->select('swt.mr_style_stl_id as stl_id', 'wt.id', 'wt.wash_name')
                 ->leftJoin('mr_wash_type as wt', 'swt.mr_wash_type_id', 'wt.id')

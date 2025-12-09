@@ -492,6 +492,7 @@
                               <thead>
                                 <tr class="table-active">
                                   <th>Style</th>
+                                  <th>Sample Type</th>
                                   <th>Brand</th>
                                   <th>SMV</th>
                                   <th>Order</th>
@@ -511,6 +512,7 @@
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
                                   <td>{{ item.stl_no }}</td>
+                                  <td>{{ item.sample_name }}</td>
                                   <td>{{ item.br_name }}</td>
                                   <td>{{ item.stl_smv }}</td>
                                   <td>{{ item.order_code }}</td>
@@ -768,6 +770,16 @@ export default {
             title: "Sample No",
             type: "text",
             key: "req_no",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '120px',
+        },
+        {
+            title: "Sample Type",
+            type: "text",
+            key: "sample_name",
             isVisible: true,
             isFilter: true,
             orderable: true,

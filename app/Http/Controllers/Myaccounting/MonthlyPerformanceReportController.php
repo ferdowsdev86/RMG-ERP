@@ -31,7 +31,7 @@ class MonthlyPerformanceReportController extends Controller
             array_splice($units, count($units) - 1, 0, [$newUnit]);
             $data['units']     = $units;
             $data['exchange_rate_view'] = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Profit Loss Report Exchange Rate') ? true : false;
-            return view('accounting.backend.pages.reports.monthly-performance.index', $data);
+            return view('accounting.backend.pages.reports.monthly-performance.Index', $data);
         }else{
             return $this->backWithError('Unauthorized');
         }

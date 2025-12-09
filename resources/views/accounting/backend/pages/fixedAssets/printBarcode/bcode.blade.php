@@ -73,8 +73,8 @@ $(items).each(function(key){
     cont += '\nCode#'+this.asset_code;
     cont += '\nBrnd#'+this.brand;
     cont += '\nModl#'+this.model;
-    cont += '\nPurc#'+this.purchase_date;
-    cont += string+this.assign_date;
+    cont += string+this.purchase_date;
+    cont += '\nST#'+this.assign_date;
     qrcode.makeCode(cont);
 
     $("#qrcode-"+key).find("canvas, img").css("padding-top", "1mm");

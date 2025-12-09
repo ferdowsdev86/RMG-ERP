@@ -433,6 +433,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('production-performance','Myaccounting\ProductionPerformanceReportController@index');
     Route::get('production-performance-data','Myaccounting\ProductionPerformanceReportController@report_data');
 
+    //Operational KPI
+    Route::get('operating-and-net-profit-report','Myaccounting\OperatingAndNetProfitController@index');
+    Route::get('operating-and-net-profit-report-data','Myaccounting\OperatingAndNetProfitController@report_data');
+
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
     Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');

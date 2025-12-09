@@ -372,7 +372,7 @@ class sampleRequisitionController extends Controller
                             'stl.stl_smv as stl_smv'
                         )
                         ->first();
-                    $se_id = isset($order['season']) ? $order['season'] : $ex_ord_info->se_id;
+                    $se_id = isset($order['season']) ? $order['season'] : ($ex_ord_info->se_id??null);
                     if($ex_ord_info){
                         $brand_id = $ex_ord_info->brand_id;
                         // $se_id = $ex_ord_info->se_id;
@@ -392,7 +392,7 @@ class sampleRequisitionController extends Controller
                         'order_year'        => date('Y'),
                         'res_id'            => $res_info ? $res_info->id : 0,
                         'mr_brand_br_id'    => $brand_id,
-                        'mr_season_se_id'   => $se_id,
+                        'mr_season_se_id'   => $se_id??null,
                         'mr_style_stl_id'   => $stl_id,                        
                         'order_status'      => 'Active',
                         'product_no'        => 1,
@@ -441,7 +441,7 @@ class sampleRequisitionController extends Controller
                         "brand"             => $brand_id,
                         "product_type"      => $prd_type_id,
                         "garment_type"      => $gmt_id,
-                        "season"            => $se_id,
+                        "season"            => $se_id??null,
                         "quantity"          => $order['qty'],
                         "requisition_date"  => date("Y-m-d"),
                         "stl_smv"           => isset($order['smv']) ? $order['smv'] : '',
@@ -2667,7 +2667,7 @@ class sampleRequisitionController extends Controller
                 2 => 'ceil',
                 3 => 'aql',
             ];
-            $unitName = $units[$unitId];
+            $unitName = $units[$unitId]??null;
             $stlWiseWash = DB::table('mr_stl_wash_type as swt')
                 ->select('swt.mr_style_stl_id as stl_id', 'wt.id', 'wt.wash_name')
                 ->leftJoin('mr_wash_type as wt', 'swt.mr_wash_type_id', 'wt.id')
@@ -2760,7 +2760,7 @@ class sampleRequisitionController extends Controller
                 2 => 'ceil',
                 3 => 'aql',
             ];
-            $unitName = $units[$unitId];
+            $unitName = $units[$unitId]??null;
             $stlWiseWash = DB::table('mr_stl_wash_type as swt')
                 ->select('swt.mr_style_stl_id as stl_id', 'wt.id', 'wt.wash_name')
                 ->leftJoin('mr_wash_type as wt', 'swt.mr_wash_type_id', 'wt.id')

@@ -45,7 +45,7 @@ class OperatingAndNetProfitController extends Controller
     private function operatingProfitReport()
     {
         $months = $this->month_data();
-        $year = $to_date = date('Y', strtotime($this->from_date));
+        $year = date('Y', strtotime($this->from_date));
         $unit_wise_profit_target = DB::table('pms.unit_wise_profit_target')
         ->select('unit_id','month_data','year','total_value')
         ->where('year',$year)
@@ -130,6 +130,57 @@ class OperatingAndNetProfitController extends Controller
             $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
         }
         return $months;
+    }
+
+    private function netProfitReport()
+    {
+        $months = $this->month_data();
+        $incomeStatement = new IncomeStatementReportController();
+        $req = Request::create('/', 'GET', [
+            'report_type'   => 2,
+            'unit_id'   => -1,
+            'from_date' => $this->from_date,
+            'to_date'   => $this->to_date,
+            'net_profit' => true,
+            'currency' => $this->currency
+        ]);
+        
+        $arr  = $incomeStatement->report_data($req);
+
+        $unit_data = [];
+
+        foreach ($this->units as $unit_id => $unit_name) {
+            $unit_info = $arr['per_unit'][$unit_id];
+            foreach ($months as $month) {
+                $month_year = $month['short_month_year'];
+                $unit_data[$unit_id]['earning_data'][$month_year] = (int) round((($unit_info['result']['sales_value_data']['months'][$month_year] ?? 0) -
+                 ($unit_info['result']['cogs_data']['ledgers']['materials_for_sold_products']['months'][$month_year] ?? 0)) + ($unit_info['result']['other_income_data']['months'][$month_year] ?? 0));
+            
+                $unit_data[$unit_id]['expense_data'][$month_year] = (int) round(($unit_info['result']['cogs_data']['ledgers']['direct_labour']['months'][$month_year] ?? 0) +
+                ($unit_info['result']['cogs_data']['ledgers']['sub-contract_expenses']['months'][$month_year] ?? 0) + 
+                ($unit_info['result']['cogs_data']['ledgers']['factory_overhead']['months'][$month_year] ?? 0) + 
+                ($unit_info['result']['operating_expense_data']['months'][$month_year] ?? 0) + 
+                ($unit_info['result']['other_expense_data']['months'][$month_year] ?? 0));
+
+                $unit_data[$unit_id]['profit_loss_data'][$month_year] = (int) round($unit_data[$unit_id]['earning_data'][$month_year] - $unit_data[$unit_id]['expense_data'][$month_year]);
+                $unit_data[$unit_id]['target_net_profit_data'][$month_year] = null;
+            }
+            $unit_data[$unit_id]['total_earning'] = array_sum( $unit_data[$unit_id]['earning_data']);
+            $unit_data[$unit_id]['total_expense'] = array_sum($unit_data[$unit_id]['expense_data']);
+            $unit_data[$unit_id]['total_profit_loss'] = array_sum($unit_data[$unit_id]['profit_loss_data']);
+        }
+
+        return [
+            'unit_data' => $unit_data,
+            'months' => array_values($months),
+            'month_chunks' => array_chunk(array_values($months),3),
+            'units'  => $this->units,
+            'currency'  => $this->currency,
+            'report_type'  => $this->report_type,
+            'report_title' => 'Net Profit Report',
+            'generated_at' => date('d F, Y h:i: A'),
+            'generated_by' => isset(auth()->user()->name) ? ucwords(strtolower(auth()->user()->name)) : null
+        ];
     }
 
 }

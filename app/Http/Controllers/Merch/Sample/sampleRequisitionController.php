@@ -713,7 +713,7 @@ class sampleRequisitionController extends Controller
         if($data['buyer_id'] == '') {
             $data['buyer_id'] = collect($data["buyers"])->pluck('id')->first()??'';
         }
-        
+
         /*$data['sizes'] = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
@@ -947,6 +947,7 @@ class sampleRequisitionController extends Controller
                 $q->where('a.order_code', 'like', "%{$request->search}%")
                 ->orWhere('c.stl_no', "%{$request->search}%")
                 ->orWhere('a.req_no', 'like', "%{$request->search}%")
+                ->orWhere('a.requisition_type', 'like', "%{$request->search}%")
                 ->orWhere('smp.sample_name', 'like', "%{$request->search}%")
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
@@ -964,6 +965,9 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'order_code':
                                     $q->where('a.order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'requisition_type':
+                                    $q->where('a.requisition_type', 'like', "%{$value}%");
                                     break;
                                 case 'buyer':
                                     $q->where('a.buyer', $value);

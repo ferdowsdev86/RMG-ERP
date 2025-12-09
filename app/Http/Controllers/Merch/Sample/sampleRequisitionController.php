@@ -921,6 +921,7 @@ class sampleRequisitionController extends Controller
                 $q->where('a.order_code', 'like', "%{$request->search}%")
                 ->orWhere('c.stl_no', "%{$request->search}%")
                 ->orWhere('a.req_no', 'like', "%{$request->search}%")
+                ->orWhere('smp.sample_name', 'like', "%{$request->search}%")
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
                 ->orWhere('a.quantity', "{$request->search}");
@@ -946,6 +947,9 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'req_no':
                                     $q->where('a.req_no', 'like', "%{$value}%");
+                                    break;
+                                case 'sample_name':
+                                    $q->where('smp.sample_name', 'like', "%{$value}%");
                                     break;
                                 case 'requisition_date':
                                     $q->where('a.requisition_date', 'like', "%{$value}%");

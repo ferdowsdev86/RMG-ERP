@@ -2371,7 +2371,7 @@
                         <!--  End :: Inditex Group Buyer -->
 
                         <!-- Start :: Levis Apparel -->
-                        <div style="width:100%;"  id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 1">
+                        <div style="width:100%;"  id="printArea" v-else-if="[68,197].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 1">
                             <table class="table table-bordered table-sm custom-table" width="100%" v-if="apparel_invoice">
                                 <tbody>
                                     <tr>
@@ -3535,7 +3535,7 @@
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
-                                <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2">
+                                <template v-if="apparel_invoice === false && [68,197].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 2">
                                     <tbody>
                                         <tr>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>

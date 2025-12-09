@@ -664,7 +664,36 @@
               </div>
             </div>
             <template v-else-if="parseFloat(orderList.length)">
-              <div style="height: calc(100vh - 170px); overflow-y: scroll">
+              <!-- <div class="row">
+                <div class="col pr-0">
+                  <div class="form-group has-float-label select-search-group ">
+                      <input id="brandSearch" type="text" class="text form-control " placeholder="Brand search" v-model="searchFields.brand" autocomplete="off">
+                      <label for="brandSearch" >Brand </label>
+                  </div>
+                </div>
+                <div class="col pr-0">
+                  <div class="form-group has-float-label select-search-group ">
+                      <input id="orderSearch" type="text" class="text form-control " placeholder="Order search" v-model="searchFields.order_code" autocomplete="off">
+                      <label for="orderSearch" >Order </label>
+                  </div>
+                </div>
+                <div class="col pr-0">
+                  <div class="form-group has-float-label select-search-group ">
+                      <input id="styleSearch" type="text" class="text form-control " placeholder="Style search" v-model="searchFields.style_no" autocomplete="off">
+                      <label for="styleSearch" >Style </label>
+                  </div>
+                </div>
+                <div class="col pr-0">
+                  <div class="form-group has-float-label select-search-group ">
+                      <input id="itemSearch" type="text" class="text form-control " placeholder="Item search" v-model="searchFields.item" autocomplete="off">
+                      <label for="itemSearch" >Item </label>
+                  </div>
+                </div>
+                <div class="col pr-0">
+                  <button class="btn btn-sm btn-outline-primary"><i class="fa fa-search"></i> Search</button>
+                </div>
+              </div> -->
+              <div style="height: calc(100vh - 190px); overflow-y: scroll">
                 <table class="table table-bordered mb-0 table-striped table-hover">
                   <thead>
                     <tr class="text-center">
@@ -917,10 +946,18 @@ export default {
         hand_over_date: null
 
       },
+      searchFields:{
+        order_code: null,
+        item: null,
+        style_no: null,
+        brand: null,
+      },
       inputField: {
         selected_orders: [],
         new_orders: [],
         requisition_type: 'Development Sample',
+        unit_id: null,
+        buyer_id: null,
       },
       size_modal:{
         key: null,
@@ -957,6 +994,13 @@ export default {
     this.sizes = Object.values(this.attributes.sizes);
     this.items = Object.values(this.attributes.items);
     this.colors = Object.values(this.attributes.colors);
+    if(this.attributes.unit_id != '') {
+      this.inputField.unit_id = parseInt(this.attributes.unit_id);
+    }
+    if(this.attributes.buyer_id != '') {
+      this.inputField.buyer_id = this.attributes.buyer_id;
+    }
+
   },
   watch: {
     radioType(newVal) {
@@ -1052,6 +1096,12 @@ export default {
     async addMoreNewOrder() {
       // console.log(this.inputField.new_orders.length);
       this.createNewOrderBtnLoader = true;
+      this.buyerSeasons = this.seasons.filter(
+        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
+      );
+      this.buyerSampleTypes = this.sample_types.filter(
+        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
+      );
       await axios
         .get(`/merch/sample/requisition/get-order-code`, {
           params: {

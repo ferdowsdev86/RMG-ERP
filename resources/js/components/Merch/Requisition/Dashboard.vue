@@ -32,7 +32,7 @@
             <!-- Month Title -->
             <div class="month_showing">
                 <h5 class="text-center month-title">
-                    <span class="text-primary fw-bold uppercase">
+                    <span class="fw-bold uppercase">
                         Month of {{ getMonthYearName(fields.month_year) }}
                     </span>
                 </h5>
@@ -40,47 +40,49 @@
 
             <!-- Dynamic Table -->
             <div class="sample-scroll-wrapper" ref="scrollWrapper" v-if="groupedRows.length > 0">
-                <table class="sample-table">
+                <table class="sample-table table table-bordered table-sm">
                     <thead>
                         <!-- ===== ROW 1 : FIXED COLUMNS + WEEK GROUPS ===== -->
                         <tr>
-                            <th class="sticky-col col-1 text-center" rowspan="3">Unit</th>
-                            <th class="sticky-col col-2 text-center" rowspan="3">Buyer</th>
-                            <th class="sticky-col col-3 text-center" rowspan="3">Requisition Qty</th>
-                            <th class="sticky-col col-4 text-center" rowspan="3">Delivery Qty</th>
+                            <th class="sticky-col col-1 text-center bg-primary" rowspan="3">Unit</th>
+                            <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
+                            <th class="sticky-col col-3 text-center bg-primary" rowspan="3">Requisition Qty</th>
+                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Delivery Qty</th>
 
                             <!-- Generate Week groups -->
                             <th v-for="(week, index) in weekGroups" :key="'week-' + index"
-                                class="text-center bg-gray-200 font-bold border" :colspan="week.length + 2">
+                                class="text-center bg-primary font-bold" :colspan="week.length + 2">
                                 Week {{ index + 1 }}
                             </th>
 
-                            <th class="text-center" rowspan="3">Pending</th>
+                            <th class="text-center bg-primary vertical-center" rowspan="3">Pending</th>
                         </tr>
 
                         <!-- ===== ROW 2 : WEEK TOTALS SUB-HEADER ===== -->
                         <tr>
                             <template v-for="(week, weekIndex) in weekGroups">
-                                <th v-for="d in week" :key="'day-' + d" class="text-center day-header"
+                                <th v-for="d in week" :key="'day-' + d" class="text-center bg-primary"
                                     :ref="d === todayDay ? 'todayCol' : null"
                                     :class="{ 'today-highlight': d === todayDay }">
                                     {{ getDayHeader(d) }}
                                 </th>
                                 <!-- Week Total columns -->
-                                <th class="text-center week-total-header" :colspan="2">Week {{ weekIndex + 1 }} Total</th>
+                                <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
+                                }} Total
+                                </th>
                             </template>
                         </tr>
 
                         <!-- ===== ROW 3 : SUB-HEADERS FOR DAYS AND WEEK TOTALS ===== -->
                         <tr>
                             <template v-for="week in weekGroups">
-                                <th v-for="d in week" :key="'subday-' + d" class="text-center sub-header"
+                                <th v-for="d in week" :key="'subday-' + d" class="text-center bg-primary"
                                     :class="{ 'today-highlight': d === todayDay }">
                                     Req / Del
                                 </th>
                                 <!-- Week Total sub-headers -->
-                                <th class="text-center sub-header week-total-sub">Req</th>
-                                <th class="text-center sub-header week-total-sub">Del</th>
+                                <th class="text-center week-total-sub">Req</th>
+                                <th class="text-center week-total-sub">Del</th>
                             </template>
                         </tr>
                     </thead>
@@ -103,8 +105,9 @@
                                     <td v-for="d in week" :key="d" class="text-center day-cell"
                                         :ref="d === todayDay ? 'todayCol' : null"
                                         :class="{ 'today-highlight': d === todayDay }">
-                                        <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]">
-                                            <strong>{{ row.dayQuantity[d] ?? 0 }}</strong> /
+                                        <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]"
+                                            @click="openDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
+                                            <span>{{ row.dayQuantity[d] ?? 0 }}</span> /
                                             <span>{{ row.dayDeliveryQty[d] ?? 0 }}</span>
                                         </span>
                                         <span v-else class="text-primary">-</span>
@@ -122,50 +125,52 @@
                             </tr>
 
                             <!-- Unit Summary Row -->
-                            <tr class="summary-row">
-                                <td class="sticky-col col-2 text-center" style="background:#FFF7CC;">TOTAL</td>
-                                <td class="sticky-col col-3 text-center" style="background:#FFF7CC;">
+                            <tr class="summary-row table-success">
+                                <td class="sticky-col-us col-2 text-center table-success font-weight-bold">TOTAL</td>
+                                <td class="sticky-col-us col-3 text-center table-success font-weight-bold">
                                     {{ unitBlock.summary.totalQuantity }}
                                 </td>
-                                <td class="sticky-col col-4 text-center" style="background:#FFF7CC;">
+                                <td class="sticky-col-us col-4 text-center table-success font-weight-bold">
                                     {{ unitBlock.summary.totalDelivery }}
                                 </td>
 
                                 <!-- Day-wise summary -->
                                 <template v-for="(week, weekIndex) in weekGroups">
-                                    <td v-for="d in week" :key="'sum-' + d" class="text-center">
-                                        <span v-if="unitBlock.summary.dayQuantity[d] || unitBlock.summary.dayDeliveryQty[d]">
+                                    <td v-for="d in week" :key="'sum-' + d" class="text-center font-weight-bold">
+                                        <span
+                                            v-if="unitBlock.summary.dayQuantity[d] || unitBlock.summary.dayDeliveryQty[d]">
                                             {{ unitBlock.summary.dayQuantity[d] ?? 0 }} /
                                             {{ unitBlock.summary.dayDeliveryQty[d] ?? 0 }}
                                         </span>
                                         <span v-else class="text-primary">-</span>
                                     </td>
                                     <!-- Week totals for summary -->
-                                    <td class="text-center week-total-cell" style="background:#FFF7CC;">
+                                    <td class="text-center week-total-cell table-success font-weight-bold">
                                         {{ unitBlock.summary.weekTotals?.[weekIndex]?.req || 0 }}
                                     </td>
-                                    <td class="text-center week-total-cell" style="background:#FFF7CC;">
+                                    <td class="text-center week-total-cell table-success font-weight-bold">
                                         {{ unitBlock.summary.weekTotals?.[weekIndex]?.del || 0 }}
                                     </td>
                                 </template>
 
-                                <td class="text-center" style="background:#FFF7CC;">{{ unitBlock.summary.pending }}</td>
+                                <td class="text-center table-success font-weight-bold">{{ unitBlock.summary.pending }}
+                                </td>
                             </tr>
                         </template>
 
                         <!-- ===== OVERALL GROSS TOTAL ROW ===== -->
                         <tr class="gross-total-row">
-                            <td class="sticky-col col-1 text-center" style="background:#f7dcdd; color: #000;" colspan="2">GRAND TOTAL</td>
-                            <td class="sticky-col col-3 text-center" style="background:#f7dcdd; color: #000;">
+                            <td class="sticky-col col-1 text-center" colspan="2">GRAND TOTAL</td>
+                            <td class="sticky-col col-3 text-center">
                                 {{ overallTotal.totalQuantity }}
                             </td>
-                            <td class="sticky-col col-4 text-center" style="background:#f7dcdd; color: #000;">
+                            <td class="sticky-col col-4 text-center">
                                 {{ overallTotal.totalDelivery }}
                             </td>
 
                             <!-- Day-wise grand totals -->
                             <template v-for="(week, weekIndex) in weekGroups">
-                                <td v-for="d in week" :key="'grand-day-' + d" class="text-center" style="background:#f7dcdd; color: #000;">
+                                <td v-for="d in week" :key="'grand-day-' + d" class="text-center">
                                     <span v-if="overallTotal.dayQuantity[d] || overallTotal.dayDeliveryQty[d]">
                                         {{ overallTotal.dayQuantity[d] ?? 0 }} /
                                         {{ overallTotal.dayDeliveryQty[d] ?? 0 }}
@@ -173,15 +178,15 @@
                                     <span v-else class="text-primary">-</span>
                                 </td>
                                 <!-- Week-wise grand totals -->
-                                <td class="text-center" style="background:#f7dcdd; color: #000;">
+                                <td class="text-center">
                                     {{ overallTotal.weekTotals?.[weekIndex]?.req || 0 }}
                                 </td>
-                                <td class="text-center" style="background:#f7dcdd; color: #000;">
+                                <td class="text-center">
                                     {{ overallTotal.weekTotals?.[weekIndex]?.del || 0 }}
                                 </td>
                             </template>
 
-                            <td class="text-center" style="background:#f7dcdd; color: #000;">
+                            <td class="text-center">
                                 {{ overallTotal.pending }}
                             </td>
                         </tr>
@@ -192,6 +197,50 @@
             <!-- No Data -->
             <div v-else class="text-center text-muted mt-5 fs-5">
                 No sample requisition found for this month.
+            </div>
+        </div>
+        <div v-if="showPopup" class="popup-layer">
+            <div class="popup-box">
+                <h4>Sample Requisition</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered mt-2 popup-table">
+                        <thead>
+                            <tr>
+                                <th>Sample No</th>
+                                <th>Sample Type</th>
+                                <th>Order No</th>
+                                <th>Unit</th>
+                                <th>Buyer</th>
+                                <th>Style</th>
+                                <th>Color</th>
+                                <th>Req. Qty</th>
+                                <th>Req. Date</th>
+                                <th>Delivery Qty</th>
+                                <th>Delivery Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="r in modalData" :key="r.req_no">
+                                <td>{{ r.req_no }}</td>
+                                <td>{{ r.sample_name }}</td>
+                                <td>{{ r.order_code }}</td>
+                                <td>{{ r.hr_unit_short_name }}</td>
+                                <td>{{ r.b_shortname }}</td>
+                                <td>{{ r.stl_no }}</td>
+                                <td>{{ r.color }}</td>
+                                <td>{{ r.quantity }}</td>
+                                <td>{{ r.requisition_date }}</td>
+                                <td>{{ r.delivery_qty || '-' }}</td>
+                                <td>{{ r.sample_delevary_date }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-end mt-3">
+                    <button class="btn btn-danger" @click="showPopup = false">Close</button>
+                </div>
             </div>
         </div>
     </div>
@@ -210,6 +259,8 @@ export default {
             rawData: [],
             monthDays: [],
             todayDay: new Date().getDate(),
+            showPopup: false,
+            modalData: []
         };
     },
 
@@ -246,6 +297,7 @@ export default {
                         unit_id: item.hr_unit_id,
                         unit_name: item.hr_unit_short_name,
                         buyer_short: item.b_shortname,
+                        buyer: item.buyer,
                         dayQuantity: {},
                         dayDeliveryQty: {},
                         totalQuantity: 0,
@@ -268,17 +320,17 @@ export default {
             // Calculate week totals for each row
             Object.values(rows).forEach(row => {
                 row.pending = row.totalQuantity - row.totalDelivery;
-                
+
                 // Calculate week-wise totals
                 row.weekTotals = this.weekGroups.map((weekDays, weekIndex) => {
                     let weekReq = 0;
                     let weekDel = 0;
-                    
+
                     weekDays.forEach(day => {
                         weekReq += row.dayQuantity[day] || 0;
                         weekDel += row.dayDeliveryQty[day] || 0;
                     });
-                    
+
                     return {
                         req: weekReq,
                         del: weekDel
@@ -359,7 +411,7 @@ export default {
             // Aggregate all unit summaries
             this.groupedByUnit.forEach(unitBlock => {
                 const summary = unitBlock.summary;
-                
+
                 total.totalQuantity += summary.totalQuantity;
                 total.totalDelivery += summary.totalDelivery;
                 total.pending += summary.pending;
@@ -410,6 +462,19 @@ export default {
                 this.pageLoader = false;
                 this.scrollToToday();
             }
+        },
+
+        async openDetails(unit_id, buyer, day) {
+            const [year, month] = this.fields.month_year.split('-');
+            const date = `${year}-${month}-${day.toString().padStart(2, '0')}`;
+
+            const res = await axios.get(
+                this.url + "/merch/sample/day-wise-details",
+                { params: { unit_id, buyer, date } }
+            );
+
+            this.modalData = res.data.data;
+            this.showPopup = true;
         },
 
         scrollToToday() {
@@ -565,7 +630,6 @@ export default {
 .sample-scroll-wrapper {
     overflow-x: auto;
     width: 100%;
-    border: 1px solid #eee;
     border-radius: 6px;
 }
 
@@ -578,17 +642,18 @@ export default {
 }
 
 .sample-table th {
-    background: #4b98a7;
     color: white;
     font-weight: 600;
     white-space: nowrap;
     padding: 8px 12px;
     text-align: center;
-    border-right: 1px solid #fff;
+}
+
+.vertical-center {
+    vertical-align: middle !important;
 }
 
 .sample-table td {
-    border: 1px solid #ddd;
     padding: 8px 12px;
     white-space: nowrap;
 }
@@ -596,6 +661,13 @@ export default {
 .sticky-col {
     position: sticky;
     background: #fff;
+    vertical-align: middle;
+    z-index: 5;
+}
+
+.sticky-col-us {
+    position: sticky;
+    background: #c7eed8;
     z-index: 5;
 }
 
@@ -625,29 +697,20 @@ export default {
 }
 
 .unit-col {
-    background: #eef3ff !important;
+    background: #fff !important;
     font-weight: 600;
 }
 
-.summary-row {
-    background: #FFF7CC !important;
-    font-weight: 700;
-}
-
 .gross-total-row {
-    background: #f7dcdd !important;
-    color: white !important;
+    background: #fff !important;
+    color: #000 !important;
     font-weight: 800 !important;
     font-size: 14px;
 }
 
-.gross-total-row td {
-    border-color: #f0f9f8 !important;
-}
-
 .today-highlight {
-    background: #e0885b !important;
-    color: #fff !important;
+    background: #FFF7CC !important;
+    color: #000 !important;
     font-weight: 600 !important;
 }
 
@@ -667,17 +730,6 @@ export default {
 .week-total-cell {
     background: #f0f9f8 !important;
     font-weight: 600;
-    border-left: 2px solid #2c7873 !important;
-    border-right: 2px solid #2c7873 !important;
-}
-
-.day-header {
-    background: #5ba4a7 !important;
-}
-
-.sub-header {
-    background: #5ba4a7 !important;
-    font-size: 12px;
 }
 
 .top-search-month {
@@ -691,8 +743,109 @@ export default {
     font-size: 24px !important;
 }
 
-/* Ensure proper borders */
-.sample-table th, .sample-table td {
-    border: 1px solid #dee2e6;
+.popup-layer {
+    position: fixed;
+    inset: 0;
+    top: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    padding: 20px;
+}
+
+.popup-box {
+    width: 100%;
+    max-width: 1400px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    max-height: 65vh;
+    border-radius: 4px;
+}
+
+.popup-table {
+    min-width: 1200px;
+    margin-bottom: 0;
+}
+
+/* Sticky header */
+.popup-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.popup-table thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+    padding: 12px 8px;
+    white-space: nowrap;
+}
+
+.popup-table tbody td {
+    padding: 10px 8px;
+    vertical-align: middle;
+    border-color: #e9ecef;
+}
+
+.popup-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Status badge styling */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-completed {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-inprogress {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Column width optimization */
+.popup-table th:nth-child(1),
+.popup-table td:nth-child(1) {
+    min-width: 90px;
+}
+
+.popup-table th:nth-child(2),
+.popup-table td:nth-child(2) {
+    min-width: 100px;
+}
+
+.popup-table th:nth-child(7),
+.popup-table td:nth-child(7) {
+    min-width: 80px;
+}
+
+.popup-table th:nth-child(12),
+.popup-table td:nth-child(12) {
+    min-width: 100px;
 }
 </style>

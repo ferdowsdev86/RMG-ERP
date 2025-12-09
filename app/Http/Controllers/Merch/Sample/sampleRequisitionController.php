@@ -61,6 +61,68 @@ class sampleRequisitionController extends Controller
         ]);
     }
 
+    public function dayWiseDetails(Request $request)
+    {
+        $unitId = $request->unit_id;
+        $buyer  = $request->buyer;
+        $date   = $request->date;
+
+        if(!$unitId || !$buyer || !$date){
+            return response()->json(['message'=>'Missing params'],422);
+        }
+
+        // ------- same color mapping -------
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
+        $data = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'mb.b_shortname',
+                'mst.sample_name',
+                'ms.stl_no'
+            )
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereDate('msr.required_date', '=', $date)
+            ->where('msr.hr_unit_id', $unitId)
+            ->where('msr.buyer', $buyer)
+            ->orderBy('msr.required_date','ASC')
+            ->get();
+
+        // ---- color transform ---
+        $data->transform(function ($q) use ($colors) {
+            if (!empty($q->color)) {
+
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colors[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+            return $q;
+        });
+
+        // dd($data);
+
+        return response()->json([
+            'date'=>$date,
+            'unit'=>$unitId,
+            'buyer'=>$buyer,
+            'data'=>$data
+        ]);
+    }
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

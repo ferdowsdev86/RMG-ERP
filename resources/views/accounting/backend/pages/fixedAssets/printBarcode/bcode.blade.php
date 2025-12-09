@@ -55,39 +55,29 @@ var items = <?=json_encode($items);?>;
 $(items).each(function(key){
     var qrcode = new QRCode(document.getElementById("qrcode-"+key), {
         width : 150,
-        height : 130
+        height : 140
     });
-
-    var cont = 'Type#'+this.name;
-    // if(this.asset_code){
-        cont += '\nCode#'+this.asset_code;
-    // }
-    // if(this.invoice_number){
-        // cont += '\nInv#'+this.invoice_number;
-    // }
-    // if(this.brand){
-        cont += '\nBrnd#'+this.brand;
-    // }
-    // if(this.model){
-        cont += '\nModl#'+this.model;
-    // }
-    // if(this.vendor){
-        // cont += '\nV#'+ this.vendor;
-    // }
-    // if(this.purchase_date){
-        cont += '\nPurc#'+this.purchase_date;
-    // }
-    // if(this.assign_date){
-        cont += '\nSt#'+this.assign_date;
-    // }
-    /*if(this.serial_number){
-        cont += '\nSl: '+ this.serial_number;
+    let str = this.asset_code;
+    let firstTwo = str.substring(0, 2);
+    let string = '';
+    if(['MV', 'LD'].includes(firstTwo)){
+        string = '\nRDT#';//registration date
+    } else if(['BD', 'FT'].includes(firstTwo)){
+        string = '\nCDT#';//completion date
+    } else if(['PM', 'EI', 'FE'].includes(firstTwo)){
+        string = '\nIDT#';//installation date
+    } else if(['OE', 'FF', 'CA', 'EE'].includes(firstTwo)){
+        string = '\nPDT#';//purchase date
     }
-    if(this.assign_to){
-        cont += '\nAss to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
-    }*/
-    //  + +'\nVendor: '+ (this.vendor ? this.vendor : 'N/A') +'\nPurc: '+this.purchase_date +'\nAssigned: '+this.assign_date +'\nSl: '+ (this.serial_number ? this.serial_number : 'N/A') +'\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
+    var cont = 'Type#'+this.name;
+    cont += '\nCode#'+this.asset_code;
+    cont += '\nBrnd#'+this.brand;
+    cont += '\nModl#'+this.model;
+    cont += '\nPurc#'+this.purchase_date;
+    cont += string+this.assign_date;
     qrcode.makeCode(cont);
+
+    $("#qrcode-"+key).find("canvas, img").css("padding-top", "1mm");
 });
 
 </script>

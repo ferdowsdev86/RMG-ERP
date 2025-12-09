@@ -107,7 +107,7 @@
                                                     {{ parseFloat(dt2.credit) > 0 ? formatNumber(dt2.credit) : '' }}
                                                 </td>
                                             </tr>
-                                            <tr :key="`${i}`">
+                                            <tr :key="`${i}`" v-if="Number(dt.debit) > 0 || Number(dt.credit) > 0">
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>

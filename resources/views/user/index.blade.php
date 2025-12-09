@@ -638,7 +638,7 @@
                         </div>
                         @endif
                         @endif
-                        @if($user->hasRole(['Top Management', 'Super Admin']) || $user->id == 190)
+                        @if($user->hasRole(['Top Management', 'Super Admin']))
                         <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -749,6 +749,18 @@
                                               </div>
                                                 <div class="feature-icon-small">
                                                     <h5>Shipment Cost Analysis</h5>
+                                                </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25  ml-4 mr-0">
+                                          <a href="{{ url('/accounting/monthly-performance-report') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                                <i class="lar la-chart-bar"></i>
+                                              </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Monthly Performance Report</h5>
                                                 </div>
                                             </div>
                                           </a>
@@ -1412,7 +1424,7 @@
                         </div>
                         @endif
 
-                        @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report','Cost Of Material Report']))
+                        @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report','Cost Of Material Report','Monthly Performance Report','Profit And Loss Details Report']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1425,6 +1437,23 @@
                                   <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
+                                            
+                                            @if(auth()->user()->canany(['Monthly Performance Report']))
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                              <a href="{{ url('/accounting/monthly-performance-report') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                                    <i class="lar la-chart-bar"></i>
+                                                  </div>
+                                                    <div class="feature-icon-small">
+                                                        <h5>Monthly Performance Report</h5>
+                                                    </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
+
+                                            @if(auth()->user()->canany(['Profit And Loss Details Report']))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('accounting/profit-loss-report') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1437,6 +1466,7 @@
                                                 </div>
                                               </a>
                                             </div>
+                                            @endif
 
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('accounting/cash-point-employee-ledger') }}">

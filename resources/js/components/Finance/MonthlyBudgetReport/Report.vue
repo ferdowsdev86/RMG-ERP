@@ -534,12 +534,17 @@ export default {
             ]
         };
     },
-    props: ['units','exchange_rate_view'],
+    props: ['units','exchange_rate_view','report_type'],
     created() {
        this.defaultSetValue();
+       
     },
     mounted() {
         this.fields.unit_id = -1;
+        if(this.report_type)
+       {
+        this.getData();
+       }
     },
     watch: {
         'fields.show_ledger': function(newVal, oldVal) {
@@ -583,12 +588,15 @@ export default {
             {
                 this.loader = true;
                 this.report_data = {};
-                $("html, body").animate(
-                    {
-                        scrollTop: $("#report-section-container").offset().top,
-                    },
-                    2000
-                );
+                if(!this.report_type)
+                {
+                    $("html, body").animate(
+                        {
+                            scrollTop: $("#report-section-container").offset().top,
+                        },
+                        2000
+                    );
+                }
                 await axios
                     .get('/accounting/profit-loss-report-data', {params:this.fields})
                     .then((res) => {

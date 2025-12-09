@@ -141,12 +141,20 @@ export default {
             ]
         };
     },
-    props: ['units','exchange_rate_view'],
+    props: ['units','exchange_rate_view','report_type','unit_id'],
     created() {
        this.defaultSetValue();
     },
     mounted() {
-
+        if(this.report_type)
+        {
+            this.fields.report_type = this.report_type;
+            if(this.unit_id)
+            {
+                this.fields.unit_id = this.unit_id;
+            }
+            this.getData();
+        }
     },
     watch: {
         'fields.show_ledger': function(newVal, oldVal) {
@@ -193,12 +201,16 @@ export default {
             {
                 this.loader = true;
                 this.report_data = {};
-                $("html, body").animate(
-                    {
-                        scrollTop: $("#report-section-container").offset().top,
-                    },
-                    2000
-                );
+
+                if(!this.report_type)
+                {
+                    $("html, body").animate(
+                        {
+                            scrollTop: $("#report-section-container").offset().top,
+                        },
+                        2000
+                    );
+                }
                 await axios
                     .get('/accounting/income-statement-report-data', {params:this.fields})
                     .then((res) => {

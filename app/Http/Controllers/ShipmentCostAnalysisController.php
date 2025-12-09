@@ -13,7 +13,7 @@ class ShipmentCostAnalysisController extends Controller
     private $buyer_id               = null;
     private $stl_id                 = null;
     private $order_id               = null;
-    private $month                  = null;
+    private $date_type              = null;
     private $from_date              = null;
     private $to_date                = null;
     private $data                   = [];
@@ -47,7 +47,7 @@ class ShipmentCostAnalysisController extends Controller
         $this->order_id   = $request->order_id ?? null;
         $this->from_date  = $request->from_date ?? null;
         $this->to_date    = $request->to_date ?? null;
-        $this->month      = $request->month ?? null;
+        $this->date_type  = $request->date_type ?? null;
 
         $this->data['orders']         = $this->reportData();
         $this->data['generated_at']   = date('d F, Y h:i: A');
@@ -59,28 +59,70 @@ class ShipmentCostAnalysisController extends Controller
     private function reportData()
     {
         $uom = uom_by_id();
-        $shipmentData = DB::table('mbmcomm.export_child_po_info as po')
-        ->join('mbmcomm.export_master as e','po.export_master_id','e.id')
-        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->when($this->unit_id && $this->unit_id != -1,fn($q)=>$q->where('o.unit_id',$this->unit_id))
-        ->when($this->buyer_id,fn($q)=>$q->where('o.mr_buyer_b_id',$this->buyer_id))
-        ->when($this->stl_id,fn($q)=>$q->where('o.mr_style_stl_id',$this->stl_id))
-        ->when($this->order_id,fn($q)=>$q->where('o.order_id',$this->order_id))
-        ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
-        ->selectRaw('o.order_id,o.order_code,o.unit_id,o.mr_buyer_b_id as buyer_id,s.stl_id,s.stl_no,o.order_qty,o.order_delivery_date,e.elc_no,
-        SUM(po.inv_qty) as shipped_qty,SUM(po.value) as shipped_value')
-        ->groupBy('o.order_id')
-        ->orderBy('o.unit_id','asc')
-        ->get();
+        $shiopment_data = [];
+        if($this->date_type == 'production')
+        {
+            $orderData = DB::table('daily_productions as dp')
+            ->join('mr_order_entry as o','dp.order_id','o.order_id')
+            ->join('mr_style as s','dp.stl_id','s.stl_id')
+            ->where('dp.mr_operation_type_id',2)
+            ->where('dp.status','Out')
+            ->when($this->unit_id && $this->unit_id != -1,fn($q)=>$q->where('dp.prod_unit_id',$this->unit_id))
+            ->when($this->buyer_id,fn($q)=>$q->where('o.mr_buyer_b_id',$this->buyer_id))
+            ->when($this->stl_id,fn($q)=>$q->where('o.mr_style_stl_id',$this->stl_id))
+            ->when($this->order_id,fn($q)=>$q->where('o.order_id',$this->order_id))
+            ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('dp.prod_date',[$this->from_date,$this->to_date]))
+            ->selectRaw("o.order_id,o.order_code,o.unit_id,o.mr_buyer_b_id as buyer_id,s.stl_id,s.stl_no,o.order_qty,o.order_delivery_date,GROUP_CONCAT(DISTINCT dp.po_id SEPARATOR ',') as po_id")
+            ->groupBy('o.order_id')
+            ->orderBy('o.unit_id','asc')
+            ->get();
+            $merged = collect($orderData)
+                ->pluck('po_id')               // get the po_id strings
+                ->join(',');                   // combine them as one comma string
 
-        $orderIds = $shipmentData->pluck('order_id')->toArray();
+            // Normalize: split → unique → sort → join
+            $finalPoList = explode(',', $merged);
+            $shiopment_data = count($finalPoList) > 0 ? DB::table('mbmcomm.export_child_po_info as po')
+            ->join('mbmcomm.export_master as e','po.export_master_id','e.id')
+            ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
+            ->whereIn('po.mr_purchase_order_id',$finalPoList)
+            ->selectRaw("po.mr_order_entry_order_id, SUM(po.inv_qty) as shipped_qty,SUM(po.value) as shipped_value")
+            ->groupBy('po.mr_order_entry_order_id')
+            ->get()
+            ->keyBy('mr_order_entry_order_id') : [];
 
-        $wash_cost = DB::table('mr_order_operation_n_cost')
-        ->whereIn('mr_order_entry_order_id',$orderIds)
-        ->where('mr_operation_opr_id',9)
-        ->pluck('unit_price','mr_order_entry_order_id')
-        ->toArray();
+        }else{
+            $orderData = DB::table('mbmcomm.export_child_po_info as po')
+            ->join('mbmcomm.export_master as e','po.export_master_id','e.id')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+            ->when($this->unit_id && $this->unit_id != -1,fn($q)=>$q->where('o.unit_id',$this->unit_id))
+            ->when($this->buyer_id,fn($q)=>$q->where('o.mr_buyer_b_id',$this->buyer_id))
+            ->when($this->stl_id,fn($q)=>$q->where('o.mr_style_stl_id',$this->stl_id))
+            ->when($this->order_id,fn($q)=>$q->where('o.order_id',$this->order_id))
+            ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
+            ->selectRaw('o.order_id,o.order_code,o.unit_id,o.mr_buyer_b_id as buyer_id,s.stl_id,s.stl_no,o.order_qty,o.order_delivery_date,e.elc_no,
+            SUM(po.inv_qty) as shipped_qty,SUM(po.value) as shipped_value')
+            ->groupBy('o.order_id')
+            ->orderBy('o.unit_id','asc')
+            ->get();
+        }
+        
+
+        $orderIds = $orderData->pluck('order_id')->toArray();
+
+        $wash_and_value_added_cost = DB::table('mr_order_operation_n_cost')
+            ->select(
+                'mr_order_entry_order_id',
+                DB::raw("SUM(CASE WHEN mr_operation_opr_id = 9 THEN unit_price ELSE 0 END) AS wash_price"),
+                DB::raw("SUM(CASE WHEN mr_operation_opr_id != 9 THEN unit_price ELSE 0 END) AS value_added_price")
+            )
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->whereIn('mr_operation_opr_id', [9,10,11,12,14,15])
+            ->groupBy('mr_order_entry_order_id')
+            ->get()
+            ->keyBy('mr_order_entry_order_id')
+            ->toArray();
 
         $sales_contract_data = DB::table("mr_order_entry as o")
         ->leftJoin('mr_order_bom_other_costing as c', 'o.order_id', 'c.mr_order_entry_order_id')
@@ -170,7 +212,12 @@ class ShipmentCostAnalysisController extends Controller
             ];
         });
 
-        $order_data =  $shipmentData->map(function($q) use ($sales_contract_data,$order_item_data,$wash_cost){
+        $order_data =  $orderData->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data){
+            if($this->date_type == 'production')
+            {
+                $q->shipped_qty = $shiopment_data[$q->order_id]->shipped_qty ?? 0;
+                $q->shipped_value = $shiopment_data[$q->order_id]->shipped_value ?? 0;
+            }
             $q->agent_fob = $sales_contract_data[$q->order_id]->agent_fob ?? 0;
             $q->order_value =  number_format($q->agent_fob * $q->order_qty,2,'.','');
             $q->file_no = $sales_contract_data[$q->order_id]->file_no ?? null;
@@ -255,8 +302,8 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_acc_pi_value = $q->zipper_acc_pi_value + $q->thread_acc_pi_value + $q->button_acc_pi_value + $q->label_acc_pi_value + $q->others_acc_pi_value;
             $q->total_acc_used_value = $q->zipper_acc_used_value + $q->thread_acc_used_value + $q->button_acc_used_value + $q->label_acc_used_value + $q->others_acc_used_value;
 
-            $q->value_added_cost = number_format($q->order_qty * 0.6,2,'.','');
-            $q->total_wash_cost  = number_format($q->order_qty * ($wash_cost[$q->order_id] ?? 0),2,'.','');
+            $q->value_added_cost = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->value_added_price ?? 0),2,'.','');
+            $q->total_wash_cost  = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->wash_price ?? 0),2,'.','');
             $q->total_costing_value = $q->total_fabric_costing_value + $q->total_acc_costing_value + $q->value_added_cost + $q->total_wash_cost;
             $q->total_pi_value = $q->total_fabric_pi_value + $q->total_acc_pi_value + $q->value_added_cost + $q->total_wash_cost;
             
@@ -264,8 +311,8 @@ class ShipmentCostAnalysisController extends Controller
             $q->pre_costing_cm = $q->order_value - $q->total_costing_value;
             $q->pi_cm = $q->order_value - $q->total_pi_value;
 
-            $q->post_value_added_cost = number_format($q->shipped_qty * 0.6,2,'.','');
-            $q->post_total_wash_cost  = number_format($q->shipped_qty * ($wash_cost[$q->order_id] ?? 0),2,'.','');
+            $q->post_value_added_cost = number_format($q->shipped_qty * ($wash_and_value_added_cost[$q->order_id]->value_added_price ?? 0),2,'.','');
+            $q->post_total_wash_cost  = number_format($q->shipped_qty * ($wash_and_value_added_cost[$q->order_id]->wash_price ?? 0),2,'.','');
             $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->post_value_added_cost + $q->post_total_wash_cost;
             $q->post_cost_cm = $q->shipped_value - $q->total_used_value;
             return $q;

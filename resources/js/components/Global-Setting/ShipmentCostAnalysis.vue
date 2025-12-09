@@ -5,7 +5,7 @@
                 <div class="panel-body">
                     <div class="row">
 
-                       <div class="col-md-2">
+                       <div class="col-md-2 pb-0">
                             <div class="form-group has-float-label select-search-group has-required">
                                 <label for="unit"> Unit </label>
                                 <div class="unit-input-div">
@@ -18,7 +18,7 @@
                                 </div>
                             </div>
                         </div>
-                         <div class="col-md-2 px-1 ">
+                         <div class="col-md-2 px-1 pb-0">
                             <div class="form-group mb-0 m-0 has-float-label select-search-group">
                                 <v-select v-model="fields.buyer_id"
                                     :options="Object.values(buyers)" label="b_shortname" :reduce="b=>b.b_id" id="buyer_id"
@@ -30,7 +30,7 @@
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0 ">
+                        <div class="col-md-2 pb-0 pb-0">
                             <div class="form-group mb-0 m-0 has-float-label select-search-group">
                                 <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true"
                                     :options="style_list" label="stl_no" :reduce="style=>style.stl_id" id="style_id"
@@ -42,7 +42,7 @@
                                 <label for="style_id">Style</label>
                             </div>
                         </div>
-                        <div class="col-md-2 px-0 ">
+                        <div class="col-md-2 px-0 pb-0">
                             <div class="form-group mb-0 has-float-label">
                                 <v-select v-model="fields.order_id" :filterable="true" :options="order_list"
                                     label="order_code" :reduce="(order) =>order.order_id" id="order_id"
@@ -54,14 +54,38 @@
                                 <label for="order_id">Order No.</label>
                             </div>
                         </div>
-                        <div class="col-md-2">
-                            <div class="form-group has-float-label">
-                                <input type="month" v-model="fields.month" id="month" @change="getFromDate" class="form-control">
-                                <label for="month">Month</label>
+                        
+                        <div style="width:170px;padding: 10px 10px 0 10px;">
+                            <div class="form-group has-float-label mb-0">
+                                <label for="unit"> Date Type </label>
+                                <div class="custom-input-div" style="justify-content: flex-start;width: 170px;">
+                                    <input type="radio" v-model="fields.date_type" id="shipment" value="shipment"> Shipment
+                                    <input type="radio" v-model="fields.date_type" id="production" value="production" style="margin-left:10px"> Production
+                                </div>
                             </div>
                         </div>
+                         <div style="width:250px;padding: 10px 10px 0 10px;margin-left: 10px;">
+                            <div class="form-group has-float-label mb-0">
+                                <label>Date Range</label>
+                                <div class="custom-input-div" style="width: 250px;">
+                                    <div style="position: relative;margin-right: 5px;">
+                                        <input class="form-control text-right" id="from_shipment_date" type="date"
+                                            v-model="fields.from_date"
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
+                                        <span class="amount-head">From</span>
+                                    </div>
+                                    <div style="position: relative;">
+                                        <input class="form-control text-right" id="to_shipment_date" type="date"
+                                            v-model="fields.to_date"
+                                            style="height: 28px !important;margin-top: 5px;width: 110px;" />
+                                        <span class="amount-head">To</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
 
-                        <div class="col-md-1 text-right">
+                        <div class="col-md-12 text-right">
                             <div class="form-group">
                                 <button type="button" class="btn btn-sm btn-primary mr-2" @click="getData()"
                                     title="Search"><i class="fa fa-search"></i></button>
@@ -488,8 +512,11 @@ export default {
                 stl_id:null,
                 order_id:null,
                 month:null,
-                from_date:null,
-                to_date:null,
+                date_type:null,
+                from_shipment_date:null,
+                to_shipment_date:null,
+                from_production_date:null,
+                to_production_date:null,
             },
             style_list:[],
             order_list:[],
@@ -605,6 +632,7 @@ export default {
                 stl_id:null,
                 order_id:null,
                 month:null,
+                date_type:'shipment',
                 from_date:null,
                 to_date:null,
             };
@@ -612,14 +640,9 @@ export default {
             this.style_list         = [];
             this.order_list         = [];
             this.fields.unit_id     = this.default_unit;
-            this.fields.from_date   = moment().startOf('month').format('YYYY-MM-DD');
-            this.fields.to_date     = moment().endOf('month').format('YYYY-MM-DD');
-            this.fields.month       = moment().format('YYYY-MM');
-        },
-        getFromDate()
-        {
-            this.fields.to_date =  moment().format('YYYY-MM') === this.fields.month ? moment().endOf('month').format('YYYY-MM-DD') : moment(this.fields.month, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
-            this.fields.from_date = moment(this.fields.to_date).startOf('month').format('YYYY-MM-DD');
+            this.fields.from_date   = moment().subtract(1, 'months').startOf('month').format('YYYY-MM-DD');
+            this.fields.to_date     = moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD');
+            // this.fields.month       = moment().format('YYYY-MM');
         },
 
         async getData() {
@@ -628,9 +651,14 @@ export default {
                 $.notify('Please select unit!','error');
                 return;
             }
-            if(!this.fields.month)
+            if(!this.fields.from_date)
             {
-                $.notify('Please select month!','error');
+                $.notify('Please select from date!','error');
+                return;
+            }
+            if(!this.fields.to_date)
+            {
+                $.notify('Please select to date!','error');
                 return;
             }
             
@@ -811,5 +839,12 @@ th, td{
     z-index: 999;
     color: black;
     background-color: #fff;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
 }
 </style>

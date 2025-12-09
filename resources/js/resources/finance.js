@@ -55,3 +55,4 @@ Vue.component('operational-kpi', require('./../components/Finance/OperationalRep
 Vue.component('production-performance', require('./../components/Finance/OperationalReport/ProductionPerformance.vue').default);
 Vue.component('asset-monitoring-report', require('./../components/Finance/Asset/AssetMonitoringReport.vue').default);
 Vue.component('operating-and-net-profit-report', require('./../components/Finance/MonthlyBudgetReport/OperatingAndNetProfitReport/Index.vue').default);
+Vue.component('monthly-performance-report', require('./../components/Finance/MonthlyPerformanceReport/Index.vue').default);

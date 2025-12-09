@@ -77,6 +77,7 @@ import WashProduction from './WashProductionReport.vue';
 export default {
     components: { WashProduction,ProductionVsExport},
     name:'ProductionPerformance',
+    props:['report_type'],
     data() {
         return {
             loader:false,
@@ -93,6 +94,11 @@ export default {
     },
     created() {
        this.defaultSetValue();
+       if(this.report_type)
+       {
+            this.fields.report_type = this.report_type;
+            this.getData();
+       }
     },
     mounted() {
 
@@ -122,12 +128,15 @@ export default {
             {
                 this.loader = true;
                 this.report_data = {};
-                $("html, body").animate(
-                    {
-                        scrollTop: $("#report-section-container").offset().top,
-                    },
-                    2000
-                );
+                if(!this.report_type)
+                {
+                    $("html, body").animate(
+                        {
+                            scrollTop: $("#report-section-container").offset().top,
+                        },
+                        2000
+                    );
+                }
                 await axios
                     .get('/accounting/production-performance-data', {params:this.fields})
                     .then((res) => {

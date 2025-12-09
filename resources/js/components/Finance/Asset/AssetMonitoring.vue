@@ -229,12 +229,12 @@ export default {
         "Qty",
         "", // empty column in your table
         "Batch No",
-        "Serial No",
         "Model",
         "Brand",
         "Unit",
         "", // empty column in your table
         "Batch Item No",
+        "Serial Number",
         "Floor",
         "Line No",
       ];
@@ -289,10 +289,9 @@ export default {
             // batch-level columns only on first item of the batch (rowspan = items.length)
             if (itemIdx === 0) {
               row[6] = batch.batch_no || "";
-              row[7] = batch.serial_no || "";
-              row[8] = batch.model_no || "";
-              row[9] = batch.brand || "";
-              row[10] =
+              row[7] = batch.model_no || "";
+              row[8] = batch.brand || "";
+              row[9] =
                 this.$parent.unit_list && this.$parent.unit_list[batch.unit_id]
                   ? this.$parent.unit_list[batch.unit_id]
                   : "";
@@ -309,8 +308,9 @@ export default {
             }
 
             // per-item columns
-            row[11] = itemIdx + 1;
-            row[12] = item.asset_code || "";
+            row[10] = itemIdx + 1;
+            row[11] = item.asset_code || "";
+            row[12] = item.mc_origin_serial || "";
             row[13] = item.floor_id
               ? this.$parent.attributes.floors[item.floor_id]?.hr_floor_name || ""
               : "";

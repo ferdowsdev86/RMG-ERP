@@ -154,6 +154,7 @@
                                                     <button  v-else  @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                         <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                                     </button>
+                                                    <button type="button" class="btn btn-sm btn-danger" @click="getReport('fast-download')" v-if="canAny(['G2I Fast Download'])"><i class="las la-bolt"></i></button>
                                                 </div>
                                                  <div class="row mb-1">
                                                     

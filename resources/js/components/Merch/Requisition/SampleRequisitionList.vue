@@ -777,6 +777,16 @@ export default {
             width: '120px',
         },
         {
+            title: "Sample Category",
+            type: "text",
+            key: "requisition_type",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '120px',
+        },
+        {
             title: "Sample Type",
             type: "text",
             key: "sample_name",

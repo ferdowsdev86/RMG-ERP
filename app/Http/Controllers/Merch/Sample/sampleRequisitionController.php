@@ -665,22 +665,23 @@ class sampleRequisitionController extends Controller
         //     ]);
         // }
         // return 3;
-        $data["units"]          = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8]);
-        $data["colors"]         = DB::table('mr_material_color')
-            ->select(
-                'clr_id as id',
-                DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
-                'clr_addt_name as add_name'
-            )
-            ->whereNotNull('clr_name')
-            ->where('clr_name', '!=', '')
-            ->get();
-        $data["buyers"]       = DB::table('mr_buyer')
-                                ->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')
-                                ->whereIn(
-                                    "b_id", auth()->user()->buyer_permissions()
-                                )
-                                ->get();
+        $data["units"]   = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                            ->whereIn('hr_unit_id', [1,2,3,10]);
+        $data["colors"]  = DB::table('mr_material_color')
+                            ->select(
+                                'clr_id as id',
+                                DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
+                                'clr_addt_name as add_name'
+                            )
+                            ->whereNotNull('clr_name')
+                            ->where('clr_name', '!=', '')
+                            ->get();
+        $data["buyers"]   = DB::table('mr_buyer')
+                            ->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')
+                            ->whereIn(
+                                "b_id", auth()->user()->buyer_permissions()
+                            )
+                            ->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
         $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
         $data["articles"]     = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
@@ -688,6 +689,31 @@ class sampleRequisitionController extends Controller
                                 ->select('id', 'item_name')
                                 ->get();
         $data["sample_types"] = DB::table('mr_sample_type')->where('status', 2)->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data["buyerList"] = DB::table("mr_buyer")
+            ->select("b_id", "b_shortname")
+            ->get();
+        $data["uomList"] = DB::table("uom")
+            ->select("id", "measurement_name", "measurement_short_name")
+            ->get();
+        
+        $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
+        
+        $data['unit_id'] = '';
+        $data['buyer_id'] = '';
+        if(in_array(1, $unitIds)){
+            $data['unit_id'] = '1';
+            $data['buyer_id'] = '68';
+        }elseif(in_array(2, $unitIds)){
+            $data['unit_id'] = '2';
+        }elseif(in_array(3, $unitIds)){
+            $data['unit_id'] = '3';
+        }elseif(in_array(8, $unitIds)){
+            $data['unit_id'] = '8';
+        }
+        if($data['buyer_id'] == '') {
+            $data['buyer_id'] = collect($data["buyers"])->pluck('id')->first()??'';
+        }
+
         /*$data['sizes'] = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
@@ -921,6 +947,7 @@ class sampleRequisitionController extends Controller
                 $q->where('a.order_code', 'like', "%{$request->search}%")
                 ->orWhere('c.stl_no', "%{$request->search}%")
                 ->orWhere('a.req_no', 'like', "%{$request->search}%")
+                ->orWhere('a.requisition_type', 'like', "%{$request->search}%")
                 ->orWhere('smp.sample_name', 'like', "%{$request->search}%")
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
@@ -938,6 +965,9 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'order_code':
                                     $q->where('a.order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'requisition_type':
+                                    $q->where('a.requisition_type', 'like', "%{$value}%");
                                     break;
                                 case 'buyer':
                                     $q->where('a.buyer', $value);

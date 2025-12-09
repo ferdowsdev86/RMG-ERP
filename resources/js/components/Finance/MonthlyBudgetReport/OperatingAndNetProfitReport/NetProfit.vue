@@ -38,7 +38,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="col-md-12 pb-0">
+                <div class="col-md-12 p-0">
                     <table class="table table-bordered table-hover table-sm custom-table" border="1" style="width:100%;">
                         <tbody>
                             <tr><td colspan="16" style="background-color: #FFECB3;"><b>Monthly Summary</b></td></tr>
@@ -61,8 +61,8 @@
                                      <template v-for="(month,j) in chunk">
                                          <td :key="`${i}_${j}_income`" style="text-align: center;"><b>Income</b></td>
                                          <td :key="`${i}_${j}_expense`" style="text-align: center;"><b>Expense</b></td>
-                                         <td :key="`${i}_${j}_op_profit`" style="text-align: center;"><b>Operating Profit</b></td>
-                                         <td style="border-top: none !important;text-align: center;"  :key="`${i}_${j}_trgt_opt_profit`"><b>Target Operating<br> Profit</b></td>
+                                         <td :key="`${i}_${j}_op_profit`" style="text-align: center;"><b>Net Profit</b></td>
+                                         <td style="border-top: none !important;text-align: center;"  :key="`${i}_${j}_trgt_opt_profit`"><b>Target Net<br> Profit</b></td>
                                          <td style="border-top: none !important;text-align: center;"  :key="`${i}_${j}_exc_def`"><b>Excess / Deiciency</b></td>
                                      </template>
                                 </tr>
@@ -72,10 +72,10 @@
                                         <td style="text-align: right;">{{ numberFormat(report_data.unit_data[unit_id]?.earning_data?.[month.short_month_year]) ?? '-' }}</td>
                                         <td style="text-align: right;">{{ numberFormat(report_data.unit_data[unit_id]?.expense_data?.[month.short_month_year]) ?? '-' }}</td>
                                         <td style="text-align: right;">{{ numberFormat(report_data.unit_data[unit_id]?.profit_loss_data?.[month.short_month_year]) ?? '-' }}</td>
-                                        <td style="text-align: right;">{{ numberFormat(report_data.unit_data[unit_id]?.target_operating_profit_data?.months?.[month.short_month_year]) ?? '-' }}</td>
+                                        <td style="text-align: right;">{{ numberFormat(report_data.unit_data[unit_id]?.target_net_profit_data?.months?.[month.short_month_year]) ?? '-' }}</td>
                                         <td style="text-align: right;">
                                         {{ numberFormat( getUnitNumeric(unit_id, month.short_month_year, 'profit_loss_data') 
-                                                        - safeNumber(report_data.unit_data[unit_id]?.target_operating_profit_data?.months?.[month.short_month_year]) ) }}
+                                                        - safeNumber(report_data.unit_data[unit_id]?.target_net_profit_data?.months?.[month.short_month_year]) ) }}
                                         </td>
 
                                     </template>
@@ -144,8 +144,8 @@
                                     <!-- Q Left Labels -->
                                     <td style="text-align:center;"><b>Income</b></td>
                                     <td style="text-align:center;"><b>Expense</b></td>
-                                    <td style="text-align:center;"><b>Operating Profit</b></td>
-                                    <td style="text-align:center;border-top: none !important;"><b>Target Operating<br>Profit</b></td>
+                                    <td style="text-align:center;"><b>Net Profit</b></td>
+                                    <td style="text-align:center;border-top: none !important;"><b>Target Net<br>Profit</b></td>
                                     <td style="text-align:center;border-top: none !important;"><b>Excess / Deficiency</b></td>
 
                                     <td colspan="4" style="border-top: 1px solid white;border-bottom: 1px solid white;"></td>
@@ -153,8 +153,8 @@
                                     <!-- Q Right Labels -->
                                     <td style="text-align:center;"><b>Income</b></td>
                                     <td style="text-align:center;"><b>Expense</b></td>
-                                    <td style="text-align:center;"><b>Operating Profit</b></td>
-                                    <td style="text-align:center;border-top: none !important;"><b>Target Operating<br>Profit</b></td>
+                                    <td style="text-align:center;"><b>Net Profit</b></td>
+                                    <td style="text-align:center;border-top: none !important;"><b>Target Net<br>Profit</b></td>
                                     <td style="text-align:center;border-top: none !important;"><b>Excess / Deficiency</b></td>
                                 </tr>
 
@@ -234,8 +234,8 @@
                             <tr>
                                 <td style="text-align:center;"><b>Income</b></td>
                                 <td style="text-align:center;"><b>Expense</b></td>
-                                <td style="text-align:center;"><b>Operating Profit</b></td>
-                                <td style="text-align:center;border-top: 1px solid white !important;"><b>Target Operating<br>Profit</b></td>
+                                <td style="text-align:center;"><b>Net Profit</b></td>
+                                <td style="text-align:center;border-top: 1px solid white !important;"><b>Target Net<br>Profit</b></td>
                                 <td style="text-align:center;border-top: 1px solid white !important;"><b>Excess / Deficiency</b></td>
                                 <td colspan="10" style="border-top: 1px solid white !important;border-bottom: 1px solid white !important;border-right: 1px solid white !important;"></td>
                             </tr>
@@ -245,8 +245,8 @@
                                 <td style="text-align:right;">{{ numberFormat(report_data.unit_data[unit_id]?.total_earning ?? 0) }}</td>
                                 <td style="text-align:right;">{{ numberFormat(report_data.unit_data[unit_id]?.total_expense ?? 0) }}</td>
                                 <td style="text-align:right;">{{ numberFormat(report_data.unit_data[unit_id]?.total_profit_loss ?? 0) }}</td>
-                                <td style="text-align:right;">{{ numberFormat(report_data.unit_data[unit_id]?.target_operating_profit_data?.total_value ?? 0) }}</td>
-                                <td style="text-align:right;">{{ numberFormat(parseFloat(report_data.unit_data[unit_id]?.total_profit_loss ?? 0) - parseFloat(report_data.unit_data[unit_id]?.target_operating_profit_data?.total_value ?? 0)) }}</td>
+                                <td style="text-align:right;">{{ numberFormat(report_data.unit_data[unit_id]?.target_net_profit_data?.total_value ?? 0) }}</td>
+                                <td style="text-align:right;">{{ numberFormat(parseFloat(report_data.unit_data[unit_id]?.total_profit_loss ?? 0) - parseFloat(report_data.unit_data[unit_id]?.target_net_profit_data?.total_value ?? 0)) }}</td>
                                 <td colspan="10" style="border-top: 1px solid white !important;border-bottom: 1px solid white !important;border-right: 1px solid white !important;"></td>
                             </tr>
                             <tr>
@@ -303,7 +303,7 @@ export default {
                 incomeSum  += this.getUnitNumeric(uid, monKey, 'earning_data');
                 expenseSum += this.getUnitNumeric(uid, monKey, 'expense_data');
                 profitSum  += this.getUnitNumeric(uid, monKey, 'profit_loss_data');
-                targetSum  += this.safeNumber(this.report_data?.unit_data?.[uid]?.target_operating_profit_data?.months?.[monKey]);
+                targetSum  += this.safeNumber(this.report_data?.unit_data?.[uid]?.target_net_profit_data?.months?.[monKey]);
                 }
 
                 const excess = profitSum - targetSum;
@@ -407,8 +407,8 @@ export default {
             totalExpense += this.safeNumber(udata.total_expense);
             totalProfit  += this.safeNumber(udata.total_profit_loss);
 
-            // target_operating_profit_data?.total_value
-            const targetVal = udata?.target_operating_profit_data?.total_value;
+            // target_net_profit_data?.total_value
+            const targetVal = udata?.target_net_profit_data?.total_value;
             totalTarget += this.safeNumber(targetVal);
             });
 
@@ -439,7 +439,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "Operating-Profit-Report.xls";
+            a.download = "Net-Profit-Report.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
@@ -465,9 +465,9 @@ export default {
         },
 
         // get target numeric
-  getUnitTarget(unit_id, monthShort) {
-    return this.safeNumber(this.report_data?.unit_data?.[unit_id]?.target_operating_profit_data?.months?.[monthShort]);
-  }
+        getUnitTarget(unit_id, monthShort) {
+            return this.safeNumber(this.report_data?.unit_data?.[unit_id]?.target_net_profit_data?.months?.[monthShort]);
+        }
     }
 }
 </script>

@@ -280,7 +280,13 @@ class IncomeStatementReportController extends Controller
 
         // Otherwise (multiple unit results) produce combined + per_unit
         $merged = $this->mergePerUnitResults($perUnitResults, $requestedUnitId, $sub_unit_id, $endDate, $currency, $report_type);
-
+        if(isset($request->net_profit))
+        {
+            return [
+                'combined' => $merged,
+                'per_unit' => $perUnitResults
+            ];
+        }
         return response()->json([
             'combined' => $merged,
             'per_unit' => $perUnitResults,

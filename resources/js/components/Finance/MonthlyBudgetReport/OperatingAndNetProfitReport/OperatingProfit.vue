@@ -38,7 +38,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="col-md-12 pb-0">
+                <div class="col-md-12 p-0">
                     <table class="table table-bordered table-hover table-sm custom-table" border="1" style="width:100%;">
                         <tbody>
                             <tr><td colspan="16" style="background-color: #FFECB3;"><b>Monthly Summary</b></td></tr>

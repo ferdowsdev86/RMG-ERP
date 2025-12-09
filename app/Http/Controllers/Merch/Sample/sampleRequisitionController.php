@@ -410,7 +410,7 @@ class sampleRequisitionController extends Controller
                     if(isset($order['new_sample']) && $order['new_sample']){
                         $sample_id = DB::table('mr_sample_type')->insertGetId([
                             'sample_name' => $order['new_sample_name'],
-                            'b_id' => $order['mr_buyer_b_id']
+                            'b_id' => $order['mr_buyer_b_id']??$req['buyer_id']
                         ]);
                         $order['sample_type_id'] = $sample_id;
                     }
@@ -498,7 +498,7 @@ class sampleRequisitionController extends Controller
                     if($order['new_sample']){
                         $sample_id = DB::table('mr_sample_type')->insertGetId([
                             'sample_name' => $order['new_sample_name'],
-                            'b_id' => $order['mr_buyer_b_id']
+                            'b_id' => $order['mr_buyer_b_id']??$req['buyer_id']
                         ]);
                         $order['sample_type_id'] = $sample_id;
                     }
@@ -523,7 +523,7 @@ class sampleRequisitionController extends Controller
                         "order_id"          => isset($order['order_id']) ? $order['order_id'] : '',
                         "parent_order_id"   => isset($order['order_id']) ? $order['order_id'] : '',
                         "order_code"        => isset($order['order_code']) ? $order['order_code'] : '',
-                        "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : '',
+                        "buyer"             => isset($order['mr_buyer_b_id']) ? $order['mr_buyer_b_id'] : ($req['buyer_id']??''),
                         "style"             => isset($order['mr_style_stl_id']) ? $order['mr_style_stl_id'] : '',
                         "style_code"        => isset($order['stl_no']) ? $order['stl_no'] : '',
                         "brand"             => isset($order['mr_brand_br_id']) ? $order['mr_brand_br_id'] : '',

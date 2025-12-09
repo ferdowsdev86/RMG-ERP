@@ -464,34 +464,21 @@ class AssetController extends Controller
 
     private function exportToExcel($query)
     {
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
-
         $filename = 'Asset-List.xlsx';
-
-        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList) {
-            $product_unit_name = "";
-            if(isset($row->uom) && isset($row->uom->unit_name)){
-                $product_unit_name = $row->uom->unit_name;
-            }
-            
-            $floor_qry = DB::table('hr_floor')->where('hr_floor_id', $row->subject_id)->first();
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row){
             return [
                 'Batch No' => $row->batch,
                 'Unit' => $row->unit->hr_unit_short_name,
-                'Location' => $row->location->hr_location_name,
-                // 'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
-                // 'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
-                'Quantity' => $row->qty.' '. $product_unit_name ,
-                'Depreciation Rate (%)' => $row->depreciation_rate,
+                'Location' => isset($row->location) ? $row->location->hr_location_name : 'N/A',
+                'Product' => isset($row->product) ? $row->product->name : 'N/A',                
+                'Qty' => $row->qty,
+                'Product Unit' => isset($row->uom) ? $row->uom->unit_name : 'N/A',
+                'Dep. Rate (%)' => $row->depreciation_rate,
                 'Asset Value' => $row->value,
-                'Last Month Dep. Value' => $row->order_qty,
-                'Total Dep. Value' => $row->order_delivery_date,
-                'Floor' => $floor_qry ? $floor_qry->hr_floor_name : ''
-                // 'PCD' => $row->pcd,
-                // 'Bulk Consumption' => !$row->color_bulk_consumption->isEmpty() ? 'Complete' : 'Pending',
+                'Total Dep. Value' => $row->item_depreciations_total_amount,
+                'Written Down Value' => $row->current_amount,
+                'Purchase/Installation/Completion/Registration Date' => $row->purchase_date,
+                'Assign Date' => $row->assign_date
             ];
         });
 

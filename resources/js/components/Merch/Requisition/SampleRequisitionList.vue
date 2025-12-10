@@ -470,7 +470,7 @@
                                       <td class="font-weight-bold text-center">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
                                       <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
                                       <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
-                                      <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>
+                                      <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.history?.[0].name || '-') }}</td>
                                       <td class="font-weight-bold text-center">
                                         <template v-if="stage.value !== null && stage.value !== undefined" class="row">
                                           {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
@@ -839,7 +839,7 @@ export default {
   computed: {
     // convert log_history object to ordered array with key preserved
    stagesArray() {
-      let obj = this.tna_data.log_history;
+      let obj = this.tna_data.history;
       if (typeof obj === 'string') {
         try { obj = JSON.parse(obj); } catch (e) { obj = {}; }
       }

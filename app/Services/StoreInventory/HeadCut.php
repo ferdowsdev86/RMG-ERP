@@ -2,8 +2,10 @@
 
 namespace App\Services\StoreInventory;
 
+use Carbon\Carbon;
 use App\Models\Merch\McatItem;
 use Illuminate\Support\Facades\DB;
+use App\Models\StoreInventory\Headcut as HeadCutModel;
 use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
 
 class HeadCut
@@ -114,7 +116,7 @@ class HeadCut
                 DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as achieve_yards'),
                 DB::raw('50 as target_roll'),
                 DB::raw('50 - COUNT(*) as excess_roll'),
-                'f.headcut_table',
+                DB::raw('COALESCE(f.headcut_table, 2) as headcut_table'),
                 'u.name',
                 'f.headcut_remarks as remarks'
             ])
@@ -130,11 +132,47 @@ class HeadCut
             ->when(request()->has('challans'), function ($q) {
                 $q->where('gi.id', request()->challans);
             })
-            ->groupBy(DB::raw('DATE(f.headcut_date)'), 'f.time_slot', 'gi.mr_buyer_b_id', 'gi.mr_supplier_id', 'f.art_id', 'f.item_id')
+            ->whereNotNull('f.headcut_by')
+            ->groupBy(
+                DB::raw('DATE(f.headcut_date)'), 
+                'f.time_slot', 
+                // 'gi.mr_buyer_b_id', 
+                // 'gi.mr_supplier_id', 
+                // 'f.art_id', 
+                // 'f.item_id'
+            )
             ->orderBy('headcut_date')
             // ->orderBy('f.time_slot')
             ->get()
             ->map(function ($item) use ($buyers, $suppliers, $articles, $fabrics, $pocketings, $interlinings, $styles) {
+                // Performing operation to store headcut_information if not present on dedicated headcut table
+                $headcut = HeadCutModel::firstOrNew([
+                    'headcut_date' => $item->headcutdate,
+                    'table'        => $item->headcut_table,
+                    'time_slot'    => $item->time_slot,
+                    'unit_id'      => request()->unit[0],
+                ]);
+                // dd($headcut);
+
+                $headcut->fcr_ids    = explode(', ', $item->fcr_ids);
+                $headcut->updated_by = auth()->id();
+                $headcut->updated_at = now();
+
+                if (!$headcut->exists) {
+                    // Only set target when creating new record
+                    $headcut->target     = $item->target_roll ?? 0;
+                    $headcut->created_by = auth()->id();
+                    $headcut->created_at = now();
+                }
+
+                $headcut->save();
+                // dd($item, $item->fcr_ids);
+
+                $item->remarks = $headcut->remarks;
+                $item->target_roll = $headcut->target;
+                $item->excess_roll = $item->target_roll - $item->achieve_roll;
+                $item->headcut_id = $headcut->id;
+
                 // Resolve buyer name
                 $_buyers = explode(', ',$item->mr_buyer_b_id);
                 $item->buyer = '';
@@ -183,9 +221,38 @@ class HeadCut
                 $item->item_type = rtrim($item->item_type, ', ');
                 
                 return $item;
-            })->groupBy(['headcutdate', 'headcut_table']);
+            });
+            
+        $nullRecords = HeadCutModel::whereBetween('headcut_date', [$fromDate, $toDate])
+            ->whereNull('fcr_ids')
+            ->where('unit_id', $unitId)->get();
 
-            // dd($unitId);
+        $nullRecords->map(function ($item) use (&$summaries) {
+            $summaries->push((object)[
+                'headcut_id' => $item->id,
+                'fcr_ids' => null,
+                'target_roll' => $item->target,
+                'achieve_roll' => 0,
+                'achieve_yards' => 0,
+                'excess_roll' => 0,
+                'headcut_table' => $item->table,
+                'headcutdate' => $item->headcut_date,
+                'time_slot' => $item->time_slot,
+                'remarks' => $item->remarks,
+                'buyer' => '-',
+                'supplier' => '-',
+                'article' => '-',
+                'style' => '-',
+                'item_type' => '-',
+                'name' => '-',
+            ]);
+        });
+
+        // dd($summaries, $nullRecords);
+
+        $summaries = $summaries->groupBy(['headcutdate', 'headcut_table']);
+
+        // dd($summaries);
         $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
                 DB::raw('DATE(f.headcut_date) as headcutdate'),

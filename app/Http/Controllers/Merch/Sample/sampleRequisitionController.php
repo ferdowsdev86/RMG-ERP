@@ -96,10 +96,11 @@ class sampleRequisitionController extends Controller
             ->orderBy('msr.required_date','ASC')
             ->get();
 
-        // ---- color transform ---
+        // ---- transform color & size ---
         $data->transform(function ($q) use ($colors) {
-            if (!empty($q->color)) {
 
+            /** COLOR --- same code */
+            if (!empty($q->color)) {
                 $decoded = json_decode($q->color, true);
                 $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
                     ? $decoded
@@ -110,10 +111,25 @@ class sampleRequisitionController extends Controller
                     ->filter()
                     ->implode(', ');
             }
+
+            /** SIZE --- NEW CODE */
+            if (!empty($q->size)) {
+                $decodedSize = json_decode($q->size, true);
+
+                if(json_last_error() === JSON_ERROR_NONE && is_array($decodedSize)){
+                    $q->size = collect($decodedSize)
+                        ->map(function($item){
+                            $name = $item['name'] ?? '';
+                            $qty  = $item['size_qty'] ?? '';
+                            return trim("$name - $qty", "-");
+                        })
+                        ->filter()
+                        ->implode(', ');
+                }
+            }
+
             return $q;
         });
-
-        // dd($data);
 
         return response()->json([
             'date'=>$date,
@@ -122,7 +138,6 @@ class sampleRequisitionController extends Controller
             'data'=>$data
         ]);
     }
-
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

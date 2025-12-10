@@ -214,6 +214,7 @@
                                 <th>Buyer</th>
                                 <th>Style</th>
                                 <th>Color</th>
+                                <th>Size - Size Qty</th>
                                 <th>Req. Qty</th>
                                 <th>Req. Date</th>
                                 <th>Delivery Qty</th>
@@ -229,6 +230,7 @@
                                 <td>{{ r.b_shortname }}</td>
                                 <td>{{ r.stl_no }}</td>
                                 <td>{{ r.color }}</td>
+                                <td>{{ r.size }}</td>
                                 <td>{{ r.quantity }}</td>
                                 <td>{{ r.requisition_date }}</td>
                                 <td>{{ r.delivery_qty || '-' }}</td>

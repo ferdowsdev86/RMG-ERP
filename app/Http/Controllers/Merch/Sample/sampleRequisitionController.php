@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers\Merch\Sample;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\Style;
-use App\Models\Merch\SampleRequisition;
-use App\Models\Merch\WashCategory;
 use App\Exports\Merch\SampleExport;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Merch\MrTeam;
-use App\User;
-use App\Notifications\Merch\SampleNotification;
-use DataTables;
-use DB;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\MrTeam;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\SampleRequisition;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\Style;
+use App\Models\Merch\WashCategory;
+use App\Notifications\Merch\SampleNotification;
+use App\User;
+use DB;
+use DataTables;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class sampleRequisitionController extends Controller
 {   
@@ -262,7 +263,7 @@ class sampleRequisitionController extends Controller
         
     }
 
-    // Sample Requisition save
+    // old Sample Requisition save
     public function requisitionSave(Request $req){
         // dd($req->all());
         $data['status'] = 'error';
@@ -591,6 +592,246 @@ class sampleRequisitionController extends Controller
         return $data;
     }
 
+    // new Sample Requisition save
+    public function sampleSave(Request $req){
+        // dd($req->all());
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $prefix = 'SMP-'. $req->buyer_id.'-'. date('ym'); // e.g. SMP-buyer-2512
+
+            // start position of numeric suffix in req_no (1-based for SQL SUBSTRING)
+            $startPos = strlen($prefix) + 1;
+
+            // get the maximum numeric suffix (as integer) for rows that start with prefix
+            $maxSerial = DB::table('mr_sample_requisition')
+                ->where('req_no', 'like', $prefix . '%')
+                ->selectRaw("MAX(CAST(SUBSTRING(req_no, {$startPos}) AS UNSIGNED)) as max_serial")
+                ->value('max_serial');
+
+            $maxSerial = (int) ($maxSerial ?: 0);
+
+            // compute next serial
+            $nextSerial = $maxSerial + 1;
+
+            // decide padding length: keep same length as previous numeric part if exists, otherwise default to 3
+            $padding = $maxSerial > 0 ? strlen((string) $maxSerial) : 3;
+
+            // build candidate req_no
+            $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+
+            // ensure uniqueness (in case of race or odd existing values)
+            while (DB::table('mr_sample_requisition')->where('req_no', $newReqNo)->exists()) {
+                $nextSerial++;
+                $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+            }
+            // dd($newReqNo);
+            $stlIds = collect($req['sample_data'])->pluck('style')->unique()->filter();
+            $stlIdWiseNo = [];
+            if(count($stlIds) > 0) {
+                $stlIdWiseNo = DB::table('mr_style')
+                    ->select('stl_id', 'stl_no')
+                    ->whereIn('stl_id', $stlIds)
+                    ->pluck('stl_no', 'stl_id');
+            }
+            // order create info
+            $checkNewOrder = collect($req['sample_data'])->where('order_category', 'new')->count();
+            // dd($checkNewOrder);
+            $ex_ord_info = [];
+            if($checkNewOrder > 0) {
+                $res_info = DB::table('mr_capacity_reservation')->select('id')->where('b_id', $req['buyer_id'])->first();
+                $buyer_info = DB::table('mr_buyer')->select('b_shortname')->where('b_id', $req['buyer_id'])->first();
+                $od_code = date('ym').$buyer_info->b_shortname;
+                $buyer_order_count = DB::table('mr_order_entry')
+                    ->where('mr_buyer_b_id', $req['buyer_id'])
+                    ->where('order_code', 'like', '%'.$od_code.'%')
+                    ->count() + 1;
+                if($buyer_order_count < 10){
+                    $od_code = $od_code.'000'.$buyer_order_count;
+                } else if($buyer_order_count < 100){
+                    $od_code = $od_code.'00'.$buyer_order_count;
+                } else if($buyer_order_count < 1000){
+                    $od_code = $od_code.'0'.$buyer_order_count;
+                }
+                $newOrderCode = collect($req['sample_data'])->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
+                if(count($newOrderCode) > 0) {
+                    $ex_ord_info = DB::table('mr_order_entry as moe')
+                        ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                        ->whereIn('moe.order_code', $newOrderCode)
+                        ->select(
+                            'moe.order_id', 'moe.order_code',
+                            'stl.stl_no',
+                            'stl.mr_brand_br_id as brand_id',
+                            'stl.prd_type_id as prd_type_id',
+                            'stl.gmt_id as gmt_id',
+                        )
+                        ->get()
+                        ->keyBy('order_code');
+                }
+                // dd($ex_ord_info);
+            }
+            
+            $insertBom = [];
+            foreach ($req['sample_data'] as $key => $row) {
+                // check new style
+                if(isset($row['new_stl']) && $row['new_stl']) {
+                    $style = Style::firstOrCreate(
+                        [
+                            'stl_no'        => $row['new_style_no'],
+                            'mr_buyer_b_id' => $req['buyer_id'],
+                        ],
+                        [
+                            'stl_addedby'   => auth()->id(),
+                        ]
+                    );
+
+                    $stl_id = $style->stl_id;
+                    $stl_no = $style->stl_no;
+                    /*$stl_id = 1;
+                    $stl_no = null;*/
+                } else {
+                    $stl_id = $row['style'];
+                    $stl_no = $stlIdWiseNo[$row['style']]??null;
+                }
+
+                // order category
+                if(isset($row['order_category']) && $row['order_category'] == 'new') {
+                    $sinOrd = $ex_ord_info[$row['order_code']]??null;
+                    $brandId = $sinOrd->brand_id??null;
+                    $prdTypeId = $sinOrd->prd_type_id??null;
+                    $gmtId = $sinOrd->gmt_id??null;
+                    $orderData = [
+                        'order_code'        => $od_code.$key,
+                        'unit_id'           => $req['unit_id'],
+                        'mr_buyer_b_id'     => $req['buyer_id'],
+                        'order_qty'         => $row['qty'],
+                        'order_month'       => date('m'),
+                        'order_year'        => date('Y'),
+                        'res_id'            => $res_info ? $res_info->id : 0,
+                        'mr_brand_br_id'    => $brandId,
+                        'mr_season_se_id'   => $row['season']??null,
+                        'mr_style_stl_id'   => $stl_id,                        
+                        'order_status'      => 'Active',
+                        'product_no'        => 1,
+                        'order_type'        => 2,
+                        'parent_code'       => $row['order_code'],
+                        'created_by'        => auth()->user()->id
+                    ];
+
+                    $orderId = DB::table('mr_order_entry')->insertGetId($orderData, 'order_id');
+                    $orderType = 2;
+                } else {
+                    $orderId = $row['order_id'];
+                    $orderType = $row['order_type']??2;
+                    $brandId = $row['mr_brand_br_id']??null;
+                    $prdTypeId = $row['prd_type_id']??null;
+                    $gmtId = $row['gmt_id']??null;
+                }
+                // if new sample
+                if(isset($row['new_sample']) && $row['new_sample']){
+                    $sample = SampleType::firstOrCreate(
+                        [
+                            'sample_name' => $row['new_sample_name'],
+                            'b_id' => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                        ]
+                    );
+
+                    $row['sample_type_id'] = $sample->id;
+                }
+                // color
+                $color = null;
+
+                if (isset($row['color'])) {
+                    // always force into array
+                    $colors = is_array($row['color']) ? $row['color'] : [$row['color']];
+
+                    // convert each element to string
+                    $colors = array_map('strval', $colors);
+
+                    // encode
+                    $color = json_encode($colors);
+                }
+                $sizeJson = collect($row['sizes'])->where('size_qty', '>', 0)->values();
+                $sizeForDb = '[]';
+                if ($sizeJson && $sizeJson->count() > 0) {
+                    $sizeForDb = json_encode($sizeJson->toArray());
+                }
+
+                // create sample
+                $orderData = [
+                    "order_id"          => $orderId??null,
+                    "parent_order_id"   => $row['order_id']??null,
+                    "order_code"        => $row['order_code']??null,
+                    "buyer"             => isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??''),
+                    "style"             => $stl_id??null,
+                    "style_code"        => $stl_no??null,
+                    "brand"             => $brandId,
+                    "product_type"      => $prdTypeId,
+                    "garment_type"      => $gmtId,
+                    "season"            => $row['season']??null,
+                    "quantity"          => $row['qty']??null,
+                    "requisition_date"  => date("Y-m-d"),
+                    "stl_smv"           => $row['smv']??null,
+                    "hr_unit_id"        => $req['unit_id']??null,
+                    "entry_user"        => auth()->user()->associate_id,
+                    "sample_types"      => $orderType??null,
+                    "sample_type_id"    => $row['sample_type_id']??null,
+                    "good_better"       => $row['good_better']??null,
+                    "color"             => $color,
+                    "supplier"          => $row['supplier']??null,
+                    "artical"           => $row['article']??null,
+                    "fabric_content"    => $row['fabric_content']??null,
+                    "fa_code"           => $row['fa_code']??null,
+                    "required_date"     => $row['required_date']??null,
+                    "wash"              => isset($row['wash']) ? json_encode($row['wash']) : null,
+                    "size"              => $sizeForDb,
+                    "req_no"            => $newReqNo,
+                    "remark"            => $row['remark']??null,
+                    "tracking_status"   => 0,
+                    "requisition_type"  => $req['requisition_type']??null,
+                    "log_history"       => SampleRequisition::LOG_HISTORY,
+                ];
+                // dd($orderData);
+                $reqData = SampleRequisition::create($orderData);
+
+                if(!$reqData){
+                    DB::rollback();
+                    $data['message'] = 'Unable to create requisition';
+                    return $data;
+                }
+                // requisition bom
+                $bomData = collect($row['bom_info'])->where('status', true)->values();
+                
+                foreach ($bomData as $key => $value) {
+                    $bom = is_array($value) ? $value : (array) $value;
+                    unset($bom['status']);
+                    unset($bom['order_id']);
+                    unset($bom['selectedItem']);
+                    $bom['requisition_id'] = $reqData->req_id;
+                    $insertBom[] = $bom;
+                }
+                
+            }
+
+            // dd($insertBom);
+
+            // if bom item
+            if(count($insertBom) > 0){
+                $chunk = collect($insertBom)->chunk(70);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('mr_sample_requisition_bom')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            DB::commit();
+            $data['status'] = 'success';
+            $data['message'] = "Requisition Successfully Saved";
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
     public function getOrders(Request $req){
         $unitId = $req->unit_id;
         $units = [
@@ -650,6 +891,98 @@ class sampleRequisitionController extends Controller
             )
             ->get();
         return $orders;
+    }
+
+    public function getOrderLists(Request $req){
+        // dd($req->all());
+        $data['type'] = 'error';
+        try {
+            $brandSearch = (isset($req->brand) && $req->brand != null)?$req->brand:null;
+            $orderSearch = (isset($req->order_code) && $req->order_code != null)?$req->order_code:null;
+            $styleSearch = (isset($req->style_no) && $req->style_no != null)?$req->style_no:null;
+            $itemSearch = (isset($req->item) && $req->item != null)?$req->item:null;
+            $alreadSelected = (isset($req->alreadyCheckIds) && $req->alreadyCheckIds != null)?$req->alreadyCheckIds:[];
+            $query = DB::table('mr_order_entry as moe')
+                ->select(
+                    // 'moe.*',
+                    'moe.order_id', 'moe.order_code', 'moe.unit_id', 'moe.mr_buyer_b_id', 'moe.mr_brand_br_id', 'moe.mr_season_se_id', 'moe.mr_style_stl_id', 'moe.order_qty', 'moe.order_type',
+                    'stl.stl_no',
+                    'stl.stl_description',
+                    'prod.prd_type_name as item',
+                    'stl.prd_type_id as prd_type_id',
+                    'stl.gmt_id as gmt_id',
+                    'stl.mr_season_se_id as se_id',
+                    'stl.gender',
+                    'bra.br_name',
+                    DB::raw("
+                        JSON_UNQUOTE(
+                            JSON_EXTRACT(
+                                stl.unit_wise_stl_smv,
+                                CONCAT('$.', 
+                                    CASE moe.prod_unit
+                                        WHEN 1 THEN 'mbm'
+                                        WHEN 2 THEN 'ceil'
+                                        WHEN 3 THEN 'aql'
+                                    END
+                                )
+                            )
+                        ) as smv
+                    "),
+                    'br.b_shortname as buyer',
+                    DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
+                )
+                ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
+                ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                ->leftJoin('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+                ->leftJoin('mr_brand as bra', 'moe.mr_brand_br_id', 'bra.br_id')
+                ->leftJoin(DB::raw('(
+                    SELECT 
+                        sc.stl_id, 
+                        GROUP_CONCAT(
+                            CONCAT("{\"id\":", mc.clr_id, ",\"name\":\"", mc.clr_name, "\"}")
+                            SEPARATOR ","
+                        ) AS style_colors
+                    FROM mr_style_color AS sc
+                    JOIN mr_material_color AS mc ON mc.clr_id = sc.clr_id
+                    GROUP BY sc.stl_id
+                ) as color_data'), 'color_data.stl_id', '=', 'moe.mr_style_stl_id')
+                ->where('moe.mr_buyer_b_id', $req->buyer_id)
+                ->orderBy('moe.order_id', 'desc');
+            if(isset($req->brand) && $req->brand != null) {
+                $query->where('bra.br_name', 'like', '%'.$req->brand.'%');
+            }
+            if(isset($req->order_code) && $req->order_code != null) {
+                $query->where('moe.order_code', 'like', '%'.$req->order_code.'%');
+            }
+            if(isset($req->style_no) && $req->style_no != null) {
+                $query->where('stl.stl_no', 'like', '%'.$req->style_no.'%');
+            }
+            if(isset($req->item) && $req->item != null) {
+                $query->where('prod.prd_type_name', 'like', '%'.$req->item.'%');
+            }
+            if($brandSearch == null && $orderSearch == null && $styleSearch == null && $itemSearch == null && count($alreadSelected) > 0) {
+                $query->orWhereIn('moe.order_id', $alreadSelected);
+            }
+            /*if($brandSearch == null && $orderSearch == null && $styleSearch == null && $itemSearch == null) {
+                $orders = $query->limit(50)->get();
+            } else {
+                $orders = $query->get();
+            }*/
+            $orders = $query->limit(50)->get();
+            $orders = collect($orders)->map(function($q)use($alreadSelected){
+                if(in_array($q->order_id, $alreadSelected)) {
+                    $q->selected = true;
+                }else{
+                    $q->selected = false;
+                }
+                return $q;
+            });
+            $data['values'] = $orders;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
     // all list of value
     public function insertForm()
@@ -2873,22 +3206,23 @@ class sampleRequisitionController extends Controller
             // bom info
             $items = collect($getBOM);
             $existingIds = $items->pluck('item_id')->unique()->toArray();
-                $fabricItems = [23,739,227];
-                $trimsItems = [
-                    26 => "Zipper",
-                    167 => "Thread",
-                    203 => "Button",
-                ];
-                if (!array_intersect($fabricItems, $existingIds)) {
-                    $this->pushItem($items, $ordId, 23, 'Shell', 1);
+            $fabricItems = [23,739,227];
+            $trimsItems = [
+                26 => "Zipper",
+                167 => "Thread",
+                203 => "Button",
+            ];
+            if (!array_intersect($fabricItems, $existingIds)) {
+                $this->pushItem($items, $ordId, 23, 'Shell', 1);
+            }
+            
+            $trimItemIds = array_keys($trimsItems);
+            foreach ($trimItemIds as $key => $id) {
+                if(!in_array($id, $existingIds)) {
+                    $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
                 }
-                
-                $trimItemIds = array_keys($trimsItems);
-                foreach ($trimItemIds as $key => $id) {
-                    if(!in_array($id, $existingIds)) {
-                        $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
-                    }
-                }
+            }
+
             $style_info = [
                 'stl_info' => $stlInfo,
                 'sizes' => (isset($orderWisePoSize) && count($orderWisePoSize) > 0)?$orderWisePoSize:($stlWiseSize??[]),

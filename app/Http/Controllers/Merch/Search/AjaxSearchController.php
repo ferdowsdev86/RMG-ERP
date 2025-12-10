@@ -250,17 +250,20 @@ class AjaxSearchController extends Controller
 
     public function orderSearch(Request $request)
     {
+        // dd($request->all());
         $data = [];
         if ($request->has('keyword')) {
             $search = trim($request->keyword);
-            $data = DB::table('mr_order_entry')
-                ->select("order_id", 'order_code')
+            $query = DB::table('mr_order_entry')
+                ->select("order_id", 'order_code', 'mr_style_stl_id as stl_id')
                 ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                 ->where(function ($q) use ($search) {
                     $q->where("order_code", "LIKE", "%{$search}%");
-                })
-                ->take(30)
-                ->get();
+                });
+            if(!empty($request->b_id)){
+                $query->where('mr_buyer_b_id', $request->b_id);
+            }
+            $data = $query->take(30)->get()->toArray();
         }
         return response()->json($data);
     }

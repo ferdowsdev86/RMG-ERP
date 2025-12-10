@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch\Sample;
 use App\Exports\Merch\SampleExport;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use DateTime;
 use App\Models\Merch\MrTeam;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\SampleRequisition;
@@ -69,7 +70,7 @@ class sampleRequisitionController extends Controller
         $buyer  = $request->buyer;
         $date   = $request->date;
 
-        if(!$unitId || !$buyer || !$date){
+        if(!$unitId || !$date){
             return response()->json(['message'=>'Missing params'],422);
         }
 
@@ -94,7 +95,9 @@ class sampleRequisitionController extends Controller
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
             ->whereDate('msr.required_date', '=', $date)
             ->where('msr.hr_unit_id', $unitId)
-            ->where('msr.buyer', $buyer)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
             ->orderBy('msr.required_date','ASC')
             ->get();
 
@@ -138,6 +141,117 @@ class sampleRequisitionController extends Controller
             'unit'=>$unitId,
             'buyer'=>$buyer,
             'data'=>$data
+        ]);
+    }
+
+    public function weekWiseDetails(Request $request)
+    {
+        $unitId = $request->unit_id;
+        $buyer  = $request->buyer;
+        $weekData  = $request->week_data; // Should contain {week: 1, year: 2024, month: 03}
+        $monthYear = $request->month_year; // Format: Y-m
+
+        // dd($weekData, $unitId, $buyer, $monthYear);
+
+        if (!$unitId || !$weekData || !$monthYear) {
+            return response()->json(['message' => 'Missing params'], 422);
+        }
+
+        $weekInfo = json_decode($weekData, true);
+        $weekNumber = $weekInfo['week'] ?? null;
+        $year = $weekInfo['year'] ?? null;
+        $month = $weekInfo['month'] ?? null;
+
+        // dd($weekInfo,$weekNumber, $year, $month);
+
+        if (!$weekNumber || !$year || !$month) {
+            return response()->json(['message' => 'Invalid week data'], 422);
+        }
+
+        // Calculate date range for the week
+        $firstDay = new DateTime("$year-$month-01");
+        $firstDay->modify('first day of this month');
+        
+        // Find the first day of the given week
+        $weekStartDay = (($weekNumber - 1) * 7) + 1;
+        $startDate = new DateTime("$year-$month-" . str_pad($weekStartDay, 2, '0', STR_PAD_LEFT));
+        
+        // End day might exceed month days
+        $weekEndDay = min($weekStartDay + 6, $firstDay->format('t'));
+        $endDate = new DateTime("$year-$month-" . str_pad($weekEndDay, 2, '0', STR_PAD_LEFT));
+        
+        $startDateStr = $startDate->format('Y-m-d');
+        $endDateStr = $endDate->format('Y-m-d');
+
+        // ------- color mapping -------
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
+        $data = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'mb.b_shortname',
+                'mst.sample_name',
+                'ms.stl_no'
+            )
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDateStr, $endDateStr])
+            ->where('msr.hr_unit_id', $unitId)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
+            ->orderBy('msr.required_date', 'ASC')
+            ->get();
+        
+        // dd($data);
+
+        // ---- transform color & size ---
+        $data->transform(function ($q) use ($colors) {
+            /** COLOR */
+            if (!empty($q->color)) {
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colors[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            /** SIZE */
+            if (!empty($q->size)) {
+                $decodedSize = json_decode($q->size, true);
+
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decodedSize)) {
+                    $q->size = collect($decodedSize)
+                        ->map(function ($item) {
+                            $name = $item['name'] ?? '';
+                            $qty  = $item['size_qty'] ?? '';
+                            return trim("$name - $qty", "-");
+                        })
+                        ->filter()
+                        ->implode(', ');
+                }
+            }
+
+            return $q;
+        });
+
+        return response()->json([
+            'week' => $weekNumber,
+            'date_range' => "$startDateStr to $endDateStr",
+            'unit' => $unitId,
+            'buyer' => $buyer,
+            'data' => $data
         ]);
     }
     public function getOrderCode(Request $req){
@@ -298,6 +412,8 @@ class sampleRequisitionController extends Controller
                 'log_history' => $history   
             ];
         }
+        // dd($stage);
+
         $sampleReq->update($stage);
         return 1;
     }

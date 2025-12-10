@@ -351,8 +351,11 @@
                           <thead>
                             <tr class="text-center sticky-header">
                               <th>SL</th>
+                              <th>QR Code</th>
                               <th>Batch Item Code</th>
                               <th>Serial Number</th>
+                              <th>Model No</th>
+                              <th>Brand</th>
                               <th>Asset Value (BDT)</th>
                               <th>Depreciate Value (BDT)</th>
                               <th>Written Down Value (BDT)</th>
@@ -366,11 +369,40 @@
                           <tbody>
                             <tr v-for="(item, i) in batchDetails.items" :key="i">
                               <td class="text-center">{{ i + 1 }}</td>
+                              <td class="text-center">
+                                <i
+                                  :class="
+                                    'fa fa-print text-danger fa-2x item-print-' + item.id
+                                  "
+                                  @click="do_barcode_print(batchDetails, item)"
+                                ></i>
+                                <i
+                                  :class="
+                                    'fa fa-check text-success fa-2x item-printed-' +
+                                    item.id
+                                  "
+                                  style="display: none"
+                                ></i>
+                              </td>
                               <td class="text-center">{{ item.asset_code }}</td>
                               <td class="text-center" style="width: 110px">
                                 <input
                                   type="text"
                                   v-model="item.mc_origin_serial"
+                                  class="form-control"
+                                />
+                              </td>
+                              <td class="text-center" style="width: 110px">
+                                <input
+                                  type="text"
+                                  v-model="item.model_no"
+                                  class="form-control"
+                                />
+                              </td>
+                              <td class="text-center" style="width: 110px">
+                                <input
+                                  type="text"
+                                  v-model="item.brand"
                                   class="form-control"
                                 />
                               </td>
@@ -442,7 +474,9 @@
                                 <button
                                   v-if="
                                     (item.floor_id != null && item.line_id != null) ||
-                                    item.mc_origin_serial != null
+                                    item.mc_origin_serial != null ||
+                                    item.model_no != null ||
+                                    item.brand != null
                                   "
                                   type="button"
                                   class="btn btn-outline-danger btn-sm mr-3"
@@ -665,12 +699,14 @@
         </div>
       </div>
     </div>
+    <img id="qrImage" :src="qrCodeData" style="display: none" />
   </div>
 </template>
 <script>
 import { filter } from "lodash";
 import DataTable from "../../DataTable.vue";
 import * as XLSX from "xlsx";
+import QRCode from "qrcode";
 export default {
   name: "CWIPToAsset",
   components: {
@@ -687,6 +723,7 @@ export default {
       modalTitle: "",
       disposalModal: false,
       disposalModalLoader: false,
+      qrCodeData: "",
       selectedOrderID: "",
       fields: { sizes: [], bulk_consumption: "" },
       disposeFields: {
@@ -882,6 +919,71 @@ export default {
   },
   computed: {},
   methods: {
+    async do_barcode_print(details, dt) {
+      console.log(details);
+      console.log(dt);
+
+      let str = dt.asset_code;
+      let firstTwo = str.substring(0, 2);
+      let string = "";
+      if (["MV", "LD"].includes(firstTwo)) {
+        string = "\nRegDT#"; //registration date
+      } else if (["BD", "FT"].includes(firstTwo)) {
+        string = "\nComDT#"; //completion date
+      } else if (["PM", "EI", "FE"].includes(firstTwo)) {
+        string = "\nInstDT#"; //installation date
+      } else if (["OE", "FF", "CA", "EE"].includes(firstTwo)) {
+        string = "\nPurcDT#"; //purchase date
+      }
+
+      let cont = "Type#" + details.product?.name;
+      cont += "\nCode#" + dt.asset_code;
+      cont += "\nBrand#" + details.brand;
+      cont += "\nModel#" + details.model_no;
+      cont += string + details.purchase_date;
+
+      this.qrCodeData = await QRCode.toDataURL(cont, {
+        width: 150,
+        height: 140,
+      });
+
+      this.$nextTick(() => {
+        this.printQR(dt.asset_code);
+      });
+
+      $(".item-print-" + dt.id).hide();
+      $(".item-printed-" + dt.id).show();
+    },
+
+    printQR(code) {
+      const qrImg = document.getElementById("qrImage").src;
+
+      const printWindow = window.open("", "_blank", "width=800,height=800");
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>QR Print</title>
+            <style>
+              html,body { width: 50.8mm !important; height: 50.8mm !important; margin:0; display:flex; align-items:center;flex-direction: column; justify-content:center; }
+              img{width: 80% !important;}
+            </style>
+          </head>
+          <body>
+            <img src="${qrImg}" />
+            <p style="text-align: center !important; margin-top: 3px !important; font-size: 12px !important; margin-bottom: 0 !important">${code}</p>
+            <script>
+              window.onload = function() {
+                window.print();
+                window.onafterprint = function() { window.close(); };
+              };
+            <\/script>
+          </body>
+        </html>
+      `);
+
+      printWindow.document.close();
+    },
+
     getNUK() {
       this.dataUrl =
         "/accounting/asset-data?asset-data&unit_id=" +

@@ -814,7 +814,7 @@ class sampleRequisitionController extends Controller
                         ]
                     );
 
-                    $row['sample_type_id'] = $sample->id;
+                    $row['sample_type_id'] = $sample->sample_id;
                 }
                 // color
                 $color = null;

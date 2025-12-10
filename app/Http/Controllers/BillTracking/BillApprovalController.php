@@ -409,7 +409,12 @@ class BillApprovalController extends Controller
 
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
-                            $billReceive->status =  7;
+                            if($billReceive->status == 1 && $billReceive->amount > 5000){
+                                $bill_status = 5;
+                            } else {
+                                $bill_status = 7;
+                            }
+                            $billReceive->status =  $bill_status;
                             if($approval['process_details']['stage'] == 1)
                             {
                                 $finalFlag = 1;

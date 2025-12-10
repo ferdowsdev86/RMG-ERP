@@ -550,9 +550,9 @@ class sampleRequisitionController extends Controller
         $sampleReq->update($stage);
 
         return response()->json([
-    'type' => 'success',
-    'message' => 'Status Updated Successfully!'
-], 200);
+            'type' => 'success',
+            'message' => 'Status Updated Successfully!'
+        ], 200);
     }
 
    

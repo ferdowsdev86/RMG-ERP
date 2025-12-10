@@ -923,6 +923,7 @@ export default {
       axios
         .post(`/merch/sample/requisition/update-status`, this.updateField)
         .then((response) => {
+          console.log(response);
           $.notify(response.data.message, response.data.type);
           if(response.data.type == 'success') {
             this.modalView = false;

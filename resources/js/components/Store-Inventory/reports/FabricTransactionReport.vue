@@ -55,8 +55,12 @@
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Opening</th>
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Received</th>
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Received From Other</th>
+                                <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Receive (Via Transfer)</th>
+                                <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Transfer (to Other Unit)</th>
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Issue</th>
+                                <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Disposal</th>
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Closing</th>
+                                <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">KEY</th>
                                 <!-- <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Rate</th>
                                 <th class="text-right" style="background: #089bab; color: #ffffff; border: 1px solid #ddd; padding: 8px 12px; text-align: left; white-space: nowrap;">Value</th> -->
                             </tr>
@@ -65,7 +69,10 @@
                                 <th class="text-right">{{ numberFormat(data.totals.opening, 2, '.', ',') }}</th>
                                 <th class="text-right">{{ numberFormat(data.totals.received, 2, '.', ',') }}</th>
                                 <th class="text-right">{{ numberFormat(data.totals.received_from_others, 2, '.', ',') }}</th>
+                                <th class="text-right">{{ numberFormat(data.totals.receive_from, 2, '.', ',') }}</th>
+                                <th class="text-right">{{ numberFormat(data.totals.transfer_to, 2, '.', ',') }}</th>
                                 <th class="text-right">{{ numberFormat(data.totals.issue, 2, '.', ',') }}</th>
+                                <th class="text-right">{{ numberFormat(data.totals.disposal, 2, '.', ',') }}</th>
                                 <th class="text-right">{{ numberFormat(data.totals.closing, 2, '.', ',') }}</th>
                                 <th>&nbsp;</th>
                                 <!-- <th class="text-right">{{ numberFormat(data.totals.value, 2, '.', ',') }}</th> -->
@@ -89,8 +96,12 @@
                                 <td class="text-right">{{ numberFormat(item.opening, 2, '.', ',') }}</td>
                                 <td class="text-right">{{ numberFormat(item.received, 2, '.', ',') }}</td>
                                 <td class="text-right">{{ numberFormat(item.received_from_others, 2, '.', ',') }}</td>
+                                <td class="text-right">{{ numberFormat(item.receive_from, 2, '.', ',') }}</td>
+                                <td class="text-right">{{ numberFormat(item.transfer_to, 2, '.', ',') }}</td>
                                 <td class="text-right">{{ numberFormat(item.issue, 2, '.', ',') }}</td>
+                                <td class="text-right">{{ numberFormat(item.disposal, 2, '.', ',') }}</td>
                                 <td class="text-right">{{ numberFormat(item.closing, 2, '.', ',') }}</td>
+                                <td class="text-right">{{ item.order_id + '-' + item.clr_id+ '-' + item.art_id+ '-' + item.item_id }}</td>
                                 <!-- <td class="text-right">{{ item.rate??0 }}</td> -->
                                 <!-- <td class="text-right">{{ numberFormat(item.value, 2, '.', ',') }}</td> -->
                             </tr>
@@ -251,7 +262,7 @@
                 // Table headers
                 const headers = [
                     "Serial","Buyer","Style","Order","Color","Article","Item","Ex Fty Date",
-                    "Opening","Received","Received From Other","Issue","Closing"
+                    "Opening","Received","Received From Other","Issue","Closing", "KEY"
                 ];
 
                 const wsData = [headers];
@@ -281,7 +292,8 @@
                         item.received,               
                         item.received_from_others,                     
                         item.issue,                
-                        item.closing
+                        item.closing,
+                        item.order_id + '-' + item.clr_id + '-' + item.art_id + '-' + item.item_id
                     ]);
                 });
 

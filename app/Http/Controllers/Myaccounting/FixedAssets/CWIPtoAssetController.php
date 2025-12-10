@@ -497,6 +497,8 @@ class CWIPtoAssetController extends Controller
                 'floor_id' => $request->floor_id,
                 'line_id' => $request->line_id,
                 'mc_origin_serial' => $request->mc_origin_serial,
+                'model_no' => $request->model_no,
+                'brand' => $request->brand
             ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Line/Floor Update';

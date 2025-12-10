@@ -61,20 +61,19 @@ $(items).each(function(key){
     let firstTwo = str.substring(0, 2);
     let string = '';
     if(['MV', 'LD'].includes(firstTwo)){
-        string = '\nRDT#';//registration date
+        string = '\nRegDT#';//registration date
     } else if(['BD', 'FT'].includes(firstTwo)){
-        string = '\nCDT#';//completion date
+        string = '\nComDT#';//completion date
     } else if(['PM', 'EI', 'FE'].includes(firstTwo)){
-        string = '\nIDT#';//installation date
+        string = '\nInstDT#';//installation date
     } else if(['OE', 'FF', 'CA', 'EE'].includes(firstTwo)){
-        string = '\nPDT#';//purchase date
+        string = '\nPurcDT#';//purchase date
     }
     var cont = 'Type#'+this.name;
     cont += '\nCode#'+this.asset_code;
-    cont += '\nBrnd#'+this.brand;
-    cont += '\nModl#'+this.model;
+    cont += '\nBrand#'+this.brand;
+    cont += '\nModel#'+this.model;
     cont += string+this.purchase_date;
-    cont += '\nST#'+this.assign_date;
     qrcode.makeCode(cont);
 
     $("#qrcode-"+key).find("canvas, img").css("padding-top", "1mm");

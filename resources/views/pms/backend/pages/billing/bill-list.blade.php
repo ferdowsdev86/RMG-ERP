@@ -200,12 +200,25 @@
                                 <input type="date" name="bill_date" id="bill_date" value="{{date('Y-m-d')}}" class="form-control">
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4" id="regular_suppliers">
                             <div class="form-group has-float-label">
                                 <label for="supplier_name"><strong>Supplier</strong></label>
                                 <input type="text" name="supplier_name" id="supplier_name" class="form-control" readonly>
                                 <input type="hidden" name="supplier_id" id="supplier_id" class="form-control" readonly>
                                 <input type="hidden" name="type" id="po_type" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-none" id="local_suppliers">
+                            <div class="form-group has-float-label">
+                                <label><strong>Supplier</strong></label>
+                                <select name="local_supplier_id" id="local_supplier_id" class="form-control rounded select2">
+                                    <option value="">Select Please</option>
+                                    @if (!$local_suppliers->isEmpty())
+                                    @foreach ($local_suppliers as $local_supplier)
+                                        <option value="{{$local_supplier->id}}">{{$local_supplier->name}}</option>
+                                    @endforeach
+                                    @endif
+                                </select>
                             </div>
                         </div>
                         <div class="col-md-12 formLoader d-none text-center">
@@ -542,6 +555,22 @@
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
                                 <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="local_supplier_id" id="local_supplier_id" class="form-control rounded select2">
+                                        <option value="">Select Please</option>
+                                        @if (!$local_suppliers->isEmpty())
+                                        @foreach ($local_suppliers as $local_supplier)
+                                            <option value="{{$local_supplier->id}}">{{$local_supplier->name}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                                <label for="ijo_supplier_id">IJO Supplier</label>
+                             </div>
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
                                     <select name="created_by" class="form-control rounded select2" id="created_by">
                                         <option value="">Select Please</option>
                                         @if (!$users->isEmpty())
@@ -697,6 +726,7 @@ $(document).ready(function(){
 
                 data.unit_id = $("#form-filter #unit_id").val();
                 data.supplier_id = $("#form-filter #supplier_id").val();
+                data.local_supplier_id = $("#form-filter #local_supplier_id").val();
                 data.created_by = $("#form-filter #created_by").val();
                 data.audited_by = $("#form-filter #audited_by").val();                
                 data.status = $("#form-filter #status").val();
@@ -890,6 +920,7 @@ $(document).ready(function(){
         $('#form-filter')[0].reset();
         $("#form-filter #unit_id").val('').trigger('change');
         $("#form-filter #supplier_id").val('').trigger('change');
+        $("#form-filter #local_supplier_id").val('').trigger('change');
         $("#form-filter #created_by").val('').trigger('change');
         $("#form-filter #audited_by").val('').trigger('change');
         $("#form-filter #status").val('').trigger('change');
@@ -910,6 +941,7 @@ $(document).ready(function(){
         let query = {
             unit_id: $("#form-filter #unit_id").val(),
             supplier_id: $("#form-filter #supplier_id").val(),
+            local_supplier_id: $("#form-filter #local_supplier_id").val(),
             created_by: $("#form-filter #created_by").val(),
             audited_by: $("#form-filter #audited_by").val(),
             status: $("#form-filter #status").val(),
@@ -1217,7 +1249,16 @@ function getPoGrnList(po_id)
     $('#billAttachmentForm #supplier_id').val($('#billAttachmentForm #po_id option:selected').data('supplier_id'));
     $('#billAttachmentForm #supplier_name').val($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
     const type = $('#billAttachmentForm #po_id option:selected').data('type');
+    const ijo_char = $('#billAttachmentForm #po_id option:selected').text();
     const amend_id = $('#billAttachmentForm #po_id option:selected').data('amend');
+    if(ijo_char.substring(0, 3) === 'IJO'){
+        $("#regular_suppliers").addClass('d-none');
+        $("#local_suppliers").removeClass('d-none');
+    } else {
+        $("#local_suppliers").addClass('d-none');
+        $("#regular_suppliers").removeClass('d-none');
+    }
+
     $('#billModal #po_type').val(type);
     let table_data = '';
     $('#billModal table tbody').empty();

@@ -80,7 +80,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     //ijo-parties
     Route::get('local-suppliers', 'SupplierController@localSuppliers');
     Route::get('local-suppliers-data', 'SupplierController@localSupplierData');
-    Route::get('local-supplier-store', 'SupplierController@localSupplierStore');
+    Route::post('local-supplier-store', 'SupplierController@localSupplierStore');
 
     Route::prefix('/requisition')->as('requisition.')->group(function (){
 

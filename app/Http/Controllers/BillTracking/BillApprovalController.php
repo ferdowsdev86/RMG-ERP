@@ -400,11 +400,21 @@ class BillApprovalController extends Controller
                 {
                     //dd(@$bill_status);
                     if($approval->status == 1){
-
                         $finalFlag = 0;
+                        if($billReceive->status == 1 && $billReceive->amount > 5000){
+                            $processKey = 1;
+                        } else {
+                            $processKey = 5;
+                        }
+
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
-                            $billReceive->status =  7;
+                            if($billReceive->status == 1 && $billReceive->amount > 5000){
+                                $bill_status = 5;
+                            } else {
+                                $bill_status = 7;
+                            }
+                            $billReceive->status =  $bill_status;
                             if($approval['process_details']['stage'] == 1)
                             {
                                 $finalFlag = 1;
@@ -420,6 +430,7 @@ class BillApprovalController extends Controller
                                 $finalFlag = 1;
                             }
                         }
+
                         $billReceive->update();
 
                         $flag = 1;
@@ -428,12 +439,6 @@ class BillApprovalController extends Controller
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                             {
-                                if($billReceive->status == 1 && $billReceive->amount > 5000){
-                                    $processKey = 1;
-                                } else {
-                                    $processKey = 5;
-                                }
-
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+$processKey];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::permission($nextProcess['permission'])->get();

@@ -16,6 +16,7 @@ use App\Models\PmsModels\SupplierLog;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\SupplierLedgers;
+use App\Models\PmsModels\LocalSupplier;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\Currency;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -23,6 +24,7 @@ use App\Models\Merch\SubContractSupplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use DB, View, DataTables;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class SupplierController extends Controller
 {
@@ -250,6 +252,67 @@ class SupplierController extends Controller
             ]);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
+        }
+    }
+
+    public function localSuppliers(){
+        $data['categories'] = LocalSupplier::select('category')->whereNotNull('category')->groupBy('category')->orderBy('category', 'asc')->get();
+        $data['teritories'] = LocalSupplier::select('teritory')->whereNotNull('teritory')->groupBy('teritory')->orderBy('teritory', 'asc')->get();
+        $data['title'] = 'PMS - Local Suppliers';
+        return view('pms.backend.pages.suppliers.local-suppliers', compact('data'));
+    }
+
+    public function localSupplierData(Request $e){
+        $qry = LocalSupplier::orderBy('name', 'asc')
+        ->when($e, function($q) use ($e){
+            $q->where('name', 'like', '%'. $e->search .'%')
+            ->orWhere('contact_person', 'like', '%'. $e->search .'%')
+            ->orWhere('contact_no', 'like', '%'. $e->search .'%')
+            ->orWhere('category', 'like', '%'. $e->search .'%')
+            ->orWhere('teritory', 'like', '%'. $e->search .'%')
+            ->orWhere('address', 'like', '%'. $e->search .'%');
+        });
+
+        if($e->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($e->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $e->per_page;
+        }
+        $qry = $qry->paginate($per_page);
+        
+        return new QueryBuilderBaseDataTableCollection($qry);
+    }
+
+    public function localSupplierStore(Request $e){
+        try {
+            $dt = $e->id ? LocalSupplier::find($e->id) : new LocalSupplier;
+            $dt->name = $e->name;
+            $dt->contact_person = $e->contact_person;
+            $dt->contact_no = $e->contact_no;
+            $dt->category = $e->category;
+            $dt->teritory = $e->teritory;
+            $dt->address = $e->address;
+            if($e->id){
+                $dt->updated_by = auth()->user()->id;
+                $dt->updated_at = now();
+            } else {
+                $dt->created_by = auth()->user()->id;
+            }
+            if($dt->save()){
+                $data['error'] = false;
+                $data['message'] = 'Local Supplier Successfully Saved';
+                return $data;
+            } else {
+                $data['error'] = true;
+                $data['message'] = 'Unable to save local supplier';
+                return $data;
+            }
+        } catch (\Throwable $th){
+            $data['error'] = true;
+            $data['message'] = $th->getMessage();
+            return $data;
         }
     }
 
@@ -1165,280 +1228,279 @@ class SupplierController extends Controller
 
     public function showSupplierRatingFrom($supplierId,$grnId){
 
-     $supplierCriteriaColumns=supplierCriteriaColumns();
+        $supplierCriteriaColumns=supplierCriteriaColumns();
 
-     $supplierData = Suppliers::with('relPaymentTerms','relPaymentTerms.relPaymentTerm','SupplierRatings')->findOrFail($supplierId);
-     $grn = GoodsReceivedNote::findOrFail($grnId);
-     $title = "Give rating to supplier the ( $supplierData->name )";
+        $supplierData = Suppliers::with('relPaymentTerms','relPaymentTerms.relPaymentTerm','SupplierRatings')->findOrFail($supplierId);
+        $grn = GoodsReceivedNote::findOrFail($grnId);
+        $title = "Give rating to supplier the ( $supplierData->name )";
 
-     return view('pms.backend.pages.suppliers.rating', compact('title', 'supplierData','supplierCriteriaColumns','grn'));
+        return view('pms.backend.pages.suppliers.rating', compact('title', 'supplierData','supplierCriteriaColumns','grn'));
 
- }
-
- public function storeSupplierRating(Request $request){
-
-    DB::beginTransaction();
-    try {
-
-        $grn=GoodsReceivedNote::findOrFail($request->grn_id);
-        $supplier=Suppliers::findOrFail($request->supplier_id);
-        $totalColumn = ColumnCount('supplier_rattings');
-        $totalScore =0;
-
-        $ratingInput=[];
-        foreach ($request->rating as $key=>$rate){
-
-            $ratingInput[$key]=$request->rating[$key]??0;
-            $totalScore+=$ratingInput[$key];
-        }
-
-        // if ($grn->is_supplier_rating=='yes'){
-        //     return $this->redirectBackWithWarning('Supplier Rating Already Submit','pms.stockin.grn.list');
-        // }
-
-        if ($totalScore<=0){
-            return $this->backWithWarning('Rating is empty');
-        }
-
-        $ratingInput['created_by']=\Auth::user()->id;
-        $ratingInput['supplier_id']=$request->supplier_id;
-        $ratingInput['total_score']=$totalScore/$totalColumn;
-        $ratingInput['key']=$request->key;
-        $ratingInput['value']=$request->value;
-        $ratingInput['type']=$request->type;
-
-        SupplierRatings::create($ratingInput);
-
-        $grn->update(['is_supplier_rating'=>'yes']);
-        DB::commit();
-
-        return $this->urlRedirectBack('Supplier Rating is successful','/pms','success');
-
-    }catch (\Throwable $th){
-        DB::rollback();
-        return response()->json($th->getMessage());
     }
 
-}
+    public function storeSupplierRating(Request $request){
 
-public function toggle($id)
-{
-    $message = '';
-    $messageForManagement = '';
+        DB::beginTransaction();
+        try {
 
-    $supplier = Suppliers::find($id);
-    $approved_by = $supplier->approved_by;
-    $status = $supplier->status;
+            $grn=GoodsReceivedNote::findOrFail($request->grn_id);
+            $supplier=Suppliers::findOrFail($request->supplier_id);
+            $totalColumn = ColumnCount('supplier_rattings');
+            $totalScore =0;
 
-    if(request()->get('which') == "approval"){
-        $approved_by = (request()->get('value') == "confirm" ? (auth()->user()->hasRole('Purchase-Department') ? 'purchase-approved' : 'management-approved') : (auth()->user()->hasRole('Purchase-Department') ? 'purchase-declined' : 'management-declined'));
+            $ratingInput=[];
+            foreach ($request->rating as $key=>$rate){
 
-        if(request()->get('value') == "confirm"){
-            $messageForManagement = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? 'Approved' : 'Declined').' by '.(auth()->user()->hasRole('Purchase-Department') ? 'Purchase Department' : 'Management').'.</span>';
+                $ratingInput[$key]=$request->rating[$key]??0;
+                $totalScore+=$ratingInput[$key];
+            }
+
+            // if ($grn->is_supplier_rating=='yes'){
+            //     return $this->redirectBackWithWarning('Supplier Rating Already Submit','pms.stockin.grn.list');
+            // }
+
+            if ($totalScore<=0){
+                return $this->backWithWarning('Rating is empty');
+            }
+
+            $ratingInput['created_by']=\Auth::user()->id;
+            $ratingInput['supplier_id']=$request->supplier_id;
+            $ratingInput['total_score']=$totalScore/$totalColumn;
+            $ratingInput['key']=$request->key;
+            $ratingInput['value']=$request->value;
+            $ratingInput['type']=$request->type;
+
+            SupplierRatings::create($ratingInput);
+
+            $grn->update(['is_supplier_rating'=>'yes']);
+            DB::commit();
+
+            return $this->urlRedirectBack('Supplier Rating is successful','/pms','success');
+
+        }catch (\Throwable $th){
+            DB::rollback();
+            return response()->json($th->getMessage());
         }
-    }elseif(request()->get('which') == "status"){
-        $status = (request()->get('value') == "confirm" ? "Active" : "Inactive");
 
-        if(request()->get('value') == "confirm"){
-            $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? "Confirmed" : "Declined").' by Management</span>';
-        }
     }
 
-    $supplier->approved_by = $approved_by;
-    $supplier->status = $status;
-    $supplier->save();
+    public function toggle($id)
+    {
+        $message = '';
+        $messageForManagement = '';
 
-    if($supplier->approved_by == 'management-approved'){
-        $supplier->status = 'Active';
+        $supplier = Suppliers::find($id);
+        $approved_by = $supplier->approved_by;
+        $status = $supplier->status;
+
+        if(request()->get('which') == "approval"){
+            $approved_by = (request()->get('value') == "confirm" ? (auth()->user()->hasRole('Purchase-Department') ? 'purchase-approved' : 'management-approved') : (auth()->user()->hasRole('Purchase-Department') ? 'purchase-declined' : 'management-declined'));
+
+            if(request()->get('value') == "confirm"){
+                $messageForManagement = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? 'Approved' : 'Declined').' by '.(auth()->user()->hasRole('Purchase-Department') ? 'Purchase Department' : 'Management').'.</span>';
+            }
+        }elseif(request()->get('which') == "status"){
+            $status = (request()->get('value') == "confirm" ? "Active" : "Inactive");
+
+            if(request()->get('value') == "confirm"){
+                $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? "Confirmed" : "Declined").' by Management</span>';
+            }
+        }
+
+        $supplier->approved_by = $approved_by;
+        $supplier->status = $status;
         $supplier->save();
+
+        if($supplier->approved_by == 'management-approved'){
+            $supplier->status = 'Active';
+            $supplier->save();
+        }
+
+        if($supplier->approved_by == 'management-declined'){
+            $supplier->status = 'Inactive';
+            $supplier->save();
+        }
+
+
+        if(strlen($message) > 10){
+            CreateOrUpdateNotification('', getManagerInfo('Purchase-Department'), $message, 'unread', 'sent-to-purchase', '');
+
+            CreateOrUpdateNotification('', $supplier->created_by, $message, 'unread', 'requisition', '');
+        }
+
+        if(strlen($messageForManagement) > 10){
+            CreateOrUpdateNotification('', getManagerInfo('Management'), $messageForManagement, 'unread', 'send-to-manager', '');
+        }
+
+        $supplierStatus = supplierStatus($supplier);
+        $approval_button = '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'].'" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" '.(($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management'))) ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.$supplierStatus['approved_icon'].'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
+        $status_button = '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'" data-which="status" data-supplier-id="'.$supplier->id.'" '.(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved" ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'.($supplier->status == "Active" ? "Active" : "Pending").'</a>';
+
+
+        return response()->json([
+            'message' => "Supplier has been ".(request()->get('value') == "confirm" ? "Approved" : "Declined")." successfully",
+            'approval_button' => $approval_button,
+            'status_button' => $status_button,
+        ]);
     }
 
-    if($supplier->approved_by == 'management-declined'){
-        $supplier->status = 'Inactive';
-        $supplier->save();
+    // public function toggleForApproval($id)
+    // {
+    //     $supplier = Suppliers::find($id);
+    //     $supplier->approved_by = ($supplier->status == "purchase" ? "users" : "purchase");
+    //     $supplier->save();
+
+    //     $message= '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier Approved by Purchase,Watting for Approval.</span>';
+
+
+    //     CreateOrUpdateNotification('',getManagerInfo('Management'),$message,'unread','send-to-manager','');
+
+    //     return response()->json([
+    //         'message' => "Supplier has been ".($supplier->approved_by == "purchase" ? "Approved" : "Declined")." successfully",
+    //         'status' => $supplier->status,
+    //         'approved_by' => $supplier->approved_by,
+    //     ]);
+    // }
+
+    public function createSupplierLog($supplier_id)
+    {
+        $data = [
+            'supplier_id' => $supplier_id
+        ];
+
+        return view('pms.backend.pages.suppliers.logs.create', $data);
     }
 
+    public function saveSupplierLog(Request $request, $supplier_id)
+    {
+        $request->validate([
+            'date' => 'required',
+            'topic' => 'required',
+            'log' => 'required',
+        ]);
 
-    if(strlen($message) > 10){
-        CreateOrUpdateNotification('', getManagerInfo('Purchase-Department'), $message, 'unread', 'sent-to-purchase', '');
+        DB::beginTransaction();
+        try{
+            $log = saveSupplierLog($supplier_id, $request->date, $request->topic, $request->log);
 
-        CreateOrUpdateNotification('', $supplier->created_by, $message, 'unread', 'requisition', '');
-    }
+            if($log){
+                DB::commit();
+                return response()->json([
+                    'success' => true
+                ]);
+            }
 
-    if(strlen($messageForManagement) > 10){
-        CreateOrUpdateNotification('', getManagerInfo('Management'), $messageForManagement, 'unread', 'send-to-manager', '');
-    }
-
-    $supplierStatus = supplierStatus($supplier);
-    $approval_button = '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'].'" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" '.(($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management'))) ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.$supplierStatus['approved_icon'].'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
-    $status_button = '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'" data-which="status" data-supplier-id="'.$supplier->id.'" '.(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved" ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'.($supplier->status == "Active" ? "Active" : "Pending").'</a>';
-
-
-    return response()->json([
-        'message' => "Supplier has been ".(request()->get('value') == "confirm" ? "Approved" : "Declined")." successfully",
-        'approval_button' => $approval_button,
-        'status_button' => $status_button,
-    ]);
-}
-
-// public function toggleForApproval($id)
-// {
-//     $supplier = Suppliers::find($id);
-//     $supplier->approved_by = ($supplier->status == "purchase" ? "users" : "purchase");
-//     $supplier->save();
-
-//     $message= '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier Approved by Purchase,Watting for Approval.</span>';
-
-
-//     CreateOrUpdateNotification('',getManagerInfo('Management'),$message,'unread','send-to-manager','');
-
-//     return response()->json([
-//         'message' => "Supplier has been ".($supplier->approved_by == "purchase" ? "Approved" : "Declined")." successfully",
-//         'status' => $supplier->status,
-//         'approved_by' => $supplier->approved_by,
-//     ]);
-// }
-
-public function createSupplierLog($supplier_id)
-{
-    $data = [
-        'supplier_id' => $supplier_id
-    ];
-
-    return view('pms.backend.pages.suppliers.logs.create', $data);
-}
-
-public function saveSupplierLog(Request $request, $supplier_id)
-{
-    $request->validate([
-        'date' => 'required',
-        'topic' => 'required',
-        'log' => 'required',
-    ]);
-
-    DB::beginTransaction();
-    try{
-        $log = saveSupplierLog($supplier_id, $request->date, $request->topic, $request->log);
-
-        if($log){
-            DB::commit();
             return response()->json([
-                'success' => true
+                'success' => false
+            ]);
+        }catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
             ]);
         }
-
-        return response()->json([
-            'success' => false
-        ]);
-    }catch (\Throwable $th){
-        DB::rollback();
-        return response()->json([
-            'success' => false,
-            'message' => $th->getMessage()
-        ]);
     }
-}
 
-public function editSupplierLog($log_id)
-{
-    $data = [
-        'log' => SupplierLog::find($log_id)
-    ];
+    public function editSupplierLog($log_id)
+    {
+        $data = [
+            'log' => SupplierLog::find($log_id)
+        ];
 
-    return view('pms.backend.pages.suppliers.logs.edit', $data);
-}
+        return view('pms.backend.pages.suppliers.logs.edit', $data);
+    }
 
-public function updateSupplierLog(Request $request, $log_id)
-{
-    $request->validate([
-        'date' => 'required',
-        'topic' => 'required',
-        'log' => 'required',
-    ]);
+    public function updateSupplierLog(Request $request, $log_id)
+    {
+        $request->validate([
+            'date' => 'required',
+            'topic' => 'required',
+            'log' => 'required',
+        ]);
 
-    DB::beginTransaction();
-    try{
-        $log = SupplierLog::find($log_id);
-        $log = saveSupplierLog($log->supplier_id, $request->date, $request->topic, $request->log, $log->id);
+        DB::beginTransaction();
+        try{
+            $log = SupplierLog::find($log_id);
+            $log = saveSupplierLog($log->supplier_id, $request->date, $request->topic, $request->log, $log->id);
 
-        if($log){
-            DB::commit();
+            if($log){
+                DB::commit();
+                return response()->json([
+                    'success' => true
+                ]);
+            }
+
             return response()->json([
-                'success' => true
+                'success' => false
+            ]);
+        }catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
             ]);
         }
-
-        return response()->json([
-            'success' => false
-        ]);
-    }catch (\Throwable $th){
-        DB::rollback();
-        return response()->json([
-            'success' => false,
-            'message' => $th->getMessage()
-        ]);
     }
-}
 
-public function deleteSupplierLog($log_id)
-{
-    DB::beginTransaction();
-    try{
-        $log = SupplierLog::find($log_id)->delete();
+    public function deleteSupplierLog($log_id)
+    {
+        DB::beginTransaction();
+        try{
+            $log = SupplierLog::find($log_id)->delete();
 
-        if($log){
-            DB::commit();
+            if($log){
+                DB::commit();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Log has been deleted'
+                ]);
+            }
+
             return response()->json([
-                'success' => true,
-                'message' => 'Log has been deleted'
+                'success' => false,
+                'message' => 'Something went wrong!'
+            ]);
+        }catch (\Throwable $th){
+            DB::rollback();
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
             ]);
         }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Something went wrong!'
-        ]);
-    }catch (\Throwable $th){
-        DB::rollback();
-        return response()->json([
-            'success' => false,
-            'message' => $th->getMessage()
-        ]);
     }
-}
 
 
-public function categoryWiseProducts(Request $request)
-{
-    $products = Product::with([
-        'attributes.attributeOption.attribute'
-    ])
-    ->whereIn('category_id', $request->sub_categories)
-    ->where('status', 'approved')->get();
-    $data = '';
-    if(isset($products[0])){
-        foreach($products as $key => $product){
-            $selected = (isset($request->selected_products[0]) ? (in_array($product->id, $request->selected_products) ? 'selected' : '') : '');
-            $data .= '<option value="'.$product->id.'" '.$selected.'>'.$product->name.' '.getProductAttributesFaster($product).'</option>';
+    public function categoryWiseProducts(Request $request)
+    {
+        $products = Product::with([
+            'attributes.attributeOption.attribute'
+        ])
+        ->whereIn('category_id', $request->sub_categories)
+        ->where('status', 'approved')->get();
+        $data = '';
+        if(isset($products[0])){
+            foreach($products as $key => $product){
+                $selected = (isset($request->selected_products[0]) ? (in_array($product->id, $request->selected_products) ? 'selected' : '') : '');
+                $data .= '<option value="'.$product->id.'" '.$selected.'>'.$product->name.' '.getProductAttributesFaster($product).'</option>';
+            }
         }
+
+        return $data;
+
     }
 
-    return $data;
+    public function supplierCode($supplier = false)
+    {
+        $count = Suppliers::when($supplier, function($query) use($supplier){
+            return $query->where('id', '<', $supplier->id)
+            ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($supplier->created_at)));
+        })
+        ->when(!$supplier, function($query){
+            return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
+        })
+        ->count();
 
-}
-
-public function supplierCode($supplier = false)
-{
-    $count = Suppliers::when($supplier, function($query) use($supplier){
-        return $query->where('id', '<', $supplier->id)
-        ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($supplier->created_at)));
-    })
-    ->when(!$supplier, function($query){
-        return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
-    })
-    ->count();
-
-    return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')).sprintf("%04d", $count+1);
-}
-
+        return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')).sprintf("%04d", $count+1);
+    }
 }

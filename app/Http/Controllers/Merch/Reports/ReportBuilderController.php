@@ -6082,6 +6082,7 @@ class ReportBuilderController extends Controller
         try {
 
             $input = $request->all();
+            // dd($input);
             // if(isset($input['month_year'])){
             //     unset($input['columns'][0], $input['columns'][5]);
             // }
@@ -6402,6 +6403,22 @@ class ReportBuilderController extends Controller
             $data->group_report = collect($report_data->all())->groupBy('buyer', true)->map(function($q){
                 $p = (object)[];
                 $p->data = collect($q)->sortBy('ex_factory_sl');
+                $p->monthWiseData = collect($p->data)->groupBy('month_year', true)
+                    ->map(function($m){
+                        $ym = (object)[];
+                        $ym->data = collect($m)->sortBy('ex_factory_sl');
+                        $ym->count = collect($m)->count();
+                        $ym->modify_status = ($m->sum('order_old_qty') - $m->sum('order_qty')) == 0?0:1;
+                        $ym->summary = [
+                            'order_qty' => bn_money($m->sum('order_qty')??0),
+                            'cm' => bn_money(round($m->sum('t_order_cm')))??0,
+                            'cm_smv' => number_format((float)$m->sum('cm_smv')??0, 2, '.', ''),
+                            'wash_cm' => number_format((float)$m->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
+                            'sah' => bn_money($m->sum('sah')??0),
+                            'total_fob' => bn_money(round($m->sum('t_order_fob')))??0,
+                        ];
+                        return $ym;
+                    });
                 $p->count = collect($q)->count();
                 $p->modify_status = ($q->sum('order_old_qty') - $q->sum('order_qty')) == 0?0:1;
                 $p->summary = [
@@ -6466,7 +6483,7 @@ class ReportBuilderController extends Controller
                 return Excel::download(new OrderDetailsReportExport($data), $filename);
             }
 
-            // dd($data);
+            // dd($data->group_report);
         } catch (\Exception $e) {
             $data->type = 'error';
             $data->message = $e->getMessage();

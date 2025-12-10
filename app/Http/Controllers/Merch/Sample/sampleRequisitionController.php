@@ -283,6 +283,7 @@ class sampleRequisitionController extends Controller
     public function updateStatus(Request $req){
         // dd($req->all());
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             $sampleReq = SampleRequisition::findOrFail($req->req_id);
 
@@ -318,14 +319,43 @@ class sampleRequisitionController extends Controller
                 // If delivery_status == 1, also set delivery date
                 if ((int) $req->delivery_status === 1) {
                     $updateData['sample_delevary_date'] = $req->delivery_date;
+                    $updateData['tracking_status'] = 1;
                 }
 
                 $sampleReq->update($updateData);
             }
+            $sampleReq['sample_name'] = DB::table('mr_sample_type')
+                ->where('sample_id', $sampleReq->sample_type_id)
+                ->pluck('sample_name')
+                ->first()??null;
 
+            $sampleReq['stl_no'] = $sampleReq['style_code']??null;
+            $sampleReq['id'] = $sampleReq['req_id'];
+            $colors = collect(material_color_by_id())
+                ->mapWithKeys(function ($item) {
+                    $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                    return [$item->clr_id => $label];
+                });
+            if (!empty($sampleReq['color'])) {
+                $colorsMap = $colors ?? [];
+
+                $decoded = json_decode($sampleReq['color'], true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$sampleReq['color']];
+
+                $sampleReq['color'] = collect($values)
+                    ->map(fn($v) => $colorsMap[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            DB::commit();
             $data['type']    = 'success';
             $data['message'] = 'Stage updated successfully.';
+            $data['value']   = $sampleReq;
         } catch (\Throwable $e) {
+            DB::rollback();
             $data['type']    = 'error';
             $data['message'] = $e->getMessage();
         }
@@ -1511,6 +1541,7 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->select(
                 "a.*",
+                'a.req_id as id',
                 // "u.hr_unit_short_name as unit",
                 // "b.b_shortname as buyer",
                 "c.stl_no",
@@ -1634,7 +1665,6 @@ class sampleRequisitionController extends Controller
             return response()->json(['download' => config('app.url').'/'.$fileName]);
         }
 
-
         $qry = $baseQry->paginate($per_page);
         
         $qry->getCollection()->transform(function ($q) use ($colors) {
@@ -1649,7 +1679,7 @@ class sampleRequisitionController extends Controller
 
                 $q->color = collect($values)
                     ->map(fn($v) => $colorsMap[$v] ?? null)
-                    ->filter()                 // remove nulls / unknown keys
+                    ->filter()
                     ->implode(', ');
             }
             return $q;
@@ -3136,6 +3166,14 @@ class sampleRequisitionController extends Controller
     public function tna_data(int $req_id)
     {
         $sampleReq = SampleRequisition::findOrFail($req_id);
+        // basic tna
+        $stages = [
+            'pattern_collection' => "Pattern Collection",
+            'sewing_start' => "Sewing Start",
+            'sewing_completed' => "Sewing Completed",
+            'buyer_submission' => "Buyer Submission",
+        ];
+        // dd($stages);
         // log
         $logs = DB::table('mr_sample_requisition_stage as srs')
             ->select('srs.*', 'u.name',DB::raw("LOWER(REPLACE(srs.stage, ' ', '_')) as stage_key"))
@@ -3150,7 +3188,8 @@ class sampleRequisitionController extends Controller
                     'qty' => $q->sum('qty')??0,
                     'date' => $q->sortByDesc('action_date')->pluck('action_date')->first(),
                     'status' => $q->sortByDesc('action_date')->pluck('delivery_status')->first(),
-                    'history' => $q
+                    'history' => $q,
+                    'created_by' => $q->sortByDesc('action_date')->pluck('name')->first()
                 ];
             });
     
@@ -3159,9 +3198,23 @@ class sampleRequisitionController extends Controller
             ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
             ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
             ->get();
-
-        $log_history = $logsStage;
-
+        $log_history = [];
+        foreach ($stages as $key => $st) {
+            if(isset($logsStage[$key])) {
+                $log_history[$key] = $logsStage[$key];
+            } else {
+                $log_history[$key] = [
+                    'name' => $st,
+                    'qty' => 0,
+                    'date' => null,
+                    'status' => null,
+                    'history' => [],
+                    'created_by' => null
+                ];
+            }
+        }
+        
+        // dd($log_history);
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [
@@ -3175,6 +3228,7 @@ class sampleRequisitionController extends Controller
         }
 
         $sampleReq->history =  (Object) $log_history;
+        // dd($sampleReq->history);
         return response()->json($sampleReq);
     }
 

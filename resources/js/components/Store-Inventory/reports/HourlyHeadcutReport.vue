@@ -34,7 +34,7 @@
                 <div class="excel-sheet">
 
                   <!-- PACKAGE DETAILS SHEET -->
-                  <div v-if="activeTab === 'package_details'">
+                  <div class="table-scroll-wrapper" v-if="activeTab === 'package_details'">
                     <table class="excel-table">
                       <thead>
                         <tr class="excel-header">
@@ -66,7 +66,7 @@
                           <td>{{ pkg.buyer }}</td>
                           <td>{{ pkg.supplier }}</td>
                           <td>{{ pkg.style }}</td>
-                          <td>{{ pkg.pcd ? formatDate(pkg.pcd) : '-' }}</td>
+                          <td>{{ pkg.order_code ? pkg.order_code : '-' }}</td>
                           <td>{{ pkg.article }}</td>
                           <td class="text-center">{{ pkg.package }}</td>
                           <td class="text-center achieve">{{ pkg.headcut_rolls }}</td>
@@ -84,7 +84,7 @@
                   </div>
 
                   <!-- HOURLY SHEETS (Date Tabs) -->
-                  <div v-else>
+                  <div class="table-scroll-wrapper" v-else>
                     <table class="excel-table">
                      <tbody>
                         <template v-if="currentDateTables || !currentDateTables">
@@ -869,5 +869,64 @@ i { margin-right: 10px; font-size: 16px; }
 
 .hover-bg:hover {
     background: #d7e6f9 !important;
+}
+
+/* SCROLLABLE TABLE WRAPPER */
+.table-scroll-wrapper {
+  max-height: 70vh;           /* Adjust height as needed */
+  overflow: auto;             /* Enables both vertical & horizontal scroll */
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+  position: relative;
+}
+
+/* Keep header fixed while scrolling */
+.table-scroll-wrapper table {
+  margin-bottom: 0;
+}
+
+.table-scroll-wrapper thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(#4472c4, #2b579a) !important;
+}
+
+/* Optional: Sticky first column (SL) */
+/* .table-scroll-wrapper td:first-child,
+.table-scroll-wrapper th:first-child {
+  position: sticky;
+  left: 0;
+  background: #f8f9fa;
+  z-index: 10;
+  border-right: 2px solid #1f497d;
+} */
+
+/* Optional: Sticky Hour column */
+/* .table-scroll-wrapper td:nth-child(7),
+.table-scroll-wrapper th:nth-child(7) {
+  position: sticky;
+  left: 60px;
+  background: #f0f8ff;
+  z-index: 10;
+  border-right: 2px solid #1f497d;
+} */
+
+/* Scrollbar styling (optional) */
+.table-scroll-wrapper::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: #4472c4;
+  border-radius: 10px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-corner {
+  background: #f1f1f1;
 }
 </style>

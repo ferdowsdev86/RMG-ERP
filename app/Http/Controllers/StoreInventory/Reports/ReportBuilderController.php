@@ -480,6 +480,131 @@ class ReportBuilderController extends Controller
         return response()->json($result);
     }
 
+    public function getHeadcutRollDetails(Request $request)
+    {
+        try {
+            if (!$request->has('fcrs')) {
+                throw new UserDisplayableException("Roll information required!");
+            }
+
+            $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                        ->select(
+                            "g.id as gate_in_id",
+                            "f.roll_no", 
+                            "f.sup_roll_no",
+                            DB::raw("COALESCE(o1.order_code, o2.order_code) as order_code"),
+                            DB::raw("CONCAT(c.clr_name + ' | ' + c.clr_addt_name)"),
+                            "a.art_name",
+                            "i.item_name",
+                            "f.inv_yds",
+                            "g.challan_no",
+                            "g.package",
+                            "g.receive_date",
+                            DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
+                        )
+                        ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "f.gi_id")
+                        ->leftJoin("mr_order_entry o1", "o1.order_id", "f.order_id")
+                        ->leftJoin("mr_order_entry o2", "o2.order_id", "f.gi_order_id")
+                        ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
+                        ->leftJoin("mr_article as a", "a.id", "f.art_id")
+                        ->get();
+
+            $gateInIds = $data->pluck("gate_in_id")->unique()->values()->toArray();
+
+            $headcut = DB::table('mbm_store_inventory.headcuts')->where("fcr_ids", "[".$request->fcrs."]")->get()->first();
+
+            $buyers     = buyer_by_id();           // id => buyer object
+            $suppliers  = supplier_by_id();        // id => supplier object
+            $articles   = article_by_id();         // id => article object
+            $styles     = style_by_id();
+            // dd($styles);
+
+            $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+
+            $fabrics       = $FPIItems[McatItem::ITEM_FABRIC]       ?? []; // Fabric
+            $pocketings    = $FPIItems[McatItem::ITEM_POCKETING]    ?? []; // Pocketing
+            $interlinings  = $FPIItems[McatItem::ITEM_INTERLINING]  ?? []; // Interlining
+
+            // $this->items = array_merge($this->fabrics, $this->pocketings, $this->interlinings);
+
+            // Get fabric/pocketing/interlining IDs from controller (cached in constructor)
+            $fabrics      = $fabrics;
+            $pocketings   = $pocketings;
+            $interlinings = $interlinings;
+
+            $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select([
+                    DB::raw('DATE(f.headcut_date) as headcutdate'),
+                    // 'f.time_slot',
+                    'gi.challan_no',
+                    'gi.receive_date',
+                    'gi.package',
+                    'gi.mr_supplier_id',
+                    'gi.mr_buyer_b_id',
+                    'f.art_id',
+                    'f.item_id',
+                    DB::raw("COALESCE(o1.order_code, o2.order_code, '') as order_code"),
+                    DB::raw("COALESCE(o1.pcd, o2.pcd, '') as pcd"),
+                    DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0) as stl_id"),
+
+                    // === TOTAL FROM GATE IN (All rolls in this package) ===
+                    DB::raw('COUNT(*) as total_rolls'),
+                    DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as total_yards'),
+
+                    // === HEADCUT DONE (is_headcut = true) ===
+                    DB::raw("SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END) as headcut_rolls"),
+                    DB::raw("SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END) as headcut_yards"),
+
+                    // === REMAINING (Not yet headcut) ===
+                    DB::raw('(COUNT(*) - SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END)) as remaining_rolls'),
+                    DB::raw('(
+                        SUM(COALESCE(f.act_yds, f.inv_yds, 0)) - 
+                        SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END)
+                    ) as remaining_yards'),
+                ])
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
+                ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'f.order_id')
+                ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'f.gi_order_id')
+                ->whereIn('gi.id', $gateInIds)
+                ->groupBy([
+                    'gi.package',
+                    'gi.mr_buyer_b_id',
+                    'gi.mr_supplier_id',
+                    'f.art_id',
+                    'f.item_id',
+                    'gi.challan_no',
+                    'gi.receive_date',
+                    DB::raw("COALESCE(o1.pcd, o2.pcd, '')"),
+                    DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0)")
+                ])
+                ->orderBy('o1.pcd')
+                ->get()
+                ->map(function ($item) use ($buyers, $suppliers, $articles, $styles, $fabrics, $pocketings, $interlinings) {
+                    $item->buyer    = $buyers[$item->mr_buyer_b_id]->b_shortname ?? '';
+                    $item->supplier = $suppliers[$item->mr_supplier_id]->sup_name ?? '';
+                    $item->article  = $articles[$item->art_id]->art_name ?? '';
+                    $item->style    = $styles[$item->stl_id]['stl_no'] ?? '';
+
+                    // Item Type
+                    if (in_array($item->item_id, $fabrics)) {
+                        $item->item_type = 'Fabric';
+                    } elseif (in_array($item->item_id, $pocketings)) {
+                        $item->item_type = 'Pocketing';
+                    } elseif (in_array($item->item_id, $interlinings)) {
+                        $item->item_type = 'Interlining';
+                    } else {
+                        $item->item_type = 'Other';
+                    }
+
+                    return $item;
+                });
+
+            
+        } catch (Exception $exception) {
+            return response()->json(["status" => "error", "message" => $exception->getMessage()], 400);
+        }
+    }
+
     public function setBulkHeadcutTarget(Request $request)
     {
         DB::beginTransaction();

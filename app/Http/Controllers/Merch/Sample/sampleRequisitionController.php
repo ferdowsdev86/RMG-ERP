@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers\Merch\Sample;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\Style;
-use App\Models\Merch\SampleRequisition;
-use App\Models\Merch\WashCategory;
 use App\Exports\Merch\SampleExport;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Merch\MrTeam;
-use App\User;
-use App\Notifications\Merch\SampleNotification;
-use DataTables;
-use DB;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DateTime;
+use App\Models\Merch\MrTeam;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\SampleRequisition;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\Style;
+use App\Models\Merch\WashCategory;
+use App\Notifications\Merch\SampleNotification;
+use App\User;
+use Rap2hpoutre\FastExcel\FastExcel;
+use DB;
+use DataTables;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class sampleRequisitionController extends Controller
 {   
@@ -278,96 +280,282 @@ class sampleRequisitionController extends Controller
         return $qry;
     }
 
-    public function updateStatus(Request $req){
-        // dd($req->all());
-        $sampleReq = SampleRequisition::findOrFail($req->req_id);
-        $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+    // public function updateStatus(Request $req){
+    //     // dd($req->all());
+    //     $data['type'] = 'error';
+    //     try {
+    //         $sampleReq = SampleRequisition::findOrFail($req->req_id);
+
+    //         // Insert or update stage history row
+    //         DB::table('mr_sample_requisition_stage')->updateOrInsert(
+    //             [
+    //                 'requisition_id' => $req->req_id,
+    //                 'stage'          => $req->stage,
+    //                 'action_date'    => $req->delivery_date,
+    //             ],
+    //             [
+    //                 'qty'             => (int) ($req->delivery_qty ?? 0),
+    //                 'remarks'         => $req->remarks,
+    //                 'delivery_status' => $req->delivery_status,
+    //                 'created_by'      => auth()->id(),
+    //                 'updated_at'      => now(),
+    //             ]
+    //         );
+
+    //         // Only for Buyer Submission stage
+    //         if ($req->stage === 'Buyer Submission') {
+
+    //             $totalSubQty = DB::table('mr_sample_requisition_stage')
+    //                 ->where('requisition_id', $req->req_id)
+    //                 ->where('stage', $req->stage)
+    //                 ->where('action_date', $req->delivery_date)
+    //                 ->sum('qty');
+
+    //             $updateData = [
+    //                 'delivery_qty' => $totalSubQty,
+    //             ];
+
+    //             // If delivery_status == 1, also set delivery date
+    //             if ((int) $req->delivery_status === 1) {
+    //                 $updateData['sample_delevary_date'] = $req->delivery_date;
+    //             }
+
+    //             $sampleReq->update($updateData);
+    //         }
+
+    //         $data['type']    = 'success';
+    //         $data['message'] = 'Stage updated successfully.';
+    //     } catch (\Throwable $e) {
+    //         $data['type']    = 'error';
+    //         $data['message'] = $e->getMessage();
+    //     }
+
+    //     return response()->json($data);
+    //     // old option
+    //     $sampleReq = SampleRequisition::findOrFail($req->req_id);
+    //     $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
         
+    //     $stage = [];
+    //     if($req->stage == 'Goods Collection'){
+    //         $history['goods_collection']['date']= date('d-M-Y h:i: A');
+    //         $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['goods_collection']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'delivery_qty'          => $req->delivery_qty,
+    //             'sample_delevary_date'  => $req->delivery_date,
+    //             'tracking_status'       => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Pattern Collection'){
+    //         //pattern_collection_qty, pattern_collection_date, pattern_collection_status
+    //         $history['pattern_collection']['date']= date('d-M-Y h:i: A');
+    //         $history['pattern_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['pattern_collection']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'pattern_collection_qty' => $req->delivery_qty,
+    //             'pattern_collection_date' => $req->delivery_date,
+    //             'pattern_collection_status' => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Sewing'){
+    //         $history['sewing']['date']= date('d-M-Y h:i: A');
+    //         $history['sewing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['sewing']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'delivery_qty'          => $req->delivery_qty,
+    //             'sample_delevary_date'  => $req->delivery_date,
+    //             'tracking_status'       => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Send To Wash'){
+    //         //wash_send_qty, wash_send_date, wash_send_status
+    //         $history['wash_send']['date']= date('d-M-Y h:i: A');
+    //         $history['wash_send']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['wash_send']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'wash_send_qty' => $req->delivery_qty,
+    //             'wash_send_date' => $req->delivery_date,
+    //             'wash_send_status' => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Receive From Wash'){
+    //         //wash_receive_qty, wash_receive_date, wash_receive_status
+    //         $history['wash_receive']['date']= date('d-M-Y h:i: A');
+    //         $history['wash_receive']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['wash_receive']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'wash_receive_qty' => $req->delivery_qty,
+    //             'wash_receive_date' => $req->delivery_date,
+    //             'wash_receive_status' => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Finishing'){
+    //         //finishing_qty, finishing_date, finishing_status
+    //         $history['finishing']['date']= date('d-M-Y h:i: A');
+    //         $history['finishing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['finishing']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'finishing_qty' => $req->delivery_qty,
+    //             'finishing_date' => $req->delivery_date,
+    //             'finishing_status' => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     } else if($req->stage == 'Buyer Submission'){
+    //         //buyer_submission_qty, buyer_submission_date, buyer_submission_status
+    //         $history['buyer_submission']['date']= date('d-M-Y h:i: A');
+    //         $history['buyer_submission']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+    //         $history['buyer_submission']['value']= $req->delivery_qty;
+    //         $stage = [
+    //             'buyer_submission_qty' => $req->delivery_qty,
+    //             'buyer_submission_date' => $req->delivery_date,
+    //             'buyer_submission_status' => $req->delivery_status,
+    //             'log_history' => $history   
+    //         ];
+    //     }
+    //     // dd($stage);
+
+    //     $stage['delivery_qty']         = $req->delivery_qty;
+    //     $stage['sample_delevary_date'] = $req->delivery_date;
+
+    //     $sampleReq->update($stage);
+    //     return 1;
+    // }
+
+    public function updateStatus(Request $req)
+    {
+        // dd($req->all());
+
+        $sampleReq = SampleRequisition::findOrFail($req->req_id);
+
+        $history = $sampleReq->log_history ?: SampleRequisition::LOG_HISTORY;
+
         $stage = [];
-        if($req->stage == 'Goods Collection'){
-            $history['goods_collection']['date']= date('d-M-Y h:i: A');
-            $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['goods_collection']['value']= $req->delivery_qty;
-            $stage = [
-                'delivery_qty'          => $req->delivery_qty,
-                'sample_delevary_date'  => $req->delivery_date,
-                'tracking_status'       => $req->delivery_status,
-                'log_history' => $history   
+
+        // Goods Collection
+        if($req->stage === 'Goods Collection'){
+            $history['goods_collection'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
             ];
-        } else if($req->stage == 'Pattern Collection'){
-            //pattern_collection_qty, pattern_collection_date, pattern_collection_status
-            $history['pattern_collection']['date']= date('d-M-Y h:i: A');
-            $history['pattern_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['pattern_collection']['value']= $req->delivery_qty;
+
+            $stage = [
+                'delivery_qty'        => $req->delivery_qty,
+                'sample_delevary_date' => $req->delivery_date,
+                'tracking_status'     => $req->delivery_status,
+                'log_history'         => $history,
+            ];
+        }
+
+        // Pattern Collection
+        elseif($req->stage === 'Pattern Collection'){
+            $history['pattern_collection'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
                 'pattern_collection_qty' => $req->delivery_qty,
                 'pattern_collection_date' => $req->delivery_date,
                 'pattern_collection_status' => $req->delivery_status,
-                'log_history' => $history   
+                'log_history' => $history,
             ];
-        } else if($req->stage == 'Sewing'){
-            $history['sewing']['date']= date('d-M-Y h:i: A');
-            $history['sewing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['sewing']['value']= $req->delivery_qty;
+        }
+
+        // Sewing
+        elseif($req->stage === 'Sewing'){
+            $history['sewing'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
-                'delivery_qty'          => $req->delivery_qty,
-                'sample_delevary_date'  => $req->delivery_date,
-                'tracking_status'       => $req->delivery_status,
-                'log_history' => $history   
+                'delivery_qty' => $req->delivery_qty,
+                'sample_delevary_date' => $req->delivery_date,
+                'tracking_status' => $req->delivery_status,
+                'log_history' => $history,
             ];
-        } else if($req->stage == 'Send To Wash'){
-            //wash_send_qty, wash_send_date, wash_send_status
-            $history['wash_send']['date']= date('d-M-Y h:i: A');
-            $history['wash_send']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['wash_send']['value']= $req->delivery_qty;
+        }
+
+        // Send To Wash
+        elseif($req->stage === 'Send To Wash'){
+            $history['wash_send'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
                 'wash_send_qty' => $req->delivery_qty,
                 'wash_send_date' => $req->delivery_date,
                 'wash_send_status' => $req->delivery_status,
-                'log_history' => $history   
+                'log_history' => $history,
             ];
-        } else if($req->stage == 'Receive From Wash'){
-            //wash_receive_qty, wash_receive_date, wash_receive_status
-            $history['wash_receive']['date']= date('d-M-Y h:i: A');
-            $history['wash_receive']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['wash_receive']['value']= $req->delivery_qty;
+        }
+
+        // Receive From Wash
+        elseif($req->stage === 'Receive From Wash'){
+            $history['wash_receive'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
                 'wash_receive_qty' => $req->delivery_qty,
                 'wash_receive_date' => $req->delivery_date,
                 'wash_receive_status' => $req->delivery_status,
-                'log_history' => $history   
+                'log_history' => $history,
             ];
-        } else if($req->stage == 'Finishing'){
-            //finishing_qty, finishing_date, finishing_status
-            $history['finishing']['date']= date('d-M-Y h:i: A');
-            $history['finishing']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['finishing']['value']= $req->delivery_qty;
+        }
+
+        // Finishing
+        elseif($req->stage === 'Finishing'){
+            $history['finishing'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
                 'finishing_qty' => $req->delivery_qty,
                 'finishing_date' => $req->delivery_date,
                 'finishing_status' => $req->delivery_status,
-                'log_history' => $history   
+                'log_history' => $history,
             ];
-        } else if($req->stage == 'Buyer Submission'){
-            //buyer_submission_qty, buyer_submission_date, buyer_submission_status
-            $history['buyer_submission']['date']= date('d-M-Y h:i: A');
-            $history['buyer_submission']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-            $history['buyer_submission']['value']= $req->delivery_qty;
+        }
+
+        // Buyer Submission
+        elseif($req->stage === 'Buyer Submission'){
+            $history['buyer_submission'] = [
+                'date' => now()->format('d-M-Y h:i A'),
+                'created_by' => auth()->user()->name .' ('. auth()->user()->associate_id .')',
+                'value' => $req->delivery_qty,
+            ];
+
             $stage = [
                 'buyer_submission_qty' => $req->delivery_qty,
                 'buyer_submission_date' => $req->delivery_date,
                 'buyer_submission_status' => $req->delivery_status,
-                'log_history' => $history   
+                'log_history' => $history,
             ];
         }
-        // dd($stage);
 
         $stage['delivery_qty']         = $req->delivery_qty;
         $stage['sample_delevary_date'] = $req->delivery_date;
 
+        // update row
         $sampleReq->update($stage);
-        return 1;
+
+        return response()->json([
+    'type' => 'success',
+    'message' => 'Status Updated Successfully!'
+], 200);
     }
+
+   
 
     //sample requisition update
     public function requisitionUpdate(Request $req){
@@ -458,7 +646,7 @@ class sampleRequisitionController extends Controller
         
     }
 
-    // Sample Requisition save
+    // old Sample Requisition save
     public function requisitionSave(Request $req){
         // dd($req->all());
         $data['status'] = 'error';
@@ -787,6 +975,246 @@ class sampleRequisitionController extends Controller
         return $data;
     }
 
+    // new Sample Requisition save
+    public function sampleSave(Request $req){
+        // dd($req->all());
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $prefix = 'SMP-'. $req->buyer_id.'-'. date('ym'); // e.g. SMP-buyer-2512
+
+            // start position of numeric suffix in req_no (1-based for SQL SUBSTRING)
+            $startPos = strlen($prefix) + 1;
+
+            // get the maximum numeric suffix (as integer) for rows that start with prefix
+            $maxSerial = DB::table('mr_sample_requisition')
+                ->where('req_no', 'like', $prefix . '%')
+                ->selectRaw("MAX(CAST(SUBSTRING(req_no, {$startPos}) AS UNSIGNED)) as max_serial")
+                ->value('max_serial');
+
+            $maxSerial = (int) ($maxSerial ?: 0);
+
+            // compute next serial
+            $nextSerial = $maxSerial + 1;
+
+            // decide padding length: keep same length as previous numeric part if exists, otherwise default to 3
+            $padding = $maxSerial > 0 ? strlen((string) $maxSerial) : 3;
+
+            // build candidate req_no
+            $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+
+            // ensure uniqueness (in case of race or odd existing values)
+            while (DB::table('mr_sample_requisition')->where('req_no', $newReqNo)->exists()) {
+                $nextSerial++;
+                $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+            }
+            // dd($newReqNo);
+            $stlIds = collect($req['sample_data'])->pluck('style')->unique()->filter();
+            $stlIdWiseNo = [];
+            if(count($stlIds) > 0) {
+                $stlIdWiseNo = DB::table('mr_style')
+                    ->select('stl_id', 'stl_no')
+                    ->whereIn('stl_id', $stlIds)
+                    ->pluck('stl_no', 'stl_id');
+            }
+            // order create info
+            $checkNewOrder = collect($req['sample_data'])->where('order_category', 'new')->count();
+            // dd($checkNewOrder);
+            $ex_ord_info = [];
+            if($checkNewOrder > 0) {
+                $res_info = DB::table('mr_capacity_reservation')->select('id')->where('b_id', $req['buyer_id'])->first();
+                $buyer_info = DB::table('mr_buyer')->select('b_shortname')->where('b_id', $req['buyer_id'])->first();
+                $od_code = date('ym').$buyer_info->b_shortname;
+                $buyer_order_count = DB::table('mr_order_entry')
+                    ->where('mr_buyer_b_id', $req['buyer_id'])
+                    ->where('order_code', 'like', '%'.$od_code.'%')
+                    ->count() + 1;
+                if($buyer_order_count < 10){
+                    $od_code = $od_code.'000'.$buyer_order_count;
+                } else if($buyer_order_count < 100){
+                    $od_code = $od_code.'00'.$buyer_order_count;
+                } else if($buyer_order_count < 1000){
+                    $od_code = $od_code.'0'.$buyer_order_count;
+                }
+                $newOrderCode = collect($req['sample_data'])->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
+                if(count($newOrderCode) > 0) {
+                    $ex_ord_info = DB::table('mr_order_entry as moe')
+                        ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                        ->whereIn('moe.order_code', $newOrderCode)
+                        ->select(
+                            'moe.order_id', 'moe.order_code',
+                            'stl.stl_no',
+                            'stl.mr_brand_br_id as brand_id',
+                            'stl.prd_type_id as prd_type_id',
+                            'stl.gmt_id as gmt_id',
+                        )
+                        ->get()
+                        ->keyBy('order_code');
+                }
+                // dd($ex_ord_info);
+            }
+            
+            $insertBom = [];
+            foreach ($req['sample_data'] as $key => $row) {
+                // check new style
+                if(isset($row['new_stl']) && $row['new_stl']) {
+                    $style = Style::firstOrCreate(
+                        [
+                            'stl_no'        => $row['new_style_no'],
+                            'mr_buyer_b_id' => $req['buyer_id'],
+                        ],
+                        [
+                            'stl_addedby'   => auth()->id(),
+                        ]
+                    );
+
+                    $stl_id = $style->stl_id;
+                    $stl_no = $style->stl_no;
+                    /*$stl_id = 1;
+                    $stl_no = null;*/
+                } else {
+                    $stl_id = $row['style'];
+                    $stl_no = $stlIdWiseNo[$row['style']]??null;
+                }
+
+                // order category
+                if(isset($row['order_category']) && $row['order_category'] == 'new') {
+                    $sinOrd = $ex_ord_info[$row['order_code']]??null;
+                    $brandId = $sinOrd->brand_id??null;
+                    $prdTypeId = $sinOrd->prd_type_id??null;
+                    $gmtId = $sinOrd->gmt_id??null;
+                    $orderData = [
+                        'order_code'        => $od_code.$key,
+                        'unit_id'           => $req['unit_id'],
+                        'mr_buyer_b_id'     => $req['buyer_id'],
+                        'order_qty'         => $row['qty'],
+                        'order_month'       => date('m'),
+                        'order_year'        => date('Y'),
+                        'res_id'            => $res_info ? $res_info->id : 0,
+                        'mr_brand_br_id'    => $brandId,
+                        'mr_season_se_id'   => $row['season']??null,
+                        'mr_style_stl_id'   => $stl_id,                        
+                        'order_status'      => 'Active',
+                        'product_no'        => 1,
+                        'order_type'        => 2,
+                        'parent_code'       => $row['order_code'],
+                        'created_by'        => auth()->user()->id
+                    ];
+
+                    $orderId = DB::table('mr_order_entry')->insertGetId($orderData, 'order_id');
+                    $orderType = 2;
+                } else {
+                    $orderId = $row['order_id'];
+                    $orderType = $row['order_type']??2;
+                    $brandId = $row['mr_brand_br_id']??null;
+                    $prdTypeId = $row['prd_type_id']??null;
+                    $gmtId = $row['gmt_id']??null;
+                }
+                // if new sample
+                if(isset($row['new_sample']) && $row['new_sample']){
+                    $sample = SampleType::firstOrCreate(
+                        [
+                            'sample_name' => $row['new_sample_name'],
+                            'b_id' => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                        ]
+                    );
+
+                    $row['sample_type_id'] = $sample->sample_id;
+                }
+                // color
+                $color = null;
+
+                if (isset($row['color'])) {
+                    // always force into array
+                    $colors = is_array($row['color']) ? $row['color'] : [$row['color']];
+
+                    // convert each element to string
+                    $colors = array_map('strval', $colors);
+
+                    // encode
+                    $color = json_encode($colors);
+                }
+                $sizeJson = collect($row['sizes'])->where('size_qty', '>', 0)->values();
+                $sizeForDb = '[]';
+                if ($sizeJson && $sizeJson->count() > 0) {
+                    $sizeForDb = json_encode($sizeJson->toArray());
+                }
+
+                // create sample
+                $orderData = [
+                    "order_id"          => $orderId??null,
+                    "parent_order_id"   => $row['order_id']??null,
+                    "order_code"        => $row['order_code']??null,
+                    "buyer"             => isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??''),
+                    "style"             => $stl_id??null,
+                    "style_code"        => $stl_no??null,
+                    "brand"             => $brandId,
+                    "product_type"      => $prdTypeId,
+                    "garment_type"      => $gmtId,
+                    "season"            => $row['season']??null,
+                    "quantity"          => $row['qty']??null,
+                    "requisition_date"  => date("Y-m-d"),
+                    "stl_smv"           => $row['smv']??null,
+                    "hr_unit_id"        => $req['unit_id']??null,
+                    "entry_user"        => auth()->user()->associate_id,
+                    "sample_types"      => $orderType??null,
+                    "sample_type_id"    => $row['sample_type_id']??null,
+                    "good_better"       => $row['good_better']??null,
+                    "color"             => $color,
+                    "supplier"          => $row['supplier']??null,
+                    "artical"           => $row['article']??null,
+                    "fabric_content"    => $row['fabric_content']??null,
+                    "fa_code"           => $row['fa_code']??null,
+                    "required_date"     => $row['required_date']??null,
+                    "wash"              => isset($row['wash']) ? json_encode($row['wash']) : null,
+                    "size"              => $sizeForDb,
+                    "req_no"            => $newReqNo,
+                    "remark"            => $row['remark']??null,
+                    "tracking_status"   => 0,
+                    "requisition_type"  => $req['requisition_type']??null,
+                    "log_history"       => SampleRequisition::LOG_HISTORY,
+                ];
+                // dd($orderData);
+                $reqData = SampleRequisition::create($orderData);
+
+                if(!$reqData){
+                    DB::rollback();
+                    $data['message'] = 'Unable to create requisition';
+                    return $data;
+                }
+                // requisition bom
+                $bomData = collect($row['bom_info'])->where('status', true)->values();
+                
+                foreach ($bomData as $key => $value) {
+                    $bom = is_array($value) ? $value : (array) $value;
+                    unset($bom['status']);
+                    unset($bom['order_id']);
+                    unset($bom['selectedItem']);
+                    $bom['requisition_id'] = $reqData->req_id;
+                    $insertBom[] = $bom;
+                }
+                
+            }
+
+            // dd($insertBom);
+
+            // if bom item
+            if(count($insertBom) > 0){
+                $chunk = collect($insertBom)->chunk(70);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('mr_sample_requisition_bom')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            DB::commit();
+            $data['status'] = 'success';
+            $data['message'] = "Requisition Successfully Saved";
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
     public function getOrders(Request $req){
         $unitId = $req->unit_id;
         $units = [
@@ -846,6 +1274,98 @@ class sampleRequisitionController extends Controller
             )
             ->get();
         return $orders;
+    }
+
+    public function getOrderLists(Request $req){
+        // dd($req->all());
+        $data['type'] = 'error';
+        try {
+            $brandSearch = (isset($req->brand) && $req->brand != null)?$req->brand:null;
+            $orderSearch = (isset($req->order_code) && $req->order_code != null)?$req->order_code:null;
+            $styleSearch = (isset($req->style_no) && $req->style_no != null)?$req->style_no:null;
+            $itemSearch = (isset($req->item) && $req->item != null)?$req->item:null;
+            $alreadSelected = (isset($req->alreadyCheckIds) && $req->alreadyCheckIds != null)?$req->alreadyCheckIds:[];
+            $query = DB::table('mr_order_entry as moe')
+                ->select(
+                    // 'moe.*',
+                    'moe.order_id', 'moe.order_code', 'moe.unit_id', 'moe.mr_buyer_b_id', 'moe.mr_brand_br_id', 'moe.mr_season_se_id', 'moe.mr_style_stl_id', 'moe.order_qty', 'moe.order_type',
+                    'stl.stl_no',
+                    'stl.stl_description',
+                    'prod.prd_type_name as item',
+                    'stl.prd_type_id as prd_type_id',
+                    'stl.gmt_id as gmt_id',
+                    'stl.mr_season_se_id as se_id',
+                    'stl.gender',
+                    'bra.br_name',
+                    DB::raw("
+                        JSON_UNQUOTE(
+                            JSON_EXTRACT(
+                                stl.unit_wise_stl_smv,
+                                CONCAT('$.', 
+                                    CASE moe.prod_unit
+                                        WHEN 1 THEN 'mbm'
+                                        WHEN 2 THEN 'ceil'
+                                        WHEN 3 THEN 'aql'
+                                    END
+                                )
+                            )
+                        ) as smv
+                    "),
+                    'br.b_shortname as buyer',
+                    DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
+                )
+                ->join('mr_buyer as br', 'br.b_id', 'moe.mr_buyer_b_id')
+                ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                ->leftJoin('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')
+                ->leftJoin('mr_brand as bra', 'moe.mr_brand_br_id', 'bra.br_id')
+                ->leftJoin(DB::raw('(
+                    SELECT 
+                        sc.stl_id, 
+                        GROUP_CONCAT(
+                            CONCAT("{\"id\":", mc.clr_id, ",\"name\":\"", mc.clr_name, "\"}")
+                            SEPARATOR ","
+                        ) AS style_colors
+                    FROM mr_style_color AS sc
+                    JOIN mr_material_color AS mc ON mc.clr_id = sc.clr_id
+                    GROUP BY sc.stl_id
+                ) as color_data'), 'color_data.stl_id', '=', 'moe.mr_style_stl_id')
+                ->where('moe.mr_buyer_b_id', $req->buyer_id)
+                ->orderBy('moe.order_id', 'desc');
+            if(isset($req->brand) && $req->brand != null) {
+                $query->where('bra.br_name', 'like', '%'.$req->brand.'%');
+            }
+            if(isset($req->order_code) && $req->order_code != null) {
+                $query->where('moe.order_code', 'like', '%'.$req->order_code.'%');
+            }
+            if(isset($req->style_no) && $req->style_no != null) {
+                $query->where('stl.stl_no', 'like', '%'.$req->style_no.'%');
+            }
+            if(isset($req->item) && $req->item != null) {
+                $query->where('prod.prd_type_name', 'like', '%'.$req->item.'%');
+            }
+            if($brandSearch == null && $orderSearch == null && $styleSearch == null && $itemSearch == null && count($alreadSelected) > 0) {
+                $query->orWhereIn('moe.order_id', $alreadSelected);
+            }
+            /*if($brandSearch == null && $orderSearch == null && $styleSearch == null && $itemSearch == null) {
+                $orders = $query->limit(50)->get();
+            } else {
+                $orders = $query->get();
+            }*/
+            $orders = $query->limit(50)->get();
+            $orders = collect($orders)->map(function($q)use($alreadSelected){
+                if(in_array($q->order_id, $alreadSelected)) {
+                    $q->selected = true;
+                }else{
+                    $q->selected = false;
+                }
+                return $q;
+            });
+            $data['values'] = $orders;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
     // all list of value
     public function insertForm()
@@ -1195,6 +1715,12 @@ class sampleRequisitionController extends Controller
                 }
             });
 
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
         if ($request->per_page == 'All') {
             // clone the query for counting to avoid resetting builder
             $count = (clone $baseQry)->count();
@@ -1202,13 +1728,54 @@ class sampleRequisitionController extends Controller
         } else {
             $per_page = $request->per_page ?? 100;
         }
-        $qry = $baseQry->paginate($per_page);
-        $colors = collect(material_color_by_id())
-            ->mapWithKeys(function ($item) {
-                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
-                return [$item->clr_id => $label];
-            });
 
+        if($request->export == 'excel'){
+            $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $colors = 
+            $filename = 'Sample-List.xlsx';
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors) {
+                $created_date = date('Y-m-d', strtotime($row->created_at));
+                $color = $row->color;
+                if (!empty($row->color)) {
+                    $colorsMap = $colors ?? [];
+
+                    $decoded = json_decode($row->color, true);
+                    $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                        ? $decoded
+                        : [$row->color];
+
+                    $color = collect($values)
+                        ->map(fn($v) => $colorsMap[$v] ?? null)
+                        ->filter()                 // remove nulls / unknown keys
+                        ->implode(', ');
+                }
+
+                return [
+                    'Unit' => $unitList[$row->hr_unit_id]??null,
+                    'Buyer' => $buyerList[$row->buyer]??null,
+                    'Sample No' => $row->req_no,
+                    'Sample Category' => $row->requisition_type,
+                    'Sample Type' => $row->sample_name,
+                    'Order No' => $row->order_code,
+                    'Style' => $row->stl_no,
+                    'Color' => $color,
+                    'Requisition Date' => $row->requisition_date,
+                    'Required Date' => $row->required_date,
+                    'Required Qty' => $row->quantity,
+                    'Delivery Qty' => $row->delivery_qty,
+                    'Delivery Date' => $row->sample_delevary_date,
+                ];
+            });
+            // return response()->json(['download' => $filename]);
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
+
+        $qry = $baseQry->paginate($per_page);
+        
         $qry->getCollection()->transform(function ($q) use ($colors) {
             // dd($q);
             if (!empty($q->color)) {
@@ -1226,7 +1793,7 @@ class sampleRequisitionController extends Controller
             }
             return $q;
         });
-
+        
         return new QueryBuilderBaseDataTableCollection($qry);
 
         $sample_edit = auth()->user()->can("Sample Edit");
@@ -2708,32 +3275,45 @@ class sampleRequisitionController extends Controller
     public function tna_data(int $req_id)
     {
         $sampleReq = SampleRequisition::findOrFail($req_id);
-        
+        // log
+        $logs = DB::table('mr_sample_requisition_stage as srs')
+            ->select('srs.*', 'u.name',DB::raw("LOWER(REPLACE(srs.stage, ' ', '_')) as stage_key"))
+            ->leftJoin('users as u', 'srs.created_by', 'u.id')
+            ->where('srs.requisition_id', $req_id)
+            ->get();
+        $logsStage = collect($logs)->groupBy('stage_key', true)
+            ->map(function($q){
+                $sFirst = $q->first();
+                return [
+                    'name' => $sFirst->stage,
+                    'qty' => $q->sum('qty')??0,
+                    'date' => $q->sortByDesc('action_date')->pluck('action_date')->first(),
+                    'status' => $q->sortByDesc('action_date')->pluck('delivery_status')->first(),
+                    'history' => $q
+                ];
+            });
+    
         $invoice_data = DB::table('mr_sample_courier as c')
-        ->leftJoin('users as u','c.created_by','u.id')
-        ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
-        ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
-        ->get();
+            ->leftJoin('users as u','c.created_by','u.id')
+            ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
+            ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
+            ->get();
 
-        $log_history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+        $log_history = $logsStage;
+
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [
                 'name' => 'Invoice',
                 'date' => date('d-M-Y h:i A',strtotime($invoice_data->first()->created_at)),
+                'qty'  => 0,
                 'created_by' => $invoice_data->first()->name.' ('.$invoice_data->first()->associate_id.')',
                 'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number')->unique()->toArray())),
             ];
-        }else{
-             $invoiceItem = [
-                'name' => 'Invoice',
-                'date' => null,
-                'created_by' => null,
-                'value' => null,
-            ];
+            $log_history['invoice'] = $invoiceItem;
         }
-        $log_history['invoice'] = $invoiceItem;
-        $sampleReq->log_history =  $log_history;
+
+        $sampleReq->history =  (Object) $log_history;
         return response()->json($sampleReq);
     }
 
@@ -3069,22 +3649,23 @@ class sampleRequisitionController extends Controller
             // bom info
             $items = collect($getBOM);
             $existingIds = $items->pluck('item_id')->unique()->toArray();
-                $fabricItems = [23,739,227];
-                $trimsItems = [
-                    26 => "Zipper",
-                    167 => "Thread",
-                    203 => "Button",
-                ];
-                if (!array_intersect($fabricItems, $existingIds)) {
-                    $this->pushItem($items, $ordId, 23, 'Shell', 1);
+            $fabricItems = [23,739,227];
+            $trimsItems = [
+                26 => "Zipper",
+                167 => "Thread",
+                203 => "Button",
+            ];
+            if (!array_intersect($fabricItems, $existingIds)) {
+                $this->pushItem($items, $ordId, 23, 'Shell', 1);
+            }
+            
+            $trimItemIds = array_keys($trimsItems);
+            foreach ($trimItemIds as $key => $id) {
+                if(!in_array($id, $existingIds)) {
+                    $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
                 }
-                
-                $trimItemIds = array_keys($trimsItems);
-                foreach ($trimItemIds as $key => $id) {
-                    if(!in_array($id, $existingIds)) {
-                        $this->pushItem($items, $ordId, $id, $trimsItems[$id], 2);
-                    }
-                }
+            }
+
             $style_info = [
                 'stl_info' => $stlInfo,
                 'sizes' => (isset($orderWisePoSize) && count($orderWisePoSize) > 0)?$orderWisePoSize:($stlWiseSize??[]),
@@ -3099,6 +3680,24 @@ class sampleRequisitionController extends Controller
             $data['message'] = $e->getMessage();
         }
         // dd($data['values']);
+        return response()->json($data);
+    }
+
+    public function getReqHistory(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $getStage = DB::table('mr_sample_requisition_stage')
+                ->where('requisition_id', $request->req_id)
+                ->where('stage', $request->stage)
+                ->where('action_date', $request->delivery_date)
+                ->pluck('qty')
+                ->first()??0;
+            $data['type'] = 'success';
+            $data['value'] = $getStage;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
         return response()->json($data);
     }
 }

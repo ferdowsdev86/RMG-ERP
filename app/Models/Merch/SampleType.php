@@ -9,6 +9,8 @@ class SampleType extends Model
 {
     use LogsActivity;
     protected $table= 'mr_sample_type';
+    protected $primaryKey = 'sample_id';
+    protected $fillable = ['sample_name','b_id', 'status'];
     public $timestamps= true;
 
     protected static $logName = 'mr_sample_type';

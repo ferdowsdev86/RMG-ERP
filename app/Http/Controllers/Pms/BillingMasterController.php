@@ -20,6 +20,7 @@ use App\Models\PmsModels\PurchaseOrderAmend;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\LocalSupplier;
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -39,6 +40,7 @@ class BillingMasterController extends BaseController
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
             ->selectRaw("users.id,CONCAT(users.name,' | ',users.associate_id) as name,hr_as_basic_info.as_department_id")->get();
             $data['suppliers'] = Suppliers::select('id','name')->get();
+            $data['local_suppliers'] = LocalSupplier::orderBy('name', 'asc')->get();
             // $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
             return view('pms.backend.pages.billing.bill-list',$data);
         }else{
@@ -95,6 +97,9 @@ class BillingMasterController extends BaseController
         }
         if (!empty($request->supplier_id)) {
             $this->model->setSupplierID($request->supplier_id);
+        }
+        if (!empty($request->local_supplier_id)) {
+            $this->model->setIjoSupplierID($request->local_supplier_id);
         }
         if (!empty($request->unit_id)) {
             $this->model->setUnitID($request->unit_id);
@@ -286,6 +291,9 @@ class BillingMasterController extends BaseController
             if (!empty($request->supplier_id)) {
                 $this->model->setSupplierID($request->supplier_id);
             }
+            if (!empty($request->local_supplier_id)) {
+                $this->model->setIjoSupplierID($request->local_supplier_id);
+            }
             if (!empty($request->unit_id)) {
                 $this->model->setUnitID($request->unit_id);
             }
@@ -294,6 +302,7 @@ class BillingMasterController extends BaseController
             $list = $this->model->getDatatableList();//get table data
             $data = [];
             $no = $request->input('start');
+            $ijo_suppliers = LocalSupplier::all()->keyBy('id');
             foreach ($list as $value) {
                 $action = '';
                 if(auth()->user()->hasRole('Super Admin'))
@@ -320,6 +329,13 @@ class BillingMasterController extends BaseController
                 $no++;
                 
                 $requisition = Requisition::with('requisitionItems')->find($value->purchase_order->purchaseOrderRequisitions[0]['requisition_id']);
+
+                $supplier_name = "";
+                if($value->local_supplier_id){
+                    $supplier_name = $ijo_suppliers[$value->local_supplier_id]['name'].' (Internal Job Order)';
+                } else if(isset($value->purchase_order->relQuotation->relSuppliers->name)){
+                    $supplier_name = $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')';
+                }
                 
                 $row = [];
                 $row[] = $no;
@@ -331,7 +347,7 @@ class BillingMasterController extends BaseController
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
                 data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show').($value->po_amend_id ? '?amend_id='.$value->po_amend_id : '').'">'.optional($value->purchase_order)->reference_no.($value->po_amend_id ? ' Amend-'.optional($value->po_amend)->amend_no : '').'</a>';
                 // $row[] = $requisition ? $requisition->reference_no : '';
-                $row[] = (isset($value->purchase_order->relQuotation->relSuppliers->name) ? $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')' : '');
+                $row[] = $supplier_name;
                 $row[] = $value->purchase_order->gross_price;
                 $row[] = poAdvance($value->po_id)['advance'];
                 $row[] = $value->bill_amount;
@@ -550,7 +566,7 @@ class BillingMasterController extends BaseController
                 $append_info->bill_status = 1;
                 $append_info->save();
             }
-            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id","remarks","transport_cost","append_id"])->merge([
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id","local_supplier_id","remarks","transport_cost","append_id"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file,
@@ -639,7 +655,7 @@ class BillingMasterController extends BaseController
     public function billDetails(int $id)
     {
         $bill = $this->model->with(['bill_grn.relGoodsReceivedItems','purchase_order.unit','purchase_order.relPurchaseOrderItems.relProduct.category',
-        'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head','po_amend'])->find($id);
+        'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head','po_amend','IjoSupplier'])->find($id);
         return view('pms.backend.pages.billing.bill-details',compact('bill'))->render();
     }
 
@@ -883,6 +899,7 @@ class BillingMasterController extends BaseController
                     $supplier_payment = SupplierPayment::create(
                         [
                             'supplier_id' => $bill->supplier_id,
+                            'local_supplier_id' => $bill->local_supplier_id,
                             'purchase_order_id' => $bill->po_id,
                             'bill_type' => 'po',
                             'bill_number' => $bill->bill_no,
@@ -1111,6 +1128,7 @@ class BillingMasterController extends BaseController
 
                         PurchaseOrderEntry::create([
                             'supplier_id' => $bill->supplier_id,
+                            'local_supplier_id' => $bill->local_supplier_id,
                             'purchase_order_id' => $po->id,
                             'type' => 'bill-approval',
                             'entry_id' => $entry['entry']->id,

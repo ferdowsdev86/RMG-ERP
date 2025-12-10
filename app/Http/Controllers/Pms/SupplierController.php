@@ -286,13 +286,14 @@ class SupplierController extends Controller
     }
 
     public function localSupplierStore(Request $e){
+        $e = (object) $e->params;
         try {
             $dt = $e->id ? LocalSupplier::find($e->id) : new LocalSupplier;
             $dt->name = $e->name;
             $dt->contact_person = $e->contact_person;
             $dt->contact_no = $e->contact_no;
-            $dt->category = $e->category;
-            $dt->teritory = $e->teritory;
+            $dt->category = $e->category['category'];
+            $dt->teritory = $e->teritory['teritory'];
             $dt->address = $e->address;
             if($e->id){
                 $dt->updated_by = auth()->user()->id;

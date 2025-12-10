@@ -34,7 +34,7 @@
                 <div class="excel-sheet">
 
                   <!-- PACKAGE DETAILS SHEET -->
-                  <div v-if="activeTab === 'package_details'">
+                  <div class="table-scroll-wrapper" v-if="activeTab === 'package_details'">
                     <table class="excel-table">
                       <thead>
                         <tr class="excel-header">
@@ -66,7 +66,7 @@
                           <td>{{ pkg.buyer }}</td>
                           <td>{{ pkg.supplier }}</td>
                           <td>{{ pkg.style }}</td>
-                          <td>{{ pkg.pcd ? formatDate(pkg.pcd) : '-' }}</td>
+                          <td>{{ pkg.order_code ? pkg.order_code : '-' }}</td>
                           <td>{{ pkg.article }}</td>
                           <td class="text-center">{{ pkg.package }}</td>
                           <td class="text-center achieve">{{ pkg.headcut_rolls }}</td>
@@ -84,29 +84,14 @@
                   </div>
 
                   <!-- HOURLY SHEETS (Date Tabs) -->
-                  <div v-else>
+                  <div class="table-scroll-wrapper" v-else>
                     <table class="excel-table">
-                      <!-- <thead>
-                        <tr class="excel-header">
-                          <th width="50">SL</th>
-                          <th>Fabric Item</th>
-                          <th>Buyer</th>
-                          <th>Style</th>
-                          <th>Fabric Article</th>
-                          <th>Hour</th>
-                          <th>Total Target</th>
-                          <th>Target Achieve</th>
-                          <th>Short/ Excess</th>
-                          <th>Remarks</th>
-                        </tr>
-                      </thead> -->
-
                      <tbody>
                         <template v-if="currentDateTables || !currentDateTables">
                           <template v-for="tableId in ['1', '2']">
                             <!-- Title -->
                             <tr class="merged-title-row" :key="`header_${tableId}`">
-                              <td :colspan="11" class="merged-title-cell">
+                              <td :colspan="7" class="merged-title-cell">
                                 <strong>
                                   Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
                                   <span class="table-name" v-if="currentDateTables?.[tableId]?.[0]?.name">
@@ -114,7 +99,22 @@
                                   </span>
                                 </strong>
                               </td>
+                              <td class="merged-title-cell">
+                                <template v-if="all_target[tableId] == null">&nbsp;</template>
+                                <template v-else>
+                                  <button type="button" class="btn btn-sm btn-success" @click="updateTableTarget(tableId)">Update</button>
+                                </template>
+                              </td>
+                              <td colspan="3" class="merged-title-cell"></td>
                             </tr>
+
+                            <!-- <tr>
+                              <td colspan="7">&nbsp;</td>
+                              <td>
+                                <input type="text" class="form-control">
+                              </td>
+                              <td colspan="3">&nbsp;</td>
+                            </tr> -->
 
                             <!-- Header -->
                             <tr class="excel-header" :key="`table_${tableId}`">
@@ -125,7 +125,10 @@
                               <th>Fabric Article</th>
                               <th>PKG</th>
                               <th>Hour</th>
-                              <th>Total Target</th>
+                              <th style="width: 190px;">
+                                Total Target
+                                <input type="text" v-model="all_target[tableId]" class="form-control" style="width: 80px; top: 10px; right: 10px; position: absolute;">
+                              </th>
                               <th>Target Achieve</th>
                               <th>Short/ Excess</th>
                               <th>Remarks</th>
@@ -156,12 +159,11 @@
                                         ? '-' + getExcess(getHourDataForTable(tableId, hourIndex))
                                         : Math.abs(getExcess(getHourDataForTable(tableId, hourIndex))) }}
                                   </td>
-                                  <td class="remarks"
-                                      :class="(d = getHourDataForTable(tableId, hourIndex)).achieve_roll ? 'hover-bg' : ''"
-                                      :style="{ cursor: d.achieve_roll ? 'pointer' : 'inherit' }"
-                                      @click="d.achieve_roll ? openRemarksModal(getHourDataForTable(tableId, hourIndex), tableId, hourIndex) : null"
+                                  <td class="remarks hover-bg"
+                                      style="cursor: pointer"
+                                      @click="openRemarksModal(getHourDataForTable(tableId, hourIndex), tableId, hourIndex)"
                                   >
-                                      {{ d.remarks || '-' }}
+                                      {{ getHourDataForTable(tableId, hourIndex).remarks || '-' }}
                                   </td>
                                   <!-- <td class="remarks">{{ getHourDataForTable(tableId, hourIndex).remarks || '-' }}</td> -->
                                 </template>
@@ -180,7 +182,9 @@
                                   <td class="text-center">0</td>
                                   <td class="text-center achieve">0</td>
                                   <td class="text-center short">0</td>
-                                  <td class="remarks">-</td>
+                                  <td class="remarks hover-bg"
+                                      style="cursor: pointer"
+                                      @click="openRemarksModal(getHourDataForTable(tableId, hourIndex), tableId, hourIndex)">-</td>
                                 </template>
                               </tr>
                             </template>
@@ -194,9 +198,23 @@
                               <td class="text-center achieve">
                                 {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) }}
                               </td>
-                              <td class="text-center short">
-                                {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) 
-                                  - getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) }}
+                              <!-- <td class="text-center" :class="(getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) - getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0)) > 0 ? 'excess' : 'short'">
+                                {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) - getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) }}
+                              </td> -->
+                              <td class="text-center" 
+                                  :data-achieve="getTableRows(tableId).reduce((s,i)=>s+(Number(i.achieve_roll)||0),0)"
+                                  :data-target="getTableRows(tableId).reduce((s,i)=>s+(Number(i.target_roll)||0),0)"
+                                  :class="[
+                                    getTableRows(tableId).reduce((s,i)=>s+(Number(i.achieve_roll)||0),0) >
+                                    getTableRows(tableId).reduce((s,i)=>s+(Number(i.target_roll)||0),0)
+                                      ? 'short' : 'excess'
+                                  ]"
+                                  v-text="(() => {
+                                    const a = getTableRows(tableId).reduce((s,i)=>s+(Number(i.achieve_roll)||0),0);
+                                    const t = getTableRows(tableId).reduce((s,i)=>s+(Number(i.target_roll)||0),0);
+                                    const d = a - t;
+                                    return d > 0 ? Math.abs(d) : `-${d}`;
+                                  })()">
                               </td>
                               <td>&nbsp;</td>
                             </tr>
@@ -233,11 +251,19 @@
                   </button>
               </div>
               <div class="modal-body">
-                  <input type="text" v-model="selectedRow.remarks" class="form-control" />
+                <div class="cust-form-elements">
+                  <div class="form-group">
+                      <label for="target"><b>Target:</b></label>
+                      <input type="text" v-model="selectedRow.target_roll" class="form-control my-2" id="target">
+                  </div>
+                  <div class="form-group">
+                      <label for="remarks"><b>Remarks:</b></label>
+                      <input type="text" v-model="selectedRow.remarks" class="form-control my-2" id="remarks">
+                  </div>
 
-                  <button type="button" class="mt-5 pull-right btn btn-sm btn-success" @click="saveRemarks">Save</button>
-                  <button type="button" class="mt-5 pull-right btn btn-sm btn-danger" data-bs-dismiss="modal" @click="showRemarksModal = false; selectedRow = { 'remarks' : null, }; tableId = null">Close</button>
-                  
+                  <button type="button" class="btn btn-danger mt-2" data-bs-dismiss="modal" @click="showRemarksModal = false; selectedRow = { 'remarks' : null, }; tableId = null">Close</button>
+                  <button type="button" class="btn btn-success me-1 mt-2" @click="saveRemarks">Save</button>
+                </div>
               </div>
           </div>
       </div>
@@ -266,6 +292,10 @@ export default {
         'remarks' : null,
       },
       tableId: null,
+      all_target: {
+        1 : null,
+        2 : null,
+      }
     }
   },
   computed: {
@@ -291,20 +321,70 @@ export default {
     }
   },
   methods: {
+    async updateTableTarget (tableId) {
+      this.currentDateTables[tableId].map(item => {
+        item.target_roll = this.all_target[tableId]
+      })
+
+      let data = Object.assign({}, this.currentDateTables[tableId])
+
+      await axios.put('/store_inventory/set-bulk-headcut-target', data)
+        .then(res => {
+          this.all_target[tableId] = null;
+          $.notify("Update successful!", "success");
+        });
+      // console.log(this.currentDateTables[tableId]);
+    },
     async saveRemarks () {
-      await axios.put('/store_inventory/set-headcut-remarks', {
-          fcr_ids: this.selectedRow.fcr_ids,
-          headcut_remarks: this.selectedRow.remarks
+      await axios.put('/store_inventory/set-headcut-target-remarks', {
+          fcr_ids: this.selectedRow.fcr_ids ?? '',
+          headcut_remarks: this.selectedRow.remarks,
+          headcut_id: this.selectedRow.headcut_id ?? '-1',
+          time_slot: this.selectedRow.time_slot,
+          unit_id: this.item.input.unit[0],
+          headcutdate: this.selectedRow.headcutdate,
+          headcut_table: this.selectedRow.headcut_table,
+          target: this.selectedRow.target_roll,
         })
         .then(res => {
-          if (res.status == 204) {
+          if (res.status == 200) {
             $.notify("Remarks update successful!", "success");
 
             let table = this.currentDateTables[this.tableId];
-            let idx = table.findIndex(item => item.time_slot = this.selectedRow.time_slot);
+            let idx = table.findIndex(item => item.time_slot == this.selectedRow.time_slot);
+            console.log(table, idx);
 
             if (idx != -1) {
               table[idx].remarks = this.selectedRow.remarks
+            }
+
+            if (idx == -1) { // if index not found, represents null record
+              let appendableRecord = {
+                achieve_roll: 0,
+                achieve_yards: 0,
+                article: "-",
+                buyer: "-",
+                excess_roll: 0,
+                fcr_ids: null,
+                headcut_id: res.data.id,
+                headcut_table: this.tableId,
+                headcutdate: this.selectedRow.headcutdate,
+                item_type: "-",
+                name: "-",
+                remarks: this.selectedRow.remarks,
+                style: "-",
+                supplier: "-",
+                target_roll: this.selectedRow.target_roll,
+                time_slot: this.selectedRow.time_slot,
+              };
+
+              let specificDatePoint = this.$parent.getData.data.summary[this.activeTab]
+
+              if (specificDatePoint[this.tableId] != undefined) { // if table exists on particular date
+                this.$parent.getData.data.summary[this.activeTab][this.tableId].push(appendableRecord);
+              } else { // if table not found 
+                this.$parent.getData.data.summary[this.activeTab][this.tableId] = [appendableRecord]
+              }
             }
 
             this.showRemarksModal = false;
@@ -320,13 +400,21 @@ export default {
         })
     },
     openRemarksModal(data, tableId, hourIndex) {
-      this.selectedRow = data;
+      if (data == undefined) {
+        this.selectedRow = {
+          remarks: null,
+          headcut_id: -1,
+          headcutdate: this.activeTab,
+          headcut_table: tableId,
+          time_slot: this.formatHourSlotAMPM(hourIndex)
+        }
+      } else {
+        this.selectedRow = data;
+      }
+      
       this.tableId = tableId;
 
       this.showRemarksModal = true;
-
-      
-      // console.log(this.currentDateTables[tableId][hourIndex])
     },
     // Generate exact format: "8 AM - 9 AM", "12 PM - 1 PM", etc.
     formatHourSlotAMPM(hourIndex) {
@@ -766,7 +854,7 @@ i { margin-right: 10px; font-size: 16px; }
   font-weight: bold;
   color: #1F497D;
   background: #D0E6FF;
-  border: 2px solid #9FC5F8;
+  /* border: 2px solid #9FC5F8; */
 }
 
 .merged-title-cell strong {
@@ -781,5 +869,64 @@ i { margin-right: 10px; font-size: 16px; }
 
 .hover-bg:hover {
     background: #d7e6f9 !important;
+}
+
+/* SCROLLABLE TABLE WRAPPER */
+.table-scroll-wrapper {
+  max-height: 70vh;           /* Adjust height as needed */
+  overflow: auto;             /* Enables both vertical & horizontal scroll */
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+  position: relative;
+}
+
+/* Keep header fixed while scrolling */
+.table-scroll-wrapper table {
+  margin-bottom: 0;
+}
+
+.table-scroll-wrapper thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(#4472c4, #2b579a) !important;
+}
+
+/* Optional: Sticky first column (SL) */
+/* .table-scroll-wrapper td:first-child,
+.table-scroll-wrapper th:first-child {
+  position: sticky;
+  left: 0;
+  background: #f8f9fa;
+  z-index: 10;
+  border-right: 2px solid #1f497d;
+} */
+
+/* Optional: Sticky Hour column */
+/* .table-scroll-wrapper td:nth-child(7),
+.table-scroll-wrapper th:nth-child(7) {
+  position: sticky;
+  left: 60px;
+  background: #f0f8ff;
+  z-index: 10;
+  border-right: 2px solid #1f497d;
+} */
+
+/* Scrollbar styling (optional) */
+.table-scroll-wrapper::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: #4472c4;
+  border-radius: 10px;
+}
+.table-scroll-wrapper::-webkit-scrollbar-corner {
+  background: #f1f1f1;
 }
 </style>

@@ -748,7 +748,7 @@
                                                 <i class="las la-file-invoice"></i>
                                               </div>
                                                 <div class="feature-icon-small">
-                                                    <h5>Sample Capacity Utilization</h5>
+                                                    <h5>Sample Dashboard</h5>
                                                 </div>
                                             </div>
                                           </a>

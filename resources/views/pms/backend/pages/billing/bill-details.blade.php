@@ -15,7 +15,7 @@
             <tbody>
                 <tr>
                     <td style="padding: 0px 5px;"><b style="font-size:10px !important;">Supplier</b</td>
-                    <td style="padding: 0px 5px;font-size:10px !important;" colspan="3"><b style="font-size:10px !important;">: </b>{{$bill->supplier->name}}</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;" colspan="3"><b style="font-size:10px !important;">: </b>{{ $bill->local_supplier_id > 0 && isset($bill->IjoSupplier) ? $bill->IjoSupplier->name.' (Internal Job Order)' : $bill->supplier->name}}</td>
                 </tr>
                 <tr>
                     <td style="padding: 0px 5px;font-size:10px !important;"><b  style="font-size:10px !important;">Bill No.</b></td>

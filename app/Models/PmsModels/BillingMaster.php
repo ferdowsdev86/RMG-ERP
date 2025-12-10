@@ -58,6 +58,10 @@ class BillingMaster extends BaseModel
     {
         return $this->hasMany(BillingChild::class,'bm_id','id');
     }
+    public function IjoSupplier()
+    {
+        return $this->belongsTo(LocalSupplier::class, 'local_supplier_id', 'id');
+    }
 
      /******************************************
      * * * Begin :: Custom Datatable Code * * *
@@ -81,6 +85,7 @@ class BillingMaster extends BaseModel
     protected $_bill_min_amount;
     protected $_bill_max_amount;
     protected $_supplier_id;
+    protected $_ijo_supplier_id;
     protected $_unit_id;
     protected $_audit_excel_download;
 
@@ -154,6 +159,10 @@ class BillingMaster extends BaseModel
     public function setSupplierID($supplier_id)
     {
         $this->_supplier_id = $supplier_id;
+    }
+    public function setIjoSupplierID($local_supplier_id)
+    {
+        $this->_ijo_supplier_id = $local_supplier_id;
     }
     public function setUnitID($unit_id)
     {
@@ -239,6 +248,9 @@ class BillingMaster extends BaseModel
         }
         if (!empty($this->_supplier_id)) {
             $query->where('supplier_id', $this->_supplier_id);
+        }
+        if (!empty($this->_ijo_supplier_id)) {
+            $query->where('local_supplier_id', $this->_ijo_supplier_id);
         }
 
         //order by data fetching code

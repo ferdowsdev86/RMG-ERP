@@ -77,6 +77,7 @@ import NetProfit from './NetProfit.vue';
 export default {
     components: { NetProfit,OperatingProfit},
     name:'OperatingAndNetProfitReport',
+    props:['report_type'],
     data() {
         return {
             loader:false,
@@ -84,20 +85,6 @@ export default {
             fields:{
                 month:null,
                 report_type:null,
-                month_data:[
-                    { month: "Jan-25", amount: 100000 },
-                    { month: "Feb-25", amount: 25000 },
-                    { month: "Mar-25", amount: 100000 },
-                    { month: "Apr-25", amount: 150000 },
-                    { month: "May-25", amount: 175000 },
-                    { month: "Jun-25", amount: 50000 },
-                    { month: "Jul-25", amount: 175000 },
-                    { month: "Aug-25", amount: 25000 },
-                    { month: "Sep-25", amount: 275000 },
-                    { month: "Oct-25", amount: 275000 },
-                    { month: "Nov-25", amount: 0 },
-                    { month: "Dec-25", amount: 0 }
-                ]
             },
             month:null,
             report_types:[{value:'operating_profit',key:"Operating Profit"},{value:'net_profit',key:"Net Profit"}],
@@ -107,6 +94,11 @@ export default {
     },
     created() {
        this.defaultSetValue();
+       if(this.report_type)
+       {
+            this.fields.report_type = this.report_type;
+            this.getData();
+       }
     },
     mounted() {
 
@@ -133,12 +125,15 @@ export default {
            
             this.loader = true;
             this.report_data = {};
-            $("html, body").animate(
-                {
-                    scrollTop: $("#report-section-container").offset().top,
-                },
-                2000
-            );
+            if(!this.report_type)
+            {
+                $("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );
+            }
             await axios
                 .get('/accounting/operating-and-net-profit-report-data', {params:this.fields})
                 .then((res) => {

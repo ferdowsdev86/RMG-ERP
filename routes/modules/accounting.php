@@ -442,6 +442,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
     Route::post('profit-loss-report-data/group-ledgers','Myaccounting\ProfitLossReportController@group_ledgers');
 
+    Route::get('monthly-performance-report','Myaccounting\MonthlyPerformanceReportController@index');
+
      //Cost Of Material Report
     Route::get('cost-of-material-report','Myaccounting\CostOfMaterialReportController@index');
     Route::get('cost-of-material-report-data','Myaccounting\CostOfMaterialReportController@report_data');

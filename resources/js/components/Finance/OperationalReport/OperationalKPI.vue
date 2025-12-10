@@ -212,9 +212,14 @@ export default {
             month:null,
         };
     },
-    props: ['units'],
+    props: ['units','report_type'],
     created() {
        this.defaultSetValue();
+       if(this.report_type)
+       {
+            this.fields.unit_id = 1;
+            this.getData();
+       }
     },
     methods: {
         defaultSetValue()
@@ -237,12 +242,15 @@ export default {
 
             this.loader = true;
             this.report_data = {};
-            $("html, body").animate(
-                {
-                    scrollTop: $("#report-section-container").offset().top,
-                },
-                2000
-            );
+            if(!this.report_type)
+            {
+                $("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );
+            }
             await axios
                 .get('/accounting/operational-kpi-report-data', {params:this.fields})
                 .then((res) => {

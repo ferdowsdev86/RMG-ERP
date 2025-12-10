@@ -400,8 +400,13 @@ class BillApprovalController extends Controller
                 {
                     //dd(@$bill_status);
                     if($approval->status == 1){
-
                         $finalFlag = 0;
+                        if($billReceive->status == 1 && $billReceive->amount > 5000){
+                            $processKey = 1;
+                        } else {
+                            $processKey = 5;
+                        }
+
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
                             $billReceive->status =  7;
@@ -420,6 +425,7 @@ class BillApprovalController extends Controller
                                 $finalFlag = 1;
                             }
                         }
+
                         $billReceive->update();
 
                         $flag = 1;
@@ -428,12 +434,11 @@ class BillApprovalController extends Controller
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                             {
-                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+4];
+                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+$processKey];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-finance');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-
                             }else{
                                 //dd($billReceive->status);
                                 if($billReceive->status == 1)

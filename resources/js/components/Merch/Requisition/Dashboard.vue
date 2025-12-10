@@ -207,34 +207,36 @@
                     <table class="table table-bordered mt-2 popup-table">
                         <thead>
                             <tr>
-                                <th>Sample No</th>
-                                <th>Sample Type</th>
-                                <th>Order No</th>
-                                <th>Unit</th>
-                                <th>Buyer</th>
-                                <th>Style</th>
-                                <th>Color</th>
-                                <th>Size - Size Qty</th>
-                                <th>Req. Qty</th>
-                                <th>Req. Date</th>
-                                <th>Delivery Qty</th>
-                                <th>Delivery Date</th>
+                                <th class="bg-primary text-center text-white">Sample No</th>
+                                <th class="bg-primary text-center text-white">Sample Type</th>
+                                <th class="bg-primary text-center text-white">Order No</th>
+                                <th class="bg-primary text-center text-white">Unit</th>
+                                <th class="bg-primary text-center text-white">Buyer</th>
+                                <th class="bg-primary text-center text-white">Style</th>
+                                <th class="bg-primary text-center text-white">Color</th>
+                                <th class="bg-primary text-center text-white">Size - Size Qty</th>
+                                <th class="bg-primary text-center text-white">Requisition Qty</th>
+                                <th class="bg-primary text-center text-white">Requisition Date</th>
+                                <th class="bg-primary text-center text-white">Required Date</th>
+                                <th class="bg-primary text-center text-white">Delivery Qty</th>
+                                <th class="bg-primary text-center text-white">Delivery Date</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="r in modalData" :key="r.req_no">
-                                <td>{{ r.req_no }}</td>
-                                <td>{{ r.sample_name }}</td>
-                                <td>{{ r.order_code }}</td>
-                                <td>{{ r.hr_unit_short_name }}</td>
-                                <td>{{ r.b_shortname }}</td>
-                                <td>{{ r.stl_no }}</td>
-                                <td>{{ r.color }}</td>
-                                <td>{{ r.size }}</td>
-                                <td>{{ r.quantity }}</td>
-                                <td>{{ r.requisition_date }}</td>
-                                <td>{{ r.delivery_qty || '-' }}</td>
-                                <td>{{ r.sample_delevary_date }}</td>
+                                <td class="text-center">{{ r.req_no ? r.req_no : '-' }}</td>
+                                <td class="text-center">{{ r.sample_name ? r.sample_name : '-' }}</td>
+                                <td class="text-center">{{ r.order_code ? r.order_code : '-' }}</td>
+                                <td class="text-center">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
+                                <td class="text-center">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
+                                <td>{{ r.stl_no ? r.stl_no : '-' }}</td>
+                                <td>{{ r.color ? r.color : '-' }}</td>
+                                <td>{{ r.size ? r.size : '-' }}</td>
+                                <td class="text-center">{{ r.quantity ? r.quantity : '-' }}</td>
+                                <td class="text-center">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
+                                <td class="text-center">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
+                                <td class="text-center">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -748,8 +750,6 @@ export default {
 .popup-layer {
     position: fixed;
     inset: 0;
-    top: 0;
-    left: 0;
     background: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
@@ -771,6 +771,7 @@ export default {
 
 .table-responsive {
     overflow-x: auto;
+    overflow-y: auto;
     max-height: 65vh;
     border-radius: 4px;
 }
@@ -778,6 +779,8 @@ export default {
 .popup-table {
     min-width: 1200px;
     margin-bottom: 0;
+    width: 100%;
+    table-layout: fixed; /* Add this for better column control */
 }
 
 /* Sticky header */
@@ -793,17 +796,107 @@ export default {
     font-weight: 600;
     color: #495057;
     padding: 12px 8px;
-    white-space: nowrap;
+    white-space: normal; /* Changed from nowrap */
+    word-wrap: break-word;
+    vertical-align: top; /* Align text to top for multi-line headers */
 }
 
 .popup-table tbody td {
     padding: 10px 8px;
     vertical-align: middle;
     border-color: #e9ecef;
+    word-wrap: break-word; /* Allow text to wrap */
+    overflow-wrap: break-word; /* Modern property for word breaking */
+    white-space: normal; /* Allow text to wrap to multiple lines */
+}
+
+/* Add ellipsis for very long content if needed */
+.popup-table tbody td.ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px; /* Adjust as needed */
 }
 
 .popup-table tbody tr:hover {
     background-color: #f8f9fa;
+}
+
+/* Better column width distribution */
+.popup-table th:nth-child(1),
+.popup-table td:nth-child(1) {
+    width: 90px; /* Changed from min-width to width */
+}
+
+.popup-table th:nth-child(2),
+.popup-table td:nth-child(2) {
+    width: 150px;
+}
+
+.popup-table th:nth-child(3),
+.popup-table td:nth-child(3) {
+    width: 120px;
+}
+
+.popup-table th:nth-child(4),
+.popup-table td:nth-child(4) {
+    width: 80px;
+}
+
+.popup-table th:nth-child(5),
+.popup-table td:nth-child(5) {
+    width: 120px;
+}
+
+.popup-table th:nth-child(6),
+.popup-table td:nth-child(6) {
+    width: 200px;
+}
+
+.popup-table th:nth-child(7),
+.popup-table td:nth-child(7) {
+    width: 200px;
+}
+
+.popup-table th:nth-child(8),
+.popup-table td:nth-child(8) {
+    width: 200px;
+}
+
+.popup-table th:nth-child(9),
+.popup-table td:nth-child(9) {
+    width: 120px;
+}
+
+.popup-table th:nth-child(10),
+.popup-table td:nth-child(10) {
+    width: 120px;
+}
+
+.popup-table th:nth-child(11),
+.popup-table td:nth-child(11) {
+    width: 120px;
+}
+
+.popup-table th:nth-child(12),
+.popup-table td:nth-child(12) {
+    width: 100px;
+}
+
+.popup-table th:nth-child(13),
+.popup-table td:nth-child(13) {
+    width: 120px;
+}
+
+/* Make headers multi-line friendly */
+.popup-table thead th {
+    line-height: 1.3;
+    padding: 8px 6px;
+}
+
+/* Optional: Add tooltip for truncated content */
+.popup-table tbody td[title] {
+    cursor: help;
 }
 
 /* Status badge styling */
@@ -828,26 +921,5 @@ export default {
 .status-inprogress {
     background-color: #d1ecf1;
     color: #0c5460;
-}
-
-/* Column width optimization */
-.popup-table th:nth-child(1),
-.popup-table td:nth-child(1) {
-    min-width: 90px;
-}
-
-.popup-table th:nth-child(2),
-.popup-table td:nth-child(2) {
-    min-width: 100px;
-}
-
-.popup-table th:nth-child(7),
-.popup-table td:nth-child(7) {
-    min-width: 80px;
-}
-
-.popup-table th:nth-child(12),
-.popup-table td:nth-child(12) {
-    min-width: 100px;
 }
 </style>

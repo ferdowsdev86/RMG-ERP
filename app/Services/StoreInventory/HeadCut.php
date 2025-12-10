@@ -2,8 +2,10 @@
 
 namespace App\Services\StoreInventory;
 
+use Carbon\Carbon;
 use App\Models\Merch\McatItem;
 use Illuminate\Support\Facades\DB;
+use App\Models\StoreInventory\Headcut as HeadCutModel;
 use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
 
 class HeadCut
@@ -74,7 +76,7 @@ class HeadCut
      */
     public function getHeadcutByDateRange()
     {
-        $fromDate = request()->input('from_date') . ' 00:00:00';
+        $fromDate = request()->input('from_date') . ' 00:00:01';
         $toDate   = request()->input('to_date')   . ' 23:59:59';
         $unitId   = request()->input('unit.0') ?? request()->unit[0] ?? null;
 
@@ -114,9 +116,10 @@ class HeadCut
                 DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as achieve_yards'),
                 DB::raw('50 as target_roll'),
                 DB::raw('50 - COUNT(*) as excess_roll'),
-                'f.headcut_table',
+                DB::raw('COALESCE(f.headcut_table, 2) as headcut_table'),
                 'u.name',
-                'f.headcut_remarks as remarks'
+                'f.headcut_remarks as remarks',
+                DB::raw("GROUP_CONCAT(DISTINCT gi.id SEPARATOR ', ') as gate_in_ids"),
             ])
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
             ->leftJoin('mr_order_entry as o1', 'o1.order_id', 'f.order_id')
@@ -130,11 +133,47 @@ class HeadCut
             ->when(request()->has('challans'), function ($q) {
                 $q->where('gi.id', request()->challans);
             })
-            ->groupBy(DB::raw('DATE(f.headcut_date)'), 'f.time_slot', 'gi.mr_buyer_b_id', 'gi.mr_supplier_id', 'f.art_id', 'f.item_id')
+            ->whereNotNull('f.headcut_by')
+            ->groupBy(
+                DB::raw('DATE(f.headcut_date)'), 
+                'f.time_slot', 
+                // 'gi.mr_buyer_b_id', 
+                // 'gi.mr_supplier_id', 
+                // 'f.art_id', 
+                // 'f.item_id'
+            )
             ->orderBy('headcut_date')
             // ->orderBy('f.time_slot')
             ->get()
             ->map(function ($item) use ($buyers, $suppliers, $articles, $fabrics, $pocketings, $interlinings, $styles) {
+                // Performing operation to store headcut_information if not present on dedicated headcut table
+                $headcut = HeadCutModel::firstOrNew([
+                    'headcut_date' => $item->headcutdate,
+                    'table'        => $item->headcut_table,
+                    'time_slot'    => $item->time_slot,
+                    'unit_id'      => request()->unit[0],
+                ]);
+                // dd($headcut);
+
+                $headcut->fcr_ids    = explode(', ', $item->fcr_ids);
+                $headcut->updated_by = auth()->id();
+                $headcut->updated_at = now();
+
+                if (!$headcut->exists) {
+                    // Only set target when creating new record
+                    $headcut->target     = $item->target_roll ?? 0;
+                    $headcut->created_by = auth()->id();
+                    $headcut->created_at = now();
+                }
+
+                $headcut->save();
+                // dd($item, $item->fcr_ids);
+
+                $item->remarks = $headcut->remarks;
+                $item->target_roll = $headcut->target;
+                $item->excess_roll = $item->target_roll - $item->achieve_roll;
+                $item->headcut_id = $headcut->id;
+
                 // Resolve buyer name
                 $_buyers = explode(', ',$item->mr_buyer_b_id);
                 $item->buyer = '';
@@ -183,9 +222,41 @@ class HeadCut
                 $item->item_type = rtrim($item->item_type, ', ');
                 
                 return $item;
-            })->groupBy(['headcutdate', 'headcut_table']);
+            });
+        
+        $gateIns = collect(explode(', ', implode(', ', $summaries->pluck("gate_in_ids")->toArray())))->unique()->values()->toArray();
+        
+        $nullRecords = HeadCutModel::whereBetween('headcut_date', [$fromDate, $toDate])
+            ->whereNull('fcr_ids')
+            ->where('unit_id', $unitId)->get();
 
-            // dd($unitId);
+        $nullRecords->map(function ($item) use (&$summaries) {
+            $summaries->push((object)[
+                'headcut_id' => $item->id,
+                'fcr_ids' => null,
+                'target_roll' => $item->target,
+                'achieve_roll' => 0,
+                'achieve_yards' => 0,
+                'excess_roll' => 0,
+                'headcut_table' => $item->table,
+                'headcutdate' => $item->headcut_date,
+                'time_slot' => $item->time_slot,
+                'remarks' => $item->remarks,
+                'buyer' => '-',
+                'supplier' => '-',
+                'article' => '-',
+                'style' => '-',
+                'item_type' => '-',
+                'name' => '-',
+            ]);
+        });
+
+        // dd($summaries, $nullRecords);
+
+        $summaries = $summaries->groupBy(['headcutdate', 'headcut_table']);
+
+        // dd($summaries);
+        // dd($fromDate.' AND ' . $toDate);
         $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
                 DB::raw('DATE(f.headcut_date) as headcutdate'),
@@ -197,6 +268,7 @@ class HeadCut
                 'gi.mr_buyer_b_id',
                 'f.art_id',
                 'f.item_id',
+                DB::raw("COALESCE(o1.order_code, o2.order_code, '') as order_code"),
                 DB::raw("COALESCE(o1.pcd, o2.pcd, '') as pcd"),
                 DB::raw("COALESCE(o1.mr_style_stl_id, o2.mr_style_stl_id, 0) as stl_id"),
 
@@ -205,8 +277,8 @@ class HeadCut
                 DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as total_yards'),
 
                 // === HEADCUT DONE (is_headcut = true) ===
-                DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END) as headcut_rolls'),
-                DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END) as headcut_yards'),
+                DB::raw("SUM(CASE WHEN f.is_headcut = 1 AND f.headcut_date BETWEEN '$fromDate' AND '$toDate' THEN 1 ELSE 0 END) as headcut_rolls"),
+                DB::raw("SUM(CASE WHEN f.is_headcut = 1 AND f.headcut_date BETWEEN '$fromDate' AND '$toDate' THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END) as headcut_yards"),
 
                 // === REMAINING (Not yet headcut) ===
                 DB::raw('(COUNT(*) - SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END)) as remaining_rolls'),
@@ -219,7 +291,8 @@ class HeadCut
             ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'f.order_id')
             ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'f.gi_order_id')
             ->where('f.unit_id', $unitId)
-            ->whereBetween('f.headcut_date', [$fromDate, $toDate])
+            ->whereIn('gi.id', $gateIns)
+            // ->whereBetween('f.headcut_date', [$fromDate, $toDate])
             ->when(request()->has('challans'), function ($q) {
                 $q->where('gi.id', request()->challans);
             })

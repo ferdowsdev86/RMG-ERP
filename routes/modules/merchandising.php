@@ -1253,6 +1253,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/dashboard', 'sampleRequisitionController@index');
     Route::get('/month-wise-sample-requisition-data', 'sampleRequisitionController@monthWiseData');
     Route::get('/day-wise-details', 'sampleRequisitionController@dayWiseDetails');
+    Route::get('/week-wise-details', 'sampleRequisitionController@weekWiseDetails');
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
     Route::get('/sample_requisition/edit/{req_no}', 'sampleRequisitionController@editSampleReq');
     Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');

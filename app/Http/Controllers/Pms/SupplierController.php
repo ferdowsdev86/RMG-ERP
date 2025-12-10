@@ -256,14 +256,22 @@ class SupplierController extends Controller
     }
 
     public function localSuppliers(){
-        $data['categories'] = LocalSupplier::select('category')->groupBy('category')->orderBy('category', 'asc')->get();
-        $data['teritories'] = LocalSupplier::select('teritory')->groupBy('teritory')->orderBy('teritory', 'asc')->get();
+        $data['categories'] = LocalSupplier::select('category')->whereNotNull('category')->groupBy('category')->orderBy('category', 'asc')->get();
+        $data['teritories'] = LocalSupplier::select('teritory')->whereNotNull('teritory')->groupBy('teritory')->orderBy('teritory', 'asc')->get();
         $data['title'] = 'PMS - Local Suppliers';
         return view('pms.backend.pages.suppliers.local-suppliers', compact('data'));
     }
 
     public function localSupplierData(Request $e){
-        $qry = LocalSupplier::orderBy('name', 'asc');
+        $qry = LocalSupplier::orderBy('name', 'asc')
+        ->when($e, function($q) use ($e){
+            $q->where('name', 'like', '%'. $e->search .'%')
+            ->orWhere('contact_person', 'like', '%'. $e->search .'%')
+            ->orWhere('contact_no', 'like', '%'. $e->search .'%')
+            ->orWhere('category', 'like', '%'. $e->search .'%')
+            ->orWhere('teritory', 'like', '%'. $e->search .'%')
+            ->orWhere('address', 'like', '%'. $e->search .'%');
+        });
 
         if($e->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();
@@ -277,8 +285,35 @@ class SupplierController extends Controller
         return new QueryBuilderBaseDataTableCollection($qry);
     }
 
-    public function localSupplierStore(Request $request){
-        return 1;
+    public function localSupplierStore(Request $e){
+        try {
+            $dt = $e->id ? LocalSupplier::find($e->id) : new LocalSupplier;
+            $dt->name = $e->name;
+            $dt->contact_person = $e->contact_person;
+            $dt->contact_no = $e->contact_no;
+            $dt->category = $e->category;
+            $dt->teritory = $e->teritory;
+            $dt->address = $e->address;
+            if($e->id){
+                $dt->updated_by = auth()->user()->id;
+                $dt->updated_at = now();
+            } else {
+                $dt->created_by = auth()->user()->id;
+            }
+            if($dt->save()){
+                $data['error'] = false;
+                $data['message'] = 'Local Supplier Successfully Saved';
+                return $data;
+            } else {
+                $data['error'] = true;
+                $data['message'] = 'Unable to save local supplier';
+                return $data;
+            }
+        } catch (\Throwable $th){
+            $data['error'] = true;
+            $data['message'] = $th->getMessage();
+            return $data;
+        }
     }
 
     public function excelDownload(){

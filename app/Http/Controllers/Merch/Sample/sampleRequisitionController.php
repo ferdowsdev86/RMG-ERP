@@ -3022,11 +3022,11 @@ class sampleRequisitionController extends Controller
         $sampleReq = SampleRequisition::findOrFail($req_id);
         // log
         $logs = DB::table('mr_sample_requisition_stage as srs')
-            ->select('srs.*', 'u.name')
+            ->select('srs.*', 'u.name',DB::raw("LOWER(REPLACE(srs.stage, ' ', '_')) as stage_key"))
             ->leftJoin('users as u', 'srs.created_by', 'u.id')
             ->where('srs.requisition_id', $req_id)
             ->get();
-        $logsStage = collect($logs)->groupBy('stage', true)
+        $logsStage = collect($logs)->groupBy('stage_key', true)
             ->map(function($q){
                 $sFirst = $q->first();
                 return [
@@ -3037,32 +3037,35 @@ class sampleRequisitionController extends Controller
                     'history' => $q
                 ];
             });
-        dd($logsStage);
+    
         $invoice_data = DB::table('mr_sample_courier as c')
             ->leftJoin('users as u','c.created_by','u.id')
             ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
             ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
             ->get();
 
-        $log_history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+         $log_history = $logsStage;
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [
                 'name' => 'Invoice',
                 'date' => date('d-M-Y h:i A',strtotime($invoice_data->first()->created_at)),
+                'qty'  => 0,
                 'created_by' => $invoice_data->first()->name.' ('.$invoice_data->first()->associate_id.')',
                 'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number')->unique()->toArray())),
             ];
+            $log_history['invoice'] = $invoiceItem;
         }else{
-             $invoiceItem = [
+             $log_history['invoice'] = [
                 'name' => 'Invoice',
                 'date' => null,
+                'qty'  => 0,
                 'created_by' => null,
                 'value' => null,
             ];
         }
-        $log_history['invoice'] = $invoiceItem;
-        $sampleReq->log_history =  $log_history;
+
+        $sampleReq->history =  $log_history;
         return response()->json($sampleReq);
     }
 

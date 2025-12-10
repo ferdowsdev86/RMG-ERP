@@ -68,7 +68,7 @@
                                 </th>
                                 <!-- Week Total columns -->
                                 <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
-                                }} Total
+                                    }} Total
                                 </th>
                             </template>
                         </tr>
@@ -106,17 +106,19 @@
                                         :ref="d === todayDay ? 'todayCol' : null"
                                         :class="{ 'today-highlight': d === todayDay }">
                                         <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]"
-                                            @click="openDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
+                                            @click="openDayDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
                                             <span>{{ row.dayQuantity[d] ?? 0 }}</span> /
                                             <span>{{ row.dayDeliveryQty[d] ?? 0 }}</span>
                                         </span>
                                         <span v-else class="text-primary">-</span>
                                     </td>
                                     <!-- Week totals for this row -->
-                                    <td class="text-center week-total-cell">
+                                    <td class="text-center week-total-cell cursor-pointer"
+                                        @click="openWeekDetails(row.unit_id, row.buyer, weekIndex)">
                                         {{ row.weekTotals?.[weekIndex]?.req || 0 }}
                                     </td>
-                                    <td class="text-center week-total-cell">
+                                    <td class="text-center week-total-cell cursor-pointer"
+                                        @click="openWeekDetails(row.unit_id, row.buyer, weekIndex)">
                                         {{ row.weekTotals?.[weekIndex]?.del || 0 }}
                                     </td>
                                 </template>
@@ -138,17 +140,20 @@
                                 <template v-for="(week, weekIndex) in weekGroups">
                                     <td v-for="d in week" :key="'sum-' + d" class="text-center font-weight-bold">
                                         <span
-                                            v-if="unitBlock.summary.dayQuantity[d] || unitBlock.summary.dayDeliveryQty[d]">
+                                            v-if="unitBlock.summary.dayQuantity[d] || unitBlock.summary.dayDeliveryQty[d]"
+                                            @click="openDayDetails(unitBlock.unit_id, null, d)" class="cursor-pointer">
                                             {{ unitBlock.summary.dayQuantity[d] ?? 0 }} /
                                             {{ unitBlock.summary.dayDeliveryQty[d] ?? 0 }}
                                         </span>
                                         <span v-else class="text-primary">-</span>
                                     </td>
                                     <!-- Week totals for summary -->
-                                    <td class="text-center week-total-cell table-success font-weight-bold">
+                                    <td class="text-center week-total-cell table-success font-weight-bold cursor-pointer"
+                                        @click="openWeekDetails(unitBlock.unit_id, null, weekIndex)">
                                         {{ unitBlock.summary.weekTotals?.[weekIndex]?.req || 0 }}
                                     </td>
-                                    <td class="text-center week-total-cell table-success font-weight-bold">
+                                    <td class="text-center week-total-cell table-success font-weight-bold cursor-pointer"
+                                        @click="openWeekDetails(unitBlock.unit_id, null, weekIndex)">
                                         {{ unitBlock.summary.weekTotals?.[weekIndex]?.del || 0 }}
                                     </td>
                                 </template>
@@ -199,9 +204,28 @@
                 No sample requisition found for this month.
             </div>
         </div>
+
+        <!-- Popup for Details -->
         <div v-if="showPopup" class="popup-layer">
             <div class="popup-box">
-                <h4>Sample Requisition</h4>
+                <div class="flex items-center justify-between">
+                    <div class="text-left">
+                        <h4>{{ popupTitle }}</h4>
+                        <div class="popup-subtitle" v-if="popupSubtitle">
+                            {{ popupSubtitle }}
+                        </div>
+                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} |
+                        Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0)}}
+                    </div>
+
+                    <div class="ml-auto text-right">
+                        <button class="btn btn-success me-2"
+                                @click="exportPopupToExcel"
+                                :disabled="modalData.length === 0">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
 
                 <div class="table-responsive">
                     <table class="table table-bordered mt-2 popup-table">
@@ -243,7 +267,7 @@
                 </div>
 
                 <div class="text-end mt-3">
-                    <button class="btn btn-danger" @click="showPopup = false">Close</button>
+                    <button class="btn btn-danger" @click="closePopup">Close</button>
                 </div>
             </div>
         </div>
@@ -264,7 +288,10 @@ export default {
             monthDays: [],
             todayDay: new Date().getDate(),
             showPopup: false,
-            modalData: []
+            modalData: [],
+            popupTitle: '',
+            popupSubtitle: '',
+            popupType: '' // 'day', 'week', 'summary', 'grand'
         };
     },
 
@@ -468,17 +495,103 @@ export default {
             }
         },
 
-        async openDetails(unit_id, buyer, day) {
+        async openDayDetails(unit_id, buyer, day, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
             const date = `${year}-${month}-${day.toString().padStart(2, '0')}`;
 
-            const res = await axios.get(
-                this.url + "/merch/sample/day-wise-details",
-                { params: { unit_id, buyer, date } }
-            );
+            let params = { date };
 
-            this.modalData = res.data.data;
-            this.showPopup = true;
+            if (type === 'summary') {
+                params = { ...params, unit_id, type: 'unit_summary' };
+                this.popupTitle = `Day-wise Details - ${this.getDayHeader(day)}`;
+                this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | Date: ${date}`;
+            } else if (type === 'grand') {
+                params = { ...params, type: 'grand_total' };
+                this.popupTitle = `Day-wise Details - ${this.getDayHeader(day)}`;
+                this.popupSubtitle = `All Units | Date: ${date}`;
+            } else {
+                params = { ...params, unit_id, buyer };
+                this.popupTitle = `Day-wise Details - ${this.getDayHeader(day)}`;
+                this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | Date: ${date}`;
+            }
+
+            this.popupType = 'day';
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/day-wise-details",
+                    { params }
+                );
+                this.modalData = res.data.data;
+                this.showPopup = true;
+            } catch (error) {
+                console.error("Error fetching day details:", error);
+                alert("Failed to load day details");
+            }
+        },
+
+        async openWeekDetails(unit_id, buyer, weekIndex, type = 'normal') {
+            const [year, month] = this.fields.month_year.split('-');
+
+            // Prepare week data
+            const weekData = {
+                week: weekIndex + 1,
+                year: parseInt(year),
+                month: parseInt(month)
+            };
+
+            console.log(weekData);
+
+            let params = {
+                month_year: this.fields.month_year,
+                week_data: JSON.stringify(weekData)
+            };
+
+            if (type === 'summary') {
+                params = { ...params, unit_id, type: 'unit_summary' };
+                this.popupTitle = `Week ${weekIndex + 1} Details`;
+                this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(this.fields.month_year)}`;
+            } else if (type === 'grand') {
+                params = { ...params, type: 'grand_total' };
+                this.popupTitle = `Week ${weekIndex + 1} Details`;
+                this.popupSubtitle = `All Units | ${this.getMonthYearName(this.fields.month_year)}`;
+            } else {
+                params = { ...params, unit_id, buyer };
+                this.popupTitle = `Week ${weekIndex + 1} Details`;
+                this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(this.fields.month_year)}`;
+            }
+
+            this.popupType = 'week';
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/week-wise-details",
+                    { params }
+                );
+                this.modalData = res.data.data;
+                this.showPopup = true;
+            } catch (error) {
+                console.error("Error fetching week details:", error);
+                alert("Failed to load week details");
+            }
+        },
+
+        getUnitName(unitId) {
+            const unit = this.groupedByUnit.find(u => u.unit_id === unitId);
+            return unit ? unit.unit_name : 'Unknown Unit';
+        },
+
+        getBuyerName(buyerId) {
+            const row = this.groupedRows.find(r => r.buyer === buyerId);
+            return row ? row.buyer_short : 'Unknown Buyer';
+        },
+
+        closePopup() {
+            this.showPopup = false;
+            this.modalData = [];
+            this.popupTitle = '';
+            this.popupSubtitle = '';
+            this.popupType = '';
         },
 
         scrollToToday() {
@@ -625,6 +738,98 @@ export default {
             XLSX.utils.book_append_sheet(wb, ws, `Sample Report - ${monthYear}`);
             const filename = `Sample_Requisition_${monthYear.replace(' ', '_')}.xlsx`;
             XLSX.writeFile(wb, filename);
+        },
+
+        exportPopupToExcel() {
+            if (this.modalData.length === 0) {
+                alert("No data to export");
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const excelData = [];
+
+            // Title
+            excelData.push([this.popupTitle]);
+            if (this.popupSubtitle) {
+                excelData.push([this.popupSubtitle]);
+            }
+            excelData.push([]);
+
+            // Headers (matching your popup table)
+            const headers = [
+                'Sample No',
+                'Sample Type',
+                'Order No',
+                'Unit',
+                'Buyer',
+                'Style',
+                'Color',
+                'Size',
+                'Requisition Qty',
+                'Requisition Date',
+                'Required Date',
+                'Delivery Qty',
+                'Delivery Date'
+            ];
+            excelData.push(headers);
+
+            // Data rows
+            this.modalData.forEach(item => {
+                const row = [
+                    item.req_no || '-',
+                    item.sample_name || '-',
+                    item.order_code || '-',
+                    item.hr_unit_short_name || '-',
+                    item.b_shortname || '-',
+                    item.stl_no || '-',
+                    item.color || '-',
+                    item.size || '-',
+                    item.quantity || 0,
+                    item.requisition_date || '-',
+                    item.required_date || '-',
+                    item.delivery_qty || 0,
+                    item.sample_delevary_date || '-'
+                ];
+                excelData.push(row);
+            });
+
+            // Add summary row
+            excelData.push([]);
+            const totalReq = this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+            const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
+            const pending = totalReq - totalDel;
+
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalDel, '', '']);
+
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+            // Merge title rows
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }
+            ];
+            if (this.popupSubtitle) {
+                merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } });
+            }
+            ws['!merges'] = merges;
+
+            // Set column widths
+            ws['!cols'] = headers.map((h, i) => {
+                const widths = [12, 15, 12, 10, 15, 15, 12, 15, 12, 12, 12, 12, 12];
+                return { wch: widths[i] || 12 };
+            });
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Details');
+
+            // Generate filename based on popup type
+            let filename = 'Sample_Details';
+            if (this.popupType === 'day') {
+                filename = `Day_Details_${this.popupTitle.replace(/[^a-zA-Z0-9]/g, '_')}`;
+            } else if (this.popupType === 'week') {
+                filename = `Week_Details_${this.popupTitle.replace(/[^a-zA-Z0-9]/g, '_')}`;
+            }
+
+            XLSX.writeFile(wb, `${filename}.xlsx`);
         }
     }
 };
@@ -780,7 +985,8 @@ export default {
     min-width: 1200px;
     margin-bottom: 0;
     width: 100%;
-    table-layout: fixed; /* Add this for better column control */
+    table-layout: fixed;
+    /* Add this for better column control */
 }
 
 /* Sticky header */
@@ -796,18 +1002,23 @@ export default {
     font-weight: 600;
     color: #495057;
     padding: 12px 8px;
-    white-space: normal; /* Changed from nowrap */
+    white-space: normal;
+    /* Changed from nowrap */
     word-wrap: break-word;
-    vertical-align: top; /* Align text to top for multi-line headers */
+    vertical-align: top;
+    /* Align text to top for multi-line headers */
 }
 
 .popup-table tbody td {
     padding: 10px 8px;
     vertical-align: middle;
     border-color: #e9ecef;
-    word-wrap: break-word; /* Allow text to wrap */
-    overflow-wrap: break-word; /* Modern property for word breaking */
-    white-space: normal; /* Allow text to wrap to multiple lines */
+    word-wrap: break-word;
+    /* Allow text to wrap */
+    overflow-wrap: break-word;
+    /* Modern property for word breaking */
+    white-space: normal;
+    /* Allow text to wrap to multiple lines */
 }
 
 /* Add ellipsis for very long content if needed */
@@ -815,7 +1026,8 @@ export default {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 150px; /* Adjust as needed */
+    max-width: 150px;
+    /* Adjust as needed */
 }
 
 .popup-table tbody tr:hover {
@@ -825,7 +1037,8 @@ export default {
 /* Better column width distribution */
 .popup-table th:nth-child(1),
 .popup-table td:nth-child(1) {
-    width: 90px; /* Changed from min-width to width */
+    width: 120px;
+    /* Changed from min-width to width */
 }
 
 .popup-table th:nth-child(2),

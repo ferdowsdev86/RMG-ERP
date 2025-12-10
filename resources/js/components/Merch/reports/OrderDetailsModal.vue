@@ -368,15 +368,13 @@
                                       <tr class="keeptogether">
                                         <td colspan="16"><h4>{{ keydata }}</h4></td>
                                       </tr>
-                                      <tr v-for="(d, key) in resultda.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
+                                      <!-- <tr v-for="(d, key) in resultda.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
 
                                                 <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary">
                                                       {{ d[col.name] }}
                                                 </p>
-                                                <!-- <a v-else-if="col.name === 'order_qty'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary">
-                                                  {{ d[col.name] }}
-                                                </a> -->
+                                                
                                                 <p v-else-if="col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
                                                   {{ d[col.name] }}
                                                 </p>
@@ -391,7 +389,42 @@
                                                 </p>
 
                                           </td>
-                                      </tr>
+                                      </tr> -->
+                                      <template v-for="(ymData, ymK) in resultda.monthWiseData">
+                                        <tr class="keeptogether table-space-gray">
+                                          <td v-for="(col, key3) in columnSequence" :key="key3">
+                                            <p v-if="col.name === 'order_no'" style="cursor:pointer;" class="fwb nowrap">
+                                                {{ ymK }}
+                                            </p>
+                                            <p v-else class="fwb">
+                                                {{ ymData.summary[col.name] }}
+                                            </p>
+
+                                          </td>
+                                        </tr>
+                                        <tr v-for="(d, key) in ymData.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
+                                          <td v-for="(col, key2) in columnSequence" :key="key2">
+
+                                                <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary nowrap">
+                                                      {{ d[col.name] }}
+                                                </p>
+                                                
+                                                <p v-else-if="col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
+                                                  {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if="col.name === 'lead_time'" style="cursor:pointer;" :class="d.lead_day < 20 || d.lead_day > 50?'text-red':''">
+                                                  {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
+                                                  {{ d[col.name] }}
+                                                </p>
+                                                <p v-else>
+                                                    {{ d[col.name] }}
+                                                </p>
+
+                                          </td>
+                                        </tr>
+                                      </template>
                                       <tr>
                                         <td v-for="(col, key3) in columnSequence" :key="key3">
                                           <p v-if="col.name === 'order_no'" style="cursor:pointer;" class="fwb">
@@ -1006,5 +1039,9 @@ export default {
 .width_date{
   width:100px;
   display:inline-block;
+}
+.table-space-gray, .table-space-gray > th, .table-space-gray > td {
+    background-color: #00000013;
+    color: #000;
 }
 </style>

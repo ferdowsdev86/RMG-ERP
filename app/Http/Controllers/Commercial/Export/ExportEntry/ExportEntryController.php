@@ -736,7 +736,7 @@ class ExportEntryController extends Controller
             $po->old_price = $po->selling_fob;
             $po->price_status = $po->upx == $po->selling_fob ? false : true;
             // $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
-            $po->upx = number_format($po->upx - ($po->upx*0.03),2,'.','');
+            // $po->upx = number_format($po->upx - ($po->upx*0.03),2,'.','');
             $po->rand_code = date('YmdHis').$key.rand(111,999);
             $po->upx_uom = 'Pcs';
             $po->order_uom = 'Pcs';

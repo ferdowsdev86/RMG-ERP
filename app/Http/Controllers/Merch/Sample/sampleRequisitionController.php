@@ -3044,7 +3044,8 @@ class sampleRequisitionController extends Controller
             ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
             ->get();
 
-         $log_history = $logsStage;
+        $log_history = $logsStage;
+
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [
@@ -3055,17 +3056,9 @@ class sampleRequisitionController extends Controller
                 'value' => rtrim(implode(', ',$invoice_data->pluck('invoice_number')->unique()->toArray())),
             ];
             $log_history['invoice'] = $invoiceItem;
-        }else{
-             $log_history['invoice'] = [
-                'name' => 'Invoice',
-                'date' => null,
-                'qty'  => 0,
-                'created_by' => null,
-                'value' => null,
-            ];
         }
 
-        $sampleReq->history =  $log_history;
+        $sampleReq->history =  (Object) $log_history;
         return response()->json($sampleReq);
     }
 

@@ -473,7 +473,7 @@
                                       <td class="font-weight-bold text-center">{{ stage.created_by || '-' }}</td>
                                       <td class="font-weight-bold text-center">
                                         <template v-if="stage.value !== null && stage.value !== undefined" class="row">
-                                          {{stage.name === 'Invoice' ? 'Invoice No.' :'Quantity'}}:{{ stage.value }}
+                                          {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
                                         </template>
                                       </td>
                                     </tr>

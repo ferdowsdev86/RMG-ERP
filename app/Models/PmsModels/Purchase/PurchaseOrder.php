@@ -13,6 +13,7 @@ use App\Models\PmsModels\PurchaseOrderAmend;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\LocalSupplier;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 
 class PurchaseOrder extends Model

@@ -12,6 +12,7 @@ class AssetMonitoringController extends Controller
     protected $unit_id = null;
     protected $product_id = null;
     protected $floor_id = null;
+    protected $mc_origin_serial = null;
     protected $line_id = null;
     protected $model_no = null;
     protected $brand = null;
@@ -44,7 +45,7 @@ class AssetMonitoringController extends Controller
 
     public function reportData(Request $request)
     {
-        $fields = ['major_category_id','minor_category_id','unit_id','product_id','floor_id','line_id','model_no','brand'];
+        $fields = ['major_category_id','minor_category_id','unit_id','product_id','floor_id','line_id','model_no','brand','mc_origin_serial'];
 
         foreach ($fields as $field) {
             $this->$field = $request->$field ?? null;
@@ -60,6 +61,7 @@ class AssetMonitoringController extends Controller
             ->when($this->line_id,fn($q) => $q->where('bi.line_id',$this->line_id))
             ->when($this->model_no,fn($q) => $q->where('b.model_no','LIKE','%'.$this->model_no.'%'))
             ->when($this->brand,fn($q) => $q->where('b.brand','LIKE','%'.$this->brand.'%'))
+            ->when($this->mc_origin_serial,fn($q) => $q->where('bi.mc_origin_serial','LIKE','%'.$this->mc_origin_serial.'%'))
             ->when($this->major_category_id,fn($q) => $q->where('b.major_category_id',$this->major_category_id))
             ->when($this->minor_category_id,fn($q) => $q->where('b.minor_category_id',$this->minor_category_id))
             ->get();

@@ -140,6 +140,17 @@
                 <label for="brand">Brand</label>
               </div>
             </div>
+            <div class="col-md-2 px-1">
+              <div class="form-group mb-0 m-0 has-float-label select-search-group">
+                <input
+                  type="text"
+                  class="form-control"
+                  v-model="fields.mc_origin_serial"
+                  id="mc_origin_serial"
+                />
+                <label for="mc_origin_serial">Serial Number</label>
+              </div>
+            </div>
 
             <div class="col-md-12 text-right">
               <div class="form-group">
@@ -215,6 +226,7 @@ export default {
         line_id: null,
         model_no: null,
         brand: null,
+        mc_origin_serial: null,
       },
     };
   },
@@ -244,6 +256,7 @@ export default {
         line_id: null,
         model_no: null,
         brand: null,
+        mc_origin_serial: null,
       };
       this.report_data = {};
       this.fields.unit_id = this.attributes.default_unit_id;

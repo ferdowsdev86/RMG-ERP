@@ -10,3 +10,4 @@ Vue.component('custom-expense-process', require('../components/Bill-Booking/Cust
 Vue.component('machineries-pi-list', require('../components/Purchase/MachineriesPI/Index.vue').default);
 Vue.component('machinary-pi-create', require('../components/Purchase/MachineriesPI/Create.vue').default);
 Vue.component('machinary-pi-edit', require('../components/Purchase/MachineriesPI/Edit.vue').default);
+Vue.component('local-suppliers', require('../components/Purchase/LocalSuppliers.vue').default);

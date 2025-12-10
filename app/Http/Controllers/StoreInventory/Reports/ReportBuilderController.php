@@ -27,6 +27,7 @@ use App\Models\StoreInventory\InspectionResult;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Services\StoreInventory\MonthlyTransactionService;
 use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
+use App\Models\StoreInventory\Headcut as StoreInventoryHeadcut;
 use App\Services\StoreInventory\HeadCut;
 use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
@@ -479,17 +480,60 @@ class ReportBuilderController extends Controller
         return response()->json($result);
     }
 
-    public function setHeadcutRemarks(Request $request)
+    public function setBulkHeadcutTarget(Request $request)
     {
+        DB::beginTransaction();
+        try {
+            collect($request->all())->map(function ($item) {
+                $headcut = StoreInventoryHeadcut::find($item['headcut_id']);
+                $headcut->target = $item['target_roll'];
+
+                $headcut->save();
+            });
+
+            DB::commit();
+
+            return response()->json([], 204);
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function setHeadcutTragetRemarks(Request $request)
+    {
+        DB::beginTransaction();
         try {
             $fcrIds = explode(', ', $request->fcr_ids);
 
             DB::table("mbm_store_inventory.fabric_color_rolls")
-            ->whereIn("id", $fcrIds)
-            ->update(["headcut_remarks" => $request->headcut_remarks]);
+                ->whereIn("id", $fcrIds)
+                ->update(["headcut_remarks" => $request->headcut_remarks]);
 
-            return response()->json([], 204);
+            if ($request->headcut_id != -1) {
+                $headcut = StoreInventoryHeadcut::find($request->headcut_id);
+                $headcut->target = $request->target;
+                $headcut->remarks = $request->headcut_remarks;
+                $headcut->save();
+            } else {
+                $headcut = StoreInventoryHeadcut::create([
+                    'unit_id' => $request->unit_id,
+                    'headcut_date' => $request->headcutdate,
+                    'time_slot' => $request->time_slot,
+                    'table' => $request->headcut_table,
+                    'target' => $request->target,
+                    'remarks' => $request->headcut_remarks,
+                ]);
+            }
+            
+
+            DB::commit();
+
+            return response()->json($headcut, 200);
         } catch (Exception $e) {
+            DB::rollBack();
+
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }
     }

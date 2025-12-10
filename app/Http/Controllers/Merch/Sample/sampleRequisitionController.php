@@ -13,6 +13,7 @@ use App\Models\Merch\Style;
 use App\Models\Merch\WashCategory;
 use App\Notifications\Merch\SampleNotification;
 use App\User;
+use Rap2hpoutre\FastExcel\FastExcel;
 use DB;
 use DataTables;
 use Illuminate\Http\Request;
@@ -1409,6 +1410,12 @@ class sampleRequisitionController extends Controller
                 }
             });
 
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
         if ($request->per_page == 'All') {
             // clone the query for counting to avoid resetting builder
             $count = (clone $baseQry)->count();
@@ -1416,13 +1423,54 @@ class sampleRequisitionController extends Controller
         } else {
             $per_page = $request->per_page ?? 100;
         }
-        $qry = $baseQry->paginate($per_page);
-        $colors = collect(material_color_by_id())
-            ->mapWithKeys(function ($item) {
-                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
-                return [$item->clr_id => $label];
-            });
 
+        if($request->export == 'excel'){
+            $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $colors = 
+            $filename = 'Sample-List.xlsx';
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors) {
+                $created_date = date('Y-m-d', strtotime($row->created_at));
+                $color = $row->color;
+                if (!empty($row->color)) {
+                    $colorsMap = $colors ?? [];
+
+                    $decoded = json_decode($row->color, true);
+                    $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                        ? $decoded
+                        : [$row->color];
+
+                    $color = collect($values)
+                        ->map(fn($v) => $colorsMap[$v] ?? null)
+                        ->filter()                 // remove nulls / unknown keys
+                        ->implode(', ');
+                }
+
+                return [
+                    'Unit' => $unitList[$row->hr_unit_id]??null,
+                    'Buyer' => $buyerList[$row->buyer]??null,
+                    'Sample No' => $row->req_no,
+                    'Sample Category' => $row->requisition_type,
+                    'Sample Type' => $row->sample_name,
+                    'Order No' => $row->order_code,
+                    'Style' => $row->stl_no,
+                    'Color' => $color,
+                    'Requisition Date' => $row->requisition_date,
+                    'Required Date' => $row->required_date,
+                    'Required Qty' => $row->quantity,
+                    'Delivery Qty' => $row->delivery_qty,
+                    'Delivery Date' => $row->sample_delevary_date,
+                ];
+            });
+            // return response()->json(['download' => $filename]);
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
+
+        $qry = $baseQry->paginate($per_page);
+        
         $qry->getCollection()->transform(function ($q) use ($colors) {
             // dd($q);
             if (!empty($q->color)) {
@@ -1440,7 +1488,7 @@ class sampleRequisitionController extends Controller
             }
             return $q;
         });
-
+        
         return new QueryBuilderBaseDataTableCollection($qry);
 
         $sample_edit = auth()->user()->can("Sample Edit");

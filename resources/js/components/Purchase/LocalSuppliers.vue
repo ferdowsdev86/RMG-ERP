@@ -299,7 +299,15 @@ export default {
       rsp_data: [],
       categories: [],
       teritories: [],
-      inputFields: {},
+      inputFields: {
+        id: "",
+        name: "",
+        contact_no: "",
+        contact_person: "",
+        category: "",
+        teritory: "",
+        address: "",
+      },
       checkPerPage: "",
       showPerPage: [100, 300, 800, 1500, 3500, "All"],
       options: {
@@ -340,14 +348,30 @@ export default {
             alert(rsp.data.message);
             return;
           }
-
+          this.add_edit_modal = false;
           this.get_rsp_data();
-          this.inputFields = {};
+          this.inputFields = {
+            id: "",
+            name: "",
+            contact_no: "",
+            contact_person: "",
+            category: "",
+            teritory: "",
+            address: "",
+          };
         });
     },
     add_edit(dt) {
       console.log(dt);
-      this.inputFields = {};
+      this.inputFields = {
+        id: "",
+        name: "",
+        contact_no: "",
+        contact_person: "",
+        category: "",
+        teritory: "",
+        address: "",
+      };
       this.add_edit_modal = true;
       if (dt) {
         this.modal_title = "Update Local Supplier Info";

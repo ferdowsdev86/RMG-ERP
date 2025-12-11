@@ -70,7 +70,7 @@
                                 </th>
                                 <!-- Week Total columns -->
                                 <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
-                                    }} Total
+                                }} Total
                                 </th>
                             </template>
                         </tr>
@@ -312,7 +312,7 @@
                                 <th class="bg-primary text-center text-white">MP</th>
                                 <th class="bg-primary text-center text-white">Output/Person</th>
                                 <th class="bg-primary text-center text-white">WH</th>
-                                <th class="bg-primary text-center text-white">Effi</th>
+                                <th class="bg-primary text-center text-white">Effi(%)</th>
                                 <th class="bg-primary text-center text-white">Remarks</th>
                             </tr>
 
@@ -337,9 +337,11 @@
                                 <td class="text-center">{{ m.achievement ?? '-' }}</td>
                                 <td class="text-center">{{ m.avg_smv ?? '-' }}</td>
                                 <td class="text-center">{{ m.mp ?? '-' }}</td>
-                                <td class="text-center">{{ m.output_person ?? '-' }}</td>
+                                <td class="text-center">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
                                 <td class="text-center">{{ m.wh ?? '-' }}</td>
-                                <td class="text-center">{{ m.effi ?? '-' }}</td>
+                                <td class="text-center">{{ m.wh > 0 ? (((m.avg_smv * m.achievement) / m.wh) *
+                                    100).toFixed(2) :
+                                    '-' }}</td>
                                 <td class="text-center">{{ m.remarks ?? '-' }}</td>
                             </tr>
                         </tbody>
@@ -562,22 +564,34 @@ export default {
                         .toFixed(2)
                 );
 
-            const avg = (field) =>
-                data.length
-                    ? parseFloat((sum(field) / data.length).toFixed(2))
-                    : 0;
-
             return {
                 sum_target: sum("target"),
                 sum_achievement: sum("achievement"),
                 sum_mp: sum("mp"),
-                sum_output_person: sum("output_person"),
                 sum_wh: sum("wh"),
 
-                avg_smv: sum("avg_smv"),
-                avg_effi: sum("effi")
+                // 🔥 SUM of output/person (achievement/mp)
+                sum_output_person: parseFloat(
+                    data.reduce((acc, row) => {
+                        return acc + (row.mp > 0 ? row.achievement / row.mp : 0);
+                    }, 0).toFixed(2)
+                ),
+
+                // 🔥 SUM of effi(%) = sum of row wise (((avg_smv * achievement)/wh)*100)
+                avg_effi: parseFloat(
+                    data.reduce((acc, row) => {
+                        return acc +
+                            (row.wh > 0
+                                ? ((row.avg_smv * row.achievement) / row.wh) * 100
+                                : 0);
+                    }, 0).toFixed(2)
+                ),
+
+                // optional: if you want sum_smv instead of avg
+                avg_smv: sum("avg_smv")
             };
-        },
+        }
+
     },
 
     methods: {

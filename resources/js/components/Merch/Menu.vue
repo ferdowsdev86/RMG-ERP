@@ -79,6 +79,11 @@
                         </a>
                     </li>
                     <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
+                        <a class="iq-waves-effect" :href="`${url}/merch/sample/daily_target`">
+                            <i class="las la-plus"></i> Daily Target
+                        </a>
+                    </li>
+                    <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_requisition`">
                             <i class="las la-book-medical"></i> Create New Requisition
                         </a>

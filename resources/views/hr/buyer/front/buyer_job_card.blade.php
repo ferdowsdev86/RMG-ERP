@@ -171,8 +171,7 @@
                                 <td>{{$floor_name}}</td>
                                 <td>{{$line_name}}</td>
                                 <td>
-                                    @php
-                                        $sCode = '';
+                                    <!-- $sCode = '';
                                         if(isset($getShiftCodeData) && count($getShiftCodeData) > 0){
                                             $sCode = $getShiftCodeData[$val->hr_shift_code]??'';
                                         }
@@ -184,7 +183,36 @@
                                             $shiftEndTime = \Carbon\Carbon::parse($key.' '.$getShift[$key]->time->hr_shift_end_time)->addMinutes($getShift[$key]->time->hr_shift_break_time)->format('H:i');
                                         }
                                         $end = date('H:i', strtotime($getShift[$key]->time->hr_shift_end_time));
-                                        echo $start.' - '.$shiftEndTime;
+                                        echo $start.' - '.$shiftEndTime; -->
+                                    @php
+                                        
+                                        // safe getter for shift code key (works for object or array)
+                                        $shiftCodeKey = data_get($val, 'hr_shift_code');
+
+                                        // try get override shift (may be array keyed by code)
+                                        $sCode = is_array($getShiftCodeData ?? null) && $shiftCodeKey
+                                            ? ($getShiftCodeData[$shiftCodeKey] ?? null)
+                                            : null;
+
+                                        // decide source: sCode (employee override) or default getShift[$key]->time
+                                        if (!empty($codeEmpFlag) && $codeEmpFlag == 1 && !empty($sCode)) {
+                                            $source = $sCode;
+                                        } else {
+                                            $source = data_get($getShift[$key] ?? null, 'time', null);
+                                        }
+
+                                        // read raw values safely
+                                        $startRaw = data_get($source, 'hr_shift_start_time');
+                                        $endRaw   = data_get($source, 'hr_shift_end_time');
+                                        $breakMin = (int) data_get($source, 'hr_shift_break_time', 0);
+
+                                        // parse times with Carbon, using $key as date for end-time arithmetic (handles cross-midnight)
+                                        $startDisplay = $startRaw ? \Carbon\Carbon::parse($startRaw)->format('H:i') : '-';
+                                        $endDisplay = $endRaw ? \Carbon\Carbon::parse($key . ' ' . $endRaw)->addMinutes($breakMin)->format('H:i') : '-';
+
+                                        echo $startDisplay . ' - ' . $endDisplay;
+                                    
+
                                     @endphp
                                 </td>
                                 <td style="text-align: left;">

@@ -19,11 +19,110 @@ use DB;
 use DataTables;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Hr\Unit;
+
 
 class sampleRequisitionController extends Controller
 {   
     public function index(){
         return view('merch.sample.sample_dashboard');
+    }
+
+    public function dailyTarget()
+    {
+        $data['unit'] = Unit::all();
+        return view('merch.sample.sample_daily_target',compact('data'));
+    }
+
+    public function dailyTargetData(Request $request)
+    {
+        $query = DB::table('mr_sample_daily_targets as msdt')
+        ->select(
+            'msdt.*', 'hu.hr_unit_short_name as unit')
+        ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', 'msdt.unit_id')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('msdt.target_date', 'like', "%{$request->search}%");
+            });
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    public function dailyTargetCreate(Request $request)
+    {
+        $data['status'] = 'error';
+
+        // Validation
+        $request->validate([
+            'unit_id'   => 'required|integer',
+            'target_date'  => 'required|date',
+            'target'       => 'required|numeric|min:0',
+            'manpower'     => 'required|numeric|min:0',
+            'working_hr'   => 'required|numeric|min:0',
+        ]);
+
+        // Check duplicate for same unit + date
+        $exists = DB::table('mr_sample_daily_targets')
+            ->where('unit_id', $request->unit_id)
+            ->where('target_date', $request->target_date)
+            ->exists();
+
+        if ($exists && !$request->id) {
+            $data['message'] = "This unit already has a target for this date";
+            return response()->json($data);
+        }
+
+        // Insert or update
+        $result = DB::table('mr_sample_daily_targets')->updateOrInsert(
+            ['id' => $request->id],
+            [
+                'unit_id' => $request->unit_id,
+                'target_date' => $request->target_date,
+                'target' => $request->target,
+                'manpower' => $request->manpower,
+                'working_hr' => $request->working_hr,
+                'created_by' => auth()->user()->id,
+                'updated_by' => auth()->user()->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        if ($result) {
+            $data['status'] = 'success';
+            $data['message'] = $request->id ? "Data updated successfully" : "Data saved successfully";
+        } else {
+            $data['message'] = "Failed to save data";
+        }
+
+        return response()->json($data);
+    }
+
+
+    public function dailyTargetDelete($id)
+    {
+        $data['status']='error';
+        $result = DB::table('mr_sample_daily_targets')->where('id', $id)->delete();
+        if($result)
+        {
+            $data['status']='success';
+            $data['message'] = "Data has been deleted";
+        }else{
+            $data['message'] = "Failed to delete data";
+        }
+
+        return response()->json($data);
     }
 
     public function monthWiseData(Request $request){
@@ -1820,7 +1919,7 @@ class sampleRequisitionController extends Controller
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors) {
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {

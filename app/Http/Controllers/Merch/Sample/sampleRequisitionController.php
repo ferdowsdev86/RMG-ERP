@@ -1192,10 +1192,13 @@ class sampleRequisitionController extends Controller
                 }
                 // if new sample
                 if(isset($row['new_sample']) && $row['new_sample']){
-                    $sample = SampleType::firstOrCreate(
+                    $sample = SampleType::updateOrCreate(
                         [
                             'sample_name' => $row['new_sample_name'],
-                            'b_id' => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                            'b_id'        => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                        ],
+                        [
+                            'status' => 2
                         ]
                     );
 

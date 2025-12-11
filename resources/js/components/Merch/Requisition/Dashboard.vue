@@ -1052,9 +1052,9 @@ export default {
                     row.achievement ?? "-",
                     row.avg_smv ?? "-",
                     row.mp ?? "-",
-                    row.output_person ?? "-",
+                    row.mp > 0 ? (row.achievement / row.mp).toFixed(2) : "-",
                     row.wh ?? "-",
-                    row.effi ?? "-",
+                    row.wh > 0 ? (((row.avg_smv * row.achievement) / row.wh) * 100).toFixed(2) : "-",
                     row.remarks ?? "-",
                 ]);
             });

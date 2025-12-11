@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch\Sample;
 use App\Exports\Merch\SampleExport;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use DateTime;
 use App\Models\Merch\MrTeam;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\SampleRequisition;
@@ -69,7 +70,7 @@ class sampleRequisitionController extends Controller
         $buyer  = $request->buyer;
         $date   = $request->date;
 
-        if(!$unitId || !$buyer || !$date){
+        if(!$unitId || !$date){
             return response()->json(['message'=>'Missing params'],422);
         }
 
@@ -94,7 +95,9 @@ class sampleRequisitionController extends Controller
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
             ->whereDate('msr.required_date', '=', $date)
             ->where('msr.hr_unit_id', $unitId)
-            ->where('msr.buyer', $buyer)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
             ->orderBy('msr.required_date','ASC')
             ->get();
 
@@ -140,6 +143,306 @@ class sampleRequisitionController extends Controller
             'data'=>$data
         ]);
     }
+
+    public function weekWiseDetails(Request $request)
+    {
+        $unitId = $request->unit_id;
+        $buyer  = $request->buyer;
+        $weekData  = $request->week_data; // Should contain {week: 1, year: 2024, month: 03}
+        $monthYear = $request->month_year; // Format: Y-m
+
+        // dd($weekData, $unitId, $buyer, $monthYear);
+
+        if (!$unitId || !$weekData || !$monthYear) {
+            return response()->json(['message' => 'Missing params'], 422);
+        }
+
+        $weekInfo = json_decode($weekData, true);
+        $weekNumber = $weekInfo['week'] ?? null;
+        $year = $weekInfo['year'] ?? null;
+        $month = $weekInfo['month'] ?? null;
+
+        // dd($weekInfo,$weekNumber, $year, $month);
+
+        if (!$weekNumber || !$year || !$month) {
+            return response()->json(['message' => 'Invalid week data'], 422);
+        }
+
+        // Calculate date range for the week
+        $firstDay = new DateTime("$year-$month-01");
+        $firstDay->modify('first day of this month');
+        
+        // Find the first day of the given week
+        $weekStartDay = (($weekNumber - 1) * 7) + 1;
+        $startDate = new DateTime("$year-$month-" . str_pad($weekStartDay, 2, '0', STR_PAD_LEFT));
+        
+        // End day might exceed month days
+        $weekEndDay = min($weekStartDay + 6, $firstDay->format('t'));
+        $endDate = new DateTime("$year-$month-" . str_pad($weekEndDay, 2, '0', STR_PAD_LEFT));
+        
+        $startDateStr = $startDate->format('Y-m-d');
+        $endDateStr = $endDate->format('Y-m-d');
+
+        // ------- color mapping -------
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
+        $data = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'mb.b_shortname',
+                'mst.sample_name',
+                'ms.stl_no'
+            )
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDateStr, $endDateStr])
+            ->where('msr.hr_unit_id', $unitId)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
+            ->orderBy('msr.required_date', 'ASC')
+            ->get();
+        
+        // dd($data);
+
+        // ---- transform color & size ---
+        $data->transform(function ($q) use ($colors) {
+            /** COLOR */
+            if (!empty($q->color)) {
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colors[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            /** SIZE */
+            if (!empty($q->size)) {
+                $decodedSize = json_decode($q->size, true);
+
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decodedSize)) {
+                    $q->size = collect($decodedSize)
+                        ->map(function ($item) {
+                            $name = $item['name'] ?? '';
+                            $qty  = $item['size_qty'] ?? '';
+                            return trim("$name - $qty", "-");
+                        })
+                        ->filter()
+                        ->implode(', ');
+                }
+            }
+
+            return $q;
+        });
+
+        return response()->json([
+            'week' => $weekNumber,
+            'date_range' => "$startDateStr to $endDateStr",
+            'unit' => $unitId,
+            'buyer' => $buyer,
+            'data' => $data
+        ]);
+    }
+
+    public function monthWiseDetails(Request $request)
+    {
+        $unitId = $request->unit_id;       // single unit
+        $buyer  = $request->buyer;
+        $monthYear = $request->month;      // example: "2025-12"
+
+        if (!$unitId || !$monthYear) {
+            return response()->json(['message' => 'unit_id and month required'], 422);
+        }
+
+        // Convert month → start & end dates
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));
+
+        // ------- color mapping -------
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
+        // ------- fetch records -------
+        $records = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'mb.b_shortname',
+                'mst.sample_name',
+                'ms.stl_no'
+            )
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
+            ->orderBy('msr.hr_unit_id', 'asc')
+            ->orderBy('msr.buyer', 'asc')
+            ->orderBy('msr.required_date', 'asc')
+            ->get();
+
+        // ------- transform color & size -------
+        $records->transform(function ($q) use ($colors) {
+
+            // COLOR
+            if (!empty($q->color)) {
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colors[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            // SIZE
+            if (!empty($q->size)) {
+                $decodedSize = json_decode($q->size, true);
+
+                if(json_last_error() === JSON_ERROR_NONE && is_array($decodedSize)){
+                    $q->size = collect($decodedSize)
+                        ->map(function($item){
+                            $name = $item['name'] ?? '';
+                            $qty  = $item['size_qty'] ?? '';
+                            return trim("$name - $qty", "-");
+                        })
+                        ->filter()
+                        ->implode(', ');
+                }
+            }
+
+            return $q;
+        });
+
+        return response()->json([
+            'unit_id' => $unitId,
+            'month' => $monthYear,
+            'data' => $records
+        ]);
+    }
+
+    public function dailySampleProduction(Request $request)
+    {
+        $unitId = $request->unit_id;
+        $monthYear = $request->month;
+
+        if (!$unitId || !$monthYear) {
+            return response()->json(['message' => 'unit_id and month required'], 422);
+        }
+
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));
+
+        // ---- Fetch sample requisition records for SMV data ----
+        $msrRecords = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.req_id',
+                'msr.required_date',
+                'ms.stl_smv'
+            )
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->whereNotNull('ms.stl_smv')
+            ->where('ms.stl_smv', '>', 0)
+            ->orderBy('msr.required_date', 'asc')
+            ->get();
+        
+        // dd($msrRecords);
+
+        // ---- Fetch sample requisition stage records for achievement/qty data ----
+        $msrsRecords = DB::table('mr_sample_requisition_stage as msrs')
+            ->select(
+                'msrs.requisition_id',
+                'msrs.action_date',
+                'msrs.qty'
+            )
+            ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
+            ->whereBetween('msrs.action_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->where('msrs.stage', "Buyer Submission")
+            ->where('msrs.qty', '>', 0)
+            ->orderBy('msrs.action_date', 'asc')
+            ->get();
+        
+        // dd($msrsRecords);
+
+        // ---- Generate all dates of the month ----
+        $allDates = [];
+        $current = new DateTime($startDate);
+        $end = new DateTime($endDate);
+
+        while ($current <= $end) {
+            $allDates[] = $current->format('Y-m-d');
+            $current->modify('+1 day');
+        }
+
+        // ---- Group SMV records by required_date ----
+        $smvByDate = $msrRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->required_date));
+        });
+
+        // ---- Group achievement records by action_date ----
+        $achievementByDate = $msrsRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->action_date));
+        });
+
+        // ---- Build final dataset ----
+        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate) {
+            // Get SMV data for this date
+            $smvItems = $smvByDate->get($date, collect());
+            
+            // Get achievement data for this date
+            $achievementItems = $achievementByDate->get($date, collect());
+
+            // Calculate average SMV
+            $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
+
+            // Calculate average achievement (qty)
+            $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
+            $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
+
+            return [
+                'date'          => date('d-M', strtotime($date)),
+                'target'        => 0,
+                'achievement'   => $achievement,
+                'avg_smv'       => $avgSmv,
+                'mp'            => 0,
+                'output_person' => 0,
+                'wh'            => 0,
+                'effi'          => 0,
+                'remarks'       => null
+            ];
+        })->values();
+
+        return response()->json([
+            'unit_id' => $unitId,
+            'month'   => $monthYear,
+            'data'    => $grouped
+        ]);
+    }
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');
@@ -169,6 +472,7 @@ class sampleRequisitionController extends Controller
     public function updateStatus(Request $req){
         // dd($req->all());
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             $sampleReq = SampleRequisition::findOrFail($req->req_id);
 
@@ -204,14 +508,43 @@ class sampleRequisitionController extends Controller
                 // If delivery_status == 1, also set delivery date
                 if ((int) $req->delivery_status === 1) {
                     $updateData['sample_delevary_date'] = $req->delivery_date;
+                    $updateData['tracking_status'] = 1;
                 }
 
                 $sampleReq->update($updateData);
             }
+            $sampleReq['sample_name'] = DB::table('mr_sample_type')
+                ->where('sample_id', $sampleReq->sample_type_id)
+                ->pluck('sample_name')
+                ->first()??null;
 
+            $sampleReq['stl_no'] = $sampleReq['style_code']??null;
+            $sampleReq['id'] = $sampleReq['req_id'];
+            $colors = collect(material_color_by_id())
+                ->mapWithKeys(function ($item) {
+                    $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                    return [$item->clr_id => $label];
+                });
+            if (!empty($sampleReq['color'])) {
+                $colorsMap = $colors ?? [];
+
+                $decoded = json_decode($sampleReq['color'], true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$sampleReq['color']];
+
+                $sampleReq['color'] = collect($values)
+                    ->map(fn($v) => $colorsMap[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            DB::commit();
             $data['type']    = 'success';
             $data['message'] = 'Stage updated successfully.';
+            $data['value']   = $sampleReq;
         } catch (\Throwable $e) {
+            DB::rollback();
             $data['type']    = 'error';
             $data['message'] = $e->getMessage();
         }
@@ -298,6 +631,8 @@ class sampleRequisitionController extends Controller
                 'log_history' => $history   
             ];
         }
+        // dd($stage);
+
         $sampleReq->update($stage);
         return 1;
     }
@@ -1395,6 +1730,7 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->select(
                 "a.*",
+                'a.req_id as id',
                 // "u.hr_unit_short_name as unit",
                 // "b.b_shortname as buyer",
                 "c.stl_no",
@@ -1518,7 +1854,6 @@ class sampleRequisitionController extends Controller
             return response()->json(['download' => config('app.url').'/'.$fileName]);
         }
 
-
         $qry = $baseQry->paginate($per_page);
         
         $qry->getCollection()->transform(function ($q) use ($colors) {
@@ -1533,7 +1868,7 @@ class sampleRequisitionController extends Controller
 
                 $q->color = collect($values)
                     ->map(fn($v) => $colorsMap[$v] ?? null)
-                    ->filter()                 // remove nulls / unknown keys
+                    ->filter()
                     ->implode(', ');
             }
             return $q;
@@ -3020,6 +3355,14 @@ class sampleRequisitionController extends Controller
     public function tna_data(int $req_id)
     {
         $sampleReq = SampleRequisition::findOrFail($req_id);
+        // basic tna
+        $stages = [
+            'pattern_collection' => "Pattern Collection",
+            'sewing_start' => "Sewing Start",
+            'sewing_completed' => "Sewing Completed",
+            'buyer_submission' => "Buyer Submission",
+        ];
+        // dd($stages);
         // log
         $logs = DB::table('mr_sample_requisition_stage as srs')
             ->select('srs.*', 'u.name',DB::raw("LOWER(REPLACE(srs.stage, ' ', '_')) as stage_key"))
@@ -3034,7 +3377,8 @@ class sampleRequisitionController extends Controller
                     'qty' => $q->sum('qty')??0,
                     'date' => $q->sortByDesc('action_date')->pluck('action_date')->first(),
                     'status' => $q->sortByDesc('action_date')->pluck('delivery_status')->first(),
-                    'history' => $q
+                    'history' => $q,
+                    'created_by' => $q->sortByDesc('action_date')->pluck('name')->first()
                 ];
             });
     
@@ -3043,9 +3387,23 @@ class sampleRequisitionController extends Controller
             ->where('c.order_json_data','LIKE', "%".$sampleReq->order_id."%")
             ->selectRaw("c.invoice_number,u.name,u.associate_id,c.created_at")
             ->get();
-
-        $log_history = $logsStage;
-
+        $log_history = [];
+        foreach ($stages as $key => $st) {
+            if(isset($logsStage[$key])) {
+                $log_history[$key] = $logsStage[$key];
+            } else {
+                $log_history[$key] = [
+                    'name' => $st,
+                    'qty' => 0,
+                    'date' => null,
+                    'status' => null,
+                    'history' => [],
+                    'created_by' => null
+                ];
+            }
+        }
+        
+        // dd($log_history);
         if(!$invoice_data->isEmpty())
         {
             $invoiceItem = [
@@ -3059,6 +3417,7 @@ class sampleRequisitionController extends Controller
         }
 
         $sampleReq->history =  (Object) $log_history;
+        // dd($sampleReq->history);
         return response()->json($sampleReq);
     }
 

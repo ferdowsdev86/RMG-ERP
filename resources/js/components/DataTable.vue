@@ -536,7 +536,7 @@
                         >
                       </template>
                       <template v-else-if="column.key === 'product'">
-                        {{ row.product.name }}
+                        {{ row.product?.name }}
                       </template>
                       <template v-else>
                         <span

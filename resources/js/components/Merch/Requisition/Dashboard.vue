@@ -44,7 +44,9 @@
                     <thead>
                         <!-- ===== ROW 1 : FIXED COLUMNS + WEEK GROUPS ===== -->
                         <tr>
-                            <th class="sticky-col col-1 text-center bg-primary" rowspan="3">Unit</th>
+                            <th class="sticky-col col-1 text-center bg-primary" rowspan="3">
+                                Unit
+                            </th>
                             <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
                             <th class="sticky-col col-3 text-center bg-primary" rowspan="3">Requisition Qty</th>
                             <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Delivery Qty</th>
@@ -92,13 +94,18 @@
                             <!-- Normal Data Rows -->
                             <tr v-for="(row, rIndex) in unitBlock.rows" :key="uIndex + '-' + rIndex">
                                 <td v-if="rIndex === 0" :rowspan="unitBlock.rows.length + 1"
-                                    class="sticky-col col-1 unit-col text-center">
+                                    class="sticky-col col-1 unit-col text-center cursor-pointer"
+                                    @click="openSampleProductionDetails(row.unit_id, fields.month_year)">
                                     {{ unitBlock.unit_name }}
                                 </td>
 
                                 <td class="sticky-col col-2 text-center">{{ row.buyer_short }}</td>
-                                <td class="sticky-col col-3 text-center">{{ row.totalQuantity }}</td>
-                                <td class="sticky-col col-4 text-center">{{ row.totalDelivery }}</td>
+                                <td class="sticky-col col-3 text-center cursor-pointer"
+                                    @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
+                                        row.totalQuantity }}</td>
+                                <td class="sticky-col col-4 text-center cursor-pointer"
+                                    @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
+                                        row.totalDelivery }}</td>
 
                                 <!-- Day-wise data -->
                                 <template v-for="(week, weekIndex) in weekGroups">
@@ -129,10 +136,12 @@
                             <!-- Unit Summary Row -->
                             <tr class="summary-row table-success">
                                 <td class="sticky-col-us col-2 text-center table-success font-weight-bold">TOTAL</td>
-                                <td class="sticky-col-us col-3 text-center table-success font-weight-bold">
+                                <td class="sticky-col-us col-3 text-center table-success font-weight-bold cursor-pointer"
+                                    @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)">
                                     {{ unitBlock.summary.totalQuantity }}
                                 </td>
-                                <td class="sticky-col-us col-4 text-center table-success font-weight-bold">
+                                <td class="sticky-col-us col-4 text-center table-success font-weight-bold cursor-pointer"
+                                    @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)">
                                     {{ unitBlock.summary.totalDelivery }}
                                 </td>
 
@@ -214,14 +223,15 @@
                         <div class="popup-subtitle" v-if="popupSubtitle">
                             {{ popupSubtitle }}
                         </div>
-                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} |
-                        Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0)}}
+                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}}
+                        |
+                        Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
+                            0)}}
                     </div>
 
                     <div class="ml-auto text-right">
-                        <button class="btn btn-success me-2"
-                                @click="exportPopupToExcel"
-                                :disabled="modalData.length === 0">
+                        <button class="btn btn-success me-2" @click="exportPopupToExcel"
+                            :disabled="modalData.length === 0">
                             <i class="fas fa-file-excel"></i> Export Excel
                         </button>
                     </div>
@@ -271,6 +281,77 @@
                 </div>
             </div>
         </div>
+
+        <!-- production wise popup for details -->
+        <div v-if="showSampleProductionPopup" class="popup-layer">
+            <div class="popup-box">
+                <div class="flex items-center justify-between">
+                    <div class="text-left">
+                        <h4>{{ popupTitle }}</h4>
+                        <div class="popup-subtitle" v-if="popupSubtitle">
+                            {{ popupSubtitle }}
+                        </div>
+                    </div>
+
+                    <div class="ml-auto text-right">
+                        <button class="btn btn-success me-2" @click="exportProductionPopupToExcel"
+                            :disabled="modalSampleProduction.length === 0">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered mt-2 popup-table" id="popupProductionTable">
+                        <thead>
+                            <tr>
+                                <th class="bg-primary text-center text-white">Date</th>
+                                <th class="bg-primary text-center text-white">Target</th>
+                                <th class="bg-primary text-center text-white">Achievement</th>
+                                <th class="bg-primary text-center text-white">AVG SMV</th>
+                                <th class="bg-primary text-center text-white">MP</th>
+                                <th class="bg-primary text-center text-white">Output/Person</th>
+                                <th class="bg-primary text-center text-white">WH</th>
+                                <th class="bg-primary text-center text-white">Effi</th>
+                                <th class="bg-primary text-center text-white">Remarks</th>
+                            </tr>
+
+                            <!-- 🔥 TOTAL ROW ADDED -->
+                            <tr class="bg-light fw-bold">
+                                <td class="text-center">TOTAL</td>
+                                <td class="text-center">{{ totalRow.sum_target }}</td>
+                                <td class="text-center">{{ totalRow.sum_achievement }}</td>
+                                <td class="text-center">{{ totalRow.avg_smv }}</td>
+                                <td class="text-center">{{ totalRow.sum_mp }}</td>
+                                <td class="text-center">{{ totalRow.sum_output_person }}</td>
+                                <td class="text-center">{{ totalRow.sum_wh }}</td>
+                                <td class="text-center">{{ totalRow.avg_effi }}</td>
+                                <td class="text-center">-</td>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr v-for="m in modalSampleProduction" :key="m.date">
+                                <td class="text-center">{{ m.date ?? '-' }}</td>
+                                <td class="text-center">{{ m.target ?? '-' }}</td>
+                                <td class="text-center">{{ m.achievement ?? '-' }}</td>
+                                <td class="text-center">{{ m.avg_smv ?? '-' }}</td>
+                                <td class="text-center">{{ m.mp ?? '-' }}</td>
+                                <td class="text-center">{{ m.output_person ?? '-' }}</td>
+                                <td class="text-center">{{ m.wh ?? '-' }}</td>
+                                <td class="text-center">{{ m.effi ?? '-' }}</td>
+                                <td class="text-center">{{ m.remarks ?? '-' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-end mt-3">
+                    <button class="btn btn-danger" @click="closeSampleProductionPopup">Close</button>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 
@@ -288,7 +369,9 @@ export default {
             monthDays: [],
             todayDay: new Date().getDate(),
             showPopup: false,
+            showSampleProductionPopup: false,
             modalData: [],
+            modalSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
             popupType: '' // 'day', 'week', 'summary', 'grand'
@@ -469,7 +552,32 @@ export default {
             });
 
             return total;
-        }
+        },
+        totalRow() {
+            const data = this.modalSampleProduction;
+
+            const sum = (field) =>
+                parseFloat(
+                    data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0)
+                        .toFixed(2)
+                );
+
+            const avg = (field) =>
+                data.length
+                    ? parseFloat((sum(field) / data.length).toFixed(2))
+                    : 0;
+
+            return {
+                sum_target: sum("target"),
+                sum_achievement: sum("achievement"),
+                sum_mp: sum("mp"),
+                sum_output_person: sum("output_person"),
+                sum_wh: sum("wh"),
+
+                avg_smv: sum("avg_smv"),
+                avg_effi: sum("effi")
+            };
+        },
     },
 
     methods: {
@@ -576,6 +684,44 @@ export default {
             }
         },
 
+        async openMonthDetails(unit_id, buyer = null, month) {
+            this.popupType = 'unit';
+            this.popupTitle = `Month Wise Details`;
+            this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/month-wise-details",
+                    { params: { unit_id, buyer, month } }
+                );
+                this.modalData = res.data.data;
+                this.showPopup = true;
+            } catch (error) {
+                console.error("Error fetching unit details:", error);
+                alert("Failed to load unit details");
+            }
+
+        },
+
+        async openSampleProductionDetails(unit_id, month) {
+            this.popupType = 'unit';
+            this.popupTitle = `Daily Sample Production`;
+            this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/daily-sample-production",
+                    { params: { unit_id, month } }
+                );
+                this.modalSampleProduction = res.data.data;
+                this.showSampleProductionPopup = true;
+            } catch (error) {
+                console.error("Error fetching unit details:", error);
+                alert("Failed to load unit details");
+            }
+
+        },
+
         getUnitName(unitId) {
             const unit = this.groupedByUnit.find(u => u.unit_id === unitId);
             return unit ? unit.unit_name : 'Unknown Unit';
@@ -589,6 +735,14 @@ export default {
         closePopup() {
             this.showPopup = false;
             this.modalData = [];
+            this.popupTitle = '';
+            this.popupSubtitle = '';
+            this.popupType = '';
+        },
+
+        closeSampleProductionPopup() {
+            this.showSampleProductionPopup = false;
+            this.modalSampleProduction = [];
             this.popupTitle = '';
             this.popupSubtitle = '';
             this.popupType = '';
@@ -830,7 +984,77 @@ export default {
             }
 
             XLSX.writeFile(wb, `${filename}.xlsx`);
+        },
+        exportProductionPopupToExcel() {
+            if (this.modalSampleProduction.length === 0) {
+                alert("No data to export");
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const excelData = [];
+
+            // ===== Title =====
+            excelData.push([this.popupTitle]);
+            if (this.popupSubtitle) {
+                excelData.push([this.popupSubtitle]);
+            }
+            excelData.push([]);
+
+            // ===== Header Row =====
+            const headers = [
+                "Date",
+                "Target",
+                "Achievement",
+                "AVG SMV",
+                "MP",
+                "Output/Person",
+                "WH",
+                "Effi",
+                "Remarks",
+            ];
+            excelData.push(headers);
+
+            // ===== Total Row =====
+            const t = this.totalRow; // using computed
+
+            excelData.push([
+                "TOTAL",
+                t.sum_target,
+                t.sum_achievement,
+                t.avg_smv,
+                t.sum_mp,
+                t.sum_output_person,
+                t.sum_wh,
+                t.avg_effi,
+                "-", // remarks
+            ]);
+
+            // ===== Data Rows =====
+            this.modalSampleProduction.forEach(row => {
+                excelData.push([
+                    row.date ?? "-",
+                    row.target ?? "-",
+                    row.achievement ?? "-",
+                    row.avg_smv ?? "-",
+                    row.mp ?? "-",
+                    row.output_person ?? "-",
+                    row.wh ?? "-",
+                    row.effi ?? "-",
+                    row.remarks ?? "-",
+                ]);
+            });
+
+            // Convert array → sheet
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+            // Add sheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, "Daily Production");
+
+            // Save Excel file
+            XLSX.writeFile(wb, "Daily_Sample_Production.xlsx");
         }
+
     }
 };
 </script>

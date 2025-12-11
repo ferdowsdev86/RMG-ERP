@@ -254,6 +254,195 @@ class sampleRequisitionController extends Controller
             'data' => $data
         ]);
     }
+
+    public function monthWiseDetails(Request $request)
+    {
+        $unitId = $request->unit_id;       // single unit
+        $buyer  = $request->buyer;
+        $monthYear = $request->month;      // example: "2025-12"
+
+        if (!$unitId || !$monthYear) {
+            return response()->json(['message' => 'unit_id and month required'], 422);
+        }
+
+        // Convert month → start & end dates
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));
+
+        // ------- color mapping -------
+        $colors = collect(material_color_by_id())
+            ->mapWithKeys(function ($item) {
+                $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
+                return [$item->clr_id => $label];
+            });
+
+        // ------- fetch records -------
+        $records = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.*',
+                'hu.hr_unit_short_name',
+                'mb.b_shortname',
+                'mst.sample_name',
+                'ms.stl_no'
+            )
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->when($buyer, function($q) use ($buyer){
+            return $q->where('msr.buyer', $buyer);
+            }) 
+            ->orderBy('msr.hr_unit_id', 'asc')
+            ->orderBy('msr.buyer', 'asc')
+            ->orderBy('msr.required_date', 'asc')
+            ->get();
+
+        // ------- transform color & size -------
+        $records->transform(function ($q) use ($colors) {
+
+            // COLOR
+            if (!empty($q->color)) {
+                $decoded = json_decode($q->color, true);
+                $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
+                    ? $decoded
+                    : [$q->color];
+
+                $q->color = collect($values)
+                    ->map(fn($v) => $colors[$v] ?? null)
+                    ->filter()
+                    ->implode(', ');
+            }
+
+            // SIZE
+            if (!empty($q->size)) {
+                $decodedSize = json_decode($q->size, true);
+
+                if(json_last_error() === JSON_ERROR_NONE && is_array($decodedSize)){
+                    $q->size = collect($decodedSize)
+                        ->map(function($item){
+                            $name = $item['name'] ?? '';
+                            $qty  = $item['size_qty'] ?? '';
+                            return trim("$name - $qty", "-");
+                        })
+                        ->filter()
+                        ->implode(', ');
+                }
+            }
+
+            return $q;
+        });
+
+        return response()->json([
+            'unit_id' => $unitId,
+            'month' => $monthYear,
+            'data' => $records
+        ]);
+    }
+
+    public function dailySampleProduction(Request $request)
+    {
+        $unitId = $request->unit_id;
+        $monthYear = $request->month;
+
+        if (!$unitId || !$monthYear) {
+            return response()->json(['message' => 'unit_id and month required'], 422);
+        }
+
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));
+
+        // ---- Fetch sample requisition records for SMV data ----
+        $msrRecords = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.req_id',
+                'msr.required_date',
+                'ms.stl_smv'
+            )
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->whereNotNull('ms.stl_smv')
+            ->where('ms.stl_smv', '>', 0)
+            ->orderBy('msr.required_date', 'asc')
+            ->get();
+        
+        // dd($msrRecords);
+
+        // ---- Fetch sample requisition stage records for achievement/qty data ----
+        $msrsRecords = DB::table('mr_sample_requisition_stage as msrs')
+            ->select(
+                'msrs.requisition_id',
+                'msrs.action_date',
+                'msrs.qty'
+            )
+            ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
+            ->whereBetween('msrs.action_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->where('msrs.stage', "Buyer Submission")
+            ->where('msrs.qty', '>', 0)
+            ->orderBy('msrs.action_date', 'asc')
+            ->get();
+        
+        // dd($msrsRecords);
+
+        // ---- Generate all dates of the month ----
+        $allDates = [];
+        $current = new DateTime($startDate);
+        $end = new DateTime($endDate);
+
+        while ($current <= $end) {
+            $allDates[] = $current->format('Y-m-d');
+            $current->modify('+1 day');
+        }
+
+        // ---- Group SMV records by required_date ----
+        $smvByDate = $msrRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->required_date));
+        });
+
+        // ---- Group achievement records by action_date ----
+        $achievementByDate = $msrsRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->action_date));
+        });
+
+        // ---- Build final dataset ----
+        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate) {
+            // Get SMV data for this date
+            $smvItems = $smvByDate->get($date, collect());
+            
+            // Get achievement data for this date
+            $achievementItems = $achievementByDate->get($date, collect());
+
+            // Calculate average SMV
+            $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
+
+            // Calculate average achievement (qty)
+            $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
+            $achievement = $filteredQty->count() > 0 ? round($filteredQty->avg(), 2) : 0;
+
+            return [
+                'date'          => date('d-M', strtotime($date)),
+                'target'        => 0,
+                'achievement'   => $achievement,
+                'avg_smv'       => $avgSmv,
+                'mp'            => 0,
+                'output_person' => 0,
+                'wh'            => 0,
+                'effi'          => 0,
+                'remarks'       => null
+            ];
+        })->values();
+
+        return response()->json([
+            'unit_id' => $unitId,
+            'month'   => $monthYear,
+            'data'    => $grouped
+        ]);
+    }
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

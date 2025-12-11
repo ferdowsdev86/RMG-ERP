@@ -1192,10 +1192,13 @@ class sampleRequisitionController extends Controller
                 }
                 // if new sample
                 if(isset($row['new_sample']) && $row['new_sample']){
-                    $sample = SampleType::firstOrCreate(
+                    $sample = SampleType::updateOrCreate(
                         [
                             'sample_name' => $row['new_sample_name'],
-                            'b_id' => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                            'b_id'        => $row['mr_buyer_b_id'] ?? $req['buyer_id'],
+                        ],
+                        [
+                            'status' => 2
                         ]
                     );
 
@@ -1813,7 +1816,9 @@ class sampleRequisitionController extends Controller
         if($request->export == 'excel'){
             $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-            $colors = 
+            $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+            $articals = collect(article_by_id())->pluck('art_name', 'id');
+            // $colors = 
             $filename = 'Sample-List.xlsx';
             $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
@@ -1825,11 +1830,12 @@ class sampleRequisitionController extends Controller
                     $values = (json_last_error() === JSON_ERROR_NONE && is_array($decoded))
                         ? $decoded
                         : [$row->color];
-
+                    // dd($colorsMap);
                     $color = collect($values)
                         ->map(fn($v) => $colorsMap[$v] ?? null)
                         ->filter()                 // remove nulls / unknown keys
                         ->implode(', ');
+                    // dd($color);
                 }
 
                 return [
@@ -1839,6 +1845,10 @@ class sampleRequisitionController extends Controller
                     'Sample Category' => $row->requisition_type,
                     'Sample Type' => $row->sample_name,
                     'Order No' => $row->order_code,
+                    'Fa Code' => $row->fa_code,
+                    'Good/Better' => $row->good_better,
+                    'Supplier' => $supplier[$row->supplier]??null,
+                    'Article' => $articals[$row->artical]??null,
                     'Style' => $row->stl_no,
                     'Color' => $color,
                     'Requisition Date' => $row->requisition_date,

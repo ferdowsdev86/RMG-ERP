@@ -29,6 +29,8 @@ use App\Services\StoreInventory\MonthlyTransactionService;
 use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
 use App\Models\StoreInventory\Headcut as StoreInventoryHeadcut;
 use App\Services\StoreInventory\HeadCut;
+use App\Models\StoreInventory\Headcut as HeadcutModel;
+use PhpParser\Node\Expr\Cast\Object_;
 use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
 class ReportBuilderController extends Controller
@@ -478,6 +480,165 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function getHeadcutRollDetails(Request $request)
+    {
+        try {
+            if (!$request->has('fcrs')) {
+                throw new UserDisplayableException("Roll information required!");
+            }
+
+            $fcrIds = explode(', ', $request->fcrs);
+
+            $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                        ->select(
+                            "g.id as gate_in_id",
+                            "f.roll_no", 
+                            "f.sup_roll_no",
+                            DB::raw("COALESCE(o1.order_code, o2.order_code) as order_code"),
+                            DB::raw("TRIM(
+                                CONCAT(
+                                    c.clr_name,
+                                    IF(
+                                        NULLIF(TRIM(c.clr_addt_name), '') IS NOT NULL,
+                                        CONCAT(' | ', c.clr_addt_name),
+                                        ''
+                                    )
+                                )
+                            ) AS color"),
+                            "a.art_name as article",
+                            "i.item_name as item",
+                            "f.inv_yds as yds",
+                            "g.challan_no as challan",
+                            "g.package",
+                            "g.receive_date",
+                            DB::raw("DATEDIFF(CURDATE(), g.receive_date) AS aging"),
+                        )
+                        ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "f.gi_id")
+                        ->leftJoin("mr_order_entry as o1", "o1.order_id", "f.order_id")
+                        ->leftJoin("mr_order_entry as o2", "o2.order_id", "f.gi_order_id")
+                        ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
+                        ->leftJoin("mr_article as a", "a.id", "f.art_id")
+                        ->leftJoin("mr_cat_item as i", "i.id", "f.item_id")
+                        ->whereIn("f.id", explode(', ', $request->fcrs))
+                        ->get();
+
+            $gateInIds = $data->pluck("gate_in_id")->unique()->values()->toArray();
+
+            $headcut = HeadcutModel::whereHasFcr($request->fcrs)->get();//->first();
+            if ($headcut->count() == 1)
+            {
+                $headcut = $headcut->first();
+            } else {
+                $headcut = (Object) [
+                    'headcut_date' => implode(', ', $headcut->pluck('headcut_date')->toArray()),
+                    'table' => implode(', ', $headcut->pluck('table')->toArray()),
+                    'time_slot' => implode(', ', $headcut->pluck('time_slot')->toArray()),
+                    'target' => implode(', ', $headcut->pluck('target')->toArray()),
+                    'remarks' => implode(', ', null_clean_array($headcut->pluck('remarks')->toArray()))
+                ];
+            }
+
+            $buyers     = buyer_by_id();           // id => buyer object
+            $suppliers  = supplier_by_id();        // id => supplier object
+            $articles   = article_by_id();         // id => article object
+            $styles     = style_by_id();
+            // dd($styles);
+
+            $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+
+            $fabrics       = $FPIItems[McatItem::ITEM_FABRIC]       ?? []; // Fabric
+            $pocketings    = $FPIItems[McatItem::ITEM_POCKETING]    ?? []; // Pocketing
+            $interlinings  = $FPIItems[McatItem::ITEM_INTERLINING]  ?? []; // Interlining
+
+            // $this->items = array_merge($this->fabrics, $this->pocketings, $this->interlinings);
+
+            // Get fabric/pocketing/interlining IDs from controller (cached in constructor)
+            $fabrics      = $fabrics;
+            $pocketings   = $pocketings;
+            $interlinings = $interlinings;
+
+            $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                ->select([
+                    DB::raw("
+                        CASE 
+                            WHEN f.item_id IN (" . implode(',', $fabrics) . ") THEN 'Fabric'
+                            WHEN f.item_id IN (" . implode(',', $pocketings) . ") THEN 'Pocketing' 
+                            WHEN f.item_id IN (" . implode(',', $interlinings) . ") THEN 'Interlining'
+                            ELSE 'Other'
+                        END as item_type
+                    "),
+                    DB::raw("COALESCE(b.b_shortname, '') as buyer_name"),
+                    DB::raw("COALESCE(s.stl_no, '') as style_no"),
+                    DB::raw("COALESCE(a.art_name, '') as article_name"),
+                    'gi.package',
+
+                    DB::raw('COUNT(*) as total_rolls'),
+                    DB::raw('SUM(COALESCE(f.act_yds, f.inv_yds, 0)) as total_yards'),
+
+                    DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN 1 ELSE 0 END) as headcut_rolls'),
+                    DB::raw('SUM(CASE WHEN f.is_headcut = 1 THEN COALESCE(f.act_yds, f.inv_yds, 0) ELSE 0 END) as headcut_yards'),
+                ])
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
+                ->leftJoin('mr_buyer as b', 'b.b_id', '=', 'gi.mr_buyer_b_id')
+                ->leftJoin('mr_article as a', 'a.id', '=', 'f.art_id')
+                ->leftJoin('mr_style as s', function ($join) {
+                    $join->on('s.stl_id', '=', DB::raw('COALESCE(
+                        (SELECT mr_style_stl_id FROM mr_order_entry WHERE order_id = f.order_id LIMIT 1),
+                        (SELECT mr_style_stl_id FROM mr_order_entry WHERE order_id = f.gi_order_id LIMIT 1),
+                        0
+                    )'));
+                })
+                ->whereIn('gi.id', $gateInIds)
+                ->groupBy('item_type', 'buyer_name', 'style_no', 'article_name', 'gi.package')
+                ->get()
+                ->map(function ($row) use ($headcut) {
+                    // dd($headcut->time_slot, $headcut->target, $headcut->remarks);
+                    $achieve = $row->headcut_rolls;
+                    $short_excess = $row->total_rolls - $achieve;
+
+                    return [
+                        'item'         => $row->item_type,
+                        'buyer'        => $row->buyer_name,
+                        'style'        => $row->style_no,
+                        'article'      => $row->article_name,
+                        'package'      => $row->package,
+
+                        'time_slot'    => $headcut->time_slot ?? '',
+                        'target'       => $headcut->target ?? 0,
+                        'achieve'      => $achieve,
+                        'headcut_yds' => round($row->headcut_yards, 2),
+                        'short_excess' => $short_excess,
+                        'remarks'      => $headcut->remarks ?? '',
+                    ];
+                });
+                
+            $summary = [
+                'item' => implode(', ', $packageDetails->pluck('item')->unique()->values()->toArray()),
+                'buyer' => implode(', ', $packageDetails->pluck('buyer')->unique()->values()->toArray()),
+                'style' => implode(', ', $packageDetails->pluck('style')->unique()->values()->toArray()),
+                'article' => implode(', ', $packageDetails->pluck('article')->unique()->values()->toArray()),
+                'package' => implode(', ', $packageDetails->pluck('package')->unique()->values()->toArray()),
+                'time_slot' => implode(', ', $packageDetails->pluck('time_slot')->unique()->values()->toArray()),
+                'target' => stristr($headcut->target, ",") 
+                    ? $headcut->target 
+                    : ($headcut->target != '' ? $packageDetails->sum('target') : '-'),
+                'achieve' => $packageDetails->sum('achieve'),
+                'headcut_yds' => $packageDetails->sum('headcut_yds'),
+                'short_excess' => stristr($headcut->target, ",") 
+                    ? '-' 
+                    : ($headcut->target != '' ? $packageDetails->sum('achieve') - $packageDetails->sum('target') : '-'),
+                'remarks' => implode(', ', $packageDetails->pluck('remarks')->unique()->values()->toArray()),
+            ];
+
+            return response()->json([
+                'summary' => $summary,
+                'details' => $data,
+            ]);
+        } catch (Exception $exception) {
+            return response()->json(["status" => "error", "message" => $exception->getMessage()], 400);
+        }
     }
 
     public function setBulkHeadcutTarget(Request $request)

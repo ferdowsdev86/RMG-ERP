@@ -267,12 +267,155 @@
               </div>
           </div>
       </div>
-  </div>
+    </div>
+
+    <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
+      <div class="modal-dialog modal-lg right-modal-width" role="document" >
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row w-100">
+                    <div class="col-md-4 d-flex">
+                        <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                        <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                          Headcut Rolls
+                        </h5>
+                        
+                        &nbsp; &nbsp; &nbsp;
+                        <button type="button" class="btn btn-xs btn-success hidden-print"
+                            @click="headcutRollDownload" data-toggle="tooltip" data-placement="top"
+                            title="Download Details" data-original-title="Excel Download"
+                            style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
+                    </div>
+                    <div class="col-4 p-0 text-center">
+
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-end">
+                        <div>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                            <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body" style="padding-top: 0;">
+                <div class="h-min-400">
+                  <div class="modal-content-result" id="content-result-common">
+                    <div v-if="roll_info.loading" class="animationLoading">
+                        <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                    </div>
+                    <div v-else class="item_section">
+                        <div class="panel">
+                            <div class="panel-body pl-0 pr-0" style="position: relative;">
+                                <div class="table-responsive">
+                                    <table v-if="headcutRolls.summary != undefined" class="table table-borderless" border="1">
+                                      <tr>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Item:</b> {{ headcutRolls.summary.item }}
+                                        </td>
+                                        <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                            <b>Buyer:</b> {{ headcutRolls.summary.buyer }}
+                                        </td>
+                                        <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                            <b>Style:</b> {{ headcutRolls.summary.style }}
+                                        </td>
+                                        <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                            <b>Fabric Article:</b> {{ headcutRolls.summary.article }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Package:</b> {{ headcutRolls.summary.package }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Time Slot:</b> {{ headcutRolls.summary.time_slot }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Target:</b> {{ headcutRolls.summary.target }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Achieve:</b> {{ headcutRolls.summary.achieve }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Headcut Yds.:</b> {{ headcutRolls.summary.headcut_yds }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Short/ Excess:</b> {{ headcutRolls.summary.short_excess }}
+                                        </td>
+                                        <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                            <b>Remarks:</b> {{ headcutRolls.summary.remarks }}
+                                        </td>
+                                      </tr>
+                                    </table>
+
+                                    <table v-if="headcutRolls.details != undefined">
+                                      <thead>
+                                        <tr>
+                                          <th>Serial</th>
+                                          <th>ERP Roll</th>
+                                          <th>Sup Roll</th>
+                                          <th>Order</th>
+                                          <th>Color</th>
+                                          <th>Article</th>
+                                          <th>Item</th>
+                                          <th>Yds.</th>
+                                          <th>Challan</th>
+                                          <th>Package</th>
+                                          <th>Receive Date</th>
+                                          <th>Aging</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr v-if="headcutRolls.details.length > 0" v-for="(roll, r) in headcutRolls.details" :key="r">
+                                          <td>{{ r + 1 }}</td>
+                                          <td>{{ roll.roll_no }}</td>
+                                          <td>{{ roll.sup_roll_no }}</td>
+                                          <td>{{ roll.order_code }}</td>
+                                          <td>{{ roll.color }}</td>
+                                          <td>{{ roll.article }}</td>
+                                          <td>{{ roll.item }}</td>
+                                          <td>{{ roll.yds }}</td>
+                                          <td>{{ roll.challan }}</td>
+                                          <td>{{ roll.package }}</td>
+                                          <td>{{ roll.receive_date }}</td>
+                                          <td>{{ roll.aging }}</td>
+                                        </tr>
+                                        <tr v-else>
+                                          <th colspan="11" class="text-center">No Roll Found!</th>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                    
+                                    <!--  -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                
+                <div style="display: flex; justify-content: center;">
+
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    
+                </div>
+              
+            </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 </template>
 
 <script>
+import { head } from 'lodash';
 import { utils, writeFile } from 'xlsx'
 
 export default {
@@ -295,6 +438,22 @@ export default {
       all_target: {
         1 : null,
         2 : null,
+      },
+      headcutRolls: {
+        summary: {
+          item: null,
+          buyer: null,
+          style: null,
+          article: null,
+          package: null,
+          time_slot: null,
+          target: null,
+          achieve: null,
+          headcut_yds: null,
+          short_excess: null,
+          remarks: null
+        },
+        details: [],
       }
     }
   },
@@ -321,6 +480,17 @@ export default {
     }
   },
   methods: {
+    async getRollDetails(fcrIds) {
+      await axios.get('/store_inventory/get-headcut-roll-details', {
+          fcrs: fcrIds,
+        })
+        .then(res => {
+          this.headcutRolls = res.data;
+
+          $("#right_modal_common").modal('show');
+        })
+      
+    },
     async updateTableTarget (tableId) {
       this.currentDateTables[tableId].map(item => {
         item.target_roll = this.all_target[tableId]

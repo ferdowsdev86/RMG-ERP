@@ -82,6 +82,17 @@ class Headcut extends Model
         $this->attributes['fcr_ids'] = json_encode($array);
     }
 
+    public function scopeWhereHasFcr($query, $fcrIds)
+    {
+        $ids = is_array($fcrIds) ? $fcrIds : array_map('intval', array_filter(explode(',', $fcrIds)));
+
+        return $query->where(function ($q) use ($ids) {
+            foreach ($ids as $id) {
+                $q->orWhereJsonContains('fcr_ids', $id);
+            }
+        });
+    }
+
     /**
      * Scope: Get records for Table 1
      */

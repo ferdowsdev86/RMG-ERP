@@ -421,7 +421,7 @@ class sampleRequisitionController extends Controller
 
             // Calculate average achievement (qty)
             $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
-            $achievement = $filteredQty->count() > 0 ? round($filteredQty->avg(), 2) : 0;
+            $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
 
             return [
                 'date'          => date('d-M', strtotime($date)),

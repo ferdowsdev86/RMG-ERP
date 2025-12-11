@@ -70,7 +70,7 @@
                                 </th>
                                 <!-- Week Total columns -->
                                 <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
-                                }} Total
+                                    }} Total
                                 </th>
                             </template>
                         </tr>
@@ -102,10 +102,10 @@
                                 <td class="sticky-col col-2 text-center">{{ row.buyer_short }}</td>
                                 <td class="sticky-col col-3 text-center cursor-pointer"
                                     @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
-                                    row.totalQuantity }}</td>
+                                        row.totalQuantity }}</td>
                                 <td class="sticky-col col-4 text-center cursor-pointer"
                                     @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
-                                    row.totalDelivery }}</td>
+                                        row.totalDelivery }}</td>
 
                                 <!-- Day-wise data -->
                                 <template v-for="(week, weekIndex) in weekGroups">
@@ -557,10 +557,15 @@ export default {
             const data = this.modalSampleProduction;
 
             const sum = (field) =>
-                data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0);
+                parseFloat(
+                    data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0)
+                        .toFixed(2)
+                );
 
             const avg = (field) =>
-                data.length ? (sum(field) / data.length).toFixed(2) : "-";
+                data.length
+                    ? parseFloat((sum(field) / data.length).toFixed(2))
+                    : 0;
 
             return {
                 sum_target: sum("target"),
@@ -568,8 +573,9 @@ export default {
                 sum_mp: sum("mp"),
                 sum_output_person: sum("output_person"),
                 sum_wh: sum("wh"),
+
                 avg_smv: sum("avg_smv"),
-                avg_effi: sum("effi"),
+                avg_effi: sum("effi")
             };
         },
     },

@@ -143,7 +143,7 @@
                     @if($user->can('Sample Requisition'))
                         <li class="@if($segment2 == 'dashboard' && $segment3=='dashboard') active @endif">
                             <a href="{{ url('merch/sample/dashboard') }}">
-                                <i class="las la-book-medical"></i> Dashboard
+                                <i class="las la-home"></i> Dashboard
                             </a>
                         </li>
                     @endif

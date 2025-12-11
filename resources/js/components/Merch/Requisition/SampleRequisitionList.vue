@@ -458,19 +458,26 @@
                                       <!-- <th>SL</th> -->
                                       <th>Stage</th>
                                       <th>Status</th>
-                                      <th>Date</th>
+                                      <th>Last Updated</th>
+                                      <th>Qty</th>
                                       <th>Action By</th>
                                       <th>Details</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     <template  v-for="(stage, idx) in stagesArray">
-                                    <tr :key="stage.key"  class="text-center" v-if="['Material Collection','Goods Collection','Pattern Collection', 'Sewing','Buyer Submission'].includes(stage.name)">
+                                    <tr :key="stage.key"  class="text-center">
                                       <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
                                       <td class="font-weight-bold text-center">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
                                       <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
                                       <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
-                                      <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.history?.[0].name || '-') }}</td>
+                                      <td class="font-weight-bold text-center">
+                                        <template v-if="['Sewing Completed','Buyer Submission'].includes(stage.name)">
+                                          {{ stage.qty || 0 }}
+                                        </template>
+                                        <template v-else> - </template>
+                                      </td>
+                                      <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
                                       <td class="font-weight-bold text-center">
                                         <template v-if="stage.value !== null && stage.value !== undefined" class="row">
                                           {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
@@ -927,7 +934,7 @@ export default {
           if(response.data.type == 'success') {
             this.modalView = false;
             this.btnLoader = false;
-            this.$refs.inside.refreshTable();
+            this.$refs.inside.updateInside(this.updateField.req_id, response.data.value);
             this.updateField = {
               stage: "",
               delivery_qty: 0,

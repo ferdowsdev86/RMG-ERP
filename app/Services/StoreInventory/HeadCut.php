@@ -260,7 +260,9 @@ class HeadCut
         $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
                 DB::raw('DATE(f.headcut_date) as headcutdate'),
-                // 'f.time_slot',
+                DB::raw("GROUP_CONCAT(DISTINCT CASE WHEN f.is_headcut = 1 AND f.headcut_date BETWEEN '$fromDate' AND '$toDate' THEN f.id END SEPARATOR ', ') AS headcut_fcr_ids"),
+    
+                DB::raw("GROUP_CONCAT(DISTINCT CASE WHEN f.is_headcut = 0 THEN f.id END SEPARATOR ', ') AS non_headcut_fcr_ids"),
                 'gi.challan_no',
                 'gi.receive_date',
                 'gi.package',

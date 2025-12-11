@@ -69,10 +69,10 @@
                           <td>{{ pkg.order_code ? pkg.order_code : '-' }}</td>
                           <td>{{ pkg.article }}</td>
                           <td class="text-center">{{ pkg.package }}</td>
-                          <td class="text-center achieve">{{ pkg.headcut_rolls }}</td>
-                          <td class="text-center achieve">{{ formatYards(pkg.headcut_yards) }}</td>
-                          <td class="text-center pending">{{ pkg.remaining_rolls }}</td>
-                          <td class="text-center pending">{{ formatYards(pkg.remaining_yards) }}</td>
+                          <td class="text-center achieve" style="cursor: pointer;" @click="getRollDetails(pkg.headcut_fcr_ids)">{{ pkg.headcut_rolls }}</td>
+                          <td class="text-center achieve" style="cursor: pointer;" @click="getRollDetails(pkg.headcut_fcr_ids)">{{ formatYards(pkg.headcut_yards) }}</td>
+                          <td class="text-center pending" style="cursor: pointer;" @click="getRollDetails(pkg.non_headcut_fcr_ids)">{{ pkg.remaining_rolls }}</td>
+                          <td class="text-center pending" style="cursor: pointer;" @click="getRollDetails(pkg.non_headcut_fcr_ids)">{{ formatYards(pkg.remaining_yards) }}</td>
                           <td class="text-center priority">{{ pkg.pcd ? formatDate(pkg.pcd) : 'No PCD' }}</td>
                           <td>{{ formatDate(pkg.receive_date) }}</td>
                         </tr>
@@ -152,7 +152,7 @@
                                     {{ formatHourSlotAMPM(hourIndex) }}
                                   </td>
                                   <td class="text-center">{{ getHourDataForTable(tableId, hourIndex).target_roll }}</td>
-                                  <td class="text-center achieve">{{ getHourDataForTable(tableId, hourIndex).achieve_roll }}</td>
+                                  <td class="text-center achieve" style="cursor: pointer;" @click="getRollDetails(getHourDataForTable(tableId, hourIndex).fcr_ids)">{{ getHourDataForTable(tableId, hourIndex).achieve_roll }}</td>
                                   <td class="text-center" 
                                       :class="getExcess(getHourDataForTable(tableId, hourIndex)) > 0 ? 'excess' : 'short'">
                                     {{ getExcess(getHourDataForTable(tableId, hourIndex)) > 0 
@@ -305,13 +305,13 @@
             <div class="modal-body" style="padding-top: 0;">
                 <div class="h-min-400">
                   <div class="modal-content-result" id="content-result-common">
-                    <div v-if="roll_info.loading" class="animationLoading">
+                    <div v-if="loading" class="animationLoading">
                         <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                     </div>
                     <div v-else class="item_section">
                         <div class="panel">
                             <div class="panel-body pl-0 pr-0" style="position: relative;">
-                                <div class="table-responsive">
+                                <div class="table-responsive" id="roll-details">
                                     <table v-if="headcutRolls.summary != undefined" class="table table-borderless" border="1">
                                       <tr>
                                         <td style="text-align: left; font-size: 14px; font-weight: 600;">
@@ -350,7 +350,7 @@
                                       </tr>
                                     </table>
 
-                                    <table v-if="headcutRolls.details != undefined">
+                                    <table class="table table-bordered table-sm" v-if="headcutRolls.details != undefined">
                                       <thead>
                                         <tr>
                                           <th>Serial</th>
@@ -387,8 +387,6 @@
                                         </tr>
                                       </tbody>
                                     </table>
-                                    
-                                    <!--  -->
                                 </div>
                             </div>
                         </div>
@@ -454,7 +452,8 @@ export default {
           remarks: null
         },
         details: [],
-      }
+      },
+      loading: false,
     }
   },
   computed: {
@@ -480,16 +479,87 @@ export default {
     }
   },
   methods: {
+    async headcutRollDownload() {
+      if (!this.headcutRolls?.summary) {
+        alert('No data to export!');
+        return;
+      }
+
+      // Create workbook
+      const wb = utils.book_new();
+
+      // ========== SHEET 1: SUMMARY ==========
+      const summaryData = [
+        ['HEADCUT REPORT SUMMARY', ''],
+        [],
+        ['Item',          this.headcutRolls.summary.item],
+        ['Buyer',         this.headcutRolls.summary.buyer],
+        ['Style',         this.headcutRolls.summary.style],
+        ['Fabric Article',this.headcutRolls.summary.article],
+        ['Package',       this.headcutRolls.summary.package],
+        ['Time Slot',     this.headcutRolls.summary.time_slot],
+        ['Target',        this.headcutRolls.summary.target],
+        ['Achieve',       this.headcutRolls.summary.achieve],
+        ['Headcut Yds.',  this.headcutRolls.summary.headcut_yds],
+        ['Short/Excess',  this.headcutRolls.summary.short_excess],
+        ['Remarks',       this.headcutRolls.summary.remarks],
+      ];
+
+      const wsSummary = utils.aoa_to_sheet(summaryData);
+      
+      // Make first column bold
+      const range = utils.decode_range(wsSummary['!ref']);
+      for (let i = range.s.r; i <= range.e.r; i++) {
+        const cell = wsSummary[utils.encode_cell({ r: i, c: 0 })];
+        if (cell) cell.s = { font: { bold: true } };
+      }
+
+      wsSummary['!cols'] = [{ wch: 18 }, { wch: 40 }];
+      utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+      // ========== SHEET 2: ROLL DETAILS ==========
+      const detailsData = (this.headcutRolls.details || []).map((roll, i) => ({
+        'S/No': i + 1,
+        'ERP Roll': roll.roll_no,
+        'Sup Roll': roll.sup_roll_no,
+        'Order': roll.order_code,
+        'Color': roll.color,
+        'Article': roll.article,
+        'Item': roll.item,
+        'Yds.': roll.yds,
+        'Challan': roll.challan,
+        'Package': roll.package,
+        'Receive Date': roll.receive_date,
+        'Aging': roll.aging,
+      }));
+
+      const wsDetails = utils.json_to_sheet(detailsData);
+      wsDetails['!cols'] = [
+        { wch: 6 }, { wch: 16 }, { wch: 16 }, { wch: 14 },
+        { wch: 22 }, { wch: 28 }, { wch: 12 }, { wch: 10 },
+        { wch: 12 }, { wch: 10 }, { wch: 15 }, { wch: 10 }
+      ];
+
+      utils.book_append_sheet(wb, wsDetails, 'Roll Details');
+
+      // Generate filename
+      const fileName = `Headcut_${this.headcutRolls.summary.package || 'All'}_${new Date().toISOString().slice(0,10)}.xlsx`;
+
+      // Download!
+      writeFile(wb, fileName);
+    },
     async getRollDetails(fcrIds) {
-      await axios.get('/store_inventory/get-headcut-roll-details', {
-          fcrs: fcrIds,
+      $("#right_modal_common").modal('show');
+      this.loading = true;
+      
+      await axios.get('/store_inventory/get-headcut-roll-details', { 
+          params: { fcrs: fcrIds },
         })
         .then(res => {
           this.headcutRolls = res.data;
 
-          $("#right_modal_common").modal('show');
+          this.loading = false;
         })
-      
     },
     async updateTableTarget (tableId) {
       this.currentDateTables[tableId].map(item => {
@@ -987,13 +1057,13 @@ export default {
 <style scoped>
 /* Your original beautiful Excel style — unchanged */
 .excel-workbook { font-family: Calibri, 'Segoe UI', sans-serif; background: #f1f1f1; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin: 20px 0; }
-.excel-tabs { display: flex; background: #2b579a; border-bottom: 1px solid #1f3a6b; flex-wrap: nowrap; overflow-x: auto; }
-.tab-button { padding: 12px 24px; background: #4472c4; color: white; border: none; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; transition: all 0.2s; }
-.tab-button:hover { background: #5b8ed8; }
+.excel-tabs { display: flex; background: #0db4c7; border-bottom: 1px solid #1f3a6b; flex-wrap: nowrap; overflow-x: auto; }
+.tab-button { padding: 12px 24px; background: #089bab; color: white; border: none; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; transition: all 0.2s; }
+.tab-button:hover { background: #65d4e0; }
 .tab-button.active { background: white; color: #1f3a6b; border-top: 3px solid #ffc000; margin-top: -3px; z-index: 10; }
 .excel-sheet { background: white; padding: 10px; }
 .excel-table { width: 100%; border-collapse: collapse; }
-.excel-header th { background: linear-gradient(#4472c4, #2b579a); color: white; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; padding: 14px 10px; border: 1px solid #1f497d; position: sticky; top: 0; z-index: 10; }
+.excel-header th { background: linear-gradient(#089bab, #03616b); color: white; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; padding: 14px 10px; border: 1px solid #1f497d; position: sticky; top: 0; z-index: 10; }
 .table-group-header { background: #e6f0fa !important; }
 .group-title { padding: 16px 20px !important; background: #d0e6ff; color: #1f497d; font-weight: bold; font-size: 15px; border: 1px solid #9fc5f8; position: relative; }
 .group-title .table-name { color: #e67e22; margin-left: 8px; }
@@ -1014,7 +1084,7 @@ i { margin-right: 10px; font-size: 16px; }
 
 /* MERGED TITLE ROW - LOOKS EXACTLY LIKE EXCEL */
 .merged-title-row {
-  background: #D0E6FF !important;
+  background: #c2f3f8 !important;
 }
 
 .merged-title-cell {
@@ -1023,7 +1093,7 @@ i { margin-right: 10px; font-size: 16px; }
   font-size: 15px;
   font-weight: bold;
   color: #1F497D;
-  background: #D0E6FF;
+  background: #c2f3f8;
   /* border: 2px solid #9FC5F8; */
 }
 
@@ -1038,7 +1108,7 @@ i { margin-right: 10px; font-size: 16px; }
 }
 
 .hover-bg:hover {
-    background: #d7e6f9 !important;
+    background: #65d4e0 !important;
 }
 
 /* SCROLLABLE TABLE WRAPPER */
@@ -1060,7 +1130,7 @@ i { margin-right: 10px; font-size: 16px; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(#4472c4, #2b579a) !important;
+  background: linear-gradient(#089bab, #03616b) !important;
 }
 
 /* Optional: Sticky first column (SL) */
@@ -1093,7 +1163,7 @@ i { margin-right: 10px; font-size: 16px; }
   border-radius: 10px;
 }
 .table-scroll-wrapper::-webkit-scrollbar-thumb {
-  background: #4472c4;
+  background: #089bab;
   border-radius: 10px;
 }
 .table-scroll-wrapper::-webkit-scrollbar-corner {

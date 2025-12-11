@@ -100,8 +100,12 @@
                                 </td>
 
                                 <td class="sticky-col col-2 text-center">{{ row.buyer_short }}</td>
-                                <td class="sticky-col col-3 text-center">{{ row.totalQuantity }}</td>
-                                <td class="sticky-col col-4 text-center">{{ row.totalDelivery }}</td>
+                                <td class="sticky-col col-3 text-center cursor-pointer" 
+                                @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)"
+                                >{{ row.totalQuantity }}</td>
+                                <td class="sticky-col col-4 text-center cursor-pointer"
+                                @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)"
+                                >{{ row.totalDelivery }}</td>
 
                                 <!-- Day-wise data -->
                                 <template v-for="(week, weekIndex) in weekGroups">
@@ -132,10 +136,14 @@
                             <!-- Unit Summary Row -->
                             <tr class="summary-row table-success">
                                 <td class="sticky-col-us col-2 text-center table-success font-weight-bold">TOTAL</td>
-                                <td class="sticky-col-us col-3 text-center table-success font-weight-bold">
+                                <td class="sticky-col-us col-3 text-center table-success font-weight-bold cursor-pointer"
+                                @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)"
+                                >
                                     {{ unitBlock.summary.totalQuantity }}
                                 </td>
-                                <td class="sticky-col-us col-4 text-center table-success font-weight-bold">
+                                <td class="sticky-col-us col-4 text-center table-success font-weight-bold cursor-pointer"
+                                @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)"
+                                >
                                     {{ unitBlock.summary.totalDelivery }}
                                 </td>
 
@@ -634,6 +642,25 @@ export default {
                 console.error("Error fetching week details:", error);
                 alert("Failed to load week details");
             }
+        },
+
+        async openMonthDetails(unit_id, buyer=null, month) {
+            this.popupType = 'unit';
+            this.popupTitle = `Month Wise Details`;
+            this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/month-wise-details",
+                    { params: { unit_id, buyer, month } }
+                );
+                this.modalData = res.data.data;
+                this.showPopup = true;
+            } catch (error) {
+                console.error("Error fetching unit details:", error);
+                alert("Failed to load unit details");
+            }
+
         },
 
         async openSampleProductionDetails(unit_id, month) {

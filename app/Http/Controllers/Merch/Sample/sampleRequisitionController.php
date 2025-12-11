@@ -479,12 +479,23 @@ class sampleRequisitionController extends Controller
             ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
             ->whereBetween('msrs.action_date', [$startDate, $endDate])
             ->where('msr.hr_unit_id', $unitId)
-            ->where('msrs.stage', "Buyer Submission")
+            ->where('msrs.stage', "Sewing Completed")
             ->where('msrs.qty', '>', 0)
             ->orderBy('msrs.action_date', 'asc')
             ->get();
         
         // dd($msrsRecords);
+
+        $targetRecords = DB::table('mr_sample_daily_targets as msdt')
+            ->select(
+                'msdt.*',               
+            )
+            ->whereBetween('msdt.target_date', [$startDate, $endDate])
+            ->where('msdt.unit_id', $unitId)
+            ->orderBy('msdt.target_date', 'asc')
+            ->get();
+        
+        // dd($targetRecords);
 
         // ---- Generate all dates of the month ----
         $allDates = [];
@@ -506,8 +517,12 @@ class sampleRequisitionController extends Controller
             return date('Y-m-d', strtotime($item->action_date));
         });
 
+        $targetByDate = $targetRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->target_date));
+        });
+
         // ---- Build final dataset ----
-        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate) {
+        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate) {
             // Get SMV data for this date
             $smvItems = $smvByDate->get($date, collect());
             
@@ -522,18 +537,30 @@ class sampleRequisitionController extends Controller
             $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
             $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
 
+            // Calculate average target (qty)
+            $filteredTarget = $targetByDate->get($date, collect())->pluck('target')->filter(fn($v) => $v > 0);
+            $target = $filteredTarget->count() > 0 ? round($filteredTarget->sum(), 2) : 0;
+
+            // Calculate average MP
+            $filteredMP = $targetByDate->get($date, collect())->pluck('manpower')->filter(fn($v) => $v > 0);
+            $mp = $filteredMP->count() > 0 ? round($filteredMP->sum(), 2) : 0;
+
+            // Calculate average WH
+            $filteredWH = $targetByDate->get($date, collect())->pluck('working_hr')->filter(fn($v) => $v > 0);
+            $wh = $filteredWH->count() > 0 ? round($filteredWH->sum(), 2) : 0;
+
             return [
                 'date'          => date('d-M', strtotime($date)),
-                'target'        => 0,
+                'target'        => $target,
                 'achievement'   => $achievement,
                 'avg_smv'       => $avgSmv,
-                'mp'            => 0,
-                'output_person' => 0,
-                'wh'            => 0,
-                'effi'          => 0,
+                'mp'            => $mp,
+                'wh'            => $wh,
                 'remarks'       => null
             ];
         })->values();
+
+        // dd($grouped);
 
         return response()->json([
             'unit_id' => $unitId,

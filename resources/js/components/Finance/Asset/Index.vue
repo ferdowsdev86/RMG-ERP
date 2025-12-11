@@ -970,7 +970,7 @@ export default {
           </head>
           <body>
             <img src="${qrImg}" />
-            <p style="text-align: center !important; margin-top: 3px !important; font-size: 12px !important; margin-bottom: 0 !important">${code}</p>
+            <p style="text-align: center !important; margin-top: 2px !important; font-size: 14px !important; margin-bottom: 0 !important">${code}</p>
             <script>
               window.onload = function() {
                 window.print();

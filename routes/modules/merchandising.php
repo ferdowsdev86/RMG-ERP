@@ -1251,6 +1251,10 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
     Route::get('/dashboard', 'sampleRequisitionController@index');
+    Route::get('/daily_target', 'sampleRequisitionController@dailyTarget');
+    Route::get('/daily-target-data', 'sampleRequisitionController@dailyTargetData');
+    Route::post('/daily-target-update', 'sampleRequisitionController@dailyTargetCreate');
+    Route::delete('/daily-target-delete/{id}', 'sampleRequisitionController@dailyTargetDelete');
     Route::get('/month-wise-sample-requisition-data', 'sampleRequisitionController@monthWiseData');
     Route::get('/day-wise-details', 'sampleRequisitionController@dayWiseDetails');
     Route::get('/week-wise-details', 'sampleRequisitionController@weekWiseDetails');

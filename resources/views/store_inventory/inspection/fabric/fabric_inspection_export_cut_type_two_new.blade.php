@@ -104,10 +104,10 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         @foreach ($shrinkage_group_data as $s_key => $s_data)
         <tr>
             <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_length') }}</b></td>
             <td style="border: solid; text-align:center;"><b>{{ $s_data->max('avg_shrinkage_length') }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_width') }}</b></td>
+            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_length') }}</b></td>
             <td style="border: solid; text-align:center;"><b>{{ $s_data->max('avg_shrinkage_width') }}</b></td>
+            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_width') }}</b></td>
             <td></td>
             <td></td>
             <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>

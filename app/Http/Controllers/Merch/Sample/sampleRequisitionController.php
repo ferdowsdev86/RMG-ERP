@@ -400,7 +400,7 @@ class sampleRequisitionController extends Controller
             return [
                 'date'          => date('d-M', strtotime($date)),
                 'target'        => 0,
-                'achievement'   => 0,
+                'achievement'   => $items->isNotEmpty() ? round($items->avg('delivery_qty'), 2) : 0,
 
                 // avg values (0 if no records)
                 'avg_smv'       => $items->isNotEmpty() ? round($items->avg('stl_smv'), 2) : 0,

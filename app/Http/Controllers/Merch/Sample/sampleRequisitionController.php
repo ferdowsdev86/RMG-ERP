@@ -1820,7 +1820,7 @@ class sampleRequisitionController extends Controller
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors) {
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {

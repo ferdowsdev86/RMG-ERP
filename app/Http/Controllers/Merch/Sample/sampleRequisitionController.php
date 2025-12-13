@@ -569,6 +569,10 @@ class sampleRequisitionController extends Controller
         ]);
     }
 
+    public function sampleReport(Request $request){
+        return view('merch.sample.sample_report');
+    }
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

@@ -16,7 +16,26 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2 pb-0" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history','file_wise_bank_account']).includes(fields.report_type)">
+                 <div class="pb-0" style="width: 140px;padding-top: 12px;margin: 0 10px;" v-if="fields.report_type === 'export_challan_vs_invoice'">
+                    <div class="form-group has-float-label mb-0">
+                        <label for="unit">Type</label>
+                        <div class="custom-input-div" style="justify-content: flex-start;">
+                            <input type="radio" v-model="fields.type" id="invoice" value="1" @change="setUnitType(1)"> Invoice
+                            <input type="radio" v-model="fields.type" id="challan" value="2" style="margin-left:10px"  @change="setUnitType(2)"> Challan
+                        </div>
+                    </div>
+                </div>
+                 <div class="pb-0" style="width: 140px;padding-top: 12px;margin: 0 10px;" v-if="fields.report_type === 'export_challan_vs_invoice'">
+                    <div class="form-group has-float-label mb-0">
+                        <label for="unit">Unit Type</label>
+                        <div class="custom-input-div" style="justify-content: flex-start;">
+                            <input type="radio" v-model="fields.unit_type" id="contract" value="1" :disabled="Number(fields.type) === 2 ? true  : false"> Contract
+                            <input type="radio" v-model="fields.unit_type" id="factory" value="2" style="margin-left:10px"> Factory
+                        </div>
+                    </div>
+                </div>
+
+                <div class=" pb-0" :class="fields.report_type !== 'export_challan_vs_invoice' ? 'col-md-2' : ''" :style="fields.report_type === 'export_challan_vs_invoice' ? 'width:120px;margin:0 10px;padding-top:12px;': ''" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history','file_wise_bank_account']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -141,7 +160,7 @@
                             :options="Object.values(attributes.months)"
                             placeholder="Choose Month..."
                         ></v-select>
-                        <label for="buyer"> Month </label>
+                        <label for="buyer">Month</label>
                     </div>
                 </div>
                 <div class="col-md-2" v-if="fields.report_type === 'overdue_monitoring'">
@@ -156,6 +175,70 @@
                         <input type="radio" v-model="fields.date_type" name="date_type" value="2"> Invoice
                     </div>
                 </div>
+                <template v-if="fields.report_type === 'export_challan_vs_invoice'">
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label mb-0">
+                            <label for="unit">Ex-Factory Type</label>
+                            <div class="custom-input-div" style="justify-content: flex-start;">
+                                <input type="radio" v-model="fields.date_type" id="year" value="1"> Year
+                                <input type="radio" v-model="fields.date_type" id="month" value="2" style="margin-left:10px"> Month
+                                <input type="radio" v-model="fields.date_type" id="date_range" value="3" style="margin-left:10px"> Date Range
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2"  v-if="Number(fields.date_type) === 1">
+                        <div class="form-group has-float-label mb-0">
+                            <label for="unit">Year</label>
+                            <v-select
+                            v-model="fields.year"
+                            :options="years"
+                            placeholder="Choose Year..."
+                        ></v-select>
+                        <label for="year"> Year </label>
+                            
+                        </div>
+                    </div>
+                    <div class="col-md-2"  v-if="Number(fields.date_type) === 2">
+                        <div class="form-group has-float-label mb-0">
+                            <label for="unit">Month</label>
+                             <div class="custom-input-div" style="width: 250px;">
+                                <div style="position: relative;margin-right: 5px;">
+                                    <input class="form-control text-right" id="from_month" type="month"
+                                        v-model="fields.from_month" :max="current_month"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
+                                    <span class="amount-head">From</span>
+                                </div>
+                                <div style="position: relative;">
+                                    <input class="form-control text-right" id="to_month" type="month"
+                                        v-model="fields.to_month"  :max="current_month"
+                                        style="height: 28px !important;margin-top: 5px;width: 110px;" />
+                                    <span class="amount-head">To</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="width:250px;padding: 10px 10px 0 10px;margin-left: 10px;" v-if="Number(fields.date_type) === 3">
+                        <div class="form-group has-float-label mb-0">
+                            <label>Date Range</label>
+                            <div class="custom-input-div" style="width: 250px;">
+                                <div style="position: relative;margin-right: 5px;">
+                                    <input class="form-control text-right" id="from_shipment_date" type="date"
+                                        v-model="fields.from_date"  :max="current_date"
+                                        style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
+                                    <span class="amount-head">From</span>
+                                </div>
+                                <div style="position: relative;">
+                                    <input class="form-control text-right" id="to_shipment_date" type="date"
+                                        v-model="fields.to_date" :max="current_date"
+                                        style="height: 28px !important;margin-top: 5px;width: 110px;" />
+                                    <span class="amount-head">To</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                
                 <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history','monthly_receivable_payable']).includes(fields.report_type)">
                     <div class="row">
                         <div class="col py-0">
@@ -196,7 +279,7 @@
                         </div>
                     </div>
                 </div>
-                <div :class="GenrtBtnClass">
+                <div :class="GenrtBtnClass" :style="fields.report_type === 'export_challan_vs_invoice' ? 'width: 120px;padding-top: 15px;margin-left: 15px;' : ''">
                     <div class="form-group text-center pull-right mt-0">
                         <button v-if="fields.report_type === 'monthly_receivable_as_per_plan'" type="button" class="btn btn-success" @click="poInvLog()"> <i class="fa fa-cloud-upload"></i> Log</button>
                         <button
@@ -601,8 +684,14 @@ export default {
                 po_ids: [],
                 bl_po_ids: [],
             },
+            years: [],
+            current_date:'',
+            current_month:'',
+            current_year:'',
             fields: {
                 report_type: "sales_contract_monitoring",
+                type:'',
+                unit_type:"",
                 unit_id:"",
                 units:[],
                 buyers:[],
@@ -612,6 +701,9 @@ export default {
                 file_id:[],
                 files:[],
                 bank_id:[],
+                year:'',
+                from_month:'',
+                to_month:'',
                 from_date:'',
                 to_date:'',
                 date_type:1,
@@ -647,10 +739,11 @@ export default {
                 { key: "Receivable VS Shipped", value: "receivable_vs_shipped" },
                 { key: "File Wise Bank Account", value: "file_wise_bank_account" },
                 { key: "Monthly Receivable Vs Payable", value: "monthly_receivable_payable" },
+                { key: "Monthly/Yearly Export Summary", value: "export_challan_vs_invoice" },
             ],
             static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history',
             'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan',
-            'receivable_vs_shipped','file_wise_bank_account','monthly_receivable_payable'],
+            'receivable_vs_shipped','file_wise_bank_account','monthly_receivable_payable','export_challan_vs_invoice'],
             dynamic_layout_reports:[]
         };
     },
@@ -678,13 +771,29 @@ export default {
             }else if((['monthly_receivable_payable']).includes(this.fields.report_type))
             {
                 gnrtBtnClass = 'col-md-4 pb-0';
+            }else if((['export_challan_vs_invoice']).includes(this.fields.report_type))
+            {
+                gnrtBtnClass = 'pb-0';
             }else{
                 gnrtBtnClass = 'col-md-8 pb-0';
             }
             return gnrtBtnClass;
         }
     },
+    created() {
+        this.current_date = moment().format('YYYY-MM-DD');
+        this.current_month = moment().format('YYYY-MM');
+        this.current_year = moment().format('YYYY');
+        const currentYear = new Date().getFullYear();
+        for (let y = 2023; y <= currentYear; y++) {
+            this.years.push(y);
+        }
+    },
     methods: {
+        setUnitType(type)
+        {
+            this.fields.unit_type = Number(type) === 2 ? 2 : 1;
+        },
         openNav(type, category) {
             let flag = 0;
             let set = 0;
@@ -731,6 +840,24 @@ export default {
             if(this.fields.report_type == 'file_wise_bank_account' && this.fields.file_id.length == 0)
             {
                 flag  = false;
+            }
+            if(this.fields.report_type === 'export_challan_vs_invoice')
+            {
+                if(this.fields.date_type === 1 && !this.fields.year)
+                {
+                    $.notify("Please select year","error");
+                    return;
+                }
+                if(this.fields.date_type === 2 && !this.fields.from_month && !this.fields.to_month)
+                {
+                    $.notify("Please select month","error");
+                    return;
+                }
+                if(this.fields.date_type === 3 && !this.fields.from_date && !this.fields.to_date)
+                {
+                    $.notify("Please select date","error");
+                    return;
+                }
             }
             if (flag) {
                 this.reportShow = true;
@@ -820,6 +947,13 @@ export default {
             {
                 this.fields.from_date = moment().startOf('month').format('YYYY-MM-DD');
                 this.fields.to_date = moment().add(2, 'months').endOf('month').format('YYYY-MM-DD');
+
+            }
+            if(this.fields.report_type === 'export_challan_vs_invoice')
+            {
+                this.fields.type = 1;
+                this.fields.unit_type = 1;
+                this.fields.year = moment().format('YYYY');
 
             }
 
@@ -954,6 +1088,29 @@ export default {
                 this.reportChange(this.fields.report_type);
             }
         }
+        if(this.fields.report_type === 'export_challan_vs_invoice')
+        {
+            this.fields.type = this.attributes.input.type ? this.attributes.input.type : 1;
+            this.fields.unit_type = this.attributes.input.unit_type ? this.attributes.input.unit_type : 1;
+            this.fields.unit_id = this.attributes.input.unit_id ? this.attributes.input.unit_id : null;
+            this.fields.buyers = this.attributes.input.buyers ? this.attributes.input.buyers : [];
+            this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : null;
+            if(this.attributes.input.year)
+            {
+                this.fields.year = this.attributes.input.year;
+            }
+            if(this.attributes.input.from_month && this.attributes.input.to_month)
+            {
+                this.fields.from_month = this.attributes.input.from_month;
+                this.fields.to_month = this.attributes.input.to_month;
+            }
+            if(this.attributes.input.from_date && this.attributes.input.to_date)
+            {
+                this.fields.from_date = this.attributes.input.from_date;
+                this.fields.to_date = this.attributes.input.to_date;
+            }
+            this.filter();
+        }
 
         if(this.fields.report_type === 'overdue_monitoring')
         {
@@ -1050,5 +1207,26 @@ export default {
 .table-success > td {
     background-color: #e1f3e9;
     border: 1px solid #d8d8d8;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
+}
+.amount-head{
+    position: absolute;
+    top: -2px;
+    left: 1px !important;
+    height: 15px;
+    width: 30px;
+    background: white;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
 }
 </style>

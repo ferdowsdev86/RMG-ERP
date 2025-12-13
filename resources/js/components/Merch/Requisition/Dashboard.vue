@@ -225,6 +225,8 @@
                         </div>
                         Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}}
                         |
+                        Sewing Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}}
+                        |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
                     </div>
@@ -238,7 +240,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered mt-2 popup-table">
+                    <table class="table table-bordered mt-2">
                         <thead>
                             <tr>
                                 <th class="bg-primary text-center text-white">Sample No</th>
@@ -252,6 +254,7 @@
                                 <th class="bg-primary text-center text-white">Requisition Qty</th>
                                 <th class="bg-primary text-center text-white">Requisition Date</th>
                                 <th class="bg-primary text-center text-white">Required Date</th>
+                                <th class="bg-primary text-center text-white">Sewing Qty</th>
                                 <th class="bg-primary text-center text-white">Delivery Qty</th>
                                 <th class="bg-primary text-center text-white">Delivery Date</th>
                             </tr>
@@ -267,10 +270,11 @@
                                 <td>{{ r.color ? r.color : '-' }}</td>
                                 <td>{{ r.size ? r.size : '-' }}</td>
                                 <td class="text-center">{{ r.quantity ? r.quantity : '-' }}</td>
-                                <td class="text-center">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
-                                <td class="text-center">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center" nowrap>{{ r.requisition_date ? r.requisition_date : '-' }}</td>
+                                <td class="text-center" nowrap>{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
                                 <td class="text-center">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
-                                <td class="text-center">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
+                                <td class="text-center" nowrap>{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -316,7 +320,7 @@
                                 <th class="bg-primary text-center text-white">Remarks</th>
                             </tr>
 
-                            <!-- 🔥 TOTAL ROW ADDED -->
+                            <!-- TOTAL ROW ADDED -->
                             <tr class="bg-light fw-bold">
                                 <td class="text-center">TOTAL</td>
                                 <td class="text-center">{{ totalRow.sum_target }}</td>
@@ -424,7 +428,7 @@ export default {
                 }
                 const day = parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
-                const delivery_qty = Number(item.delivery_qty) || 0;
+                const delivery_qty = Number(item.sewing_qty) || 0;
 
                 rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
                 rows[key].dayDeliveryQty[day] = (rows[key].dayDeliveryQty[day] || 0) + delivery_qty;
@@ -956,7 +960,7 @@ export default {
                     item.quantity || 0,
                     item.requisition_date || '-',
                     item.required_date || '-',
-                    item.delivery_qty || 0,
+                    item.sewing_qty || 0,
                     item.sample_delevary_date || '-'
                 ];
                 excelData.push(row);
@@ -965,7 +969,7 @@ export default {
             // Add summary row
             excelData.push([]);
             const totalReq = this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
-            const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
+            const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
             excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalDel, '', '']);

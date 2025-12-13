@@ -1681,7 +1681,7 @@ class sampleRequisitionController extends Controller
             ->orderBy('mr_product_pallete_name', 'asc')
             ->get();*/
         $data['sizes'] = [];
-
+        $data['form']  = 'create';
         return view("merch/sample/sample_requisition_new", compact('data'));
 
         /*$data["unit"] = collect(unit_by_id())
@@ -1784,32 +1784,24 @@ class sampleRequisitionController extends Controller
                                 ->select("id", "measurement_name", "measurement_short_name")
                                 ->get();
         $data['sizes']        = [];
+        $data['form']         = 'edit';
         
         $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
         
         $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
-        dd($data['info']);
-        $data['unit_id']  = $data['info'];
-        $data['buyer_id'] = '';
-        if(in_array(1, $unitIds)){
-            $data['unit_id'] = '1';
-            $data['buyer_id'] = '68';
-        }elseif(in_array(2, $unitIds)){
-            $data['unit_id'] = '2';
-        }elseif(in_array(3, $unitIds)){
-            $data['unit_id'] = '3';
-        }elseif(in_array(8, $unitIds)){
-            $data['unit_id'] = '8';
-        }
-        if($data['buyer_id'] == '') {
-            $data['buyer_id'] = collect($data["buyers"])->pluck('id')->first()??'';
-        }
 
+        $data['unit_id']  = $data['info']['hr_unit_id'];
+        $data['buyer_id'] = $data['info']['buyer'];
         
-        
-
-        $data['data'] = $this->getRequisitionDetails($req_no, 'edit');
-        
+        $reqData = $this->getRequisitionDetails($req_no, 'edit');
+        $ordIds = collect($reqData)->pluck('order_id')->unique()->values();
+        $stlIds = collect($reqData)->pluck('style')->unique()->values();
+        $supIds = collect($reqData)->pluck('supplier')->unique()->values();
+        dd($ordIds, $stlIds, $supIds);
+        $data['data'] = collect($reqData)->map(function($q){
+            dd($q);
+        });
+        dd($data['data']);
         // return $data['info'];
         return view('merch/sample/sample_requisition_edit_new', compact('data'));
     }

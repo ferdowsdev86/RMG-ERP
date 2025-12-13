@@ -794,15 +794,15 @@ export default {
                     return false;
                   }
               },
-              {
+              /*{
                   label: "Edit",
                   icon: "fa fa-edit",
                   url: row => `production/raw-material/foc-requisitions/edit?rq=${row.req_id}`,
                   target: "_blank",
-                  /*disabled: row => {
+                  disabled: row => {
                     return false;
-                  }*/
-              },
+                  }
+              },*/
               {
                   label: "Status Update",
                   icon: "fa fa-upload",

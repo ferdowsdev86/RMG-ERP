@@ -297,6 +297,7 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -305,6 +306,7 @@ export default {
                         type: "text",
                         key: "target_date",
                         isVisible: true,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -313,6 +315,7 @@ export default {
                         type: "text",
                         key: "unit",
                         isVisible: true,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -321,6 +324,7 @@ export default {
                         type: "text",
                         key: "target",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -329,6 +333,7 @@ export default {
                         type: "text",
                         key: "manpower",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -337,6 +342,7 @@ export default {
                         type: "text",
                         key: "working_hr",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -345,6 +351,7 @@ export default {
                         type: "action",
                         key: "actions",
                         isVisible: true,
+                        isFilter: false,
                         orderable: false,
                         componentName: "action-button",
                         textAlign: 'center'

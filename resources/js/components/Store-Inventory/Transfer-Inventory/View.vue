@@ -169,7 +169,7 @@
                                             <td class="text-center">{{roll.order_code}}</td>
                                             <td class="text-center">{{roll.stl_no}}</td>
                                             <td class="text-center">{{roll.clr_name}}</td>
-                                            <td class="text-center">{{roll.inv_yds}}</td>
+                                            <td class="text-center">{{roll.transfer_qty ?? roll.inv_yds}}</td>
                                         </tr>
                                     </template>
                                     <tr>

@@ -81,7 +81,7 @@
                   <thead class="bg-primary">
                     <tr class="text-center primary-position-sticky fw-bold">
                       <th></th>
-                      <th>Sl</th>
+                      <th>SL</th>
                       <th>Order Code</th>
                       <th>Style</th>
                       <th>Goods Issue Order</th>

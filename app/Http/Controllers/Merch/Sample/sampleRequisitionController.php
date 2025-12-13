@@ -41,9 +41,29 @@ class sampleRequisitionController extends Controller
             'msdt.*', 'hu.hr_unit_short_name as unit')
         ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', 'msdt.unit_id')
         ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where(function ($o) use ($request) {
-                $o->where('msdt.target_date', 'like', "%{$request->search}%");
-            });
+            $q->where('msdt.target_date', 'like', "%{$request->search}%")
+                ->orWhere('hu.hr_unit_short_name', 'LIKE', "%{$request->search}%");
+        })
+        ->when($request->filled('filter'), function ($q) use ($request) {
+            $filter = json_decode($request->filter, true);
+            if ($filter) {
+                foreach ($filter as $name => $value) {
+                    $value = trim($value);
+                    if (!empty($value)) {
+                        switch ($name) {
+                            case 'unit':
+                                $q->where('hu.hr_unit_short_name', 'LIKE', $value);
+                                break;
+                            case 'target_date':
+                                $q->where('msdt.target_date', 'like', "%{$value}%");
+                                break;
+                            default:
+                                $q->where($name, 'like', "%{$value}%");
+                                break;
+                        }
+                    }
+                }
+            }
         });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -109,7 +129,6 @@ class sampleRequisitionController extends Controller
         return response()->json($data);
     }
 
-
     public function dailyTargetDelete($id)
     {
         $data['status']='error';
@@ -135,19 +154,31 @@ class sampleRequisitionController extends Controller
         // Convert "2025-12" → start & end dates
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
+        $sewingSub = DB::table('mr_sample_requisition_stage')
+            ->select('requisition_id', DB::raw('SUM(qty) AS sewing_qty'))
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
             ->select(
+                // 'msr.req_id',
+                // 'msr.quantity',
+                // 'msr.required_date',
                 'msr.*',
                 'hu.hr_unit_short_name',
                 'hu.hr_unit_name',
                 'mb.b_shortname',
                 'mb.b_name',
-                'mst.sample_name'
+                'mst.sample_name',
+                // DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty"),
+                'srs.sewing_qty'
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
+            ->leftJoinSub($sewingSub, 'srs', function ($join) {
+                $join->on('srs.requisition_id', '=', 'msr.req_id');
+            })
             ->whereBetween('msr.required_date', [$startDate, $endDate])
             
             // ---- REQUIRED SORTING ----
@@ -156,7 +187,7 @@ class sampleRequisitionController extends Controller
             ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
 
             ->get();
-
+        // dd($data);
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -186,7 +217,8 @@ class sampleRequisitionController extends Controller
                 'hu.hr_unit_short_name',
                 'mb.b_shortname',
                 'mst.sample_name',
-                'ms.stl_no'
+                'ms.stl_no',
+                DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
@@ -295,7 +327,8 @@ class sampleRequisitionController extends Controller
                 'hu.hr_unit_short_name',
                 'mb.b_shortname',
                 'mst.sample_name',
-                'ms.stl_no'
+                'ms.stl_no',
+                DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
@@ -382,7 +415,8 @@ class sampleRequisitionController extends Controller
                 'hu.hr_unit_short_name',
                 'mb.b_shortname',
                 'mst.sample_name',
-                'ms.stl_no'
+                'ms.stl_no',
+                DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
@@ -1594,9 +1628,9 @@ class sampleRequisitionController extends Controller
         //     ]);
         // }
         // return 3;
-        $data["units"]   = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        $data["units"]  = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                             ->whereIn('hr_unit_id', [1,2,3,10]);
-        $data["colors"]  = DB::table('mr_material_color')
+        $data["colors"] = DB::table('mr_material_color')
                             ->select(
                                 'clr_id as id',
                                 DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
@@ -1605,7 +1639,7 @@ class sampleRequisitionController extends Controller
                             ->whereNotNull('clr_name')
                             ->where('clr_name', '!=', '')
                             ->get();
-        $data["buyers"]   = DB::table('mr_buyer')
+        $data["buyers"] = DB::table('mr_buyer')
                             ->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')
                             ->whereIn(
                                 "b_id", auth()->user()->buyer_permissions()
@@ -1654,7 +1688,7 @@ class sampleRequisitionController extends Controller
 
         return view("merch/sample/sample_requisition_new", compact('data'));
 
-        $data["unit"] = collect(unit_by_id())
+        /*$data["unit"] = collect(unit_by_id())
             ->pluck("hr_unit_name", "hr_unit_id")
             ->toArray();
         $data["buyer"] = collect(buyer_by_id())
@@ -1706,7 +1740,7 @@ class sampleRequisitionController extends Controller
             ->whereIn("spl.as_section_id", ["181", "131", "173"])
             ->pluck("as_name", "associate_id");
 
-        return view("merch/sample/sample_requisition", $data);
+        return view("merch/sample/sample_requisition", $data);*/
     }
 
     // sample requisition list
@@ -1718,30 +1752,68 @@ class sampleRequisitionController extends Controller
     }
 
     //  sample requisition data table query
-    public function editSampleReq($req_no){
-        $data["units"]          = unit_by_id();
-        $data["colors"]         = DB::table('mr_material_color')
-            ->select(
-                'clr_id as id',
-                DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
-                'clr_addt_name as add_name'
-            )
-            ->get();
-        $data["buyers"]         = DB::table('mr_buyer')->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')->get();
-        $data["seasons"]         = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
-        $data["suppliers"]      = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
-        $data["articles"]        = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction')->get();
-        $data["sample_types"]   = DB::table('mr_sample_type')->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
-        $data['sizes'] = DB::table('mr_product_size')
-            ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
-            ->whereNotNull('mr_product_pallete_name')
-            ->where('mr_product_pallete_name', '!=', '-')
-            ->groupBy('mr_product_pallete_name')
-            ->orderBy('mr_product_pallete_name', 'asc')
-            ->get();
+    public function editSampleReq($req_no)
+    {
+        // dd($req_no);
+        $data["units"]        = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                                ->whereIn('hr_unit_id', [1,2,3,10]);
+        $data["colors"]       = DB::table('mr_material_color')
+                                ->select(
+                                    'clr_id as id',
+                                    DB::raw("CONCAT(clr_name, IF(clr_addt_name IS NOT NULL AND clr_addt_name != '', CONCAT(' ', clr_addt_name), '')) as name"),
+                                    'clr_addt_name as add_name'
+                                )
+                                ->whereNotNull('clr_name')
+                                ->where('clr_name', '!=', '')
+                                ->get();
+        $data["buyers"]       = DB::table('mr_buyer')
+                                ->select('b_id as id', 'b_name as name', 'b_shortname as buyer_short_name')
+                                ->whereIn(
+                                    "b_id", auth()->user()->buyer_permissions()
+                                )
+                                ->get();
+        $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
+        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["articles"]     = DB::table('mr_article')
+                                ->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
+        $data["items"]        = DB::table('mr_cat_item')
+                                ->select('id', 'item_name')
+                                ->get();
+        $data["sample_types"] = DB::table('mr_sample_type')
+                                ->where('status', 2)->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data["buyerList"]    = DB::table("mr_buyer")
+                                    ->select("b_id", "b_shortname")
+                                    ->get();
+        $data["uomList"]      = DB::table("uom")
+                                ->select("id", "measurement_name", "measurement_short_name")
+                                ->get();
+        $data['sizes']        = [];
+        
+        $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
+        
+        $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
+        dd($data['info']);
+        $data['unit_id']  = $data['info'];
+        $data['buyer_id'] = '';
+        if(in_array(1, $unitIds)){
+            $data['unit_id'] = '1';
+            $data['buyer_id'] = '68';
+        }elseif(in_array(2, $unitIds)){
+            $data['unit_id'] = '2';
+        }elseif(in_array(3, $unitIds)){
+            $data['unit_id'] = '3';
+        }elseif(in_array(8, $unitIds)){
+            $data['unit_id'] = '8';
+        }
+        if($data['buyer_id'] == '') {
+            $data['buyer_id'] = collect($data["buyers"])->pluck('id')->first()??'';
+        }
+
+        
+        
 
         $data['data'] = $this->getRequisitionDetails($req_no, 'edit');
-        $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
+        
         // return $data['info'];
         return view('merch/sample/sample_requisition_edit_new', compact('data'));
     }

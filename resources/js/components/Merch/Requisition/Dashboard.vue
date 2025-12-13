@@ -339,7 +339,7 @@
                                 <td class="text-center">{{ m.mp ?? '-' }}</td>
                                 <td class="text-center">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
                                 <td class="text-center">{{ m.wh ?? '-' }}</td>
-                                <td class="text-center">{{ m.wh > 0 ? (((m.avg_smv * m.achievement) / m.wh) *
+                                <td class="text-center">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) / ((m.wh * m.mp)*60)) *
                                     100).toFixed(2) :
                                     '-' }}</td>
                                 <td class="text-center">{{ m.remarks ?? '-' }}</td>
@@ -581,8 +581,8 @@ export default {
                 avg_effi: parseFloat(
                     data.reduce((acc, row) => {
                         return acc +
-                            (row.wh > 0
-                                ? ((row.avg_smv * row.achievement) / row.wh) * 100
+                            (row.wh > 0 && row.mp > 0
+                                ? ((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100
                                 : 0);
                     }, 0).toFixed(2)
                 ),
@@ -768,7 +768,7 @@ export default {
                 const todayCol = this.$refs.todayCol?.[0];
 
                 if (wrapper && todayCol) {
-                    const offset = todayCol.offsetLeft - 380;
+                    const offset = todayCol.offsetLeft - 390;
                     wrapper.scrollTo({ left: offset, behavior: "smooth" });
                 }
             });
@@ -1054,7 +1054,7 @@ export default {
                     row.mp ?? "-",
                     row.mp > 0 ? (row.achievement / row.mp).toFixed(2) : "-",
                     row.wh ?? "-",
-                    row.wh > 0 ? (((row.avg_smv * row.achievement) / row.wh) * 100).toFixed(2) : "-",
+                    row.wh > 0 && row.mp > 0 ? (((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100).toFixed(2) : "-",
                     row.remarks ?? "-",
                 ]);
             });

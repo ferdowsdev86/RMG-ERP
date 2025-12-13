@@ -430,11 +430,12 @@ export default {
                     };
                 }
                 const day = parseInt(item.required_date.slice(-2));
+                const sewDay = item.action_date?parseInt(item.action_date.slice(-2)):parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
                 const delivery_qty = Number(item.sewing_qty) || 0;
 
                 rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
-                rows[key].dayDeliveryQty[day] = (rows[key].dayDeliveryQty[day] || 0) + delivery_qty;
+                rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
 
                 rows[key].totalQuantity += quantity;
                 rows[key].totalDelivery += delivery_qty;
@@ -578,14 +579,14 @@ export default {
                 sum_mp: sum("mp"),
                 sum_wh: sum("wh"),
 
-                // 🔥 SUM of output/person (achievement/mp)
+                // SUM of output/person (achievement/mp)
                 sum_output_person: parseFloat(
                     data.reduce((acc, row) => {
                         return acc + (row.mp > 0 ? row.achievement / row.mp : 0);
                     }, 0).toFixed(2)
                 ),
 
-                // 🔥 SUM of effi(%) = sum of row wise (((avg_smv * achievement)/wh)*100)
+                // SUM of effi(%) = sum of row wise (((avg_smv * achievement)/wh)*100)
                 avg_effi: parseFloat(
                     data.reduce((acc, row) => {
                         return acc +

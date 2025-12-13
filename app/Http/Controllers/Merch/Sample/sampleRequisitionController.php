@@ -160,12 +160,20 @@ class sampleRequisitionController extends Controller
         // Convert "2025-12" → start & end dates
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
-        $sewingSub = DB::table('mr_sample_requisition_stage')
-            ->select('requisition_id', DB::raw('SUM(qty) AS sewing_qty'))
+        $deliveryReq = DB::table('mr_sample_requisition_stage')
             ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
+            ->whereBetween('action_date', [$startDate, $endDate])
+            ->pluck('requisition_id')
+            ->unique()
+            ->values();
 
-        $data = DB::table('mr_sample_requisition as msr')
+        // dd($deliveryReq);
+        $sewingSub = DB::table('mr_sample_requisition_stage')
+            ->select('requisition_id', 'action_date', DB::raw('SUM(qty) AS sewing_qty'))
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id', 'action_date');
+
+        $dataQuery = DB::table('mr_sample_requisition as msr')
             ->select(
                 // 'msr.req_id',
                 // 'msr.quantity',
@@ -177,23 +185,31 @@ class sampleRequisitionController extends Controller
                 'mb.b_name',
                 'mst.sample_name',
                 // DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty"),
-                'srs.sewing_qty'
+                'srs.sewing_qty',
+                'srs.action_date',
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
             ->leftJoinSub($sewingSub, 'srs', function ($join) {
                 $join->on('srs.requisition_id', '=', 'msr.req_id');
-            })
-            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            });
+        $dataQuery->where(function($q) use ($startDate, $endDate, $deliveryReq) {
+            $q->whereBetween('msr.required_date', [$startDate, $endDate]);
+
+            // OR: requisitions that delivered within the month
+            if ($deliveryReq->count() > 0) {
+                $q->orWhereIn('msr.req_id', $deliveryReq);
+            }
+        });
             
             // ---- REQUIRED SORTING ----
-            ->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
+        $data = $dataQuery->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
             ->orderBy('msr.buyer', 'asc')          // 2nd: Buyer wise sorting (inside each unit)
             ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
 
             ->get();
-        // dd($data);
+        // dd(collect($data)->where('action_date', '2025-12-01')->where('hr_unit_id', 3));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -216,6 +232,14 @@ class sampleRequisitionController extends Controller
                 $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
                 return [$item->clr_id => $label];
             });
+        $sewingSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) as sewing_qty'),
+                DB::raw("MAX(action_date) as action_date")
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
             ->select(
@@ -224,16 +248,24 @@ class sampleRequisitionController extends Controller
                 'mb.b_shortname',
                 'mst.sample_name',
                 'ms.stl_no',
-                DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
+                'srs.sewing_qty',
+                'srs.action_date'
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
-            ->whereDate('msr.required_date', '=', $date)
+            ->leftJoinSub($sewingSub, 'srs', function ($join) {
+                $join->on('srs.requisition_id', '=', 'msr.req_id');
+            })
+            // ->whereDate('msr.required_date', '=', $date)
+            ->where(function($q) use ($date) {
+                $q->whereDate('msr.required_date', '=', $date)
+                  ->orWhereDate('srs.action_date', '=', $date);
+            })
             ->where('msr.hr_unit_id', $unitId)
             ->when($buyer, function($q) use ($buyer){
-            return $q->where('msr.buyer', $buyer);
+                return $q->where('msr.buyer', $buyer);
             }) 
             ->orderBy('msr.required_date','ASC')
             ->get();
@@ -326,6 +358,14 @@ class sampleRequisitionController extends Controller
                 $label = trim(($item->clr_name ?? '') . '-' . ($item->clr_addt_name ?? ''), ' -');
                 return [$item->clr_id => $label];
             });
+        $sewingSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS sewing_qty'),
+                DB::raw('MAX(action_date) AS action_date')
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
             ->select(
@@ -334,16 +374,25 @@ class sampleRequisitionController extends Controller
                 'mb.b_shortname',
                 'mst.sample_name',
                 'ms.stl_no',
-                DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
+                // DB::raw("(SELECT SUM(srs.qty) FROM mr_sample_requisition_stage as srs WHERE msr.req_id = srs.requisition_id AND srs.stage = 'Sewing Completed') as sewing_qty")
+                'srs.sewing_qty',
+                'srs.action_date'
             )
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_sample_type as mst', 'mst.sample_id', '=', 'msr.sample_type_id')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
-            ->whereBetween('msr.required_date', [$startDateStr, $endDateStr])
+            ->leftJoinSub($sewingSub, 'srs', function ($join) {
+                $join->on('srs.requisition_id', '=', 'msr.req_id');
+            })
+            // ->whereBetween('msr.required_date', [$startDateStr, $endDateStr])
+            ->where(function($q) use ($startDateStr, $endDateStr) {
+                $q->whereBetween('msr.required_date', [$startDateStr, $endDateStr])
+                  ->orWhereBetween('srs.action_date', [$startDateStr, $endDateStr]);
+            })
             ->where('msr.hr_unit_id', $unitId)
             ->when($buyer, function($q) use ($buyer){
-            return $q->where('msr.buyer', $buyer);
+                return $q->where('msr.buyer', $buyer);
             }) 
             ->orderBy('msr.required_date', 'ASC')
             ->get();

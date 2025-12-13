@@ -243,38 +243,38 @@
                     <table class="table table-bordered mt-2">
                         <thead>
                             <tr>
-                                <th class="bg-primary text-center text-white">Sample No</th>
-                                <th class="bg-primary text-center text-white">Sample Type</th>
-                                <th class="bg-primary text-center text-white">Order No</th>
-                                <th class="bg-primary text-center text-white">Unit</th>
-                                <th class="bg-primary text-center text-white">Buyer</th>
-                                <th class="bg-primary text-center text-white">Style</th>
-                                <th class="bg-primary text-center text-white">Color</th>
-                                <th class="bg-primary text-center text-white">Size - Size Qty</th>
-                                <th class="bg-primary text-center text-white">Requisition Qty</th>
-                                <th class="bg-primary text-center text-white">Requisition Date</th>
-                                <th class="bg-primary text-center text-white">Required Date</th>
-                                <th class="bg-primary text-center text-white">Sewing Qty</th>
-                                <th class="bg-primary text-center text-white">Delivery Qty</th>
-                                <th class="bg-primary text-center text-white">Delivery Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Sample No</th>
+                                <th class="bg-primary text-center text-white nowrap">Sample Type</th>
+                                <th class="bg-primary text-center text-white nowrap">Order No</th>
+                                <th class="bg-primary text-center text-white nowrap">Unit</th>
+                                <th class="bg-primary text-center text-white nowrap">Buyer</th>
+                                <th class="bg-primary text-center text-white nowrap">Style</th>
+                                <th class="bg-primary text-center text-white nowrap">Color</th>
+                                <th class="bg-primary text-center text-white nowrap">Size - Size Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Requisition Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Requisition Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Required Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Sewing Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="r in modalData" :key="r.req_no">
-                                <td class="text-center">{{ r.req_no ? r.req_no : '-' }}</td>
-                                <td class="text-center">{{ r.sample_name ? r.sample_name : '-' }}</td>
-                                <td class="text-center">{{ r.order_code ? r.order_code : '-' }}</td>
-                                <td class="text-center">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
-                                <td class="text-center">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
-                                <td>{{ r.stl_no ? r.stl_no : '-' }}</td>
-                                <td>{{ r.color ? r.color : '-' }}</td>
-                                <td>{{ r.size ? r.size : '-' }}</td>
-                                <td class="text-center">{{ r.quantity ? r.quantity : '-' }}</td>
-                                <td class="text-center" nowrap>{{ r.requisition_date ? r.requisition_date : '-' }}</td>
-                                <td class="text-center" nowrap>{{ r.required_date ? r.required_date : '-' }}</td>
-                                <td class="text-center">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
-                                <td class="text-center">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
-                                <td class="text-center" nowrap>{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.req_no ? r.req_no : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sample_name ? r.sample_name : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.order_code ? r.order_code : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
+                                <td class="nowrap">{{ r.stl_no ? r.stl_no : '-' }}</td>
+                                <td class="nowrap">{{ r.color ? r.color : '-' }}</td>
+                                <td class="nowrap">{{ r.size ? r.size : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.quantity ? r.quantity : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -309,44 +309,47 @@
                     <table class="table table-bordered mt-2 popup-table" id="popupProductionTable">
                         <thead>
                             <tr>
-                                <th class="bg-primary text-center text-white">Date</th>
-                                <th class="bg-primary text-center text-white">Target</th>
-                                <th class="bg-primary text-center text-white">Achievement</th>
-                                <th class="bg-primary text-center text-white">AVG SMV</th>
-                                <th class="bg-primary text-center text-white">MP</th>
-                                <th class="bg-primary text-center text-white">Output/Person</th>
-                                <th class="bg-primary text-center text-white">WH</th>
-                                <th class="bg-primary text-center text-white">Effi(%)</th>
-                                <th class="bg-primary text-center text-white">Remarks</th>
+                                <th class="bg-primary text-center text-white nowrap">Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Required Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Target</th>
+                                <th class="bg-primary text-center text-white nowrap">Achievement</th>
+                                <th class="bg-primary text-center text-white nowrap">AVG SMV</th>
+                                <th class="bg-primary text-center text-white nowrap">MP</th>
+                                <th class="bg-primary text-center text-white nowrap">Output/Person</th>
+                                <th class="bg-primary text-center text-white nowrap">WH</th>
+                                <th class="bg-primary text-center text-white nowrap">Effi(%)</th>
+                                <th class="bg-primary text-center text-white nowrap">Remarks</th>
                             </tr>
 
                             <!-- TOTAL ROW ADDED -->
                             <tr class="bg-light fw-bold">
-                                <td class="text-center">TOTAL</td>
-                                <td class="text-center">{{ totalRow.sum_target }}</td>
-                                <td class="text-center">{{ totalRow.sum_achievement }}</td>
-                                <td class="text-center">{{ totalRow.avg_smv }}</td>
-                                <td class="text-center">{{ totalRow.sum_mp }}</td>
-                                <td class="text-center">{{ totalRow.sum_output_person }}</td>
-                                <td class="text-center">{{ totalRow.sum_wh }}</td>
-                                <td class="text-center">{{ totalRow.avg_effi }}</td>
-                                <td class="text-center">-</td>
+                                <td class="text-center nowrap">TOTAL</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_required_qty }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_target }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_achievement }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_smv }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_mp }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_output_person }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_wh }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_effi }}</td>
+                                <td class="text-center nowrap">-</td>
                             </tr>
                         </thead>
 
                         <tbody>
                             <tr v-for="m in modalSampleProduction" :key="m.date">
-                                <td class="text-center">{{ m.date ?? '-' }}</td>
-                                <td class="text-center">{{ m.target ?? '-' }}</td>
-                                <td class="text-center">{{ m.achievement ?? '-' }}</td>
-                                <td class="text-center">{{ m.avg_smv ?? '-' }}</td>
-                                <td class="text-center">{{ m.mp ?? '-' }}</td>
-                                <td class="text-center">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
-                                <td class="text-center">{{ m.wh ?? '-' }}</td>
-                                <td class="text-center">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) / ((m.wh * m.mp)*60)) *
+                                <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.target ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.achievement ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.avg_smv ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
+                                <td class="text-center nowrap">{{ m.wh ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) / ((m.wh * m.mp)*60)) *
                                     100).toFixed(2) :
                                     '-' }}</td>
-                                <td class="text-center">{{ m.remarks ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.remarks ?? '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -569,6 +572,7 @@ export default {
                 );
 
             return {
+                sum_required_qty: sum("required_qty"),
                 sum_target: sum("target"),
                 sum_achievement: sum("achievement"),
                 sum_mp: sum("mp"),
@@ -941,6 +945,7 @@ export default {
                 'Requisition Qty',
                 'Requisition Date',
                 'Required Date',
+                'Sewing Qty',
                 'Delivery Qty',
                 'Delivery Date'
             ];
@@ -961,6 +966,7 @@ export default {
                     item.requisition_date || '-',
                     item.required_date || '-',
                     item.sewing_qty || 0,
+                    item.delivery_qty || 0,
                     item.sample_delevary_date || '-'
                 ];
                 excelData.push(row);
@@ -969,10 +975,11 @@ export default {
             // Add summary row
             excelData.push([]);
             const totalReq = this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
-            const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+            const totalSew = this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+            const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
-            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalDel, '', '']);
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '',totalSew, totalDel, '']);
 
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 
@@ -1022,6 +1029,7 @@ export default {
             // ===== Header Row =====
             const headers = [
                 "Date",
+                "Required Qty",
                 "Target",
                 "Achievement",
                 "AVG SMV",
@@ -1038,6 +1046,7 @@ export default {
 
             excelData.push([
                 "TOTAL",
+                t.sum_required_qty,
                 t.sum_target,
                 t.sum_achievement,
                 t.avg_smv,
@@ -1052,6 +1061,7 @@ export default {
             this.modalSampleProduction.forEach(row => {
                 excelData.push([
                     row.date ?? "-",
+                    row.required_qty ?? "-",
                     row.target ?? "-",
                     row.achievement ?? "-",
                     row.avg_smv ?? "-",
@@ -1277,71 +1287,6 @@ export default {
 }
 
 /* Better column width distribution */
-.popup-table th:nth-child(1),
-.popup-table td:nth-child(1) {
-    width: 120px;
-    /* Changed from min-width to width */
-}
-
-.popup-table th:nth-child(2),
-.popup-table td:nth-child(2) {
-    width: 150px;
-}
-
-.popup-table th:nth-child(3),
-.popup-table td:nth-child(3) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(4),
-.popup-table td:nth-child(4) {
-    width: 80px;
-}
-
-.popup-table th:nth-child(5),
-.popup-table td:nth-child(5) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(6),
-.popup-table td:nth-child(6) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(7),
-.popup-table td:nth-child(7) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(8),
-.popup-table td:nth-child(8) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(9),
-.popup-table td:nth-child(9) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(10),
-.popup-table td:nth-child(10) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(11),
-.popup-table td:nth-child(11) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(12),
-.popup-table td:nth-child(12) {
-    width: 100px;
-}
-
-.popup-table th:nth-child(13),
-.popup-table td:nth-child(13) {
-    width: 120px;
-}
 
 /* Make headers multi-line friendly */
 .popup-table thead th {

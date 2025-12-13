@@ -44,27 +44,33 @@
                                         <table class="table table-bordered table-sm" id="app-table">
                                             <thead>
                                                 <tr>
-                                                    <th class="text-center table-title"
+                                                    <th nowrap class="text-center table-title"
                                                         v-for="(column, index) in options.columns"
                                                         v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
-
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+                                                        <template v-if="column.isFilter">
+                                                            <input type="text" v-model="options.filter[column.key]" class="bg-white filter-input" autocomplete="off" :placeholder="column.title" >
                                                         </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </template>
+
+                                                        
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -297,6 +303,7 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -305,6 +312,7 @@ export default {
                         type: "text",
                         key: "target_date",
                         isVisible: true,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -313,6 +321,7 @@ export default {
                         type: "text",
                         key: "unit",
                         isVisible: true,
+                        isFilter: true,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -321,6 +330,7 @@ export default {
                         type: "text",
                         key: "target",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -329,6 +339,7 @@ export default {
                         type: "text",
                         key: "manpower",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -337,6 +348,7 @@ export default {
                         type: "text",
                         key: "working_hr",
                         isVisible: true,
+                        isFilter: false,
                         orderable: true,
                         textAlign: 'center'
                     },
@@ -345,6 +357,7 @@ export default {
                         type: "action",
                         key: "actions",
                         isVisible: true,
+                        isFilter: false,
                         orderable: false,
                         componentName: "action-button",
                         textAlign: 'center'
@@ -380,10 +393,10 @@ export default {
         "options.request.search": function () {
             this.getListData();
         },
-        "options.filter.lc_code": function () {
+        "options.filter.target_date": function () {
             this.getListData();
         },
-        "options.filter.file_id": function () {
+        "options.filter.unit": function () {
             this.getListData();
         },
         "options.filter.buyer_id": function () {

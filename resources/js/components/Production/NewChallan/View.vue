@@ -750,7 +750,7 @@
                                                 <td style="text-align: center;">{{roll.order_code}}</td>
                                                 <td style="text-align: center;">{{roll.stl_no}}</td>
                                                 <td style="text-align: center;">{{roll.clr_name}}</td>
-                                                <td style="text-align: center;">{{roll.inv_yds}}</td>
+                                                <td style="text-align: center;">{{roll.transfer_qty ?? roll.inv_yds}}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="6" style="text-align: right;"><b>Total</b></td>

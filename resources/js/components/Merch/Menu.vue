@@ -103,6 +103,11 @@
                             <i class="las la-list-ol"></i> Invoice List
                         </a>
                     </li>
+                    <!-- <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
+                        <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_report`">
+                            <i class="las la-file-alt"></i> Sample Report
+                        </a>
+                    </li> -->
                 </ul>
             </li>
 

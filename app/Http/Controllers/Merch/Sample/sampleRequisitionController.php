@@ -44,27 +44,33 @@ class sampleRequisitionController extends Controller
             $q->where('msdt.target_date', 'like', "%{$request->search}%")
                 ->orWhere('hu.hr_unit_short_name', 'LIKE', "%{$request->search}%");
         })
-        ->when($request->filled('filter'), function ($q) use ($request) {
-            $filter = json_decode($request->filter, true);
-            if ($filter) {
-                foreach ($filter as $name => $value) {
-                    $value = trim($value);
-                    if (!empty($value)) {
-                        switch ($name) {
-                            case 'unit':
-                                $q->where('hu.hr_unit_short_name', 'LIKE', $value);
-                                break;
-                            case 'target_date':
-                                $q->where('msdt.target_date', 'like', "%{$value}%");
-                                break;
-                            default:
-                                $q->where($name, 'like', "%{$value}%");
-                                break;
-                        }
-                    }
-                }
-            }
+        ->when($request->filled('target_date'), function ($q) use ($request) {
+            $q->where('msdt.target_date', 'LIKE', "%{$request->target_date}%");
+        })
+        ->when($request->filled('unit'), function ($q) use ($request) {
+            $q->where('hu.hr_unit_short_name', 'LIKE', "%{$request->unit}%");
         });
+        // ->when($request->filled('filter'), function ($q) use ($request) {
+        //     $filter = json_decode($request->filter, true);
+        //     if ($filter) {
+        //         foreach ($filter as $name => $value) {
+        //             $value = trim($value);
+        //             if (!empty($value)) {
+        //                 switch ($name) {
+        //                     case 'unit':
+        //                         $q->where('hu.hr_unit_short_name', 'LIKE', $value);
+        //                         break;
+        //                     case 'target_date':
+        //                         $q->where('msdt.target_date', 'like', "%{$value}%");
+        //                         break;
+        //                     default:
+        //                         $q->where($name, 'like', "%{$value}%");
+        //                         break;
+        //                 }
+        //             }
+        //         }
+        //     }
+        // });
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
@@ -486,12 +492,27 @@ class sampleRequisitionController extends Controller
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));
 
+        // --- Fetch sample requisition records for QUANTITY data ---
+        $msrQtyRecords = DB::table('mr_sample_requisition as msr')
+            ->select(
+                'msr.req_id',
+                'msr.required_date',
+                'msr.quantity'
+            )
+            ->whereBetween('msr.required_date', [$startDate, $endDate])
+            ->where('msr.hr_unit_id', $unitId)
+            ->whereNotNull('msr.quantity')
+            ->where('msr.quantity', '>', 0)
+            ->orderBy('msr.required_date', 'asc')
+            ->get();
+
         // ---- Fetch sample requisition records for SMV data ----
         $msrRecords = DB::table('mr_sample_requisition as msr')
             ->select(
                 'msr.req_id',
                 'msr.required_date',
-                'ms.stl_smv'
+                'ms.stl_smv',
+                'msr.quantity'
             )
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
             ->whereBetween('msr.required_date', [$startDate, $endDate])
@@ -555,8 +576,14 @@ class sampleRequisitionController extends Controller
             return date('Y-m-d', strtotime($item->target_date));
         });
 
+        $requiredQtyByDate = $msrQtyRecords->groupBy(function ($item) {
+            return date('Y-m-d', strtotime($item->required_date));
+        });
+
+        // dd($requiredQtyByDate);
+
         // ---- Build final dataset ----
-        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate) {
+        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate, $requiredQtyByDate) {
             // Get SMV data for this date
             $smvItems = $smvByDate->get($date, collect());
             
@@ -583,8 +610,13 @@ class sampleRequisitionController extends Controller
             $filteredWH = $targetByDate->get($date, collect())->pluck('working_hr')->filter(fn($v) => $v > 0);
             $wh = $filteredWH->count() > 0 ? round($filteredWH->sum(), 2) : 0;
 
+            // Calculate average required qty 
+            $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
+            $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
+
             return [
                 'date'          => date('d-M', strtotime($date)),
+                'required_qty'  => $requiredQty,
                 'target'        => $target,
                 'achievement'   => $achievement,
                 'avg_smv'       => $avgSmv,
@@ -602,6 +634,10 @@ class sampleRequisitionController extends Controller
             'data'    => $grouped
         ]);
     }
+
+    // public function sampleReport(Request $request){
+    //     return view('merch.sample.sample_report');
+    // }
 
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();

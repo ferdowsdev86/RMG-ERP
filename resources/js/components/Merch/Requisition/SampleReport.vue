@@ -1,3 +1,360 @@
 <template>
-    <h4>Sample Report</h4>
+    <div>
+        <div class="iq-card iq-accordion-block accordion-active">
+            <div class="active-mat clearfix">
+                <div class="container-fluid">
+                    <p class="accordion-title">
+                        <div class="row">
+                            <div class="col-2 pb-0 pr-0">
+                                <span class="header-title"> Sample Tracking Report </span>
+                            </div>
+
+                            <!-- Unit -->
+                            <div class="col-2 pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
+                                        :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
+                                    </v-select>
+                                    <label for="hr_unit_id">Unit</label>
+                                </div>
+                            </div>
+
+                            <!-- Buyer -->
+                            <div class="col-2 pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
+                                        :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
+                                    </v-select>
+                                    <label for="buyer_id">Buyer</label>
+                                </div>
+                            </div>
+
+                            <!-- Search Button -->
+                            <div class="col-1 pb-0 pl-0">
+                                <div class="form-group text-center pull-right">
+                                    <button type="button" class="btn btn-success" @click="searchDataHistory">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+
+                                </div>
+                            </div>
+
+                            <!-- Export Button -->
+                            <div class="col-5 pb-0 pl-0 d-flex justify-content-end align-items-end"
+                                v-if="prodData.length > 0">
+                                <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
+                                    <i class="fa fa-file-excel-o"></i> Export Excel
+                                </button>
+                            </div>
+                        </div>
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <div class="accordion-details">
+                <div class="panel">
+                    <!-- MAIN LOADER (full data fetch) -->
+                    <div v-if="loading" class="animationLoading">
+                        <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
+                        <div id="seven"></div>
+                    </div>
+                    <div v-else class="panel-body">
+                        <div v-if="prodData.length > 0" class="text-center my-2">
+                            <div class="cost_making">
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr class="text-center sticky-head bg-primary">
+                                            <th>Unit</th>
+                                            <th>Buyer</th>
+                                            <th>Style</th>
+                                            <th>Requisition no</th>
+                                            <th>Quantity</th>
+                                            <th>Requisition Date</th>
+                                            <th>Required Date</th>
+                                            <th>Production Start Date</th>
+                                            <th>Sample Submission Date</th>
+                                            <th>Total Submission</th>
+                                            <th>Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <!-- Total Summary Row -->
+                                    <tbody v-if="totalSummary.totalQuantity > 0" class="text-center bg-light summary-row">
+                                        <tr>
+                                            <td colspan="4" class="text-right font-weight-bold">Total:</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
+                                            <td colspan="4"></td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
+                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''" class="font-weight-bold">
+                                                {{ totalSummary.totalBalance }}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tbody class="text-center">
+                                        <tr v-for="(data, i) in prodData" :key="i">
+                                            <td>{{ data.unit }}</td>
+                                            <td>{{ data.buyer }}</td>
+                                            <td>{{ data.style_no ? data.style_no : '-' }}</td>
+                                            <td>{{ data.req_no ? data.req_no : '-' }}</td>
+                                            <td>{{ data.quantity ? data.quantity : '-' }}</td>
+                                            <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
+                                            <td>{{ data.required_date ? data.required_date : '-' }}</td>
+                                            <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td>
+                                            <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
+                                            </td>
+                                            <td>{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
+                                            <td :class="balanceClass(data)">
+                                                {{ data.quantity && data.delivery_qty
+                                                    ? (data.quantity - data.delivery_qty)
+                                                    : '-' }}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </template>
+
+<script>
+import * as XLSX from "xlsx";
+
+export default {
+    name: "SampleReport",
+    data() {
+        return {
+            url: window.location.origin,
+            lineLoadingLoader: false,
+            loading: false,
+            fields: {
+                unit_id: null,
+                b_id: null,
+            },
+            prodData: [],
+            totalSummary: {
+                totalQuantity: 0,
+                totalSubmission: 0,
+                totalBalance: 0
+            }
+        }
+    },
+    props: ['attributes'],
+    methods: {
+        searchDataHistory() {
+            if (!this.fields.unit_id || !this.fields.b_id) {
+                $.notify("Please select both Unit and Buyer", "error");
+                return;
+            }
+
+            this.loading = true;
+            this.prodData = [];
+            this.totalSummary = {
+                totalQuantity: 0,
+                totalSubmission: 0,
+                totalBalance: 0
+            };
+
+            axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, {
+                unit_id: this.fields.unit_id,
+                b_id: this.fields.b_id
+            })
+                .then(res => {
+                    this.loading = false;
+
+                    const respData = res.data || {};
+                    this.prodData = respData.data || [];
+                    this.total = respData.total || 0;
+                    
+                    // Calculate totals
+                    this.calculateTotals();
+                })
+                .catch(err => {
+                    this.loading = false;
+                    console.error(err);
+                    $.notify("Failed to fetch data", "error");
+                });
+        },
+        
+        calculateTotals() {
+            let totalQuantity = 0;
+            let totalSubmission = 0;
+            let totalBalance = 0;
+
+            this.prodData.forEach(row => {
+                const quantity = parseFloat(row.quantity) || 0;
+                const deliveryQty = parseFloat(row.delivery_qty) || 0;
+                const balance = quantity - deliveryQty;
+
+                totalQuantity += quantity;
+                totalSubmission += deliveryQty;
+                totalBalance += balance;
+            });
+
+            this.totalSummary = {
+                totalQuantity: totalQuantity,
+                totalSubmission: totalSubmission,
+                totalBalance: totalBalance
+            };
+        },
+        
+        balanceClass(row) {
+            if (!row.quantity || !row.delivery_qty) return '';
+
+            const balance = row.quantity - row.delivery_qty;
+            return balance < 0 ? 'negative-balance' : '';
+        },
+        
+        exportExcel() {
+            if (!this.prodData.length) {
+                $.notify("No data to export", "error");
+                return;
+            }
+
+            const excelData = [];
+
+            // Header
+            excelData.push([
+                'Unit',
+                'Buyer',
+                'Style',
+                'Requisition No',
+                'Quantity',
+                'Requisition Date',
+                'Required Date',
+                'Production Start Date',
+                'Sample Submission Date',
+                'Total Submission',
+                'Balance'
+            ]);
+
+            // Data
+            this.prodData.forEach(row => {
+                const balance = row.quantity && row.delivery_qty
+                    ? row.quantity - row.delivery_qty
+                    : '';
+
+                excelData.push([
+                    row.unit || '',
+                    row.buyer || '',
+                    row.style_no || '',
+                    row.req_no || '',
+                    row.quantity || '',
+                    row.requisition_date || '',
+                    row.required_date || '',
+                    row.production_start_date || '',
+                    row.sample_submission_date || '',
+                    row.delivery_qty || '',
+                    balance
+                ]);
+            });
+
+            // Total row in Excel
+            excelData.push([]); // Empty row for spacing
+            excelData.push([
+                '', '', '', 'Total:',
+                this.totalSummary.totalQuantity,
+                '', '', '', '', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
+                this.totalSummary.totalSubmission,
+                this.totalSummary.totalBalance
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+            // Style negative balance in Excel for individual rows
+            excelData.forEach((row, index) => {
+                if (index === 0) return; // skip header
+                if (index === excelData.length - 1) return; // skip total row for now
+
+                const balance = row[10];
+                if (balance < 0) {
+                    const cellRef = XLSX.utils.encode_cell({ r: index, c: 10 });
+                    if (!ws[cellRef]) return;
+
+                    ws[cellRef].s = {
+                        font: {
+                            bold: true,
+                            color: { rgb: "FF0000" }
+                        }
+                    };
+                }
+            });
+
+            // Style total row
+            const totalRowIndex = excelData.length - 1;
+            const totalRowStartCol = 3; // Column D (Requisition No)
+            const totalRowEndCol = 10; // Column K (Balance)
+            
+            for (let col = totalRowStartCol; col <= totalRowEndCol; col++) {
+                const cellRef = XLSX.utils.encode_cell({ r: totalRowIndex, c: col });
+                if (ws[cellRef]) {
+                    ws[cellRef].s = {
+                        font: {
+                            bold: true
+                        }
+                    };
+                    
+                    // Style total balance if negative
+                    if (col === totalRowEndCol && this.totalSummary.totalBalance < 0) {
+                        ws[cellRef].s.font.color = { rgb: "FF0000" };
+                    }
+                }
+            }
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Sample Report");
+
+            XLSX.writeFile(wb, "sample_report.xlsx");
+        }
+    },
+    
+    watch: {
+        prodData: {
+            handler() {
+                this.calculateTotals();
+            },
+            deep: true
+        }
+    },
+
+    mounted() {
+
+    }
+}
+</script>
+
+<style scoped>
+.negative-balance {
+    color: red;
+    font-weight: bold;
+}
+
+.sticky-head {
+    position: sticky;
+    top: 0;
+    color: #fff;
+    z-index: 10;
+}
+
+.summary-row {
+    position: sticky;
+    top: 38px; /* Adjust based on your header height */
+    background-color: #f8f9fa !important;
+    z-index: 5;
+}
+
+.summary-row td {
+    font-weight: bold;
+    border-bottom: 2px solid #dee2e6 !important;
+}
+</style>

@@ -795,16 +795,28 @@ export default {
                   }
               },
               {
+                  label: "Edit",
+                  icon: "fa fa-edit",
+                  url: row => `production/raw-material/foc-requisitions/edit?rq=${row.req_id}`,
+                  target: "_blank",
+                  /*disabled: row => {
+                    return false;
+                  }*/
+              },
+              {
                   label: "Status Update",
                   icon: "fa fa-upload",
                   action: this.statusUpdate,
                   disabled: row => {
+                    return false;
+                  }
+                  /*disabled: row => {
                       if (row.tracking_status == 1) {
                           return true;
                       } else {
                           return false;
                       }
-                  }
+                  }*/
               },
               {
                   label: "View",

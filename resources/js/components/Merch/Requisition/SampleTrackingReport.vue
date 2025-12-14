@@ -89,11 +89,12 @@
                                             <th>Unit</th>
                                             <th>Buyer</th>
                                             <th>Style</th>
+                                            <th>Requisition Category</th>
                                             <th>Requisition no</th>
                                             <th>Requisition Date</th>
                                             <th>Required Date</th>
                                             <th>Production Start Date</th>
-                                            <th>Sample Submission Date</th>
+                                            <th>Submission Date</th>
                                             <th>Quantity</th>
                                             <th>Production Qty</th>
                                             <th>Total Submission</th>
@@ -104,7 +105,7 @@
                                     <tbody v-if="totalSummary.totalQuantity > 0"
                                         class="text-center bg-light summary-row">
                                         <tr>
-                                            <td colspan="8" class="text-right font-weight-bold">Total:</td>
+                                            <td colspan="9" class="text-right font-weight-bold">Total:</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
@@ -119,6 +120,7 @@
                                             <td>{{ data.unit }}</td>
                                             <td>{{ data.buyer }}</td>
                                             <td>{{ data.style_no ? data.style_no : '-' }}</td>
+                                            <td>{{ data.requisition_type ? data.requisition_type : '-' }}</td>
                                             <td>{{ data.req_no ? data.req_no : '-' }}</td>
                                             <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
                                             <td>{{ data.required_date ? data.required_date : '-' }}</td>
@@ -173,10 +175,10 @@ export default {
     props: ['attributes'],
     methods: {
         searchDataHistory() {
-            if (!this.fields.unit_id) {
+           /* if (!this.fields.unit_id) {
                 $.notify("Please select Unit", "error");
                 return;
-            }
+            }*/
 
             // Optional date validation
             if (this.fields.from_date && this.fields.to_date) {
@@ -258,6 +260,7 @@ export default {
                 'Unit',
                 'Buyer',
                 'Style',
+                'Requisition Category',
                 'Requisition No',
                 'Requisition Date',
                 'Required Date',
@@ -279,6 +282,7 @@ export default {
                     row.unit || '',
                     row.buyer || '',
                     row.style_no || '',
+                    row.requisition_type || '',
                     row.req_no || '',
                     row.requisition_date || '',
                     row.required_date || '',
@@ -294,7 +298,7 @@ export default {
             // Total row in Excel
             excelData.push([]); // Empty row for spacing
             excelData.push([
-                '', '', '', '',
+                '', '', '', '', '',
                 '', '', '', 'Total:', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
                 this.totalSummary.totalQuantity,
                 this.totalSummary.totalProductionQty,

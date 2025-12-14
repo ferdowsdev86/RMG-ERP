@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="iq-card iq-accordion-block accordion-active">
+        <div class="accordion-active">
             <div class="active-mat clearfix">
                 <div class="container-fluid">
                     <p class="accordion-title">
@@ -21,7 +21,7 @@
 
                             <!-- Buyer -->
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                                <div class="form-group has-float-label select-search-group">
                                     <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
                                         :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
                                     </v-select>
@@ -75,11 +75,12 @@
                                             <th>Buyer</th>
                                             <th>Style</th>
                                             <th>Requisition no</th>
-                                            <th>Quantity</th>
                                             <th>Requisition Date</th>
                                             <th>Required Date</th>
                                             <th>Production Start Date</th>
                                             <th>Sample Submission Date</th>
+                                            <th>Quantity</th>
+                                            <th>Production Qty</th>
                                             <th>Total Submission</th>
                                             <th>Balance</th>
                                         </tr>
@@ -87,9 +88,9 @@
                                     <!-- Total Summary Row -->
                                     <tbody v-if="totalSummary.totalQuantity > 0" class="text-center bg-light summary-row">
                                         <tr>
-                                            <td colspan="4" class="text-right font-weight-bold">Total:</td>
+                                            <td colspan="8" class="text-right font-weight-bold">Total:</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
-                                            <td colspan="4"></td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
                                             <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''" class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
@@ -102,12 +103,13 @@
                                             <td>{{ data.buyer }}</td>
                                             <td>{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td>{{ data.req_no ? data.req_no : '-' }}</td>
-                                            <td>{{ data.quantity ? data.quantity : '-' }}</td>
                                             <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
                                             <td>{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td>
                                             <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
                                             </td>
+                                            <td>{{ data.quantity ? data.quantity : '-' }}</td>
+                                            <td>{{ data.production_qty ? data.production_qty : '-' }}</td>
                                             <td>{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
                                             <td :class="balanceClass(data)">
                                                 {{ data.quantity && data.delivery_qty
@@ -131,7 +133,7 @@
 import * as XLSX from "xlsx";
 
 export default {
-    name: "SampleReport",
+    name: "SampleTrackingReport",
     data() {
         return {
             url: window.location.origin,
@@ -144,6 +146,7 @@ export default {
             prodData: [],
             totalSummary: {
                 totalQuantity: 0,
+                totalProductionQty: 0,
                 totalSubmission: 0,
                 totalBalance: 0
             }
@@ -152,8 +155,8 @@ export default {
     props: ['attributes'],
     methods: {
         searchDataHistory() {
-            if (!this.fields.unit_id || !this.fields.b_id) {
-                $.notify("Please select both Unit and Buyer", "error");
+            if (!this.fields.unit_id) {
+                $.notify("Please select Unit", "error");
                 return;
             }
 
@@ -161,6 +164,7 @@ export default {
             this.prodData = [];
             this.totalSummary = {
                 totalQuantity: 0,
+                totalProductionQty: 0,
                 totalSubmission: 0,
                 totalBalance: 0
             };
@@ -188,21 +192,25 @@ export default {
         
         calculateTotals() {
             let totalQuantity = 0;
+            let totalProductionQty = 0;
             let totalSubmission = 0;
             let totalBalance = 0;
 
             this.prodData.forEach(row => {
                 const quantity = parseFloat(row.quantity) || 0;
                 const deliveryQty = parseFloat(row.delivery_qty) || 0;
+                const prodQty = parseFloat(row.production_qty) || 0;
                 const balance = quantity - deliveryQty;
 
                 totalQuantity += quantity;
+                totalProductionQty += prodQty;
                 totalSubmission += deliveryQty;
                 totalBalance += balance;
             });
 
             this.totalSummary = {
                 totalQuantity: totalQuantity,
+                totalProductionQty: totalProductionQty,
                 totalSubmission: totalSubmission,
                 totalBalance: totalBalance
             };
@@ -229,11 +237,12 @@ export default {
                 'Buyer',
                 'Style',
                 'Requisition No',
-                'Quantity',
                 'Requisition Date',
                 'Required Date',
                 'Production Start Date',
                 'Sample Submission Date',
+                'Quantity',
+                'Production Qty',
                 'Total Submission',
                 'Balance'
             ]);
@@ -249,11 +258,12 @@ export default {
                     row.buyer || '',
                     row.style_no || '',
                     row.req_no || '',
-                    row.quantity || '',
                     row.requisition_date || '',
                     row.required_date || '',
                     row.production_start_date || '',
                     row.sample_submission_date || '',
+                    row.quantity || '',
+                    row.production_qty || '',
                     row.delivery_qty || '',
                     balance
                 ]);
@@ -262,9 +272,10 @@ export default {
             // Total row in Excel
             excelData.push([]); // Empty row for spacing
             excelData.push([
-                '', '', '', 'Total:',
+                '', '', '', '',
+                '', '', '', 'Total:', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
                 this.totalSummary.totalQuantity,
-                '', '', '', '', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
+                this.totalSummary.totalProductionQty,
                 this.totalSummary.totalSubmission,
                 this.totalSummary.totalBalance
             ]);
@@ -312,9 +323,9 @@ export default {
             }
 
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Sample Report");
+            XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
 
-            XLSX.writeFile(wb, "sample_report.xlsx");
+            XLSX.writeFile(wb, "sample_tracking_report.xlsx");
         }
     },
     

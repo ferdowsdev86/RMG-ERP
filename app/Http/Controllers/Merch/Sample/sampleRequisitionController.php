@@ -694,31 +694,32 @@ class sampleRequisitionController extends Controller
     public function sampleTrackingReportData(Request $request)
     {
         $request->validate([
-            'unit_id' => 'required|integer',
-            'b_id'    => 'nullable|integer', // buyer optional
+            'unit_id'   => 'required|integer',
+            'b_id'      => 'nullable|integer',
+            'from_date' => 'nullable|date',
+            'to_date'   => 'nullable|date',
         ]);
 
-        $unitId  = $request->unit_id;
-        $buyerId = $request->b_id;
+        $unitId   = $request->unit_id;
+        $buyerId  = $request->b_id;
+        $fromDate = $request->from_date;
+        $toDate   = $request->to_date;
 
         $query = DB::table('mr_sample_requisition as msr')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
 
-            // Sewing Start Date
             ->leftJoin('mr_sample_requisition_stage as sew_start', function ($join) {
                 $join->on('sew_start.requisition_id', '=', 'msr.req_id')
                     ->where('sew_start.stage', 'Sewing Start');
             })
 
-            // Sewing Completed Date
             ->leftJoin('mr_sample_requisition_stage as sew_complete', function ($join) {
                 $join->on('sew_complete.requisition_id', '=', 'msr.req_id')
                     ->where('sew_complete.stage', 'Sewing Completed');
             })
 
-            // Buyer Submission Date
             ->leftJoin('mr_sample_requisition_stage as buyer_submit', function ($join) {
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id')
                     ->where('buyer_submit.stage', 'Buyer Submission');
@@ -726,7 +727,18 @@ class sampleRequisitionController extends Controller
 
             ->where('msr.hr_unit_id', $unitId)
 
-            // apply buyer filter only if selected
+            // OPTIONAL DATE FILTERS
+            ->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
+                $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
+            })
+            ->when($fromDate && !$toDate, function ($q) use ($fromDate) {
+                $q->whereDate('msr.required_date', '>=', $fromDate);
+            })
+            ->when(!$fromDate && $toDate, function ($q) use ($toDate) {
+                $q->whereDate('msr.required_date', '<=', $toDate);
+            })
+
+            // Buyer filter
             ->when($buyerId, function ($q) use ($buyerId) {
                 $q->where('msr.buyer', $buyerId);
             })
@@ -741,7 +753,6 @@ class sampleRequisitionController extends Controller
                 'msr.requisition_date',
                 'msr.required_date',
 
-                // Production Start Date
                 DB::raw("
                     COALESCE(
                         sew_start.action_date,
@@ -749,21 +760,17 @@ class sampleRequisitionController extends Controller
                     ) as production_start_date
                 "),
 
-                // Sample Submission Date
                 'buyer_submit.action_date as sample_submission_date',
 
-                // Production Qty
                 DB::raw("
                     COALESCE(sew_complete.qty, 0) as production_qty
                 "),
             ]);
 
-        // 🔹 Ordering logic
+        // ORDERING
         if ($buyerId) {
-            // buyer selected → buyer-wise
             $query->orderBy('mb.b_shortname', 'asc');
         } else {
-            // buyer not selected → unit short then buyer short
             $query->orderBy('hu.hr_unit_short_name', 'asc')
                 ->orderBy('mb.b_shortname', 'asc');
         }
@@ -777,6 +784,7 @@ class sampleRequisitionController extends Controller
             'total' => $data->count(),
         ]);
     }
+
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

@@ -4,49 +4,64 @@
             <div class="active-mat clearfix">
                 <div class="container-fluid">
                     <p class="accordion-title">
-                        <div class="row">
-                            <div class="col-2 pb-0 pr-0">
-                                <span class="header-title"> Sample Tracking Report </span>
-                            </div>
+                    <div class="row">
+                        <div class="col-2 pb-0 pr-0">
+                            <span class="header-title"> Sample Tracking Report </span>
+                        </div>
 
-                            <!-- Unit -->
-                            <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
-                                        :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
-                                    </v-select>
-                                    <label for="hr_unit_id">Unit</label>
-                                </div>
-                            </div>
-
-                            <!-- Buyer -->
-                            <div class="col-2 pb-0">
-                                <div class="form-group has-float-label select-search-group">
-                                    <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
-                                        :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
-                                    </v-select>
-                                    <label for="buyer_id">Buyer</label>
-                                </div>
-                            </div>
-
-                            <!-- Search Button -->
-                            <div class="col-1 pb-0 pl-0">
-                                <div class="form-group text-center pull-right">
-                                    <button type="button" class="btn btn-success" @click="searchDataHistory">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-
-                                </div>
-                            </div>
-
-                            <!-- Export Button -->
-                            <div class="col-5 pb-0 pl-0 d-flex justify-content-end align-items-end"
-                                v-if="prodData.length > 0">
-                                <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
-                                    <i class="fa fa-file-excel-o"></i> Export Excel
-                                </button>
+                        <!-- Unit -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
+                                    :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
+                                </v-select>
+                                <label for="hr_unit_id">Unit</label>
                             </div>
                         </div>
+
+                        <!-- Buyer -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
+                                    :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
+                                </v-select>
+                                <label for="buyer_id">Buyer</label>
+                            </div>
+                        </div>
+                        <!-- From Date -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
+                                <label for="from_date">From Date</label>
+                            </div>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
+                                <label for="to_date">To Date</label>
+                            </div>
+                        </div>
+
+                        <!-- Search Button -->
+                        <div class="pb-0 pl-0">
+                            <div class="form-group text-center pull-right">
+                                <button type="button" class="btn btn-success" @click="searchDataHistory">
+                                    <i class="fa fa-search"></i>
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <!-- Export Button -->
+                        <div class="col-12 pb-0 pl-0 d-flex justify-content-end align-items-end"
+                            v-if="prodData.length > 0">
+                            <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
+                                <i class="fa fa-file-excel-o"></i> Export Excel
+                            </button>
+                        </div>
+                    </div>
                     </p>
                 </div>
             </div>
@@ -86,13 +101,15 @@
                                         </tr>
                                     </thead>
                                     <!-- Total Summary Row -->
-                                    <tbody v-if="totalSummary.totalQuantity > 0" class="text-center bg-light summary-row">
+                                    <tbody v-if="totalSummary.totalQuantity > 0"
+                                        class="text-center bg-light summary-row">
                                         <tr>
                                             <td colspan="8" class="text-right font-weight-bold">Total:</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
-                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''" class="font-weight-bold">
+                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
+                                                class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
                                             </td>
                                         </tr>
@@ -137,11 +154,12 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            lineLoadingLoader: false,
             loading: false,
             fields: {
                 unit_id: null,
                 b_id: null,
+                from_date: null,
+                to_date: null
             },
             prodData: [],
             totalSummary: {
@@ -160,6 +178,14 @@ export default {
                 return;
             }
 
+            // Optional date validation
+            if (this.fields.from_date && this.fields.to_date) {
+                if (this.fields.from_date > this.fields.to_date) {
+                    $.notify("From Date cannot be greater than To Date", "error");
+                    return;
+                }
+            }
+
             this.loading = true;
             this.prodData = [];
             this.totalSummary = {
@@ -171,16 +197,13 @@ export default {
 
             axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, {
                 unit_id: this.fields.unit_id,
-                b_id: this.fields.b_id
+                b_id: this.fields.b_id,
+                from_date: this.fields.from_date,
+                to_date: this.fields.to_date
             })
                 .then(res => {
                     this.loading = false;
-
-                    const respData = res.data || {};
-                    this.prodData = respData.data || [];
-                    this.total = respData.total || 0;
-                    
-                    // Calculate totals
+                    this.prodData = res.data.data || [];
                     this.calculateTotals();
                 })
                 .catch(err => {
@@ -189,7 +212,6 @@ export default {
                     $.notify("Failed to fetch data", "error");
                 });
         },
-        
         calculateTotals() {
             let totalQuantity = 0;
             let totalProductionQty = 0;
@@ -215,14 +237,14 @@ export default {
                 totalBalance: totalBalance
             };
         },
-        
+
         balanceClass(row) {
             if (!row.quantity || !row.delivery_qty) return '';
 
             const balance = row.quantity - row.delivery_qty;
             return balance < 0 ? 'negative-balance' : '';
         },
-        
+
         exportExcel() {
             if (!this.prodData.length) {
                 $.notify("No data to export", "error");
@@ -305,7 +327,7 @@ export default {
             const totalRowIndex = excelData.length - 1;
             const totalRowStartCol = 3; // Column D (Requisition No)
             const totalRowEndCol = 10; // Column K (Balance)
-            
+
             for (let col = totalRowStartCol; col <= totalRowEndCol; col++) {
                 const cellRef = XLSX.utils.encode_cell({ r: totalRowIndex, c: col });
                 if (ws[cellRef]) {
@@ -314,7 +336,7 @@ export default {
                             bold: true
                         }
                     };
-                    
+
                     // Style total balance if negative
                     if (col === totalRowEndCol && this.totalSummary.totalBalance < 0) {
                         ws[cellRef].s.font.color = { rgb: "FF0000" };
@@ -328,7 +350,7 @@ export default {
             XLSX.writeFile(wb, "sample_tracking_report.xlsx");
         }
     },
-    
+
     watch: {
         prodData: {
             handler() {
@@ -359,7 +381,8 @@ export default {
 
 .summary-row {
     position: sticky;
-    top: 38px; /* Adjust based on your header height */
+    top: 38px;
+    /* Adjust based on your header height */
     background-color: #f8f9fa !important;
     z-index: 5;
 }

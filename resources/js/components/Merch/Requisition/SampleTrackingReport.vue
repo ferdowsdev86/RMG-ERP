@@ -260,6 +260,7 @@ export default {
                 'Unit',
                 'Buyer',
                 'Style',
+                'Requisition Category',
                 'Requisition No',
                 'Requisition Date',
                 'Required Date',
@@ -281,6 +282,7 @@ export default {
                     row.unit || '',
                     row.buyer || '',
                     row.style_no || '',
+                    row.requisition_type || '',
                     row.req_no || '',
                     row.requisition_date || '',
                     row.required_date || '',
@@ -296,7 +298,7 @@ export default {
             // Total row in Excel
             excelData.push([]); // Empty row for spacing
             excelData.push([
-                '', '', '', '',
+                '', '', '', '', '',
                 '', '', '', 'Total:', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
                 this.totalSummary.totalQuantity,
                 this.totalSummary.totalProductionQty,

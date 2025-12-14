@@ -53,14 +53,14 @@
 
                             </div>
                         </div>
-
                         <!-- Export Button -->
-                        <div class="col-12 pb-0 pl-0 d-flex justify-content-end align-items-end"
+                        <div class="pb-0 ml-1 align-items-end"
                             v-if="prodData.length > 0">
-                            <button type="button" class="btn btn-sm btn-success mb-3 pull-right" @click="exportExcel">
+                            <button type="button" class="btn btn-md btn-primary pull-right" @click="exportExcel">
                                 <i class="fa fa-file-excel-o"></i> Export Excel
                             </button>
                         </div>
+                        
                     </div>
                     </p>
                 </div>
@@ -80,7 +80,7 @@
                         <div id="six"></div>
                         <div id="seven"></div>
                     </div>
-                    <div v-else class="panel-body">
+                    <div v-else class="panel-body pt-0">
                         <div v-if="prodData.length > 0" class="text-center my-2">
                             <div class="cost_making">
                                 <table class="table table-bordered table-sm">
@@ -247,7 +247,7 @@ export default {
             return balance < 0 ? 'negative-balance' : '';
         },
 
-        exportExcel() {
+        /*exportExcel() {
             if (!this.prodData.length) {
                 $.notify("No data to export", "error");
                 return;
@@ -352,7 +352,153 @@ export default {
             XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
 
             XLSX.writeFile(wb, "sample_tracking_report.xlsx");
+        }*/
+        exportExcel() {
+            if (!this.prodData.length) {
+                $.notify("No data to export", "error");
+                return;
+            }
+
+            const excelData = [];
+
+            // ========================================
+            // HEADER ROW
+            // ========================================
+            excelData.push([
+                'Unit',
+                'Buyer',
+                'Style',
+                'Requisition Category',
+                'Requisition No',
+                'Requisition Date',
+                'Required Date',
+                'Production Start Date',
+                'Sample Submission Date',
+                'Quantity',
+                'Production Qty',
+                'Total Submission',
+                'Balance'
+            ]);
+
+            // ========================================
+            // DATA ROWS (Numeric columns stay numbers)
+            // ========================================
+            this.prodData.forEach(row => {
+                const balance =
+                    row.quantity && row.delivery_qty
+                        ? row.quantity - row.delivery_qty
+                        : 0;
+
+                excelData.push([
+                    row.unit || '',
+                    row.buyer || '',
+                    row.style_no || '',
+                    row.requisition_type || '',
+                    row.req_no || '',
+                    row.requisition_date || '',
+                    row.required_date || '',
+                    row.production_start_date || '',
+                    row.sample_submission_date || '',
+
+                    { v: Number(row.quantity || 0), t: "n" },
+                    { v: Number(row.production_qty || 0), t: "n" },
+                    { v: Number(row.delivery_qty || 0), t: "n" },
+                    { v: Number(balance), t: "n" }
+                ]);
+            });
+
+            // ========================================
+            // TOTAL ROW (numeric)
+            // ========================================
+            excelData.push([]);
+
+            excelData.push([
+                '', '', '', '', '',
+                '', '', '', 'Total:',
+                this.totalSummary.totalQuantity,
+                this.totalSummary.totalProductionQty,
+                this.totalSummary.totalSubmission,
+                this.totalSummary.totalBalance
+            ]);
+
+            // ========================================
+            // CREATE SHEET PROPERLY (supports {v,t})
+            // ========================================
+            const ws = XLSX.utils.json_to_sheet([], { skipHeader: true });
+            XLSX.utils.sheet_add_aoa(ws, excelData, { origin: "A1" });
+
+            // ========================================
+            // APPLY HEADER STYLING (bg-success + white text)
+            // ========================================
+            const headerRowIndex = 0;
+            const headerLength = 13;
+
+            for (let col = 0; col < headerLength; col++) {
+                const cellRef = XLSX.utils.encode_cell({ r: headerRowIndex, c: col });
+
+                if (ws[cellRef]) {
+                    ws[cellRef].s = {
+                        fill: {
+                            patternType: "solid",
+                            fgColor: { rgb: "28A745" }   // bg-success
+                        },
+                        font: {
+                            bold: true,
+                            color: { rgb: "FFFFFF" }    // white text
+                        }
+                    };
+                }
+            }
+
+            // ========================================
+            // NEGATIVE BALANCE STYLING IN DATA ROWS
+            // ========================================
+            this.prodData.forEach((row, index) => {
+                const excelRowIndex = index + 1; // +1 to skip header
+
+                const balance = Number(row.quantity) - Number(row.delivery_qty);
+
+                if (balance < 0) {
+                    const cellRef = XLSX.utils.encode_cell({ r: excelRowIndex, c: 12 });
+
+                    if (ws[cellRef]) {
+                        ws[cellRef].s = {
+                            font: {
+                                bold: true,
+                                color: { rgb: "FF0000" }
+                            }
+                        };
+                    }
+                }
+            });
+
+            // ========================================
+            // TOTAL ROW BOLD + RED IF NEGATIVE
+            // ========================================
+            const totalRowIndex = excelData.length - 1;
+            const totalCols = [9, 10, 11, 12];
+
+            totalCols.forEach(col => {
+                const cellRef = XLSX.utils.encode_cell({ r: totalRowIndex, c: col });
+
+                if (ws[cellRef]) {
+                    ws[cellRef].s = { font: { bold: true } };
+
+                    if (col === 12 && Number(this.totalSummary.totalBalance) < 0) {
+                        ws[cellRef].s.font.color = { rgb: "FF0000" };
+                    }
+                }
+            });
+
+            // ========================================
+            // EXPORT FILE
+            // ========================================
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
+            XLSX.writeFile(wb, "sample_tracking_report.xlsx");
         }
+
+
     },
 
     watch: {

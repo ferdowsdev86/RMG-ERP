@@ -420,6 +420,7 @@ export default {
 
         groupedRows() {
             const rows = {};
+            const monthPrefix = this.fields.month_year;
             this.rawData.forEach(item => {
                 const key = `${item.hr_unit_id}_${item.b_shortname}`;
                 if (!rows[key]) {
@@ -436,16 +437,32 @@ export default {
                         weekTotals: []
                     };
                 }
+                const requiredDate = item.required_date?.toString().slice(0, 10);
+                const actionDate   = item.action_date?.toString().slice(0, 10);
+
                 const day = parseInt(item.required_date.slice(-2));
                 const sewDay = item.action_date?parseInt(item.action_date.slice(-2)):parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
                 const delivery_qty = Number(item.sewing_qty) || 0;
 
-                rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
-                rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+                // rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
+                // rows[key].totalQuantity += quantity;
+                if (requiredDate?.startsWith(monthPrefix)) {
+                    rows[key].dayQuantity[day] =
+                        (rows[key].dayQuantity[day] || 0) + quantity;
 
-                rows[key].totalQuantity += quantity;
-                rows[key].totalDelivery += delivery_qty;
+                    rows[key].totalQuantity += quantity;
+                }
+
+                // rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+                // rows[key].totalDelivery += delivery_qty;
+
+                if (actionDate?.startsWith(monthPrefix)) {
+                    rows[key].dayDeliveryQty[sewDay] =
+                        (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+
+                    rows[key].totalDelivery += delivery_qty;
+                }
             });
 
             // Calculate week totals for each row

@@ -20,6 +20,7 @@ use DataTables;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Hr\Unit;
+use App\Models\Merch\Buyer;
 
 
 class sampleRequisitionController extends Controller
@@ -169,8 +170,13 @@ class sampleRequisitionController extends Controller
 
         // dd($deliveryReq);
         $sewingSub = DB::table('mr_sample_requisition_stage')
-            ->select('requisition_id', 'action_date', DB::raw('SUM(qty) AS sewing_qty'))
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS sewing_qty'),
+                DB::raw('MAX(action_date) AS action_date')
+            )
             ->where('stage', 'Sewing Completed')
+            ->whereBetween('action_date', [$startDate, $endDate])
             ->groupBy('requisition_id', 'action_date');
 
         $dataQuery = DB::table('mr_sample_requisition as msr')
@@ -204,12 +210,12 @@ class sampleRequisitionController extends Controller
         });
             
             // ---- REQUIRED SORTING ----
-        $data = $dataQuery->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
-            ->orderBy('msr.buyer', 'asc')          // 2nd: Buyer wise sorting (inside each unit)
-            ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
-
+        $data = $dataQuery->groupBy('msr.req_id')->orderBy('msr.hr_unit_id', 'asc')
+            ->orderBy('msr.buyer', 'asc')
+            ->orderBy('msr.required_date', 'asc')
             ->get();
-        // dd(collect($data)->where('action_date', '2025-12-01')->where('hr_unit_id', 3));
+
+        // dd(collect($data)->where('hr_unit_id', 3)->where('required_date', '2025-12-11'));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -239,6 +245,7 @@ class sampleRequisitionController extends Controller
                 DB::raw("MAX(action_date) as action_date")
             )
             ->where('stage', 'Sewing Completed')
+            ->whereDate('action_date', '=', $date)
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
@@ -268,6 +275,7 @@ class sampleRequisitionController extends Controller
                 return $q->where('msr.buyer', $buyer);
             }) 
             ->orderBy('msr.required_date','ASC')
+            ->orderBy('srs.action_date','ASC')
             ->get();
 
         // ---- transform color & size ---
@@ -304,7 +312,7 @@ class sampleRequisitionController extends Controller
 
             return $q;
         });
-
+        // dd($data);
         return response()->json([
             'date'=>$date,
             'unit'=>$unitId,
@@ -365,6 +373,7 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS action_date')
             )
             ->where('stage', 'Sewing Completed')
+            ->whereBetween('action_date', [$startDateStr, $endDateStr])
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
@@ -684,9 +693,144 @@ class sampleRequisitionController extends Controller
         ]);
     }
 
-    // public function sampleReport(Request $request){
-    //     return view('merch.sample.sample_report');
-    // }
+    public function sampleTrackingReport(Request $request){
+        $data['unit'] = Unit::whereIn('hr_unit_id', [1, 2, 3, 10])->get();
+        $data['buyer'] = Buyer::all();
+        return view('merch.sample.sample_tracking_report', compact('data'));
+    }
+
+    public function sampleTrackingReportData(Request $request)
+    {
+        $request->validate([
+            'unit_id'   => 'nullable|integer',
+            'b_id'      => 'nullable|integer',
+            'from_date' => 'nullable|date',
+            'to_date'   => 'nullable|date',
+        ]);
+
+        $unitId   = $request->unit_id;
+        $buyerId  = $request->b_id;
+        $fromDate = $request->from_date;
+        $toDate   = $request->to_date;
+
+        // =============================
+        // SUBQUERY: Sewing Start
+        // =============================
+        $sewStartSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('MIN(action_date) AS start_date')
+            )
+            ->where('stage', 'Sewing Start')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // SUBQUERY: Sewing Completed (sum qty, latest date)
+        // =============================
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_production_qty'),
+                DB::raw('MAX(action_date) AS last_production_date')
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // SUBQUERY: Buyer Submission (latest date + total delivery)
+        // =============================
+        $buyerSubmitSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_delivery_qty'),
+                DB::raw('MAX(action_date) AS submission_date')
+            )
+            ->where('stage', 'Buyer Submission')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // MAIN QUERY (Now Zero Duplicates)
+        // =============================
+        $query = DB::table('mr_sample_requisition as msr')
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+
+            // SAFE LEFT JOIN SUBQUERIES
+            ->leftJoinSub($sewStartSub, 'sew_start', function ($join) {
+                $join->on('sew_start.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($sewCompleteSub, 'sew_complete', function ($join) {
+                $join->on('sew_complete.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
+                $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
+            });
+
+        // FILTERS
+        $query->when($unitId, function ($q) use ($unitId) {
+            $q->where('msr.hr_unit_id', $unitId);
+        });
+        $query->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
+            $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
+        });
+        $query->when($fromDate && !$toDate, function ($q) use ($fromDate) {
+            $q->whereDate('msr.required_date', '>=', $fromDate);
+        });
+        $query->when(!$fromDate && $toDate, function ($q) use ($toDate) {
+            $q->whereDate('msr.required_date', '<=', $toDate);
+        });
+        $query->when($buyerId, function ($q) use ($buyerId) {
+            $q->where('msr.buyer', $buyerId);
+        });
+
+        // SELECT FINAL DATA (NO DUPLICATES)
+        $query->select([
+            'hu.hr_unit_short_name as unit',
+            'mb.b_shortname as buyer',
+            'ms.stl_no as style_no',
+            'msr.req_no',
+            'msr.requisition_type',
+            'msr.quantity',
+
+            // Delivery updated from buyer submission stage
+            DB::raw("COALESCE(buyer_submit.total_delivery_qty, 0) AS delivery_qty"),
+
+            'msr.requisition_date',
+            'msr.required_date',
+
+            // FIRST sewing start date OR sewing completed date
+            DB::raw("
+                COALESCE(
+                    sew_start.start_date,
+                    sew_complete.last_production_date
+                ) as production_start_date
+            "),
+
+            // Final buyer submission date
+            'buyer_submit.submission_date',
+
+            // Total sewing completed qty
+            DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
+        ]);
+
+        // ORDERING (NO DUPLICATES ANYMORE)
+        if ($buyerId) {
+            $query->orderBy('mb.b_shortname', 'asc');
+        } else {
+            $query->orderBy('hu.hr_unit_short_name', 'asc')
+                  ->orderBy('mb.b_shortname', 'asc');
+        }
+
+        $query->orderBy('msr.requisition_date', 'asc');
+
+        $data = $query->get();
+        // dd($data);
+        return response()->json([
+            'data'  => $data,
+            'total' => $data->count(),
+        ]);
+    }
 
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
@@ -1874,21 +2018,111 @@ class sampleRequisitionController extends Controller
         $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
         
         $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
+        
 
         $data['unit_id']  = $data['info']['hr_unit_id'];
         $data['buyer_id'] = $data['info']['buyer'];
-        
+
+        // dd($data['info']);
         $reqData = $this->getRequisitionDetails($req_no, 'edit');
+        $reqIds = collect($reqData)->pluck('req_id')->unique()->values();
         $ordIds = collect($reqData)->pluck('order_id')->unique()->values();
         $stlIds = collect($reqData)->pluck('style')->unique()->values();
-        $supIds = collect($reqData)->pluck('supplier')->unique()->values();
-        dd($ordIds, $stlIds, $supIds);
-        $data['data'] = collect($reqData)->map(function($q){
-            dd($q);
+        // Get BOM 
+        $getBom = DB::table('mr_sample_requisition_bom')
+            ->select('requisition_id', 'item_name', 'item_description', 'in_house_status', 'hand_over_date')
+            ->whereIn('requisition_id', $reqIds)
+            ->get()
+            ->groupBy('requisition_id');
+
+        // Get styles once
+        $getStyle = DB::table('mr_style as s')
+            ->select(
+                's.stl_id',
+                's.stl_no',
+                's.stl_description as style_description',
+                's.gender',
+                'p.prd_type_name as item'
+            )
+            ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
+            ->whereIn('s.stl_id', $stlIds)
+            ->get()
+            ->keyBy('stl_id');
+
+        // Prepare grouped lookups
+        $supArts  = collect($data["articles"])->groupBy('supplier_id');
+        $getBuyer = collect($data["buyers"])->pluck('b_shortname', 'b_id');
+        $getArt   = collect($data["articles"])->groupBy('id');
+        $getBom   = $getBom ?? collect(); // ensure exists
+
+        // Final transformed data
+        $data['data'] = collect($reqData)->map(function ($q) use ($supArts, $getBom, $getBuyer, $getArt, $getStyle, $data) {
+
+            // ARTICLES LIST FOR SUPPLIER
+            $q->articles = $supArts->has($q->supplier)
+                ? array_values($supArts[$q->supplier]->toArray())
+                : [];
+
+            // BOM INFO
+            $q->bom_info = $getBom->get($q->req_id, collect())
+                      ->values()
+                      ->toArray();
+
+            $q->bom_status = !empty($q->bom_info);
+
+            // Buyer Name
+            $q->mr_buyer_b_id = $q->buyer;
+            $q->buyer         = $getBuyer[$q->buyer] ?? null;
+
+            // Color JSON decode
+            $q->color = json_decode($q->color, true) ?? [];
+
+            // Fabric content limit fix
+            $q->fabric_content_limit = $q->fabric_content
+                ? substr($q->fabric_content, 0, 20)
+                : null;
+
+            // Fabric contents (article-based)
+            $q->fabric_contents = $getArt->has($q->artical)
+                ? array_values($getArt[$q->artical]->toArray())
+                : [];
+
+            // Style data (gender, item, description, stl_no)
+            $style = $getStyle[$q->style] ?? null;
+            $q->gender          = $style->gender           ?? null;
+            $q->item            = $style->item             ?? null;
+            $q->stl_description = $style->style_description ?? null;
+            $q->stl_no          = $style->stl_no           ?? null;
+
+            // Other fields
+            $q->gmt_id  = $q->garment_type;
+            $q->se_id   = $q->season;
+            $q->smv     = $q->stl_smv;
+            $q->style_colors_json = $data['colors'];
+
+            // Supplier info
+            $q->sup_info = [
+                'art_id' => $q->artical,
+                'sup_id' => $q->supplier
+            ];
+
+            // Boolean and state fields
+            $q->new_sample      = false;
+            $q->new_sample_name = '';
+            $q->order_category  = 'existing';
+            $q->selected        = true;
+
+            // JSON decode for size + wash
+            $q->sizes = json_decode($q->size, true) ?? [];
+            $q->wash  = json_decode($q->wash, true) ?? [];
+
+            // Unit ID
+            $q->unit_id = $q->hr_unit_id;
+
+            return $q;
         });
-        dd($data['data']);
-        // return $data['info'];
-        return view('merch/sample/sample_requisition_edit_new', compact('data'));
+        // dd($data['data']);
+        return view("merch/sample/sample_requisition_new", compact('data'));
     }
 
     public function getRequisitionDetails($req_no, $source_path=null){

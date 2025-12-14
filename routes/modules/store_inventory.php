@@ -7,6 +7,7 @@ Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInv
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('get-headcut-roll-details', 'Reports\ReportBuilderController@getHeadcutRollDetails');
+    Route::get('get-issued-roll-details', 'Reports\ReportBuilderController@getIssuedRollDetails');
     
     Route::put('set-bulk-headcut-target', 'Reports\ReportBuilderController@setBulkHeadcutTarget');
 

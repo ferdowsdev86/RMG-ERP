@@ -178,13 +178,13 @@
                             <i class="las la-list-ol"></i> Invoice List
                         </a>
                     </li>
-                    {{-- @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
+                    @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample_report' && $segment3=='sample_report') active @endif">
-                            <a href="{{ url('merch/sample/sample_report') }}">
-                                <i class="las la-file-alt"></i> Sample Report
+                            <a href="{{ url('merch/sample/sample_tracking_report') }}">
+                                <i class="las la-file-alt"></i> Sample Tracking Report
                             </a>
                         </li>
-                    @endif --}}
+                    @endif
                 </ul>
             </li>
         @endif

@@ -49,11 +49,11 @@
                             </th>
                             <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
                             <th class="sticky-col col-3 text-center bg-primary" rowspan="3">Requisition Qty</th>
-                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Delivery Qty</th>
+                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Production Qty</th>
 
                             <!-- Generate Week groups -->
                             <th v-for="(week, index) in weekGroups" :key="'week-' + index"
-                                class="text-center bg-primary font-bold" :colspan="week.length + 2">
+                                class="text-center bg-primary font-bold" :colspan="week.length + 2" style="z-index:10">
                                 Week {{ index + 1 }}
                             </th>
 
@@ -80,11 +80,11 @@
                             <template v-for="week in weekGroups">
                                 <th v-for="d in week" :key="'subday-' + d" class="text-center bg-primary"
                                     :class="{ 'today-highlight': d === todayDay }">
-                                    Req / Del
+                                    Req / Prod
                                 </th>
                                 <!-- Week Total sub-headers -->
                                 <th class="text-center week-total-sub">Req</th>
-                                <th class="text-center week-total-sub">Del</th>
+                                <th class="text-center week-total-sub">Prod</th>
                             </template>
                         </tr>
                     </thead>
@@ -111,7 +111,7 @@
                                 <template v-for="(week, weekIndex) in weekGroups">
                                     <td v-for="d in week" :key="d" class="text-center day-cell"
                                         :ref="d === todayDay ? 'todayCol' : null"
-                                        :class="{ 'today-highlight': d === todayDay }">
+                                        :class="{ 'row-today-highlight': d === todayDay }">
                                         <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]"
                                             @click="openDayDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
                                             <span>{{ row.dayQuantity[d] ?? 0 }}</span> /
@@ -223,9 +223,12 @@
                         <div class="popup-subtitle" v-if="popupSubtitle">
                             {{ popupSubtitle }}
                         </div>
-                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}}
+                        <!-- Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} -->
+                        Requisition Qty: {{ filteredTotalQty() }}
                         |
-                        Sewing Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}}
+                        Production Qty: 
+                        <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
+                        {{ filteredTotalProdQty() }}
                         |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
@@ -249,12 +252,14 @@
                                 <th class="bg-primary text-center text-white nowrap">Unit</th>
                                 <th class="bg-primary text-center text-white nowrap">Buyer</th>
                                 <th class="bg-primary text-center text-white nowrap">Style</th>
+                                <th class="bg-primary text-center text-white nowrap">SMV</th>
                                 <th class="bg-primary text-center text-white nowrap">Color</th>
                                 <th class="bg-primary text-center text-white nowrap">Size - Size Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Requisition Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Requisition Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Required Date</th>
-                                <th class="bg-primary text-center text-white nowrap">Sewing Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
                             </tr>
@@ -267,11 +272,13 @@
                                 <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
                                 <td class="nowrap">{{ r.stl_no ? r.stl_no : '-' }}</td>
+                                <td class="nowrap">{{ r.stl_smv ? r.stl_smv : '-' }}</td>
                                 <td class="nowrap">{{ r.color ? r.color : '-' }}</td>
                                 <td class="nowrap">{{ r.size ? r.size : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.quantity ? r.quantity : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.action_date ? r.action_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
@@ -383,7 +390,13 @@ export default {
             modalSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
-            popupType: '' // 'day', 'week', 'summary', 'grand'
+            popupType: '', // 'day', 'week', 'summary', 'grand'
+            filterContext: {
+                mode: null,        // "day" | "week" | "month"
+                date: null,        // yyyy-mm-dd
+                weekRange: null,   // {start, end}
+                monthPrefix: null  // yyyy-mm
+            },
         };
     },
 
@@ -413,6 +426,7 @@ export default {
 
         groupedRows() {
             const rows = {};
+            const monthPrefix = this.fields.month_year;
             this.rawData.forEach(item => {
                 const key = `${item.hr_unit_id}_${item.b_shortname}`;
                 if (!rows[key]) {
@@ -429,16 +443,32 @@ export default {
                         weekTotals: []
                     };
                 }
+                const requiredDate = item.required_date?.toString().slice(0, 10);
+                const actionDate   = item.action_date?.toString().slice(0, 10);
+
                 const day = parseInt(item.required_date.slice(-2));
                 const sewDay = item.action_date?parseInt(item.action_date.slice(-2)):parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
                 const delivery_qty = Number(item.sewing_qty) || 0;
 
-                rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
-                rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+                // rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
+                // rows[key].totalQuantity += quantity;
+                if (requiredDate?.startsWith(monthPrefix)) {
+                    rows[key].dayQuantity[day] =
+                        (rows[key].dayQuantity[day] || 0) + quantity;
 
-                rows[key].totalQuantity += quantity;
-                rows[key].totalDelivery += delivery_qty;
+                    rows[key].totalQuantity += quantity;
+                }
+
+                // rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+                // rows[key].totalDelivery += delivery_qty;
+
+                if (actionDate?.startsWith(monthPrefix)) {
+                    rows[key].dayDeliveryQty[sewDay] =
+                        (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+
+                    rows[key].totalDelivery += delivery_qty;
+                }
             });
 
             // Calculate week totals for each row
@@ -626,6 +656,68 @@ export default {
             }
         },
 
+        filteredTotalQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.required_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+        },
+
+        filteredTotalProdQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.action_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+        },
+
         async openDayDetails(unit_id, buyer, day, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
             const date = `${year}-${month}-${day.toString().padStart(2, '0')}`;
@@ -647,7 +739,12 @@ export default {
             }
 
             this.popupType = 'day';
-
+            this.filterContext = {
+                mode: "day",
+                date,
+                weekRange: null,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/day-wise-details",
@@ -660,10 +757,22 @@ export default {
                 alert("Failed to load day details");
             }
         },
+        getWeekRange(year, month, weekIndex) {
+            const week = this.weekGroups[weekIndex]; // example: [1,2,3,4,5,6,7]
+            const startDay = week[0];
+            const endDay = week[week.length - 1];
+
+            const m = String(month).padStart(2, '0');
+
+            return {
+                start: `${year}-${m}-${String(startDay).padStart(2, '0')}`,
+                end: `${year}-${m}-${String(endDay).padStart(2, '0')}`
+            };
+        },
 
         async openWeekDetails(unit_id, buyer, weekIndex, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
-
+            const weekRange = this.getWeekRange(year, month, weekIndex);
             // Prepare week data
             const weekData = {
                 week: weekIndex + 1,
@@ -693,7 +802,12 @@ export default {
             }
 
             this.popupType = 'week';
-
+            this.filterContext = {
+                mode: "week",
+                date: null,
+                weekRange,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/week-wise-details",
@@ -711,7 +825,12 @@ export default {
             this.popupType = 'unit';
             this.popupTitle = `Month Wise Details`;
             this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
-
+            this.filterContext = {
+                mode: "month",
+                date: null,
+                weekRange: null,
+                monthPrefix: month
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/month-wise-details",
@@ -777,7 +896,7 @@ export default {
                 const todayCol = this.$refs.todayCol?.[0];
 
                 if (wrapper && todayCol) {
-                    const offset = todayCol.offsetLeft - 390;
+                    const offset = todayCol.offsetLeft - 400;
                     wrapper.scrollTo({ left: offset, behavior: "smooth" });
                 }
             });
@@ -805,7 +924,7 @@ export default {
             excelData.push([]); // Empty row
 
             // 2) Headers
-            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Delivery Qty'];
+            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Product Qty'];
 
             // Add day columns and week total columns
             this.weekGroups.forEach((week, weekIndex) => {
@@ -815,7 +934,7 @@ export default {
                 });
                 // Week total columns
                 headers.push(`Week ${weekIndex + 1} Req Total`);
-                headers.push(`Week ${weekIndex + 1} Del Total`);
+                headers.push(`Week ${weekIndex + 1} Prod Total`);
             });
 
             headers.push('Pending');
@@ -1153,7 +1272,7 @@ export default {
 }
 
 .col-4 {
-    left: 297px;
+    left: 290px;
     width: 100px;
     z-index: 10;
 }
@@ -1171,6 +1290,12 @@ export default {
 }
 
 .today-highlight {
+    background: #FFF7CC !important;
+    color: #ffee90 !important;
+    font-weight: 600 !important;
+}
+
+.row-today-highlight {
     background: #FFF7CC !important;
     color: #000 !important;
     font-weight: 600 !important;
@@ -1190,7 +1315,7 @@ export default {
 }
 
 .week-total-cell {
-    background: #f0f9f8 !important;
+    background: #dcf4ed !important; /*#f0f9f8 !important;*/
     font-weight: 600;
 }
 
@@ -1322,5 +1447,41 @@ export default {
 .status-inprogress {
     background-color: #d1ecf1;
     color: #0c5460;
+}
+.sample-scroll-wrapper {
+    max-height: 80vh;
+    overflow: auto;
+    position: relative;
+}
+
+.sample-table thead tr:nth-child(1) th {
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    z-index: 50;
+}
+
+.sample-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 29px;
+    background: #0796a5 !important;
+    z-index: 49;
+}
+
+.sample-table thead tr:nth-child(3) th {
+    position: sticky;
+    top: 58px;;
+    background: #0796a5 !important;
+    z-index: 48;
+}
+
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 0px;
+}
+.sample-table th {
+    padding: 3px 12px;
+}
+.sample-table td {
+    padding: 5px 12px;
 }
 </style>

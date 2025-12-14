@@ -49,11 +49,11 @@
                             </th>
                             <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
                             <th class="sticky-col col-3 text-center bg-primary" rowspan="3">Requisition Qty</th>
-                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Delivery Qty</th>
+                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Production Qty</th>
 
                             <!-- Generate Week groups -->
                             <th v-for="(week, index) in weekGroups" :key="'week-' + index"
-                                class="text-center bg-primary font-bold" :colspan="week.length + 2">
+                                class="text-center bg-primary font-bold" :colspan="week.length + 2" style="z-index:10">
                                 Week {{ index + 1 }}
                             </th>
 
@@ -80,11 +80,11 @@
                             <template v-for="week in weekGroups">
                                 <th v-for="d in week" :key="'subday-' + d" class="text-center bg-primary"
                                     :class="{ 'today-highlight': d === todayDay }">
-                                    Req / Del
+                                    Req / Prod
                                 </th>
                                 <!-- Week Total sub-headers -->
                                 <th class="text-center week-total-sub">Req</th>
-                                <th class="text-center week-total-sub">Del</th>
+                                <th class="text-center week-total-sub">Prod</th>
                             </template>
                         </tr>
                     </thead>
@@ -223,9 +223,10 @@
                         <div class="popup-subtitle" v-if="popupSubtitle">
                             {{ popupSubtitle }}
                         </div>
-                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}}
+                        <!-- Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} -->
+                        Requisition Qty: {{ filteredTotalQty() }}
                         |
-                        Sewing Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}}
+                        Production Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}}
                         |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
@@ -254,7 +255,7 @@
                                 <th class="bg-primary text-center text-white nowrap">Requisition Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Requisition Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Required Date</th>
-                                <th class="bg-primary text-center text-white nowrap">Sewing Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
                             </tr>
@@ -383,7 +384,13 @@ export default {
             modalSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
-            popupType: '' // 'day', 'week', 'summary', 'grand'
+            popupType: '', // 'day', 'week', 'summary', 'grand'
+            filterContext: {
+                mode: null,        // "day" | "week" | "month"
+                date: null,        // yyyy-mm-dd
+                weekRange: null,   // {start, end}
+                monthPrefix: null  // yyyy-mm
+            },
         };
     },
 
@@ -626,6 +633,37 @@ export default {
             }
         },
 
+        filteredTotalQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.required_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+        },
+
         async openDayDetails(unit_id, buyer, day, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
             const date = `${year}-${month}-${day.toString().padStart(2, '0')}`;
@@ -647,7 +685,12 @@ export default {
             }
 
             this.popupType = 'day';
-
+            this.filterContext = {
+                mode: "day",
+                date,
+                weekRange: null,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/day-wise-details",
@@ -660,10 +703,22 @@ export default {
                 alert("Failed to load day details");
             }
         },
+        getWeekRange(year, month, weekIndex) {
+            const week = this.weekGroups[weekIndex]; // example: [1,2,3,4,5,6,7]
+            const startDay = week[0];
+            const endDay = week[week.length - 1];
+
+            const m = String(month).padStart(2, '0');
+
+            return {
+                start: `${year}-${m}-${String(startDay).padStart(2, '0')}`,
+                end: `${year}-${m}-${String(endDay).padStart(2, '0')}`
+            };
+        },
 
         async openWeekDetails(unit_id, buyer, weekIndex, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
-
+            const weekRange = this.getWeekRange(year, month, weekIndex);
             // Prepare week data
             const weekData = {
                 week: weekIndex + 1,
@@ -693,7 +748,12 @@ export default {
             }
 
             this.popupType = 'week';
-
+            this.filterContext = {
+                mode: "week",
+                date: null,
+                weekRange,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/week-wise-details",
@@ -711,7 +771,12 @@ export default {
             this.popupType = 'unit';
             this.popupTitle = `Month Wise Details`;
             this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
-
+            this.filterContext = {
+                mode: "month",
+                date: null,
+                weekRange: null,
+                monthPrefix: month
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/month-wise-details",
@@ -805,7 +870,7 @@ export default {
             excelData.push([]); // Empty row
 
             // 2) Headers
-            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Delivery Qty'];
+            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Product Qty'];
 
             // Add day columns and week total columns
             this.weekGroups.forEach((week, weekIndex) => {
@@ -815,7 +880,7 @@ export default {
                 });
                 // Week total columns
                 headers.push(`Week ${weekIndex + 1} Req Total`);
-                headers.push(`Week ${weekIndex + 1} Del Total`);
+                headers.push(`Week ${weekIndex + 1} Prod Total`);
             });
 
             headers.push('Pending');
@@ -1153,7 +1218,7 @@ export default {
 }
 
 .col-4 {
-    left: 297px;
+    left: 290px;
     width: 100px;
     z-index: 10;
 }
@@ -1172,7 +1237,7 @@ export default {
 
 .today-highlight {
     background: #FFF7CC !important;
-    color: #000 !important;
+    color: #ffee90 !important;
     font-weight: 600 !important;
 }
 
@@ -1190,7 +1255,7 @@ export default {
 }
 
 .week-total-cell {
-    background: #f0f9f8 !important;
+    background: #dcf4ed !important; /*#f0f9f8 !important;*/
     font-weight: 600;
 }
 
@@ -1322,5 +1387,41 @@ export default {
 .status-inprogress {
     background-color: #d1ecf1;
     color: #0c5460;
+}
+.sample-scroll-wrapper {
+    max-height: 80vh;
+    overflow: auto;
+    position: relative;
+}
+
+.sample-table thead tr:nth-child(1) th {
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    z-index: 50;
+}
+
+.sample-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 29px;
+    background: #0796a5 !important;
+    z-index: 49;
+}
+
+.sample-table thead tr:nth-child(3) th {
+    position: sticky;
+    top: 58px;;
+    background: #0796a5 !important;
+    z-index: 48;
+}
+
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 0px;
+}
+.sample-table th {
+    padding: 3px 12px;
+}
+.sample-table td {
+    padding: 5px 12px;
 }
 </style>

@@ -79,6 +79,11 @@
                         </a>
                     </li>
                     <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
+                        <a class="iq-waves-effect" :href="`${url}/merch/sample/daily_target`">
+                            <i class="las la-plus"></i> Daily Target
+                        </a>
+                    </li>
+                    <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_requisition`">
                             <i class="las la-book-medical"></i> Create New Requisition
                         </a>
@@ -96,6 +101,11 @@
                     <li :class="{ active: isActive('sample', '') }">
                         <a :href="`${url}/merch/sample`">
                             <i class="las la-list-ol"></i> Invoice List
+                        </a>
+                    </li>
+                    <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
+                        <a class="iq-waves-effect" :href="`${url}/merch/sample/sample__tracking_report`">
+                            <i class="las la-file-alt"></i> Sample Tracking Report
                         </a>
                     </li>
                 </ul>

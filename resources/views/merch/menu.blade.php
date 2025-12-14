@@ -147,6 +147,13 @@
                             </a>
                         </li>
                     @endif
+                    @if($user->can('Sample Requisition'))
+                        <li class="@if($segment2 == 'daily-target' && $segment3=='daily-target') active @endif">
+                            <a href="{{ url('merch/sample/daily_target') }}">
+                                <i class="las la-plus"></i> Daily Target
+                            </a>
+                        </li>
+                    @endif
                     @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample' && $segment3=='sample_requisition') active @endif">
                             <a href="{{ url('merch/sample/sample_requisition') }}">
@@ -171,6 +178,13 @@
                             <i class="las la-list-ol"></i> Invoice List
                         </a>
                     </li>
+                    @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample_report' && $segment3=='sample_report') active @endif">
+                            <a href="{{ url('merch/sample/sample_tracking_report') }}">
+                                <i class="las la-file-alt"></i> Sample Tracking Report
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </li>
         @endif

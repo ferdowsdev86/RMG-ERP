@@ -2458,7 +2458,7 @@ class OrderController extends Controller
                 ->leftJoin('cm_pi_size_details as psd', 'pd.id', 'psd.cm_pi_details_id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
-                ->groupBy('pd.pi_id')
+                ->groupBy('pd.pi_id', 'pd.mr_order_bom_costing_booking_id')
                 ->get();
             // dd($getPiData);
             $getConePi = collect($getPiData)->where('uom', 8)->pluck('pi_details_id')->unique(); // 8 for cone

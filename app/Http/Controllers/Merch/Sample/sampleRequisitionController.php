@@ -170,9 +170,13 @@ class sampleRequisitionController extends Controller
 
         // dd($deliveryReq);
         $sewingSub = DB::table('mr_sample_requisition_stage')
-            ->select('requisition_id', 'action_date', DB::raw('SUM(qty) AS sewing_qty'))
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS sewing_qty'),
+                DB::raw('MAX(action_date) AS action_date')
+            )
             ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id', 'action_date');
+            ->groupBy('requisition_id');
 
         $dataQuery = DB::table('mr_sample_requisition as msr')
             ->select(
@@ -210,7 +214,7 @@ class sampleRequisitionController extends Controller
             ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
 
             ->get();
-        // dd(collect($data)->where('action_date', '2025-12-01')->where('hr_unit_id', 3));
+        // dd(collect($data)->where('required_date', '2025-12-10')->where('hr_unit_id', 1)->where('req_id', 221));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data

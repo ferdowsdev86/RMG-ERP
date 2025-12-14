@@ -79,7 +79,137 @@ class CustomController extends Controller{
     }
 
     public function index(){
-        //code_change_status
+        if(request()->has('nuk')){
+            return view('accounting.backend.pages.entries.excel-import');
+        }
+
+        $qry1 = DB::table('pms.fixed_asset_batches_dummy')
+        ->select(
+            '*',
+            DB::raw("sum(qty) as qty"),
+            DB::raw("sum(price) as price"),
+            DB::raw("GROUP_CONCAT(serial_number ORDER BY serial_number SEPARATOR ',') as serial_numbers"),
+            DB::raw("GROUP_CONCAT(brand ORDER BY brand ASC SEPARATOR ',') as brands"),
+            DB::raw("GROUP_CONCAT(model_no ORDER BY model_no ASC SEPARATOR ',') as models")
+        )
+        ->where('qty', '>', 1)
+        ->groupBy('product_id', 'subject_id', 'price')->get();
+        
+        $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
+        foreach($qry1 as $row){
+            $code = $row->major_code.$row->minor_code;
+            
+            $unit = $hr_units[$row->unit_id]->hr_unit_short_name;
+            $unit = str_replace('-', '', $unit);
+            $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$code."%")->count();
+            $batchStartNo = ($count_batch+1);
+            $batchNo =  $unit.'-'.$code.'-'.date('ymd').'-'.$batchStartNo;
+
+            $qry = new FixedAssetBatch;
+            $qry->product_id  = $row->product_id;
+            $qry->subject_type = 'App\Models\Hr\Floor';
+            $qry->subject_id = $row->subject_id;
+            $qry->requisition_delivery_item_id = 0;
+            $qry->created_by = auth()->user()->id;
+            $qry->purchase_date = $row->purchase_date;
+            $qry->assign_date = $row->assign_date;
+            $qry->depreciation_start_date = $row->assign_date;
+            $qry->vendor = $row->vendor;
+            $qry->serial_number = $row->serial_number;
+            $qry->batch = $batchNo;
+            $qry->cost_centre_id = $row->cost_centre_id;
+            $qry->depreciation_rate = $row->depreciation_rate;
+
+            $qry->expense_account_id = $row->expense_account_id;
+            $qry->accumulated_account_id = $row->accumulated_account_id;
+            $qry->cwip_account_id = $row->cwip_account_id;
+            $qry->asset_account_id = $row->asset_account_id;
+
+            $qry->depreciation_method_id = 1;
+            $qry->unit_id = $row->unit_id;
+            $qry->product_unit_id = $row->product_unit_id;
+            $qry->qty = $row->qty;
+            $qry->value = $row->price;
+            $qry->price = $row->unit_price;
+            $qry->hr_location_id = $row->hr_location_id;
+            $qry->major_category_id = $row->major_category_id;
+            $qry->minor_category_id = $row->minor_category_id;
+            $qry->major_code = $row->major_code;
+            $qry->minor_code = $row->minor_code;
+            $qry->save();
+            if(in_array($row->product_unit_id, [4, 12, 46])){
+                $qty = $row->qty;
+            } else {
+                $qty = 1;
+            }
+            $models = $brands = $serial_numbers = "";
+            if($row->models){
+                $models = explode(',', $row->models);
+            }
+            if($row->brands){
+                $brands = explode(',', $row->brands);
+            }
+            if($row->serial_numbers){
+                $serial_numbers = explode(',', $row->serial_numbers);
+            }
+            
+            $counter = FixedAssetBatch::where('product_id', $row->product_id)->count();
+            // dd($counter);
+            for($qi = 1; $qi <= $qty; $qi++){
+                
+                if($counter < 10){
+                    $asl = '00000'.$qi;
+                } else if($counter < 100){
+                    $asl = '0000'.$qi;
+                } else if($counter < 1000){
+                    $asl = '000'.$qi;
+                } else if($counter < 10000){
+                    $asl = '00'.$qi;
+                } else {
+                    $asl = '0'.$qi;
+                }
+                $fabi = new FixedAssetBatchItem;
+                $fabi->fixed_asset_batch_id = $qry->id;
+                $fabi->asset_code = $code.'-'.$asl;//'-' . ($batchStartNo * 100000 + $qi);
+                $fabi->asset_value = $row->price;
+                $fabi->created_by = auth()->user()->id;
+                $fabi->floor_id = $row->subject_id;
+                if($serial_numbers){
+                    $fabi->mc_origin_serial = $serial_numbers[$qi-1];
+                }                
+                if($models){
+                    $fabi->model_no = $models[$qi-1];
+                }                
+                if($brands){
+                    $fabi->brand = $brands[$qi-1];
+                }
+                $fabi->save();    
+            }
+        }
+        dd(3);
+        return view('accounting.backend.pages.entries.excel-import');
+        
+        $dummy = DB::table('pms.fixed_asset_batches_dummy')
+        ->select(
+            'product_id', 
+            'subject_id', 
+            'price',
+            'purchase_date'
+        )
+        ->whereNotNull('purchase_date')
+        ->groupBy('product_id', 'subject_id', 'price')
+        ->get();
+        foreach($dummy as $ftc){
+            $qry = DB::table('pms.fixed_asset_batches')
+            ->where('product_id', $ftc->product_id)
+            ->where('subject_id', $ftc->subject_id)
+            ->where('price', $ftc->price)
+            ->update([
+                'purchase_date' => $ftc->purchase_date
+            ]);
+        }
+        return $dummy->count();
+        
         $qry = DB::table('pms.fixed_asset_batches')
         ->select(
             'product_id',
@@ -118,7 +248,6 @@ class CustomController extends Controller{
                 $fbi->save();
             }
             FixedAssetBatch::whereIn('id', $bids)->update(['code_change_status' => 1]);
-            // dd($ftc->id, $asset_code);
         }
 
         return 3;
@@ -144,17 +273,14 @@ class CustomController extends Controller{
         ->groupBy('product_id', 'subject_id', 'price')
         ->orderBy('id', 'asc')
         ->get();
-
-        // dd($dummy, $qry);
+        
         foreach($qry as $kk => $ftc){
             foreach($dummy as $k => $dummy_ftc){
                 if($ftc->product_id == $dummy_ftc->product_id && $ftc->subject_id == $dummy_ftc->subject_id && $ftc->price == $dummy_ftc->price){
                     $serial_numbers = explode(',', $dummy_ftc->serial_numbers);
                     $items = FixedAssetBatchItem::where('fixed_asset_batch_id', $ftc->id)->get();
-                    // dd($serial_numbers, $items);
                     foreach($items as $ik => $item){
                         if(isset($serial_numbers[$ik])) {
-                            // dump($item->id.'-'.$serial_numbers[$ik]);
                             $q = FixedAssetBatchItem::find($item->id);
                             $q->mc_origin_serial = $serial_numbers[$ik];
                             $q->save();

@@ -111,7 +111,7 @@
                                 <template v-for="(week, weekIndex) in weekGroups">
                                     <td v-for="d in week" :key="d" class="text-center day-cell"
                                         :ref="d === todayDay ? 'todayCol' : null"
-                                        :class="{ 'today-highlight': d === todayDay }">
+                                        :class="{ 'row-today-highlight': d === todayDay }">
                                         <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]"
                                             @click="openDayDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
                                             <span>{{ row.dayQuantity[d] ?? 0 }}</span> /
@@ -1255,6 +1255,12 @@ export default {
 .today-highlight {
     background: #FFF7CC !important;
     color: #ffee90 !important;
+    font-weight: 600 !important;
+}
+
+.row-today-highlight {
+    background: #FFF7CC !important;
+    color: #000 !important;
     font-weight: 600 !important;
 }
 

@@ -686,21 +686,22 @@ class sampleRequisitionController extends Controller
     }
 
     public function sampleTrackingReport(Request $request){
-        $data['unit'] = Unit::all();
+        $data['unit'] = Unit::whereIn('hr_unit_id', [1, 2, 3, 10])->get();
         $data['buyer'] = Buyer::all();
         return view('merch.sample.sample_tracking_report', compact('data'));
     }
 
-    public function sampleTrackingReportData(Request $request){
+    public function sampleTrackingReportData(Request $request)
+    {
         $request->validate([
-        'unit_id' => 'required|integer',
-        'b_id'    => 'required|integer',
+            'unit_id' => 'required|integer',
+            'b_id'    => 'nullable|integer', // buyer optional
         ]);
 
         $unitId  = $request->unit_id;
         $buyerId = $request->b_id;
 
-        $data = DB::table('mr_sample_requisition as msr')
+        $query = DB::table('mr_sample_requisition as msr')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
@@ -724,7 +725,11 @@ class sampleRequisitionController extends Controller
             })
 
             ->where('msr.hr_unit_id', $unitId)
-            ->where('msr.buyer', $buyerId)
+
+            // apply buyer filter only if selected
+            ->when($buyerId, function ($q) use ($buyerId) {
+                $q->where('msr.buyer', $buyerId);
+            })
 
             ->select([
                 'hu.hr_unit_short_name as unit',
@@ -736,7 +741,7 @@ class sampleRequisitionController extends Controller
                 'msr.requisition_date',
                 'msr.required_date',
 
-                // Production Start Date Logic
+                // Production Start Date
                 DB::raw("
                     COALESCE(
                         sew_start.action_date,
@@ -746,17 +751,32 @@ class sampleRequisitionController extends Controller
 
                 // Sample Submission Date
                 'buyer_submit.action_date as sample_submission_date',
-            ])
 
-            ->orderBy('msr.requisition_date', 'asc')
-            ->get();
+                // Production Qty
+                DB::raw("
+                    COALESCE(sew_complete.qty, 0) as production_qty
+                "),
+            ]);
+
+        // 🔹 Ordering logic
+        if ($buyerId) {
+            // buyer selected → buyer-wise
+            $query->orderBy('mb.b_shortname', 'asc');
+        } else {
+            // buyer not selected → unit short then buyer short
+            $query->orderBy('hu.hr_unit_short_name', 'asc')
+                ->orderBy('mb.b_shortname', 'asc');
+        }
+
+        $query->orderBy('msr.requisition_date', 'asc');
+
+        $data = $query->get();
 
         return response()->json([
             'data'  => $data,
             'total' => $data->count(),
         ]);
     }
-
     public function getOrderCode(Request $req){
         $buyer = DB::table('mr_buyer')->where('b_id', $req->b_id)->first();
         $yearShort = date('y');

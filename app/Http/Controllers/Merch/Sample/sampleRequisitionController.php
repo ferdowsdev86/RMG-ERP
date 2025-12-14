@@ -709,7 +709,7 @@ class sampleRequisitionController extends Controller
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
 
-        $query = DB::table('mr_sample_requisition as msr')
+        /*$query = DB::table('mr_sample_requisition as msr')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
@@ -783,8 +783,121 @@ class sampleRequisitionController extends Controller
 
         $query->orderBy('msr.requisition_date', 'asc');
 
-        $data = $query->get();
+        $data = $query->get();*/
 
+        // =============================
+        // SUBQUERY: Sewing Start
+        // =============================
+        $sewStartSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('MIN(action_date) AS start_date')
+            )
+            ->where('stage', 'Sewing Start')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // SUBQUERY: Sewing Completed (sum qty, latest date)
+        // =============================
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_production_qty'),
+                DB::raw('MAX(action_date) AS last_production_date')
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // SUBQUERY: Buyer Submission (latest date + total delivery)
+        // =============================
+        $buyerSubmitSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_delivery_qty'),
+                DB::raw('MAX(action_date) AS submission_date')
+            )
+            ->where('stage', 'Buyer Submission')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // MAIN QUERY (Now Zero Duplicates)
+        // =============================
+        $query = DB::table('mr_sample_requisition as msr')
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
+            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+
+            // SAFE LEFT JOIN SUBQUERIES
+            ->leftJoinSub($sewStartSub, 'sew_start', function ($join) {
+                $join->on('sew_start.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($sewCompleteSub, 'sew_complete', function ($join) {
+                $join->on('sew_complete.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
+                $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
+            });
+
+        // FILTERS
+        $query->when($unitId, function ($q) use ($unitId) {
+            $q->where('msr.hr_unit_id', $unitId);
+        });
+        $query->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
+            $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
+        });
+        $query->when($fromDate && !$toDate, function ($q) use ($fromDate) {
+            $q->whereDate('msr.required_date', '>=', $fromDate);
+        });
+        $query->when(!$fromDate && $toDate, function ($q) use ($toDate) {
+            $q->whereDate('msr.required_date', '<=', $toDate);
+        });
+        $query->when($buyerId, function ($q) use ($buyerId) {
+            $q->where('msr.buyer', $buyerId);
+        });
+
+        // SELECT FINAL DATA (NO DUPLICATES)
+        $query->select([
+            'hu.hr_unit_short_name as unit',
+            'mb.b_shortname as buyer',
+            'ms.stl_no as style_no',
+            'msr.req_no',
+            'msr.requisition_type',
+            'msr.quantity',
+
+            // Delivery updated from buyer submission stage
+            DB::raw("COALESCE(buyer_submit.total_delivery_qty, 0) AS delivery_qty"),
+
+            'msr.requisition_date',
+            'msr.required_date',
+
+            // FIRST sewing start date OR sewing completed date
+            DB::raw("
+                COALESCE(
+                    sew_start.start_date,
+                    sew_complete.last_production_date
+                ) as production_start_date
+            "),
+
+            // Final buyer submission date
+            'buyer_submit.submission_date',
+
+            // Total sewing completed qty
+            DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
+        ]);
+
+        // ORDERING (NO DUPLICATES ANYMORE)
+        if ($buyerId) {
+            $query->orderBy('mb.b_shortname', 'asc');
+        } else {
+            $query->orderBy('hu.hr_unit_short_name', 'asc')
+                  ->orderBy('mb.b_shortname', 'asc');
+        }
+
+        $query->orderBy('msr.requisition_date', 'asc');
+
+        $data = $query->get();
+        // dd($data);
         return response()->json([
             'data'  => $data,
             'total' => $data->count(),

@@ -273,6 +273,7 @@ class sampleRequisitionController extends Controller
                 return $q->where('msr.buyer', $buyer);
             }) 
             ->orderBy('msr.required_date','ASC')
+            ->orderBy('srs.action_date','ASC')
             ->get();
 
         // ---- transform color & size ---
@@ -309,7 +310,7 @@ class sampleRequisitionController extends Controller
 
             return $q;
         });
-
+        // dd($data);
         return response()->json([
             'date'=>$date,
             'unit'=>$unitId,

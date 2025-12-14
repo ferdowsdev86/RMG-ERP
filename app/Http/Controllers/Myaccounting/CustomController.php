@@ -174,13 +174,13 @@ class CustomController extends Controller{
                 $fabi->asset_value = $row->price;
                 $fabi->created_by = auth()->user()->id;
                 $fabi->floor_id = $row->subject_id;
-                if($serial_numbers){
+                if($serial_numbers && isset($serial_numbers[$qi-1])){
                     $fabi->mc_origin_serial = $serial_numbers[$qi-1];
                 }                
-                if($models){
+                if($models && isset($models[$qi-1])){
                     $fabi->model_no = $models[$qi-1];
                 }                
-                if($brands){
+                if($brands && isset($brands[$qi-1])){
                     $fabi->brand = $brands[$qi-1];
                 }
                 $fabi->save();    

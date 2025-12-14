@@ -92,7 +92,6 @@ class CustomController extends Controller{
             DB::raw("GROUP_CONCAT(brand ORDER BY brand ASC SEPARATOR ',') as brands"),
             DB::raw("GROUP_CONCAT(model_no ORDER BY model_no ASC SEPARATOR ',') as models")
         )
-        ->where('qty', '>', 1)
         ->groupBy('product_id', 'subject_id', 'price')->get();
         
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');

@@ -55,19 +55,19 @@
                                         <td style="text-align: center;"> {{bank.bank_name }}</td>
                                         <template v-if="report_data.months.length > 0">
                                             <template v-for="(month,i) in report_data.months">
-                                                <td style="text-align: right;" :class="(bank.months?.[month.month_year]?.total_receivable || 0) > 0 ? 'link-text' : ''"  :key="`${u}_${b}_${i}_rcv`">{{ numberFormat(bank.months[month.month_year]?.total_receivable,2) }}</td>
-                                                <td style="text-align: right;" :class="(bank.months?.[month.month_year]?.total_payable || 0) > 0 ? 'link-text' : ''" :key="`${u}_${b}_${i}_pay`">{{ numberFormat(bank.months[month.month_year]?.total_payable,2) }}</td>
+                                                <td style="text-align: right;" :class="(bank.months?.[month.month_year]?.total_receivable || 0) > 0 ? 'link-text' : ''"  :key="`${u}_${b}_${i}_rcv`">{{ numberFormat(bank.months[month.month_year]?.total_receivable) }}</td>
+                                                <td style="text-align: right;" :class="(bank.months?.[month.month_year]?.total_payable || 0) > 0 ? 'link-text' : ''" :key="`${u}_${b}_${i}_pay`">{{ numberFormat(bank.months[month.month_year]?.total_payable) }}</td>
                                             </template>
                                         </template>
-                                        <td style="text-align: right;">{{ numberFormat(bank.total_receivable,2) }}</td>
-                                        <td style="text-align: right;">{{ numberFormat(bank.total_payable,2) }}</td>
+                                        <td style="text-align: right;">{{ numberFormat(bank.total_receivable) }}</td>
+                                        <td style="text-align: right;">{{ numberFormat(bank.total_payable) }}</td>
                                     </tr>
                                     </template>
                                     <td style="text-align: center;" colspan="2"><b>{{ unit.unit_name }} Total</b></td>
                                     <template v-if="report_data.months.length > 0">
                                         <template v-for="(month,i) in report_data.months">
-                                            <td style="text-align: right;"  :key="`${u}_${i}_rcv`"><b>{{ numberFormat(unit.months[month.month_year]?.total_receivable,2) }}</b></td>
-                                            <td style="text-align: right;"  :key="`${u}_${i}_pay`"><b>{{ numberFormat(unit.months[month.month_year]?.total_payable,2) }}</b></td>
+                                            <td style="text-align: right;"  :key="`${u}_${i}_rcv`"><b>{{ numberFormat(unit.months[month.month_year]?.total_receivable) }}</b></td>
+                                            <td style="text-align: right;"  :key="`${u}_${i}_pay`"><b>{{ numberFormat(unit.months[month.month_year]?.total_payable) }}</b></td>
                                         </template>
                                     </template>
                                     <td style="text-align: right;"><b>{{ numberFormat(unit.total_receivable,2) }}</b></td>
@@ -79,12 +79,12 @@
                                     <th colspan="2">Grand Total</th>
                                      <template v-if="report_data.months.length > 0">
                                         <template v-for="(month,i) in report_data.months">
-                                            <td style="text-align: right;"  :key="`${i}_rcv`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_receivable,2) }}</b></td>
-                                            <td style="text-align: right;"  :key="`${i}_pay`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_payable,2) }}</b></td>
+                                            <td style="text-align: right;"  :key="`${i}_rcv`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_receivable) }}</b></td>
+                                            <td style="text-align: right;"  :key="`${i}_pay`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_payable) }}</b></td>
                                         </template>
                                     </template>
-                                    <td style="text-align: right;"><b>{{ numberFormat(report_data.total_receivable,2) }}</b></td>
-                                    <td style="text-align: right;"><b>{{ numberFormat(report_data.total_payable,2) }}</b></td>
+                                    <td style="text-align: right;"><b>{{ numberFormat(report_data.total_receivable) }}</b></td>
+                                    <td style="text-align: right;"><b>{{ numberFormat(report_data.total_payable) }}</b></td>
                                 </tr>
                             </tfoot>
                     </table>
@@ -129,211 +129,211 @@ export default {
             return new Intl.NumberFormat('en-IN', {minimumFractionDigits: decimal}).format(value);
         },
         excelDownload() {
-            const report = this.report_data;
-            if (!report || !report.unit_data) return;
+    const report = this.report_data;
+    if (!report || !report.unit_data) return;
 
-            // Build header rows (as arrays)
-            const header1 = ['Unit', 'Bank'];
-            const header2 = ['', ''];
+    // Build header rows
+    const header1 = ['Unit', 'Bank'];
+    const header2 = ['', ''];
 
-            // For each month add two columns (Receivable, Payable)
-            report.months.forEach(m => {
-                header1.push(m.month_name, ''); // merge these two later
-                header2.push('Receivable ($)', 'Payable ($)');
-            });
+    report.months.forEach(m => {
+        header1.push(m.month_name, '');
+        header2.push('Receivable ($)', 'Payable ($)');
+    });
 
-            // Sub total columns (Receivable, Payable)
-            header1.push('Sub Total', '');
-            header2.push('Receivable ($)', 'Payable ($)');
+    header1.push('Sub Total', '');
+    header2.push('Receivable ($)', 'Payable ($)');
 
-            // Data rows
-            const rows = [];
-            rows.push(header1);
-            rows.push(header2);
+    const rows = [];
+    rows.push(header1);
+    rows.push(header2);
 
-            // Keep track of merge ranges (0-based row/col)
-            const merges = [];
+    const merges = [];
 
-            // Merge Unit and Bank header vertically (row 0-1, col 0 and 1)
-            merges.push({ s: { r: 0, c: 0 }, e: { r: 1, c: 0 } }); // Unit
-            merges.push({ s: { r: 0, c: 1 }, e: { r: 1, c: 1 } }); // Bank
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 1, c: 0 } });
+    merges.push({ s: { r: 0, c: 1 }, e: { r: 1, c: 1 } });
 
-            // Merge each month header across its two columns
-            const monthCount = report.months.length;
-            for (let i = 0; i < monthCount; i++) {
-                const startCol = 2 + i * 2;
-                merges.push({ s: { r: 0, c: startCol }, e: { r: 0, c: startCol + 1 } });
-            }
-            // Merge Sub Total across two columns (last two cols) on header row 0
-            const totalStartCol = 2 + monthCount * 2;
-            merges.push({ s: { r: 0, c: totalStartCol }, e: { r: 0, c: totalStartCol + 1 } });
+    const monthCount = report.months.length;
+    for (let i = 0; i < monthCount; i++) {
+        const startCol = 2 + i * 2;
+        merges.push({ s: { r: 0, c: startCol }, e: { r: 0, c: startCol + 1 } });
+    }
 
-            // Build data rows and compute unit-level row merges
-            let currentRowIndex = 2; // because we already pushed 2 header rows
+    const totalStartCol = 2 + monthCount * 2;
+    merges.push({ s: { r: 0, c: totalStartCol }, e: { r: 0, c: totalStartCol + 1 } });
 
-            Object.values(report.unit_data).forEach(unit => {
-                const banks = Object.values(unit.banks || {});
-                const bankCount = Math.max(1, banks.length);
+    // Build data rows
+    let currentRowIndex = 2;
 
-                const unitStart = currentRowIndex;
-                // For each bank row
-                banks.forEach(bank => {
-                const row = [];
-                row.push(unit.unit_name);
-                row.push(bank.bank_name);
+    Object.values(report.unit_data).forEach(unit => {
+        const banks = Object.values(unit.banks || {});
+        const bankCount = Math.max(1, banks.length);
 
-                // For each month push receivable and payable
-                report.months.forEach(month => {
-                    const mKey = month.month_year;
-                    const monthObj = (bank.months && bank.months[mKey]) || { total_receivable: 0, total_payable: 0 };
-                    row.push(monthObj.total_receivable ?? 0);
-                    row.push(monthObj.total_payable ?? 0);
-                });
+        const unitStart = currentRowIndex;
 
-                // Bank subtotals
-                row.push(bank.total_receivable ?? 0);
-                row.push(bank.total_payable ?? 0);
+        banks.forEach(bank => {
+            const row = [];
+            row.push(unit.unit_name);
+            row.push(bank.bank_name);
 
-                rows.push(row);
-                currentRowIndex++;
-                });
-
-                const unitEnd = currentRowIndex - 1;
-                // If the unit has more than 1 bank, add a merge for the Unit column
-                if (unitEnd > unitStart) {
-                merges.push({ s: { r: unitStart, c: 0 }, e: { r: unitEnd, c: 0 } });
-                }
-
-                // After banks, add a unit-subtotal row
-                const totalRow = [];
-                totalRow.push(`${unit.unit_name} Total`);
-                totalRow.push(''); // blank bank cell
-                report.months.forEach(month => {
-                const mKey = month.month_year;
-                const m = unit.months && unit.months[mKey] ? unit.months[mKey] : { total_receivable: 0, total_payable: 0 };
-                totalRow.push(m.total_receivable ?? 0);
-                totalRow.push(m.total_payable ?? 0);
-                });
-                totalRow.push(unit.total_receivable ?? 0);
-                totalRow.push(unit.total_payable ?? 0);
-
-                rows.push(totalRow);
-                currentRowIndex++;
-            });
-
-            // Finally push Grand Total row (footer)
-            const grandRow = [];
-            grandRow.push('Grand Total');
-            grandRow.push('');
             report.months.forEach(month => {
                 const mKey = month.month_year;
-                const gm = report.months_total && report.months_total[mKey] ? report.months_total[mKey] : { total_receivable: 0, total_payable: 0 };
-                grandRow.push(gm.total_receivable ?? 0);
-                grandRow.push(gm.total_payable ?? 0);
+                const monthObj =
+                    (bank.months && bank.months[mKey]) ||
+                    { total_receivable: 0, total_payable: 0 };
+
+                row.push(monthObj.total_receivable ?? 0);
+                row.push(monthObj.total_payable ?? 0);
             });
-            grandRow.push(report.total_receivable ?? 0);
-            grandRow.push(report.total_payable ?? 0);
 
-            rows.push(grandRow);
+            row.push(bank.total_receivable ?? 0);
+            row.push(bank.total_payable ?? 0);
 
-            // Convert to sheet
-            const ws = XLSX.utils.aoa_to_sheet(rows);
+            rows.push(row);
+            currentRowIndex++;
+        });
 
-            // attach merges
-            ws['!merges'] = merges;
+        const unitEnd = currentRowIndex - 1;
 
-            // Styling: header row styles (rows 0 and 1)
-            const range = XLSX.utils.decode_range(ws['!ref']);
+        if (unitEnd > unitStart) {
+            merges.push({ s: { r: unitStart, c: 0 }, e: { r: unitEnd, c: 0 } });
+        }
 
-            // shared black border definition
-            const blackBorder = {
-                top:    { style: "thin", color: { rgb: "FF000000" } },
-                bottom: { style: "thin", color: { rgb: "FF000000" } },
-                left:   { style: "thin", color: { rgb: "FF000000" } },
-                right:  { style: "thin", color: { rgb: "FF000000" } }
-            };
+        // Add Unit Subtotal Row
+        const totalRow = [];
+        totalRow.push(`${unit.unit_name} Total`);
+        totalRow.push('');
 
-            // Helper to set style for a cell (address like 'A1')
-            function setCellStyle(addr, style) {
-                const cell = ws[addr];
-                if (!cell) return;
-                cell.s = Object.assign({}, cell.s || {}, style);
-            }
+        report.months.forEach(month => {
+            const mKey = month.month_year;
+            const m =
+                (unit.months && unit.months[mKey]) ||
+                { total_receivable: 0, total_payable: 0 };
 
-            // Header style (row 0 and 1): remove background, bold, center horizontally, top vertically
-            for (let C = range.s.c; C <= range.e.c; ++C) {
-                const addr1 = XLSX.utils.encode_cell({ r: 0, c: C });
-                const addr2 = XLSX.utils.encode_cell({ r: 1, c: C });
+            totalRow.push(m.total_receivable ?? 0);
+            totalRow.push(m.total_payable ?? 0);
+        });
 
-                const headerStyle = {
-                font: { bold: true, color: { rgb: 'FF000000' } }, // black text
-                alignment: { horizontal: 'center', vertical: 'top', wrapText: true },
-                border: blackBorder
-                // NOTE: no fill property -> no background color
-                };
+        totalRow.push(unit.total_receivable ?? 0);
+        totalRow.push(unit.total_payable ?? 0);
 
-                setCellStyle(addr1, headerStyle);
-                setCellStyle(addr2, headerStyle);
-            }
+        rows.push(totalRow);
+        currentRowIndex++;
+    });
 
-            // Data cell styling & number formatting: apply top vertical align and black borders everywhere
-            for (let R = 2; R <= range.e.r; ++R) {
-                for (let C = 0; C <= range.e.c; ++C) {
-                const addr = XLSX.utils.encode_cell({ r: R, c: C });
-                const cell = ws[addr];
-                if (!cell) continue;
+    // Grand Total Row
+    const grandRow = [];
+    grandRow.push('Grand Total');
+    grandRow.push('');
 
-                // If this is a numeric column (columns index >= 2), format as number
-                if (C >= 2) {
-                    // ensure numeric type
-                    const v = Number(cell.v ?? 0);
-                    cell.v = isNaN(v) ? 0 : v;
-                    cell.t = 'n';
-                    cell.s = Object.assign({}, cell.s || {}, {
+    report.months.forEach(month => {
+        const mKey = month.month_year;
+        const gm =
+            (report.months_total && report.months_total[mKey]) ||
+            { total_receivable: 0, total_payable: 0 };
+
+        grandRow.push(gm.total_receivable ?? 0);
+        grandRow.push(gm.total_payable ?? 0);
+    });
+
+    grandRow.push(report.total_receivable ?? 0);
+    grandRow.push(report.total_payable ?? 0);
+
+    rows.push(grandRow);
+
+    // Convert rows to sheet
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!merges'] = merges;
+
+    const range = XLSX.utils.decode_range(ws['!ref']);
+
+    const blackBorder = {
+        top: { style: "thin", color: { rgb: "FF000000" } },
+        bottom: { style: "thin", color: { rgb: "FF000000" } },
+        left: { style: "thin", color: { rgb: "FF000000" } },
+        right: { style: "thin", color: { rgb: "FF000000" } }
+    };
+
+    function setCellStyle(addr, style) {
+        const cell = ws[addr];
+        if (!cell) return;
+        cell.s = Object.assign({}, cell.s || {}, style);
+    }
+
+    // Style header
+    for (let C = 0; C <= range.e.c; ++C) {
+        const addr1 = XLSX.utils.encode_cell({ r: 0, c: C });
+        const addr2 = XLSX.utils.encode_cell({ r: 1, c: C });
+
+        const headerStyle = {
+            font: { bold: true },
+            alignment: { horizontal: 'center', vertical: 'top', wrapText: true },
+            border: blackBorder
+        };
+
+        setCellStyle(addr1, headerStyle);
+        setCellStyle(addr2, headerStyle);
+    }
+
+    // Style data rows + number formatting
+    for (let R = 2; R <= range.e.r; ++R) {
+        for (let C = 0; C <= range.e.c; ++C) {
+            const addr = XLSX.utils.encode_cell({ r: R, c: C });
+            const cell = ws[addr];
+            if (!cell) continue;
+
+            if (C >= 2) {
+                const v = Number(cell.v ?? 0);
+                cell.v = isNaN(v) ? 0 : v;
+                cell.t = 'n';
+
+                // Styling
+                cell.s = Object.assign({}, cell.s || {}, {
                     alignment: { horizontal: 'right', vertical: 'top' },
-                    numFmt: '#,##0.00',
                     border: blackBorder
-                    });
-                } else {
-                    // left/center align for unit/bank columns, top vertical
-                    cell.s = Object.assign({}, cell.s || {}, {
+                });
+
+                // ✔ Correct Excel number format
+                cell.z = '#,##0';
+            } else {
+                cell.s = Object.assign({}, cell.s || {}, {
                     alignment: { horizontal: C === 0 ? 'left' : 'center', vertical: 'top' },
                     border: blackBorder
-                    });
-                }
+                });
+            }
 
-                // Make unit/subtotal/grand rows bold if the first column text endsWith " Total" or equals 'Grand Total'
-                if (C === 0 && typeof cell.v === 'string' && (cell.v.endsWith(' Total') || cell.v === 'Grand Total')) {
-                    // apply bold to entire row C..end
-                    for (let c2 = 0; c2 <= range.e.c; ++c2) {
-                    const addrRow = XLSX.utils.encode_cell({ r: R, c: c2 });
-                    if (ws[addrRow]) {
-                        ws[addrRow].s = Object.assign({}, ws[addrRow].s || {}, {
-                        font: Object.assign({}, (ws[addrRow].s && ws[addrRow].s.font) || {}, { bold: true }),
-                        border: blackBorder,
-                        alignment: Object.assign({}, (ws[addrRow].s && ws[addrRow].s.alignment) || {}, { vertical: 'top' })
+            // Bold subtotal rows
+            if (C === 0 && typeof cell.v === 'string' &&
+                (cell.v.endsWith(' Total') || cell.v === 'Grand Total')) {
+
+                for (let c2 = 0; c2 <= range.e.c; ++c2) {
+                    const boldAddr = XLSX.utils.encode_cell({ r: R, c: c2 });
+                    if (ws[boldAddr]) {
+                        ws[boldAddr].s = Object.assign({}, ws[boldAddr].s || {}, {
+                            font: { bold: true },
+                            border: blackBorder
                         });
                     }
-                    }
-                }
                 }
             }
+        }
+    }
 
-            // Optionally set column widths (nice look)
-            const colCount = range.e.c + 1;
-            const colWidths = [];
-            for (let c = 0; c < colCount; c++) {
-                if (c === 0) colWidths.push({ wch: 25 }); // Unit
-                else if (c === 1) colWidths.push({ wch: 18 }); // Bank
-                else colWidths.push({ wch: 14 }); // numbers
-            }
-            ws['!cols'] = colWidths;
+    // Column widths
+    const colWidths = [];
+    for (let c = 0; c < range.e.c + 1; c++) {
+        if (c === 0) colWidths.push({ wch: 25 });
+        else if (c === 1) colWidths.push({ wch: 18 });
+        else colWidths.push({ wch: 14 });
+    }
+    ws['!cols'] = colWidths;
 
-            // Build workbook and save
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Report');
-            XLSX.writeFile(wb, 'monthly-receivable-vs-payable.xlsx');
-            }
+    // Build workbook
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Report');
+    XLSX.writeFile(wb, 'monthly-receivable-vs-payable.xlsx');
+}
+
 
     }
 }

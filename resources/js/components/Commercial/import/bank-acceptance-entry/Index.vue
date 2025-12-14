@@ -319,6 +319,13 @@
                                                 <label for="bank_id">Bank</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-4 col-sm-4">
+                                            <div class="form-group has-required has-float-label">
+                                                <input type="text" id="bank_id" class="form-control"
+                                                    v-model="fields.from_date" readonly autocomplete="off" />
+                                                <label for="bank_id">From The Date Of</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="container-fluid mt-3">
@@ -337,6 +344,9 @@
                                                     </th>
                                                     <th class="text-center">
                                                         B/L Date
+                                                    </th>
+                                                    <th class="text-center">
+                                                        Delivery Date
                                                     </th>
                                                     <th class="text-center">
                                                         Value
@@ -366,6 +376,11 @@
                                                         <td class="text-center">
                                                             {{
                                                                 bill.bl_date
+                                                            }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{
+                                                                bill.delivery
                                                             }}
                                                         </td>
                                                         <td class="text-right">
@@ -400,7 +415,7 @@
                                                             <i class="fa fa-list"></i>
                                                         </button>
                                                     </td>
-                                                    <td class="text-right" colspan="3"><b>Total</b></td>
+                                                    <td class="text-right" colspan="4"><b>Total</b></td>
                                                     <td class="text-right"><b>$ {{ fields.value }}</b></td>
                                                     <td></td>
                                                 </tr>
@@ -413,7 +428,7 @@
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group mb-0 has-float-label">
                                                 <label for="bill_ex_rec_date">Bill Ex. Rec. Date</label>
-                                                <input type="date" id="bill_ex_rec_date" class="form-control" v-model="
+                                                <input type="date" id="bill_ex_rec_date" :disabled="Number(fields.from_date_id) !== 9" class="form-control" v-model="
                                                         fields.bill_ex_rec_date
                                                     " autocomplete="off" />
                                                 <small v-if="
@@ -470,7 +485,7 @@
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group mb-0 has-float-label">
                                                 <label for="negotiation_date">Negotitation Date</label>
-                                                <input type="date" id="negotiation_date" class="form-control" v-model="
+                                                <input type="date" :disabled="Number(fields.from_date_id) !== 8" id="negotiation_date" @change="dueDate" class="form-control" v-model="
                                                         fields.negotiation_date
                                                     " autocomplete="off" />
                                                 <small v-if="
@@ -478,6 +493,34 @@
                                                     " class="text-danger">{{
                                                         errors
                                                             .negotiation_date[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <label for="bl_date">B/L Date</label>
+                                                <input type="date" id="bl_date"  :disabled="![2,6,7,10].includes(Number(fields.from_date_id))" @change="dueDate" class="form-control" v-model="
+                                                        fields.bl_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.bl_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .bl_date[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-sm-3">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <label for="delivery_date">Delivery Date</label>
+                                                <input type="date" id="delivery_date"  :disabled="Number(fields.from_date_id) !== 3" @change="dueDate"  class="form-control" v-model="
+                                                        fields.delivery_date
+                                                    " autocomplete="off" />
+                                                <small v-if="
+                                                        errors.delivery_date
+                                                    " class="text-danger">{{
+                                                        errors
+                                                            .delivery_date[0]
                                                     }}</small>
                                             </div>
                                         </div>
@@ -491,7 +534,16 @@
                                                     class="text-danger">{{ errors.days[0] }}</small>
                                             </div>
                                         </div>
-
+                                         <div class="col-md-2 col-sm-3">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <label for="mix_period">Supplier Period</label>
+                                                <input type="text" id="mix_period" class="form-control text-right"
+                                                    v-model="fields.mix_period" autocomplete="off" readonly />
+                                                <small v-if="errors.mix_period" class="text-danger">{{
+                                                        errors.mix_period[0]
+                                                    }}</small>
+                                            </div>
+                                        </div>
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group mb-0 has-float-label has-required">
                                                 <label for="due_date">Due Date</label>
@@ -629,16 +681,7 @@
                                                     }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 col-sm-3">
-                                            <div class="form-group mb-0 has-float-label">
-                                                <label for="mix_period">Mix Period</label>
-                                                <input type="text" id="mix_period" class="form-control text-right"
-                                                    v-model="fields.mix_period" autocomplete="off" readonly />
-                                                <small v-if="errors.mix_period" class="text-danger">{{
-                                                        errors.mix_period[0]
-                                                    }}</small>
-                                            </div>
-                                        </div>
+                                       
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group mb-0 has-float-label">
                                                 <label for="bill_ex_drawn_by">Bill Ex Drawn By</label>
@@ -792,6 +835,9 @@
                                                 B/L Date
                                             </td>
                                             <td class="text-center">
+                                                Delivery Date
+                                            </td>
+                                            <td class="text-center">
                                                 Value
                                             </td>
                                             <td class="text-center">
@@ -811,6 +857,9 @@
                                                 </td>
                                                 <td class="text-center">
                                                     {{ bill.bl_date }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ bill.delivery }}
                                                 </td>
                                                 <td class="text-right">
                                                     {{ bill.value }}
@@ -1746,9 +1795,12 @@ export default {
             this.fields = {
                 btb_master_id: "",
                 from_date_id:"",
+                from_date:"",
                 bill_ex_rec_date: "",
                 acceptance_date: "",
                 negotiation_date: "",
+                bl_date: "",
+                delivery_date: "",
                 bank_bill_no: "",
                 discre_date: "",
                 discre_acp_date: "",
@@ -1928,6 +1980,7 @@ export default {
                     this.fields.days = btb_data.lc_period;
                     this.fields.mix_period = btb_data.supplier_period;
                     this.fields.from_date_id = btb_data.from_date_id;
+                    this.fields.from_date = btb_data.from_date;
                      if(this.cdBankAccounts.length === 1 && this.fields.acceptance_commission_accounts.length === 1)
                     {
                         this.fields.acceptance_commission_accounts[0].coa_id = this.cdBankAccounts[0].coa_id;
@@ -1953,23 +2006,44 @@ export default {
         },
         dueDate()
         {
-            if(this.fields.acceptance_date && this.fields.days)
+            this.fields.due_date ='';
+            this.fields.supplier_due_date ='';
+            let from_date = null;
+            if(Number(this.fields.from_date_id) == 3)//Delivery Date
             {
-                this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
-                this.supplierDueDate();
+                from_date = this.fields.delivery_date;
+                this.fields.due_date = moment(this.fields.delivery_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+            }else if(Number(this.fields.from_date_id) == 9)//At Sight
+            {
+                from_date = this.fields.bill_ex_rec_date;
+                this.fields.due_date = moment(this.fields.bill_ex_rec_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+            }else if([2,6,7,10].includes(Number(this.fields.from_date_id)))
+            {
+                from_date = this.fields.bl_date;
+                this.fields.due_date = moment(this.fields.bl_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+            }else if(Number(this.fields.from_date_id) == 8)//Negotiation Date
+            {
+                from_date = this.fields.negotiation_date;
+                this.fields.due_date = moment(this.fields.negotiation_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
             }else{
-                this.fields.due_date ='';
-                this.fields.supplier_due_date ='';
+                from_date = this.fields.acceptance_date;
+                this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
             }
-        },
-        supplierDueDate()
-        {
+
             if(this.fields.due_date)
             {
-                this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.from_date_id ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
-                // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                this.fields.supplier_due_date = moment(from_date).add(parseInt(this.fields.from_date_id ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
             }
+
         },
+        // supplierDueDate()
+        // {
+        //     if(this.fields.due_date)
+        //     {
+        //         this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.from_date_id ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+        //         // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+        //     }
+        // },
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.checkedInvoice = [];
@@ -2003,10 +2077,30 @@ export default {
                         return parseInt(bill.id) == parseInt(item);
                     })[0];
                     value += parseFloat(invoice.value);
-                    invoice.sorting_date = new Date(invoice.sorting_date);
                     invoices.push(invoice);
                 });
-                this.fields.invoice_list = invoices.sort((a, b) => a.sorting_date - b.sorting_date);
+                if(Number(this.fields.from_date_id) == 3)
+                {
+                    if(invoices.some(inv => !inv.delivery))
+                    {
+                        $.notify("Delivery date is missing","error");
+                        return;
+                    }
+                    this.fields.delivery_date = invoices[invoices.length-1].delivery;
+                }
+                if([2,6,7,10].includes(Number(this.fields.from_date_id)))
+                {
+                    if(invoices.some(inv => !inv.bl_date))
+                    {
+                        $.notify("B/L date is missing","error");
+                        return;
+                    }
+                    this.fields.bl_date = invoices[invoices.length-1].bl_date;
+                }
+
+                this.fields.invoice_list = invoices;
+                
+
                 this.fields.value = value.toFixed(2);
                 this.fields.acceptance_date = [1,9].includes(parseInt(this.fields.from_date_id)) ? '' : this.fields.invoice_list.slice(-1)[0].bl_date;
                 if(this.fields.acceptance_date)

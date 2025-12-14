@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\ProfitLossReport;
 use App\Models\PmsModels\MonthlyCommonSalary;
+use App\Models\PmsModels\MonthlyLockedReport;
 
 class IncomeStatementReportController extends Controller
 {
@@ -216,26 +217,39 @@ class IncomeStatementReportController extends Controller
         $endDate = $request->to_date;
         $currency = $request->currency ?? 'BDT';
         $show_ledger = $request->show_ledger ?? 'false';
-        $report_type = $request->report_type ?? 2; // <--- new
+        $report_type = $request->report_type ?? 2;
 
+        
+        $report_name = '';
         // Determine which units to loop depending on report_type & requestedUnitId
         if ($report_type == 1) {
             // report_type 1: ALWAYS combined for all units (1,2,3,8,17)
             $unitLoop = [1,2,3,8,17];
             $forceReturnCombinedOnly = true;
+            $report_name = 'income_statement_group_report';
         } else { // report_type == 2 (default)
             $forceReturnCombinedOnly = false;
             if ($requestedUnitId == -1) {
                 // process all main units
                 $unitLoop = [1,2,3,8,17];
+                $report_name = 'income_statement_all_unit_report';
             } elseif ($requestedUnitId == -2) {
                 // process wash units: if sub unit passed, process specific sub unit; else handle combined -2
                 $unitLoop = $sub_unit_id ? [$sub_unit_id] : [-2];
+                $report_name = 'income_statement_unit_month_wise_report';
             } else {
                 $unitLoop = [$requestedUnitId];
+                $report_name = 'income_statement_unit_month_wise_report';
             }
         }
 
+        $report_key = $report_name."_".$requestedUnitId."_".$sub_unit_id."_".date('M-Y',strtotime($endDate))."_".$request->currency;
+        $lockedData = MonthlyLockedReport::where('report_key',$report_key)->first();
+        if($lockedData && !isset($request->net_profit))
+        {
+            $data = $lockedData->report_data;
+            return response()->json($data);
+        }
         $perUnitResults = [];
         foreach ($unitLoop as $u) {
             if (in_array($u, [8, 17])) {
@@ -269,12 +283,32 @@ class IncomeStatementReportController extends Controller
         if ($report_type == 1) {
             // Build merged combined from perUnitResults (same merge logic used below)
             $merged = $this->mergePerUnitResults($perUnitResults, $requestedUnitId, $sub_unit_id, $endDate, $currency, $report_type);
+            if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+            {
+                MonthlyLockedReport::create([
+                    'report_key' => $report_key, 
+                    'currency' => $currency ,
+                    'month_year' => date('M-Y',strtotime($endDate)), 
+                    'report_data' => $merged, 
+                    'created_by'  => auth()->user()->id, 
+                ]);
+            }
             return response()->json($merged);
         }
 
         // For report_type == 2:
         // If only one unit requested (perUnitResults size == 1) return that single unit result (original behaviour)
         if (count($perUnitResults) == 1) {
+            if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+            {
+                MonthlyLockedReport::create([
+                    'report_key' => $report_key, 
+                    'currency' => $currency ,
+                    'month_year' => date('M-Y',strtotime($endDate)), 
+                    'report_data' => reset($perUnitResults), 
+                    'created_by'  => auth()->user()->id, 
+                ]);
+            }
             return response()->json(reset($perUnitResults));
         }
 
@@ -287,7 +321,7 @@ class IncomeStatementReportController extends Controller
                 'per_unit' => $perUnitResults
             ];
         }
-        return response()->json([
+        $result = [
             'combined' => $merged,
             'per_unit' => $perUnitResults,
             'date_range' => date('M-Y',strtotime($startDate)).' To '.date('M-Y',strtotime($endDate)),
@@ -295,7 +329,19 @@ class IncomeStatementReportController extends Controller
             'currency'     => $currency,
             'report_type'     => $report_type,
             'unit_id'     => $requestedUnitId,
-        ]);
+        ];
+        
+        if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+        {
+            MonthlyLockedReport::create([
+                'report_key' => $report_key, 
+                'currency' => $currency ,
+                'month_year' => date('M-Y',strtotime($endDate)), 
+                'report_data' => $result, 
+                'created_by'  => auth()->user()->id, 
+            ]);
+        }
+        return response()->json($result);
     }
 
     private function mergePerUnitResults(array $perUnitResults, $requestedUnitId, $sub_unit_id, $endDate, $currency, $report_type)

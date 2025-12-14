@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Myaccounting;
 use PDF;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Myaccounting\ProfitLossReportController;
-use Illuminate\Http\JsonResponse;
+use App\Models\PmsModels\MonthlyLockedReport;
 use Illuminate\Http\Response as HttpResponse;
+use App\Http\Controllers\Myaccounting\ProfitLossReportController;
 
 class ProductionPerformanceReportController extends Controller
 {
@@ -40,7 +41,24 @@ class ProductionPerformanceReportController extends Controller
         $this->from_date      = $request->from_date;
         $this->to_date        = $request->to_date;
         $this->currency        = $request->currency;
+        $report_key = $this->report_type."_".date('M-Y',strtotime($this->to_date))."_".$this->currency;
+        $lockedData = MonthlyLockedReport::where('report_key',$report_key)->first();
+        if($lockedData)
+        {
+            $data = $lockedData->report_data;
+            return response()->json($data);
+        }
         $result = $this->report_type == 'production_vs_export' ? $this->productionVsExportPerformanceReport() : $this->washProductionPerformanceReport();
+        if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+        {
+            MonthlyLockedReport::create([
+                'report_key' => $report_key, 
+                'currency' =>$this->currency ,
+                'month_year' => date('M-Y',strtotime($this->to_date)), 
+                'report_data' => $result, 
+                'created_by'  => auth()->user()->id, 
+            ]);
+        }
         return response()->json($result);
     }
 

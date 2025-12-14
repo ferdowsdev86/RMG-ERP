@@ -1,4 +1,4 @@
-<template>
+<template>                                           
     <div class="panel">
             <div class="panel-body " id="report-section">
                 <div class="headline">

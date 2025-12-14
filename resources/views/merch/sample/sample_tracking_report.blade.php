@@ -11,14 +11,14 @@
                         <a href="#">Sample</a>
                     </li>
 
-                    <li class="active">Sample Report</li>
+                    <li class="active">Sample Tracking Report</li>
                 </ul><!-- /.breadcrumb -->
             </div>
 
             <div class="panel panel-success h-min-400">
                 <div class="panel-body">
                 {{-- @can('finance-dashboard') --}}
-                    <sample-report></sample-report>
+                    <sample-tracking-report :attributes="{{ json_encode($data) }}"></sample-tracking-report>
                 {{-- @endcan --}}
                 </div>
             </div>

@@ -698,7 +698,7 @@ class sampleRequisitionController extends Controller
     public function sampleTrackingReportData(Request $request)
     {
         $request->validate([
-            'unit_id'   => 'required|integer',
+            'unit_id'   => 'nullable|integer',
             'b_id'      => 'nullable|integer',
             'from_date' => 'nullable|date',
             'to_date'   => 'nullable|date',
@@ -728,8 +728,9 @@ class sampleRequisitionController extends Controller
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id')
                     ->where('buyer_submit.stage', 'Buyer Submission');
             })
-
-            ->where('msr.hr_unit_id', $unitId)
+            ->when($unitId, function ($q) use ($unitId) {
+                $q->where('msr.hr_unit_id', $unitId);
+            })
 
             // OPTIONAL DATE FILTERS
             ->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
@@ -752,6 +753,7 @@ class sampleRequisitionController extends Controller
                 'mb.b_shortname as buyer',
                 'ms.stl_no as style_no',
                 'msr.req_no',
+                'msr.requisition_type',
                 'msr.quantity',
                 'msr.delivery_qty',
                 'msr.requisition_date',

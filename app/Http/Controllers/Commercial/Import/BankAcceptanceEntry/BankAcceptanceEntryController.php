@@ -69,9 +69,10 @@ class BankAcceptanceEntryController extends Controller
         ->join('bank as bnk','btb.bank_id','bnk.id')
         ->join('cm_file as f','btb.file_id','f.id')
         ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->selectRaw("a.id,a.code,a.btb_master_id,f.file_no,btb.lc_number,btb.btb_type,sup.sup_name,btb.bank_id,bnk.short_code as bank,bnk.bank_name,btb.lc_period,
-        f.hr_unit,btb.supplier_period,btb.from_date_id,btb.lc_currency as currency_id,btb.lc_status,btb.lc_type_id,btb.lc_date,a.bank_bill_no,
-        a.value,a.acceptance_date,a.due_date,a.supplier_due_date,a.exchange_rate,a.acceptance_comm,a.days_of_int,a.interest_rate,a.dad_status,a.dad_erq,
+        f.hr_unit,btb.supplier_period,btb.from_date_id,btb.lc_currency as currency_id,btb.lc_status,btb.lc_type_id,btb.lc_date,a.bank_bill_no,a.bl_date,a.delivery_date,
+        a.value,a.acceptance_date,a.due_date,a.supplier_due_date,a.exchange_rate,fd.name as from_date,a.acceptance_comm,a.days_of_int,a.interest_rate,a.dad_status,a.dad_erq,
         a.interest_amount,a.dad_amount,a.dad_date,a.reimbursement_charge,(CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
@@ -298,10 +299,11 @@ class BankAcceptanceEntryController extends Controller
         $btb_masters = DB::table('mbmcomm.btb_master as btb')
         ->join('bank as b','btb.bank_id','=','b.id')
         ->join('cm_file as f','btb.file_id','=','f.id')
+        ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
         ->whereIn('btb.btb_type',[0,3,4,6,7])
         ->whereNull('btb.close_date')
-        ->select('btb.id','b.bank_name','f.hr_unit','btb.bank_id','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id')
+        ->select('btb.id','b.bank_name','f.hr_unit','btb.bank_id','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id','fd.name as from_date')
         ->orderBy('btb.id')
         ->get();
         return response()->json($btb_masters);
@@ -309,8 +311,9 @@ class BankAcceptanceEntryController extends Controller
 
     public function lc_invoice_list($btb_master_id)
     {
+        $from_date_id =  DB::table('mbmcomm.btb_master as btb')->where('id',$btb_master_id)->value('from_date_id');
         $import_data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.transp_doc_date as sorting_date',
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.delivery',
         DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
         DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"))
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
@@ -319,6 +322,8 @@ class BankAcceptanceEntryController extends Controller
         ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
         ->orderByDesc('a.id')
         ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
+        ->when($from_date_id == 3,fn($q) => $q->orderBy('a.delivery','asc'))
+        ->when($from_date_id != 3,fn($q) => $q->orderBy('a.transp_doc_date','asc'))
         ->get();
 
         $importIds = $import_data->pluck('id')->toArray();
@@ -1179,7 +1184,7 @@ class BankAcceptanceEntryController extends Controller
     public function consignments(int $id)
     {
         $imports = DB::table('mbmcomm.import_master')
-            ->select('id', 'transp_doc_no1 as bl_no', 'transp_doc_date as bl_date', DB::raw("(REPLACE(FORMAT(IFNULL(pkg_value,0), 2), ',', '')) AS value"))
+            ->select('id', 'transp_doc_no1 as bl_no', 'transp_doc_date as bl_date','delivery', DB::raw("(REPLACE(FORMAT(IFNULL(pkg_value,0), 2), ',', '')) AS value"))
             ->where('cm_bank_acpt_id', $id)
             ->get();
 

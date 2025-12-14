@@ -29,6 +29,8 @@ class BankAcceptanceEntryRequest extends CustomFormRequest
             'bill_ex_rec_date' => 'nullable',
             'acceptance_date' => 'nullable',
             'negotiation_date' => 'nullable',
+            'bl_date' => 'nullable',
+            'delivery_date' => 'nullable',
             'bank_bill_no' => 'nullable',
             'discre_date' => 'nullable',
             'discre_acp_date' => 'nullable',

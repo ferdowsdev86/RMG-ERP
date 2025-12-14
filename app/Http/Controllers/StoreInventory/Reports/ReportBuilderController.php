@@ -216,7 +216,11 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             } elseif ($input['report_type'] == 'erp_issue') {
-                $data = $this->erp_issue_report($input);
+                if (!empty($input['category']) && $input['category'] == 1) {
+                    $data = $this->fabric_issue_report($input);
+                } else {
+                    $data = $this->erp_issue_report($input);
+                }
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
@@ -1117,6 +1121,390 @@ class ReportBuilderController extends Controller
                 $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', 1)->sum('receive_qty');
         }
         return $inspection_master;
+    }
+
+    public function getIssuedRollDetails(Request $request)
+    {
+        $from_date = !empty($request->from_date) ? $request->from_date: '';
+        $to_date = !empty($request->to_date) ? $request->to_date: '';
+
+        try {
+            $issued = DB::table('mbm_store_inventory.st_issue_roll as sir')
+                ->join('mbm_store_inventory.st_issue as si', 'sir.issue_id', 'si.id')
+                ->join('mbm_store_inventory.st_issue_details as sid', 'sid.issue_id', 'si.id')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'sir.roll_no')
+                ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
+                ->leftJoin('mbm_store_inventory.gate_in as g', 'f.gi_id', 'g.id')
+                ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_cat_item as i', 'sid.item_id', 'i.id')
+                ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', 'si.employee_id')
+                ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+                ->leftJoin('mr_buyer as b', 'b.b_id', 'si.buyer_id')
+                ->leftJoin('mr_material_color as c', 'c.clr_id', 'sid.clr_id')
+                ->leftJoin('users as u1', 'u1.id', 'sr.approve_by')
+                ->leftJoin('users as u2', 'u2.id', 'si.created_by')
+                ->leftJoin('users as u3', 'u3.id', 'sr.created_by')
+                ->select([
+                    'sir.roll_no',
+                    'f.sup_roll_no',
+                    'g.package',
+                    DB::raw('COALESCE(sid.shrinkage, f.shrinkage_group) as shrinkage'),
+                    DB::raw('COALESCE(sid.width, f.act_width) as width'),
+                    DB::raw('COALESCE(sid.shade, f.shade) as shade'),
+                    'sir.qty as issued_qty',
+                    'sid.order_id',
+                    'sid.clr_id',
+                    'c.clr_name',
+                    'c.clr_addt_name',
+                    'sid.item_id',
+                    'si.created_at as issue_created_at',
+                    'si.issue_date',
+                    DB::raw("DATE_FORMAT(si.issue_date,'%d-%b-%y') as _issue_date"),
+                    'si.issue_no',
+                    'si.type as issue_type',
+                    'si.requisition_id',
+                    'si.buyer_id',
+                    'b.b_shortname',
+                    'si.unit_id',
+                    'si.employee_id',
+                    'si.created_by',
+                    'sid.stock',
+                    'sid.approved_consumption',
+                    'sid.uom_id',
+                    'f.id as fcr_id',
+                    'si.id as issue_id',
+                    'sr.requisition_no',
+                    'habi.as_name as employee_name',
+                    'u1.name as approved_by',
+                    'u2.name as issued_by',
+                    'u2.name as requisition_by',
+                    's.stl_no',
+                    'o.order_code',
+                    'o.order_qty',
+                    'i.mcat_id', // needed for category filter = 2 (ACCESSORIES),
+                    'i.item_name',
+                    DB::raw("CASE 
+                        WHEN sr.requisition_type = 1 THEN 'Initial' 
+                        WHEN sr.requisition_type = 2 THEN 'Bulk'
+                        WHEN sr.requisition_type = 3 THEN 'Size Set'
+                        WHEN sr.requisition_type = 4 THEN 'FTL'
+                        WHEN sr.requisition_type = 5 THEN 'Sample'
+                    END as requisition_type"),
+                    'a.art_name',
+                    DB::raw("CONCAT_WS('-', o.order_id, sid.clr_id, sid.item_id) as oci_key")
+                ])
+                ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+                    return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
+                })
+                ->when(!empty($request->unit ?? []), fn($q) => $q->whereIn('si.unit_id', $request->unit))
+                ->where('si.id', $request->issue_id)
+                ->orderBy('si.created_at', 'asc')
+                ->get();
+
+            // Step 2: Fetch returned quantities with proper filters (date range + unit)
+            $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+                ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
+                ->selectRaw("
+                    jt.roll_no,
+                    jt.qty AS returned_qty,
+                    rdet.order_id,
+                    rdet.clr_id,
+                    rdet.item_id,
+                    ret.unit_id,
+                    CONCAT_WS('-', rdet.order_id, rdet.clr_id, rdet.item_id) as oci_key,
+                    ret.issue_date as return_date
+                ")
+                ->crossJoin(DB::raw("JSON_TABLE(
+                    rdet.qty_seg,
+                    '$[*]' COLUMNS (
+                        roll_no VARCHAR(50) PATH '$.roll_no',
+                        qty DECIMAL(10,3) PATH '$.qty'
+                    )
+                ) AS jt"));
+
+            // Apply date range filter on return date (misnamed as issue_date in st_return)
+            if (isset($from_date) && $from_date != '' && isset($to_date)) {
+                $returnedQuery->whereBetween('ret.issue_date', [$from_date, $to_date]);
+            }
+
+            // Apply unit filter if provided (same as issues)
+            if (!empty($request->unit ?? [])) {
+                $returnedQuery->whereIn('ret.unit_id', $request->unit);
+            }
+
+            $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());
+
+            // Group returned quantities same way
+            $returnedByRollOci = $returned->groupBy(['oci_key']);
+
+            // Group issued quantities: roll_no → order_id → clr_id → item_id → total issued
+            $issuedByRollOci = $issued->groupBy(['oci_key'])->map(function ($itemIssue, $key) use ($returnedByRollOci) {
+                if (isset($returnedByRollOci[$key])) {
+                    $return = $returnedByRollOci[$key]->keyBy('roll_no');
+
+                    return $itemIssue->keyBy('roll_no')->map(function ($issRoll, $issKey) use ($return) {
+                        if (isset($return[$issKey])) {
+                            $returnRoll = $return[$issKey];
+
+                            $issRoll->issued_qty = $issRoll->issued_qty - $returnRoll->returned_qty;
+
+                            if ($issRoll->issued_qty > 0) {
+                                return $issRoll;   
+                            } else {
+                                return false;
+                            }
+                        }
+                    })->filter();
+                } else {
+                    return $itemIssue;
+                }
+                
+            })->filter(function ($item) {
+                return $item->count() > 0;
+            })->values();
+                // ->map(fn($group) => $group->sum('issued_qty'));
+
+            $data = $issuedByRollOci->first()->keyBy('roll_no');
+            $firstRec = $data->first();
+            $returningData = [];
+            $returningData['header'] = [
+                'title' => 'Issue Roll Details',
+                'issue_no' => $firstRec->issue_no,
+                'issue_date' => $firstRec->issue_date,
+            ];
+            $returningData['summary'] = [
+                'order' => $firstRec->order_code,
+                'style' => $firstRec->stl_no,
+                'item' => $firstRec->item_name,
+                'buyer' => $firstRec->b_shortname,
+                'color' => $firstRec->clr_name . (strlen($firstRec->clr_addt_name) > 0 ? ' | ' . $firstRec->clr_addt_name : ''),
+                'category' => $firstRec->requisition_type,
+                'article' => $firstRec->art_name,
+                'order_qty' => $firstRec->order_qty,
+                'consumption' => $firstRec->approved_consumption,
+            ];
+            $returningData['data'] = $data->values();
+            $returningData['total'] = [
+                'roll_count' => $returningData['data']->count(),
+                'total' => $returningData['data']->sum('issued_qty'),
+            ];
+            $returningData['signature'] = [
+                'requisition_by' => $firstRec->requisition_by,
+                'approved_by' => $firstRec->approved_by,
+                'received_by' => $firstRec->employee_name,
+                'issued_by' => $firstRec->issued_by,
+            ];
+
+            return $returningData;
+           
+        } catch (Exception $exception) {
+            return response()->json(["status" => "error", "message" => $exception->getMessage()], 400);
+        }
+    }
+
+    public function fabric_issue_report($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date']: '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date']: '';
+
+        // Fetch ALL issued rolls with full details and filters applied
+        $issued = DB::table('mbm_store_inventory.st_issue_roll as sir')
+            ->join('mbm_store_inventory.st_issue as si', 'sir.issue_id', 'si.id')
+            ->join('mbm_store_inventory.st_issue_details as sid', 'sid.issue_id', 'si.id')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'sir.roll_no')
+            ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
+            ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_cat_item as i', 'sid.item_id', 'i.id')
+            ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', 'si.employee_id')
+            ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+            ->select([
+                'sir.roll_no',
+                'sir.qty as issued_qty',
+                'sid.order_id',
+                'sid.clr_id',
+                'sid.item_id',
+                'si.created_at as issue_created_at',
+                'si.issue_date',
+                DB::raw("DATE_FORMAT(si.issue_date,'%d-%b-%y') as _issue_date"),
+                'si.issue_no',
+                'si.type as issue_type',
+                'si.requisition_id',
+                'si.buyer_id',
+                'si.unit_id',
+                'si.employee_id',
+                'si.created_by',
+                'sid.stock',
+                'sid.approved_consumption',
+                'sid.uom_id',
+                'f.id as fcr_id',
+                'si.id as issue_id',
+                'sr.requisition_no',
+                'habi.as_name as employee_name',
+                's.stl_no',
+                'o.order_code',
+                'o.order_qty',
+                'i.mcat_id', // needed for category filter = 2 (ACCESSORIES),
+                DB::raw("CASE 
+                    WHEN sr.requisition_type = 1 THEN 'Initial' 
+                    WHEN sr.requisition_type = 2 THEN 'Bulk'
+                    WHEN sr.requisition_type = 3 THEN 'Size Set'
+                    WHEN sr.requisition_type = 4 THEN 'FTL'
+                    WHEN sr.requisition_type = 5 THEN 'Sample'
+                END as requisition_type"),
+                'a.art_name',
+                DB::raw("CONCAT_WS('-', o.order_id, sid.clr_id, sid.item_id) as oci_key")
+            ])
+            ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+                return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
+            })
+            ->when(!empty($input['unit'] ?? []), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
+            ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
+            ->when(!empty($input['styles'] ?? []), fn($q) => $q->whereIn('o.mr_style_stl_id', $input['styles']))
+            ->when(!empty($input['orders'] ?? []), fn($q) => $q->whereIn('sid.order_id', $input['orders']))
+            ->when(!empty($input['items'] ?? []), fn($q) => $q->whereIn('sid.item_id', $input['items']))
+            ->orderBy('si.created_at', 'asc')
+            ->get();
+
+        // Fetch returned quantities with proper filters (date range + unit)
+        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+            ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
+            ->selectRaw("
+                jt.roll_no,
+                jt.qty AS returned_qty,
+                rdet.order_id,
+                rdet.clr_id,
+                rdet.item_id,
+                ret.unit_id,
+                CONCAT_WS('-', rdet.order_id, rdet.clr_id, rdet.item_id) as oci_key,
+                ret.issue_date as return_date
+            ")
+            ->crossJoin(DB::raw("JSON_TABLE(
+                rdet.qty_seg,
+                '$[*]' COLUMNS (
+                    roll_no VARCHAR(50) PATH '$.roll_no',
+                    qty DECIMAL(10,3) PATH '$.qty'
+                )
+            ) AS jt"));
+
+        // Apply date range filter on return date (misnamed as issue_date in st_return)
+        if (isset($from_date) && $from_date != '' && isset($to_date)) {
+            $returnedQuery->whereBetween('ret.issue_date', [$from_date, $to_date]);
+        }
+
+        // Apply unit filter if provided (same as issues)
+        if (!empty($input['unit'] ?? [])) {
+            $returnedQuery->whereIn('ret.unit_id', $input['unit']);
+        }
+
+        $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());
+
+        // Group returned quantities same way
+        $returnedByRollOci = $returned->groupBy(['oci_key']);
+
+        // Group issued quantities: roll_no → order_id → clr_id → item_id → total issued
+        $issuedByRollOci = $issued->groupBy(['oci_key'])->map(function ($itemIssue, $key) use ($returnedByRollOci) {
+            if (isset($returnedByRollOci[$key])) {
+                $return = $returnedByRollOci[$key]->keyBy('roll_no');
+
+                return $itemIssue->keyBy('roll_no')->map(function ($issRoll, $issKey) use ($return) {
+                    if (isset($return[$issKey])) {
+                        $returnRoll = $return[$issKey];
+
+                        $issRoll->issued_qty = $issRoll->issued_qty - $returnRoll->returned_qty;
+
+                        if ($issRoll->issued_qty > 0) {
+                            return $issRoll;   
+                        } else {
+                            return false;
+                        }
+                    }
+                })->filter();
+            } else {
+                return $itemIssue;
+            }
+            
+        })->filter(function ($item) {
+            return $item->count() > 0;
+        })->values();
+        
+        $data = [];
+        $issuedByRollOci->map(function ($item) use (&$data) {
+            $issueGrp = $item->groupBy('issue_id');
+            $issueGrp->map(function ($_item) use (&$data) {
+                $uniqueRolls = $_item->keyBy('fcr_id');
+                $fcrIds = $uniqueRolls->keys()->toArray();
+
+                $first = $_item->first();
+                // $fcrIds = $_item->pluck('fcr_id')->unique()->values()->toArray();
+                $data[] = (Object) [
+                    'fcr_ids' => implode(', ', $fcrIds),
+                    'roll_count' => count($fcrIds),
+                    'qty' => $uniqueRolls->sum('issued_qty'),
+                    'article' => implode(', ', $_item->pluck('art_name')->unique()->filter()->toArray()),
+                    'requisition_type' => implode(', ', $_item->pluck('requisition_type')->unique()->filter()->toArray()),
+                    'requisition_no' => implode(', ', $_item->pluck('requisition_no')->unique()->filter()->toArray()),
+                    'requisition_id' => implode(', ', $_item->pluck('requisition_id')->unique()->filter()->toArray()),
+                    'issue_no' => implode(', ', $_item->pluck('issue_no')->unique()->filter()->toArray()),
+                    'issue_id' => implode(', ', $_item->pluck('issue_id')->unique()->filter()->toArray()),
+                    'order_id' => $first->order_id,
+                    'clr_id' => $first->clr_id,
+                    'item_id' => $first->item_id,
+                    'issueDate' => $first->issue_date,
+                    'issue_date' => $first->_issue_date,
+                    'category' => $first->mcat_id == 1 ? 'FABRIC' : 'ACCESSORIES',
+                    'stl_no' => $first->stl_no,
+                    'order_code' => $first->order_code,
+                    'order_qty' => $first->order_qty,
+                    'stock' => $first->stock,
+                    'approved_consumption' => $first->approved_consumption,
+                    'created_by' => $first->created_by,
+                    'uom_id' => $first->uom_id,
+                    'item_id' => $first->item_id,
+                    'buyer_id' => $first->buyer_id,
+                    'unit_id' => $first->unit_id,
+                    'employee_id' => $first->employee_id,
+                    'created_at' => $first->issue_created_at,
+                    'employee_name' => $first->employee_name,
+                ];
+            });
+        });
+        
+        $query = $data;
+        unset($data);
+        
+        $getUserId = collect($query)->pluck('created_by')->unique();
+        $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
+        $getColor = material_color_by_id();
+        $getUnit = unit_by_id();
+        $getUom = uom_by_id();
+        $getItem = item_by_id();
+        $getBuyer = buyer_by_id();
+
+        $data = collect($query)->map(function ($q) use ($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer) {
+            $q->issue_by = $users[$q->created_by]->name ?? '';
+            $q->associate_id = $users[$q->created_by]->associate_id ?? '';
+            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name'] ?? '';
+            $q->b_name = $getBuyer[$q->buyer_id]->b_name ?? '';
+            $q->uom = $getUom[$q->uom_id]->measurement_short_name ?? '';
+            $q->item_name = $getItem[$q->item_id]->item_name ?? '';
+            $q->clr_name = ($getColor[$q->clr_id]->clr_name ?? null) . (strlen(($getColor[$q->clr_id]->clr_addt_name ?? null)) > 0 ? ' (' . ($getColor[$q->clr_id]->clr_addt_name ?? null) . ')' : '') ?? '';
+            $q->qty = ($q->qty + $q->stock);
+            unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
+            return $q;
+        });
+
+        $report_name = 'FABRIC & ACCESSORIES ITEMS';
+        if (isset($input['category'])) {
+            $report_name = $input['category'] == 1 ? 'FABRIC ITEMS' : ($input['category'] == 2 ? 'ACCESSORIES ITEMS' : 'FABRIC & ACCESSORIES ITEMS');
+        }
+        return [
+            'values' => $data,
+            'category' => $input['category']??null,
+            'report_name' => $report_name,
+            'total_qty' => collect($data)->sum('qty') ?? 0,
+        ];
     }
 
     public function erp_issue_report($input)

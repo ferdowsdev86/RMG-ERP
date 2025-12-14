@@ -842,7 +842,7 @@ export default {
                 const todayCol = this.$refs.todayCol?.[0];
 
                 if (wrapper && todayCol) {
-                    const offset = todayCol.offsetLeft - 390;
+                    const offset = todayCol.offsetLeft - 400;
                     wrapper.scrollTo({ left: offset, behavior: "smooth" });
                 }
             });

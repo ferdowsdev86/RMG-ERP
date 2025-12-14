@@ -226,7 +226,9 @@
                         <!-- Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} -->
                         Requisition Qty: {{ filteredTotalQty() }}
                         |
-                        Production Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}}
+                        Production Qty: 
+                        <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
+                        {{ filteredTotalProdQty() }}
                         |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
@@ -250,11 +252,13 @@
                                 <th class="bg-primary text-center text-white nowrap">Unit</th>
                                 <th class="bg-primary text-center text-white nowrap">Buyer</th>
                                 <th class="bg-primary text-center text-white nowrap">Style</th>
+                                <th class="bg-primary text-center text-white nowrap">SMV</th>
                                 <th class="bg-primary text-center text-white nowrap">Color</th>
                                 <th class="bg-primary text-center text-white nowrap">Size - Size Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Requisition Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Requisition Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Required Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Production Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
@@ -268,11 +272,13 @@
                                 <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
                                 <td class="nowrap">{{ r.stl_no ? r.stl_no : '-' }}</td>
+                                <td class="nowrap">{{ r.stl_smv ? r.stl_smv : '-' }}</td>
                                 <td class="nowrap">{{ r.color ? r.color : '-' }}</td>
                                 <td class="nowrap">{{ r.size ? r.size : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.quantity ? r.quantity : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.action_date ? r.action_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
@@ -679,6 +685,37 @@ export default {
                     return false;
                 })
                 .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+        },
+
+        filteredTotalProdQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.action_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
         },
 
         async openDayDetails(unit_id, buyer, day, type = 'normal') {

@@ -32,6 +32,8 @@ class DataImport implements ToCollection, WithHeadingRow, WithCalculatedFormulas
                 'depreciation_rate' => $row->depreciation_rate,
                 'major_code' => $row->major_code,
                 'minor_code' => $row->minor_code,
+                'major_category_id' => $row->major_category_id,
+                'minor_category_id' => $row->minor_category_id,
                 'product_id' => $row->product_id,
                 'cwip_account_id' => $row->cwip_account_id,
                 'asset_account_id' => $row->asset_account_id,

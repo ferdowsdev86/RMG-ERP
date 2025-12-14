@@ -1901,7 +1901,7 @@ class StoreReturnController extends Controller
             $issueId = $this->createIssue($issueNo, $rowInfo, $selectedOrdInfo, $reqQty, $requisition->id);
 
             $this->processRolls($requestRolls, $rowInfo, $selectedOrdInfo, $returnId, $requisition->id, $issueId);
-
+            
             DB::commit();
             return response()->json(['type' => 'success', 'message' => 'Successfully reallocated rolls']);
         } catch (\Exception $e) {
@@ -1962,7 +1962,7 @@ class StoreReturnController extends Controller
             "unit_id" => $rowInfo['unit_id'], 
             "buyer_id" => $ord->buyer_id,
             "issue_date" => date('Y-m-d'),
-            "employee_id" => auth()->id(),
+            "employee_id" => auth()->user()->employee->associate_id,
             'issue_no' => 'A' . $issueNo,
             'requisition_id' => $requisitionId,
             'type' => 1,
@@ -1977,7 +1977,14 @@ class StoreReturnController extends Controller
 
     public function processRolls($requestRolls, $rowInfo, $ordInfo, $returnId, $requisitionId, $issueId)
     {
+        $swsGrps = $requestRolls->map(function ($item) {
+            $item['sws_key'] = $item['shrinkage_group'] . '-' . $item['act_width'] . '-' . $item['shade'];
+
+            return $item;
+        })->groupBy('sws_key');
+        // dd($swsGrps);
         $rollGroupIng = $requestRolls->groupBy('unit_item_clr');
+        // dd($rollGroupIng, $requestRolls, $rowInfo, $ordInfo, $returnId, $requisitionId, $issueId);
 
         $returnDetails = [];
         $reqDetails = [];
@@ -2003,8 +2010,10 @@ class StoreReturnController extends Controller
             ];
         }
 
-        foreach ($rollGroupIng as $groupKey => $groupedRolls) {
-            $groupKeyExp = explode('-', $groupKey);
+        foreach ($swsGrps as $groupKey => $groupedRolls) {
+            // $groupKeyExp = explode('-', $groupKey);
+            $groupKeyExp = explode('-', $groupedRolls->first()['unit_item_clr']);
+            // dd($groupKeyExp, $groupedRolls);
             $totalQty = collect($groupedRolls)->sum('qty');
 
             $src = StStocks::where([
@@ -2076,7 +2085,10 @@ class StoreReturnController extends Controller
                 'order_qty' => $ordInfo->order_qty,
                 'qty_seg' => json_encode($groupedRolls),
                 'requisition_details_id' => $reqId,
-                'description' => null
+                'description' => null,
+                'shrinkage' => $groupedRolls->first()['shrinkage_group'],
+                'width' => $groupedRolls->first()['act_width'],
+                'shade' => $groupedRolls->first()['shade'],
             ]);
 
             foreach ($groupedRolls as $roll) {

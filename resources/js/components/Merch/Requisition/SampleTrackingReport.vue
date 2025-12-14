@@ -32,7 +32,7 @@
                         <div class="col-2 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
-                                <label for="from_date">From Date</label>
+                                <label for="from_date">From Required Date</label>
                             </div>
                         </div>
 
@@ -40,7 +40,7 @@
                         <div class="col-2 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
-                                <label for="to_date">To Date</label>
+                                <label for="to_date">To Required Date</label>
                             </div>
                         </div>
 

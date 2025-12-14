@@ -176,7 +176,8 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS action_date')
             )
             ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
+            ->whereBetween('action_date', [$startDate, $endDate])
+            ->groupBy('requisition_id', 'action_date');
 
         $dataQuery = DB::table('mr_sample_requisition as msr')
             ->select(
@@ -209,12 +210,12 @@ class sampleRequisitionController extends Controller
         });
             
             // ---- REQUIRED SORTING ----
-        $data = $dataQuery->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
-            ->orderBy('msr.buyer', 'asc')          // 2nd: Buyer wise sorting (inside each unit)
-            ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
+        $data = $dataQuery->groupBy('msr.req_id')->orderBy('msr.hr_unit_id', 'asc')
+            ->orderBy('msr.buyer', 'asc')
+            ->orderBy('msr.required_date', 'asc')
             ->get();
 
-        // dd(collect($data)->where('hr_unit_id', 1)->where('req_id', 617));
+        // dd(collect($data)->where('hr_unit_id', 3)->where('required_date', '2025-12-11'));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -244,6 +245,7 @@ class sampleRequisitionController extends Controller
                 DB::raw("MAX(action_date) as action_date")
             )
             ->where('stage', 'Sewing Completed')
+            ->whereDate('action_date', '=', $date)
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
@@ -371,6 +373,7 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS action_date')
             )
             ->where('stage', 'Sewing Completed')
+            ->whereBetween('action_date', [$startDateStr, $endDateStr])
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')

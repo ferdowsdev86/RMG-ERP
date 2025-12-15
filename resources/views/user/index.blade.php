@@ -771,8 +771,13 @@
 
                                             <ul class="hot-links">
                                                 <li>
-                                                    <a href="{{ url('commercial/management-reports/builder') }}">Commercial Management Report</a>
+                                                   @php
+                                                    $start_date = date('Y-m-01');
+                                                    $end_date = date('Y-m-t');
+                                                  @endphp
+                                                    <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&type&from_date=$start_date&to_date=$end_date") }}">Monthly Receivable As Per Plan</a>
                                                 </li>
+                                                
                                                 <li>
                                                   @php
                                                     $from_date = date('Y-m-01');
@@ -783,6 +788,9 @@
                                                 </li>
                                                 <li>
                                                   <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('commercial/management-reports/builder') }}">Commercial Management Report</a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ url('/import-export-weight-report') }}">Import & Export Weight Report</a>

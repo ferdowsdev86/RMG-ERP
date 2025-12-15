@@ -6876,7 +6876,71 @@ class ManagementReportBuilderController extends Controller
     {
         $banks = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
         $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->pluck('shipping_mode_name','id')->toArray();
-        $invoice_data = DB::table('mbmcomm.export_master as e')
+        $invoice_ex_factory_data = DB::table('mbmcomm.export_master as e')
+                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->join('mbmcomm.export_child_po_info as epo','epo.export_master_id','e.id')
+                ->join('mr_purchase_order as x','x.po_id','epo.mr_purchase_order_id')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+                ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+                ->join('mr_country as des', 'e.country_id','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->join('cm_file as f','e.file_id','f.id')
+                ->selectRaw("
+                    e.id as export_id, x.po_id,f.hr_unit as unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    des.cnt_name as country,e.invoice_date,e.elc_no,st.stl_no,f.file_no,
+                    COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id,
+                    e.invoice_no,e.bl_date,e.total_invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,epo.value as inv_value, mb.b_shortname as buyer,o.order_code,x.po_no,x.po_qty,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10+COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,'xf' as stage,
+                    CONCAT_WS(
+                        '_',
+                        f.hr_unit,
+                        COALESCE(s.lc_open_bank_id, elc.lean_bank_id),
+                        DATE_FORMAT(
+                            DATE_ADD(
+                            e.ex_factory_date,
+                            INTERVAL (10+COALESCE(
+                                CASE
+                                WHEN e.ship_mode_id = 1  THEN ba.shipmode_air
+                                WHEN e.ship_mode_id = 2  THEN ba.shipmode_sea
+                                WHEN e.ship_mode_id = 11 THEN ba.shipmode_sea_air
+                                ELSE NULL
+                                END,
+                                ba.ageing,
+                                mb.ageing,
+                                0
+                            )) DAY), '%b-%Y'
+                        )
+                        ) AS grp_key
+                ")
+                ->when($this->unit_id,fn($q) => $q->where('f.hr_unit', $this->unit_id))
+                ->when(count($this->bank_id) > 0, function($q) {
+                    return $q->whereIn(DB::raw("COALESCE(s.lc_open_bank_id, elc.lean_bank_id)"), $this->bank_id);
+                })
+                ->whereNotNull('e.ex_factory_date')
+                ->whereNull('e.bl_date')
+                // ->where('e.dad_status',2)
+                ->where("e.is_hub",'<>',1)
+                ->whereRaw("DATE_ADD(e.ex_factory_date, INTERVAL (10+COALESCE((CASE 
+                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
+                ->get();
+        $invoice_bl_data = DB::table('mbmcomm.export_master as e')
                 ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
                 ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
                 ->join('mbmcomm.export_child_po_info as epo','epo.export_master_id','e.id')
@@ -6904,7 +6968,7 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as bl_expected_dt,
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,'xbd' as stage,
                     CONCAT_WS(
                         '_',
                         f.hr_unit,
@@ -6933,8 +6997,8 @@ class ManagementReportBuilderController extends Controller
                     return $q->whereIn(DB::raw("COALESCE(s.lc_open_bank_id, elc.lean_bank_id)"), $this->bank_id);
                 })
                 ->whereNotNull('e.bl_date')
-                ->where('e.dad_status',2)
-                ->where("is_hub",'<>',1)
+                // ->where('e.dad_status',2)
+                ->where("e.is_hub",'<>',1)
                 ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
                 WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                 WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
@@ -6942,6 +7006,8 @@ class ManagementReportBuilderController extends Controller
                 ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->get();
 
+           
+            $invoice_data = collect($invoice_ex_factory_data)->merge($invoice_bl_data);
             $this->units = array_merge($this->units,$invoice_data->pluck('unit_id')->unique()->filter()->toArray());
             $this->banks = array_merge($this->banks,$invoice_data->pluck('bank_id')->unique()->filter()->toArray());
                 
@@ -6960,7 +7026,7 @@ class ManagementReportBuilderController extends Controller
                         'buyer' => $invoice_info->buyer,
                         'country' => $invoice_info->country,
                         'file_no' => $invoice_info->file_no,
-                        'expected_data' => $invoice_info->bl_expected_dt,
+                        'expected_data' => $invoice_info->expected_dt,
                         'total_qty' => $invoice_info->total_invoice_qty,
                         'total_value' => $invoice_info->total_invoice_value,
                         'shipping_mode' => $shipping_modes[$invoice_info->ship_mode_id] ?? null,
@@ -7124,8 +7190,6 @@ class ManagementReportBuilderController extends Controller
         ];
 
     }
-
-    
 
     private function invoice_data()
     {

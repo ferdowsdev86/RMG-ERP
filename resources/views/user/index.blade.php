@@ -877,7 +877,7 @@
                                                     <a href="{{ url('/accounting/monthly-performance-report') }}">Monthly Performance Report</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
+                                                    <a href="{{ url('accounting/bank-fund-flow-summary') }}">Cash & Bank Flow Summary</a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>

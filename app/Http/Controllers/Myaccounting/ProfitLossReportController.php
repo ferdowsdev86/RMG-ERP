@@ -55,6 +55,8 @@ class ProfitLossReportController extends Controller
         if($lockedData && !isset($request->performancce_report))
         {
             $data = $lockedData->report_data;
+            $data['generated_at']           = date('d F, Y h:i: A');
+            $data['generated_by']           = auth()->user()->name;
             if(isset($request->pdf) && $request->pdf == 'download')
             {
                 $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';

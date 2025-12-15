@@ -70,10 +70,14 @@ class BankAcceptanceEntryController extends Controller
         ->join('cm_file as f','btb.file_id','f.id')
         ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->leftJoin('mbmcomm.setup_lc_type as lt','btb.lc_type_id','=','lt.id')
         ->selectRaw("a.id,a.code,a.btb_master_id,f.file_no,btb.lc_number,btb.btb_type,sup.sup_name,btb.bank_id,bnk.short_code as bank,bnk.bank_name,btb.lc_period,
         f.hr_unit,btb.supplier_period,btb.from_date_id,btb.lc_currency as currency_id,btb.lc_status,btb.lc_type_id,btb.lc_date,a.bank_bill_no,a.bl_date,a.delivery_date,
-        a.value,a.acceptance_date,a.due_date,a.supplier_due_date,a.exchange_rate,fd.name as from_date,a.acceptance_comm,a.days_of_int,a.interest_rate,a.dad_status,a.dad_erq,
-        a.interest_amount,a.dad_amount,a.dad_date,a.reimbursement_charge,(CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+        a.value,a.acceptance_date,a.due_date,a.supplier_due_date,a.exchange_rate,fd.name as from_date,a.acceptance_comm,a.days_of_int,a.interest_rate,a.dad_status,a.dad_erq,lt.lc_type_name,
+        a.interest_amount,a.dad_amount,a.dad_date,a.reimbursement_charge,
+        CASE WHEN a.actual_due_date IS NULL THEN a.due_date ELSE a.actual_due_date END as actual_due_date,
+        CASE WHEN a.actual_supplier_due_date IS NULL THEN a.supplier_due_date ELSE a.actual_supplier_due_date END as actual_supplier_due_date,
+        (CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
          WHEN btb.mr_cat_id = '3' THEN 'ACC'
@@ -300,10 +304,11 @@ class BankAcceptanceEntryController extends Controller
         ->join('bank as b','btb.bank_id','=','b.id')
         ->join('cm_file as f','btb.file_id','=','f.id')
         ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->join('mbmcomm.setup_lc_type as lt','btb.lc_type_id','=','lt.id')
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
         ->whereIn('btb.btb_type',[0,3,4,6,7])
         ->whereNull('btb.close_date')
-        ->select('btb.id','b.bank_name','f.hr_unit','btb.bank_id','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id','fd.name as from_date')
+        ->select('btb.id','b.bank_name','f.hr_unit','btb.bank_id','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id','fd.name as from_date','lt.lc_type_name')
         ->orderBy('btb.id')
         ->get();
         return response()->json($btb_masters);

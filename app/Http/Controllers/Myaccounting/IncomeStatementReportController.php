@@ -248,6 +248,9 @@ class IncomeStatementReportController extends Controller
         if($lockedData && !isset($request->net_profit))
         {
             $data = $lockedData->report_data;
+            $data['generated_at']           = date('d F, Y h:i: A');
+            $data['generated_by']           = auth()->user()->name;
+            
             return response()->json($data);
         }
         $perUnitResults = [];

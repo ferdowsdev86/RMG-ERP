@@ -44,6 +44,8 @@ class OperatingAndNetProfitController extends Controller
         if($lockedData)
         {
             $data = $lockedData->report_data;
+            $data['generated_at']           = date('d F, Y h:i: A');
+            $data['generated_by']           = auth()->user()->name;
             return response()->json($data);
         }
         $result = $this->report_type == 'operating_profit' ? $this->operatingProfitReport() : $this->netProfitReport();

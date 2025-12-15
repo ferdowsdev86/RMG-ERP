@@ -88,7 +88,10 @@ export default {
                 to_date:'',
             },
             month:null,
-            report_types:[{value:'production_vs_export',key:"Production VS Export"},{value:'wash_production',key:"Wash Production"}],
+            report_types:[
+                {value:'production_vs_export',key:"Production VS Export"},
+                // {value:'wash_production',key:"Wash Production"}
+            ],
 
         };
     },

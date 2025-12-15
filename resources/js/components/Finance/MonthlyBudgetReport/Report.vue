@@ -173,7 +173,7 @@
                                                             <td
                                                                 style="text-align: right;white-space: nowrap;border-right: none;font-weight: bold;" :style="i !== 0 ? 'border-left: none;' : ''"
                                                                 v-for="(month,i) in report_data.months" :key="i">
-                                                                {{month.rate}}
+                                                                {{numberFormat(month.rate)}}
                                                             </td>
                                                             <td style="border-left: none;font-weight: bold;"></td>
                                                         </tr>
@@ -543,7 +543,8 @@ export default {
         this.fields.unit_id = -1;
         if(this.report_type)
        {
-        this.getData();
+        this.fields.unit_id = 1;
+            this.getData();
        }
     },
     watch: {

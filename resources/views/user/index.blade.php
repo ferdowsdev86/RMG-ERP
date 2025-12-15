@@ -744,39 +744,61 @@
                                               </li>
                                           </ul>
                                         </div>
-
-                                         <div class="module-card store">
-                                            <div class="module-header">
-                                                <i class="fa fa-industry"></i>
-                                                <span>Store</span>
-                                            </div>
-
-                                            <ul class="hot-links">
-                                                <li>
-                                                    <a href="{{ url('/fabric-usage-dashboard') }}">Fabric Dashboard</a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ url('/cutting-reconciliation-report') }}">Cutting Reconciliation Report</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-
-                                         <div class="module-card pms">
+                                        <div class="module-card finance">
                                             <div class="module-header">
                                                 <i class="fa fa-money"></i>
-                                                <span>Purchase</span>
+                                                <span>Finance</span>
                                             </div>
 
                                             <ul class="hot-links">
                                                 <li>
-                                                    <a href="{{ url('pms/quotation/approval-list') }}">CS Approve</a>
+                                                    <a href="{{ url('/accounting/monthly-performance-report') }}">Monthly Performance Report</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ url('pms/iou-monitoring') }}">IOU Monitoring</a>
+                                                    <a href="{{ url('accounting/bank-fund-flow-summary') }}">Cash & Bank Flow Summary</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
                                                 </li>
                                             </ul>
                                         </div>
-                                      
+
+                                        <div class="module-card comm">
+                                            <div class="module-header">
+                                                <i class="fa fa-usd"></i>
+                                                <span>Commercial</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                   @php
+                                                    $start_date = date('Y-m-01');
+                                                    $end_date = date('Y-m-t');
+                                                  @endphp
+                                                    <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&type&from_date=$start_date&to_date=$end_date") }}">Monthly Receivable As Per Plan</a>
+                                                </li>
+                                                
+                                                <li>
+                                                  @php
+                                                    $from_date = date('Y-m-01');
+                                                    $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
+                                                    $year = date('Y');
+                                                  @endphp
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_payable&from_date=$from_date&to_date=$to_date") }}">Monthly Receivable Vs Payable</a>
+                                                </li>
+                                                <li>
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('commercial/management-reports/builder') }}">Commercial Management Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/import-export-weight-report') }}">Import & Export Weight Report</a>
+                                                </li>
+                                                
+                                            </ul>
+                                        </div>
+
                                         <div class="module-card merch">
                                             <div class="module-header">
                                                 <i class="fa fa-shopping-bag"></i>
@@ -813,34 +835,6 @@
                                             </ul>
                                         </div>
 
-                                        <div class="module-card comm">
-                                            <div class="module-header">
-                                                <i class="fa fa-usd"></i>
-                                                <span>Commercial</span>
-                                            </div>
-
-                                            <ul class="hot-links">
-                                                <li>
-                                                    <a href="{{ url('commercial/management-reports/builder') }}">Commercial Management Report</a>
-                                                </li>
-                                                <li>
-                                                  @php
-                                                    $from_date = date('Y-m-01');
-                                                    $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
-                                                    $year = date('Y');
-                                                  @endphp
-                                                  <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_payable&from_date=$from_date&to_date=$to_date") }}">Monthly Receivable Vs Payable</a>
-                                                </li>
-                                                <li>
-                                                  <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ url('/import-export-weight-report') }}">Import & Export Weight Report</a>
-                                                </li>
-                                                
-                                            </ul>
-                                        </div>
-                                       
                                         <div class="module-card prod">
                                             <div class="module-header">
                                                 <i class="fa fa-cogs"></i>
@@ -865,25 +859,42 @@
                                                 </li>
                                             </ul>
                                         </div>
-                                       
-                                        <div class="module-card finance">
+
+                                         <div class="module-card store">
                                             <div class="module-header">
-                                                <i class="fa fa-money"></i>
-                                                <span>Finance</span>
+                                                <i class="fa fa-industry"></i>
+                                                <span>Store</span>
                                             </div>
 
                                             <ul class="hot-links">
                                                 <li>
-                                                    <a href="{{ url('/accounting/monthly-performance-report') }}">Monthly Performance Report</a>
+                                                    <a href="{{ url('/fabric-usage-dashboard') }}">Fabric Dashboard</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
+                                                    <a href="{{ url('/cutting-reconciliation-report') }}">Cutting Reconciliation Report</a>
                                                 </li>
                                             </ul>
                                         </div>
+
+                                         <div class="module-card pms">
+                                            <div class="module-header">
+                                                <i class="fa fa-money"></i>
+                                                <span>Purchase</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('pms/quotation/approval-list') }}">CS Approve</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('pms/iou-monitoring') }}">IOU Monitoring</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                       
+                                        
+                                       
+                                        
                                       </div>
 
                                       <div class="row">

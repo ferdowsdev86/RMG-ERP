@@ -176,7 +176,8 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS action_date')
             )
             ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
+            ->whereBetween('action_date', [$startDate, $endDate])
+            ->groupBy('requisition_id', 'action_date');
 
         $dataQuery = DB::table('mr_sample_requisition as msr')
             ->select(
@@ -209,12 +210,12 @@ class sampleRequisitionController extends Controller
         });
             
             // ---- REQUIRED SORTING ----
-        $data = $dataQuery->orderBy('msr.hr_unit_id', 'asc')     // 1st: Unit wise sorting
-            ->orderBy('msr.buyer', 'asc')          // 2nd: Buyer wise sorting (inside each unit)
-            ->orderBy('msr.required_date', 'asc')  // 3rd: Records sorted by date
-
+        $data = $dataQuery->groupBy('msr.req_id')->orderBy('msr.hr_unit_id', 'asc')
+            ->orderBy('msr.buyer', 'asc')
+            ->orderBy('msr.required_date', 'asc')
             ->get();
-        // dd(collect($data)->where('required_date', '2025-12-10')->where('hr_unit_id', 1)->where('req_id', 221));
+
+        // dd(collect($data)->where('hr_unit_id', 3)->where('required_date', '2025-12-11'));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -244,6 +245,7 @@ class sampleRequisitionController extends Controller
                 DB::raw("MAX(action_date) as action_date")
             )
             ->where('stage', 'Sewing Completed')
+            ->whereDate('action_date', '=', $date)
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
@@ -273,6 +275,7 @@ class sampleRequisitionController extends Controller
                 return $q->where('msr.buyer', $buyer);
             }) 
             ->orderBy('msr.required_date','ASC')
+            ->orderBy('srs.action_date','ASC')
             ->get();
 
         // ---- transform color & size ---
@@ -309,7 +312,7 @@ class sampleRequisitionController extends Controller
 
             return $q;
         });
-
+        // dd($data);
         return response()->json([
             'date'=>$date,
             'unit'=>$unitId,
@@ -370,6 +373,7 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS action_date')
             )
             ->where('stage', 'Sewing Completed')
+            ->whereBetween('action_date', [$startDateStr, $endDateStr])
             ->groupBy('requisition_id');
 
         $data = DB::table('mr_sample_requisition as msr')
@@ -708,82 +712,6 @@ class sampleRequisitionController extends Controller
         $buyerId  = $request->b_id;
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
-
-        /*$query = DB::table('mr_sample_requisition as msr')
-            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
-            ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
-            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
-
-            ->leftJoin('mr_sample_requisition_stage as sew_start', function ($join) {
-                $join->on('sew_start.requisition_id', '=', 'msr.req_id')
-                    ->where('sew_start.stage', 'Sewing Start');
-            })
-
-            ->leftJoin('mr_sample_requisition_stage as sew_complete', function ($join) {
-                $join->on('sew_complete.requisition_id', '=', 'msr.req_id')
-                    ->where('sew_complete.stage', 'Sewing Completed');
-            })
-
-            ->leftJoin('mr_sample_requisition_stage as buyer_submit', function ($join) {
-                $join->on('buyer_submit.requisition_id', '=', 'msr.req_id')
-                    ->where('buyer_submit.stage', 'Buyer Submission');
-            })
-            ->when($unitId, function ($q) use ($unitId) {
-                $q->where('msr.hr_unit_id', $unitId);
-            })
-
-            // OPTIONAL DATE FILTERS
-            ->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
-                $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
-            })
-            ->when($fromDate && !$toDate, function ($q) use ($fromDate) {
-                $q->whereDate('msr.required_date', '>=', $fromDate);
-            })
-            ->when(!$fromDate && $toDate, function ($q) use ($toDate) {
-                $q->whereDate('msr.required_date', '<=', $toDate);
-            })
-
-            // Buyer filter
-            ->when($buyerId, function ($q) use ($buyerId) {
-                $q->where('msr.buyer', $buyerId);
-            })
-
-            ->select([
-                'hu.hr_unit_short_name as unit',
-                'mb.b_shortname as buyer',
-                'ms.stl_no as style_no',
-                'msr.req_no',
-                'msr.requisition_type',
-                'msr.quantity',
-                'msr.delivery_qty',
-                'msr.requisition_date',
-                'msr.required_date',
-
-                DB::raw("
-                    COALESCE(
-                        sew_start.action_date,
-                        sew_complete.action_date
-                    ) as production_start_date
-                "),
-
-                'buyer_submit.action_date as sample_submission_date',
-
-                DB::raw("
-                    COALESCE(sew_complete.qty, 0) as production_qty
-                "),
-            ]);
-
-        // ORDERING
-        if ($buyerId) {
-            $query->orderBy('mb.b_shortname', 'asc');
-        } else {
-            $query->orderBy('hu.hr_unit_short_name', 'asc')
-                ->orderBy('mb.b_shortname', 'asc');
-        }
-
-        $query->orderBy('msr.requisition_date', 'asc');
-
-        $data = $query->get();*/
 
         // =============================
         // SUBQUERY: Sewing Start

@@ -716,6 +716,15 @@ export default {
             textAlign: 'center',
         },
         {
+            title: "Item",
+            type: "text",
+            key: "item_name",
+            isVisible: true,
+            isFilter: false,
+            orderable: true,
+            textAlign: 'center',
+        },
+        {
             title: "Requisition",
             type: "text",
             key: "requisition_date",
@@ -745,6 +754,16 @@ export default {
             orderable: true,
             textAlign: 'center',
             width: '60px',
+        },
+        {
+            title: "Prod. Qty",
+            type: "text",
+            key: "production_qty",
+            isVisible: true,
+            isFilter: false,
+            orderable: true,
+            textAlign: 'center',
+            width: '90px',
         },
         {
             title: "Delivery Qty",

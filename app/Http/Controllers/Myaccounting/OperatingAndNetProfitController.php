@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Myaccounting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\PmsModels\MonthlyLockedReport;
 use App\Http\Controllers\Myaccounting\ProfitLossReportController;
 
 class OperatingAndNetProfitController extends Controller
@@ -33,12 +34,33 @@ class OperatingAndNetProfitController extends Controller
 
     public function report_data(Request $request)
     {
-        $this->report_type    = $request->report_type;
+        $this->report_type    = $request->report_type;  
         $this->month          = $request->month;
         $this->from_date      = $request->from_date;
         $this->to_date        = $request->to_date;
         $this->currency       = $request->currency;
+        $report_key = $this->report_type."_".date('M-Y',strtotime($this->to_date))."_".$this->currency;
+        $lockedData = MonthlyLockedReport::where('report_key',$report_key)->first();
+        if($lockedData)
+        {
+            $data = $lockedData->report_data;
+            $data['generated_at']           = date('d F, Y h:i: A');
+            $data['generated_by']           = auth()->user()->name;
+            return response()->json($data);
+        }
         $result = $this->report_type == 'operating_profit' ? $this->operatingProfitReport() : $this->netProfitReport();
+       
+        
+        if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+        {
+            MonthlyLockedReport::create([
+                'report_key' => $report_key, 
+                'currency' =>$this->currency ,
+                'month_year' => date('M-Y',strtotime($this->to_date)), 
+                'report_data' => $result, 
+                'created_by'  => auth()->user()->id, 
+            ]);
+        }
         return response()->json($result);
     }
 

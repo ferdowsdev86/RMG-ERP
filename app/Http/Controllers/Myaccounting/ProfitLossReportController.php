@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PmsModels\MonthlyCommonSalary;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\MonthlyLockedReport;
 use App\Models\PmsModels\ProfitLossReport;
 
 class ProfitLossReportController extends Controller
@@ -39,8 +40,8 @@ class ProfitLossReportController extends Controller
 
     public function report_data(Request $request)
     {
+        
         $default_coa = accountDefaultSettings();
-
         $unit_id            = $request->unit_id;
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
@@ -48,6 +49,23 @@ class ProfitLossReportController extends Controller
         $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115,40116];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
+
+        $report_key = "profit_loss_report_".$unit_id."_".$sub_unit_id."_".date('M-Y',strtotime($endDate))."_".$request->currency;
+        $lockedData = MonthlyLockedReport::where('report_key',$report_key)->first();
+        if($lockedData && !isset($request->performancce_report))
+        {
+            $data = $lockedData->report_data;
+            $data['generated_at']           = date('d F, Y h:i: A');
+            $data['generated_by']           = auth()->user()->name;
+            if(isset($request->pdf) && $request->pdf == 'download')
+            {
+                $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';
+                $data['unit'] = Unit::find(!in_array($unit_id,[-1,-2]) ? $unit_id : ($unit_id == -2 ? 8 : 1));
+                $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
+                return $pdf->download($filename);
+            }
+            return response()->json($data);
+        }
 
         $wash_revenue = [
             '40105' => [
@@ -1129,6 +1147,16 @@ class ProfitLossReportController extends Controller
             $data['unit'] = Unit::find(!in_array($unit_id,[-1,-2]) ? $unit_id : ($unit_id == -2 ? 8 : 1));
             $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
             return $pdf->download($filename);
+        }
+        if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+        {
+            MonthlyLockedReport::create([
+                'report_key' => $report_key, 
+                'currency' => $data['currency'] ,
+                'month_year' => $data['month'], 
+                'report_data' => $data, 
+                'created_by'  => auth()->user()->id, 
+            ]);
         }
         return response()->json($data);
     }

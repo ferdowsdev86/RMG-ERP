@@ -56,22 +56,22 @@
                                     <template v-if="report_data.months.length > 0">
                                         <template v-for="(month,i) in report_data.months">
                                             <td @click="(buyer.months?.[month.month_year]?.total_qty || 0) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,month.month_year) : null" style="text-align: right;" class="link-text"  :key="`${u}_${b}_${i}_rcv`">{{ numberFormat(buyer.months[month.month_year]?.total_qty) }}</td>
-                                            <td @click="(buyer.months?.[month.month_year]?.total_value || 0) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,month.month_year) : null" style="text-align: right;" class="link-text" :key="`${u}_${b}_${i}_pay`">{{ numberFormat(buyer.months[month.month_year]?.total_value,2) }}</td>
+                                            <td @click="(buyer.months?.[month.month_year]?.total_value || 0) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,month.month_year) : null" style="text-align: right;" class="link-text" :key="`${u}_${b}_${i}_pay`">{{ numberFormat(buyer.months[month.month_year]?.total_value) }}</td>
                                         </template>
                                     </template>
                                     <td @click="Number(buyer.total_qty) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,'all_month') : null" class="link-text" style="text-align: right;">{{ numberFormat(buyer.total_qty) }}</td>
-                                    <td @click="Number(buyer.total_qty) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,'all_month') : null" class="link-text" style="text-align: right;">{{ numberFormat(buyer.total_value,2) }}</td>
+                                    <td @click="Number(buyer.total_qty) > 0 ? showDetails(unit.unit_id,buyer.buyer_id,'all_month') : null" class="link-text" style="text-align: right;">{{ numberFormat(buyer.total_value) }}</td>
                                 </tr>
                                 </template>
                                 <td style="text-align: center;" colspan="2"><b>{{ unit.unit_name }} Total</b></td>
                                 <template v-if="report_data.months.length > 0">
                                     <template v-for="(month,i) in report_data.months">
                                         <td @click="(unit.months?.[month.month_year]?.total_qty || 0) > 0 ? showDetails(unit.unit_id,'all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${u}_${i}_rcv`"><b>{{ numberFormat(unit.months[month.month_year]?.total_qty) }}</b></td>
-                                        <td @click="(unit.months?.[month.month_year]?.total_value || 0) > 0 ? showDetails(unit.unit_id,'all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${u}_${i}_pay`"><b>{{ numberFormat(unit.months[month.month_year]?.total_value,2) }}</b></td>
+                                        <td @click="(unit.months?.[month.month_year]?.total_value || 0) > 0 ? showDetails(unit.unit_id,'all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${u}_${i}_pay`"><b>{{ numberFormat(unit.months[month.month_year]?.total_value) }}</b></td>
                                     </template>
                                 </template>
                                 <td @click="Number(unit.total_qty) > 0 ? showDetails(unit.unit_id,'all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(unit.total_qty) }}</b></td>
-                                <td @click="Number(unit.total_value) > 0 ? showDetails(unit.unit_id,'all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(unit.total_value,2) }}</b></td>
+                                <td @click="Number(unit.total_value) > 0 ? showDetails(unit.unit_id,'all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(unit.total_value) }}</b></td>
                             </template>
                         </tbody>
                         <tfoot>
@@ -80,11 +80,11 @@
                                     <template v-if="report_data.months.length > 0">
                                     <template v-for="(month,i) in report_data.months">
                                         <td @click="(report_data.months_total?.[month.month_year]?.total_qty || 0) > 0 ? showDetails('all_unit','all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${i}_rcv`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_qty) }}</b></td>
-                                        <td @click="(report_data.months_total?.[month.month_year]?.total_value || 0) > 0 ? showDetails('all_unit','all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${i}_pay`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_value,2) }}</b></td>
+                                        <td @click="(report_data.months_total?.[month.month_year]?.total_value || 0) > 0 ? showDetails('all_unit','all_buyer',month.month_year) : null" class="link-text" style="text-align: right;"  :key="`${i}_pay`"><b>{{ numberFormat(report_data.months_total[month.month_year]?.total_value) }}</b></td>
                                     </template>
                                 </template>
                                 <td @click="Number(report_data.total_qty) > 0 ? showDetails('all_unit','all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(report_data.total_qty) }}</b></td>
-                                <td @click="Number(report_data.total_value) > 0 ? showDetails('all_unit','all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(report_data.total_value,2) }}</b></td>
+                                <td @click="Number(report_data.total_value) > 0 ? showDetails('all_unit','all_buyer','all_month') : null" class="link-text" style="text-align: right;"><b>{{ numberFormat(report_data.total_value) }}</b></td>
                             </tr>
                         </tfoot>
                 </table>
@@ -311,7 +311,7 @@ export default {
                     cell.t = 'n';
                     cell.s = Object.assign({}, cell.s || {}, {
                     alignment: { horizontal: 'right', vertical: 'top' },
-                    numFmt: '#,##0.00',
+                    numFmt: '#,##0',
                     border: blackBorder
                     });
                 } else {

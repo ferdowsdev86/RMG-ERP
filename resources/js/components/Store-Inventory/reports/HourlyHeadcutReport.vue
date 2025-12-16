@@ -592,7 +592,7 @@ export default {
 
             let table = this.currentDateTables[this.tableId];
             let idx = table.findIndex(item => item.time_slot == this.selectedRow.time_slot);
-            console.log(table, idx);
+            // console.log(table, idx);
 
             if (idx != -1) {
               table[idx].remarks = this.selectedRow.remarks

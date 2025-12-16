@@ -89,6 +89,11 @@
                                                         <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i>
                                                         Save
                                                     </button>
+                                                    <template v-if="canAny(['Shade Shrinkage Email Dispatchability'])">
+                                                        <button @click="dispatchEmail" type="button" class="btn btn-sm btn-info"><i v-if="sending" class="las la-spinner"></i><i v-else class="las la-envelope"></i> Dispatch Email</button> <br><small style="color:red">Already Dispatch {{ dispatchCount }} times</small>
+                                                    </template>
+                                                    
+                                                    <!-- <button v-if="canAny(['Clear Shade Shrinkage'])" class="btn btn-sm btn-outline-danger" @click="clearShadeShrinkage"><i class="las la-eraser"></i> Clear Shade Shrinkage</button> -->
                                                 </div>
                                             </div>
                                         </div>
@@ -758,6 +763,8 @@
         },
         data() {
             return {
+                sending: false,
+                dispatchCount: this.attributes.email_dispatch_count,
                 checkAllRolls: false,
                 openShadeShrinkageSaveAsFileModal: false,
                 shadeShrinkageSavingAttributes: {
@@ -1598,6 +1605,25 @@
             }
         },
         methods: {
+            dispatchEmail() {
+                if (confirm("Are you sure, you want to dispatch the email?")) {
+                    this.sending = true;
+                    axios.get(`${this.currentUrl}&action=dispatch-email&type=4`)
+                        .then(res => {
+                            this.sending = false;
+                            if (res.status == 200) {
+                                this.dispatchCount = parseInt(this.dispatchCount) + 1;
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        })
+                        .catch(err => {
+                            this.sending = false;
+                            if (err.response.status == 400) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
+            },
             enableSSInput() {
                 if (this.hasBinRollSSBlank) {
                     this.isBinRollSSBlankFieldEnabled = true;
@@ -1739,7 +1765,6 @@
                     let index = inspectionData.findIndex(data => {
                         return data.id == rollId
                     })
-
 
                     if (index != -1) {
                         inspectionData[index].aw_clr_id = this.blukColor

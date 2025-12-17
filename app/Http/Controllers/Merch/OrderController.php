@@ -183,8 +183,19 @@ class OrderController extends Controller
                 $styleSizeGroupFound = 'not_found';
             }
             $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
+            // fabric mill
+            $getSupplier = [];
+            if(in_array($style->mr_buyer_b_id, [68, 197])) {
+                $getSupplier = DB::table('mr_supplier as s')
+                    ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
+                    ->where('sit.mcat_id', 1)
+                    ->where('s.status', 1)
+                    ->distinct()
+                    ->pluck('s.sup_name', 's.sup_name');
+            }
+            // dd($getSupplier);
             // $upGmType = collect($garmentsType)->where('status', 1);
-            return view("merch.order.create_old", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList"));
+            return view("merch.order.create_old", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList", "getSupplier"));
         }
         return view("merch.order.create_old");
     }
@@ -1303,6 +1314,14 @@ class OrderController extends Controller
                 'moe.sales_contract_id',
                 'moe.order_ref_no',
                 'moe.product_no',
+                // 'moe.mill',
+                DB::raw("
+                    CASE
+                        WHEN CHAR_LENGTH(moe.mill) > 15
+                        THEN CONCAT(SUBSTRING(moe.mill, 1, 15), '...')
+                        ELSE moe.mill
+                    END AS mill
+                "),
                 DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon"),
                 'moe.is_tba'
             )
@@ -1313,6 +1332,7 @@ class OrderController extends Controller
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('moe.order_code', 'like', "%{$request->search}%")
                 ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('moe.mill', 'like', "%{$request->search}%")
                 ->orWhere('moe.order_qty', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request, $lc_contract_no, $orderTypeMap) {
@@ -1336,6 +1356,9 @@ class OrderController extends Controller
                                     break;
                                 case 'order_code':
                                     $q->where('moe.order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'mill':
+                                    $q->where('moe.mill', 'like', "%{$value}%");
                                     break;
                                 case 'mr_buyer_b_id':
                                     $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
@@ -4112,7 +4135,20 @@ class OrderController extends Controller
                 $color_ids[] = ['clr_id' => 0, 'clr_name' => 'N/A', 'po_qty' => 0];
             }
 
+            // supplier info
+            $getSupplier = [];
+            if(isset($request->b_id) && in_array($request->b_id, [68, 197])) {
+                $getSupplier = DB::table('mr_supplier as s')
+                    ->select('s.sup_name', 's.sup_name')
+                    ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
+                    ->where('sit.mcat_id', 1)
+                    ->where('s.status', 1)
+                    ->distinct()
+                    ->get();
+            }
+
             $result['po_list'] = $getPo;
+            $result['supllier_list'] = $getSupplier;
             $result['po_qty'] = collect($getPo)->sum('po_qty')??0;
             $result['remaining_po_qty'] = $result['po_qty'];
             $result['po_ids'] = $getPo;
@@ -4349,6 +4385,7 @@ class OrderController extends Controller
                 "lsa_status" => $order["lsa_status"] ?? "",
                 "product_no" => $order["product_no"]??null,
                 "updated_by" => auth()->user()->id,
+                "mill" => $order['mill']??null,
             ];
 
             $updated = $ordId->update($data['updatedData']);

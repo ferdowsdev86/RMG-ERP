@@ -189,7 +189,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
+                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                         <v-select v-model="order_edit.order_info.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." id="lsa-status"></v-select>
 
@@ -210,6 +210,17 @@
                                                         </button>
                                                         <!-- <a class="text-red" v-if="remainingFlag">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a> -->
 
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-5">
+                                                    <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" >
+                                                        <div class="form-group has-float-label select-search-group">
+                                                            <v-select v-model="order_edit.order_info.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." id="mill-status"></v-select>
+
+                                                            <label for="mill-status">Mill</label>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -459,7 +470,17 @@
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                        <div class="row">
+                                                            <div class="col-5">
+                                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" >
+                                                                    <div class="form-group has-float-label select-search-group">
+                                                                        <v-select v-model="ord.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." :id="'mill-status'+i"></v-select>
 
+                                                                        <label :for="'mill-status'+i">Mill</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                         <div class="w-100 text-center">
                                                             <h5 class="text-primary" v-html="ord.pcd_msg"></h5>
                                                             <h5 class="text-red" v-html="ord.error_msg"></h5>
@@ -771,6 +792,7 @@ export default {
             templateType: '',
             remaining_bucket:[],
             templateType: '',
+            getSupplier: [],
             not_in_orders:[],
             set_bucket:{
                 type: '',
@@ -798,6 +820,7 @@ export default {
             fields: {
                 name:""
             },
+            getSupplier: [],
             order_edit:{
                 loader: false,
                 order_info: {},
@@ -907,6 +930,16 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                },
+                {
+                    title: "Mill",
+                    type: "text",
+                    key: "mill",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '80px'
                 },
                 {
                     title: "Qty",
@@ -1437,6 +1470,7 @@ export default {
                     order_id: row.order_id,
                     res_id: row.res_id,
                     order_qty: row.order_qty,
+                    b_id: row.mr_buyer_b_id,
                 }
             })
             .then(response => {
@@ -1445,6 +1479,7 @@ export default {
                     this.order_edit.other_info = response.data.values;
                     this.order_po_list = response.data.values.po_list;
                     this.order_edit.order_info.po_ids = response.data.values.po_ids;
+                    this.getSupplier = response.data.values.supllier_list;
                     this.order_edit.loader = false;
 
                 }else{

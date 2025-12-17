@@ -262,7 +262,13 @@
 														autocomplete="off" value="0" onClick="this.select()" required min="0" />
 													<label for="order-qty"> Order Quantity </label>
 												</div>
-												
+												@if($style->mr_buyer_b_id == '68' || $style->mr_buyer_b_id == 197)
+												<div class="form-group has-float-label select-search-group">
+													{{ Form::select('mill', $getSupplier,'mill', ['id'=> 'mill-status',
+													'placeholder' => 'Select mill']) }}
+													<label for="mill-status">Mill</label>
+												</div>
+												@endif
 											</div>
 										</div>
 										<div class="row justify-content-center">

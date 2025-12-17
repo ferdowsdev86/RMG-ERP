@@ -704,6 +704,7 @@ class sampleRequisitionController extends Controller
         $request->validate([
             'unit_id'   => 'nullable|integer',
             'b_id'      => 'nullable|integer',
+            'requisition_type' => 'nullable|string',
             'from_date' => 'nullable|date',
             'to_date'   => 'nullable|date',
         ]);
@@ -712,7 +713,8 @@ class sampleRequisitionController extends Controller
         $buyerId  = $request->b_id;
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
-
+        $requisition_type = $request->requisition_type;
+        // dd($request->all(), $requisition_type);
         // =============================
         // SUBQUERY: Sewing Start
         // =============================
@@ -782,6 +784,9 @@ class sampleRequisitionController extends Controller
         });
         $query->when($buyerId, function ($q) use ($buyerId) {
             $q->where('msr.buyer', $buyerId);
+        });
+        $query->when($requisition_type, function ($q) use ($requisition_type) {
+            $q->where('msr.requisition_type', $requisition_type);
         });
 
         // SELECT FINAL DATA (NO DUPLICATES)

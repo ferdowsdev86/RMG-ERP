@@ -816,7 +816,7 @@ export default {
               /*{
                   label: "Edit",
                   icon: "fa fa-edit",
-                  url: row => `production/raw-material/foc-requisitions/edit?rq=${row.req_id}`,
+                  url: row => `merch/sample/sample_requisition/edit/${row.req_no}`,
                   target: "_blank",
                   disabled: row => {
                     return false;

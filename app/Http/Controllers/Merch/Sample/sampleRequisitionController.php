@@ -704,6 +704,7 @@ class sampleRequisitionController extends Controller
         $request->validate([
             'unit_id'   => 'nullable|integer',
             'b_id'      => 'nullable|integer',
+            'requisition_type' => 'nullable|string',
             'from_date' => 'nullable|date',
             'to_date'   => 'nullable|date',
         ]);
@@ -712,7 +713,8 @@ class sampleRequisitionController extends Controller
         $buyerId  = $request->b_id;
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
-
+        $requisition_type = $request->requisition_type;
+        // dd($request->all(), $requisition_type);
         // =============================
         // SUBQUERY: Sewing Start
         // =============================
@@ -782,6 +784,9 @@ class sampleRequisitionController extends Controller
         });
         $query->when($buyerId, function ($q) use ($buyerId) {
             $q->where('msr.buyer', $buyerId);
+        });
+        $query->when($requisition_type, function ($q) use ($requisition_type) {
+            $q->where('msr.requisition_type', $requisition_type);
         });
 
         // SELECT FINAL DATA (NO DUPLICATES)
@@ -2233,6 +2238,18 @@ class sampleRequisitionController extends Controller
 
     public function listSelect(Request $request)
     {
+        // =============================
+        // SUBQUERY: Sewing Completed (sum qty, latest date)
+        // =============================
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_production_qty'),
+                DB::raw('MAX(action_date) AS last_production_date')
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
+
         $baseQry = DB::table("mr_sample_requisition as a")
             // ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
             // ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
@@ -2240,6 +2257,9 @@ class sampleRequisitionController extends Controller
             // ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
             // ->leftJoin("mr_article as art", "art.id", "a.artical")
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
+            ->leftJoin("mr_product_type as mpt", "mpt.prd_type_id", "a.product_type")
+            // SAFE LEFT JOIN SUBQUERIES 
+            ->leftJoinSub($sewCompleteSub, 'sew_complete', function ($join) { $join->on('sew_complete.requisition_id', '=', 'a.req_id'); })
             ->select(
                 "a.*",
                 'a.req_id as id',
@@ -2249,6 +2269,8 @@ class sampleRequisitionController extends Controller
                 // "sp.sup_name",
                 // "art.art_name",
                 "smp.sample_name",
+                "mpt.prd_type_name as item_name",
+                DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty")
             )
             ->whereIn('a.buyer', auth()->user()->buyer_permissions())
             ->orderBy('req_id', 'desc')
@@ -2260,7 +2282,8 @@ class sampleRequisitionController extends Controller
                 ->orWhere('smp.sample_name', 'like', "%{$request->search}%")
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
-                ->orWhere('a.quantity', "{$request->search}");
+                ->orWhere('a.quantity', "{$request->search}")
+                ->orWhere('mpt.item_name', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
@@ -2298,6 +2321,9 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'quantity':
                                     $q->where('a.quantity', "{$value}");
+                                    break;
+                                case 'item_name':
+                                    $q->where('mpt.item_name', 'like', "%{$value}%");
                                     break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
@@ -2360,9 +2386,11 @@ class sampleRequisitionController extends Controller
                     'Article' => $articals[$row->artical]??null,
                     'Style' => $row->stl_no,
                     'Color' => $color,
+                    'item' => $row->item_name,
                     'Requisition Date' => $row->requisition_date,
                     'Required Date' => $row->required_date,
                     'Required Qty' => $row->quantity,
+                    'Production Qty' => $row->production_qty,
                     'Delivery Qty' => $row->delivery_qty,
                     'Delivery Date' => $row->sample_delevary_date,
                 ];

@@ -5,13 +5,13 @@
                 <div class="container-fluid">
                     <p class="accordion-title">
                     <div class="row">
-                        <div class="col-2 pb-0 pr-0">
+                        <!-- <div class="col-2 pb-0 pr-0">
                             <span class="header-title"> Sample Tracking Report </span>
-                        </div>
+                        </div> -->
 
                         <!-- Unit -->
-                        <div class="col-2 pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
                                     :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
                                 </v-select>
@@ -28,9 +28,17 @@
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
+                        <!-- Buyer -->
+                        <div class="col-2 pb-0 pr-0 pl-0">
+                            <div class="form-group mb-0 has-float-label">
+                              <v-select v-model="fields.requisition_type" :options="requistionType" placeholder="Choose..." label="key" :reduce="(type) => type.value" required id="requisition_type">
+                              </v-select>
+                              <label for="requisition_type">Sample Category</label>
+                            </div>
+                        </div>
                         <!-- From Date -->
-                        <div class="col-2 pb-0">
-                            <div class="form-group has-float-label has-required">
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
                                 <label for="from_date">From Required Date</label>
                             </div>
@@ -38,7 +46,7 @@
 
                         <!-- To Date -->
                         <div class="col-2 pb-0">
-                            <div class="form-group has-float-label has-required">
+                            <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
                                 <label for="to_date">To Required Date</label>
                             </div>
@@ -169,7 +177,11 @@ export default {
                 totalProductionQty: 0,
                 totalSubmission: 0,
                 totalBalance: 0
-            }
+            },
+            requistionType: [
+                { key: "Development Sample", value: "Development Sample" },
+                { key: "Bulk Sample", value: "Bulk Sample" },
+            ],
         }
     },
     props: ['attributes'],
@@ -200,6 +212,7 @@ export default {
             axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, {
                 unit_id: this.fields.unit_id,
                 b_id: this.fields.b_id,
+                requisition_type: this.fields.requisition_type,
                 from_date: this.fields.from_date,
                 to_date: this.fields.to_date
             })

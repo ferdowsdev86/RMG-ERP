@@ -1,0 +1,33 @@
+@component('mail::message')
+
+# Dear all,
+
+Please see the Manual shade and shrinkage report for below:
+
+@component('mail::panel')
+**Buyer :** {{ $data['gate']->buyer_name ?? 'N/A' }}  
+**Style :** {{ $styles }}  
+**Color :** {{ $data['clr_name'] ?? 'N/A' }}  
+**PKG :** {{ $data['gate']->packages ?? 'N/A' }}, 
+**Roll :** {{ $rollCount }}
+
+<br>
+
+**ORDER NO :** {{ $data['orders'] ?? 'N/A' }}
+
+<br>
+
+**Fabric Supplier :** {{ $data['gate']->supplier_name ?? 'N/A' }}
+@endcomponent
+
+Thanks & Regards,
+
+<br><br>
+
+**MBM GRPUP ERP SYSTEM**
+
+<br><br>
+
+# [NB: This is an automated email from MBM ERP.]
+
+@endcomponent

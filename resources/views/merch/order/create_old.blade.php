@@ -263,6 +263,12 @@
 													<label for="order-qty"> Order Quantity </label>
 												</div>
 												
+												<div class="form-group has-float-label select-search-group">
+													{{ Form::select('mill', $getSupplier,'mill', ['id'=> 'mill-status',
+													'placeholder' => 'Select mill']) }}
+													<label for="mill-status">Mill</label>
+												</div>
+												
 											</div>
 										</div>
 										<div class="row justify-content-center">

@@ -122,6 +122,16 @@ class HomeController extends Controller
 
     public function clear()
     {
+        try {
+            Artisan::call('optimize:clear');
+            toastr()->success("Clear Cache Successfully");
+            return back();
+        } catch (\Exception $e) {
+            // Log::error('Cache clear failed: ' . $e->getMessage());
+            toastr()->error($e->getMessage());
+            return back();
+        }
+
         Artisan::call('cache:clear');
         Artisan::call('view:clear');
         Artisan::call('optimize:clear');

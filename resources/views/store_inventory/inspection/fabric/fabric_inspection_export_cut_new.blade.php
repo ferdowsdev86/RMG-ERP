@@ -11,7 +11,35 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="4"></td>
             <td colspan="2"><b>Sheet: </b> {{ $export['inspection_data'][0]->wash_type == 0 ? 'All Cotton & Spandex' : 'Bi-Stretch' }}</td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Length(X):</b></td>
-            <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_length') }}</b></td>
+            @php
+                // Extract and convert to float
+                $numericShrinkages = $export['inspection_data']
+                    ->pluck('avg_shrinkage_length')
+                    ->unique()
+                    ->values()
+                    ->map(fn($item) => (float) str_replace([' %', '%'], '', $item))
+                    ->sort(); // ascending: e.g., -16.0, -15.6, ..., -7.6
+
+                // Determine if all values are negative
+                $allNegative = $numericShrinkages->every(fn($val) => $val < 0);
+
+                // Business logic for Max/Min Shrinkage
+                if ($allNegative) {
+                    // More negative = worse = Maximum Shrinkage
+                    $maxShrinkageValue = $numericShrinkages->first();   // e.g., -16.0
+                    $minShrinkageValue = $numericShrinkages->last();    // e.g., -7.6
+                } else {
+                    // Normal math: largest = max, smallest = min
+                    $maxShrinkageValue = $numericShrinkages->max();
+                    $minShrinkageValue = $numericShrinkages->min();
+                }
+
+                // Format for display
+                $maxFormatted = number_format($maxShrinkageValue, 1) . ' %';
+                $minFormatted = number_format($minShrinkageValue, 1) . ' %';
+                // dd($maxFormatted, $minFormatted);
+            @endphp
+            <td style="border: solid;"><b>{{ $minFormatted }}</b></td>
             @if($export['inspection_data'][0]->unit_id == 3)
             <td>
                 <p>Doc ID:AQL-FAB/06-01/20</p>
@@ -24,7 +52,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="10"><b>Fabric Shade &amp; Shrinkage Report</b></td>
             <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Length(X):</b></td>
-            <td style="border: solid;"><b>{{ $export['inspection_data']->max('avg_shrinkage_length') }}</b></td>
+            <td style="border: solid;"><b>{{ $maxFormatted }}</b></td>
         </tr>
         <tr>
             <td colspan="3"><b>Rcvd Date: {{ $export['gate'][0]['receive_date'] }}</b></td>

@@ -215,7 +215,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-5">
-                                                    <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" >
+                                                    <div>
                                                         <div class="form-group has-float-label select-search-group">
                                                             <v-select v-model="order_edit.order_info.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." id="mill-status"></v-select>
 
@@ -472,7 +472,7 @@
                                                         </div>
                                                         <div class="row">
                                                             <div class="col-5">
-                                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" >
+                                                                <div>
                                                                     <div class="form-group has-float-label select-search-group">
                                                                         <v-select v-model="ord.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." :id="'mill-status'+i"></v-select>
 

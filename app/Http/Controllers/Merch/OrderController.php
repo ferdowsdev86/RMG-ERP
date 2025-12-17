@@ -184,15 +184,15 @@ class OrderController extends Controller
             }
             $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
             // fabric mill
-            $getSupplier = [];
-            if(in_array($style->mr_buyer_b_id, [68, 197])) {
-                $getSupplier = DB::table('mr_supplier as s')
-                    ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
-                    ->where('sit.mcat_id', 1)
-                    ->where('s.status', 1)
-                    ->distinct()
-                    ->pluck('s.sup_name', 's.sup_name');
-            }
+            // $getSupplier = [];
+            // if(in_array($style->mr_buyer_b_id, [68, 197])) {
+            $getSupplier = DB::table('mr_supplier as s')
+                ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
+                ->where('sit.mcat_id', 1)
+                ->where('s.status', 1)
+                ->distinct()
+                ->pluck('s.sup_name', 's.sup_name');
+            // }
             // dd($getSupplier);
             // $upGmType = collect($garmentsType)->where('status', 1);
             return view("merch.order.create_old", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList", "getSupplier"));
@@ -4136,16 +4136,16 @@ class OrderController extends Controller
             }
 
             // supplier info
-            $getSupplier = [];
-            if(isset($request->b_id) && in_array($request->b_id, [68, 197])) {
-                $getSupplier = DB::table('mr_supplier as s')
-                    ->select('s.sup_name', 's.sup_name')
-                    ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
-                    ->where('sit.mcat_id', 1)
-                    ->where('s.status', 1)
-                    ->distinct()
-                    ->get();
-            }
+            // $getSupplier = [];
+            // if(isset($request->b_id) && in_array($request->b_id, [68, 197])) {
+            $getSupplier = DB::table('mr_supplier as s')
+                ->select('s.sup_name', 's.sup_name')
+                ->join('mr_supplier_item_type as sit', 'sit.mr_supplier_sup_id', '=', 's.sup_id')
+                ->where('sit.mcat_id', 1)
+                ->where('s.status', 1)
+                ->distinct()
+                ->get();
+            // }
 
             $result['po_list'] = $getPo;
             $result['supllier_list'] = $getSupplier;

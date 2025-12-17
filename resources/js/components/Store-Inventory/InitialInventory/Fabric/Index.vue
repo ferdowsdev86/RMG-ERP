@@ -1151,6 +1151,13 @@ export default {
                     //     orderable: false
                     // },
                     {
+                        title: 'Warehouse',
+                        type: 'text',
+                        key: 'warehouse',
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
                         title: 'Action',
                         type: 'action',
                         key: 'action',

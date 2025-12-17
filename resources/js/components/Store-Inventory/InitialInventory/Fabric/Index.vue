@@ -909,6 +909,33 @@
                 </div>
             </div>
         </div>
+
+        <div v-if="warehouseModalOpen" class="modal fade show" id="warehouseModal" tabindex="-1" aria-modal="true" role="dialog" style="display: block; padding-left: 0px; background-color: #00000080;">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="warehouseModal">Warehouse Setting Form</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <v-select
+                        v-model="gate_in_warehouse"
+                        :options="attributes.warehouse[dataForWarehouseSetting.receiver_unit_id]"
+                        label="name"
+                        :reduce="(item) => item.id"
+                        placeholder="Choose a Warehouse"
+                    ></v-select>
+                    <!-- {{ attributes.warehouse[dataForWarehouseSetting.receiver_unit_id] }} -->
+                    <button type="button" class="btn btn-sm btn-danger mt-5" data-bs-dismiss="modal" @click="closeWarehouseModal">Close</button>
+                    <button type="button" class="btn btn-sm btn-success mt-5" @click="saveWarehouseOnGateIn">Save</button>
+                </div>
+                <div class="modal-footer">
+                </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
 </template>
@@ -1008,12 +1035,24 @@ export default {
                     },
                     {
                         title: 'Challan No',
-                        type: 'text',
+                        type: 'component',
                         key: 'challan_no',
                         isVisible: true,
+                        orderable: false,
                         isFilter: true,
-                        orderable: false
+                        rowValues: true,
+                        componentName: 'set-warehouse'
                     },
+                    // {
+                    //     title: 'Challan No',
+                    //     type: 'text',
+                    //     key: 'challan_no',
+                    //     isVisible: true,
+                    //     isFilter: true,
+                    //     orderable: false,
+                    //     rowValues: true,
+                    //     componentName: 'set-warehouse'
+                    // },
                     {
                         title: 'Packing Status',
                         type: 'select',
@@ -1183,7 +1222,10 @@ export default {
             active_tab:'package',
             pi_colors:[],
             pi_info:[],
-            pishow:false
+            pishow:false,
+            warehouseModalOpen: false,
+            dataForWarehouseSetting: null,
+            gate_in_warehouse: null,
         };
     },
     // props: ['attributes'],
@@ -1286,6 +1328,42 @@ export default {
 
     },
     methods: {
+        openWarehouseModal(item) {
+            this.warehouseModalOpen = true;
+            this.dataForWarehouseSetting = item;
+            this.gate_in_warehouse = item.warehouse_id
+
+            // console.log("Trigger warehouse modal: ", item);
+        },
+        async saveWarehouseOnGateIn() {
+            await axios.post(`/store_inventory/set-warehouse-to-gate-in/${this.dataForWarehouseSetting.gi_id}`, { 
+                    warehouse_id: this.gate_in_warehouse
+                })
+                .then(res => {
+                    if (res.status == 200) {
+                        $.notify(res.data.message, res.data.status);
+                    }
+                    let idx = this.options.responseData.findIndex(item => item.gi_id == this.dataForWarehouseSetting.gi_id);
+
+                    if (idx != -1) {
+                        this.options.responseData[idx].warehouse_id = this.gate_in_warehouse;
+                    }
+
+                    this.closeWarehouseModal();
+                })
+                .catch(err => {
+                    if (err.response.status == 400) {
+                        $.notify(err.response.data.message, err.response.data.status);
+                    }
+                    
+                    this.closeWarehouseModal();
+                });
+        },
+        closeWarehouseModal() {
+            this.warehouseModalOpen = false;
+            this.dataForWarehouseSetting = null;
+            this.gate_in_warehouse = null;
+        },
         setDispoNo(colorIndex) {
             this.dispoBtnLoader = true;
             let selectedColor = this.colors[colorIndex];

@@ -445,7 +445,7 @@ class FabricInspectionController extends Controller
                     ELSE NULL END as effective_order_id
             ")
             ->whereIn('f.unit_id', auth()->user()->unit_permissions())
-            ->groupBy('f.gi_id', 'f.unit_id', 'f.aw_clr_id', 'f.art_id');
+            ->groupBy('f.gi_id', 'f.unit_id', DB::raw("COALESCE(f.order_id, f.gi_order_id)"), 'f.aw_clr_id', 'f.art_id');
 
         // Final Query with joins
         $paginated = DB::table(DB::raw("({$rollAggSub->toSql()}) as agg"))

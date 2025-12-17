@@ -89,7 +89,6 @@ class HeadCut
         $suppliers  = supplier_by_id();        // id => supplier object
         $articles   = article_by_id();         // id => article object
         $styles     = style_by_id();
-        // dd($styles);
 
         // Get fabric/pocketing/interlining IDs from controller (cached in constructor)
         $fabrics      = $this->fabrics;
@@ -153,7 +152,6 @@ class HeadCut
                     'time_slot'    => $item->time_slot,
                     'unit_id'      => request()->unit[0],
                 ]);
-                // dd($headcut);
 
                 $headcut->fcr_ids    = explode(', ', $item->fcr_ids);
                 $headcut->updated_by = auth()->id();
@@ -204,7 +202,6 @@ class HeadCut
                 $item->style = $styles[$item->stl_id]['stl_no'] ?? '';
 
                 // Resolve item type: Fabric / Pocketing / Interlining
-                
                 $_items = explode(', ', $item->item_id);
                 $item->item_type = '';
                 foreach ($_items as $_item) {
@@ -226,7 +223,7 @@ class HeadCut
         
         $gateIns = collect(explode(', ', implode(', ', $summaries->pluck("gate_in_ids")->toArray())))->unique()->values()->toArray();
         
-        $nullRecords = HeadCutModel::whereBetween('headcut_date', [$fromDate, $toDate])
+        $nullRecords = HeadCutModel::whereBetween('headcut_date', [Carbon::parse($fromDate)->format('Y-m-d'), Carbon::parse($toDate)->format('Y-m-d')])
             ->whereNull('fcr_ids')
             ->where('unit_id', $unitId)->get();
 
@@ -251,12 +248,8 @@ class HeadCut
             ]);
         });
 
-        // dd($summaries, $nullRecords);
-
         $summaries = $summaries->groupBy(['headcutdate', 'headcut_table']);
 
-        // dd($summaries);
-        // dd($fromDate.' AND ' . $toDate);
         $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
                 DB::raw('DATE(f.headcut_date) as headcutdate'),
@@ -332,12 +325,8 @@ class HeadCut
 
                 return $item;
             });
-
-        // dd($packageDetails);
         
         return ['summary' => $summaries, 'package_details' => $packageDetails];
-
-        // dd($data);
     }
 
     /**

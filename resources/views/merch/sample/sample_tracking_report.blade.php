@@ -3,7 +3,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <div class="col-sm-12">
+        <div class="">
             <div class="breadcrumbs ace-save-state" id="breadcrumbs">
                 <ul class="breadcrumb">
                     <li>
@@ -16,7 +16,7 @@
             </div>
 
             <div class="panel panel-success h-min-400">
-                <div class="panel-body">
+                <div class="panel-body pl-0 pr-0">
                 {{-- @can('finance-dashboard') --}}
                     <sample-tracking-report :attributes="{{ json_encode($data) }}"></sample-tracking-report>
                 {{-- @endcan --}}

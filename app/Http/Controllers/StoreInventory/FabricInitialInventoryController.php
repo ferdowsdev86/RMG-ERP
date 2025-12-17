@@ -68,12 +68,46 @@ class FabricInitialInventoryController extends Controller
 
             $data['packing_draft_status'] = auth()->user()->can('Packing Draft');
             $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data["warehouse"] = collect(warehouse_by_id())->groupBy('unit_id');
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function setWarehosueToGateIn(GateIn $gateIn, Request $request) 
+    {
+        try {
+            if (empty($request->warehouse_id)) {
+                throw new UserDisplayableException("Warehouse required!");
+            }
+
+            if (!is_null($gateIn->import_master_id)) {
+                $gateIn->warehouse_id = $request->warehouse_id;
+
+                $gateIn->save();
+
+                DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
+
+                return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
+            } else {
+                if ($gateIn->packing_status != 2) {
+                    $gateIn->warehouse_id = $request->warehouse_id;
+
+                    $gateIn->save();
+
+                    DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
+
+                    return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
+                } else {
+                    throw new UserDisplayableException("The local challan has already been saved! Please draft them before setting warehouse.");
+                }
+            }
+        } catch (Exception $exception) {
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
     }
 
     function list(Request $request)
@@ -109,9 +143,13 @@ class FabricInitialInventoryController extends Controller
                 'gi.mr_buyer_b_id',
                 'b.b_name',
                 'b.b_shortname',
+                'gi.receiver_unit_id',
+                'gi.warehouse_id',
+                'w.name as warehouse'
             )
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
             ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'w.id', 'gi.warehouse_id')
             ->where('gi.status', '>', 0)
             ->where('gi.mr_cat_id', 1)
             ->when($request->filled('search'), function ($q) use ($request) {

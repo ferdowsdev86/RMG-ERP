@@ -85,10 +85,25 @@
                                     </template>
                                     <template v-else>
                                         <tr style="background: #d5ffd6;" class="sticky-head2">
-                                            <td colspan="12" style="text-align: right;"><b>Total</b></td>
-                                            <td style="text-align: center;"><b>{{ item.total_qty }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.total_qty_mtr }}</b></td>
-                                            <td></td>
+                                            <td colspan="13" style="text-align: right;"><b>Total</b></td>
+                                            <td style="text-align: center;">
+                                                <b>
+                                                    {{ 
+                                                        flatRollsWithIndex.reduce((sum, row) => sum + (parseFloat(row.roll.qty) || 0), 0).toFixed(2)
+                                                    }}
+                                                </b>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <b>
+                                                    {{ 
+                                                        numberFormat(
+                                                            flatRollsWithIndex.reduce((sum, row) => sum + ((parseFloat(row.roll.qty) || 0) * 0.9144), 0),
+                                                            2
+                                                        )
+                                                    }}
+                                                </b>
+                                            </td>
+                                            <td>&nbsp;</td>
                                         </tr>
                                         <tr v-for="(row, index) in flatRollsWithIndex" :key="`${index}_${row.roll.roll_no}`">
                                             <td style="text-align: center;">{{ index + 1 }}</td>
@@ -164,6 +179,17 @@ export default {
             });
             console.log(result);
             return result;
+        },
+        totals() {
+            return this.flatRollsWithIndex.reduce((acc, row) => {
+                const qty = parseFloat(row.roll.qty) || 0;
+                const qtyMtr = qty * 0.9144; // Yards to Meters conversion
+
+                acc.total_qty += qty;
+                acc.total_qty_mtr += qtyMtr;
+
+                return acc;
+            }, { total_qty: 0, total_qty_mtr: 0 });
         }
     },
 

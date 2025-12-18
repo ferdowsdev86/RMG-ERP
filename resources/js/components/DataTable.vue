@@ -702,6 +702,20 @@
                     <template v-else-if="column.type === 'custom-btn'">
                       <div v-html="column.render(row)"></div>
                     </template>
+                    <template v-else-if="column.type === 'custom-clickable'">
+                      <a
+                        class="tooltip-container"
+                        :class="column.render(row).class"
+                        style="cursor:pointer"
+                        @click.stop="column.render(row).action()"
+                        :disabled="column.render(row).disabled?.()"
+                      >
+                        <i class="f-18 fa" :class="column.render(row).icon"></i>
+                        <span class="tooltip-text">
+                          {{ column.render(row).tooltip }}
+                        </span>
+                      </a>
+                    </template>
                   </td>
                 </tr>
                 <tr v-if="!options.loader && options.responseData.length == 0">

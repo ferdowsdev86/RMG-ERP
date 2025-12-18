@@ -218,6 +218,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
         Route::post('/change-costing-approve-status', 'OrderCostingApprovalController@changeOrderCostingApproveStatus');
         Route::post('/costing-bulk-process-approval', 'OrderCostingApprovalController@processBulkApproval');
     });
+    // order copy
+    Route::post('orders-copy', 'OrderController@orderCopyNew');
     // Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');

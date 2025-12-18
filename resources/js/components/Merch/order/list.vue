@@ -80,7 +80,7 @@
                                     title="" data-original-title="Back to Report">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center" id="modal-title-right">Order Edit - {{ order_edit.order_info.order_code }} </h5>
+                                <h5 class="modal-title right-modal-title text-center" id="modal-title-right">Order {{ order_edit.form_category }} - {{ order_edit.order_info.order_code }} </h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
@@ -123,7 +123,8 @@
                                                 </div>
                                                 <div class="col-sm-3 pr-0">
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="erp-order" placeholder="Internal Order No" v-model="order_edit.order_info.order_code"autocomplete="off" readonly />
+                                                        <input v-if="order_edit.form_category == 'edit'" type="text" class="form-control" id="erp-order" placeholder="Internal Order No" v-model="order_edit.order_info.order_code"autocomplete="off" readonly />
+                                                        <input v-if="order_edit.form_category == 'copy'" type="text" class="form-control" id="erp-order" placeholder="An auto number will be generated." value="An auto number will be generated" autocomplete="off" readonly />
                                                         <label for="erp-order" > ERP Order No </label>
                                                     </div>
                                                 </div>
@@ -159,21 +160,31 @@
                                                         <label for="pcd-date" > PCD </label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2 pr-0">
-                                                    <div v-if="parseInt(parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty)) > 0 && (order_edit.other_info.remaining_po_qty > 0 || order_edit.other_info.po_ids.length > 0)" class="form-group has-required has-float-label">
-                                                        <div class="info-box1 has-float-text">
-                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose('-1', order_edit.order_info, order_edit.order_info.order_code)" class="number fwb">{{ order_edit.order_info.order_qty }}</a>
-                                                            <p>PO Quantity</p>
+                                                <template v-if="order_edit.form_category == 'copy'">
+                                                    
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" required />
+                                                            <label for="order_quantity" > Order Quantity </label>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-sm-2 pr-0">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" @input="onChangeQty" required />
-                                                        <label for="order_quantity" > Order Quantity </label>
+                                                </template>
+                                                <template v-else>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div v-if="parseInt(parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty)) > 0 && (order_edit.other_info.remaining_po_qty > 0 || order_edit.other_info.po_ids.length > 0)" class="form-group has-required has-float-label">
+                                                            <div class="info-box1 has-float-text">
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show PO" @click="onClickPoChoose('-1', order_edit.order_info, order_edit.order_info.order_code)" class="number fwb">{{ order_edit.order_info.order_qty }}</a>
+                                                                <p>PO Quantity</p>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="number" id="order_quantity" placeholder="Enter Quantity" class="form-control" autocomplete="off" v-model="order_edit.order_info.order_qty" onClick="this.select()" @input="onChangeQty" required />
+                                                            <label for="order_quantity" > Order Quantity </label>
+                                                        </div>
+                                                    </div>
+                                                </template>
                                             </div>
                                             <div class="row">
                                                 <div class="col-sm-3 pr-0">
@@ -196,22 +207,31 @@
                                                         <label for="lsa-status">LSA Status</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2 pr-0">
-                                                    <!-- <div class="form-group has-float-label">
-                                                        <input type="number" id="res_quantity" placeholder="Reservation Quantity" class="form-control" readonly v-model="order_edit.order_info.res_qty" />
-                                                        <label for="res_quantity" >Reservation Qty </label>
-                                                    </div> -->
-                                                    <a class="text-red" v-if="order_edit.other_info">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a>
-                                                </div>
-                                                <div class="col-sm-2 pr-0">
-                                                    <div v-if="order_edit.order_info.unit_change_status != 1" class="form-group">
-                                                        <button v-if="!remainingFlag && updateBtn" @click="updateOrder" class="btn btn-outline-success pull-right" type="button">
-                                                            <i class="fa fa-save"></i> Update
+                                                <template v-if="order_edit.form_category == 'copy'">
+                                                    <div class="col-sm-2 pr-0">
+                                                        <button v-if="order_edit.order_info.order_qty > 0" @click="copyOrder" class="btn btn-outline-success pull-right" type="button">
+                                                            <i class="fa fa-copy"></i> Save
                                                         </button>
-                                                        <!-- <a class="text-red" v-if="remainingFlag">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a> -->
-
                                                     </div>
-                                                </div>
+                                                </template>
+                                                <template v-else>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <!-- <div class="form-group has-float-label">
+                                                            <input type="number" id="res_quantity" placeholder="Reservation Quantity" class="form-control" readonly v-model="order_edit.order_info.res_qty" />
+                                                            <label for="res_quantity" >Reservation Qty </label>
+                                                        </div> -->
+                                                        <a class="text-red" v-if="order_edit.other_info">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div v-if="order_edit.order_info.unit_change_status != 1" class="form-group">
+                                                            <button v-if="!remainingFlag && updateBtn" @click="updateOrder" class="btn btn-outline-success pull-right" type="button">
+                                                                <i class="fa fa-save"></i> Update
+                                                            </button>
+                                                            <!-- <a class="text-red" v-if="remainingFlag">Order Liability: {{ parseInt(order_edit.other_info.garment_qty) + parseInt(order_edit.other_info.liability_qty) }}</a> -->
+
+                                                        </div>
+                                                    </div>
+                                                </template>
                                             </div>
                                             <div class="row">
                                                 <div class="col-5">
@@ -823,6 +843,7 @@ export default {
             getSupplier: [],
             order_edit:{
                 loader: false,
+                form_category: 'edit',
                 order_info: {},
                 other_info:{}
             },
@@ -853,6 +874,19 @@ export default {
                     textAlign: 'center',
                     render: this.renderOrderNo,
                     stickyLeft: true,
+                },
+                {
+                  title: "Copy",
+                  type: "custom-clickable",
+                  isVisible: true,
+                  orderable: false,
+                  render: row => ({
+                    icon: 'fa-copy',
+                    tooltip: 'Order Copy',
+                    class: 'text-success',
+                    action: () => this.openOrderModal(row, 'copy'),
+                    disabled: () => !this.attributes.edit_order
+                  })
                 },
                 {
                     title: "Unit",
@@ -929,6 +963,15 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Article",
+                    type: "text",
+                    key: "article",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
                     textAlign: 'center',
                 },
                 {
@@ -1072,6 +1115,12 @@ export default {
                             label: "Order Edit",
                             icon: "fa-edit",
                             action: this.orderEdit,
+                            disabled: row => !this.attributes.edit_order
+                        },
+                        {
+                            label: "Order Copy",
+                            icon: "fa-copy",
+                            action: this.orderCopy,
                             disabled: row => !this.attributes.edit_order
                         },
                         {
@@ -1376,6 +1425,12 @@ export default {
                 </a>`
             }
         },
+        renderCopy(row) {
+            return `<a @click="openOrderModal(row, 'copy')" class="tooltip-container text-success">
+                <i class="fa fa-copy f-18"></i>
+                <span class="tooltip-text">Order Copy</span>
+            </a>`
+        },
         renderPoStatus(row) {
             if (parseInt(row.po_qty) == 0) {
                 return `<a class="tooltip-container">
@@ -1447,14 +1502,18 @@ export default {
         showErrorModalContent() {
             $("#content-result").html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
         },
-        async orderEdit(row) {
+        async openOrderModal(row, mode) {
             $('#order-edit-modal').modal('show');
             this.remainingFlag = false;
             this.remainingLiability = 0;
             this.adjustLiability = 0;
             this.remaining_bucket = [];
             this.order_edit.loader = true;
+            this.order_edit.form_category = mode;
             this.order_edit.order_info = JSON.parse(JSON.stringify(row));
+            if(mode === 'copy') {
+                this.order_edit.order_info.order_qty = 0;
+            }
             this.order_edit.order_info.pcd_msg = '';
             this.order_edit.order_info.pcd_max = '';
             this.order_edit.order_info.pcd_min = '';
@@ -1489,6 +1548,13 @@ export default {
             .finally(error => {
                 this.order_edit.loader = false;
             })
+        },
+        orderEdit(row) {
+            this.openOrderModal(row, 'edit');
+        },
+
+        orderCopy(row) {
+            this.openOrderModal(row, 'copy');
         },
         async onChangeReservation(order){
             if(!order.yr_mon){
@@ -1609,6 +1675,32 @@ export default {
                     master_order_id: this.order_edit.other_info.master_order_id
                 };
                 await axios.post(this.base_url+'/merch/orders-modify-update', data)
+                .then(response => {
+                    $('.app-loader').hide();
+                    if(response.data.type === 'success'){
+                        $('#order-edit-modal').modal('hide');
+                        this.$refs.inside.reset();
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .finally(error => {
+                    $('.app-loader').hide();
+                })
+            } else{
+                $.notify(msg, 'error');
+            }
+        },
+
+        async copyOrder(){
+            let flag = 0;
+            let msg = '';
+            if(flag === 0){
+                $('.app-loader').show();
+                let data = {
+                    order_info: this.order_edit.order_info
+                };
+                await axios.post(this.base_url+'/merch/orders-copy', this.order_edit.order_info)
                 .then(response => {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
@@ -2045,5 +2137,8 @@ export default {
         left: 1.8%;
         background: #00000000;
         /* zoom: 89%; */
+    }
+    .f-20 {
+        font-size: 20px !important;
     }
 </style>

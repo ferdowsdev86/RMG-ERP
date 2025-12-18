@@ -96,6 +96,13 @@ class ReportBuilderController extends Controller
             $data['colors'] = material_color_by_id();
             $data['warehouses'] = warehouse_by_id();
             $data['warehouses_by_unit'] = collect(warehouse_by_id())->groupBy('unit_id');
+            $data['floors'] = collect(floor_by_id())->groupBy('hr_floor_unit_id')->filter(function ($item, $idx) {
+                if (in_array($idx, [1, 2, 3])) {
+                    return $item;  // ← This returns the whole group, not true/false
+                }
+
+                return false;
+            });
             // dd(collect(warehouse_by_id())->groupBy('unit_id'));
             $data['bins'] = bin_by_id();
             // $data['articles'] = article_by_id();
@@ -1319,6 +1326,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_cat_item as i', 'sid.item_id', 'i.id')
             ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', 'si.employee_id')
             ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+            ->leftJoin('hr_floor as flr', 'flr.hr_floor_id', 'si.floor_id')
             ->select([
                 'sir.roll_no',
                 'sir.qty as issued_qty',
@@ -1354,12 +1362,15 @@ class ReportBuilderController extends Controller
                     WHEN sr.requisition_type = 5 THEN 'Sample'
                 END as requisition_type"),
                 'a.art_name',
+                'flr.hr_floor_name as floor',
                 DB::raw("CONCAT_WS('-', o.order_id, sid.clr_id, sid.item_id) as oci_key")
             ])
             ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
                 return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
             })
             ->when(!empty($input['unit'] ?? []), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
+            ->when(!empty($input['floors'] ?? []), fn($q) => $q->whereIn('si.floor_id', $input['floors']))
+            ->when(!empty($input['requisition_type'] ?? ''), fn($q) => $q->where('sr.requisition_type', $input['requisition_type']))
             ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
             ->when(!empty($input['styles'] ?? []), fn($q) => $q->whereIn('o.mr_style_stl_id', $input['styles']))
             ->when(!empty($input['orders'] ?? []), fn($q) => $q->whereIn('sid.order_id', $input['orders']))
@@ -1440,6 +1451,7 @@ class ReportBuilderController extends Controller
                 // $fcrIds = $_item->pluck('fcr_id')->unique()->values()->toArray();
                 $data[] = (Object) [
                     'fcr_ids' => implode(', ', $fcrIds),
+                    'floor' => implode(', ', $_item->pluck('floor')->unique()->filter()->toArray()),
                     'roll_count' => count($fcrIds),
                     'qty' => $uniqueRolls->sum('issued_qty'),
                     'article' => implode(', ', $_item->pluck('art_name')->unique()->filter()->toArray()),

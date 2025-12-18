@@ -352,7 +352,30 @@
                                 </v-select>
                                 <label for="challan_no">PO No.</label>
                             </div> -->
-
+                            <div class="form-group has-float-label" v-if="fields.report_type == 'erp_issue' && fields.category == 1">
+                                <v-select v-model="fields.floors"
+                                    multiple
+                                    :options="this.attributes.floors[fields.unit[0]]"
+                                    label="hr_floor_name"
+                                    :reduce="(item) => item.hr_floor_id"
+                                    id="floor"
+                                    placeholder="Select a Floor">
+                                    <template slot="no-options">Select a Floor</template>
+                                </v-select>
+                                <label for="floor">Floor</label>
+                            </div>
+                            
+                            <div class="form-group has-float-label" v-if="fields.report_type == 'erp_issue' && fields.category == 1">
+                                <v-select v-model="fields.requisition_type"
+                                    :options="[{'value': 2, 'label': 'bulk'}, {'value': 3, 'label': 'Size Set'}, {'value': 4, 'label': 'FTL'}, {'value': 5, 'label': 'Sample'}]"
+                                    label="label"
+                                    :reduce="(item) => item.value"
+                                    id="requisition_type"
+                                    placeholder="Select a Requisition">
+                                    <template slot="no-options">Requisition Type</template>
+                                </v-select>
+                                <label for="requisition_type">Requisition Type</label>
+                            </div>
                             <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type) || ['date_range'].includes(fields.type)">
                                 <div class="col">
                                     <div v-if="!['fabric_reconcilition_report', 'fabric_transaction_report','warehouse_fabric_summary'].includes(fields.report_type)"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">

@@ -182,8 +182,8 @@
                                                             <td style="text-align: center;background: #deffb8;">{{ roll.used_qty }}</td>
                                                             <td style="text-align: center;background: #ffd8b4;">{{ roll.remaining_qty }}</td>
                                                         </template>
-                                                        <td style="text-align: center;">{{ roll.actual_qty }}</td>
-                                                        <td style="text-align: center;">{{ roll.short_qty }}</td>
+                                                        <td style="text-align: center;">{{ parseFloat(roll.actual_qty).toFixed(2) }}</td>
+                                                        <td style="text-align: center;">{{ parseFloat(roll.short_qty).toFixed(2) }}</td>
                                                         <td style="text-align: center;">{{ roll.part }}</td>
                                                         <td style="text-align: center;">
                                                             {{ roll.total_fabric_cutting_qty*4 }}</td>
@@ -355,9 +355,9 @@ export default {
         },
         fetchData()
         {
-            if(this.item.cutting_laysheets.length > 0)
+            if(this.item.laysheet_id.length > 0)
             {
-                axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.cutting_laysheets,order_id:this.item.order_id,clr_id:this.item.clr_id,cpm_id:this.item.cpm_id})
+                axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.laysheet_id,order_id:this.item.order_id,clr_id:this.item.clr_id,cpm_id:this.item.cpm_id})
                         .then((res) => {
                             this.detailsLodaer = false;
                             this.laysheet_data = res.data;

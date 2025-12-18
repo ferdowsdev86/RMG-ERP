@@ -42,6 +42,7 @@ use App\Models\StoreInventory\FabricColorRoll;
 use App\Notifications\Merch\PlannerNotification;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Illuminate\Support\Arr;
 
 class OrderController extends Controller
 {
@@ -516,6 +517,271 @@ class OrderController extends Controller
             $data["type"] = "error";
             $data["message"] = $bug;
             return response()->json($data);
+        }
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function orderCopyNew(Request $request)
+    {
+        // dd($request->all());
+        $userId = auth()->id();
+
+        $input = $request->all();
+        // dd($input);
+        $input['created_by'] = $userId;
+
+        // Normalize keys
+        $input['hr_unit_id'] = $input['hr_unit_id'] ?? $input['unit_id'];
+        $input['unit_id']    = $input['unit_id'] ?? $input['hr_unit_id'];
+        $input['b_id']       = $input['b_id'] ?? $input['mr_buyer_b_id'];
+
+        /* =============================
+         | PRE VALIDATION (NO TX)
+         ==============================*/
+        if (empty($request->mr_season_se_id)) {
+            return response()->json([
+                'type' => 'error',
+                'message' => 'This style season not found'
+            ]);
+        }
+
+        if (!in_array($input['order_type'], [5, 9, 11])) {
+            $leadTime = Carbon::parse($input['pcd'])
+                ->diffInDays(Carbon::parse($input['order_delivery_date']), false);
+
+            if ($leadTime < 21) {
+                return response()->json([
+                    'type' => 'error',
+                    'message' =>
+                        "As per policy, minimum production lead time is 21 days. Given {$leadTime} days."
+                ]);
+            }
+        }
+
+        /* =============================
+         | TRANSACTION START
+         ==============================*/
+        DB::beginTransaction();
+
+        try {
+            /* =============================
+             | RESERVATION CHECK
+             ==============================*/
+            if (empty($input['res_id']) || $input['res_id'] <= 0) {
+                throw new \Exception('No reservation found!');
+            }
+
+            $previousOrderId = $input['order_id'];
+            unset($input['order_id']);
+
+            $reservation = Reservation::findOrFail($input['res_id']);
+            $input['res_quantity'] = $reservation->res_quantity;
+
+            if (
+                !in_array($input['order_type'], ['2', '11']) &&
+                $input['mr_buyer_b_id'] != 140 &&
+                $input['order_qty'] > $input['res_quantity']
+            ) {
+                throw new \Exception("Order quantity can't exceed Reservation Quantity!");
+            }
+
+            /* =============================
+             | STYLE & SIZE GROUP
+             ==============================*/
+            if (empty($input['mr_style_stl_id'])) {
+                throw new \Exception('Style Not Found!');
+            }
+
+            if ($input['order_type'] != '2') {
+                if (!StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id'])) {
+                    throw new \Exception('Size Group Not Found!');
+                }
+            }
+
+            /* =============================
+             | ORDER CREATE
+             ==============================*/
+            $style = Style::findOrFail($input['mr_style_stl_id']);
+
+            if (!isset($input['yr_mon']) || strpos($input['yr_mon'], '-') === false) {
+                throw new \Exception('Invalid Year-Month format');
+            }
+
+            list($input['order_year'], $input['order_month']) = explode('-', $input['yr_mon']);
+
+            $input['order_code'] = make_order_number($input, $input['order_year']);
+            $input['mr_team_id'] = $style->mr_team_id;
+
+            $input['bom_status'] = 0;
+            $input['costing_status'] = 0;
+
+            if (in_array($input['order_type'], ['2', '11'])) {
+                $input['bom_status'] = 1;
+                $input['costing_status'] = 1;
+            }
+
+            $exists = in_array($input['mr_buyer_b_id'], [68, Buyer::BUYER_CENTRIC])
+                ? OrderEntry::getCheckOrderExistsLevis($input)
+                : OrderEntry::getCheckOrderExists($input);
+
+            if ($exists) {
+                throw new \Exception('Order Already Exists');
+            }
+
+            $input['created_by'] = $userId;
+
+            $order = OrderEntry::create($input);
+            $orderId = $order->order_id;
+
+            /* =============================
+             | TNA ACTION COPY
+             ==============================*/
+            $tnaInsert = [];
+            foreach (TnaLibrary::whereBetween('id', [2, 11])->cursor() as $tna) {
+                $tnaInsert[] = [
+                    'tna_action_id' => $orderId,
+                    'tna_action_type' => 2,
+                    'mr_tna_library_id' => $tna->id,
+                    'created_by' => $userId,
+                    'created_at' => now(),
+                ];
+            }
+            if (!empty($tnaInsert)) {
+                MrTnaAction::insert($tnaInsert);
+            }
+
+            /* =============================
+             | BOM COSTING COPY
+             ==============================*/
+            $oldBoms = OrderBomCostingBooking::getOrderWiseItem($previousOrderId, 'all');
+            $bomInsert = [];
+
+            foreach ($oldBoms as $bom) {
+                $extra = ($bom->consumption * $bom->extra_percent) / 100;
+                $unitConsumption = round($bom->consumption + $extra, 4);
+
+                $bomData = Arr::except((array) $bom, ['id']);
+                $bomData['order_id'] = $orderId;
+                $bomData['garments_qty'] = $input['order_qty'];
+                $bomData['precost_req_qty'] = round($unitConsumption * $input['order_qty'], 4);
+                $bomData['created_by'] = $userId;
+
+                $bomInsert[] = $bomData;
+            }
+
+            if (!empty($bomInsert)) {
+                OrderBomCostingBooking::insert($bomInsert);
+            }
+
+            /* =============================
+             | SPECIAL OPERATION COPY
+             ==============================*/
+            $oldOps = OrderOperationNCost::getOrderIdWiseOperation($previousOrderId, 2);
+            $opInsert = [];
+
+            foreach ($oldOps as $op) {
+                $opData = Arr::except((array) $op, ['order_op_id']);
+                $opData['mr_order_entry_order_id'] = $orderId;
+                $opInsert[] = $opData;
+            }
+
+            if (!empty($opInsert)) {
+                OrderOperationNCost::insert($opInsert);
+            }
+
+            /* =============================
+             | OTHER COSTING COPY
+             ==============================*/
+            $otherCost = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($previousOrderId);
+
+            if ($otherCost) {
+                $otherInsert = Arr::except((array) $otherCost, ['id']);
+                $otherInsert['mr_order_entry_order_id'] = $orderId;
+                OrderBomOtherCosting::insert($otherInsert);
+            }
+
+            /* =============================
+             | SAMPLE SIZE QTY
+             ==============================*/
+            if ($input['order_type'] == '2' && !empty($input['size_qty'])) {
+                $sizeInsert = [];
+                foreach ($input['size_qty'] as $sizeId => $qty) {
+                    if ((int)$qty > 0) {
+                        $sizeInsert[] = [
+                            'order_id' => $orderId,
+                            'mr_product_size_id' => $sizeId,
+                            'quantity' => $qty,
+                        ];
+                    }
+                }
+                if (!empty($sizeInsert)) {
+                    DB::table('mr_order_size_qty')->insert($sizeInsert);
+                }
+            }
+
+            /* =============================
+             | SALES CONTRACT LINK
+             ==============================*/
+            if ($input['order_type'] == '2' && !empty($input['sales_contract'])) {
+                $amend = DB::table('cm_sales_contract_amend')
+                    ->where('cm_sales_contract_id', $input['sales_contract'])
+                    ->orderByDesc('amend_no')
+                    ->first();
+
+                if ($amend) {
+                    DB::table('cm_sales_contract_order')->insert([
+                        'cm_sales_contract_id' => $input['sales_contract'],
+                        'mr_order_entry_order_id' => $orderId,
+                        'order_qty' => $input['order_qty'],
+                        'stl_no' => $style->stl_no,
+                        'order_no' => $order->order_code,
+                        'cm_sales_contract_amend_id' => $amend->id,
+                        'order_type' => 2,
+                    ]);
+                }
+            }
+
+            /* =============================
+             | STYLE & RESERVATION UPDATE
+             ==============================*/
+            if ($request->filled(['new_prd_type_id', 'new_gmt_id'])) {
+                Style::where('stl_id', $request->mr_style_stl_id)->update([
+                    'stl_type' => 'Bulk',
+                    'prd_type_id' => $request->new_prd_type_id,
+                    'gmt_id' => $request->new_gmt_id,
+                ]);
+
+                $reservation->update([
+                    'prd_type_id' => $request->new_prd_type_id
+                ]);
+
+                if (config('app.env') !== 'local') {
+                    $this->styleService->styleOrcStore($request->mr_style_stl_id);
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'type' => 'success',
+                'message' => 'Order Copy Successfully',
+                'url' => $input['order_type'] == '2'
+                    ? url("/merch/order-tracking/create?order_id={$orderId}&type=sample")
+                    : url("/merch/order-costing/{$orderId}")
+            ]);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
     }
 
@@ -1416,6 +1682,19 @@ class OrderController extends Controller
             ->whereIn('r.order_id', $ordIds)
             ->where('r.qty', '>', 0)
             ->pluck('o.order_code', 'r.order_id');
+        $getBom = DB::table('mr_order_bom_costing_booking as bom')
+            ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
+            ->whereIn('bom.order_id', $ordIds)
+            ->where('bom.mr_material_category_mcat_id', 1)
+            ->where('i.ref_item', 'fabric')
+            ->pluck('bom.mr_article_id', 'bom.order_id');
+        
+        $getArticle = [];
+        if(count($getBom) > 0) {
+            $artId = array_values($getBom->toArray());
+            $getArticle = collect(article_by_id())->whereIn('id', $artId)->pluck('art_name', 'id');
+        }
+
         $orderFob = DB::table("mr_order_bom_other_costing")
             ->whereIn('mr_order_entry_order_id', $ordIds)
             ->pluck("agent_fob", "mr_order_entry_order_id");
@@ -1430,11 +1709,13 @@ class OrderController extends Controller
             ->get()
             ->keyBy('order_id');
 
-        $results->getCollection()->transform(function ($q) use ($getMasterOrd, $orderFob, $orderPoQty, $booking) {
+        $results->getCollection()->transform(function ($q) use ($getMasterOrd, $orderFob, $orderPoQty, $booking, $getBom, $getArticle) {
             $q->master_flag = isset($getMasterOrd[$q->order_id])?1:0;
             $q->master_order = $getMasterOrd[$q->order_id] ?? '';
             $q->order_fob = $orderFob[$q->order_id] ?? 0;
             $q->po_qty = $orderPoQty[$q->order_id] ?? 0;
+            $q->article_id = $getBom[$q->order_id] ?? null;
+            $q->article = $q->article_id != null?($getArticle[$q->article_id]??null):null;
             return $q;
         });
         return new QueryBuilderBaseDataTableCollection($results);

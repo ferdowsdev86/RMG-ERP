@@ -31,6 +31,7 @@
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer</th>
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Brand</th>
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Style</th>
+        <th style="font-weight: bold; font-size:11px; border:1px solid black;">Mill</th>
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Season</th>
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order Quantity</th>
         <th style="font-weight: bold; font-size:11px; border:1px solid black;">Order Value</th>
@@ -85,6 +86,7 @@
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->buyer ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->brand ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ $item->mill ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '0' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ number_format($item->order_qty*$item->orderFob,2) ?? '0' }}</td>
@@ -139,6 +141,7 @@
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->buyer ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->brand ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
+                <td style="font-size:11px;border:1px solid black;"> {{ $item->mill ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ number_format($item->order_qty*$item->orderFob,2) ?? '0' }}</td>

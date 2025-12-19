@@ -41,10 +41,11 @@
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed" id="printArea">
-                            <table v-if="fields.category == 1" class="table table-bordered table-sm" border="1">
+                            <table v-if="fields.category == 1" class="table table-bordered table-sm table-responsive" border="1">
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
+                                        <th>Floor</th>
                                         <th>Requisition&nbsp;No</th>
                                         <th>Requisition&nbsp;Type</th>
                                         <th>&nbsp;&nbsp;Issue&nbsp;No&nbsp;&nbsp;</th>
@@ -73,6 +74,7 @@
                                     <template v-else>
                                         <tr v-for="(item,i) in data.values" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ item.floor }}</td>
                                             <td class="text-center">
                                                 <a target="_blank" :href="base_url+'/store_inventory/requisition/requisition-operation/'+item.requisition_id+'?send=requisition'">{{ item.requisition_no }}</a>
                                             </td>

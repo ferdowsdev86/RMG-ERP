@@ -190,6 +190,7 @@
                                                     <th class="vertical-align" style= " width:6% !important">Order No </th>
                                                     <th class="vertical-align" style= " width:6% !important">Order Delivery</th>
                                                     <th class="vertical-align" style= " width:6% !important">Style</th>
+                                                    <th class="vertical-align" style= " width:6% !important">Mill</th>
                                                     <th class="vertical-align" style= " width:6% !important">Season </th>
                                                     <th class="vertical-align" style= " width:6% !important">Item </th>
                                                     <!-- <th class="vertical-align" style= " width:6% !important">Item Description </th> -->
@@ -233,6 +234,7 @@
                                                     <td> {{ item.order_code }} </td>
                                                     <td> {{ item.order_delivery_date }} </td>
                                                     <td> {{ item.stl_no }} </td>
+                                                    <td> {{ item.mill }} </td>
                                                     <td> {{ item.season_name }} </td>
                                                     <td> {{ item.item_name }}</td>
                                                     <!-- <td>

@@ -293,6 +293,10 @@
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.supplier?.agent_name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.supplier?.name }}</span>
                                                                 </template>
+                                                                <template v-else-if="row.local_supplier_id">
+                                                                    {{`${row.local_supplier?.name} `}}
+                                                                    <span class="text-success">(Local Supplier)</span>
+                                                                    </template>
                                                                 <template v-else>
                                                                     <span class="text-danger">{{ row.supplier_name }}</span>
                                                                 </template>
@@ -570,7 +574,7 @@
                                         </div>
                                     </template>
 
-                                    <template v-if="fields.bill_receive_type > 1 || (fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) == 2)">
+                                    <!-- <template v-if="fields.bill_receive_type > 1 || (fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) == 2)">
                                         <template v-if="custom_supplier">
                                             <div class="col-md-3 pr-1">
                                                 <div class="form-group has-float-label has-required pr-0"
@@ -594,7 +598,63 @@
                                                 <a @click="custom_supplier = true;fields.supplier_id = null;" class="text-success" style="position:absolute;right:20px;top:-7px;">Others</a>
                                             </div>
                                         </template>
+                                    </template> -->
+                                <template v-if="fields.bill_receive_type > 1 || (fields.transport_bill_type && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(fields.transport_bill_type)).ledger_type) == 2)">
+                                    <!-- Regular Supplier Section (Default) -->
+                                    <template v-if="supplierType === null || supplierType === 'regular'">
+                                        <div class="col-md-3 pr-1" style="position:relative;">
+                                            <!-- Toggle buttons above the dropdown -->
+                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                                <a @click="toggleSupplierType('local')" class="text-success" style="cursor:pointer;font-size:12px;">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? '' : 'Local'}}</a>
+                                                <a @click="toggleSupplierType('others')" class="text-success" style="cursor:pointer;font-size:12px;">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? '' : 'Others'}}</a>
+                                            </div>
+                                            
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.supplier_id" :options="billWiseSupplierList" id="supplier_id"
+                                                        label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                        placeholder="Select Please..."></v-select>
+                                                <label for="supplier_id">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? 'Shipping Company' : 'Supplier'}}</label>
+                                            </div>
+                                        </div>
                                     </template>
+                                    
+                                    <!-- Local Supplier Section -->
+                                    <template v-else-if="supplierType === 'local'">
+                                        <div class="col-md-3 pr-1">
+                                            <!-- Toggle buttons above the input -->
+                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                                <a @click="toggleSupplierType('regular')" class="text-success" style="cursor:pointer;font-size:12px;">Regular</a>
+                                                <a @click="toggleSupplierType('others')" class="text-success" style="cursor:pointer;font-size:12px;">Others</a>
+                                            </div>
+                                            
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.local_supplier_id" :options="localSupplierList" id="local_supplier_id"
+                                                        label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                        placeholder="Select Please..."></v-select>
+                                                <label for="local_supplier_id">Supplier (Local)</label>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    
+                                    <!-- Others Supplier Section -->
+                                    <template v-else-if="supplierType === 'others'">
+                                        <div class="col-md-3 pr-1">
+                                            <!-- Toggle buttons above the input -->
+                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                                <a @click="toggleSupplierType('regular')" class="text-success" style="cursor:pointer;font-size:12px;">Regular</a>
+                                                <a @click="toggleSupplierType('local')" class="text-success" style="cursor:pointer;font-size:12px;">Local</a>
+                                            </div>
+                                            
+                                            <div class="form-group has-float-label has-required pr-0"
+                                                style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="supplier_name"
+                                                    v-model="fields.supplier_name" placeholder="Supplier Name" autocomplete="off"
+                                                    style="border-radius: 5px;height:30px;"/>
+                                                <label for="supplier_name">Supplier (Others)</label>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </template>
                                 </template>
                             </template>
 
@@ -1247,6 +1307,9 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.supplier?.agent_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="viewData.local_supplier_id">
+                                                {{ viewData.local_supplier?.name }} (Local Supplier)
+                                                </span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
 
@@ -1443,7 +1506,10 @@ export default {
             CNFChargeExportView:false,
             url: window.location.origin,
             loading: true,
-            custom_supplier:false,
+            // custom_supplier:false,
+            supplierType: null, // null or 'regular' = regular, 'local' = local, 'others' = others
+            custom_supplier: false, // Keep for backward compatibility
+            localSupplierList: [], // Add this array for other suppliers
             viewDialog:false,
             insurance_search:false,
             totalDesserts: 0,
@@ -1535,6 +1601,7 @@ export default {
                 chart_of_accounts: "",
                 truck_no: "",
                 supplier_id: "",
+                local_supplier_id: null,
                 vehicle_id: "",
                 unit_id: "",
                 currency: "",
@@ -1930,6 +1997,46 @@ export default {
         }
     },
     methods: {
+        toggleSupplierType(type) {
+            // Clear fields when switching
+            if (type === 'local') {
+                // Switching to local - clear regular/others supplier IDs
+                this.fields.supplier_id = null;
+                this.fields.supplier_name = null;
+                this.fields.local_supplier_id = null;
+                this.loadLocalSupplierList();
+            } else if (type === 'others') {
+                // Switching to others - clear local supplier name
+                this.fields.supplier_id = null;
+                this.fields.supplier_name = null;
+                this.fields.local_supplier_id = null;
+                // Make sure localSupplierList is populated
+            } else if (type === 'regular') {
+                // Switching to regular - clear both
+                this.fields.supplier_id = null;
+                this.fields.supplier_name = null;
+                this.fields.local_supplier_id = null;
+            }
+            
+            // Set the new supplier type
+            this.supplierType = type;
+            
+            // Update custom_supplier for backward compatibility
+            this.custom_supplier = type === 'local';
+        },
+    
+        loadLocalSupplierList() {
+            // Load other suppliers if not already loaded
+            if (this.localSupplierList.length === 0 && this.fields.bill_receive_type) {
+                axios.get(`/get-local-suppliers`)
+                    .then(response => {
+                        this.localSupplierList = response.data.localSuppliers || [];
+                    })
+                    .catch(error => {
+                        console.error('Error loading local suppliers:', error);
+                    });
+            }
+        },
         getFreightMode(freightMode) {
             const mode = this.attributes.freight_modes.find(mode => parseInt(mode.value) === parseInt(freightMode));
 
@@ -2096,6 +2203,7 @@ export default {
                 supplier_id: "",
                 coa_id: "",
                 supplier_name:'',
+                local_supplier_id: null,
                 unit_id: "",
                 currency: 2,
                 truck: "",
@@ -2218,6 +2326,7 @@ export default {
             this.fields.currency = parseInt(data.currency);
             this.fields.commercial_invoice = data.com_invoice.length > 0 ? data.com_invoice : [];
             this.fields.supplier_id = data.supplier_id ? parseInt(data.supplier_id) : '';
+            this.fields.local_supplier_id = data.local_supplier_id ? parseInt(data.local_supplier_id) : '';
             this.fields.subject_id = data.subject_id;
             this.fields.iou_id = parseInt(data.iou_id);
             this.fields.iou_adjust = parseInt(data.iou_adjust);
@@ -2232,6 +2341,10 @@ export default {
             this.fields.freight_mode = parseInt(data.freight_mode);
 
             this.custom_supplier = this.fields.supplier_name ? true : false;
+            this.supplierType = data.local_supplier_id ? 'local' : (data.supplier_id ? 'regular' : 'others');
+            if(data.local_supplier_id){
+                this.loadLocalSupplierList();
+            }
             this.btnLoader = false;
             if(parseInt(data.bill_receive_type) == 22){
                 this.CNFChargeImport = true;
@@ -2580,6 +2693,7 @@ export default {
             this.insuranceList = false;
             this.fields.supplier_id =  '';
             this.fields.supplier_name =  '';
+            this.supplierType = null;
             if(this.fields.bill_receive_type !== '1'){
                this.fields.transport_bill_type = '';
             }

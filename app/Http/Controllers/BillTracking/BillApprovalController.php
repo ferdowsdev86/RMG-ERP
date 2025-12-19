@@ -121,7 +121,7 @@ class BillApprovalController extends Controller
             $sts = 1;
         }
         
-        $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no'])
+        $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no', 'subject.local_supplier'])
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',

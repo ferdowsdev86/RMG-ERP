@@ -218,7 +218,7 @@ class ServiceBillingAdjustmentController extends BaseController{
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject','subject.vehicle_no','approver','creator'])
+        $query = MrCommonApproval::with(['subject','subject.vehicle_no','approver','creator', 'subject.local_supplier'])
         ->whereIn('approval_name',['cf_bill','bill_approval','sub_contract_bill_approval','tt_rtgs_bill'])
         ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement','Courier Document Finance Approve','Sub Contract Bill Finance Head'])
         ->whereHasMorph('subject', '*')

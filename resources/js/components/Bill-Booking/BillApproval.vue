@@ -471,7 +471,14 @@
                                   "
                                   >{{ row.subject?.supplier?.name }}</span
                                 >
-                                <span v-else>{{ row.subject?.supplier_name }}</span>
+                               
+                                
+                              </template>
+                              <template v-else-if="row.subject.local_supplier_id">
+                                {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local Supplier)</span>
+                              </template>
+                              <template v-else>
+                                <span class="text-danger">{{ row.subject?.supplier_name }}</span>
                               </template>
                               <span v-if="row.subject?.vehicle_no"
                                 ><br />({{ row.subject?.vehicle_no?.vehicle_no }})</span
@@ -1072,6 +1079,9 @@
                           "
                           >{{ viewData.supplier?.company_name }}</span
                         >
+                        <span v-else-if="viewData.local_supplier_id">
+                          {{ viewData.local_supplier?.name }} (Local Supplier)
+                        </span>
                         <span v-else>{{ viewData.supplier_name }}</span>
                       </td>
 

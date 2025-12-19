@@ -330,7 +330,7 @@ class BillAuditController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject', 'subject.vehicle_no','creator','approver']);
+        $query = MrCommonApproval::with(['subject', 'subject.vehicle_no','creator','approver', 'subject.local_supplier']);
         // if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
         // {
         //     $query->select(DB::raw('MAX(mr_common_approval.id) as id'),
@@ -520,6 +520,7 @@ class BillAuditController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -527,7 +528,7 @@ class BillAuditController extends Controller
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type', 'vehicle_no', 'invoice')->findOrFail($approval->subject_id);
-                //dd($billReceive);
+                // dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => $request->status == BillReceive::STATUS_SENT_TO_FINANCE ? MrCommonApproval::STATUS_APPROVED : 2,

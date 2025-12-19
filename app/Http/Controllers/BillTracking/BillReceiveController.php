@@ -211,12 +211,27 @@ class BillReceiveController extends Controller
         return view('bill-tracking.bill_recieve', compact('data'));
     }
 
+    public function getLocalSuppliers(Request $request){
+        $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
+
+        return response()->json([
+            'status' => true,
+            'localSuppliers'   => $localSuppliers
+        ]);
+    }
+
     public function list(Request $request)
     {
         // dd(auth()->user()->canany(['Unit Bill List']));
         // dd($request->bill_type_id == 1);
         // dd($request->all());
-        $query = BillReceive::with(['subject','truck_no','vehicle_no','supplier']);
+        $query = BillReceive::with(['subject','truck_no','vehicle_no','supplier','local_supplier']);
+        // dd($query);
         // ->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
 
@@ -532,7 +547,7 @@ class BillReceiveController extends Controller
 
     public function store(Request $request)
     {
-
+        // dd($request->all());
         $data['status'] = 'error';
         $input = json_decode($request->fields);
         // dd($input);
@@ -543,7 +558,7 @@ class BillReceiveController extends Controller
         } else if($cost_center){
             $input->cost_center = (int) $cost_center->id;
         }
-        
+
         $vehicle_model_type = '';
         $validation = [];
         $validation["unit_id"] = 
@@ -553,7 +568,7 @@ class BillReceiveController extends Controller
         $validation["bill_of_date"] = 
         $validation["invoice_no"]  = 'required';
         if($input->bill_receive_type == 1)
-        {            
+        {          
             if($input->transport_bill_type)
             {
                 $ledger_type = TrBillType::where('id',$input->transport_bill_type)->value('ledger_type');
@@ -580,7 +595,7 @@ class BillReceiveController extends Controller
 
                 //dd($input);
             }
-        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {            
+        } else if($input->bill_receive_type == BillType::BILL_TYPE_SERVICE_N_SUPPORT) {        
             if($input->service_support_bill_type) {
                 if(empty($input->supplier_id) && empty($input->supplier_name)) {
                     $data["message"][] = 'This supplier is required';
@@ -589,7 +604,9 @@ class BillReceiveController extends Controller
         } else if($input->bill_receive_type == 13) {
             $validation["insurance_company_id"] = 'required';
         }else{
-            if($input->supplier_name)
+            if($input->local_supplier_id){
+                $validation["local_supplier_id"] = 'required';
+            }else if($input->supplier_name)
             {
                 $validation["supplier_name"] = 'required';
             }else{
@@ -639,7 +656,15 @@ class BillReceiveController extends Controller
                 }
             }
         }else{
-            if($input->supplier_id)
+            if($input->local_supplier_id){
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['local_supplier_id',$input->local_supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
+            else if($input->supplier_id)
             {
                 if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
                 ['invoice_no',$input->invoice_no],['supplier_id',$input->supplier_id]])->exists())
@@ -656,8 +681,12 @@ class BillReceiveController extends Controller
             }
         }
 
+        // dd($input);
+
 
         $billType = BillType::find($input->bill_receive_type);
+
+        // dd($billType);
 
         if($billType->section_type != 3)
         {
@@ -674,6 +703,8 @@ class BillReceiveController extends Controller
             if($vehicle_model_type)
             {
                 $supplierType = $vehicle_model_type;
+            }else if ($input->local_supplier_id) {
+                $supplierType = '';
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
 
@@ -682,6 +713,7 @@ class BillReceiveController extends Controller
                     $supplierType = 'App\Models\Commercial\Setup\CnfAgent';
                 }
             }
+            // dd($supplierType);
             $sType = self::SUPPLIER_TYPE[$billType->supplier_type] ?? null;
             $sup_type = $sType ? basename(str_replace('\\', '/', $sType)) : '';
             $supplierTypes = [
@@ -730,6 +762,7 @@ class BillReceiveController extends Controller
                 'supplier_id' => $input->supplier_id,
                 'vehicle_id' => isset($input->vehicle_id) ? $input->vehicle_id : null,
                 'supplier_name' => $input->supplier_name,
+                'local_supplier_id' => $input->local_supplier_id,
                 'season' => $input->season ?? null,
                 'iou_adjust' => $input->iou_adjust,
                 'iou_id' => $input->iou_id,
@@ -1119,7 +1152,15 @@ class BillReceiveController extends Controller
                 "insurance_company_id"   => 'required',
             ];
         }else{
-            if($input->supplier_name)
+            if($input->local_supplier_id){
+                $validation = [
+                    "bill_receive_type" => 'required',
+                    "amount" => 'required',
+                    "bill_of_date" => 'required',
+                    "invoice_no"   => 'required',
+                    "local_supplier_id"   => 'required',
+                ];
+            }else if($input->supplier_name)
             {
                 $validation = [
                     "bill_receive_type" => 'required',
@@ -1165,7 +1206,14 @@ class BillReceiveController extends Controller
                 }
             }
         }else{
-            if($input->supplier_id)
+            if($input->local_supplier_id){
+                if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['local_supplier_id',$input->local_supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }else if($input->supplier_id)
             {
                 if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],
                 ['invoice_no',$input->invoice_no],['supplier_id',$input->supplier_id]])->exists())
@@ -1204,6 +1252,8 @@ class BillReceiveController extends Controller
             if($vehicle_model_type)
             {
                 $supplierType = $vehicle_model_type;
+            }else if($input->local_supplier_id){ 
+                $supplierType = "";
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
@@ -1217,6 +1267,7 @@ class BillReceiveController extends Controller
                 'updated_by'=>auth()->user()->id,
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
                 'supplier_id' => $input->supplier_id > 0 ? $input->supplier_id : NULL,
+                'local_supplier_id' => $input->local_supplier_id > 0 ? $input->local_supplier_id : NULL,
                 'supplier_type' => $supplierType,
                 'season' => $input->season ?? null,
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',

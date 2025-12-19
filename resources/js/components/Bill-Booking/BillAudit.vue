@@ -269,6 +269,9 @@
                                                                     <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
                                                                     <span v-else>{{ row.subject.supplier_name }}</span>
                                                                 </template>
+                                                                <template v-else-if="row.subject.local_supplier_id">
+                                                                    {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local Supplier)</span>
+                                                                </template>
                                                                 <template v-else>
                                                                     <span class="text-danger">{{ row.subject.supplier_name }}</span>
                                                                 </template>
@@ -512,6 +515,9 @@
                                                     v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
                                                     <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.supplier?.agent_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="viewData.local_supplier_id">
+                                                {{ viewData.local_supplier?.name }} (Local Supplier)
+                                                </span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>

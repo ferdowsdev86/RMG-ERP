@@ -425,7 +425,7 @@ export default {
         },
 
         groupedRows() {
-            const rows = {};
+            /*const rows = {};
             const monthPrefix = this.fields.month_year;
             this.rawData.forEach(item => {
                 const key = `${item.hr_unit_id}_${item.b_shortname}`;
@@ -469,8 +469,69 @@ export default {
 
                     rows[key].totalDelivery += delivery_qty;
                 }
-            });
+            });*/
+            const rows = {};
+            const monthPrefix = this.fields.month_year;
 
+            this.rawData.forEach(item => {
+                const key = `${item.hr_unit_id}_${item.b_shortname}`;
+
+                if (!rows[key]) {
+                    rows[key] = {
+                        unit_id: item.hr_unit_id,
+                        unit_name: item.hr_unit_short_name,
+                        buyer_short: item.b_shortname,
+                        buyer: item.buyer,
+                        dayQuantity: {},
+                        dayDeliveryQty: {},
+                        totalQuantity: 0,
+                        totalDelivery: 0,
+                        pending: 0,
+                        weekTotals: [],
+                        monthSeen: new Set(),   // <-- unique req_id month
+                        daySeen: {}             // <-- unique req_id per day
+                    };
+                }
+
+                const requiredDate = item.required_date?.toString().slice(0, 10);
+                const actionDate   = item.action_date?.toString().slice(0, 10);
+
+                const day = parseInt(item.required_date.slice(-2));
+                const sewDay = item.action_date
+                    ? parseInt(item.action_date.slice(-2))
+                    : day;
+
+                const quantity = Number(item.quantity) || 0;
+                const delivery_qty = Number(item.sewing_qty) || 0;
+                const reqId = item.req_id;
+
+                /** -------- REQUIRED QTY (req_id wise) -------- */
+                if (requiredDate?.startsWith(monthPrefix)) {
+
+                    // --- per-day unique ---
+                    if (!rows[key].daySeen[day]) rows[key].daySeen[day] = new Set();
+                    if (!rows[key].daySeen[day].has(reqId)) {
+                        rows[key].dayQuantity[day] =
+                            (rows[key].dayQuantity[day] || 0) + quantity;
+
+                        rows[key].daySeen[day].add(reqId);
+                    }
+
+                    // --- monthly total unique ---
+                    if (!rows[key].monthSeen.has(reqId)) {
+                        rows[key].totalQuantity += quantity;
+                        rows[key].monthSeen.add(reqId);
+                    }
+                }
+
+                /** -------- DELIVERY (unchanged, if needed unique do same logic) -------- */
+                if (actionDate?.startsWith(monthPrefix)) {
+                    rows[key].dayDeliveryQty[sewDay] =
+                        (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+
+                    rows[key].totalDelivery += delivery_qty;
+                }
+            });
             // Calculate week totals for each row
             Object.values(rows).forEach(row => {
                 row.pending = row.totalQuantity - row.totalDelivery;

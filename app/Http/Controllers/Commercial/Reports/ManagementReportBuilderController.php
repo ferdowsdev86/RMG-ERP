@@ -7176,6 +7176,38 @@ class ManagementReportBuilderController extends Controller
                 }
             }
         }
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <th>Month</th>
+        // <th>Unit</th>
+        // <th>Buyer</th>
+        // <th>Qty</th>
+        // <th>Value</th>
+        // </tr>
+        // </thead>
+        // <tbody>";
+        // foreach ($unit_data as $unit) {
+        //     foreach ($unit['buyers'] as $buyer) {
+        //         foreach ($buyer['months'] as $month => $month_data) {
+        //             if($month_data['total_qty'] > 0)
+        //             {
+        //                 $table .= "<tr>
+        //                 <td>$month</td>
+        //                 <td>".$unit['unit_name']."</td>
+        //                 <td>".$buyer['buyer_name']."</td>
+        //                 <td>".$month_data['total_qty']."</td>
+        //                 <td>".round($month_data['total_value'])."</td>
+        //                 </tr>";
+        //             }
+                    
+        //         }
+        //     }
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo $table;
+        // exit;
         return [
             'unit_data'    => $unit_data,
             'months'       => $months,

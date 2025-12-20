@@ -84,6 +84,12 @@ class BillApprovalController extends Controller
         $data['custom_column'] = auth()->user()->employee->as_department_id == 53 || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['search_text'] = $request->search_text;
         $data['req_sc'] = request()->has('sc');
+        $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
 
         $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->get()->toArray();
         $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
@@ -121,7 +127,7 @@ class BillApprovalController extends Controller
             $sts = 1;
         }
         
-        $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no'])
+        $query = MrCommonApproval::with(['subject','creator','subject.vehicle_no', 'subject.local_supplier'])
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
@@ -174,6 +180,11 @@ class BillApprovalController extends Controller
                 $supplier = explode('_', $supplier->id);
                 $u->where('supplier_id',$supplier[0])->where('supplier_type', self::SUPPLIER_TYPE[$supplier[1]]);
             });
+        })
+        ->when(isset($request->local_supplier_id) && !empty($request->local_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('local_supplier_id',$request->local_supplier_id);
+            });      
         })
         ->when(isset($season) && !empty($season),function($q) use ($season){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($season){

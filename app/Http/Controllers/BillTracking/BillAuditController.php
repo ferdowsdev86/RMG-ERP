@@ -84,6 +84,12 @@ class BillAuditController extends Controller
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
 
         $data['supplier'] = $suppliers;
+        $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
 
@@ -330,7 +336,7 @@ class BillAuditController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = MrCommonApproval::with(['subject', 'subject.vehicle_no','creator','approver']);
+        $query = MrCommonApproval::with(['subject', 'subject.vehicle_no','creator','approver', 'subject.local_supplier']);
         // if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
         // {
         //     $query->select(DB::raw('MAX(mr_common_approval.id) as id'),
@@ -429,6 +435,11 @@ class BillAuditController extends Controller
                 $u->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
             });
         })
+        ->when(isset($request->local_supplier_id) && !empty($request->local_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('local_supplier_id',$request->local_supplier_id); 
+            });            
+        })
 
         ->when(isset($request->causer_id) && !empty($request->causer_id),function($q) use ($request){
             $q->where('causer_id',$request->causer_id);
@@ -520,6 +531,7 @@ class BillAuditController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -527,7 +539,7 @@ class BillAuditController extends Controller
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type', 'vehicle_no', 'invoice')->findOrFail($approval->subject_id);
-                //dd($billReceive);
+                // dd($billReceive);
                 $approval->update([
                     'comment' => $request->comment ?? '',
                     'status' => $request->status == BillReceive::STATUS_SENT_TO_FINANCE ? MrCommonApproval::STATUS_APPROVED : 2,

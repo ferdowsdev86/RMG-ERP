@@ -667,6 +667,14 @@ class OrderController extends Controller
 
                 $bomData = Arr::except((array) $bom, ['id']);
                 $bomData['order_id'] = $orderId;
+                $bomData['booking_status'] = 0;
+                $bomData['booking_ref_id'] = null;
+                $bomData['issue_flag'] = 0;
+                $bomData['issue_opr'] = null;
+                $bomData['issue_price'] = 0;
+                $bomData['pi_qty'] = 0;
+                $bomData['pi_consumption'] = 0;
+                $bomData['post_value'] = 0;
                 $bomData['garments_qty'] = $input['order_qty'];
                 $bomData['precost_req_qty'] = round($unitConsumption * $input['order_qty'], 4);
                 $bomData['created_by'] = $userId;
@@ -687,6 +695,7 @@ class OrderController extends Controller
             foreach ($oldOps as $op) {
                 $opData = Arr::except((array) $op, ['order_op_id']);
                 $opData['mr_order_entry_order_id'] = $orderId;
+                $opData['post_price'] = null;
                 $opInsert[] = $opData;
             }
 
@@ -702,6 +711,15 @@ class OrderController extends Controller
             if ($otherCost) {
                 $otherInsert = Arr::except((array) $otherCost, ['id']);
                 $otherInsert['mr_order_entry_order_id'] = $orderId;
+                $otherInsert['post_cm'] = null;
+                $otherInsert['post_testing_cost'] = null;
+                $otherInsert['post_commercial_cost'] = null;
+                $otherInsert['post_tc_cost'] = null;
+                $otherInsert['post_inspection_cost'] = null;
+                $otherInsert['post_freight_cost'] = null;
+                $otherInsert['post_courier_cost'] = null;
+                $otherInsert['post_certificate_cost'] = null;
+                $otherInsert['post_common_ho_cost'] = null;
                 OrderBomOtherCosting::insert($otherInsert);
             }
 
@@ -770,9 +788,7 @@ class OrderController extends Controller
             return response()->json([
                 'type' => 'success',
                 'message' => 'Order Copy Successfully',
-                'url' => $input['order_type'] == '2'
-                    ? url("/merch/order-tracking/create?order_id={$orderId}&type=sample")
-                    : url("/merch/order-costing/{$orderId}")
+                'url' => url("/merch/order-costing/{$orderId}")
             ]);
 
         } catch (\Throwable $e) {
@@ -3541,19 +3557,31 @@ class OrderController extends Controller
 
     public function unlockOrder(int $order_id)
     {
-        $order = OrderEntry::findOrFail($order_id)->update([
-            "costing_status" => "0",
-            "updated_by" => auth()->user()->id,
-            "updated_at" => date("Y-m-d H:i:s"),
-        ]);
+        $data["status"] = "error";
+        try {
+            $order = OrderEntry::findOrFail($order_id);
+            $status = 0;
+            /*if($order->costing_status == 0) {
+                $status = 1;
+            } else {
+                $status = 0;
+            }*/
 
-        if ($order) {
-            $this->logFileWrite("Order Unlocked", $order_id);
-            $data["status"] = "success";
-            $data["message"] = "Order Unlocked Successfully";
-        } else {
-            $data["status"] = "error";
-            $data["message"] = "Failed To Unlock Order!";
+            $order->update([
+                "costing_status" => $status,
+                "updated_by" => auth()->user()->id,
+                "updated_at" => date("Y-m-d H:i:s"),
+            ]);
+
+            if ($order) {
+                // $this->logFileWrite("Order Unlocked", $order_id);
+                $data["status"] = "success";
+                $data["message"] = "Order Unlocked Successfully";
+            } else {
+                $data["message"] = "Failed To Unlock Order!";
+            }
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
         }
         return response()->json($data);
     }

@@ -19,6 +19,7 @@ use DB;
 use DataTables;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
 
@@ -1455,33 +1456,38 @@ class sampleRequisitionController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $prefix = 'SMP-'. $req->buyer_id.'-'. date('ym'); // e.g. SMP-buyer-2512
+            if(isset($req->form) && $req->form == 'edit') {
+                $newReqNo = $req->req_no;
+            } else {
+                $prefix = 'SMP-'. $req->buyer_id.'-'. date('ym');
 
-            // start position of numeric suffix in req_no (1-based for SQL SUBSTRING)
-            $startPos = strlen($prefix) + 1;
+                // start position of numeric suffix in req_no (1-based for SQL SUBSTRING)
+                $startPos = strlen($prefix) + 1;
 
-            // get the maximum numeric suffix (as integer) for rows that start with prefix
-            $maxSerial = DB::table('mr_sample_requisition')
-                ->where('req_no', 'like', $prefix . '%')
-                ->selectRaw("MAX(CAST(SUBSTRING(req_no, {$startPos}) AS UNSIGNED)) as max_serial")
-                ->value('max_serial');
+                // get the maximum numeric suffix (as integer) for rows that start with prefix
+                $maxSerial = DB::table('mr_sample_requisition')
+                    ->where('req_no', 'like', $prefix . '%')
+                    ->selectRaw("MAX(CAST(SUBSTRING(req_no, {$startPos}) AS UNSIGNED)) as max_serial")
+                    ->value('max_serial');
 
-            $maxSerial = (int) ($maxSerial ?: 0);
+                $maxSerial = (int) ($maxSerial ?: 0);
 
-            // compute next serial
-            $nextSerial = $maxSerial + 1;
+                // compute next serial
+                $nextSerial = $maxSerial + 1;
 
-            // decide padding length: keep same length as previous numeric part if exists, otherwise default to 3
-            $padding = $maxSerial > 0 ? strlen((string) $maxSerial) : 3;
+                // decide padding length: keep same length as previous numeric part if exists, otherwise default to 3
+                $padding = $maxSerial > 0 ? strlen((string) $maxSerial) : 3;
 
-            // build candidate req_no
-            $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
-
-            // ensure uniqueness (in case of race or odd existing values)
-            while (DB::table('mr_sample_requisition')->where('req_no', $newReqNo)->exists()) {
-                $nextSerial++;
+                // build candidate req_no
                 $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+
+                // ensure uniqueness (in case of race or odd existing values)
+                while (DB::table('mr_sample_requisition')->where('req_no', $newReqNo)->exists()) {
+                    $nextSerial++;
+                    $newReqNo = $prefix . str_pad($nextSerial, $padding, '0', STR_PAD_LEFT);
+                }
             }
+
             // dd($newReqNo);
             $stlIds = collect($req['sample_data'])->pluck('style')->unique()->filter();
             $stlIdWiseNo = [];
@@ -1527,8 +1533,43 @@ class sampleRequisitionController extends Controller
                 }
                 // dd($ex_ord_info);
             }
-            
+            $getDBbomIds = [];
+            // delete update form if remove
+            if(isset($req->form) && $req->form == 'edit') {
+                $getDBreq = DB::table('mr_sample_requisition')
+                    ->where('req_no', $req->req_no)
+                    ->pluck('req_id')
+                    ->unique();
+                // all bom id
+                $getDBbomIds = DB::table('mr_sample_requisition_bom')
+                    ->select('id', 'requisition_id')
+                    ->whereIn('requisition_id', $getDBreq)
+                    ->get()
+                    ->groupBy('requisition_id')->map(function($q){
+                        return collect($q)->pluck('id')->values();
+                    });
+
+                $getExisReqId = collect($req['sample_data'])->pluck('req_id')->unique()->filter()->values();
+                $deleteReqIds = array_diff($getDBreq, $getExisReqId);
+                if(count($deleteReqIds) > 0) {
+                    // delete stage
+                    DB::table('mr_sample_requisition_stage')
+                        ->whereIn('requisition_id', $deleteReqIds)
+                        ->delete();
+                    // delete bom
+                    DB::table('mr_sample_requisition_bom')
+                        ->whereIn('requisition_id', $deleteReqIds)
+                        ->delete();
+                    // delete requisition
+                    DB::table('mr_sample_requisition')
+                    ->whereIn('req_id', $deleteReqIds)
+                    ->delete();
+                }
+            }
+            // dd("HI");
             $insertBom = [];
+            $updateBom = [];
+            $updateReq = [];
             foreach ($req['sample_data'] as $key => $row) {
                 // check new style
                 if(isset($row['new_stl']) && $row['new_stl']) {
@@ -1579,10 +1620,22 @@ class sampleRequisitionController extends Controller
                     $orderType = 2;
                 } else {
                     $orderId = $row['order_id'];
-                    $orderType = $row['order_type']??2;
-                    $brandId = $row['mr_brand_br_id']??null;
-                    $prdTypeId = $row['prd_type_id']??null;
-                    $gmtId = $row['gmt_id']??null;
+                    if(isset($req->req_id) && $req->req_id != null) {
+                        $orderType = $row['order_type']??$row['sample_types'];
+                        $brandId = $row['mr_brand_br_id']??$row['brand'];
+                        $prdTypeId = $row['prd_type_id']??$row['product_type'];
+                        $gmtId = $row['gmt_id']??$row['garment_type'];
+                    } else {
+                        $orderType = $row['order_type']??2;
+                        $brandId = $row['mr_brand_br_id']??null;
+                        $prdTypeId = $row['prd_type_id']??null;
+                        $gmtId = $row['gmt_id']??null;
+                    }
+                }
+                if(isset($req->form) && $req->form == 'edit') {
+                    $requisitionDate = $row['requisition_date'];
+                } else {
+                    $requisitionDate = date("Y-m-d");
                 }
                 // if new sample
                 if(isset($row['new_sample']) && $row['new_sample']){
@@ -1622,7 +1675,6 @@ class sampleRequisitionController extends Controller
                     "order_id"          => $orderId??null,
                     "parent_order_id"   => $row['order_id']??null,
                     "order_code"        => $row['order_code']??null,
-                    "buyer"             => isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??''),
                     "style"             => $stl_id??null,
                     "style_code"        => $stl_no??null,
                     "brand"             => $brandId,
@@ -1630,10 +1682,9 @@ class sampleRequisitionController extends Controller
                     "garment_type"      => $gmtId,
                     "season"            => $row['season']??null,
                     "quantity"          => $row['qty']??null,
-                    "requisition_date"  => date("Y-m-d"),
+                    "requisition_date"  => $requisitionDate,
                     "stl_smv"           => $row['smv']??null,
                     "hr_unit_id"        => $req['unit_id']??null,
-                    "entry_user"        => auth()->user()->associate_id,
                     "sample_types"      => $orderType??null,
                     "sample_type_id"    => $row['sample_type_id']??null,
                     "good_better"       => $row['good_better']??null,
@@ -1647,28 +1698,62 @@ class sampleRequisitionController extends Controller
                     "size"              => $sizeForDb,
                     "req_no"            => $newReqNo,
                     "remark"            => $row['remark']??null,
-                    "tracking_status"   => 0,
                     "requisition_type"  => $req['requisition_type']??null,
-                    "log_history"       => SampleRequisition::LOG_HISTORY,
                 ];
-                // dd($orderData);
-                $reqData = SampleRequisition::create($orderData);
-
-                if(!$reqData){
-                    DB::rollback();
-                    $data['message'] = 'Unable to create requisition';
-                    return $data;
+                if(isset($req->req_id) && $req->req_id != null) {
+                    // update
+                    $updateReq[] = [
+                        'data' => $orderData,
+                        'keyval' => $req->req_id
+                    ];
+                } else {
+                    $orderData['tracking_status'] = 0;
+                    $orderData["entry_user"] = auth()->user()->associate_id;
+                    $orderData["buyer"] = isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??'');
+                    $orderData["log_history"] = SampleRequisition::LOG_HISTORY;
+                    $reqData = SampleRequisition::create($orderData);
+                    if(!$reqData){
+                        DB::rollback();
+                        $data['message'] = 'Unable to create requisition';
+                        return $data;
+                    }
                 }
+
                 // requisition bom
                 $bomData = collect($row['bom_info'])->where('status', true)->values();
-                
+                // delete
+                if(isset($req->req_id) && $req->req_id != null) {
+                    $dbBomIds = $getDBbomIds[$req->req_id]??null;
+                    if($dbBomIds != null) {
+                        $bomDataIds = $bomData->pluck('id')->filter()->values();
+                        $deleteBomIds = array_diff($bomDataIds, $dbBomIds);
+                        if(count($deleteBomIds) > 0) {
+                            DB::table('mr_sample_requisition_bom')
+                                ->whereIn('id', $deleteBomIds)
+                                ->delete();
+                        }
+                    }
+                }
                 foreach ($bomData as $key => $value) {
                     $bom = is_array($value) ? $value : (array) $value;
-                    unset($bom['status']);
-                    unset($bom['order_id']);
-                    unset($bom['selectedItem']);
-                    $bom['requisition_id'] = $reqData->req_id;
-                    $insertBom[] = $bom;
+                    if(isset($bom['id']) && isset($req->req_id) && $bom['id'] != null && $reqData->req_id == $req->req_id) {
+                        // update bom
+                        $updateBom[] = [
+                            'data' => [
+                                'in_house_status' => $bom['in_house_status'],
+                                'hand_over_date' => $bom['hand_over_date'],
+                            ],
+                            'keyval' => $bom['id']
+                        ];
+                    } else {
+                        unset($bom['status']);
+                        unset($bom['order_id']);
+                        unset($bom['selectedItem']);
+                        unset($bom['id']);
+                        $bom['requisition_id'] = $reqData->req_id;
+                        $insertBom[] = $bom;
+                    }
+                    
                 }
                 
             }
@@ -1676,12 +1761,38 @@ class sampleRequisitionController extends Controller
             // dd($insertBom);
 
             // if bom item
-            if(count($insertBom) > 0){
+            if(count($insertBom) > 0) {
                 $chunk = collect($insertBom)->chunk(70);
                 foreach ($chunk as $key => $n) {        
                     DB::table('mr_sample_requisition_bom')->insertOrIgnore(collect($n)->toArray());
                 }
             }
+            // update bom
+            if(count($updateBom) > 0){
+                $chunked = array_chunk($updateBom, 70);
+                foreach ($chunked as $key => $update) {
+                    if(count($update) > 0){
+                        (new QueryExtra)
+                        ->table('mr_sample_requisition_bom')
+                        ->whereKey('id')
+                        ->bulkup($update);
+                    }
+                }
+            }
+
+            // update req
+            if(count($updateReq) > 0){
+                $chunked = array_chunk($updateReq, 70);
+                foreach ($chunked as $key => $update) {
+                    if(count($update) > 0){
+                        (new QueryExtra)
+                        ->table('mr_sample_requisition')
+                        ->whereKey('req_id')
+                        ->bulkup($update);
+                    }
+                }
+            }
+
             DB::commit();
             $data['status'] = 'success';
             $data['message'] = "Requisition Successfully Saved";
@@ -1978,12 +2089,20 @@ class sampleRequisitionController extends Controller
     public function list(){
         $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data["buyers"] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $data['sample_update_flag'] = auth()->user()->can("Update Sample");
+        $data['sample_edit_flag'] = auth()->user()->can("Sample Edit");
+        $data['sample_delete_flag'] = auth()->user()->can("Sample Delete");
         return view("merch.sample.sample_requisition_list_new", compact('data'));
     }
 
     //  sample requisition data table query
     public function editSampleReq($req_no)
     {
+        $reqData = $this->getRequisitionDetails($req_no, 'edit');
+        if(count($reqData) == 0) {
+            toastr()->error('No record found');
+            return back();
+        }
         // dd($req_no);
         $data["units"]        = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                                 ->whereIn('hr_unit_id', [1,2,3,10]);
@@ -2022,20 +2141,19 @@ class sampleRequisitionController extends Controller
         
         $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
         
-        $data['info'] = SampleRequisition::where('req_no', $req_no)->first();
         
-
-        $data['unit_id']  = $data['info']['hr_unit_id'];
-        $data['buyer_id'] = $data['info']['buyer'];
-
+        $data['info'] = (array)collect($reqData)->first();
         // dd($data['info']);
-        $reqData = $this->getRequisitionDetails($req_no, 'edit');
+        $data['unit_id']  = $data['info']['hr_unit_id'];
+        $data['buyer_id'] = $data['info']['b_id'];
         $reqIds = collect($reqData)->pluck('req_id')->unique()->values();
         $ordIds = collect($reqData)->pluck('order_id')->unique()->values();
         $stlIds = collect($reqData)->pluck('style')->unique()->values();
         // Get BOM 
         $getBom = DB::table('mr_sample_requisition_bom')
-            ->select('requisition_id', 'item_name', 'item_description', 'in_house_status', 'hand_over_date')
+            ->select('id', 'requisition_id', 'item_name', 'item_description', 'in_house_status', 'hand_over_date', 
+                DB::raw("'0' as bom_id")
+            )
             ->whereIn('requisition_id', $reqIds)
             ->get()
             ->groupBy('requisition_id');
@@ -2058,11 +2176,11 @@ class sampleRequisitionController extends Controller
         $supArts  = collect($data["articles"])->groupBy('supplier_id');
         $getBuyer = collect($data["buyers"])->pluck('b_shortname', 'b_id');
         $getArt   = collect($data["articles"])->groupBy('id');
-        $getBom   = $getBom ?? collect(); // ensure exists
+        $getBom   = $getBom ?? collect();
 
         // Final transformed data
         $data['data'] = collect($reqData)->map(function ($q) use ($supArts, $getBom, $getBuyer, $getArt, $getStyle, $data) {
-
+            $q->qty = $q->quantity;
             // ARTICLES LIST FOR SUPPLIER
             $q->articles = $supArts->has($q->supplier)
                 ? array_values($supArts[$q->supplier]->toArray())
@@ -2070,8 +2188,12 @@ class sampleRequisitionController extends Controller
 
             // BOM INFO
             $q->bom_info = $getBom->get($q->req_id, collect())
-                      ->values()
-                      ->toArray();
+                    ->map(function($b){
+                        $b->status = true;
+                        return $b;
+                    })
+                    ->values()
+                    ->toArray();
 
             $q->bom_status = !empty($q->bom_info);
 
@@ -2120,12 +2242,13 @@ class sampleRequisitionController extends Controller
             // JSON decode for size + wash
             $q->sizes = json_decode($q->size, true) ?? [];
             $q->wash  = json_decode($q->wash, true) ?? [];
-
+            $q->article = $q->artical;
             // Unit ID
             $q->unit_id = $q->hr_unit_id;
 
             return $q;
         });
+        $data['total_qty'] = collect($reqData)->sum('quantity')??0;
         // dd($data['data']);
         return view("merch/sample/sample_requisition_new", compact('data'));
     }
@@ -2651,6 +2774,41 @@ class sampleRequisitionController extends Controller
         }
     }
 
+    public function sampleDelete($reqId)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // check operation status/not
+            $checkStage = DB::table('mr_sample_requisition_stage')
+                ->where('requisition_id', $reqId)
+                ->exists();
+            if($checkStage) {
+                $data['message'] = 'Already Start operation';
+                return $data;
+            }
+            DB::table('mr_sample_requisition_stage')
+                ->where('requisition_id',$reqId)
+                ->delete();
+
+            DB::table('mr_sample_requisition_bom')
+                ->where('requisition_id',$reqId)
+                ->delete();
+
+            DB::table('mr_sample_requisition')
+                ->where('req_id',$reqId)
+                ->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = "Successfully delete this requisition";
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
     // Modal show wash type
     public function washGroup(Request $request)
     {
@@ -2958,7 +3116,7 @@ class sampleRequisitionController extends Controller
                 "req_id",
                 $request->id
             )->delete();
-            toastr()->success("Successfully dalete");
+            toastr()->success("Successfully delete");
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
@@ -4015,6 +4173,7 @@ class sampleRequisitionController extends Controller
             $getBOM = DB::table('mr_order_bom_costing_booking as bom')
                 ->select('bom.order_id', 'i.item_name', 'bom.mr_cat_item_id as item_id', 'bom.id as bom_id', 'bom.item_description', 'bom.mr_supplier_sup_id as sup_id', 'bom.mr_article_id as art_id', 'bom.mr_material_category_mcat_id as cat_id', 
                     DB::raw('((consumption/100)*extra_percent)+consumption AS total_consumption'),
+                    DB::raw('NULL as id'),
                     DB::raw('false as status'),
                     DB::raw("'' as in_house_status"),
                     DB::raw("'' as hand_over_date"),
@@ -4102,6 +4261,7 @@ class sampleRequisitionController extends Controller
     protected function pushItem(&$items, $orderId, $itemId, $itemName, $catId = 1)
     {
         $items->push((object)[
+            'id'               => null,
             'order_id'         => $orderId,
             'item_name'        => $itemName,
             'item_id'          => $itemId,
@@ -4240,6 +4400,7 @@ class sampleRequisitionController extends Controller
             $getBOM = DB::table('mr_order_bom_costing_booking as bom')
                 ->select('bom.order_id', 'i.item_name', 'bom.mr_cat_item_id as item_id', 'bom.id as bom_id', 'bom.item_description', 'bom.mr_supplier_sup_id as sup_id', 'bom.mr_article_id as art_id', 'bom.mr_material_category_mcat_id as cat_id', 
                     DB::raw('((consumption/100)*extra_percent)+consumption AS total_consumption'),
+                    DB::raw('NULL as id'),
                     DB::raw('false as status'),
                     DB::raw("'' as in_house_status"),
                     DB::raw("'' as hand_over_date"),

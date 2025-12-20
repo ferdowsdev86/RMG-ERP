@@ -1379,6 +1379,23 @@ a#per-page-dropdown:hover {
   margin: 0.4rem 0 0;
   padding-left: 0px !important;
 }
+.dropdown-button-menu {
+  max-height: 400px;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.dropdown-button-menu:hover {
+  overflow-y: auto;
+}
+.dropdown-button-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-button-menu::-webkit-scrollbar-thumb {
+  background-color: #b5b5b5;
+  border-radius: 4px;
+}
 .dropdown-button-menu div:not(:last-child) {
   border-bottom: 1px solid #ccc;
 }

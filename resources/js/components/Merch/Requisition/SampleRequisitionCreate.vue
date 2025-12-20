@@ -41,6 +41,7 @@
                 :reduce="(buyer) => buyer.id"
                 placeholder="Select Buyer..."
                 @input="onClickBuyer()"
+                :disabled="attributes.form === 'edit'"
               ></v-select>
               <label for="buyer_id">Buyer</label>
             </div>
@@ -709,6 +710,7 @@ export default {
   props: ["attributes"],
   data() {
     return {
+      url: window.location.origin,
       modalView: false,
       orderDataLoader: false,
       createNewOrderBtnLoader: false,
@@ -792,6 +794,11 @@ export default {
     if(this.attributes.buyer_id != '') {
       this.inputField.buyer_id = this.attributes.buyer_id;
       this.onClickBuyer();
+    }
+    if(this.attributes.form === 'edit') {
+      this.inputField.sample_data = JSON.parse(JSON.stringify(this.attributes.data));
+      this.saveBtnHtml = 'Update';
+      this.total_qty = this.attributes.total_qty;
     }
 
   },
@@ -918,47 +925,15 @@ export default {
         })
         .finally(() => {});
     },
-    /*async addMoreNewOrder() {
-      // console.log(this.inputField.new_orders.length);
-      this.createNewOrderBtnLoader = true;
-      this.buyerSeasons = this.seasons.filter(
-        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
-      );
-      this.buyerSampleTypes = this.sample_types.filter(
-        (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
-      );
-      await axios
-        .get(`/merch/sample/requisition/get-order-code`, {
-          params: {
-            b_id: this.inputField.buyer_id,
-          },
-        })
-        .then((rsp) => {
-          // console.log(rsp);
-          this.inputField.new_orders.push({
-            order_code: "",
-            new_stl: true,
-            required_date: null,
-            ex_order_id: "",
-            new_order_code: rsp.data + this.inputField.new_orders.length,
-            style: "",
-          });
-          this.createNewOrderBtnLoader = false;
-        })
-        .catch((error) => {
-          console.log(error);
-        })
-        .finally(() => {});
-    },*/
     getBuyerStyles(buyer_id) {
-      axios.get(`${this.dataUrl}/get-buyer-styles/` + buyer_id).then((rsp) => {
+      axios.get(this.url+'/merch/sample/requisition/get-buyer-styles/' + buyer_id).then((rsp) => {
         this.buyerStyles = rsp.data;
       });
     },
 
     onClickBuyer() {
       if(parseInt(this.inputField.buyer_id) > 0) {
-        axios.get(`${this.dataUrl}/get-buyer-wise-size/` + this.inputField.buyer_id).then((rsp) => {
+        axios.get(this.url+'/merch/sample/requisition/get-buyer-wise-size/' + this.inputField.buyer_id).then((rsp) => {
           this.sizes = rsp.data;
         });
         this.buyerSeasons = this.seasons.filter(
@@ -1032,9 +1007,13 @@ export default {
             requisition_type: this.inputField.requisition_type,
             unit_id: this.inputField.unit_id,
             buyer_id: this.inputField.buyer_id,
+            form: this.attributes.form,
             sample_data: saveData,
           };
-          await axios.post(`${this.dataUrl}/sample-save`, dataFrom).then((rsp) => {
+          if(this.attributes.form == 'edit') {
+            dataFrom.req_no = this.attributes.info.req_no;
+          }
+          await axios.post(this.url+'/merch/sample/requisition/sample-save', dataFrom).then((rsp) => {
             console.log(rsp);
             this.btnLoader = false;
             $.notify(rsp.data.message, rsp.data.status);
@@ -1057,72 +1036,6 @@ export default {
       }
     },
 
-    /*async save(val) {
-      try {
-        let flag = 0;
-        if(val == 0) {
-          $.each(this.inputField.selected_orders, function(index, val) {
-            if(val.bom_status === false) {
-              flag = 1;
-              $.notify(val.order_code+' order BOM not set', 'error');
-              return;
-            }
-            if(parseInt(val.qty) == 0) {
-              flag = 1;
-              $.notify(val.order_code+' order qty can not be 0', 'error');
-              return;
-            }
-            if(val.required_date == null) {
-              flag = 1;
-              $.notify(val.order_code+' required date is required', 'error');
-              return;
-            }
-          });
-        }else {
-          $.each(this.inputField.new_orders, function(index, val) {
-            if(val.bom_status === false) {
-              flag = 1;
-              $.notify(val.order_code+' order BOM not set', 'error');
-              return;
-            }
-            if(parseInt(val.qty) == 0) {
-              flag = 1;
-              $.notify(val.order_code+' order qty can not be 0', 'error');
-              return;
-            }
-            if(val.required_date == null) {
-              flag = 1;
-              $.notify(val.order_code+' required date is required', 'error');
-              return;
-            }
-          });
-        }
-        if(flag == 0) {
-          this.btnLoader = true;
-          this.inputField.with_new_order = val;
-          await axios.post(`${this.dataUrl}/save`, this.inputField).then((rsp) => {
-            console.log(rsp);
-            $.notify(rsp.data.message, rsp.data.status);
-            if(rsp.data.status == 'success') {
-              this.btnLoader = false;
-              window.location = "/merch/sample/sample_requisition_list";
-              this.inputField = {
-                selected_orders: [],
-                new_orders: [],
-              };
-            }else {
-              this.errorMsg = rsp.message;
-            }
-            
-          });
-        }
-        
-      } catch (e) {
-        console.log(e);
-        this.btnLoader = false;
-        this.errorMsg = e.message;
-      }
-    },*/
     async multiOrderSelectionDone() {
       try {
         $('.app-loader').show();
@@ -1617,7 +1530,7 @@ export default {
       this.size_modal.data.sizes.push({stl_id:null, id: null, name: null, size_qty:0});
     },
     addMoreItem(){
-      this.bom_modal.data.bom_info.push({art_id:null, bom_id: null, cat_id: null, hand_over_date:null, in_house_status:null, item_description:null, item_id: null, item_name:null, order_id:null, status: false, sup_id: null, total_consumption:0});
+      this.bom_modal.data.bom_info.push({id: null, art_id:null, bom_id: null, cat_id: null, hand_over_date:null, in_house_status:null, item_description:null, item_id: null, item_name:null, order_id:null, status: false, sup_id: null, total_consumption:0});
     },
     addWashTag(dt, newTag) {
       const newItem = {

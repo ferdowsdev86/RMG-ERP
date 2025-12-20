@@ -813,22 +813,24 @@ export default {
                     return false;
                   }
               },
-              /*{
+              {
                   label: "Edit",
                   icon: "fa fa-edit",
                   url: row => `merch/sample/sample_requisition/edit/${row.req_no}`,
                   target: "_blank",
-                  disabled: row => {
+                  disabled: row => !this.attributes.sample_edit_flag
+                  /*disabled: row => {
                     return false;
-                  }
-              },*/
+                  }*/
+              },
               {
                   label: "Status Update",
                   icon: "fa fa-upload",
                   action: this.statusUpdate,
-                  disabled: row => {
+                  disabled: row => !this.attributes.sample_update_flag
+                  /*disabled: row => {
                     return false;
-                  }
+                  }*/
                   /*disabled: row => {
                       if (row.tracking_status == 1) {
                           return true;
@@ -853,6 +855,12 @@ export default {
                     return false;
                   }
               },
+              {
+                  label: "Delete",
+                  icon: "fa fa-trash",
+                  action: this.deleteData,
+                  disabled: row => !this.attributes.sample_delete_flag
+              },
               
             ],
         },
@@ -872,6 +880,7 @@ export default {
     this.units = this.attributes.units;
     this.buyers = this.attributes.buyers;
     this.loadHeaderItem()
+    
     // this.getListData();
   },
   computed: {
@@ -924,6 +933,24 @@ export default {
         this.viewModalData = rsp.data;
         this.viewModalLoader = false;
       });
+    },
+    deleteData(row) {
+      if (confirm(`Are you sure you want to delete '${row.req_no}'?`)) {
+        $('.app-loader').show();
+        axios.get(`/merch/sample/requisition/sample-delete/${row.req_id}`)
+          .then(response => {
+            $('.app-loader').hide();
+            $.notify(response.data.message, response.data.type);
+            if(response.data.type == 'success') {
+              this.$refs.inside.reset();
+            }
+          })
+          .catch(err => {
+            $('.app-loader').hide();
+            console.log(err)
+            $.notify('Something went wrong', 'error');
+          });
+      }
     },
     isCompleted(stage) {
       // completed if date exists (customize as needed)

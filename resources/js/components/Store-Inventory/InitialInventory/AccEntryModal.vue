@@ -397,6 +397,18 @@
                                                                             <div class="col-md-5 pb-2"><b>Order Code: </b>{{ details.order_code }}&nbsp;&nbsp;<b>Style: </b>{{ styles[details.stl_id] || '' }}&nbsp;&nbsp;<b>Item: </b>{{ details.item_name }}</div>
                                                                             <div class="col-md-1 pb-2">
                                                                                  <div class="form-group has-float-label select-search-group has-required">
+                                                                                    <label for="unit"> PO Source </label>
+                                                                                    <div class="bg-white custom-input-div">
+                                                                                        <template v-for="(source,m) in po_source">
+                                                                                            <input type="radio" :id="`po_source${i+'_'+j+'_'+m}`" :style="m !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                                                                                v-model.number="details.po_source" :value="source.value" :key="`po_source${i+'_'+j+'_'+m}`">
+                                                                                            {{ source.key }}
+                                                                                        </template>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col-md-1 pb-2">
+                                                                                 <div class="form-group has-float-label select-search-group has-required">
                                                                                     <label for="unit"> Clr Source </label>
                                                                                     <div class="bg-white custom-input-div">
                                                                                         <template v-for="(source,m) in color_source">
@@ -442,9 +454,17 @@
                                                                                     <th colspan="2"></th>
                                                                                     <template v-for="(column,l) in details.columns" >
                                                                                         <td v-show="column.visible" :key="`${i+'_'+j+'_'+l}`">
-                                                                                            <v-select v-if="column.key === 'po_id'" :disabled="parseInt(gate_in_packing_status)===2" @input="setValueToSizeDetails(details,column.key)" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+l}`" v-model="details.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            <v-select v-if="column.key === 'po_id' && details.po_source == 1" :disabled="parseInt(gate_in_packing_status)===2" @input="setValueToSizeDetails(details,column.key)" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+l}`" v-model="details.po_id" :options="(order_po[details.order_id] || [])"
                                                                                             label="po_no" :reduce="(item) => item.po_id" >
                                                                                             </v-select>
+                                                                                            <template v-if="column.key === 'po_id' && details.po_source == 2">
+                                                                                                <v-select v-model="details.po_id" :filterable="false" :options="details.po_list" label="label"
+                                                                                                    :reduce="(item) => item.value" :id="`po_${i+'_'+j+'_'+l}`" @search="(search, loading) => onPOSearch(search, loading, details)" @input="setValueToSizeDetails(details,column.key)" placeholder="Search PO">
+                                                                                                    <template slot="no-options">
+                                                                                                        Type to search PO No. ...
+                                                                                                    </template>
+                                                                                                </v-select>
+                                                                                            </template>
                                                                                     
                                                                                             <v-select v-if="column.key === 'cnt_id'" :disabled="parseInt(gate_in_packing_status)===2" @input="setValueToSizeDetails(details,column.key)" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+l}`" v-model="details.cnt_id" :options="countries"
                                                                                             label="name" :reduce="(item) => item.id" >
@@ -481,8 +501,8 @@
                                                                                     </template>
                                                                                     <td class="text-center">
                                                                                         <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`uom_id_${i+'_'+j}`" v-model="details.uom_id" @input="setUOMToSizeDetails(details)" :options="uoms"
-                                                                                            label="name" :reduce="(item) => item.id" >
-                                                                                            </v-select>
+                                                                                        label="name" :reduce="(item) => item.id" >
+                                                                                        </v-select>
                                                                                     </td>
                                                                                     <th class="text-center"><b>{{ details.size_details.reduce((total,{pi_qty}) => parseFloat(total) + parseFloat(pi_qty||0),0) }}</b></th>
                                                                                     <th class="text-center"><b>{{ details.size_details.reduce((total,{receive_qty}) => parseFloat(total) + parseFloat(receive_qty||0),0) }}</b></th>
@@ -492,9 +512,18 @@
                                                                                     <td class="text-center">{{ k+1 }}</td>
                                                                                     <template v-for="(column,l) in details.columns" >
                                                                                         <td v-show="column.visible">
-                                                                                            <v-select v-if="column.key === 'po_id'" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.po_id" :options="(order_po[details.order_id] || [])"
+                                                                                            <v-select v-if="column.key === 'po_id' && details.po_source == 1" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.po_id" :options="(order_po[details.order_id] || [])"
                                                                                             label="po_no" :reduce="(item) => item.po_id" >
                                                                                             </v-select>
+
+                                                                                            <template v-if="column.key === 'po_id' && details.po_source == 2">
+                                                                                                <v-select v-model="sd.po_id" :filterable="false" :options="details.po_list" label="label"
+                                                                                                    :reduce="(item) => item.value" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" @search="onPOSearch" @input="setData()" placeholder="Search PO">
+                                                                                                    <template slot="no-options">
+                                                                                                        Type to search PO No. ...
+                                                                                                    </template>
+                                                                                                </v-select>
+                                                                                            </template>
                                                                                     
                                                                                             <v-select v-if="column.key === 'cnt_id'" :disabled="parseInt(gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+j+'_'+k+'_'+l}`" v-model="sd.cnt_id" :options="countries"
                                                                                             label="name" :reduce="(item) => item.id" >
@@ -555,8 +584,6 @@
                                                                         </table>
                                                                     </div>
                                                                 </div>
-                                                                
-
                                                                
                                                             </template>
                                                             
@@ -607,7 +634,9 @@ export default {
             bins:[],
             styles:[],
             all_colors:[],
+            all_po: [],
             fields:{},
+            po_source:[{key:'PO',value:1},{key:'All',value:2}],
             color_source:[{key:'PO',value:1},{key:'All',value:2}],
             thread_list:['Thread', 'D-CORE'],
             zipper_list:['Zipper', 'Hidden Zipper','Drawcord','Draw Cord'],
@@ -623,6 +652,28 @@ export default {
     },
     mounted() {},
     methods: {
+        async onPOSearch (search, loading, details) {
+            if (search.length && search.length > 3) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = await setTimeout(() => {
+                    loading(true);
+                    details.po_list = [];
+                    axios.get(`/store_inventory/initial_inventory/acc-po-search?search_text=${search}&gate_in=${this.gate_id}`)
+                        .then((response) => {
+                            details.po_list = response.data;
+                            console.log(details);
+                            
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
         async backToDraft()
         {
             if(this.draftBtnLoader) return;

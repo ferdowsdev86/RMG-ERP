@@ -524,10 +524,10 @@ class InitialInventoryController extends Controller
         return view('store_inventory.common-print', compact('query', 'columns'));
     }
 
-    public function getPoList(Request $request)
-    {
-        dd($request->all());
-    }
+    // public function getPoList(Request $request)
+    // {
+    //     dd($request->all());
+    // }
 
     public function store(Request $request)
     {

@@ -1550,7 +1550,7 @@ class sampleRequisitionController extends Controller
                     });
 
                 $getExisReqId = collect($req['sample_data'])->pluck('req_id')->unique()->filter()->values();
-                $deleteReqIds = array_diff($getDBreq, $getExisReqId);
+                $deleteReqIds = array_diff($getDBreq->toArray(), $getExisReqId->toArray());
                 if(count($deleteReqIds) > 0) {
                     // delete stage
                     DB::table('mr_sample_requisition_stage')
@@ -1726,7 +1726,7 @@ class sampleRequisitionController extends Controller
                     $dbBomIds = $getDBbomIds[$req->req_id]??null;
                     if($dbBomIds != null) {
                         $bomDataIds = $bomData->pluck('id')->filter()->values();
-                        $deleteBomIds = array_diff($bomDataIds, $dbBomIds);
+                        $deleteBomIds = array_diff($bomDataIds->toArray(), $dbBomIds->toArray());
                         if(count($deleteBomIds) > 0) {
                             DB::table('mr_sample_requisition_bom')
                                 ->whereIn('id', $deleteBomIds)

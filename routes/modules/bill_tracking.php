@@ -8,6 +8,7 @@ Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveController@statusChange');
 Route::patch('bill-receive/expenseCostChange/{id}', 'BillTracking\BillReceiveController@expenseCostChange');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
+Route::get('get-local-suppliers', 'BillTracking\BillReceiveController@getLocalSuppliers');
 
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::get('bill-history/{id}', 'BillTracking\BillReceiveController@bill_history');

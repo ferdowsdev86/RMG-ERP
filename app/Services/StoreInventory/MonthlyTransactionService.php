@@ -110,7 +110,6 @@ class MonthlyTransactionService
     public function getMonthlyFabricTransactionByDateRange(array $units, $fromDate, $toDate, $orders = [], $type = MonthlyTransactionService::REPORT_TYPE_STORE)
     {
         $monthYear = Carbon::parse(request()->from_date)->format('Y-m');
-
         DB::enableQueryLog();
         $openingOrPreOpening = DB::table("mbm_store_inventory.monthly_transactions as mt")
             ->select(
@@ -466,7 +465,7 @@ class MonthlyTransactionService
             $opening = $this->_mergeOpeningNRunningForOpening($opening, collect([]), $type);
 
             // return $runningData;
-
+            // dd($this->fill($opening, $runningData, $transferFromRequestUnit, $receiveFromTransfer, $disposal, request()->type)['data'][5]);
             return $this->fill($opening, $runningData, $transferFromRequestUnit, $receiveFromTransfer, $disposal, request()->type);
             // return $this->_generateFinalResult($opening, $runningData, request()->type);
         } else {
@@ -476,7 +475,7 @@ class MonthlyTransactionService
             
             $opening = $openingOrPreOpening;
             $runningDataForOpening = $this->_gatherDataByDateRange($units, $dateStart, $dateEnd, $orders, $type);
-
+            // dd($runningDataForOpening);
             $opening = $this->_mergeOpeningNRunningForOpening($opening, $runningDataForOpening, $type);
 
             $runningData = $this->_gatherDataByDateRange($units, $fromDate, $toDate, $orders, $type);
@@ -487,7 +486,7 @@ class MonthlyTransactionService
             if (gettype($runningData) == "object" && $runningData instanceof \Illuminate\Support\Collection) {
                 $runningData = $runningData->toArray();
             }
-
+            // dd($this->_generateFinalResult($opening, $runningData, $transferFromRequestUnit, $receiveFromTransfer, request()->type));
             return $this->_generateFinalResult($opening, $runningData, $transferFromRequestUnit, $receiveFromTransfer, request()->type);
         }
     }
@@ -602,8 +601,9 @@ class MonthlyTransactionService
                 "disposal"                => 0,
 
                 // info fields
-                "style_no" => null,
+                "stl_no" => null,
                 "order_code" => null,
+                "order_delivery_date" => null,
                 "order_qty" => null,
                 "b_shortname" => null,
                 "art_name" => null,
@@ -623,6 +623,7 @@ class MonthlyTransactionService
             *     1) APPLY OPENING
             * ----------------------------- */
             if (isset($data1[$key])) {
+                
                 $_data = $data1[$key];
 
                 // $runningDataForOpening =
@@ -643,6 +644,7 @@ class MonthlyTransactionService
             *     2) APPLY RUNNING (DIRECT RECEIVE)
             * ----------------------------- */
             if (isset($data2[$key])) {
+                // dd($item['received'],$data2[$key]['received']);
                 $item['received'] += $data2[$key]['received'] ?? 0;
 
                 $item['issue'] = $data2[$key]['issue'] ?? 0;
@@ -717,17 +719,21 @@ class MonthlyTransactionService
             }
 
             $item['value'] = $item['closing'] * $item['rate'];
-
-            $data[$key] = $item;
+            if($item['opening'] > 0 || $item['received'] > 0 || $item['transfer_to'] > 0 || $item['receive_from'] > 0 
+            || $item['issue'] > 0 || $item['disposal'] > 0 || $item['closing'] > 0)
+            {
+                $data[$key] = $item;
+            }
+            
         }
-
+        // dd(collect($data)->sum('received'));
         /* -----------------------------
         *     6) TOTALS
         * ----------------------------- */
         $collection = collect($data);
 
         return [
-            "data" => $collection->values()->toArray(),
+            "data" => $collection->sortByDesc('order_delivery_date')->values()->toArray(),
             "totals" => [
                 "opening"       => $collection->sum('opening'),
                 "received"      => $collection->sum('received'),
@@ -744,8 +750,9 @@ class MonthlyTransactionService
     private function _mergeInfo(array $target, array $source)
     {
         $infoFields = [
-            "style_no",
+            "stl_no",
             "order_code",
+            "order_delivery_date",
             "order_qty",
             "b_shortname",
             "art_name",
@@ -1140,7 +1147,7 @@ class MonthlyTransactionService
     {
         $openingKeys = $opening->pluck('grp_key');
         $runningKeys = $runningDataForOpening->pluck('grp_key');
-        
+        // dd($runningDataForOpening);
         $data = [];
         $openingKeys->merge($runningKeys)->unique()->map(function ($key) use (&$data, $opening, $runningDataForOpening) {
             $data[$key] = [
@@ -1229,16 +1236,16 @@ class MonthlyTransactionService
                 $data[$key]['precosting']           += $runningDataForOpening[$key]['precosting']??0;
                 $data[$key]['booking']              += $runningDataForOpening[$key]['booking']??0;
                 $data[$key]['pi_qty']               += $runningDataForOpening[$key]['pi_qty']??0;
-                $data[$key]['inprocess']            += $runningDataForOpening[$key]['inprocess'];
-                $data[$key]['non_qc']               += $runningDataForOpening[$key]['non_qc'];
-                $data[$key]['qc']                   += $runningDataForOpening[$key]['qc'];
-                $data[$key]['shade_approved']       += $runningDataForOpening[$key]['shade_approved'];
-                $data[$key]['stock']                += $runningDataForOpening[$key]['stock'];
-                $data[$key]['liability']            += $runningDataForOpening[$key]['liability'];
-                $data[$key]['leftover']             += $runningDataForOpening[$key]['leftover'];
-                $data[$key]['claim']                += $runningDataForOpening[$key]['claim'];
-                $data[$key]['issue']                += $runningDataForOpening[$key]['issue'];
-                $data[$key]['closing']              = ($runningDataForOpening[$key]['inprocess'] + $runningDataForOpening[$key]['non_qc'] + $runningDataForOpening[$key]['qc'] + $runningDataForOpening[$key]['shade_approved'] + $runningDataForOpening[$key]['stock'] + $runningDataForOpening[$key]['liability'] + $runningDataForOpening[$key]['leftover']);
+                $data[$key]['inprocess']            += $runningDataForOpening[$key]['inprocess'] ?? 0;
+                $data[$key]['non_qc']               += $runningDataForOpening[$key]['non_qc'] ?? 0;
+                $data[$key]['qc']                   += $runningDataForOpening[$key]['qc'] ?? 0;
+                $data[$key]['shade_approved']       += $runningDataForOpening[$key]['shade_approved'] ?? 0;
+                $data[$key]['stock']                += $runningDataForOpening[$key]['stock'] ?? 0;
+                $data[$key]['liability']            += $runningDataForOpening[$key]['liability'] ?? 0;
+                $data[$key]['leftover']             += $runningDataForOpening[$key]['leftover'] ?? 0;
+                $data[$key]['claim']                += $runningDataForOpening[$key]['claim'] ?? 0;
+                $data[$key]['issue']                += $runningDataForOpening[$key]['issue'] ?? 0;
+                $data[$key]['closing']              += (($runningDataForOpening[$key]['inprocess']??0) + ($runningDataForOpening[$key]['non_qc']??0) + ($runningDataForOpening[$key]['qc']??0) + ($runningDataForOpening[$key]['shade_approved']??0) + ($runningDataForOpening[$key]['stock']??0) + ($runningDataForOpening[$key]['liability']??0) + ($runningDataForOpening[$key]['leftover']??0));
                 $data[$key]['grp_key']              = $runningDataForOpening[$key]['grp_key'];
             }
         });
@@ -1267,6 +1274,8 @@ class MonthlyTransactionService
         $remainingGreaterThenZeroChcek = true;
 
         // performing inprocess
+
+        
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
                         "f.unit_id",
@@ -1328,7 +1337,7 @@ class MonthlyTransactionService
                     ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                     ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                     ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                    ->whereNull('inv.qty')
+                    // ->whereNull('inv.id')
                     ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
                     ->whereIn('f.unit_id', $unit)
                     ->where('gi.packing_status', 2)
@@ -1346,7 +1355,7 @@ class MonthlyTransactionService
                         "f.unit_id"
                     )
                     ->get();
-            // rdump('--', $data);
+            // dd($data->sum('liability'),$data->sum('inprocess'),$data->sum('non_qc'),$data->sum('claim'));
 
         foreach ($data as $row) {
             $key = implode('-', [
@@ -1391,7 +1400,9 @@ class MonthlyTransactionService
                 'received_from_others'  => $row->received_from_others,
             ];
         }
-
+        // $groupedData = collect($groupedData);
+        //  dd($groupedData->sum('liability'),$groupedData->sum('inprocess'),$groupedData->sum('non_qc'),$groupedData->sum('claim'));
+        // dd($groupedData);
         
         // dd($fromDate, $toDate,$unit);
         $issue_data = DB::table('mbm_store_inventory.st_issue as si')
@@ -1498,6 +1509,7 @@ class MonthlyTransactionService
                     'additional_rcv'        => 0,
                     'issue'                 => $row->issued_qty,
                     'grp_key'               => $key,
+                    'stock'               => 0,
                     'closing'               => 0,
                     'received'              => 0,
                     'received_from_others'  => 0
@@ -1621,7 +1633,7 @@ class MonthlyTransactionService
                     )
                     ->get();
 
-        // rdd($invQuery);
+        // dd($invQuery->sum('liability'),$invQuery->sum('shade_approved'),$invQuery->sum('qc'));
         
         foreach ($invQuery as $row) {
             $key = implode('-', [
@@ -1660,7 +1672,9 @@ class MonthlyTransactionService
                     // 'issue'                 => 0,
                     'grp_key'               => $row->order_id . '-' . $row->clr_id . '-' . $row->art_id . '-' . $row->item_id,
                     'closing'               => $row->closing,
-                    'received'              => $row->liability + $row->shade_approved + $row->qc,
+                    'received'              => 0,
+                    'stock'              => 0,
+                    // 'received'              => $row->liability + $row->shade_approved + $row->qc,
                     'received_from_others'  => $row->received_from_others
                 ];
             }
@@ -1690,7 +1704,8 @@ class MonthlyTransactionService
                 // "add. ".$row->additional_rcv,
                 // "iss: ".$row->issue
                 // );
-                $groupedData[$key]['received']              = ($groupedData[$key]['received'] + $row->liability + $row->shade_approved + $row->qc + $row->stock + $row->leftover + $row->additional_rcv);
+                // $groupedData[$key]['received']              = $groupedData[$key]['received'] + $row->liability + $row->shade_approved + $row->qc + $row->stock + $row->leftover + $row->additional_rcv);
+                // $groupedData[$key]['received']              = ($groupedData[$key]['received'] + $row->liability + $row->shade_approved + $row->qc + $row->stock + $row->leftover + $row->additional_rcv);
                 // dd($groupedData[$key]['received']);
                 $groupedData[$key]['received_from_others']  = $row->received_from_others;
             }
@@ -1699,7 +1714,7 @@ class MonthlyTransactionService
         }
 
         
-        // dd($groupedData);
+        // dd(collect($groupedData)->sum('received'));
         return collect($groupedData);
     }
 }

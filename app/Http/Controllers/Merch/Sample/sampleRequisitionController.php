@@ -1632,11 +1632,7 @@ class sampleRequisitionController extends Controller
                         $gmtId = $row['gmt_id']??null;
                     }
                 }
-                if(isset($req->form) && $req->form == 'edit') {
-                    $requisitionDate = $row['requisition_date'];
-                } else {
-                    $requisitionDate = date("Y-m-d");
-                }
+                
                 // if new sample
                 if(isset($row['new_sample']) && $row['new_sample']){
                     $sample = SampleType::updateOrCreate(
@@ -1682,7 +1678,6 @@ class sampleRequisitionController extends Controller
                     "garment_type"      => $gmtId,
                     "season"            => $row['season']??null,
                     "quantity"          => $row['qty']??null,
-                    "requisition_date"  => $requisitionDate,
                     "stl_smv"           => $row['smv']??null,
                     "hr_unit_id"        => $req['unit_id']??null,
                     "sample_types"      => $orderType??null,
@@ -1709,6 +1704,7 @@ class sampleRequisitionController extends Controller
                 } else {
                     $orderData['tracking_status'] = 0;
                     $orderData["entry_user"] = auth()->user()->associate_id;
+                    $orderData["requisition_date"] = date("Y-m-d");
                     $orderData["buyer"] = isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??'');
                     $orderData["log_history"] = SampleRequisition::LOG_HISTORY;
                     $reqData = SampleRequisition::create($orderData);

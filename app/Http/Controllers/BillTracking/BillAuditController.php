@@ -84,6 +84,12 @@ class BillAuditController extends Controller
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
 
         $data['supplier'] = $suppliers;
+        $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
 
@@ -428,6 +434,11 @@ class BillAuditController extends Controller
                 $supplier_explode = explode('_',$request->other_supplier_id);
                 $u->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
             });
+        })
+        ->when(isset($request->local_supplier_id) && !empty($request->local_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('local_supplier_id',$request->local_supplier_id); 
+            });            
         })
 
         ->when(isset($request->causer_id) && !empty($request->causer_id),function($q) use ($request){

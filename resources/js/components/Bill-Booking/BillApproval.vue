@@ -5,116 +5,71 @@
         <div class="panel-body">
           <div class="row filter-form-custom-container">
             <div class="col-md-3 pb-0">
-              <div
-                class="form-group has-float-label has-required"
-                style="margin-bottom: 0px"
-              >
-                <v-select
-                  v-model="options.filter.bill_type_id"
-                  :options="attributes.billType"
-                  label="bill_type"
-                  :reduce="(bill) => bill.id"
-                  :id="'bill_type_id'"
-                ></v-select>
+              <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                <v-select v-model="options.filter.bill_type_id" :options="attributes.billType" label="bill_type"
+                  :reduce="(bill) => bill.id" :id="'bill_type_id'"></v-select>
                 <label :for="'bill_type_id'">Bill Type</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
-              <div
-                class="form-group has-float-label has-required"
-                style="margin-bottom: 0px"
-              >
-                <v-select
-                  v-model="options.filter.unit_id"
-                  :options="attributes.units"
-                  label="hr_unit_name"
-                  :reduce="(unit) => unit.hr_unit_id"
-                  :id="'unit_id'"
-                ></v-select>
+              <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                <v-select v-model="options.filter.unit_id" :options="attributes.units" label="hr_unit_name"
+                  :reduce="(unit) => unit.hr_unit_id" :id="'unit_id'"></v-select>
                 <label :for="'unit_id'">Unit</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
-              <div
-                class="form-group has-float-label has-required"
-                style="margin-bottom: 0px"
-              >
-                <v-select
-                  v-model="options.filter.department_id"
-                  :options="attributes.departments"
-                  label="hr_department_name"
-                  :reduce="(department) => department.hr_department_id"
-                  :id="'department_id'"
-                ></v-select>
+              <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                <v-select v-model="options.filter.department_id" :options="attributes.departments"
+                  label="hr_department_name" :reduce="(department) => department.hr_department_id"
+                  :id="'department_id'"></v-select>
                 <label :for="'department_id'">Department</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
-              <div
-                class="form-group has-float-label has-required"
-                style="margin-bottom: 0px"
-              >
-                <v-select
-                  v-model="options.filter.user_id"
-                  :options="attributes.users"
-                  label="name"
-                  :reduce="(users) => users.id"
-                  :id="'user_id'"
-                ></v-select>
+              <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                <v-select v-model="options.filter.user_id" :options="attributes.users" label="name"
+                  :reduce="(users) => users.id" :id="'user_id'"></v-select>
                 <label :for="'user_id'">Employee</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
               <div class="form-group has-float-label" style="margin-bottom: 0px">
-                <v-select
-                  v-model="options.filter.buyer_id"
-                  :options="attributes.get_buyers"
-                  label="name"
-                  :reduce="(buyer) => buyer.id"
-                ></v-select>
+                <v-select v-model="options.filter.buyer_id" :options="attributes.get_buyers" label="name"
+                  :reduce="(buyer) => buyer.id"></v-select>
                 <label>Buyer</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
               <div class="form-group has-float-label" style="margin-bottom: 0px">
-                <v-select
-                  v-model="options.filter.supplier_id"
-                  :options="attributes.suppliers"
-                  label="name"
-                ></v-select>
+                <v-select v-model="options.filter.supplier_id" :options="attributes.suppliers" label="name"></v-select>
                 <label>Supplier</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
+              <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                <v-select v-model="options.filter.local_supplier_id" :options="attributes.local_supplier" id="id"
+                  label="name" :reduce="(sup) => sup.id" placeholder="Select Please...">
+                </v-select>
+                <label for="id">Local Supplier</label>
+              </div>
+            </div>
+            <div class="col-md-3 pb-0">
               <div class="form-group has-float-label" style="margin-bottom: 0px">
-                <v-select
-                  v-model="options.filter.season"
-                  :options="attributes.seasons"
-                  label="season"
-                ></v-select>
+                <v-select v-model="options.filter.season" :options="attributes.seasons" label="season"></v-select>
                 <label>Season</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
               <div class="form-group has-float-label" style="margin-bottom: 0px">
-                <v-select
-                  v-model="options.filter.billStatus"
-                  :options="billStatus"
-                  label="label"
-                  :reduce="(bs) => bs.value"
-                  :id="billStatus"
-                ></v-select>
+                <v-select v-model="options.filter.billStatus" :options="billStatus" label="label"
+                  :reduce="(bs) => bs.value" :id="billStatus"></v-select>
                 <label :for="'billStatus'">Status</label>
               </div>
             </div>
             <div class="col-md-3 pb-0">
               <div class="form-group m-0 has-float-label select-search-group">
-                <input
-                  class="form-control"
-                  id="invoice_no"
-                  type="text"
-                  v-model.lazy="options.filter.invoice_no"
-                />
+                <input class="form-control" id="invoice_no" type="text" v-model.lazy="options.filter.invoice_no" />
                 <label for="invoice_no">Invoice No.</label>
               </div>
             </div>
@@ -122,22 +77,12 @@
               <div class="form-group has-required has-float-label">
                 <label>Date</label>
                 <div class="custom-input-div">
-                  <input
-                    class="form-control float-right"
-                    id="from_date"
-                    type="date"
-                    placeholder="Last Shipment Date From..."
-                    v-model.lazy="options.filter.from_date"
-                    style="height: 28px !important; margin-right: 5px; margin-top: 5px"
-                  />
-                  <input
-                    class="form-control float-right"
-                    id="to_date"
-                    type="date"
-                    placeholder="Last Shipment Date To..."
-                    v-model.lazy="options.filter.to_date"
-                    style="height: 28px !important; margin-top: 5px"
-                  />
+                  <input class="form-control float-right" id="from_date" type="date"
+                    placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date"
+                    style="height: 28px !important; margin-right: 5px; margin-top: 5px" />
+                  <input class="form-control float-right" id="to_date" type="date"
+                    placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date"
+                    style="height: 28px !important; margin-top: 5px" />
                 </div>
               </div>
             </div>
@@ -145,45 +90,23 @@
           <div class="row">
             <div class="col-sm-12 col-md-10">
               <div class="btn-group" role="group">
-                <button
-                  id="per-page-dropdown"
-                  type="button"
-                  class="btn btn-outline-primary btn-sm dropdown-toggle"
-                  data-toggle="dropdown"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                >
+                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle"
+                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                   {{ checkPerPage !== "" ? checkPerPage : options.request.per_page }}
                 </button>
                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                  <a
-                    v-for="(show_per_page, show_per_page_index) in showPerPage"
-                    :key="show_per_page_index"
-                    class="dropdown-item"
-                    @click.prevent="loadPerPageData(show_per_page)"
-                    >{{ show_per_page }}</a
-                  >
+                  <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index"
+                    class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                 </div>
                 <div id="filter-button-div"></div>
               </div>
-              <a
-                href="javascript:void(0)"
-                @click.prevent="refreshTable"
-                class="btn btn-primary btn-sm ml-2"
-              >
+              <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
                 <i class="la la-refresh"></i> Refresh
               </a>
             </div>
-            <div
-              class="col-sm-12 col-md-2"
-              v-if="bulkApproves && bulkApproves.length > 0"
-            >
+            <div class="col-sm-12 col-md-2" v-if="bulkApproves && bulkApproves.length > 0">
               <div class="form-group has-search">
-                <a
-                  href="javascript:void(0)"
-                  @click.prevent="actionBulkApprove"
-                  class="btn btn-primary btn-sm ml-2"
-                >
+                <a href="javascript:void(0)" @click.prevent="actionBulkApprove" class="btn btn-primary btn-sm ml-2">
                   <i class="fa fa-paper-plane-o bigger-120"></i> Bulk Approve
                 </a>
               </div>
@@ -202,34 +125,21 @@
             <div class="row">
               <div class="col-sm-12 col-md-12">
                 <div class="table-container table-responsive">
-                  <table
-                    v-if="!isMobile"
-                    class="table table-bordered table-sm results-data-table"
-                    style="width: 100%"
-                    id="app-table"
-                  >
+                  <table v-if="!isMobile" class="table table-bordered table-sm results-data-table" style="width: 100%"
+                    id="app-table">
                     <thead>
                       <tr>
-                        <th
-                          class="text-center table-title"
-                          v-for="(column, index) in options.columns"
-                          v-if="column.isVisible"
-                          :key="index"
-                          :style="column.type == 'checkbox' ? 'width: 110px;' : ''"
-                        >
+                        <th class="text-center table-title" v-for="(column, index) in options.columns"
+                          v-if="column.isVisible" :key="index"
+                          :style="column.type == 'checkbox' ? 'width: 110px;' : ''">
                           <template v-if="column.type == 'checkbox'">
                             <div
-                              class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"
-                            >
-                              <input
-                                type="checkbox"
-                                class="custom-control-input bg-success me-1"
-                                id="checkAll"
-                                v-model="checkAll"
-                              />
+                              class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                              <input type="checkbox" class="custom-control-input bg-success me-1" id="checkAll"
+                                v-model="checkAll" />
                               <label class="custom-control-label" for="checkAll">{{
                                 column.title
-                              }}</label>
+                                }}</label>
                             </div>
                           </template>
                           <template v-else>
@@ -237,31 +147,19 @@
                           </template>
 
                           <template v-if="column.orderable">
-                            <span
-                              class="pull-right cursor-pointer"
-                              v-if="
-                                options.request.orderDir === 'asc' &&
-                                options.request.orderBy === column.key
-                              "
-                              @click.prevent="orderable(column)"
-                            >
+                            <span class="pull-right cursor-pointer" v-if="
+                              options.request.orderDir === 'asc' &&
+                              options.request.orderBy === column.key
+                            " @click.prevent="orderable(column)">
                               &#8595;
                             </span>
-                            <span
-                              class="pull-right cursor-pointer"
-                              v-else-if="
-                                options.request.orderDir === 'desc' &&
-                                options.request.orderBy === column.key
-                              "
-                              @click.prevent="orderable(column)"
-                            >
+                            <span class="pull-right cursor-pointer" v-else-if="
+                              options.request.orderDir === 'desc' &&
+                              options.request.orderBy === column.key
+                            " @click.prevent="orderable(column)">
                               &#8593;
                             </span>
-                            <span
-                              class="pull-right cursor-pointer"
-                              v-else
-                              @click.prevent="orderable(column)"
-                            >
+                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                               &#8593; &#8595;
                             </span>
                           </template>
@@ -271,40 +169,20 @@
                     <tbody>
                       <loader v-if="options.loader" :columns="options.columns" />
                       <!-- <template v-else> -->
-                      <tr
-                        v-else
-                        v-for="(row, row_index) in options.responseData"
-                        :key="row_index"
-                      >
-                        <td
-                          :style="`text-align:${column.textAlign}`"
-                          v-for="(column, column_index) in options.columns"
-                          v-if="column.isVisible"
-                          :key="column_index"
-                        >
+                      <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                        <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns"
+                          v-if="column.isVisible" :key="column_index">
                           <template v-if="column.type === 'sl'">
                             {{ parseInt(options.meta.from) + (parseInt(row_index) + 1) }}
                           </template>
                           <template v-else-if="column.type === 'checkbox'">
                             <div
                               class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"
-                              v-if="row.status == 0"
-                            >
-                              <input
-                                type="checkbox"
-                                class="custom-control-input bg-success me-1"
-                                :id="`customCheck-${
-                                  parseInt(options.meta.from) + (parseInt(row_index) + 1)
-                                }`"
-                                v-model="row.checked"
-                              />
-                              <label
-                                class="custom-control-label"
-                                :for="`customCheck-${
-                                  parseInt(options.meta.from) + (parseInt(row_index) + 1)
-                                }`"
-                                >&nbsp;</label
-                              >
+                              v-if="row.status == 0">
+                              <input type="checkbox" class="custom-control-input bg-success me-1" :id="`customCheck-${parseInt(options.meta.from) + (parseInt(row_index) + 1)
+                                }`" v-model="row.checked" />
+                              <label class="custom-control-label" :for="`customCheck-${parseInt(options.meta.from) + (parseInt(row_index) + 1)
+                                }`">&nbsp;</label>
                             </div>
                             <!-- {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }} -->
                           </template>
@@ -312,20 +190,16 @@
                             <template v-if="column.key === 'unit'">
                               {{ row.subject?.unit?.hr_unit_short_name || "" }}
                             </template>
-                            <template
-                              v-else-if="
-                                typeof column.key !== 'undefined' &&
-                                column.key === 'department'
-                              "
-                            >
+                            <template v-else-if="
+                              typeof column.key !== 'undefined' &&
+                              column.key === 'department'
+                            ">
                               {{ row.subject?.department?.hr_department_name || null }}
                             </template>
-                            <template
-                              v-else-if="
-                                typeof column.key !== 'undefined' &&
-                                column.key === 'bill_type'
-                              "
-                            >
+                            <template v-else-if="
+                              typeof column.key !== 'undefined' &&
+                              column.key === 'bill_type'
+                            ">
                               {{
                                 row.subject?.bill?.bill_type +
                                 (row.subject?.tr_bill_type
@@ -354,11 +228,8 @@
                               }}
                             </template>
                             <template v-else-if="column.key === 'sent_by'">
-                              <span
-                                v-html="
-                                  `${row.subject?.author?.name}<br>(${row.subject?.author?.associate_id})`
-                                "
-                              ></span>
+                              <span v-html="`${row.subject?.author?.name}<br>(${row.subject?.author?.associate_id})`
+                                "></span>
                             </template>
                             <template v-else-if="column.key === 'sent_date'">
                               {{ dateFormat(row.subject?.bill_of_date) }}
@@ -367,31 +238,27 @@
                             <template v-else-if="column.key === 'created_at'">
                               {{ dateFormat(row.subject?.created_at) }}
                             </template>
-                            <template
-                              v-else-if="
-                                typeof column.key !== 'undefined' &&
-                                column.key === 'buyer_id'
-                              "
-                            >
+                            <template v-else-if="
+                              typeof column.key !== 'undefined' &&
+                              column.key === 'buyer_id'
+                            ">
                               {{
                                 row.subject &&
-                                row.subject.buyer_id !== undefined &&
-                                row.subject.buyer_id
+                                  row.subject.buyer_id !== undefined &&
+                                  row.subject.buyer_id
                                   ? attributes.buyers[row.subject.buyer_id]?.b_name
                                   : null
                               }}
                             </template>
 
-                            <template
-                              v-else-if="
-                                typeof column.key !== 'undefined' &&
-                                column.key === 'season'
-                              "
-                            >
+                            <template v-else-if="
+                              typeof column.key !== 'undefined' &&
+                              column.key === 'season'
+                            ">
                               {{
                                 row.subject &&
-                                row.subject.season !== undefined &&
-                                row.subject.season
+                                  row.subject.season !== undefined &&
+                                  row.subject.season
                                   ? row.subject.season
                                   : null
                               }}
@@ -403,86 +270,61 @@
                                   : null
                               }}
                             </template>
-                            <template
-                              v-else-if="
-                                column.key === 'courier' &&
-                                options.filter.bill_type_id == 10
-                              "
-                            >
+                            <template v-else-if="
+                              column.key === 'courier' &&
+                              options.filter.bill_type_id == 10
+                            ">
                               {{ row.subject.supplier?.short_name }}
                             </template>
                             <template v-else-if="column.key === 'supplier'">
                               <template v-if="row.subject?.supplier_id">
-                                <span
-                                  v-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Merch-Supplier'
-                                  "
-                                  >{{ row.subject?.supplier?.sup_name }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Transport-TrSupplier'
-                                  "
-                                  >{{ row.subject?.supplier?.name }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Transport-TrVehicle'
-                                  "
-                                  >{{ row.subject?.supplier?.vehicle_no }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Commercial-Setup-ShippingCompany'
-                                  "
-                                >
+                                <span v-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Merch-Supplier'
+                                ">{{ row.subject?.supplier?.sup_name }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Transport-TrSupplier'
+                                ">{{ row.subject?.supplier?.name }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Transport-TrVehicle'
+                                ">{{ row.subject?.supplier?.vehicle_no }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Commercial-Setup-ShippingCompany'
+                                ">
                                   {{ row.subject?.supplier?.short_name }}<br />
                                   {{ row.subject?.import_supplier }}
                                 </span>
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Commercial-Setup-ExportForwarder'
-                                  "
-                                  >{{ row.subject?.supplier?.name }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Commercial-Setup-InsuranceCompanyName'
-                                  "
-                                  >{{ row.subject?.supplier?.company_name }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-Commercial-Setup-CnfAgent'
-                                  "
-                                  >{{ row.subject?.supplier?.agent_name }}</span
-                                >
-                                <span
-                                  v-else-if="
-                                    row.subject?.supplier_type?.replace(/\\/g, '-') ==
-                                    'App-Models-PmsModels-Suppliers'
-                                  "
-                                  >{{ row.subject?.supplier?.name }}</span
-                                >
-                               
-                                
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Commercial-Setup-ExportForwarder'
+                                ">{{ row.subject?.supplier?.name }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Commercial-Setup-InsuranceCompanyName'
+                                ">{{ row.subject?.supplier?.company_name }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-Commercial-Setup-CnfAgent'
+                                ">{{ row.subject?.supplier?.agent_name }}</span>
+                                <span v-else-if="
+                                  row.subject?.supplier_type?.replace(/\\/g, '-') ==
+                                  'App-Models-PmsModels-Suppliers'
+                                ">{{ row.subject?.supplier?.name }}</span>
+
+
                               </template>
                               <template v-else-if="row.subject.local_supplier_id">
-                                {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local Supplier)</span>
+                                {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local
+                                  Supplier)</span>
                               </template>
                               <template v-else>
                                 <span class="text-danger">{{ row.subject?.supplier_name }}</span>
                               </template>
-                              <span v-if="row.subject?.vehicle_no"
-                                ><br />({{ row.subject?.vehicle_no?.vehicle_no }})</span
-                              >
+                              <span v-if="row.subject?.vehicle_no"><br />({{ row.subject?.vehicle_no?.vehicle_no
+                                }})</span>
                             </template>
                             <template v-else>
                               {{ row[column.key] }}
@@ -498,56 +340,37 @@
                           <template v-else-if="column.type === 'action'">
                             <!-- Button to confirm bill receive -->
                             <!-- {{ row.status }} -->
-                            <a
-                              class="btn btn-xs btn-primary text-white"
-                              @click="
-                                confirmBillReceive(row, options.responseData.indexOf(row))
-                              "
-                              v-if="parseInt(row.status) === 0"
-                            >
+                            <a class="btn btn-xs btn-primary text-white" @click="
+                              confirmBillReceive(row, options.responseData.indexOf(row))
+                              " v-if="parseInt(row.status) === 0">
                               <i class="fa fa-paper-plane-o bigger-120"></i>
                             </a>
 
                             <!-- Button to view bill receive -->
-                            <a
-                              @click="
-                                viewBillReceive(row, options.responseData.indexOf(row))
-                              "
-                              class="btn btn-xs text-white article-update btn-info"
-                            >
+                            <a @click="
+                              viewBillReceive(row, options.responseData.indexOf(row))
+                              " class="btn btn-xs text-white article-update btn-info">
                               <i class="ace-icon fa fa-eye bigger-120"></i>
                             </a>
 
                             <!-- Button to download file if file_path exists -->
-                            <a
-                              v-if="row.subject?.file_path"
-                              type="button"
-                              class="btn btn-xs text-white article-update btn-success hidden-print"
-                              target="_blank"
-                              :href="
-                                row.subject?.file_path
+                            <a v-if="row.subject?.file_path" type="button"
+                              class="btn btn-xs text-white article-update btn-success hidden-print" target="_blank"
+                              :href="row.subject?.file_path
                                   ? '/billReceive/zipDownload/' + row.subject.id
                                   : '#'
-                              "
-                            >
+                                ">
                               <i class="ace-icon fa fa-download bigger-120"></i>
                             </a>
 
                             <!-- Button to disable download if no file_path -->
-                            <a
-                              v-else
-                              type="button"
-                              class="btn btn-xs text-white article-update btn-secondary hidden-print"
-                              disabled
-                            >
+                            <a v-else type="button"
+                              class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled>
                               <i class="ace-icon fa fa-download bigger-120"></i>
                             </a>
                           </template>
                           <template v-else-if="column.type === 'custom-html'">
-                            <span
-                              :class="column.className"
-                              v-html="column.modifier(row[column.key], row)"
-                            ></span>
+                            <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
                           </template>
                         </td>
                       </tr>
@@ -555,14 +378,8 @@
                     </tbody>
                   </table>
                   <template v-else v-for="(row, index) in options.responseData">
-                    <BillCard
-                      :bill="row"
-                      :dateFormat="dateFormat"
-                      :confirmBillReceive="confirmBillReceive"
-                      :viewBillReceive="viewBillReceive"
-                      :index="options.responseData.indexOf(row)"
-                      :key="index"
-                    >
+                    <BillCard :bill="row" :dateFormat="dateFormat" :confirmBillReceive="confirmBillReceive"
+                      :viewBillReceive="viewBillReceive" :index="options.responseData.indexOf(row)" :key="index">
                     </BillCard>
                   </template>
                 </div>
@@ -573,78 +390,45 @@
               <div class="col-sm-12 col-md-12 d-flex justify-content-center">
                 <nav aria-label="Page navigation example">
                   <ul class="pagination justify-content-end">
-                    <li
-                      class="page-item"
-                      :class="options.meta.current_page === 1 ? 'disabled' : ''"
-                    >
-                      <a
-                        class="page-link"
-                        @click.prevent="getListData(options.links.first)"
-                      >
+                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                      <a class="page-link" @click.prevent="getListData(options.links.first)">
                         <i class="las la-angle-double-left"></i> First
                       </a>
                     </li>
-                    <li
-                      class="page-item"
-                      :class="options.meta.current_page === 1 ? 'disabled' : ''"
-                    >
-                      <a
-                        class="page-link"
-                        @click.prevent="getListData(options.links.prev)"
-                        title="Previous"
-                      >
+                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                      <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
                         <i class="las la-angle-left"></i>
                       </a>
                     </li>
 
-                    <template
-                      v-for="(pagination, pagination_index) in options.links
-                        .pagination_links"
-                    >
-                      <li
-                        class="page-item"
-                        :class="[
-                          pagination.active === true
-                            ? 'active'
-                            : pagination.url === null
+                    <template v-for="(pagination, pagination_index) in options.links
+                      .pagination_links">
+                      <li class="page-item" :class="[
+                        pagination.active === true
+                          ? 'active'
+                          : pagination.url === null
                             ? 'disabled'
                             : '',
-                        ]"
-                      >
+                      ]">
                         <a class="page-link" @click.prevent="getListData(pagination.url)">
                           {{ pagination.label }}
                         </a>
                       </li>
                     </template>
 
-                    <li
-                      class="page-item"
-                      :class="
-                        options.meta.last_page === options.meta.current_page
-                          ? 'disabled'
-                          : ''
-                      "
-                    >
-                      <a
-                        class="page-link"
-                        title="Next"
-                        @click.prevent="getListData(options.links.next)"
-                      >
+                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page
+                        ? 'disabled'
+                        : ''
+                      ">
+                      <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
                         <i class="las la-angle-right"></i>
                       </a>
                     </li>
-                    <li
-                      class="page-item"
-                      :class="
-                        options.meta.last_page === options.meta.current_page
-                          ? 'disabled'
-                          : ''
-                      "
-                    >
-                      <a
-                        class="page-link"
-                        @click.prevent="getListData(options.links.last)"
-                      >
+                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page
+                        ? 'disabled'
+                        : ''
+                      ">
+                      <a class="page-link" @click.prevent="getListData(options.links.last)">
                         Last <i class="las la-angle-double-right"></i>
                       </a>
                     </li>
@@ -658,20 +442,13 @@
     </div>
 
     <!-- Start :: confirm Dialog Modal -->
-    <div
-      id="splTrack-modal"
-      v-if="confirmDialog"
-      role="dialog"
-      aria-labelledby="sizeLabel"
-      class="modal fade show"
+    <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
       style="
         display: block;
         padding-left: 0px;
         background: rgba(0, 0, 0, 0.5);
         overflow: scroll;
-      "
-      aria-modal="true"
-    >
+      " aria-modal="true">
       <div role="document" class="modal-dialog modal-md">
         <div class="modal-content">
           <div class="modal-header">
@@ -690,11 +467,7 @@
                   </div>
 
                   <div class="col-1 mt-1 ml-0 pl-0">
-                    <input
-                      type="checkbox"
-                      id="passCheckbox"
-                      @input="selectBillStatus(1, $event)"
-                    />
+                    <input type="checkbox" id="passCheckbox" @input="selectBillStatus(1, $event)" />
                   </div>
 
                   <div class="col-2 text-right mr-0 pr-1">
@@ -702,20 +475,11 @@
                   </div>
 
                   <div class="col-1 mt-1 ml-0 pl-0">
-                    <input
-                      id="failCheckbox"
-                      type="checkbox"
-                      @input="selectBillStatus(2, $event)"
-                    />
+                    <input id="failCheckbox" type="checkbox" @input="selectBillStatus(2, $event)" />
                   </div>
                   <div class="col-12">
                     <div class="form-group has-float-label" style="margin-bottom: 0px">
-                      <textarea
-                        class="form-control"
-                        rows="2"
-                        v-model="fieldsConfirm.comment"
-                        id="comment"
-                      ></textarea>
+                      <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment" id="comment"></textarea>
                       <label for="comment">Comment</label>
                     </div>
                   </div>
@@ -723,23 +487,13 @@
               </div>
             </div>
             <div class="modal-footer text-right">
-              <button
-                type="button"
-                class="btn btn-danger btn-sm text-white"
-                @click="closeButton"
-              >
+              <button type="button" class="btn btn-danger btn-sm text-white" @click="closeButton">
                 <i class="fa fa-times" aria-hidden="true"></i> Close
               </button>
 
-              <button
-                type="button"
-                v-if="confirmButton"
-                class="btn btn-success btn-sm text-white"
-                @click="statusChange"
-                :disabled="btnDisable"
-              >
-                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i
-                ><i v-else class="las la-check"></i> Confirm
+              <button type="button" v-if="confirmButton" class="btn btn-success btn-sm text-white" @click="statusChange"
+                :disabled="btnDisable">
+                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Confirm
               </button>
             </div>
           </form>
@@ -748,20 +502,13 @@
     </div>
     <!-- End :: confirm Dialog Modal -->
     <!-- Start :: Expense Dialog Modal -->
-    <div
-      id="splTrack-modal"
-      v-if="expenseDialog"
-      role="dialog"
-      aria-labelledby="sizeLabel"
-      class="modal fade show"
+    <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
       style="
         display: block;
         padding-left: 0px;
         background: rgba(0, 0, 0, 0.5);
         overflow: scroll;
-      "
-      aria-modal="true"
-    >
+      " aria-modal="true">
       <div role="document" class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
@@ -772,36 +519,16 @@
               <div class="container">
                 <div class="row">
                   <div class="col-6">
-                    <div
-                      class="form-group has-float-label has-required"
-                      style="margin-bottom: 0px"
-                    >
-                      <input
-                        type="text"
-                        class="form-control"
-                        :id="'expense-head'"
-                        v-model="fieldsConfirm.expense_head"
-                        placeholder="Expense Head"
-                        autocomplete="off"
-                        required
-                      />
+                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                      <input type="text" class="form-control" :id="'expense-head'" v-model="fieldsConfirm.expense_head"
+                        placeholder="Expense Head" autocomplete="off" required />
                       <label :for="'expense-head'">Expense Head</label>
                     </div>
                   </div>
                   <div class="col-6">
-                    <div
-                      class="form-group has-float-label has-required"
-                      style="margin-bottom: 0px"
-                    >
-                      <input
-                        type="text"
-                        class="form-control"
-                        :id="'cost-center'"
-                        v-model="fieldsConfirm.cost_center"
-                        placeholder="Cost Center"
-                        autocomplete="off"
-                        required
-                      />
+                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                      <input type="text" class="form-control" :id="'cost-center'" v-model="fieldsConfirm.cost_center"
+                        placeholder="Cost Center" autocomplete="off" required />
                       <label :for="'cost-center'">Cost Center</label>
                     </div>
                   </div>
@@ -809,27 +536,11 @@
               </div>
             </div>
             <div class="modal-footer text-right">
-              <a
-                data-toggle="tooltip"
-                data-dismiss="modal"
-                data-placement="top"
-                title=""
-                data-original-title="Back"
-                class="btn btn-success btn-sm"
-                @click="expenseCostChange"
-                >Confirm</a
-              >
+              <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
 
-              <a
-                data-toggle="tooltip"
-                data-dismiss="modal"
-                data-placement="top"
-                title=""
-                data-original-title="Back"
-                class="btn btn-danger btn-sm"
-                @click="closeButton"
-                >Close</a
-              >
+              <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                class="btn btn-danger btn-sm" @click="closeButton">Close</a>
             </div>
           </form>
         </div>
@@ -838,19 +549,10 @@
     <!-- End :: Expense Dialog Modal -->
 
     <!-- Start :: Edit Dialog Modal -->
-    <div
-      class="modal fade apps-modal"
-      id="billReceiveDialog"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="appsModalLabel"
-      aria-hidden="true"
-      data-backdrop="false"
-    >
+    <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog"
+      aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
       <div class="modal-dialog modal-dialog-centered" role="document">
-        <div
-          class="modal-content"
-          style="
+        <div class="modal-content" style="
             height: auto;
             width: 65%;
             left: 15%;
@@ -858,98 +560,53 @@
             box-shadow: rgb(71 70 70) 0px 0px 5px 2px;
             border-radius: 10px;
             min-height: 300px;
-          "
-        >
+          ">
           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <i class="fa fa-times"></i>
           </button>
           <div class="content-area p-4">
-            <h5
-              class="modal-title right-modal-title text-center capitalize"
-              id="modal-title-right"
-            >
+            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
               {{ modalTitle }}
             </h5>
             <hr />
             <div class="item_section modal-main-containers1">
               <div class="row">
                 <div class="col-6 pb-0">
-                  <div
-                    class="form-group has-float-label has-required"
-                    style="margin-bottom: 0px"
-                  >
-                    <v-select
-                      v-model="fields.bill_receive_type"
-                      :options="billTypeList"
-                      label="bill_type"
-                      :reduce="(bill_type) => bill_type.id"
-                      placeholder="Choose Bill Receive..."
-                      disabled
-                    ></v-select>
+                  <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                    <v-select v-model="fields.bill_receive_type" :options="billTypeList" label="bill_type"
+                      :reduce="(bill_type) => bill_type.id" placeholder="Choose Bill Receive..." disabled></v-select>
                     <label :for="'bill_receive_type'">Bill Type</label>
                   </div>
                 </div>
 
                 <div class="col-6 pb-0">
-                  <div
-                    class="form-group has-float-label has-required"
-                    style="margin-bottom: 0px"
-                  >
-                    <v-select
-                      v-model="fields.supplier_id"
-                      :options="transportNameList"
-                      label="supplier"
-                      :reduce="(transport) => transport.id"
-                      placeholder="Choose Supplier..."
-                      disabled
-                    ></v-select>
+                  <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                    <v-select v-model="fields.supplier_id" :options="transportNameList" label="supplier"
+                      :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
                     <label :for="'supplier'">Supplier</label>
                   </div>
                 </div>
                 <div class="col-6 pb-0" style="margin-bottom: 0px">
-                  <div
-                    class="form-group has-float-label has-required"
-                    style="margin-bottom: 0px"
-                  >
-                    <input
-                      type="text"
-                      class="form-control"
-                      :id="'amount'"
-                      v-model="fields.amount"
-                      placeholder="Amount"
-                      autocomplete="off"
-                      required
-                    />
+                  <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                    <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount"
+                      autocomplete="off" required />
                     <label :for="'amount'">Amount</label>
                   </div>
                 </div>
 
                 <div class="col-6 pb-0" style="margin-bottom: 0px">
-                  <div
-                    class="form-group has-float-label"
-                    style="margin-bottom: 0px"
-                    disabled
-                  >
-                    <textarea
-                      class="form-control"
-                      rows="1"
-                      :id="'remarks'"
-                      v-model="fields.remarks"
-                      disabled
-                    ></textarea>
+                  <div class="form-group has-float-label" style="margin-bottom: 0px" disabled>
+                    <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks"
+                      disabled></textarea>
                     <label :for="'remarks'">Remarks</label>
                   </div>
                 </div>
 
-                <div
-                  class="col-6 border border-dark mb-2"
-                  v-if="modalType == 'Update'"
-                  style="margin-top: 0px"
-                >
+                <div class="col-6 border border-dark mb-2" v-if="modalType == 'Update'" style="margin-top: 0px">
                   <li v-for="(file, i) in fields.bill_receive_file" :key="i">
                     <a :href="file.file_path" class="link-success" target="_blank">{{
                       file.file_name
-                    }}</a>
+                      }}</a>
                     <br />
                   </li>
                 </div>
@@ -961,11 +618,8 @@
               <div class="col-sm-3"></div>
               <div class="col-sm-3">
                 <div class="submit-invoice invoice-save-btn pull-right">
-                  <button
-                    type="button"
-                    class="btn btn-outline-success"
-                    @click="modalType === 'Add' ? save() : update()"
-                  >
+                  <button type="button" class="btn btn-outline-success"
+                    @click="modalType === 'Add' ? save() : update()">
                     <i class="fa fa-save"></i>
                     {{ modalType === "Add" ? "Save" : "Update" }} &nbsp;
                   </button>
@@ -979,20 +633,12 @@
     <!-- End:: Edit Dialog Modal -->
 
     <!-- Start :: View Dialog Modal -->
-    <div
-      id="splTrack-modal"
-      v-if="viewDialog"
-      role="dialog"
-      aria-labelledby="sizeLabel"
-      class="modal fade show"
-      style="
+    <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="
         display: block;
         padding-left: 0px;
         background: rgba(0, 0, 0, 0.5);
         overflow: scroll;
-      "
-      aria-modal="true"
-    >
+      " aria-modal="true">
       <div role="document" class="modal-dialog modal-xl">
         <div class="modal-content">
           <div class="modal-header">
@@ -1029,56 +675,38 @@
                       <td>
                         <b>{{
                           viewData.supplier_type.replace(/\\/g, "-") ==
-                          "App-Models-Transport-TrVehicle"
+                            "App-Models-Transport-TrVehicle"
                             ? "Vehicle No"
                             : parseInt(viewData.bill_receive_type) === 10
-                            ? "Shipping Company"
-                            : "Supplier"
+                              ? "Shipping Company"
+                              : "Supplier"
                         }}</b>
                       </td>
                       <td>
-                        <span
-                          v-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Merch-Supplier'
-                          "
-                          >{{ viewData.supplier?.sup_name }}</span
-                        >
-                        <span
-                          v-else-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Transport-TrSupplier'
-                          "
-                          >{{ viewData.supplier?.name }}</span
-                        >
-                        <span
-                          v-else-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Transport-TrVehicle'
-                          "
-                          >{{ viewData.supplier?.vehicle_no }}</span
-                        >
-                        <span
-                          v-else-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Commercial-Setup-ShippingCompany'
-                          "
-                          >{{ viewData.supplier?.ship_company_name }}</span
-                        >
-                        <span
-                          v-else-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Commercial-Setup-ExportForwarder'
-                          "
-                          >{{ viewData.supplier?.name }}</span
-                        >
-                        <span
-                          v-else-if="
-                            viewData.supplier_type.replace(/\\/g, '-') ==
-                            'App-Models-Commercial-Setup-InsuranceCompanyName'
-                          "
-                          >{{ viewData.supplier?.company_name }}</span
-                        >
+                        <span v-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Merch-Supplier'
+                        ">{{ viewData.supplier?.sup_name }}</span>
+                        <span v-else-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Transport-TrSupplier'
+                        ">{{ viewData.supplier?.name }}</span>
+                        <span v-else-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Transport-TrVehicle'
+                        ">{{ viewData.supplier?.vehicle_no }}</span>
+                        <span v-else-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Commercial-Setup-ShippingCompany'
+                        ">{{ viewData.supplier?.ship_company_name }}</span>
+                        <span v-else-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Commercial-Setup-ExportForwarder'
+                        ">{{ viewData.supplier?.name }}</span>
+                        <span v-else-if="
+                          viewData.supplier_type.replace(/\\/g, '-') ==
+                          'App-Models-Commercial-Setup-InsuranceCompanyName'
+                        ">{{ viewData.supplier?.company_name }}</span>
                         <span v-else-if="viewData.local_supplier_id">
                           {{ viewData.local_supplier?.name }} (Local Supplier)
                         </span>
@@ -1120,18 +748,12 @@
                   <table class="table table-bordered table-sm">
                     <tbody>
                       <tr class="text-center">
-                        <th
-                          v-for="(jdtdt, jdt) in JSON.parse(viewData.json_data)"
-                          :key="jdt"
-                        >
+                        <th v-for="(jdtdt, jdt) in JSON.parse(viewData.json_data)" :key="jdt">
                           {{ jdtdt.key }}
                         </th>
                       </tr>
                       <tr>
-                        <td
-                          v-for="(jdtdt2, jdt2) in JSON.parse(viewData.json_data)"
-                          :key="jdt2"
-                        >
+                        <td v-for="(jdtdt2, jdt2) in JSON.parse(viewData.json_data)" :key="jdt2">
                           {{ jdtdt2.value }}
                         </td>
                       </tr>
@@ -1177,13 +799,10 @@
                               : "Commercial Invoice"
                           }}
                         </th>
-                        <th
-                          class="text-center"
-                          v-if="
-                            viewData.com_invoice.filter((item) => item.bill_no !== null)
-                              .length > 0
-                          "
-                        >
+                        <th class="text-center" v-if="
+                          viewData.com_invoice.filter((item) => item.bill_no !== null)
+                            .length > 0
+                        ">
                           Bill No
                         </th>
                         <th class="text-center">Date</th>
@@ -1191,18 +810,12 @@
                         <th class="text-center">Rate</th>
                         <th class="text-center">Amount (USD)</th>
                       </tr>
-                      <tr
-                        v-for="(invoiceInformation, i) in viewData.com_invoice"
-                        :key="i"
-                      >
+                      <tr v-for="(invoiceInformation, i) in viewData.com_invoice" :key="i">
                         <td class="text-center">{{ invoiceInformation.invoice_no }}</td>
-                        <td
-                          class="text-center"
-                          v-if="
-                            viewData.com_invoice.filter((item) => item.bill_no !== null)
-                              .length > 0
-                          "
-                        >
+                        <td class="text-center" v-if="
+                          viewData.com_invoice.filter((item) => item.bill_no !== null)
+                            .length > 0
+                        ">
                           {{ invoiceInformation.bill_no }}
                         </td>
                         <td class="text-center">{{ invoiceInformation.invoice_date }}</td>
@@ -1211,15 +824,11 @@
                         <td class="text-right">{{ invoiceInformation.dollar_amount }}</td>
                       </tr>
                       <tr>
-                        <td
-                          :colspan="
-                            viewData.com_invoice.filter((item) => item.bill_no !== null)
-                              .length > 0
-                              ? 3
-                              : 2
-                          "
-                          class="text-right"
-                        >
+                        <td :colspan="viewData.com_invoice.filter((item) => item.bill_no !== null)
+                            .length > 0
+                            ? 3
+                            : 2
+                          " class="text-right">
                           <b>Total</b>
                         </td>
                         <td class="text-right">
@@ -1248,12 +857,7 @@
                       <td colspan="2">
                         <b>Files : </b>
                         <li v-for="(file, i) in viewData.bill_receive_file" :key="i">
-                          <a
-                            :href="file.file_path"
-                            class="link-success"
-                            target="_blank"
-                            >{{ file.file_name }}</a
-                          >
+                          <a :href="file.file_path" class="link-success" target="_blank">{{ file.file_name }}</a>
                           <br />
                         </li>
                       </td>
@@ -1263,37 +867,17 @@
               </div>
             </div>
             <div class="modal-footer text-right">
-              <a
-                data-toggle="tooltip"
-                data-dismiss="modal"
-                data-placement="top"
-                title=""
-                data-original-title="Back"
-                class="btn btn-danger btn-sm"
-                @click="viewDialog = false"
-                >Close</a
-              >
+              <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                class="btn btn-danger btn-sm" @click="viewDialog = false">Close</a>
             </div>
           </form>
         </div>
       </div>
     </div>
     <!-- End :: Add  View Dialog Modal -->
-    <InsuranceSubmissionReport
-      v-if="insuranceView"
-      :item="viewData"
-      @hideModal="insuranceView = false"
-    />
-    <CNFChargeExportReport
-      v-if="CNFChargeExportView"
-      :item="viewData"
-      @hideModal="CNFChargeExportView = false"
-    />
-    <CNFChargeImportReport
-      v-if="CNFChargeImportView"
-      :item="viewData"
-      @hideModal="CNFChargeImportView = false"
-    />
+    <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
+    <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
+    <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
   </div>
 </template>
 <script>
@@ -1536,6 +1120,7 @@ export default {
           buyer_id: "",
           season: "",
           supplier_id: "",
+          local_supplier_id: "",
           req_sc: "",
         },
       },
@@ -1627,6 +1212,9 @@ export default {
     "options.filter.supplier_id": function () {
       this.getListData();
     },
+    "options.filter.local_supplier_id": function () {
+            this.getListData();
+        },
     "options.filter.to_date": function () {
       if (this.options.filter.from_date && this.options.filter.to_date) {
         if (
@@ -1898,11 +1486,13 @@ export default {
   white-space: nowrap;
   vertical-align: top !important;
 }
+
 .v-tag-custom-style .vue-tags-input .ti-input {
   width: 102% !important;
   border-radius: 6px !important;
   height: auto !important;
 }
+
 .vs__search,
 .vs__search:focus {
   -webkit-appearance: none;
@@ -1924,6 +1514,7 @@ export default {
   z-index: 1;
   height: 20px;
 }
+
 .modal-main-containers {
   height: 238px;
   overflow: auto;
@@ -1956,6 +1547,7 @@ export default {
   border-radius: 20px !important;
   padding-left: 30px !important;
 }
+
 .custom-input-div {
   border: 1px solid #d7dbda;
   border-radius: 5px;

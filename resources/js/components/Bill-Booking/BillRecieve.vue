@@ -73,6 +73,15 @@
                                                         <label for="sup_group">Supplier</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-md-3 pb-0">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                        <v-select v-model="options.filter.local_supplier_index" :options="local_supplier_list" id="sup_id"
+                                                                label="name" :reduce="(sup) => sup.id"
+                                                                placeholder="Select Please...">
+                                                        </v-select>
+                                                        <label for="sup_id">Local Supplier</label>
+                                                    </div>
+                                                </div>
                                         </template>
                                 </template>
                                 <div class="col-md-2 pb-0">
@@ -604,7 +613,7 @@
                                     <template v-if="supplierType === null || supplierType === 'regular'">
                                         <div class="col-md-3 pr-1" style="position:relative;">
                                             <!-- Toggle buttons above the dropdown -->
-                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                            <div style="position:absolute;top:-10px;right:10px;z-index:10;display:flex;gap:10px;">
                                                 <a @click="toggleSupplierType('local')" class="text-success" style="cursor:pointer;font-size:12px;">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? '' : 'Local'}}</a>
                                                 <a @click="toggleSupplierType('others')" class="text-success" style="cursor:pointer;font-size:12px;">{{[9,10].includes(parseInt(fields.bill_receive_type)) ? '' : 'Others'}}</a>
                                             </div>
@@ -622,7 +631,7 @@
                                     <template v-else-if="supplierType === 'local'">
                                         <div class="col-md-3 pr-1">
                                             <!-- Toggle buttons above the input -->
-                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                            <div style="position:absolute;top:-10px;right:10px;z-index:10;display:flex;gap:10px;">
                                                 <a @click="toggleSupplierType('regular')" class="text-success" style="cursor:pointer;font-size:12px;">Regular</a>
                                                 <a @click="toggleSupplierType('others')" class="text-success" style="cursor:pointer;font-size:12px;">Others</a>
                                             </div>
@@ -640,7 +649,7 @@
                                     <template v-else-if="supplierType === 'others'">
                                         <div class="col-md-3 pr-1">
                                             <!-- Toggle buttons above the input -->
-                                            <div style="position:absolute;top:-20px;right:10px;z-index:10;display:flex;gap:10px;">
+                                            <div style="position:absolute;top:-10px;right:10px;z-index:10;display:flex;gap:10px;">
                                                 <a @click="toggleSupplierType('regular')" class="text-success" style="cursor:pointer;font-size:12px;">Regular</a>
                                                 <a @click="toggleSupplierType('local')" class="text-success" style="cursor:pointer;font-size:12px;">Local</a>
                                             </div>
@@ -1807,6 +1816,7 @@ export default {
                     tr_supplier_id:'',
                     other_supplier_id:'',
                     supplier_index:'',
+                    local_supplier_index:'',
                     billStatus:'',
                 },
             },
@@ -1899,6 +1909,23 @@ export default {
                 this.getDataLoad();
             }
         },
+        "options.filter.local_supplier_index": function () {
+            this.options.filter.local_supplier_id = this.local_supplier_list.find(item => parseInt(item.id) === this.options.filter.local_supplier_index)?.sup_id;
+            if(this.options.filter.local_supplier_id)
+            {
+                this.getDataLoad();
+            }
+        },
+        "options.filter.from_date": function () {
+            if (this.options.filter.from_date && this.options.filter.to_date) {
+                if (Date.parse(this.options.filter.from_date) > Date.parse(this.options.filter.to_date)) {
+                    $.notify("The to date must be greater than or equal from date", "error");
+                    this.options.filter.to_date = this.options.filter.from_date;
+                } else {
+                    this.getDataLoad();
+                }
+            }
+        },
         "options.filter.to_date": function () {
 
             if (this.options.filter.from_date && this.options.filter.to_date) {
@@ -1972,6 +1999,13 @@ export default {
             let i = 1;
             const suppliers = this.attributes.supplier.map(item => ({
                 id: i++,name:item.name,sup_group:item.sup_group
+            }));
+            return suppliers;
+        },
+        local_supplier_list() {
+            let i = 1;
+            const suppliers = this.attributes.local_supplier.map(item => ({
+                id: i++,name:item.name, sup_id:item.id
             }));
             return suppliers;
         },

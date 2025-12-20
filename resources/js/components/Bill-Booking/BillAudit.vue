@@ -69,6 +69,15 @@
                                                 <label for="sup_group">Supplier</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-3 pb-0">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                        <v-select v-model="options.filter.local_supplier_index" :options="local_supplier_list" id="sup_id"
+                                                                label="name" :reduce="(sup) => sup.id"
+                                                                placeholder="Select Please...">
+                                                        </v-select>
+                                                        <label for="sup_id">Local Supplier</label>
+                                                    </div>
+                                                </div>
                                 </template>
                         </template>
                         <div class="col-md-3 pb-0">
@@ -1132,6 +1141,7 @@ import BillCardAudit from "./BillCardAudit.vue";
                         tr_supplier_id:'',
                         other_supplier_id:'',
                         supplier_index:'',
+                        local_supplier_index:'',
                         from_audit_date:'',
                         to_audit_date:'',
                     },
@@ -1165,6 +1175,13 @@ import BillCardAudit from "./BillCardAudit.vue";
                 }));
                 return suppliers;
             },
+            local_supplier_list() {
+                let i = 1;
+                const suppliers = this.attributes.local_supplier.map(item => ({
+                    id: i++,name:item.name, sup_id:item.id
+                }));
+                return suppliers;
+            }
         },
         watch: {
             "options.request.per_page": function () {
@@ -1197,6 +1214,13 @@ import BillCardAudit from "./BillCardAudit.vue";
             "options.filter.supplier_index": function () {
                 this.options.filter.other_supplier_id = this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.sup_group;
                 if(this.options.filter.other_supplier_id)
+                {
+                    this.getListData();
+                }
+            },
+            "options.filter.local_supplier_index": function () {
+                this.options.filter.local_supplier_id = this.local_supplier_list.find(item => parseInt(item.id) === this.options.filter.local_supplier_index)?.sup_id;
+                if(this.options.filter.local_supplier_id)
                 {
                     this.getListData();
                 }

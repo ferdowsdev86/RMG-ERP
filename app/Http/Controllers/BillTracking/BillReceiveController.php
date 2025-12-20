@@ -156,6 +156,12 @@ class BillReceiveController extends Controller
         $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
 
         $data['supplier'] = $suppliers;
+        $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
@@ -292,6 +298,9 @@ class BillReceiveController extends Controller
             if(isset($supplier_explode[1])){
                 $q->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
             }
+        })
+        ->when(isset($request->local_supplier_id) && !empty($request->local_supplier_id),function($q) use ($request){
+            $q->where('local_supplier_id',$request->local_supplier_id);            
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->where('unit_id',$request->unit_id);

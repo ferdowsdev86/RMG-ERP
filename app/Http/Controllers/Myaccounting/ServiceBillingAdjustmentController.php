@@ -148,6 +148,12 @@ class ServiceBillingAdjustmentController extends BaseController{
         $data['cost_centers'] = unitWiseCostCenters(0,'yes');
         $data['sub_cost_centers'] = unitWiseCostCenters(0,'no');
         $data['suppliers'] = $suppliers;
+        $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
+        ->select('ls.id', 'ls.name') // add more columns if needed
+        ->whereNull('ls.deleted_at') // if soft delete exists
+        ->where('ls.status', 1)
+        ->orderBy('ls.name')
+        ->get();
         $data['random_code'] = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid();
         return view('accounting.backend.pages.service-bill-adjustment.index', compact('data'));
 
@@ -273,6 +279,11 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $supplier_explode = explode('_',$request->supplier_id);
                 $u->where([['supplier_id',$supplier_explode[0]],['supplier_type',self::SUPPLIER_TYPE[$supplier_explode[1]]]]);
             });
+        })
+        ->when(isset($request->local_supplier_id) && !empty($request->local_supplier_id),function($q) use ($request){
+            $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
+                $u->where('local_supplier_id',$request->local_supplier_id); 
+            });            
         })
         ->when(isset($request->department_id) && !empty($request->department_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){

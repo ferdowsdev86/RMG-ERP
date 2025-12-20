@@ -27,6 +27,14 @@
               </div>
             </div>
             <div class="col-md-3 pb-0">
+              <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                <v-select v-model="options.filter.local_supplier_index" :options="local_supplier_list" id="sup_id"
+                  label="name" :reduce="(sup) => sup.id" placeholder="Select Please...">
+                </v-select>
+                <label for="sup_id">Local Supplier</label>
+              </div>
+            </div>
+            <div class="col-md-3 pb-0">
               <div class="form-group has-float-label" style="margin-bottom: 0px">
                 <v-select v-model="options.filter.department_id" :options="attributes.departments"
                   label="hr_department_name" :reduce="(department) => department.hr_department_id"
@@ -204,9 +212,9 @@
                           </div>
                         </td>
                         <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) ||
-                            ['sent_date', 'approved_date'].includes(column.key)
-                            ? 'nowrap'
-                            : 'normal'
+                          ['sent_date', 'approved_date'].includes(column.key)
+                          ? 'nowrap'
+                          : 'normal'
                           }`" v-for="(column, column_index) in options.columns" :key="column_index">
                           <template v-if="column.type === 'sl'">
                             {{ parseInt(options.meta.from) + (parseInt(row_index) + 1) }}
@@ -399,9 +407,9 @@
                             <a v-if="row.subject.file_path" type="button"
                               class="btn btn-xs text-white article-update btn-success hidden-print" target="_blank"
                               :href="row.subject.file_path
-                                  ? '/accounting/billReceive/zipDownload/' +
-                                  row.subject.id
-                                  : '#'
+                                ? '/accounting/billReceive/zipDownload/' +
+                                row.subject.id
+                                : '#'
                                 ">
                               <i class="ace-icon fa fa-download bigger-120"></i>
                             </a>
@@ -453,16 +461,16 @@
                     </template>
 
                     <li class="page-item" :class="options.meta.last_page === options.meta.current_page
-                        ? 'disabled'
-                        : ''
+                      ? 'disabled'
+                      : ''
                       ">
                       <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
                         <i class="las la-angle-right"></i>
                       </a>
                     </li>
                     <li class="page-item" :class="options.meta.last_page === options.meta.current_page
-                        ? 'disabled'
-                        : ''
+                      ? 'disabled'
+                      : ''
                       ">
                       <a class="page-link" @click.prevent="getListData(options.links.last)">
                         Last <i class="las la-angle-double-right"></i>
@@ -916,7 +924,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" class="form-control text-right" v-model="fieldsConfirm.amount"
                                   min="0" disabled />
                               </div>
@@ -932,7 +940,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" @input="calculateTotalBill" class="form-control text-right"
                                   placeholder="VAT" v-model="fieldsConfirm.vat_amount"
                                   v-if="this.fieldsConfirm.compliance_status === 1" :disabled="true" />
@@ -947,7 +955,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" class="form-control text-right" placeholder="TAX"
                                   v-model="fieldsConfirm.tax_percentage"
                                   v-if="this.fieldsConfirm.compliance_status === 1" :disabled="true" />
@@ -963,7 +971,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" @input="getTaxAmount" class="form-control text-right"
                                   placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount"
                                   v-if="this.fieldsConfirm.compliance_status === 1" :disabled="true" />
@@ -982,7 +990,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" class="form-control text-right" placeholder="Paid"
                                   v-model="fieldsConfirm.amount_paid" disabled />
                               </div>
@@ -1159,7 +1167,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" class="form-control text-right" v-model="fieldsConfirm.cnf_charges"
                                   min="0" disabled />
                               </div>
@@ -1176,7 +1184,7 @@
                               <div style="display: flex; align-items: center">
                                 <b class="mr-3">{{
                                   fieldsConfirm.currency.currency_name
-                                  }}</b>
+                                }}</b>
                                 <input type="number" class="form-control text-right" placeholder="Paid"
                                   v-model="fieldsConfirm.cnf_amount_paid" disabled />
                               </div>
@@ -1554,9 +1562,9 @@
                       </tr>
                       <tr>
                         <td :colspan="viewData.com_invoice.filter((item) => item.bill_no !== null)
-                            .length > 0
-                            ? 3
-                            : 2
+                          .length > 0
+                          ? 3
+                          : 2
                           " class="text-right">
                           <b>Total</b>
                         </td>
@@ -1914,6 +1922,7 @@ export default {
           max_amount: "",
           amount: "",
           supplier_index: "",
+          local_supplier_index: "",
           supplier_id: "",
           expense: false,
         },
@@ -2063,6 +2072,14 @@ export default {
         this.getListData();
       }
     },
+    "options.filter.local_supplier_index": function () {
+      this.options.filter.local_supplier_id = this.local_supplier_list.find(
+        (item) => parseInt(item.id) === this.options.filter.local_supplier_index
+      )?.sup_id;
+      if (this.options.filter.local_supplier_id) {
+        this.getListData();
+      }
+    },
   },
   computed: {
     filterAmount: {
@@ -2089,6 +2106,13 @@ export default {
       }));
       return suppliers;
     },
+    local_supplier_list() {
+            let i = 1;
+            const suppliers = this.attributes.local_supplier.map(item => ({
+                id: i++,name:item.name, sup_id:item.id
+            }));
+            return suppliers;
+        },
   },
   methods: {
     onSearch(search, loading) {

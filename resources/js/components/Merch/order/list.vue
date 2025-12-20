@@ -760,6 +760,27 @@
                         </div>
                     </div>
                 </div>
+                <!-- order lock/unlock -->
+                <div class="modal fade apps-modal unlock-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                  <div class="modal-dialog modal-dialog-centered" role="document">
+                      <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;border-radius: 10px;min-height: 100px;">
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                          <div class="content-area p-4">
+                              <div class="col-md-12 text-center">
+                                <h5 class="font-weight-bold">Are you sure to unlock this ({{ lock_unlock_info.order_code }}) order</h5>
+                              </div>
+                              <hr>
+                              <div class="submit-invoice invoice-save-btn text-center">
+                                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button>
+                                <button type="button" @click="unlockOrder" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button>
+                              </div>
+
+                            </form>
+                          </div>
+
+                      </div>
+                  </div>
+                </div>
             </div>
         </template>
     </div>
@@ -820,6 +841,10 @@ export default {
                 style_list: [],
                 order: {},
                 style: {}
+            },
+            lock_unlock_info:{
+                order_id: null,
+                order_code: null
             },
             order_summary:{
                 loader: false,
@@ -972,7 +997,7 @@ export default {
                     isVisible: true,
                     isFilter: false,
                     orderable: false,
-                    textAlign: 'center',
+                    textAlign: 'left',
                 },
                 {
                     title: "Mill",
@@ -1188,7 +1213,7 @@ export default {
                             icon: "fa-lock",
                             action: this.showUnlockOrderModal,
                             disabled: row => {
-                                if (row.po_qty > 0 && row.costing_status == '1') {
+                                if ((row.po_qty > 0 && row.costing_status == '1') || row.costing_status == '0') {
                                     return true;
                                 } else {
                                     return false;
@@ -1357,12 +1382,11 @@ export default {
         },
         showUnlockOrderModal(data, k)
         {
-            this.selectedOrderID = data.order_id;
-            $('#orderID').text(data.order_id);
-            $('#unlock_order_id').val(data.order_id);
+            this.lock_unlock_info.order_code = data.order_code;
+            this.lock_unlock_info.order_id = data.order_id;
             $('.unlock-modal').modal({
                 keyboard: false,
-                    backdrop: 'static',
+                backdrop: 'static',
             });
         },
         userHasRole(role) {
@@ -1371,25 +1395,42 @@ export default {
         navigateTo(route) {
              window.location.href = `/${route}`; // Navigates to the specified URL
         },
-        unlockOrder() {
-            if($('#unlock_order_id').val())
-            {
-                $.ajax({
-                    url: "{{ url('merch/orders/unlock-order') }}/"+$('#unlock_order_id').val(),
-                    type: "GET",
-                    success: function(response){
-                        if(response.status == 'success')
-                        {
-                            this.selectedOrderID = "";
-                            $('#orderID').text('');
-                            $('#unlock_order_id').val('');
-                            $('.unlock-modal').modal('hide');
-                            dt.ajax.reload(null, false);
-                        }
-                        $.notify(response.message,response.status);
-                    }
-                });
+        async unlockOrder() {
+          try {
+            const orderId = this.lock_unlock_info.order_id;
+
+            const response = await axios.get(
+              `${this.base_url}/merch/orders/unlock-order/${orderId}`
+            );
+
+            $.notify(response.data.message, response.data.status);
+
+            if (response.data.status === 'success') {
+
+              // update datatable row
+              const child = this.$refs.inside;
+              if (child?.options?.responseData) {
+                const idx = child.options.responseData.findIndex(
+                  i => i.order_id === orderId
+                );
+                if (idx !== -1) {
+                  child.options.responseData[idx].costing_status = 0;
+                }
+              }
+
+              // reset info AFTER update
+              this.lock_unlock_info = {
+                order_id: null,
+                order_code: null
+              };
+
+              $('.unlock-modal').modal('hide');
             }
+
+          } catch (error) {
+            console.error(error);
+            $.notify('Something went wrong', 'error');
+          }
         },
         renderCostingStatus(row) {
             let costingStatus = "";

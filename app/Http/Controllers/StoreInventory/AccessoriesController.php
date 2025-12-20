@@ -478,4 +478,21 @@ class AccessoriesController extends Controller
     {
         //
     }
+
+    public function acc_po_search(Request $request)
+    {
+        $buyerId = DB::table('mbm_store_inventory.gate_in as g')
+                        ->where('g.id', $request->gate_in)
+                        ->value('g.mr_buyer_b_id');  // Returns single b_id or null if not found
+
+        $data = DB::table('mr_purchase_order as p')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                    ->leftJoin('mr_buyer as b', 'b.b_id', 'o.mr_buyer_b_id')
+                    ->where('p.po_no', 'LIKE', "%{$request->search_text}%")
+                    ->where('b.b_id', $buyerId)
+                    ->where('p.export_qty', 0)
+                    ->select('p.po_id as value', 'p.po_no as label')->get();
+
+        return response()->json($data);
+    }
 }

@@ -157,6 +157,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('fabric-grn/{id}', 'FabricInitialInventoryController@fabric_grn');
 
     Route::group(['prefix' => 'initial_inventory','name' => 'initial.inventory'], function () {
+        Route::get('/acc-po-search', 'AccessoriesController@acc_po_search');
         // Route::get('/po-search', 'InitialInventoryController@getPoList');
         Route::get('/initial-inventory-accessories-attributes', 'InitialInventoryController@accessAttributes');
         Route::get('/export-csv', 'InitialInventoryController@exportCsv');

@@ -524,6 +524,11 @@ class InitialInventoryController extends Controller
         return view('store_inventory.common-print', compact('query', 'columns'));
     }
 
+    public function getPoList(Request $request)
+    {
+        dd($request->all());
+    }
+
     public function store(Request $request)
     {
         $data['status'] = 'error';
@@ -574,6 +579,7 @@ class InitialInventoryController extends Controller
                                 'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
                                 'bom_type' => $pi_details['bom_type'], 
                                 'bin_id' => $pi_details['bin_id'],
+                                'po_source' => $pi_details['po_source'], 
                                 'clr_source' => $pi_details['clr_source'], 
                                 'unit_id' => $gateIn->unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
@@ -738,6 +744,7 @@ class InitialInventoryController extends Controller
                                 'mr_order_bom_costing_booking_id' => $pi_details['bom_id'], 
                                 'bom_type' => $pi_details['bom_type'], 
                                 'bin_id' => $pi_details['bin_id'], 
+                                'po_source' => $pi_details['po_source'], 
                                 'clr_source' => $pi_details['clr_source'], 
                                 'unit_id' => $gateIn->unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
@@ -1170,7 +1177,7 @@ class InitialInventoryController extends Controller
         ->join('mr_cat_item as i','i.id','gid.mr_cat_item_id')
         ->where('gid.gate_in_id',$gate_id)
         ->selectRaw("gid.id as gi_details_id,pi.id as pi_id,pi.pi_no,pi.total_pi_qty,cpd.id as pi_details_id,gid.order_id,gid.mr_order_bom_costing_booking_id as bom_id,o.order_code,gid.stl_id,
-        gid.mr_cat_item_id,gid.clr_id,gid.art_id,null as size_id,gid.pi_uom_id as uom_id,gid.pi_qty,gid.bom_type,gid.depends_on,i.item_name,gid.clr_source,
+        gid.mr_cat_item_id,gid.clr_id,gid.art_id,null as size_id,gid.pi_uom_id as uom_id,gid.pi_qty,gid.bom_type,gid.depends_on,i.item_name,gid.clr_source,gid.po_source,
         CONCAT_WS('_',gid.order_id,gid.mr_cat_item_id) as order_item,pi.mr_supplier_sup_id as sup_id,gid.receive_qty,gid.garment_qty,gid.consumption,gid.bin_id")
         ->get();
 
@@ -1244,6 +1251,14 @@ class InitialInventoryController extends Controller
                     'brand' => $sizeDetailsCollection->where('brand', '>', 0)->count() > 0,
                     'tex_id' => $sizeDetailsCollection->where('tex_id', '>', 0)->count() > 0,
                 ];
+
+                $poList = DB::table('mr_purchase_order as p')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                    ->leftJoin('mr_buyer as b', 'b.b_id', 'o.mr_buyer_b_id')
+                    ->whereIn('p.po_id', collect($sizeDetails)->pluck('po_id')->unique()->filter()->toArray())
+                    ->where('p.export_qty', 0)
+                    ->select('p.po_id as value', 'p.po_no as label')->get();
+
                 return [
                     'gi_details_id' => $gi_details_id,
                     'pi_details_id' => $order_item->pi_details_id,
@@ -1266,6 +1281,8 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (int) $order_item->uom_id,
                     'receive_qty' => $order_item->receive_qty,
                     'bin_id' => $order_item->bin_id,
+                    'po_list' => $poList,
+                    'po_source' => (int) $order_item->po_source,
                     'clr_source' => (int) $order_item->clr_source,
                     'size_details' => $sizeDetails,
                     'columns' => array_map(function ($column) use ($visibilityConditions) {
@@ -1403,6 +1420,8 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (in_array($order_item->item_name,['Zipper', 'Hidden Zipper','Drawcord','Draw Cord']) ? 7 : (int) $order_item->uom),
                     'receive_qty' => 0,
                     'bin_id' => null,
+                    'po_list' => [],
+                    'po_source' => 1,
                     'clr_source' => 1,//1=PO Color,2=All Color
                     'size_details' => $sizeDetails,
                     'columns' => array_map(function ($column) use ($visibilityConditions) {
@@ -1502,6 +1521,8 @@ class InitialInventoryController extends Controller
                     'uom_id' => in_array($order_item->item_name,['Thread', 'D-CORE']) ? 8 : (in_array($order_item->item_name,['Zipper', 'Hidden Zipper','Drawcord','Draw Cord']) ? 7 : (int) $order_item->uom_id),
                     'receive_qty' => $order_item->receive_qty,
                     'bin_id' => null,
+                    'po_list' => [],
+                    'po_source' => 1,
                     'clr_source' => 1,//1=PO Color,2=All Color
                     'size_details' => collect($o)->values()->toArray(),
                     'columns' => array_map(function ($column) use ($visibilityConditions) {

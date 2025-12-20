@@ -1746,7 +1746,8 @@ export default {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
                         $('#order-edit-modal').modal('hide');
-                        this.$refs.inside.reset();
+                        window.location.href = response.data.url;
+                        // this.$refs.inside.reset();
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }

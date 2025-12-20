@@ -788,9 +788,7 @@ class OrderController extends Controller
             return response()->json([
                 'type' => 'success',
                 'message' => 'Order Copy Successfully',
-                'url' => $input['order_type'] == '2'
-                    ? url("/merch/order-tracking/create?order_id={$orderId}&type=sample")
-                    : url("/merch/order-costing/{$orderId}")
+                'url' => url("/merch/order-costing/{$orderId}")
             ]);
 
         } catch (\Throwable $e) {

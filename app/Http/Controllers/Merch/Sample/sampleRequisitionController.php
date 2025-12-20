@@ -153,13 +153,13 @@ class sampleRequisitionController extends Controller
     }
 
     public function monthWiseData(Request $request){
-        $monthYear = $request->month_year;   // example: "2025-12"
+        $monthYear = $request->month_year;
 
         if (!$monthYear) {
             return response()->json(['message' => 'month_year required'], 422);
         }
 
-        // Convert "2025-12" → start & end dates
+        // Convert start & end dates
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
         $deliveryReq = DB::table('mr_sample_requisition_stage')
@@ -202,7 +202,8 @@ class sampleRequisitionController extends Controller
                 $join->on('srs.requisition_id', '=', 'msr.req_id');
             });
         $dataQuery->where(function($q) use ($startDate, $endDate, $deliveryReq) {
-            $q->whereBetween('msr.required_date', [$startDate, $endDate]);
+            $q->whereBetween('msr.required_date', [$startDate, $endDate])
+                ->orWhereBetween('srs.action_date', [$startDate, $endDate]);
 
             // OR: requisitions that delivered within the month
             if ($deliveryReq->count() > 0) {
@@ -211,12 +212,12 @@ class sampleRequisitionController extends Controller
         });
             
             // ---- REQUIRED SORTING ----
-        $data = $dataQuery->groupBy('msr.req_id')->orderBy('msr.hr_unit_id', 'asc')
+        $data = $dataQuery->groupBy('msr.req_id', 'msr.required_date', 'srs.action_date')->orderBy('msr.hr_unit_id', 'asc')
             ->orderBy('msr.buyer', 'asc')
             ->orderBy('msr.required_date', 'asc')
             ->get();
 
-        // dd(collect($data)->where('hr_unit_id', 3)->where('required_date', '2025-12-11'));
+        // dd(collect($data)->where('hr_unit_id', 10)->where('required_date', '2025-12-03'));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data

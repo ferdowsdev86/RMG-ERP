@@ -33,7 +33,7 @@
                                <li>
                                    <i class="ace-icon fa fa-home home-icon"></i>
 
-                                   <a href="#">Store Inventory</a>
+                                   <a href="#">Merchandising</a>
                                </li>
                                <li>
                                    <a href="#">{{ $route.meta.title }}</a>

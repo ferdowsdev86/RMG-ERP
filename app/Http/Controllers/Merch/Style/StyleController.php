@@ -42,6 +42,7 @@ use Illuminate\Http\Request;
 use Image;
 use Response;
 use Validator, stdClass;
+use Illuminate\Validation\Rule;
 use App\Notifications\Merch\NotifyWithEmail;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\StoneCategory;
@@ -4402,11 +4403,11 @@ class StyleController extends Controller
             "mr_season_se_id" => $request->se_id,
             "stl_type" => "Development",
         ]);
-        $validator = Validator::make($request->all(), [
+        /*$validator = Validator::make($request->all(), [
             "style_id" => "required",
             "prd_type_id" => "required",
             "gmt_id" => "required",
-            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id,stl_year",
             'ie_unit' => 'required',
         ]);
         if ($validator->fails()) {
@@ -4440,6 +4441,37 @@ class StyleController extends Controller
                         "This Style NO, Season, Year already exists!"
                     );
             }
+        }*/
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'style_id'    => 'required',
+                'prd_type_id' => 'required',
+                'gmt_id'      => 'required',
+                'ie_unit'     => 'required',
+
+                'stl_no' => [
+                    'required',
+                    'max:30',
+                    Rule::unique('mr_style', 'stl_no')
+                        ->where('mr_buyer_b_id', $request->mr_buyer_b_id)
+                        ->where('mr_season_se_id', $request->se_id)
+                        ->where('stl_year', $request->stl_year),
+                ],
+            ],
+            [
+                'stl_no.unique' =>
+                    'This Buyer, Style Reference, Season, and Year combination already exists!',
+                'stl_no.required' => 'Style Reference is required.',
+                'stl_no.max'      => 'Style Reference may not be greater than 30 characters.',
+            ]
+        );
+
+        if ($validator->fails()) {
+            return back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with('error', 'Incorrect input!');
         }
         DB::beginTransaction();
         try {

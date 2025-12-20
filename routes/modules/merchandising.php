@@ -1276,6 +1276,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
     Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
     Route::post('/requisition/sample-save', 'sampleRequisitionController@sampleSave');
+    Route::get('/requisition/sample-delete/{id}', 'sampleRequisitionController@sampleDelete');
     Route::post('/requisition/update', 'sampleRequisitionController@requisitionUpdate');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');
     Route::get('/get-requisition-details/{req_no}', 'sampleRequisitionController@getRequisitionDetails');

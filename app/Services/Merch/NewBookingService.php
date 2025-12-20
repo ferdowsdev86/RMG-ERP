@@ -31,6 +31,7 @@ class NewBookingService
     private $booking_items = [];
     private $size_measurements = [];
     private $articles = [];
+    private $clrIds = [];
     private $texes = [];
     private $brands = [];
     private $shades = [];
@@ -62,13 +63,41 @@ class NewBookingService
             WHEN o.order_type = "3" THEN "Bulk & Sample"
             WHEN o.order_type = "5" THEN "SMS" END) as order_type_data'),'s.stl_id', 's.stl_no','s.stl_product_name', 'sc.lc_contract_no','c.uom as costing_uom','c.consumption','c.extra_percent',
             'o.order_qty as garments_qty','c.precost_req_qty','c.precost_unit_price as unit_price','c.precost_value','c.depends_on','se.se_name','a.composition','a.construction','c.booking_qty as item_booked_qty',
-           DB::raw("ROUND((c.consumption * IFNULL(c.extra_percent,1)) / 100, 4) as extra_qty"),
-        DB::raw("ROUND(((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption, 4) as unit_consumption"),
-        DB::raw("ROUND((((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption) * o.order_qty) as required_qty"),
-        DB::raw("ROUND((((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption) * c.precost_unit_price, 4) as total_price"),
-        DB::raw("ROUND(((((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption) * o.order_qty)*c.precost_unit_price, 2) as total_value"),
-        DB::raw("null as standard_size"),DB::raw("null as standard_price"),DB::raw("null as increase_price"),
-        'c.clr_id','c.size','scat.msubcat_name as sub_category_name','c.zipper_type'
+            DB::raw("ROUND((c.consumption * IFNULL(c.extra_percent,1)) / 100, 4) as extra_qty"),
+            DB::raw("ROUND(((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption, 4) as unit_consumption"),
+            DB::raw("ROUND(
+                CASE 
+                    WHEN i.ref_item = 'thread' AND c.size IS NOT NULL AND c.size > 0
+                        THEN (
+                            (
+                                (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                            ) + c.consumption
+                        ) / c.size  * o.order_qty
+                    ELSE
+                        (
+                            (
+                                (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                            ) + c.consumption
+                        ) * o.order_qty
+                END
+            ) AS required_qty"),
+            DB::raw("ROUND((((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption) * c.precost_unit_price, 4) as total_price"),
+            DB::raw("ROUND((CASE 
+                WHEN i.ref_item = 'thread' AND c.size IS NOT NULL AND c.size > 0
+                    THEN (
+                        (
+                            (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        ) + c.consumption
+                    ) / c.size  * o.order_qty
+                ELSE
+                    (
+                        (
+                            (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        ) + c.consumption
+                    ) * o.order_qty
+            END)*c.precost_unit_price, 2) as total_value"),
+            DB::raw("null as standard_size"),DB::raw("null as standard_price"),DB::raw("null as increase_price"),
+            'c.clr_id','c.size','scat.msubcat_name as sub_category_name','c.zipper_type'
             )
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -97,8 +126,8 @@ class NewBookingService
             $this->thread_library_type    = $request->thread_library_type;
             $this->booking_items          = $request->items;
 
-            $this->bookingLibraryData();//Get Lobrary Data
             $this->bookingPOColorData();//Get PO and Size Data
+            $this->bookingLibraryData();//Get Lobrary Data
             $this->bookingPreviousData();//Get Order Wise Previous Booking Data
             
             //Set Library Data
@@ -291,8 +320,8 @@ class NewBookingService
             CONCAT_WS('_',po.po_no,cnt.cnt_id,clr.clr_name)  as po_no_cnt_id_clr_name")
             ->whereIn('po.mr_order_entry_order_id', $orderIds)
             ->get();
-
-        $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique();
+        $clrIds = collect($purchaseOrder)->pluck('clr_id')->unique()->toArray();
+        $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique()->toArray();
         $this->orderWisePOData = collect($purchaseOrder)->groupBy('order_id', true)->toArray();
         $this->poWiseSizeData = DB::table('mr_po_size_qty as psq')
             ->join('mr_product_size as s','psq.mr_product_size_id','s.id')
@@ -304,9 +333,11 @@ class NewBookingService
         ->whereIn('sc.stl_id',$styleIds)
         ->selectRaw("sc.stl_id,sc.clr_id,clr.clr_name,clr.clr_addt_name,
         CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,'0' as po_qty,null as po_no,null as po_id")
-        ->get()
-        ->groupBy('stl_id')
-        ->toArray();
+        ->get();
+       
+        $this->clrIds = array_unique(array_merge($clrIds,collect($this->styleWiseColorData)->pluck('clr_id')->unique()->toArray()));
+
+        $this->styleWiseColorData = collect($this->styleWiseColorData)->groupBy('stl_id')->toArray();
         $this->styleWiseSizeData = DB::table('mr_stl_size_group as sg')
         ->join('mr_product_size as s','sg.mr_product_size_group_id','s.mr_product_size_group_id')
         ->whereIn('sg.mr_style_stl_id',$styleIds)
@@ -338,29 +369,33 @@ class NewBookingService
 
              if($this->thread_library_type == 1)
             {
+
                 $this->color_shades_library = DB::table('thread_tex_consumption_master as bd')
                     ->select('bd.id','bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks', 'ss.shade_name',
-                    DB::raw("CONCAT_WS(bd.clr_id,bd.type) as clr_type"),
-                    DB::raw("CONCAT_WS(bd.shade_id,bd.remarks) as shade_remarks")
+                    DB::raw("CONCAT_WS('_',bd.clr_id,bd.type) as clr_type"),
+                    DB::raw("CONCAT_WS('_',bd.shade_id,bd.remarks) as shade_remarks")
                     )
                     ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
+                    ->whereIn('bd.clr_id', $this->clrIds)
                     ->where('ss.supplier_id', $this->supplier_id)
                     ->whereNull('bd.deleted_at')
                     ->orderBy('bd.id', 'asc')
                     ->get();
+                $color_shades_texes = [];
                 if(!collect($this->color_shades_library)->isEmpty())
                 {
                     $color_shades_texes = DB::table('thread_tex_consumption_child')
                     ->select('t_t_c_master_id', 'tex_id', 'consumption as unit_consumption', 'brand_id as brand')
-                    ->where('t_t_c_master_id', $this->supplier_id)
-                    ->whereNull('deleted_at',collect($this->color_shades_library)->pluck('id')->toArray())
+                    ->whereIn('t_t_c_master_id', collect($this->color_shades_library)->pluck('id')->toArray())
+                    ->whereNull('deleted_at')
                     ->get()
                     ->groupBy('t_t_c_master_id');
                 }
+              
                 $this->color_shades_library = collect($this->color_shades_library)->map(function($q) use ($color_shades_texes){
                     $q->texes = $color_shades_texes[$q->id] ?? [];
                     return $q;
-                })->groupBy('clr_type');
+                })->groupBy('clr_type');//group clr_type is (color id '_' 1=common/2=additional type)
             }elseif($this->thread_library_type == 3){
                 $stl_ids = collect($this->booking_items)->pluck('stl_id')->unique()->toArray();
                 $this->style_thread_library = DB::table('thread_style_wise_suppliers as tsws')
@@ -391,6 +426,7 @@ class NewBookingService
         }
         $tex_type = $item['mr_cat_item_id'] == 632 ? 'D-CORE' : 'Thread';
         $texes  =  collect($this->texes)->filter(fn($q) => $q->tex_type == $tex_type)->values()->keyBy('id');
+        dd($color_data);
         $data['values'] = $color_data->map(function($clr) use ($item,$texes){
            
             $clr_data = [];

@@ -1699,7 +1699,8 @@ class ShadeShrinkageController extends Controller
                             ->select("br.br_name")
                             ->leftJoin("mr_brand as br", "br.br_id", "o.mr_brand_br_id")
                             ->where('o.order_code', $order)
-                            ->first()->br_name;
+                            ->first();
+                $brand = $brand->br_name ?? null;
                 $styles = $data['inspection_data']->pluck('stl_no')->unique()->sort()->implode(', ');
                 $color = $data['clr_name'];
                 $supplier = $data['gate']->supplier_name;

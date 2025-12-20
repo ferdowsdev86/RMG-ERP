@@ -153,13 +153,13 @@ class sampleRequisitionController extends Controller
     }
 
     public function monthWiseData(Request $request){
-        $monthYear = $request->month_year;   // example: "2025-12"
+        $monthYear = $request->month_year;
 
         if (!$monthYear) {
             return response()->json(['message' => 'month_year required'], 422);
         }
 
-        // Convert "2025-12" → start & end dates
+        // Convert start & end dates
         $startDate = $monthYear . '-01';
         $endDate   = date("Y-m-t", strtotime($startDate));  // last day of month
         $deliveryReq = DB::table('mr_sample_requisition_stage')
@@ -202,7 +202,8 @@ class sampleRequisitionController extends Controller
                 $join->on('srs.requisition_id', '=', 'msr.req_id');
             });
         $dataQuery->where(function($q) use ($startDate, $endDate, $deliveryReq) {
-            $q->whereBetween('msr.required_date', [$startDate, $endDate]);
+            $q->whereBetween('msr.required_date', [$startDate, $endDate])
+                ->orWhereBetween('srs.action_date', [$startDate, $endDate]);
 
             // OR: requisitions that delivered within the month
             if ($deliveryReq->count() > 0) {
@@ -211,12 +212,12 @@ class sampleRequisitionController extends Controller
         });
             
             // ---- REQUIRED SORTING ----
-        $data = $dataQuery->groupBy('msr.req_id')->orderBy('msr.hr_unit_id', 'asc')
+        $data = $dataQuery->groupBy('msr.req_id', 'msr.required_date', 'srs.action_date')->orderBy('msr.hr_unit_id', 'asc')
             ->orderBy('msr.buyer', 'asc')
             ->orderBy('msr.required_date', 'asc')
             ->get();
 
-        // dd(collect($data)->where('hr_unit_id', 3)->where('required_date', '2025-12-11'));
+        // dd(collect($data)->where('hr_unit_id', 10)->where('required_date', '2025-12-03'));
         return response()->json([
             'month' => $monthYear,
             'data'  => $data
@@ -1550,7 +1551,7 @@ class sampleRequisitionController extends Controller
                     });
 
                 $getExisReqId = collect($req['sample_data'])->pluck('req_id')->unique()->filter()->values();
-                $deleteReqIds = array_diff($getDBreq, $getExisReqId);
+                $deleteReqIds = array_diff($getDBreq->toArray(), $getExisReqId->toArray());
                 if(count($deleteReqIds) > 0) {
                     // delete stage
                     DB::table('mr_sample_requisition_stage')
@@ -1632,11 +1633,7 @@ class sampleRequisitionController extends Controller
                         $gmtId = $row['gmt_id']??null;
                     }
                 }
-                if(isset($req->form) && $req->form == 'edit') {
-                    $requisitionDate = $row['requisition_date'];
-                } else {
-                    $requisitionDate = date("Y-m-d");
-                }
+                
                 // if new sample
                 if(isset($row['new_sample']) && $row['new_sample']){
                     $sample = SampleType::updateOrCreate(
@@ -1682,7 +1679,6 @@ class sampleRequisitionController extends Controller
                     "garment_type"      => $gmtId,
                     "season"            => $row['season']??null,
                     "quantity"          => $row['qty']??null,
-                    "requisition_date"  => $requisitionDate,
                     "stl_smv"           => $row['smv']??null,
                     "hr_unit_id"        => $req['unit_id']??null,
                     "sample_types"      => $orderType??null,
@@ -1709,6 +1705,7 @@ class sampleRequisitionController extends Controller
                 } else {
                     $orderData['tracking_status'] = 0;
                     $orderData["entry_user"] = auth()->user()->associate_id;
+                    $orderData["requisition_date"] = date("Y-m-d");
                     $orderData["buyer"] = isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??'');
                     $orderData["log_history"] = SampleRequisition::LOG_HISTORY;
                     $reqData = SampleRequisition::create($orderData);
@@ -1726,7 +1723,7 @@ class sampleRequisitionController extends Controller
                     $dbBomIds = $getDBbomIds[$req->req_id]??null;
                     if($dbBomIds != null) {
                         $bomDataIds = $bomData->pluck('id')->filter()->values();
-                        $deleteBomIds = array_diff($bomDataIds, $dbBomIds);
+                        $deleteBomIds = array_diff($bomDataIds->toArray(), $dbBomIds->toArray());
                         if(count($deleteBomIds) > 0) {
                             DB::table('mr_sample_requisition_bom')
                                 ->whereIn('id', $deleteBomIds)

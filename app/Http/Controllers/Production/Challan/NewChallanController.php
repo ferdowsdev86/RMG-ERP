@@ -119,17 +119,16 @@ class NewChallanController extends Controller
     {
         $data['status'] = 'error';
         try {
-            // dd($request->all());
-            // $po = MrPurchaseOrder::findOrFail($request->po_id);
-            // $po->wash_receive_qty = $request->wash_receive_qty;
-            // $po->wash_delivery_qty = $request->wash_delivery_qty;
-            // if($po->save())
-            // {
-            //     $data['status'] = 'success';
-            //     $data['message'] = 'success';
-            // }else{
-            //     $data['message'] = 'failed';
-            // }
+            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po->wash_receive_qty = $request->wash_receive_qty;
+            $po->wash_delivery_qty = $request->wash_delivery_qty;
+            if($po->save())
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'success';
+            }else{
+                $data['message'] = 'failed';
+            }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }

@@ -32,6 +32,7 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\TransferChallanRoll;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\PurchaseOrder;
 
 class NewChallanController extends Controller
 {
@@ -119,16 +120,16 @@ class NewChallanController extends Controller
         $data['status'] = 'error';
         try {
             // dd($request->all());
-            $po = MrPurchaseOrder::findOrFail($request->po_id);
-            $po->wash_receive_qty = $request->wash_receive_qty;
-            $po->wash_delivery_qty = $request->wash_delivery_qty;
-            if($po->save())
-            {
-                $data['status'] = 'success';
-                $data['message'] = 'success';
-            }else{
-                $data['message'] = 'failed';
-            }
+            // $po = MrPurchaseOrder::findOrFail($request->po_id);
+            // $po->wash_receive_qty = $request->wash_receive_qty;
+            // $po->wash_delivery_qty = $request->wash_delivery_qty;
+            // if($po->save())
+            // {
+            //     $data['status'] = 'success';
+            //     $data['message'] = 'success';
+            // }else{
+            //     $data['message'] = 'failed';
+            // }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
@@ -137,6 +138,49 @@ class NewChallanController extends Controller
 
     public function index()
     {
+//         $po_data = array(
+// 	0 => array('po_id' => '56883', 'reinstone_receive_qty' => '1576', 'reinstone_delivery_qty' => '1535'),
+// 	1 => array('po_id' => '54241', 'reinstone_receive_qty' => '15210', 'reinstone_delivery_qty' => '13900'),
+// 	2 => array('po_id' => '55188', 'reinstone_receive_qty' => '10300', 'reinstone_delivery_qty' => '10148'),
+// 	3 => array('po_id' => '54986', 'reinstone_receive_qty' => '20197', 'reinstone_delivery_qty' => '5114'),
+// 	4 => array('po_id' => '55653', 'reinstone_receive_qty' => '12782', 'reinstone_delivery_qty' => '11133'),
+// 	5 => array('po_id' => '55654', 'reinstone_receive_qty' => '1784', 'reinstone_delivery_qty' => ''),
+// 	6 => array('po_id' => '56823', 'reinstone_receive_qty' => '1014', 'reinstone_delivery_qty' => ''),
+// 	7 => array('po_id' => '56822', 'reinstone_receive_qty' => '2183', 'reinstone_delivery_qty' => ''),
+// 	8 => array('po_id' => '56881', 'reinstone_receive_qty' => '1547', 'reinstone_delivery_qty' => '1546'),
+// 	9 => array('po_id' => '55929', 'reinstone_receive_qty' => '25024', 'reinstone_delivery_qty' => '25024'),
+// 	10 => array('po_id' => '55928', 'reinstone_receive_qty' => '26436', 'reinstone_delivery_qty' => '11315'),
+// 	11 => array('po_id' => '55931', 'reinstone_receive_qty' => '1514', 'reinstone_delivery_qty' => '1480'),
+// 	12 => array('po_id' => '55930', 'reinstone_receive_qty' => '2127', 'reinstone_delivery_qty' => ''),
+// 	13 => array('po_id' => '56880', 'reinstone_receive_qty' => '1524', 'reinstone_delivery_qty' => ''),
+// 	14 => array('po_id' => '56384', 'reinstone_receive_qty' => '1624', 'reinstone_delivery_qty' => ''),
+// 	15 => array('po_id' => '56383', 'reinstone_receive_qty' => '2814', 'reinstone_delivery_qty' => ''),
+// 	16 => array('po_id' => '56424', 'reinstone_receive_qty' => '15200', 'reinstone_delivery_qty' => '100'),
+// 	17 => array('po_id' => '56421', 'reinstone_receive_qty' => '1538', 'reinstone_delivery_qty' => '1525'),
+// 	18 => array('po_id' => '56180', 'reinstone_receive_qty' => '14700', 'reinstone_delivery_qty' => '7608'),
+// 	19 => array('po_id' => '55262', 'reinstone_receive_qty' => '382', 'reinstone_delivery_qty' => ''),
+// 	20 => array('po_id' => '57445', 'reinstone_receive_qty' => '', 'reinstone_delivery_qty' => ''),
+// 	21 => array('po_id' => '57441', 'reinstone_receive_qty' => '1500', 'reinstone_delivery_qty' => ''),
+// 	22 => array('po_id' => '56431', 'reinstone_receive_qty' => '14760', 'reinstone_delivery_qty' => ''),
+// 	23 => array('po_id' => '56429', 'reinstone_receive_qty' => '15530', 'reinstone_delivery_qty' => '1000'),
+// 	24 => array('po_id' => '57455', 'reinstone_receive_qty' => '1570', 'reinstone_delivery_qty' => '20'),
+// 	25 => array('po_id' => '57454', 'reinstone_receive_qty' => '1550', 'reinstone_delivery_qty' => ''),
+// 	26 => array('po_id' => '56339', 'reinstone_receive_qty' => '56', 'reinstone_delivery_qty' => ''),
+// );
+// dd(implode(',',collect($po_data)->pluck('po_id')->toArray()));
+// dd($pos->sum('reinstone_receive_qty'),$pos->sum('reinstone_delivery_qty'));
+// DB::beginTransaction();
+// try {
+//     foreach ($po_data as $po) {
+//         DB::table('mr_purchase_order')->where('po_id',$po['po_id'])->update(['reinstone_receive_qty' => $po['reinstone_receive_qty'],'reinstone_delivery_qty'=>$po['reinstone_delivery_qty']]);
+//     }
+//     DB::commit();
+// } catch (\Throwable $th) {
+//     DB::rollBack();
+//     dd($th->getMessage());
+// }
+
+// dd('ok');
         $data['unit']       = !auth()->user()->hasRole('Super Admin') && !auth()->user()->can("GSL Challan") ? Unit::whereNotIn('hr_unit_id',[5,16])->get() : Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer']      = buyer_4_select();
         $data['items']      = collect(item_by_id())

@@ -278,7 +278,7 @@
                                                                     <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
                                                                     <span v-else>{{ row.subject.supplier_name }}</span>
                                                                 </template>
-                                                                <template v-else-if="row.subject.local_supplier_id">
+                                                                <template v-else-if="row.subject?.local_supplier_id">
                                                                     {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local Supplier)</span>
                                                                 </template>
                                                                 <template v-else>

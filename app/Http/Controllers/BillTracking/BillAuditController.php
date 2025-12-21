@@ -485,7 +485,7 @@ class BillAuditController extends Controller
                 return [
                     'Unit' => optional($row->subject->unit)->hr_unit_short_name,
                     'Bill Type' => optional($row->subject->bill)->bill_type.(isset($row->subject->tr_bill_type) ? ' ('.$row->subject->tr_bill_type->name.')' : '') ?? '',
-                    'Beneficiary' => $row->subject->supplier_name ? $row->subject->supplier_name : ($row->subject->supplier_id ? $this->subject_data($row) : ''),
+                    'Supplier' => $row->subject->supplier_name ? $row->subject->supplier_name : ($row->subject->supplier_id ? $this->subject_data($row) : ''),
                     'Invoice No' => $row->subject->invoice_no,
                     'Invoice Date' => $row->subject->bill_of_date,
                     'Currency' => optional($row->subject->currencyData)->currency_name,

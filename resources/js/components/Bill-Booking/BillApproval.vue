@@ -316,7 +316,7 @@
 
 
                               </template>
-                              <template v-else-if="row.subject.local_supplier_id">
+                              <template v-else-if="row.subject?.local_supplier_id">
                                 {{ row.subject?.local_supplier?.name }} <span class="text-success">(Local
                                   Supplier)</span>
                               </template>

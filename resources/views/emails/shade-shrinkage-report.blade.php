@@ -24,7 +24,7 @@ Thanks & Regards,
 
 <br><br>
 
-**MBM GRPUP ERP SYSTEM**
+**MBM GROUP ERP SYSTEM**
 
 <br><br>
 

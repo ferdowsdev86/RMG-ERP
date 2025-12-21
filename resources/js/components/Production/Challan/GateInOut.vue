@@ -1,5 +1,64 @@
 <template>
   <div>
+    <div class="row">
+        <div class="col-6" v-for="(uData, uk) in unit_data">
+            <div class="iq-card">
+                <div class="iq-card-body">
+                    <div class="row">
+                        <div class="col-3 pr-0">
+                            <h1 class="fwb mt-2">
+                                {{ uk }}
+                            </h1>
+                        </div>
+                        <div class="col-9 p-0">
+                            <div class="row">
+                                <div class="col-6 pr-1 pb-2">
+                                    <div class="btn btn-outline-primary w-100">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="rounded-circle card-icon bg-primary mr-3">
+                                                <i class="las la-chevron-right"></i>
+                                            </div>
+                                            <div class="text-end">
+                                                <h3 class="mb-0 text-primary fwb" style="font-size:35px">{{ numberFormat(uData.sent) }}</h3>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-primary fwb"> Total Gate IN - {{ numberFormat(uData.sent_count) }}</h4>
+                                    </div>
+                                </div>
+                                <div class="col-6 pl-1 pb-2">
+                                    <div class="btn btn-outline-danger w-100">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="rounded-circle card-icon bg-danger mr-3">
+                                                <i class="las la-chevron-left"></i>
+                                            </div>
+                                            <div class="text-end">
+                                                <h3 class="mb-0 text-danger fwb" style="font-size:35px">{{ numberFormat(uData.receive) }}</h3>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-danger fwb text-left"> Total Gate Out - {{ numberFormat(uData.receive_count) }}</h4>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-6 pl-1 pb-2">
+                                    <div class="card bg-danger-subtle ">
+                                        <div class="card-body  ">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <div class="rounded-circle card-icon bg-danger"><i class="las la-chevron-left"></i>
+                                                </div>
+                                                <div class="text-end text-danger">
+                                                    <h3 class="mb-0 text-danger">100</h3>
+                                                    <h4 class="text-danger fwb"> Total Gate Out</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>  
     <div class="iq-accordion career-style mat-style">
       <div class="overlay"></div>
       <div class="iq-card iq-accordion-block mb-3 accordion-active job-card-accordion">
@@ -35,16 +94,17 @@
               <h4>{{ barcode }}</h4>
             </div>
           </div>
+          <div class="row">
+              <div class="col">
+                    <div class="msg">
+                      <h4 class="text-center" :class="msgClass">{{ msg }}</h4>
+                    </div>
+              </div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="iq-card">
-      <div class="iq-card-body">
-        <div class="msg">
-          <h4 class="text-center" :class="msgClass">{{ msg }}</h4>
-        </div>
-      </div>
-    </div>
+    
     <div class="row">
         <div class="col pr-0" v-for="(lists, key) in gate_data">
             <div class="iq-card">
@@ -52,8 +112,8 @@
                     <div class="row">
                         <div class="col">
                             <div class="accordion-title"><h4>Today Gate 
-                                <template v-if="key == 'sent_list'">Sent</template> 
-                                <template v-else>Received</template>
+                                <template v-if="key == 'sent_list'">Sent -  <b class="f-18">{{ numberFormat(lists?.summary?.total_sent_qty) || 0 }} / {{ numberFormat(lists?.summary?.total_sent) || 0 }}</b></template> 
+                                <template v-else>Received -  <b class="f-18">{{ numberFormat(lists?.summary?.total_received_qty) || 0 }} / {{ numberFormat(lists?.summary?.total_received) || 0 }}</b></template>
                             </h4></div>
                         </div>
                     </div>
@@ -79,10 +139,10 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-if="lists.length == 0">
+                            <tr v-if="lists?.data?.length == 0">
                                 <td colspan="5" class="text-center">No challan found!</td>
                             </tr>
-                            <tr v-for="list in lists">
+                            <tr v-for="list in lists.data">
                                 <td>{{ list.challan_no }}</td>
                                 <td>{{ list.challan_date }}</td>
                                 <td class="text-right">{{ list.challan_qty }}</td>
@@ -124,9 +184,10 @@ export default {
           scan_data: {},
           msg: "",
           msgClass: "",
+          unit_data:{},
           gate_data:{
             sent_list:[],
-            received_list:[]
+            received_list:[],
           }
         };
     },
@@ -151,6 +212,36 @@ export default {
         document.removeEventListener("keydown", this.globalKeyHandler);
     },
     methods: {
+        numberFormat (number, decimals, decPoint, thousandsSep) { 
+            number = (number + '').replace(/[^0-9+\-Ee.]/g, '')
+            const n = !isFinite(+number) ? 0 : +number
+            const prec = !isFinite(+decimals) ? 0 : Math.abs(decimals)
+            const sep = (typeof thousandsSep === 'undefined') ? ',' : thousandsSep
+            const dec = (typeof decPoint === 'undefined') ? '.' : decPoint
+            let s = ''
+            const toFixedFix = function (n, prec) {
+              if (('' + n).indexOf('e') === -1) {
+                return +(Math.round(n + 'e+' + prec) + 'e-' + prec)
+              } else {
+                const arr = ('' + n).split('e')
+                let sig = ''
+                if (+arr[1] + prec > 0) {
+                  sig = '+'
+                }
+                return (+(Math.round(+arr[0] + 'e' + sig + (+arr[1] + prec)) + 'e-' + prec)).toFixed(prec)
+              }
+            }
+            // @todo: for IE parseFloat(0.55).toFixed(0) = 0;
+            s = (prec ? toFixedFix(n, prec).toString() : '' + Math.round(n)).split('.')
+            if (s[0].length > 3) {
+              s[0] = s[0].replace(/\B(?=(?:\d{3})+(?!\d))/g, sep)
+            }
+            if ((s[1] || '').length < prec) {
+              s[1] = s[1] || ''
+              s[1] += new Array(prec - s[1].length + 1).join('0')
+            }
+            return s.join(dec)
+        },
         loadData() {
             axios.get(`${this.url}/production/challan/gate-in-out-list`, {
                 params: {unit_id: this.attributes.unit_id}
@@ -158,6 +249,7 @@ export default {
             .then((response) => {
                 if(response.data.type == 'success') {
                     this.gate_data = response.data.values;
+                    this.unit_data = response.data.unit_data;
                 }
             });
         },
@@ -227,5 +319,61 @@ export default {
     }
     .iq-card {
         border-radius: 10px;
+    }
+
+
+    .bg-primary-subtle {
+        background-color: #ceebee !important;
+        color: #089bab;
+    }
+    .bg-warning-subtle {
+        background-color: #fce1d1 !important;
+        color: #765b1a !important;
+    }
+    .bg-danger-subtle {
+        background-color: #fbdddd !important;
+        color: #eb5757;
+    }
+    .bg-info-subtle {
+        background-color: #9eeaf9 !important;
+        color: #089bab;
+    }
+    .bg-success-subtle {
+        background-color: #20c997 !important;
+        color: #089bab;
+    }
+    .bg-dark-subtle {
+        background-color: #4dd2e1 !important;
+        color: #fff;
+    }
+    .bg-light-subtle {
+        background-color: #70afee !important;
+        color: #fff;
+    }
+    .bg-dark1{
+        background-color: #089bab !important;
+    }
+    .bg-light1 {
+        background-color: #05519d !important;
+    }
+    .card-body {
+        padding: 1rem;
+    }
+    .card-icon i{
+        font-size: 40px;
+        padding: 7px;
+    }
+    
+    .bg-custom1 {
+        padding-left:5px;
+        padding-right:5px;
+        vertical-align: middle;
+        text-align: center;
+    }
+    .text-primary::hover, .text-danger::hover {
+        color: white !important;
+    }
+    .mw-215 {
+        min-width: 215px;
     }
 </style>

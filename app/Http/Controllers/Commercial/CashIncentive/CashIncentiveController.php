@@ -326,6 +326,12 @@ class CashIncentiveController extends Controller
                 }
                 if (count($invoices) > 0) {
                     CashIncentiveChild::insert($invoices);
+                    if(in_array($request->incentive_type,[4,3,2]))
+                    {
+                        DB::table('mbmcomm.export_master')->whereIn('invoice_no',collect($invoices)->pluck('invoice_no')->toArray())->update(['incentive_special' => 1]);
+                    }else{
+                        DB::table('mbmcomm.export_master')->whereIn('invoice_no',collect($invoices)->pluck('invoice_no')->toArray())->update(['incentive_regular' => 1]);
+                    }
                 }
                 $btb = [];
                 foreach ($request->btb_information as $b_key => $btb_value) {
@@ -496,6 +502,12 @@ class CashIncentiveController extends Controller
             if ($ci_master) {
                 $old_child = CashIncentiveChild::where('cash_incentive_master_id', $inputs['id'])->get();
                 $old_details = collect($old_child)->pluck('invoice_no')->all();
+                if(in_array($ci_master->incentive_type,[4,3,2]))
+                {
+                    DB::table('mbmcomm.export_master')->whereIn('invoice_no',$old_details)->update(['incentive_special' => 2]);
+                }else{
+                    DB::table('mbmcomm.export_master')->whereIn('invoice_no',$old_details)->update(['incentive_regular' => 2]);
+                }
                 $new_details    = collect($inputs['invoices'])->pluck('invoice_no')->all();
                 $remove_details = array_diff($old_details, $new_details);
 
@@ -504,6 +516,13 @@ class CashIncentiveController extends Controller
                         ['cash_incentive_master_id' => $inputs['id'], 'invoice_no' => $value['invoice_no']],
                         collect($value)->except(['inv_no', 'tenor_days', 'export_number'])->merge(['cash_incentive_master_id' => $inputs['id']])->all()
                     );
+                    
+                }
+                if(in_array($ci_master->incentive_type,[4,3,2]))
+                {
+                    DB::table('mbmcomm.export_master')->whereIn('invoice_no',collect($inputs['invoices'])->pluck('invoice_no')->toArray())->update(['incentive_special' => 1]);
+                }else{
+                    DB::table('mbmcomm.export_master')->whereIn('invoice_no',collect($inputs['invoices'])->pluck('invoice_no')->toArray())->update(['incentive_regular' => 1]);
                 }
                 if (count($remove_details) > 0) {
                     CashIncentiveChild::where('cash_incentive_master_id', $inputs['id'],)->whereIn('invoice_no', $remove_details)->delete();
@@ -835,5 +854,177 @@ class CashIncentiveController extends Controller
         } else {
             return response()->json($ci_master);
         }
+    }
+
+    public function pendingInvoiceList(Request $request)
+    {
+        $export_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+            ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+            ->join('cm_file as f', 'em.file_id', 'f.id')
+            ->join('hr_unit as c', 'f.hr_unit', 'c.hr_unit_id')
+            ->join('mr_buyer as g', 'em.buyer_id', 'g.b_id')
+            ->leftJoin('cm_sales_contract as b', 'em.cm_sales_contract_id', 'b.id')
+            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', 'lean_bnk.id')
+            ->leftJoin('mbmcomm.elc as elc', 'em.elc_id', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', 'leanb.id')
+            ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+            ->select(
+                'em.invoice_no','em.invoice_date','em.exp_no','em.exp_date','em.elc_no',
+                'em.total_invoice_qty as invoice_qty',
+                'em.total_invoice_value as invoice_value',
+                'des.cnt_name as country',
+                'em.vessel_sail as vsl_sail',
+                'bac.rim_value','bac.rdt',
+                'em.feeder_dollar_amount as fread_amount',
+                'em.insurance_dollar_amount as insurance_amount',
+                DB::raw("null as incentive_value"),
+                'c.hr_unit_short_name as unit',
+                'f.file_no',
+                'em.shipping_bill_no as ship_bill_no',
+                'em.shipping_bill_date as ship_bill_date',
+                'em.incentive_regular',
+                'em.incentive_special',
+                DB::raw("COALESCE(lean_bnk.short_code, leanb.short_code) as bank"),
+                'g.b_shortname as buyer',
+                DB::raw("(CASE 
+                    WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type = 4 THEN 4
+                    WHEN em.vessel_sail BETWEEN '2020-01-01' AND '2024-01-31' AND des.incentive_type <> 4 THEN 1
+                    WHEN em.vessel_sail BETWEEN '2024-02-01' AND '2024-06-30' AND des.incentive_type = 4 THEN 3
+                    WHEN em.vessel_sail BETWEEN '2024-02-01' AND '2024-06-30' AND des.incentive_type <> 4 THEN 0.5
+                    WHEN em.vessel_sail >= '2024-07-01' AND des.incentive_type = 4 THEN 2
+                    WHEN em.vessel_sail >= '2024-07-01' AND des.incentive_type <> 4 THEN 0.3
+                END) as incentive_type"),
+                DB::raw("
+                    GREATEST(
+                        bac.rim_value -
+                        (IFNULL(em.feeder_dollar_amount,0) + IFNULL(em.insurance_dollar_amount,0)),
+                        0
+                    ) AS net_fob_value
+                ")
+            )
+            ->havingRaw("
+                (
+                    incentive_type IN (4,3,2)
+                    AND em.incentive_special = 2
+                    AND em.incentive_regular = 2
+                )
+                OR
+                (
+                    incentive_type IN (4,3,2)
+                    AND em.incentive_special = 1
+                    AND em.incentive_regular = 2
+                )
+                OR
+                (
+                    incentive_type IN (4,3,2)
+                    AND em.incentive_special = 2
+                    AND em.incentive_regular = 1
+                )
+                OR
+                (
+                    incentive_type IN (0.3, 0.5, 1)
+                    AND em.incentive_regular = 2
+                )
+            ")
+            ->whereNull('f.close_date')
+            ->orderBy('f.file_no','asc')
+            ->orderBy('em.invoice_no','asc')
+            ->get();
+
+        $invoices = [];
+
+        // Helper to build row (unchanged)
+        $normalize = function($t) {
+            return rtrim(rtrim((string)$t, '0'), '.');
+        };
+
+        $makeRow = function ($baseValueObj, $incentivePercentStr) use ($normalize) {
+
+            $incentivePercentStr = $normalize($incentivePercentStr);
+            $incentivePercent = (float) $incentivePercentStr;
+
+            $rim_value = $baseValueObj->rim_value ?? 0;
+            $fread = $baseValueObj->fread_amount ?? 0;
+            $insurance = $baseValueObj->insurance_amount ?? 0;
+
+            $net_fob_value = max($rim_value - ($fread + $insurance), 0);
+
+            $incentive_value = number_format(
+                round($net_fob_value * ($incentivePercent / 100), 2),
+                2,
+                '.',
+                ''
+            );
+
+            return [
+                'unit' => $baseValueObj->unit,
+                'bank' => $baseValueObj->bank,
+                'file_no' => $baseValueObj->file_no,
+                'buyer' => $baseValueObj->buyer,
+                'exp_no' => $baseValueObj->exp_no,
+                'country' => $baseValueObj->country,
+                'invoice_no' => $baseValueObj->invoice_no,
+                'invoice_value' => $baseValueObj->invoice_value,
+                'rim_value' => $rim_value,
+                'fread_amount' => $fread,
+                'insurance_amount' => $insurance,
+                'rdt' => $baseValueObj->rdt,
+                'vsl_sail' => $baseValueObj->vsl_sail,
+                'net_fob_value' => $net_fob_value,
+                'incentive_type' => $incentivePercentStr,
+                'incentive_value' => $incentive_value,
+            ];
+        };
+
+        // Keep normalized type list
+        $allTypes = ['4','1','3','0.5','2','0.3'];
+
+        $paired = [
+            '4' => ['1'],
+            '3' => ['0.5'],
+            '2' => ['0.3'],
+        ];
+
+        foreach ($export_invoices as $key => $value) {
+
+            $baseInvoice = (object) [
+                'unit' => $value->unit,
+                'bank' => $value->bank,
+                'file_no' => $value->file_no,
+                'buyer' => $value->buyer,
+                'exp_no' => $value->exp_no,
+                'country' => $value->country,
+                'invoice_no' => $value->invoice_no,
+                'invoice_value' => $value->invoice_value,
+                'rim_value' => $value->rim_value ?? 0,
+                'rdt' => $value->rdt,
+                'vsl_sail' => $value->vsl_sail,
+                'fread_amount' => $value->fread_amount ?? 0,
+                'insurance_amount' => $value->insurance_amount ?? 0,
+            ];
+
+            // normalize incoming applicable type
+            $applicableType = $normalize($value->incentive_type);
+
+            // always include the applicable type
+            $candidateTypes = [$applicableType];
+
+            // add paired if exists
+            if (isset($paired[$applicableType])) {
+                $candidateTypes = array_merge($candidateTypes, $paired[$applicableType]);
+            }
+
+            // remove duplicates, reindex
+            $candidateTypes = array_values(array_unique($candidateTypes));
+
+            foreach ($candidateTypes as $t) {
+                $t = $normalize($t);
+                $invoices[$key][$t] = $makeRow($baseInvoice, $t);
+            }
+        }
+
+        $invoicesCollection = collect($invoices);
+        $data = $invoicesCollection->groupBy(fn($rows) => collect($rows)->first()['file_no']);
+        return response()->json($data);
     }
 }

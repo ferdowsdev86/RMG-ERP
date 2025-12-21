@@ -2088,10 +2088,62 @@ class ChallanController extends Controller
                 ->orderByRaw('CASE WHEN gate_sent_at IS NULL OR gate_receive_at IS NULL THEN 0 ELSE 1 END')
                 ->orderByDesc('id')
                 ->get();
+            // ceil, cew total sent and receive
+            $getChallanQty = DB::table('mbm_production.pr_challan_master')
+                ->selectRaw("
+                    unit_id,
+                    to_unit_id,
+                    SUM(CASE WHEN unit_id = 2 THEN total_shift_qty ELSE 0 END) AS unit2_sent,
+                    COUNT(CASE WHEN unit_id = 2 THEN 1 END) AS unit2_sent_count,
+                    SUM(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit2_receive,
+                    COUNT(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN 1 END) AS unit2_receive_count,
+                    SUM(CASE WHEN unit_id IN (8,16) THEN total_shift_qty ELSE 0 END) AS unit8_sent,
+                    COUNT(CASE WHEN unit_id IN (8,16) THEN 1 END) AS unit8_sent_count,
+                    SUM(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit8_receive,
+                    COUNT(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN 1 END) AS unit8_receive_count
+                ")
+                ->where(function ($query) {
+                    $query->whereDate('challan_date', date('Y-m-d'))
+                          ->orWhereDate('gate_sent_at', date('Y-m-d'))
+                          ->orWhereDate('gate_receive_at', date('Y-m-d'));
+                })
+                ->where(function ($query) {
+                    $query->whereIn('unit_id', [2, 8, 16])
+                          ->orWhereIn('to_unit_id', [2, 8, 16]);
+                })
+                ->where('challan_type', 2)
+                ->first();
+            $unitData = [];
+            $unitData['CEIL']['sent']     = $getChallanQty->unit2_sent ?? 0;
+            $unitData['CEIL']['sent_count']     = $getChallanQty->unit2_sent_count ?? 0;
+            $unitData['CEIL']['receive']  = $getChallanQty->unit2_receive ?? 0;
+            $unitData['CEIL']['receive_count']  = $getChallanQty->unit2_receive_count ?? 0;
+            $unitData['CEW']['sent']     = $getChallanQty->unit8_sent ?? 0;
+            $unitData['CEW']['sent_count']     = $getChallanQty->unit8_sent_count ?? 0;
+            $unitData['CEW']['receive']  = $getChallanQty->unit8_receive ?? 0;
+            $unitData['CEW']['receive_count']  = $getChallanQty->unit8_receive_count ?? 0;
+            
+            // dd($getChallanQty);
+            $sentList = collect($getChallan)->where('category', 'sent');
+            $receiveList = collect($getChallan)->where('category', 'received');
+            // dd($data['summary']);
             $data['values'] = [
-                'sent_list' => collect($getChallan)->where('category', 'sent'),
-                'received_list' => collect($getChallan)->where('category', 'received'),
+                'sent_list' => [
+                    'data' => $sentList->toArray(),
+                    'summary' => [
+                        'total_sent' => $sentList->sum('challan_qty')??0,
+                        'total_sent_qty' => $sentList->whereNotNull('gate_sent_at')->sum('challan_qty')??0,
+                    ],
+                ],
+                'received_list' => [
+                    'data' => $receiveList->toArray(),
+                    'summary' => [
+                        'total_received' => $receiveList->sum('challan_qty')??0,
+                        'total_received_qty' => $receiveList->whereNotNull('gate_receive_at')->sum('challan_qty')??0,
+                    ],
+                ],
             ];
+            $data['unit_data'] = $unitData;
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

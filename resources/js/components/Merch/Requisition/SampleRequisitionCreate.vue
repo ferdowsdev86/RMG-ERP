@@ -839,6 +839,8 @@ export default {
       if (index < 0 || index >= arr.length) return;
 
       arr.splice(index, 1);
+      
+      this.totalQtyCal();
     },
 
     cloneRow(index, field) {
@@ -853,6 +855,7 @@ export default {
 
       // insert cloned row after the original
       arr.splice(index + 1, 0, clonedRow);
+      this.totalQtyCal();
     },
     getFabricContent(dt) {
       dt.fabric_contents = this.articles.filter(
@@ -1519,12 +1522,14 @@ export default {
         }
       });
       size_modal.qty = total;
-
+      this.totalQtyCal();
+    },
+    totalQtyCal() {
       const totalQty = (this.inputField.sample_data || [])
       .map(item => Number(item.qty) || 0)
       .reduce((sum, qty) => sum + qty, 0);
 
-    this.total_qty = totalQty;
+      this.total_qty = totalQty;
     },
     addMoreSize(){
       this.size_modal.data.sizes.push({stl_id:null, id: null, name: null, size_qty:0});

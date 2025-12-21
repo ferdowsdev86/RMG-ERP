@@ -1621,7 +1621,7 @@ class sampleRequisitionController extends Controller
                     $orderType = 2;
                 } else {
                     $orderId = $row['order_id'];
-                    if(isset($req->req_id) && $req->req_id != null) {
+                    if(isset($row['req_id']) && $row['req_id'] != null) {
                         $orderType = $row['order_type']??$row['sample_types'];
                         $brandId = $row['mr_brand_br_id']??$row['brand'];
                         $prdTypeId = $row['prd_type_id']??$row['product_type'];
@@ -1694,13 +1694,15 @@ class sampleRequisitionController extends Controller
                     "size"              => $sizeForDb,
                     "req_no"            => $newReqNo,
                     "remark"            => $row['remark']??null,
-                    "requisition_type"  => $req['requisition_type']??null,
+                    "requisition_type"  => $row['requisition_type']??null,
                 ];
-                if(isset($req->req_id) && $req->req_id != null) {
+
+                if(isset($row['req_id']) && $row['req_id'] != null) {
                     // update
+                    $reqId = $row['req_id'];
                     $updateReq[] = [
                         'data' => $orderData,
-                        'keyval' => $req->req_id
+                        'keyval' => $row['req_id']
                     ];
                 } else {
                     $orderData['tracking_status'] = 0;
@@ -1709,6 +1711,7 @@ class sampleRequisitionController extends Controller
                     $orderData["buyer"] = isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??'');
                     $orderData["log_history"] = SampleRequisition::LOG_HISTORY;
                     $reqData = SampleRequisition::create($orderData);
+                    $reqId = $reqData->req_id;
                     if(!$reqData){
                         DB::rollback();
                         $data['message'] = 'Unable to create requisition';
@@ -1719,8 +1722,8 @@ class sampleRequisitionController extends Controller
                 // requisition bom
                 $bomData = collect($row['bom_info'])->where('status', true)->values();
                 // delete
-                if(isset($req->req_id) && $req->req_id != null) {
-                    $dbBomIds = $getDBbomIds[$req->req_id]??null;
+                if(isset($row['req_id']) && $row['req_id'] != null) {
+                    $dbBomIds = $getDBbomIds[$row['req_id']]??null;
                     if($dbBomIds != null) {
                         $bomDataIds = $bomData->pluck('id')->filter()->values();
                         $deleteBomIds = array_diff($bomDataIds->toArray(), $dbBomIds->toArray());
@@ -1733,7 +1736,7 @@ class sampleRequisitionController extends Controller
                 }
                 foreach ($bomData as $key => $value) {
                     $bom = is_array($value) ? $value : (array) $value;
-                    if(isset($bom['id']) && isset($req->req_id) && $bom['id'] != null && $reqData->req_id == $req->req_id) {
+                    if(isset($bom['id']) && isset($row['req_id']) && $bom['id'] != null && $reqId == $row['req_id']) {
                         // update bom
                         $updateBom[] = [
                             'data' => [
@@ -1747,7 +1750,7 @@ class sampleRequisitionController extends Controller
                         unset($bom['order_id']);
                         unset($bom['selectedItem']);
                         unset($bom['id']);
-                        $bom['requisition_id'] = $reqData->req_id;
+                        $bom['requisition_id'] = $reqId;
                         $insertBom[] = $bom;
                     }
                     
@@ -1755,7 +1758,7 @@ class sampleRequisitionController extends Controller
                 
             }
 
-            // dd($insertBom);
+            // dd($updateReq, $insertBom, $updateBom);
 
             // if bom item
             if(count($insertBom) > 0) {
@@ -2195,8 +2198,8 @@ class sampleRequisitionController extends Controller
             $q->bom_status = !empty($q->bom_info);
 
             // Buyer Name
-            $q->mr_buyer_b_id = $q->buyer;
-            $q->buyer         = $getBuyer[$q->buyer] ?? null;
+            $q->mr_buyer_b_id = $q->b_id;
+            $q->buyer         = $getBuyer[$q->b_id] ?? null;
 
             // Color JSON decode
             $q->color = json_decode($q->color, true) ?? [];

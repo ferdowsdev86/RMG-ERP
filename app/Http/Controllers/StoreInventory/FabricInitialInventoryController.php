@@ -1778,8 +1778,8 @@ class FabricInitialInventoryController extends Controller
             $gi_update =  DB::table('mbm_store_inventory.gate_in')
                 ->where('id', $request->id)
                 ->update(['packing_status' => 1]);
-            $roll_update = FabricColorRoll::whereIn('id', $request->rolls)->update(['gi_order_id' => null, 'gi_clr_id' => null]);
-            if ($gi_update && $roll_update) {
+            // $roll_update = FabricColorRoll::whereIn('id', $request->rolls)->update(['gi_order_id' => null, 'gi_clr_id' => null]);
+            if ($gi_update) {
                 DB::commit();
                 $data['type'] = 'success';
                 $data['message'] = 'Successfully updated';

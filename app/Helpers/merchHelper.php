@@ -354,6 +354,8 @@ if(!function_exists('make_order_number')){
             // dd($buyerName);
             if ($buyerName == 'Cen') {
                 $buyerName = 'CNT';
+            }elseif ($buyerName == 'Int') {
+                $buyerName = 'IAC';
             }
         }
 

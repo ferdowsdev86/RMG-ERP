@@ -6330,16 +6330,28 @@ class GateIn2InventoryController extends Controller
                             DB::raw("0 as non_qc_inv"),
 
                             // shade approve inv qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN inv.remaining_qty ELSE 0 END) as sqc_inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = true THEN 1 END) as sqc_inventory_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_liability = false 
+                                            AND inv.roll_stage = 1 
+                                            AND inv.is_shade_approve = true 
+                                        THEN inv.remaining_qty ELSE 0 END) as sqc_inventory_qty"),
+
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false 
+                                                AND inv.roll_stage = 1 
+                                                AND inv.is_shade_approve = true 
+                                        THEN 1 END) as sqc_inventory_rolls"),
 
                             // shade not approve inv qty
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as qc_inventory_qty"),
                             DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN 1 END) as qc_inventory_rolls"),
 
                             // inv qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_liability = false 
+                                            AND (inv.roll_stage IN (1, 99)) 
+                                        THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
+
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false 
+                                                AND (inv.roll_stage IN (1, 99)) 
+                                        THEN 1 END) as inventory_rolls"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
@@ -6424,7 +6436,7 @@ class GateIn2InventoryController extends Controller
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
                             // Case TRUE: Must have remaining > 0, only stages 1,2,3
                             $q->where("inv.remaining_qty", ">", 0)
-                            ->whereIn("inv.roll_stage", [1, 2, 3]);
+                            ->whereIn("inv.roll_stage", [1, 2, 3, 99]);
                         }, function ($q) {
                             // Case FALSE: No remaining check, stages 1,2,3,99 allowed
                             $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
@@ -6542,6 +6554,8 @@ class GateIn2InventoryController extends Controller
                             // "inv.roll_stage"
                         )
                         ->get();
+
+            // dd($invQuery);
 
             
             foreach ($invQuery as $row) {

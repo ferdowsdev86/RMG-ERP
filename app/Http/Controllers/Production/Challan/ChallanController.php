@@ -2094,9 +2094,13 @@ class ChallanController extends Controller
                     unit_id,
                     to_unit_id,
                     SUM(CASE WHEN unit_id = 2 THEN total_shift_qty ELSE 0 END) AS unit2_sent,
+                    COUNT(CASE WHEN unit_id = 2 THEN 1 END) AS unit2_sent_count,
                     SUM(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit2_receive,
+                    COUNT(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN 1 END) AS unit2_receive_count,
                     SUM(CASE WHEN unit_id IN (8,16) THEN total_shift_qty ELSE 0 END) AS unit8_sent,
-                    SUM(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit8_receive
+                    COUNT(CASE WHEN unit_id IN (8,16) THEN 1 END) AS unit8_sent_count,
+                    SUM(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit8_receive,
+                    COUNT(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN 1 END) AS unit8_receive_count
                 ")
                 ->where(function ($query) {
                     $query->whereDate('challan_date', date('Y-m-d'))
@@ -2111,9 +2115,14 @@ class ChallanController extends Controller
                 ->first();
             $unitData = [];
             $unitData['CEIL']['sent']     = $getChallanQty->unit2_sent ?? 0;
+            $unitData['CEIL']['sent_count']     = $getChallanQty->unit2_sent_count ?? 0;
             $unitData['CEIL']['receive']  = $getChallanQty->unit2_receive ?? 0;
+            $unitData['CEIL']['receive_count']  = $getChallanQty->unit2_receive_count ?? 0;
             $unitData['CEW']['sent']     = $getChallanQty->unit8_sent ?? 0;
+            $unitData['CEW']['sent_count']     = $getChallanQty->unit8_sent_count ?? 0;
             $unitData['CEW']['receive']  = $getChallanQty->unit8_receive ?? 0;
+            $unitData['CEW']['receive_count']  = $getChallanQty->unit8_receive_count ?? 0;
+            
             // dd($getChallanQty);
             $sentList = collect($getChallan)->where('category', 'sent');
             $receiveList = collect($getChallan)->where('category', 'received');

@@ -19,10 +19,10 @@
                                                 <i class="las la-chevron-right"></i>
                                             </div>
                                             <div class="text-end">
-                                                <h3 class="mb-0 text-primary fwb" style="font-size:33px">{{ numberFormat(uData.sent) }}</h3>
+                                                <h3 class="mb-0 text-primary fwb" style="font-size:35px">{{ numberFormat(uData.sent) }}</h3>
                                             </div>
                                         </div>
-                                        <h4 class="text-primary fwb"> Total Gate IN</h4>
+                                        <h4 class="text-primary fwb"> Total Gate IN - {{ numberFormat(uData.sent_count) }}</h4>
                                     </div>
                                 </div>
                                 <div class="col-6 pl-1 pb-2">
@@ -32,10 +32,10 @@
                                                 <i class="las la-chevron-left"></i>
                                             </div>
                                             <div class="text-end">
-                                                <h3 class="mb-0 text-danger fwb" style="font-size:33px">{{ numberFormat(uData.receive) }}</h3>
+                                                <h3 class="mb-0 text-danger fwb" style="font-size:35px">{{ numberFormat(uData.receive) }}</h3>
                                             </div>
                                         </div>
-                                        <h4 class="text-danger fwb"> Total Gate Out</h4>
+                                        <h4 class="text-danger fwb text-left"> Total Gate Out - {{ numberFormat(uData.receive_count) }}</h4>
                                     </div>
                                 </div>
                                 <!-- <div class="col-6 pl-1 pb-2">

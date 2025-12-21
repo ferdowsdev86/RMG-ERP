@@ -6,36 +6,59 @@
                 <div class="iq-card-body">
                     <div class="row">
                         <div class="col-3 pr-0">
-                            <h1 class="fwb mt-2">
-                                {{ uk }}
-                            </h1>
+                            <h2 class="fwb uppercase" style="line-height: 38px;">
+                                {{ uk }} 
+                                Forklift
+                            </h2>
                         </div>
                         <div class="col-9 p-0">
                             <div class="row">
                                 <div class="col-6 pr-1 pb-2">
                                     <div class="btn btn-outline-primary w-100">
-                                        <div class="d-flex align-items-center justify-content-between">
+                                        <div class="row">
+                                            <div class="col p-1 margin-head">
+                                                <h4 class="text-primary fwb font-size-head"> IN </h4>
+                                            </div>
+                                            <i class="fa fa-ellipsis-v" style="line-height: 110px;"></i>
+                                            <div class="col p-0">
+                                                <div class="text-end">
+                                                    <h3 class="mb-0 text-primary fwb" style="font-size:70px">{{ numberFormat(uData.receive_count) }}</h3>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="d-flex align-items-center justify-content-between">
                                             <div class="rounded-circle card-icon bg-primary mr-3">
                                                 <i class="las la-chevron-right"></i>
                                             </div>
                                             <div class="text-end">
-                                                <h3 class="mb-0 text-primary fwb" style="font-size:35px">{{ numberFormat(uData.sent) }}</h3>
+                                                <h3 class="mb-0 text-primary fwb" style="font-size:70px">{{ numberFormat(uData.receive_count) }}</h3>
                                             </div>
                                         </div>
-                                        <h4 class="text-primary fwb"> Total Gate IN - {{ numberFormat(uData.sent_count) }}</h4>
+                                        <h4 class="text-primary fwb"> Forklift IN </h4> -->
                                     </div>
                                 </div>
                                 <div class="col-6 pl-1 pb-2">
                                     <div class="btn btn-outline-danger w-100">
-                                        <div class="d-flex align-items-center justify-content-between">
+                                        <div class="row">
+                                            <div class="col p-1 margin-head">
+                                                <h4 class="text-danger fwb font-size-head"> OUT </h4>
+                                            </div>
+                                            <i class="fa fa-ellipsis-v" style="line-height: 110px;"></i>
+                                            <div class="col p-0">
+                                                <div class="text-end">
+                                                    <h3 class="mb-0 text-danger fwb" style="font-size:70px">{{ numberFormat(uData.sent_count) }}</h3>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="d-flex align-items-center justify-content-between">
                                             <div class="rounded-circle card-icon bg-danger mr-3">
                                                 <i class="las la-chevron-left"></i>
                                             </div>
                                             <div class="text-end">
-                                                <h3 class="mb-0 text-danger fwb" style="font-size:35px">{{ numberFormat(uData.receive) }}</h3>
+                                                <h3 class="mb-0 text-danger fwb" style="font-size:70px">{{ numberFormat(uData.sent_count) }}</h3>
                                             </div>
                                         </div>
-                                        <h4 class="text-danger fwb text-left"> Total Gate Out - {{ numberFormat(uData.receive_count) }}</h4>
+                                        <h4 class="text-danger fwb text-left"> Forklift Out</h4> -->
                                     </div>
                                 </div>
                                 <!-- <div class="col-6 pl-1 pb-2">
@@ -375,5 +398,11 @@ export default {
     }
     .mw-215 {
         min-width: 215px;
+    }
+    .font-size-head {
+        font-size: 48px;
+    }
+    .margin-head {
+        margin: 12px 0px;
     }
 </style>

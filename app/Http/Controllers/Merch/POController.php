@@ -718,6 +718,7 @@ class POController extends Controller
                 // check production
                 $poProduction = DB::table('daily_productions')
                     ->whereIn('po_id', $checkProdIds)
+                    ->where('prod_qty', '>', 0)
                     ->pluck('po_id', 'po_id')
                     ->unique();
             }else{

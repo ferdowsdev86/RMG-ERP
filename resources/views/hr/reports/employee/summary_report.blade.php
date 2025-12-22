@@ -80,6 +80,10 @@
 			table{border: none!important;}
 			.popover-block-container{display: none !important;}
 		}
+		.highlight-cell{
+		    background:#ffeaa7!important;
+		    color:#000;
+		}
 	</style>
 	<div style="text-align: center;margin-bottom: 10px;">
 		<h2 style="margin-bottom:10px;">Employee Summary Report</h2>

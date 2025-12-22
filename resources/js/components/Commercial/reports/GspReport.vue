@@ -81,7 +81,7 @@
                                             <p style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px; margin-top: 6mm; margin-left: 4px;">
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">{{ data.t_cat_qty }} CTNS</b> <br />
                                                 <span style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;" v-html="data.mul_des"></span> <br />
-                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 25px;">PO NO.:</b>{{ data.po_no }} <br />
+                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 15px;">PO NO.: </b><b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 12px;" v-html="addNewLine(data.po_no)"></b> <br />
                                                 
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">STYLE NO: </b>{{ data.pc9 }} <br />
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">CAT NO: </b> {{ [...new Set(
@@ -748,6 +748,31 @@ export default {
 
             print.render(document.getElementById("printArea"));
         },
+        addNewLine(text){
+          // Split the invoices string by ', '
+          let parts = text.split(',');
+
+          // Define the threshold for new line insertion
+          // let threshold = containsMBLorHBL ? 2 : 3;
+          let threshold = 4;
+
+          // Join the parts array, adding a newline after every threshold element
+          let result = parts.reduce((acc, cur, index) => {
+          // Add current part to the accumulator
+            acc += cur.trim();
+
+            // Add newline after every threshold element
+            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                acc += '<br>';
+            } else {
+                acc += ',';
+            }
+
+            return acc;
+          }, '');
+
+          return result.replace(/,$/, '');
+       }
     },
     mounted() {
 

@@ -112,7 +112,7 @@
                                     </div>
                                     <div class="col">
                                         <!-- <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" step="any" min="0" v-model="po.po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
+                                            <input type="text" step="any" min="0" v-model="po.po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);"  onClick="this.select()" value="0" readonly>
                                             <label for="quantity">Po Quantity </label>
                                         </div> -->
                                         <div class="info-box1 has-float-text">
@@ -263,7 +263,7 @@
                                     </div>
                                     <div class="col">
                                         <!-- <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" step="any" min="0" v-model="new_po.po_qty" id="new_quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
+                                            <input type="text" step="any" min="0" v-model="new_po.po_qty" id="new_quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);"  onClick="this.select()" value="0" readonly>
                                             <label for="new_quantity">Po Quantity </label>
                                         </div> -->
                                         <div class="info-box1 has-float-text">
@@ -379,7 +379,7 @@
                                                     <v-select v-model="size.mr_product_size_id" :options="attributes.getSize" label="mr_product_pallete_name" :reduce="(size) =>size.id" :id="'sizes'+k" placeholder="Search size ..." :disabled="size.id==null?false:true"></v-select>
                                                 </th>
                                                 <td style="padding: 3px;" :class="size.qty?'highlight':''">
-                                                    <input type="text" v-model="size.qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" @input="sumQty">
+                                                    <input type="text" v-model="size.qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);"  onClick="this.select()" @input="sumQty">
                                                 </td>
                                             </tr>
                                         </tbody>

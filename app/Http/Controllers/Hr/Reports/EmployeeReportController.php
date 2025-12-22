@@ -126,6 +126,7 @@ class EmployeeReportController extends Controller
 		    ]);
 
 		$unitSummary = [];
+		$summary = [];
 		$getEmployee = collect($getEmployee)->sortBy('as_unit_id');
 
 		if ($getEmployee->isNotEmpty()) {
@@ -136,7 +137,11 @@ class EmployeeReportController extends Controller
 		    $getArea       = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
 		    $getDepartment = collect(department_by_id())->pluck('hr_department_name', 'hr_department_id');
 		    $getSection    = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
-
+		    $summary = [
+				'total' => collect($getEmployee)->count()??0,
+				'ot_total' => collect($getEmployee)->where('as_ot', 1)->count()??0,
+				'non_ot_total' => collect($getEmployee)->where('as_ot', 0)->count()??0,
+			];
 		    // ---------- UNIT SUMMARY ----------
 		    $unitSummary = $getEmployee
 		        ->groupBy('as_unit_id')
@@ -149,7 +154,7 @@ class EmployeeReportController extends Controller
 		                'non_ot_emp' => $rows->where('as_ot', 0)->count(),
 		            ];
 		        });
-
+		    // dd($unitSummary);
 		    // ---------- NESTED HIERARCHY ----------
 		    $getEmployee = $getEmployee
 		        ->groupBy('as_unit_id')
@@ -190,9 +195,9 @@ class EmployeeReportController extends Controller
 
 		unset($request->_token);
 		$request->report_date = $date;
-
+		
 		return view('hr.reports.employee.summary_report',
-		    compact('request', 'getEmployee', 'unitSummary')
+		    compact('request', 'getEmployee', 'unitSummary', 'summary')
 		)->render();
 
     }

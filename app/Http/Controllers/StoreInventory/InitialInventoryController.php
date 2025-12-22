@@ -586,6 +586,13 @@ class InitialInventoryController extends Controller
                             ]);
                             if($gateInDetails)
                             {
+                                $poIds = collect($pi_details['size_details'])->pluck('po_id')->unique()->values()->toArray();
+                                $orderStyleByPo = DB::table("mr_purchase_order as p")
+                                    ->select('o.order_id', 's.stl_id', 'p.po_id')
+                                    ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                                    ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
+                                    ->where('p.po_id', $poIds)->get()->keyBy('po_id');
+
                                 foreach ($pi_details['size_details'] as $sd_key => $value) {
                                    
                                     if(($value['receive_qty'] ?? 0) > 0)
@@ -605,7 +612,7 @@ class InitialInventoryController extends Controller
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi_details['mr_cat_item_id'],
                                             'art_id' => isset($value['art_id']) ? ($value['art_id'] == 0 ? null : $value['art_id']) : null, 
-                                            'order_id' => $pi_details['order_id'],  
+                                            'order_id' => $orderStyleByPo[$value['po_id']]->order_id ?? $pi_details['order_id'],  
                                             'gi_order_id' => $pi_details['order_id'],  
                                             'tape_id'=> $value['tape_id'], 
                                             'shade_id'=> $value['shade_id'],  
@@ -621,8 +628,8 @@ class InitialInventoryController extends Controller
                                             'import_child_pi_id' => isset($pi_details['import_child_pi_id']) ?  $pi_details['import_child_pi_id'] : null, 
                                             'import_child_details_id'=> isset($pi_details['import_child_details_id']) ?  $pi_details['import_child_details_id'] : null, 
                                             'consumption' => $value['consumption'], 
-                                            'stl_id' => $pi_details['stl_id'], 
-                                            'po_id'  => $value['po_id'] == 0 ? null : $value['po_id'], 
+                                            'stl_id' => $orderStyleByPo[$value['po_id']]->stl_id ?? $pi_details['stl_id'], 
+                                            'po_id' => $value['po_id'] == 0 ? null : $value['po_id'], 
                                             'size_id' => $value['size_id'] == 0 ? null :  $value['size_id'], 
                                             'unit_id' => $gateIn->receiver_unit_id,
                                             'receiver_unit_id' => $gateIn->receiver_unit_id,

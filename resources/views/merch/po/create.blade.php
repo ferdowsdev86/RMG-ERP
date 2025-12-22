@@ -330,7 +330,7 @@
                                         </div>
                                         <div class="col">
                                             <div class="form-group has-float-label has-required mb-0">
-                                                <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
+                                                <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" onClick="this.select()" value="0" readonly>
                                                 <label  for="quantity">Po Quantity </label>
                                             </div>
                                         </div>
@@ -408,7 +408,7 @@
                                                                     <tr>
                                                                         <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
                                                                         <td style="padding: 3px;">
-                                                                            <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0">
+                                                                            <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" onClick="this.select()" value="0">
                                                                         </td>
                                                                     </tr>
 
@@ -416,7 +416,7 @@
                                                                 </tbody>
                                                             </table>
                                                             <div class="form-group has-float-label mb-0">
-                                                                <input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
+                                                                <input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" onClick="this.select()" value="0" readonly>
                                                                 <label  for="totalQty"> Total Quantity </label>
                                                             </div>
                                                         </div>

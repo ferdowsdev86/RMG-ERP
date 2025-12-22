@@ -1,0 +1,150 @@
+
+<div class="panel">
+	<div class="panel-body">
+		<!-- <form method="GET" action="{{ url()->current() }}" class="mb-3">
+		    
+		    <div style="display:flex; gap:10px;">
+		        
+		        <select name="location" class="form-control" onchange="this.form.submit()">
+		            <option value="">-- All Location --</option>
+		            
+		        </select>
+		        <select name="sub_section" class="form-control" onchange="this.form.submit()">
+		            <option value="">-- All Sub Section --</option>
+		            
+		        </select>
+
+		        <button class="btn btn-primary">Filter</button>
+		    </div>
+		</form> -->
+		@php
+			$urldata = http_build_query($request) . "\n";
+		@endphp
+		<!-- <a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 15px;left: 60px;"><i class="fa fa-file-excel-o"></i></a> -->
+		<div class="report_section" id="report_section">
+			<h4 style="margin:0 10px; font-weight: bold; text-align: center;">Employee Details Report </h4>
+			<div style="display: flex;">
+				<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
+				<div style="width:70%">
+					<p class="flex"> <b class="subhead-left-text">	Date : </b>
+			    			<b class="subhead-right-text"> {{date('d F, Y', strtotime($request->report_date))}}</b>
+			    		</p>
+			    		@if(isset($request['unit']))
+			    		<p class="flex"> <b class="subhead-left-text">	Unit : </b> <span class="subhead-right-text">
+			    				@php
+									if($request['unit'] != null){
+										echo $unitName;
+									}else{
+										echo 'ALL';
+									}
+								@endphp
+			    			</span>
+			    		</p>
+			    		@endif
+			    		@if(isset($request['area']))
+			    		<p class="flex"> <b class="subhead-left-text">	Area : </b> <span class="subhead-right-text">
+			    				@php
+			    					if($request['area'] != null){
+			    						echo $areaName;
+			    					}else{
+			    						echo 'ALL';
+			    					}
+			    				@endphp
+			    			</span>
+			    		</p>
+			    		@endif
+			    	
+			    		
+			    		<p class="flex"> <b class="subhead-left-text"> Report base : </b><span class="subhead-right-text"> 
+			    			{{ $request->report_name }}
+			    			</span>
+			    		</p>
+			    		<p class="flex"> <b class="subhead-left-text"> Total : </b><span class="subhead-right-text"> 
+			    			{{ $totalEmp }}
+			    			</span>
+			    		</p>
+				</div>
+				<div style="width:30%">
+					<table class="table table-bordered" style="border:none;">
+						<thead class="table-primary">
+							<tr>
+								<th nowrap>Sub Section</th>
+								<th class="center">Total</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach($subSectionSummary as $key => $subSection )
+								<tr>
+									<td>
+										{{ $subSection->name }}
+									</td>
+									<td class="center">{{ $subSection->count }}</td>
+								</tr>
+							@endforeach
+							<tr>
+								<th>Total</th>
+								<th class="center">{{ $totalEmp }}</th>
+							</tr>
+						</tbody>
+					</table>
+
+				</div>
+			</div>
+			<div class="top_summery_section">
+				<div class="page-header" style="max-height: calc(70vh); overflow: auto">
+					<table class="table table-bordered table-hover table-head table-responsive" border="1" style="display: table;">
+						<thead class="bg-primary">
+			                <tr>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">SL</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Photo</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Unit</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Location</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Area</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Associate</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;"nowrap>Name & Phone</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;"nowrap>OT Status</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Designation</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Department</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Section</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;"nowrap>Sub Section</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Floor</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Line</th>
+			                    <th style="background: #0e9eaf; color: #fff; padding: 10px;">Salary</th>
+			                </tr>
+			            </thead>
+			            <tbody>
+			            	@php $i = 0; $month = date('Y-m', strtotime($request->report_date)); @endphp
+							@foreach($getEmployee as $key => $employee)
+				            	<tr>
+				            		<td>{{ ++$i }}</td>
+				            		<td><img src="{{ emp_profile_picture($employee) }}" class='small-image min-img-file' style="height: 40px; width: auto;"></td>
+				            		<td>{{ $employee->unit_name }}</td>
+				            		<td>{{ $employee->location_name }}</td>
+				            		<td>{{ $employee->area_name }}</td>
+					            	<td><a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
+					            	<td>
+					            		<b>{{ $employee->as_name }}</b>
+					            		<p>{{ $employee->as_contact }}</p>
+					            	</td>
+					            	<td>
+					            		{{ $employee->as_ot == 1?'OT':'Non-OT' }}
+					            	</td>
+					            	<td>{{ $employee->designation_name }}</td>
+					            	<td>{{ $employee->department_name }}</td>
+					            	<td>{{ $employee->section_name }}</td>
+					            	<td>{{ $employee->sub_section_name }}</td>
+					            	<td>{{ $employee->floor_name }}</td>
+					            	<td>{{ $employee->line_name }}</td>
+					            	<td>{{ $employee->salary }}</td>
+					            	
+				            	</tr>
+							@endforeach
+			            </tbody>
+					</table>
+				</div>
+				
+			</div>
+		</div>
+
+	</div>
+</div>

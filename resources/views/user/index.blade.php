@@ -742,6 +742,9 @@
                                               <li>
                                                   <a href="{{ url('hr/payroll/increment-approval') }}">Increment</a>
                                               </li>
+                                              <li>
+                                                  <a href="{{ url('hr/reports/employee-summary') }}">Employee Summary</a>
+                                              </li>
                                           </ul>
                                         </div>
                                         <div class="module-card finance">

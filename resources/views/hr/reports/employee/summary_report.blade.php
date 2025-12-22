@@ -226,7 +226,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				@php $totalEmp = 0; $totalOtEmp = 0; $totalNonOtEmp = 0; @endphp
+
 				@foreach($unitSummary as $key => $unit)
 					<tr>
 						<td>
@@ -235,12 +235,6 @@
 						<td class="center">{{ $unit->ot_emp }}</td>
 						<td class="center">{{ $unit->non_ot_emp }}</td>
 						<td class="center">{{ $unit->unit_count }}</td>
-						@php 
-							$totalEmp += $unit->unit_count;
-							$totalOtEmp += $unit->ot_emp;
-							$totalNonOtEmp += $unit->non_ot_emp;
-							$totalEmp += $unit->unit_count;
-						 @endphp
 					</tr>
 				@endforeach
 				
@@ -248,9 +242,9 @@
 			<tfoot>
 				<tr>
 					<th>Total</th>
-					<th class="center">{{ $totalOtEmp }}</th>
-					<th class="center">{{ $totalNonOtEmp }}</th>
-					<th class="center">{{ $totalEmp }}</th>
+					<th class="center">{{ $summary['ot_total']??0 }}</th>
+					<th class="center">{{ $summary['non_ot_total']??0 }}</th>
+					<th class="center">{{ $summary['total']??0 }}</th>
 				</tr>
 			</tfoot>
 		</table>

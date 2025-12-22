@@ -20,6 +20,7 @@ use App\Models\Production\PrChallanMaster;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Illuminate\Support\Collection;
 
 class ChallanController extends Controller
 {
@@ -2088,41 +2089,116 @@ class ChallanController extends Controller
                 ->orderByRaw('CASE WHEN gate_sent_at IS NULL OR gate_receive_at IS NULL THEN 0 ELSE 1 END')
                 ->orderByDesc('id')
                 ->get();
+            // dd(collect($getChallan)->groupBy('category'));
             // ceil, cew total sent and receive
-            $getChallanQty = DB::table('mbm_production.pr_challan_master')
+            /*$getChallanSummary = DB::table('mbm_production.pr_challan_master')
                 ->selectRaw("
-                    unit_id,
-                    to_unit_id,
-                    SUM(CASE WHEN unit_id = 2 THEN total_shift_qty ELSE 0 END) AS unit2_sent,
-                    COUNT(CASE WHEN unit_id = 2 THEN 1 END) AS unit2_sent_count,
-                    SUM(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit2_receive,
-                    COUNT(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN 1 END) AS unit2_receive_count,
-                    SUM(CASE WHEN unit_id IN (8,16) THEN total_shift_qty ELSE 0 END) AS unit8_sent,
-                    COUNT(CASE WHEN unit_id IN (8,16) THEN 1 END) AS unit8_sent_count,
-                    SUM(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS unit8_receive,
-                    COUNT(CASE WHEN to_unit_id IN (8,16) AND gate_receive_at IS NOT NULL THEN 1 END) AS unit8_receive_count
+                    -- Sent Qty
+                    SUM(CASE WHEN unit_id = 2 THEN total_shift_qty ELSE 0 END) AS ceil_sent_qty,
+                    SUM(CASE WHEN unit_id IN (8,17) THEN total_shift_qty ELSE 0 END) AS cew_sent_qty,
+
+                    -- Receive Qty
+                    SUM(CASE WHEN to_unit_id = 2 AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS ceil_receive_qty,
+                    SUM(CASE WHEN to_unit_id IN (8,17) AND gate_receive_at IS NOT NULL THEN total_shift_qty ELSE 0 END) AS cew_receive_qty
                 ")
-                ->where(function ($query) {
-                    $query->whereDate('challan_date', date('Y-m-d'))
-                          ->orWhereDate('gate_sent_at', date('Y-m-d'))
-                          ->orWhereDate('gate_receive_at', date('Y-m-d'));
+                ->where(function ($q) {
+                    $today = date('Y-m-d');
+                    $q->whereDate('challan_date', $today)
+                      ->orWhereDate('gate_sent_at', $today)
+                      ->orWhereDate('gate_receive_at', $today);
                 })
-                ->where(function ($query) {
-                    $query->whereIn('unit_id', [2, 8, 16])
-                          ->orWhereIn('to_unit_id', [2, 8, 16]);
+                ->whereNotIn('unit_id', [1,3,10])
+                ->whereNotIn('to_unit_id', [1,3,10])
+                ->where(function ($q) {
+                    $q->whereIn('unit_id', [2,8,17])
+                      ->orWhereIn('to_unit_id', [2,8,17]);
                 })
                 ->where('challan_type', 2)
-                ->first();
-            $unitData = [];
-            $unitData['CEIL']['sent']     = $getChallanQty->unit2_sent ?? 0;
-            $unitData['CEIL']['sent_count']     = $getChallanQty->unit2_sent_count ?? 0;
-            $unitData['CEIL']['receive']  = $getChallanQty->unit2_receive ?? 0;
-            $unitData['CEIL']['receive_count']  = $getChallanQty->unit2_receive_count ?? 0;
-            $unitData['CEW']['sent']     = $getChallanQty->unit8_sent ?? 0;
-            $unitData['CEW']['sent_count']     = $getChallanQty->unit8_sent_count ?? 0;
-            $unitData['CEW']['receive']  = $getChallanQty->unit8_receive ?? 0;
-            $unitData['CEW']['receive_count']  = $getChallanQty->unit8_receive_count ?? 0;
+                ->first();*/
             
+            $groupBy2Min = function (Collection $data, $timeField) {
+                $data = $data->filter(fn($r) => !empty($r->$timeField))
+                             ->sortBy($timeField)
+                             ->values();
+
+                $count = 0;
+                $lastTime = null;
+
+                foreach ($data as $row) {
+                    $time = Carbon::parse($row->$timeField);
+
+                    if (!$lastTime || $lastTime->diffInSeconds($time) > 120) {
+                        $count++;
+                        $lastTime = $time;
+                    }
+                }
+
+                return $count;
+            };
+
+            // ---------------- GET RAW DATA ----------------
+            $getChallanSRData = DB::table('mbm_production.pr_challan_master')
+                ->select([
+                    'unit_id',
+                    'to_unit_id',
+                    'challan_date',
+                    'gate_sent_at',
+                    'gate_receive_at',
+                    'challan_no',
+                    DB::raw('total_shift_qty as challan_qty')
+                ])
+                ->where(function ($q) {
+                    $today = date('Y-m-d');
+                    $q->whereDate('challan_date', $today)
+                      ->orWhereDate('gate_sent_at', $today)
+                      ->orWhereDate('gate_receive_at', $today);
+                })
+                ->whereNotIn('unit_id', [1,3,10])
+                ->whereNotIn('to_unit_id', [1,3,10])
+                ->where(function ($q) {
+                    $q->whereIn('unit_id', [2,8,17])
+                      ->orWhereIn('to_unit_id', [2,8,17]);
+                })
+                ->where('challan_type', 2)
+                ->get();
+
+            // ---------------- COUNTS ----------------
+
+            // CEIL sent (unit_id = 2)
+            $ceilSentCount = $groupBy2Min(
+                $getChallanSRData->where('unit_id', 2),
+                'gate_sent_at'
+            );
+
+            // CEIL receive (to_unit_id = 2)
+            $ceilReceiveCount = $groupBy2Min(
+                $getChallanSRData->where('to_unit_id', 2),
+                'gate_receive_at'
+            );
+
+            // CEW sent (unit 8 or 17)
+            $cewSentCount = $groupBy2Min(
+                $getChallanSRData->whereIn('unit_id', [8,17]),
+                'gate_sent_at'
+            );
+
+            // CEW receive (to_unit 8 or 17)
+            $cewReceiveCount = $groupBy2Min(
+                $getChallanSRData->whereIn('to_unit_id', [8,17]),
+                'gate_receive_at'
+            );
+
+            // dd($ceilSentCount, $ceilReceiveCount, $cewSentCount, $cewReceiveCount);
+            $unitData = [];
+            // $unitData['CEIL']['sent']     = $getChallanSummary->ceil_sent_qty ?? 0;
+            $unitData['CEIL']['sent_count']     = $ceilSentCount ?? 0;
+            // $unitData['CEIL']['receive']  = $getChallanSummary->ceil_receive_qty ?? 0;
+            $unitData['CEIL']['receive_count']  = $ceilReceiveCount ?? 0;
+            // $unitData['CEW']['sent']     = $getChallanSummary->cew_sent_qty ?? 0;
+            $unitData['CEW']['sent_count']     = $cewSentCount ?? 0;
+            // $unitData['CEW']['receive']  = $getChallanSummary->cew_receive_qty ?? 0;
+            $unitData['CEW']['receive_count']  = $cewReceiveCount ?? 0;
+
             // dd($getChallanQty);
             $sentList = collect($getChallan)->where('category', 'sent');
             $receiveList = collect($getChallan)->where('category', 'received');

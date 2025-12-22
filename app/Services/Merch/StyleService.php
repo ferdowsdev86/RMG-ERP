@@ -1110,6 +1110,8 @@ class StyleService
             ->keyBy('auto_code');
             $created = [];
             foreach ($getStl as $key => $style) {
+                $style->BYR_STYLE = preg_replace('/_+/', '_', preg_replace('/[^A-Za-z0-9]/', '_', $style->BYR_STYLE));
+
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
                 if($style->BRAND != ''){
@@ -1176,6 +1178,7 @@ class StyleService
             ->keyBy('auto_code');
             $update = [];
             foreach ($getStl as $key => $style) {
+                $style->BYR_STYLE = preg_replace('/_+/', '_', preg_replace('/[^A-Za-z0-9]/', '_', $style->BYR_STYLE));
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
                 if($style->BRAND != ''){
@@ -1450,6 +1453,7 @@ class StyleService
             $update = [];
             $insert = [];
             foreach ($getOrder as $key => $order) {
+                $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&\.\/-]/', '', $order->MBM_ORDER);
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
                 $getErpSty = $getStl[$stlId]??null;

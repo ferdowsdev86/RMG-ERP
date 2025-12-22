@@ -1,7 +1,7 @@
 
 <div class="panel">
 	<div class="panel-body">
-		<form id="filterForm" class="mb-3" style="position: absolute; left: 35%; top: -7%;">
+		<form id="filterForm" class="mb-3" style="position: absolute; left: 35%; top: -4%;">
 		    
 		    <div style="display:flex; gap:10px;">
 		        <input type="hidden" id="details_params" value="{{ $queryParam }}">
@@ -80,31 +80,31 @@
 							<tbody>
 								@foreach($subSectionSummary as $key => $subSection )
 									<tr>
-										<td>
-											<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }})">
+										<td class="{{ $subSectionFilterStatus == $subSection->id && $otNonOtFilterStatus == null?'highlight-cell':''}}">
+											<a class="text-primary text-highlight" onclick="onClickFilterDetails({{ $subSection->id }})">
 												{{ $subSection->name }}
 											</a>
 										</td>
-										<td class="center">
+										<td class="{{ $subSectionFilterStatus == $subSection->id && $otNonOtFilterStatus == '1' ?'highlight-cell':''}} center">
 											@if($subSection->ot_count > 0)
-											<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }}, '1')">
+											<a class="text-primary text-highlight" onclick="onClickFilterDetails({{ $subSection->id }}, '1')">
 												{{ $subSection->ot_count }}
 											</a>
 											@else
 											 -
 											@endif
 										</td>
-										<td class="center">
+										<td class="{{ $subSectionFilterStatus == $subSection->id && $otNonOtFilterStatus == '0' ?'highlight-cell':''}} center">
 											@if($subSection->non_ot_count > 0)
-											<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }}, '0')">
+											<a class="text-primary text-highlight" onclick="onClickFilterDetails({{ $subSection->id }}, '0')">
 												{{ $subSection->non_ot_count }}
 											</a>
 											@else
 											 -
 											@endif
 										</td>
-										<td class="center">
-											<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }})">
+										<td class="{{ $subSectionFilterStatus == $subSection->id && $otNonOtFilterStatus == null?'highlight-cell':''}} center">
+											<a class="text-primary text-highlight" onclick="onClickFilterDetails({{ $subSection->id }})">
 												{{ $subSection->count }}
 											</a>
 										</td>
@@ -114,22 +114,22 @@
 							<tfoot class="sticky-footer">
 								<tr>
 									<th>
-										<a class="text-primary fwb" onclick="onClickFilterDetails()">
+										<a class="text-primary text-highlight fwb" onclick="onClickFilterDetails()">
 											Total
 										</a>
 									</th>
-									<th class="center">
+									<th class="{{ $subSectionFilterStatus == null && $otNonOtFilterStatus == '1'?'highlight-cell':''}} center">
 										@if($summary['ot_total'] > 0)
-										<a class="text-primary" onclick="onClickFilterDetails(null, '1')">
+										<a class="text-primary text-highlight" onclick="onClickFilterDetails(null, '1')">
 											{{ $summary['ot_total'] }}
 										</a>
 										@else
 											-
 										@endif
 									</th>
-									<th class="center">
+									<th class="{{ $subSectionFilterStatus == null && $otNonOtFilterStatus == '0'?'highlight-cell':''}} center">
 										@if($summary['non_ot_total'] > 0)
-										<a class="text-primary" onclick="onClickFilterDetails(null, '0')">
+										<a class="text-primary text-highlight" onclick="onClickFilterDetails(null, '0')">
 											{{ $summary['non_ot_total'] }}
 										</a>
 										@else
@@ -137,7 +137,7 @@
 										@endif
 									</th>
 									<th class="center">
-										<a class="text-primary" onclick="onClickFilterDetails()">
+										<a class="text-primary text-highlight" onclick="onClickFilterDetails()">
 											{{ $summary['total'] }}
 										</a>
 									</th>

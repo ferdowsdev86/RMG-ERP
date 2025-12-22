@@ -69,7 +69,18 @@
 		#right_modal_lg_drawer_emplist .table-title{
 		    display: none;
 		}
-
+		.summary-sticky-header tr th{
+			position: sticky;
+		    top: 0;
+		    background: #c6e0f5;
+		    z-index: 1;
+		}
+		.sticky-footer tr th{
+			position: sticky;
+		    bottom: 0;
+		    background: #fff;
+		    z-index: 1;
+		}
 	</style>
 
 @endpush

@@ -487,7 +487,9 @@ class CashIncentiveController extends Controller
                 $lean_bank_branch_id =  $elc_data->lean_bank_branch_id;
             }
 
-            $ci_master = CashIncentiveMaster::findOrFail($inputs['id'])->update(collect($request->all())
+            $ci_master = CashIncentiveMaster::findOrFail($inputs['id']);
+            
+            $ci_master->update(collect($request->all())
                 ->except(['file_id', 'file_no', 'unit_name', 'invoices', 'sc_lc_list', 'certificate', 'id', 'incentive_type', 'unit_id', 'code', 'btb_information','total_invoice_value'])
                 ->merge([
                     "buyer_bank_id" => $buyer_bank_id,

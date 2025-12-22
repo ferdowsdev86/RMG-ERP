@@ -1223,7 +1223,7 @@ class ShadeShrinkageController extends Controller
             $fcolorIds   = $request->color_id ?? [];
 
             $getFunitId = unit_by_id()[$funitId] ?? null;
-            $getForderId = DB::table('mr_order_entry')->where('order_id', $forderIds[0])->first() ?? null;
+            $getForderId = !empty($forderIds) ? DB::table('mr_order_entry')->where('order_id', $forderIds[0])->first() : null;
             $getFarticleId = article_by_id()[$farticleIds[0]] ?? null;
             $getFcolorId = material_color_by_id()[$fcolorIds[0]] ?? null;
             
@@ -1233,7 +1233,7 @@ class ShadeShrinkageController extends Controller
             // Sanitize each component individually or the full filename
             $filename = 'Ins_PKG_' . str_replace($invalidChars, '_', $data['gate']->first()['package']) 
                 . '_Unit_' . str_replace($invalidChars, '_', $getFunitId['hr_unit_short_name']) 
-                . '_Order_' . str_replace($invalidChars, '_', $getForderId->order_code) 
+                . '_Order_' . str_replace($invalidChars, '_', $getForderId->order_code ?? 'n/a') 
                 . '_Article_' . str_replace($invalidChars, '_', $getFarticleId->art_name) 
                 . '_Color_' . str_replace($invalidChars, '_', $getFcolorId->clr_name);
 

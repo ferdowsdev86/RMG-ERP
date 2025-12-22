@@ -1,7 +1,7 @@
 
 <div class="panel">
 	<div class="panel-body">
-		<form id="filterForm" method="GET" action="{{ url()->current() }}" class="mb-3">
+		<form id="filterForm" class="mb-3">
 		    
 		    <div style="display:flex; gap:10px;">
 		        <input type="hidden" id="details_params" value="{{ $queryParam }}">
@@ -9,12 +9,12 @@
 		        	{{ Form::select('filter_location', $locationList, $request->filter_location, ['id'=>'filter_location', 'class'=> 'form-control']) }}
 		        	<label  for="filter_location"> Location  </label>
 		        </div>
-		        <div class="form-group  has-float-label select-search-group" >
+		        <!-- <div class="form-group  has-float-label select-search-group" >
 		        	{{ Form::select('filter_sub_section', $subSectionList, $request->filter_sub_section, ['id'=>'filter_sub_section', 'class'=> 'form-control']) }}
 		        	<label  for="filter_sub_section"> Sub Section  </label>
-		        </div>
+		        </div> -->
 		        <div class="form-group " >
-		        	<button onclick="onClickFilterDetails()" class="btn btn-md btn-primary"><i class="fa fa-filter"></i> Filter</button>
+		        	<button type="button" onclick="onClickFilterDetails()" class="btn btn-md btn-primary"><i class="fa fa-filter"></i> Filter</button>
 		        </div>
 		    </div>
 		</form>
@@ -27,7 +27,7 @@
 			<h4 style="margin:0 10px; font-weight: bold; text-align: center;">Employee Details Report </h4>
 			<div style="display: flex;">
 				<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
-				<div style="width:70%">
+				<div style="width:60%">
 					<p class="flex"> <b class="subhead-left-text">	Date : </b>
 			    			<b class="subhead-right-text"> {{date('d F, Y', strtotime($request->report_date))}}</b>
 			    		</p>
@@ -66,11 +66,13 @@
 			    			</span>
 			    		</p>
 				</div>
-				<div style="width:30%">
-					<table class="table table-bordered" style="border:none;">
+				<div style="width:40%">
+					<table class="table table-bordered table-striped" style="border:none;">
 						<thead class="table-primary">
 							<tr>
-								<th nowrap>Sub Section</th>
+								<th nowrap class="center">Sub Section</th>
+								<th nowrap class="center">OT Employee</th>
+								<th nowrap class="center">Non-OT Employee</th>
 								<th class="center">Total</th>
 							</tr>
 						</thead>
@@ -78,16 +80,68 @@
 							@foreach($subSectionSummary as $key => $subSection )
 								<tr>
 									<td>
-										{{ $subSection->name }}
+										<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }})">
+											{{ $subSection->name }}
+										</a>
 									</td>
-									<td class="center">{{ $subSection->count }}</td>
+									<td class="center">
+										@if($subSection->ot_count > 0)
+										<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }}, '1')">
+											{{ $subSection->ot_count }}
+										</a>
+										@else
+										 -
+										@endif
+									</td>
+									<td class="center">
+										@if($subSection->non_ot_count > 0)
+										<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }}, '0')">
+											{{ $subSection->non_ot_count }}
+										</a>
+										@else
+										 -
+										@endif
+									</td>
+									<td class="center">
+										<a class="text-primary" onclick="onClickFilterDetails({{ $subSection->id }})">
+											{{ $subSection->count }}
+										</a>
+									</td>
 								</tr>
 							@endforeach
-							<tr>
-								<th>Total</th>
-								<th class="center">{{ $totalEmp }}</th>
-							</tr>
 						</tbody>
+						<tfoot>
+							<tr>
+								<th>
+									<a class="text-primary fwb" onclick="onClickFilterDetails()">
+										Total
+									</a>
+								</th>
+								<th class="center">
+									@if($summary['ot_total'] > 0)
+									<a class="text-primary" onclick="onClickFilterDetails(null, '1')">
+										{{ $summary['ot_total'] }}
+									</a>
+									@else
+										-
+									@endif
+								</th>
+								<th class="center">
+									@if($summary['non_ot_total'] > 0)
+									<a class="text-primary" onclick="onClickFilterDetails(null, '0')">
+										{{ $summary['non_ot_total'] }}
+									</a>
+									@else
+										-
+									@endif
+								</th>
+								<th class="center">
+									<a class="text-primary" onclick="onClickFilterDetails()">
+										{{ $summary['total'] }}
+									</a>
+								</th>
+							</tr>
+						</tfoot>
 					</table>
 
 				</div>

@@ -300,14 +300,17 @@ class EmployeeReportController extends Controller
 			'ot_total' => collect($getEmployee)->where('as_ot', 1)->count()??0,
 			'non_ot_total' => collect($getEmployee)->where('as_ot', 0)->count()??0,
 		];
-
+		$subSectionFilterStatus = null;
+		$otNonOtFilterStatus = null;
 		if(isset($request->filter_sub_section) && $request->filter_sub_section != 0 && $request->filter_sub_section != null) {
 			$getEmployee = collect($getEmployee)->where('as_subsection_id', $request->filter_sub_section);
+			$subSectionFilterStatus = $request->filter_sub_section;
 		}else{
 			$request->filter_sub_section = 0;
 		}
 		if(isset($request->filter_ot_nonot) && $request->filter_ot_nonot != null) {
 			$getEmployee = collect($getEmployee)->where('as_ot', $request->filter_ot_nonot);
+			$otNonOtFilterStatus = $request->filter_ot_nonot;
 		}else{
 			$request->filter_ot_nonot = null;
 		}
@@ -319,7 +322,7 @@ class EmployeeReportController extends Controller
 		$queryParam = http_build_query($requestInput);
 		
 		$totalEmp = collect($getEmployee)->count()??0;
-		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam', 'summary'))->render();
+		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam', 'summary', 'otNonOtFilterStatus', 'subSectionFilterStatus'))->render();
     	
     }
 

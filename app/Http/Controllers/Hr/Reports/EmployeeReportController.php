@@ -117,52 +117,84 @@ class EmployeeReportController extends Controller
     public function summaryReport(Request $request)
     {
     	// dd($request->all());
-    	$date = isset($request->report_date)?$request->report_date:date('Y-m-d');
-		$getEmployee = $this->employeeRepository->getEmployeeBy($request, $date, ['as_unit_id', 'as_emp_type_id', 'as_area_id', 'as_department_id', 'as_section_id']);
-		$unitSummary = [];
-		if($getEmployee != null) {
-			$getUnit = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-			$getEmpType = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
-			$getArea = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
-			$getDepartment = collect(department_by_id())->pluck('hr_department_name', 'hr_department_id');
-			$getSection = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
+    	$date = $request->report_date ?? date('Y-m-d');
 
-			$getEmployee = collect($getEmployee)->sortBy('as_unit_id')->groupBy('as_unit_id', true)
-				->map(function($u, $uk) use($getUnit, $getArea, $getDepartment, $getSection){
-					$uData = (object)[];
-					$uData->unit_name = $getUnit[$uk]??null;
-					$uData->unit_count = count($u)??0;
-					$uData->data = $u->sortBy('as_area_id')->groupBy('as_area_id', true)
-						->map(function($area, $areaKey)use($getArea, $getDepartment, $getSection){
-							$areaData = (object)[];
-							$areaData->area_name = $getArea[$areaKey]??null;
-							$areaData->area_count = count($area)??0;
-							$areaData->data = $area->sortBy('as_department_id')->groupBy('as_department_id', true)
-								->map(function($d, $dKey)use($getDepartment, $getSection){
-									$dData = (object)[];
-									$dData->department_name = $getDepartment[$dKey]??null;
-									$dData->department_count = count($d)??0;
-									$dData->data = $d->sortBy('as_section_id')->groupBy('as_section_id', true)
-										->map(function($s, $sKey)use($getSection){
-											$sData = (object)[];
-											$sData->section_name = $getSection[$sKey]??null;
-											$sData->section_count = count($s)??0;
-											$sData->section_id = $sKey;
-											return $sData;
-										});
-									return $dData;
-								});
-							return $areaData;
-						});
-					return $uData;
-				});
-			$unitSummary = collect($getEmployee)->pluck('unit_count', 'unit_name');
+		$getEmployee = $this->employeeRepository
+		    ->getEmployeeBy($request, $date, [
+		        'as_unit_id','as_emp_type_id','as_area_id',
+		        'as_department_id','as_section_id','as_ot'
+		    ]);
+
+		$unitSummary = [];
+		$getEmployee = collect($getEmployee)->sortBy('as_unit_id');
+
+		if ($getEmployee->isNotEmpty()) {
+
+		    // ---- lookup lists once ----
+		    $getUnit       = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+		    $getEmpType    = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
+		    $getArea       = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
+		    $getDepartment = collect(department_by_id())->pluck('hr_department_name', 'hr_department_id');
+		    $getSection    = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
+
+		    // ---------- UNIT SUMMARY ----------
+		    $unitSummary = $getEmployee
+		        ->groupBy('as_unit_id')
+		        ->map(function ($rows, $unitId) use ($getUnit) {
+		            return (object)[
+		                'unit_id'    => $unitId,
+		                'unit_name'  => $getUnit[$unitId] ?? null,
+		                'unit_count' => $rows->count(),
+		                'ot_emp'     => $rows->where('as_ot', 1)->count(),
+		                'non_ot_emp' => $rows->where('as_ot', 0)->count(),
+		            ];
+		        });
+
+		    // ---------- NESTED HIERARCHY ----------
+		    $getEmployee = $getEmployee
+		        ->groupBy('as_unit_id')
+		        ->map(function ($unitRows, $unitId) use ($getUnit, $getArea, $getDepartment, $getSection) {
+
+		            return (object)[
+		                'unit_name'  => $getUnit[$unitId] ?? null,
+		                'unit_count' => $unitRows->count(),
+
+		                'data' => $unitRows->sortBy('as_area_id')->groupBy('as_area_id')
+		                    ->map(function ($areaRows, $areaId) use ($getArea, $getDepartment, $getSection) {
+		                        return (object)[
+		                            'area_name'  => $getArea[$areaId] ?? null,
+		                            'area_count' => $areaRows->count(),
+		                            'area_id'    => $areaId,
+		                            'data' => $areaRows->sortBy('as_department_id')->groupBy('as_department_id')
+		                                ->map(function ($deptRows, $deptId) use ($getDepartment, $getSection) {
+		                                    return (object)[
+		                                        'department_name'  => $getDepartment[$deptId] ?? null,
+		                                        'department_count' => $deptRows->count(),
+		                                        'department_id'    => $deptId,
+
+		                                        'data' => $deptRows->sortBy('as_section_id')->groupBy('as_section_id')
+		                                            ->map(function ($secRows, $secId) use ($getSection) {
+		                                                return (object)[
+		                                                    'section_name'  => $getSection[$secId] ?? null,
+		                                                    'section_count' => $secRows->count(),
+		                                                    'section_id'    => $secId
+		                                                ];
+		                                            }),
+		                                    ];
+		                                }),
+		                        ];
+		                    }),
+		            ];
+		        });
 		}
 
 		unset($request->_token);
 		$request->report_date = $date;
 
-		return view('hr.reports.employee.summary_report', compact('request', 'getEmployee', 'unitSummary'))->render();
+		return view('hr.reports.employee.summary_report',
+		    compact('request', 'getEmployee', 'unitSummary')
+		)->render();
+
     }
 
     public function detailsReport(Request $request)
@@ -227,12 +259,15 @@ class EmployeeReportController extends Controller
     		}
     		return $q;
     	});
+    	
     	$subSectionSummary = collect($getEmployee)->groupBy('as_subsection_id')
 			->map(function($q, $subsecKey){
 				$subSection = (object)[];
 				$subSection->name = $q->first()->sub_section_name;
 				$subSection->id = $subsecKey;
 				$subSection->count = $q->count()??0;
+				$subSection->ot_count = $q->where('as_ot', 1)->count()??0;
+				$subSection->non_ot_count = $q->where('as_ot', 0)->count()??0;
 				return $subSection;
 			});
 		$locationList = collect($getEmployee)->pluck('location_name', 'as_location');
@@ -248,20 +283,38 @@ class EmployeeReportController extends Controller
 		if(!empty($request->area)) {
 			$areaName = $getArea[$request->area]??null;
 		}
-		$queryParam = http_build_query(request()->all());
+
 		if(isset($request->filter_location) && $request->filter_location != 0) {
 			$getEmployee = collect($getEmployee)->where('as_location', $request->filter_location);
 		}else{
-			$request->filter_location = null;
+			$request->filter_location = 0;
 		}
-		if(isset($request->filter_sub_section) && $request->filter_sub_section != 0) {
+
+		$summary = [
+			'total' => collect($getEmployee)->count()??0,
+			'ot_total' => collect($getEmployee)->where('as_ot', 1)->count()??0,
+			'non_ot_total' => collect($getEmployee)->where('as_ot', 0)->count()??0,
+		];
+
+		if(isset($request->filter_sub_section) && $request->filter_sub_section != 0 && $request->filter_sub_section != null) {
 			$getEmployee = collect($getEmployee)->where('as_subsection_id', $request->filter_sub_section);
 		}else{
 			$request->filter_sub_section = 0;
 		}
-		// dd($queryParam);
+		if(isset($request->filter_ot_nonot) && $request->filter_ot_nonot != null) {
+			$getEmployee = collect($getEmployee)->where('as_ot', $request->filter_ot_nonot);
+		}else{
+			$request->filter_ot_nonot = null;
+		}
+		$requestInput = request()->all();
+		unset($requestInput['filter_location']);
+		unset($requestInput['filter_sub_section']);
+		unset($requestInput['filter_ot_nonot']);
+		
+		$queryParam = http_build_query($requestInput);
+		
 		$totalEmp = collect($getEmployee)->count()??0;
-		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam'))->render();
+		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam', 'summary'))->render();
     	
     }
 

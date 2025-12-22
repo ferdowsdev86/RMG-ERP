@@ -334,8 +334,6 @@
 	</tbody>
 	</table>
 
-	
-
 </div>
 
 <script type="text/javascript">
@@ -347,4 +345,26 @@
 	            return $(content).children(".popover-body").html();
 	        }
 	    });
+	function onClickFilterDetails() {
+	    let location  = $('#filter_location').val();
+	    let subsec    = $('#filter_sub_section').val();
+	    let params    = $('#details_params').val();
+	    // console.log(params)
+	    $("#content-result-drawer_emp").html(loaderContent);
+	    let fetchUrl = "{{ url('hr/reports/get_employee_details_report') }}?"
+		        + params
+		        + '&filter_location='+location
+		        + '&filter_sub_section='+subsec;
+	    $.ajax({
+	        url: fetchUrl,
+	        type: "GET",
+	        success: function(response){
+	            if(response !== 'error'){
+	                setTimeout(function(){
+	                    $("#content-result-drawer_emp").html(response);
+	                }, 1000);
+	            }
+	        }
+	    });
+	}
 </script>

@@ -1,27 +1,29 @@
 
 <div class="panel">
 	<div class="panel-body">
-		<!-- <form method="GET" action="{{ url()->current() }}" class="mb-3">
+		<form id="filterForm" method="GET" action="{{ url()->current() }}" class="mb-3">
 		    
 		    <div style="display:flex; gap:10px;">
-		        
-		        <select name="location" class="form-control" onchange="this.form.submit()">
-		            <option value="">-- All Location --</option>
-		            
-		        </select>
-		        <select name="sub_section" class="form-control" onchange="this.form.submit()">
-		            <option value="">-- All Sub Section --</option>
-		            
-		        </select>
-
-		        <button class="btn btn-primary">Filter</button>
+		        <input type="hidden" id="details_params" value="{{ $queryParam }}">
+		        <div class="form-group  has-float-label select-search-group" >
+		        	{{ Form::select('filter_location', $locationList, $request->filter_location, ['id'=>'filter_location', 'class'=> 'form-control']) }}
+		        	<label  for="filter_location"> Location  </label>
+		        </div>
+		        <div class="form-group  has-float-label select-search-group" >
+		        	{{ Form::select('filter_sub_section', $subSectionList, $request->filter_sub_section, ['id'=>'filter_sub_section', 'class'=> 'form-control']) }}
+		        	<label  for="filter_sub_section"> Sub Section  </label>
+		        </div>
+		        <div class="form-group " >
+		        	<button onclick="onClickFilterDetails()" class="btn btn-md btn-primary"><i class="fa fa-filter"></i> Filter</button>
+		        </div>
 		    </div>
-		</form> -->
+		</form>
 		@php
 			$urldata = http_build_query($request) . "\n";
 		@endphp
 		<!-- <a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 15px;left: 60px;"><i class="fa fa-file-excel-o"></i></a> -->
 		<div class="report_section" id="report_section">
+			<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
 			<h4 style="margin:0 10px; font-weight: bold; text-align: center;">Employee Details Report </h4>
 			<div style="display: flex;">
 				<input type="hidden" id="query_params" value="{{http_build_query($request)}}">

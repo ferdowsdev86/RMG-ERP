@@ -228,12 +228,18 @@ class EmployeeReportController extends Controller
     		return $q;
     	});
     	$subSectionSummary = collect($getEmployee)->groupBy('as_subsection_id')
-			->map(function($q){
+			->map(function($q, $subsecKey){
 				$subSection = (object)[];
 				$subSection->name = $q->first()->sub_section_name;
+				$subSection->id = $subsecKey;
 				$subSection->count = $q->count()??0;
 				return $subSection;
 			});
+		$locationList = collect($getEmployee)->pluck('location_name', 'as_location');
+		$locationList = $locationList->prepend('ALL Location', 0);
+		$subSectionList = collect($subSectionSummary)->pluck('name', 'id');
+		$subSectionList = $subSectionList->prepend('ALL Sub Section', 0);
+		// dd($locationList, $subSectionList);
 		$unitName = '';
 		$areaName = '';
 		if(!empty($request->unit)) {
@@ -242,8 +248,20 @@ class EmployeeReportController extends Controller
 		if(!empty($request->area)) {
 			$areaName = $getArea[$request->area]??null;
 		}
+		$queryParam = http_build_query(request()->all());
+		if(isset($request->filter_location) && $request->filter_location != 0) {
+			$getEmployee = collect($getEmployee)->where('as_location', $request->filter_location);
+		}else{
+			$request->filter_location = null;
+		}
+		if(isset($request->filter_sub_section) && $request->filter_sub_section != 0) {
+			$getEmployee = collect($getEmployee)->where('as_subsection_id', $request->filter_sub_section);
+		}else{
+			$request->filter_sub_section = 0;
+		}
+		// dd($queryParam);
 		$totalEmp = collect($getEmployee)->count()??0;
-		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName'))->render();
+		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam'))->render();
     	
     }
 

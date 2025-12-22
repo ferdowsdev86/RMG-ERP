@@ -80,10 +80,10 @@
                                         <div style="flex: 0 0 50%; max-width: 50%; padding-left: 22px; padding-right: 10mm;">
                                             <p style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px; margin-top: 6mm; margin-left: 4px;">
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">{{ data.t_cat_qty }} CTNS</b> <br />
-                                                <span style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">{{ data.garment_description }}{{ data.garment_description }}{{ data.garment_description }}</span> <br />
-                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 25px;">PO NO.:</b>{{ data.po_no }} <br />
+                                                <span style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;" v-html="data.mul_des"></span> <br />
+                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 15px;">PO NO.: </b><b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 12px;" v-html="addNewLine(data.po_no)"></b> <br />
                                                 
-                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">STYLE NO: </b>{{ data.stl_short_no }} <br />
+                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">STYLE NO: </b>{{ data.pc9 }} <br />
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">CAT NO: </b> {{ [...new Set(
                                                 data.po_info
                                                     .map(item => item.cat_no) // Extract values
@@ -116,7 +116,7 @@
                                         <div style="flex: 0 0 8.33333333%; max-width: 8.33333333%;">
                                             <p style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px; margin-top: 15mm;">
                                                 <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">"W"</b> <br />
-                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;">{{ data.mul_hs_code }}</b>
+                                                <b style="font-size: 10px; font-family: 'Courier New', Courier, monospace; line-height: 10px;" v-html="data.mul_hs_code"></b>
                                             </p>
                                         </div>
                                         <div style="flex: 0 0 8.33333333%; max-width: 8.33333333%;">
@@ -748,6 +748,31 @@ export default {
 
             print.render(document.getElementById("printArea"));
         },
+        addNewLine(text){
+          // Split the invoices string by ', '
+          let parts = text.split(',');
+
+          // Define the threshold for new line insertion
+          // let threshold = containsMBLorHBL ? 2 : 3;
+          let threshold = 4;
+
+          // Join the parts array, adding a newline after every threshold element
+          let result = parts.reduce((acc, cur, index) => {
+          // Add current part to the accumulator
+            acc += cur.trim();
+
+            // Add newline after every threshold element
+            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                acc += '<br>';
+            } else {
+                acc += ',';
+            }
+
+            return acc;
+          }, '');
+
+          return result.replace(/,$/, '');
+       }
     },
     mounted() {
 

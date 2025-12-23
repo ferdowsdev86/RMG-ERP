@@ -68,7 +68,7 @@
 				</div>
 				<div style="width:40%">
 					<div style="max-height: 220px; overflow: auto">
-						<table class="table table-bordered table-striped" style="border:none;">
+						<table id="summary-table" class="table table-bordered table-striped" style="border:none;">
 							<thead class="table-primary summary-sticky-header">
 								<tr>
 									<th nowrap class="center">Sub Section</th>
@@ -149,7 +149,7 @@
 				</div>
 			</div>
 			<br>
-			<div class="top_summery_section">
+			<div class="top_summery_section" id="main-table-details">
 				<div class="page-header" style="max-height: calc(70vh); overflow: auto">
 					<table class="table table-bordered table-hover table-head table-responsive" border="1" style="display: table;">
 						<thead class="bg-primary">

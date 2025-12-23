@@ -31,7 +31,7 @@ trait FileUpload
 
         $fileNameToStore = !is_null($file_name) ? str_replace(' ', '-', $file_name).'.'.$extension : str_replace(' ', '-', $filename).'-'.rand(111111,999999).'.'.$extension; //Filename to store  like index1545gfh5465.jpg                
         $file->storeAs($folder,$fileNameToStore,$disk); //store file in targetted folder 
-        return $fileNameToStore;
+        return $folder.$fileNameToStore;
     }
     
     /**

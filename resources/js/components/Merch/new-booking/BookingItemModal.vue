@@ -368,7 +368,6 @@ export default {
                 this.confirmBtnLoader = false;
                 if(response.data.status === 'success')
                 {
-                    
                     if(response.data.items.length > 0)
                     {
                         response.data.items.forEach(item => {
@@ -378,6 +377,10 @@ export default {
                     this.$parent.articles = response.data.articles;
                     this.$parent.tape_colors = response.data.tape_colors;
                     this.$parent.article_measurements = response.data.article_measurements;
+                    this.$parent.shades = response.data.shades;
+                    this.$parent.brands = response.data.brands;
+                    this.$parent.texes = response.data.texes;
+                    this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
                     this.$emit('hideModal');
                 }else{
                     this.error_msg = response.data.message;

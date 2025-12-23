@@ -37,6 +37,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         'challan_no'           => 'Challan',
         'package'              => 'Package',
         'item_name'            => 'Item',
+        'description'          => 'Description',
         'uom'                  => 'UOM',
         'aging'                => 'Aging',
         'incomplete_stock_qty' => 'Inprocess',
@@ -65,8 +66,32 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         $mappedRows = collect($rows)->map(function ($row) {
             return collect($this->headingMap)
                 ->keys()
-                ->mapWithKeys(fn($key) => [$key => $row[$key] ?? '']);
+                ->mapWithKeys(function ($key) use ($row) {
+
+                    if ($key === 'description') {
+                        $desc = $row[$key] ?? '';
+
+                        if (is_array($desc)) {
+                            $desc = implode(', ', $desc);
+                        }
+
+                        $desc = strip_tags($desc);
+
+                        // Remove [ ] if array string
+                        if (is_string($desc) && str_starts_with(trim($desc), '[')) {
+                            $desc = trim($desc, '[]');
+                        }
+
+                        // Remove leading comma
+                        $desc = preg_replace('/^\s*,\s*/', '', $desc);
+
+                        return [$key => $desc];
+                    }
+
+                    return [$key => $row[$key] ?? ''];
+                });
         });
+
 
         // Add totals row at the end
         $mappedRows->push([
@@ -91,6 +116,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
             'challan_no'           => '',
             'package'              => '',
             'item_name'            => '',
+            'description'          => '',
             'uom'                  => '',
             'aging'                => '',
             'incomplete_stock_qty' => $this->totals->incomplete_stock_qty,

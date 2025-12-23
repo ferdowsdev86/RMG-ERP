@@ -80,6 +80,10 @@
 			table{border: none!important;}
 			.popover-block-container{display: none !important;}
 		}
+		.highlight-cell{
+		    background:#ffeaa7!important;
+		    color:#000;
+		}
 	</style>
 	<div style="text-align: center;margin-bottom: 10px;">
 		<h2 style="margin-bottom:10px;">Employee Summary Report</h2>
@@ -99,7 +103,7 @@
 	</div>
 <div style="display: flex;">
 	<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
-	<div style="width:70%">
+	<div style="width:60%">
 		<p class="flex"> <b class="subhead-left-text">	Date : </b>
     			<b class="subhead-right-text"> {{date('d F, Y', strtotime($request->report_date))}}</b>
     		</p>
@@ -215,30 +219,38 @@
     		</p>
     		@endif
 	</div>
-	<div style="width:30%">
-		<table class="table table-bordered" style="border:none;">
+	<div style="width:40%">
+		<table class="table table-bordered table-striped" style="border:none;">
 			<thead class="table-success">
 				<tr>
 					<th>Unit</th>
+					<th nowrap>OT Employee</th>
+					<th nowrap>Non-OT Employee</th>
 					<th class="center">Total</th>
 				</tr>
 			</thead>
 			<tbody>
-				@php $totalEmp = 0; @endphp
+
 				@foreach($unitSummary as $key => $unit)
 					<tr>
 						<td>
-							{{ $key }}
+							{{ $unit->unit_name }}
 						</td>
-						<td class="center">{{$unit}}</td>
-						@php $totalEmp += $unit; @endphp
+						<td class="center">{{ $unit->ot_emp }}</td>
+						<td class="center">{{ $unit->non_ot_emp }}</td>
+						<td class="center">{{ $unit->unit_count }}</td>
 					</tr>
 				@endforeach
+				
+			</tbody>
+			<tfoot>
 				<tr>
 					<th>Total</th>
-					<th class="center">{{ $totalEmp }}</th>
+					<th class="center">{{ $summary['ot_total']??0 }}</th>
+					<th class="center">{{ $summary['non_ot_total']??0 }}</th>
+					<th class="center">{{ $summary['total']??0 }}</th>
 				</tr>
-			</tbody>
+			</tfoot>
 		</table>
 
 	</div>
@@ -299,7 +311,7 @@
 	                {{-- AREA --}}
 	                @unless($areaPrinted)
 	                    <td rowspan="{{ $areaRowspan }}">
-	                        {{ $area->area_name }} (<strong>{{ $area->area_count }}</strong>)
+	                        {{ $area->area_name }} (<a class="text-primary" onclick="fetchEmployeeList('as_area_id',{{ $area->area_id }}, 'area', {{ $aKey }},{{ $uKey }})"><strong>{{ $area->area_count }}</strong></a>)
 	                    </td>
 	                    @php $areaPrinted = true; @endphp
 	                @endunless
@@ -307,7 +319,7 @@
 	                {{-- DEPARTMENT --}}
 	                @unless($deptPrinted)
 	                    <td rowspan="{{ $deptRowspan }}">
-	                        {{ $department->department_name }} (<strong>{{ $department->department_count }}</strong>)
+	                        {{ $department->department_name }} (<a class="text-primary" onclick="fetchEmployeeList('as_department_id',{{ $department->department_id }}, 'department', {{ $aKey }},{{ $uKey }})"><strong>{{ $department->department_count }}</strong></a>)
 	                    </td>
 	                    @php $deptPrinted = true; @endphp
 	                @endunless
@@ -345,16 +357,17 @@
 	            return $(content).children(".popover-body").html();
 	        }
 	    });
-	function onClickFilterDetails() {
+	function onClickFilterDetails(subsecid = null, ot_non_ot_status = null) {
 	    let location  = $('#filter_location').val();
-	    let subsec    = $('#filter_sub_section').val();
 	    let params    = $('#details_params').val();
-	    // console.log(params)
 	    $("#content-result-drawer_emp").html(loaderContent);
 	    let fetchUrl = "{{ url('hr/reports/get_employee_details_report') }}?"
-		        + params
-		        + '&filter_location='+location
-		        + '&filter_sub_section='+subsec;
+		        + params;
+		console.log(ot_non_ot_status)
+		if(location) fetchUrl +='&filter_location='+location;
+		if(subsecid) fetchUrl +='&filter_sub_section='+subsecid;
+		if(ot_non_ot_status) fetchUrl +='&filter_ot_nonot='+ot_non_ot_status;
+
 	    $.ajax({
 	        url: fetchUrl,
 	        type: "GET",

@@ -1694,9 +1694,9 @@ class sampleRequisitionController extends Controller
                     "size"              => $sizeForDb,
                     "req_no"            => $newReqNo,
                     "remark"            => $row['remark']??null,
-                    "requisition_type"  => $row['requisition_type']??null,
+                    "requisition_type"  => $req['requisition_type']??null,
                 ];
-
+                // dd($orderData);
                 if(isset($row['req_id']) && $row['req_id'] != null) {
                     // update
                     $reqId = $row['req_id'];

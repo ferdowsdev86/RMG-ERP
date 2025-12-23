@@ -6390,7 +6390,7 @@ class GateIn2InventoryController extends Controller
                         // ->join("mbm_store_inventory.st_inventory AS si", "fcr.roll_no", "si.roll")
                         ->join("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
                         ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-                        ->leftJoin("mbmcomm.import_child as ic", "ic.import_id", "gi.import_master_id")
+                        // ->leftJoin("mbmcomm.import_child as ic", "ic.import_id", "gi.import_master_id")
                         ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
                         ->leftJoin("mr_order_entry as mo", "mo.order_id", "inv.order_id")
                         ->leftJoin("mr_cat_item as i", function ($join) {
@@ -6432,7 +6432,6 @@ class GateIn2InventoryController extends Controller
                             $join->on(DB::raw("
                                 CASE
                                     WHEN pid.pi_id IS NOT NULL THEN pid.pi_id
-                                    WHEN gi.import_master_id IS NOT NULL THEN ic.cm_pi_master_id
                                     ELSE NULL
                                 END
                             "), '=', 'pi.id');

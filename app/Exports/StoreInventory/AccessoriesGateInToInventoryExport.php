@@ -17,7 +17,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
      */
     protected $headingMap = [
         'buyer'                => 'Buyer',
-        'mr_supplier_id'             => 'Supplier',
+        'mr_supplier_id'       => 'Supplier',
         'order_unit'           => 'Order Unit',
         'order_code'           => 'Order Code',
         'ex_factory_date'      => 'Garment Exfactory',
@@ -26,8 +26,12 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         'order_type'           => 'Order Type',
         'stl_no'               => 'Style',
         'season'               => 'Season',
+        'po_no'                => 'PO',
         'art_name'             => 'Article',
         'composition'          => 'Composition',
+        'shade_name'           => 'Shade',
+        'tex_name'             => 'Tex',
+        'clr_name'                => 'Color',
         'pi_no'                => 'PI',
         'gate_in_code'         => 'Gate IN',
         'challan_no'           => 'Challan',
@@ -38,6 +42,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         'incomplete_stock_qty' => 'Inprocess',
         'inventory_qty'        => 'Inventory',
         'stock_qty'            => 'Stock',
+        'booking_qty'          => 'Booking',
         'receive'              => 'Receive',
         'receive_date'         => 'Receive Date',
     ];
@@ -66,7 +71,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         // Add totals row at the end
         $mappedRows->push([
             'buyer'                => 'TOTAL',
-            'mr_supplier_id'             => '',
+            'mr_supplier_id'       => '',
             'order_unit'           => '',
             'order_code'           => '',
             'ex_factory_date'      => '',
@@ -75,8 +80,12 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
             'order_type'           => '',
             'stl_no'               => '',
             'season'               => '',
+            'po_no'                => '',
             'art_name'             => '',
             'composition'          => '',
+            'shade_name'           => '',
+            'tex_name'             => '',
+            'clr_name'             => '',
             'pi_no'                => '',
             'gate_in_code'         => '',
             'challan_no'           => '',
@@ -87,6 +96,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
             'incomplete_stock_qty' => $this->totals->incomplete_stock_qty,
             'inventory_qty'        => $this->totals->inventory_qty,
             'stock_qty'            => $this->totals->stock_qty,
+            'booking_qty'          => $this->totals->booking_qty,
             'receive'              => $this->totals->receive,
             'receive_date'         => '',
         ]);

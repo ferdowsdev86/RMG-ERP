@@ -112,6 +112,10 @@
                                 data-placement="top" title=""
                                 data-original-title="Print Report" style="font-size: 12px;"><i
                                 class="las la-print"></i></button>
+
+                            <button type="button" class="btn btn-sm btn-success hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report" onclick="exportXLSX('main-summary-table','Employee Summary Report', 'summary-total-report')">
+						    <i class="fa fa-file-excel-o"></i>
+						</button>
 		    			</div>
 		                <div class="col-sm-6 text-right">
 		                	
@@ -198,7 +202,14 @@
 	                <a class="view " data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
 	                    <i class="las la-chevron-left"></i>
 	                </a>
-	                <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('content-result-drawer_emp')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-left: 25%;"><i class="las la-print"></i> </button>
+	                <div class="inline" style="margin-left: 20%;">
+	                	<button type="button" class="btn btn-sm btn-success modal-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report" onclick="exportXLSX('main-table-details','Employee Details Report', 'summary-table')">
+						    <i class="fa fa-file-excel-o"></i>
+						</button>
+		                <button class="btn btn-sm btn-primary modal-print" onclick="printFullDiv('content-result-drawer_emp')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+	                </div>
+	                
+	                
 	                <h5 class="modal-title right-modal-title text-center" id="modal-title-right-drawer"> &nbsp; </h5>
 	                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
 	                    <span aria-hidden="true">&times;</span>
@@ -220,6 +231,7 @@
 @endsection
 
 @push('js')
+	<script src="{{ asset('assets/js/xlsx.bundle.js') }}"></script>
 	<script type="text/javascript">
 		$(document).ready(function(){
 			advFilter();

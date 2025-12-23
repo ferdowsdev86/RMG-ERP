@@ -107,6 +107,7 @@ class OrderEntry extends Model
         ->where('order_month', $value['order_month'])
         ->where('order_year', $value['order_year'])
         ->where('order_delivery_date', $value['order_delivery_date'])
+        ->where('order_qty', $value['order_qty'])
         ->exists();
     }
 
@@ -116,6 +117,7 @@ class OrderEntry extends Model
         ->where('order_month', $value['order_month'])
         ->where('order_year', $value['order_year'])
         ->where('order_delivery_date', $value['order_delivery_date'])
+        ->where('order_qty', $value['order_qty'])
         ->where('lsa_status', $value['lsa_status'])
         ->exists();
     }

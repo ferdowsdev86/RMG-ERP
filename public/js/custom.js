@@ -475,6 +475,224 @@ function printDiv(divName)
     myWindow.print();
     myWindow.close();
 }
+
+function printFullDiv(divName)
+{ 
+    var myWindow = window.open('', '', 'width=900,height=900');
+
+    myWindow.document.write('<html><head><title>Employee Details Report</title>');
+
+    myWindow.document.write(`
+        <style>
+            h4{font-size: 9pt;}
+            div,p,td,span,strong,th,b{
+                line-height: 110%;
+                padding:0;
+                margin:0;
+                font-size: 8pt;
+            }
+            p{padding:0;margin:0;}
+
+            @import url(https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700&display=swap);
+            body{font-family:Poppins,sans-serif;}
+
+            .table{width:100%;}
+            a{text-decoration:none;}
+            .table-bordered{border-collapse:collapse;}
+            .table-bordered th,
+            .table-bordered td{
+                border:1px solid #777!important;
+                padding:5px;
+            }
+
+            .no-border td,
+            .no-border th{
+                border:0!important;
+                vertical-align:top;
+            }
+
+            .f-16 th,
+            .f-16 td,
+            .f-16 td b{
+                font-size:16px!important;
+            }
+
+            /* ---------------- PRINT FIXES ---------------- */
+
+            /* remove scrolling from employee table wrapper */
+            .page-header{
+                max-height:none !important;
+                overflow:visible !important;
+            }
+
+            /* remove sticky headers/footers */
+            .summary-sticky-header,
+            .sticky-footer{
+                position: static !important;
+            }
+
+            /* keep highlight cell look */
+            .highlight-cell{
+                background:#ffeaa7!important;
+            }
+
+            /* hide filter area while printing */
+            #filterForm{
+                display:none !important;
+            }
+
+            /* ensure report fits */
+            .report_section{
+                width:100%;
+            }
+        </style>
+    `);
+
+    myWindow.document.write('</head><body>');
+    myWindow.document.write(document.getElementById(divName).innerHTML);
+    myWindow.document.write('</body></html>');
+
+    myWindow.document.close();
+    myWindow.focus();
+    myWindow.print();
+    myWindow.close();
+}
+
+/*function exportXLSX(divName, reportName='Report') {
+
+    const table = document.getElementById(divName);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.table_to_sheet(table);
+
+    // get range
+    const range = XLSX.utils.decode_range(ws['!ref']);
+
+    for(let R = range.s.r; R <= range.e.r; ++R){
+        for(let C = range.s.c; C <= range.e.c; ++C){
+            const cell_address = XLSX.utils.encode_cell({ r:R, c:C });
+            if(!ws[cell_address]) continue;
+
+            ws[cell_address].s = {
+                border: {
+                    top:    {style: "thin"},
+                    bottom: {style: "thin"},
+                    left:   {style: "thin"},
+                    right:  {style: "thin"}
+                },
+                font: {
+                    bold: R === 0 ? false : false   // make header NOT bold if you want
+                }
+            };
+        }
+    }
+
+    XLSX.utils.book_append_sheet(wb, ws, reportName);
+    XLSX.writeFile(wb, reportName + ".xlsx");
+}*/
+
+function exportXLSX(tableId, fileName='Report', summaryId = null)
+{
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([[]]); // empty sheet
+
+    let currentRow = 0;
+
+    // -------- Summary Table (Optional) --------
+    if(summaryId){
+        const summaryTable = document.getElementById(summaryId);
+        if(summaryTable){
+
+            const data1 = XLSX.utils.table_to_sheet(summaryTable);
+            const d = XLSX.utils.sheet_to_json(data1, { header: 1 });
+
+            XLSX.utils.sheet_add_aoa(ws, d, { origin: { r: currentRow, c: 0 } });
+
+            currentRow += d.length + 2;   // space after summary
+        }
+    }
+
+    // -------- Employee Table (Required) --------
+    const empTable = document.getElementById(tableId);
+    if(empTable){
+
+        const data2 = XLSX.utils.table_to_sheet(empTable);
+        const d2 = XLSX.utils.sheet_to_json(data2, { header: 1 });
+
+        XLSX.utils.sheet_add_aoa(ws, d2, { origin: { r: currentRow, c: 0 } });
+
+        styleSheet(ws);
+        freezeHeader(ws);
+        autoWidth(ws);
+    }
+
+    XLSX.utils.book_append_sheet(wb, ws, "Report");
+    XLSX.writeFile(wb, fileName + ".xlsx");
+}
+
+function styleSheet(ws){
+    const range = XLSX.utils.decode_range(ws['!ref']);
+
+    for(let R = range.s.r; R <= range.e.r; ++R){
+        for(let C = range.s.c; C <= range.e.c; ++C){
+            const cell = XLSX.utils.encode_cell({r:R,c:C});
+            if(!ws[cell]) continue;
+
+            ws[cell].s = {
+                border:{
+                    top:{style:"thin"},
+                    bottom:{style:"thin"},
+                    left:{style:"thin"},
+                    right:{style:"thin"}
+                },
+                alignment:{
+                    vertical:"center",
+                    wrapText:true
+                },
+                font:{
+                    bold: (R === 0) // only first header row bold
+                }
+            };
+        }
+    }
+}
+
+function autoWidth(ws){
+    const range = XLSX.utils.decode_range(ws["!ref"]);
+    ws["!cols"] = [];
+
+    for(let C = range.s.c; C <= range.e.c; ++C){
+        let max = 10;
+        for(let R = range.s.r; R <= range.e.r; ++R){
+            const cell = ws[XLSX.utils.encode_cell({r:R,c:C})];
+            if(cell && cell.v){
+                max = Math.max(max, cell.v.toString().length);
+            }
+        }
+        ws["!cols"].push({ wch:max+2 });
+    }
+}
+
+function freezeHeader(ws){
+    ws["!freeze"] = { xSplit:0, ySplit:1 };
+}
+
+
+
+/*function exportXLSX(divName, reportName = 'Report') {
+    const table = document.getElementById(divName);
+
+    if(!table){
+        alert("Table not found!");
+        return;
+    }
+
+    const wb = XLSX.utils.table_to_book(table, {
+        sheet: reportName
+    });
+
+    XLSX.writeFile(wb, `${reportName}.xlsx`);
+}*/
+
 function performanceApprisal(divName)
 { 
     var myWindow=window.open('','','width=800,height=800');

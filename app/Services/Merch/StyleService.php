@@ -1198,7 +1198,7 @@ class StyleService
                     $byrSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $oraStl->byr_style);
                     $erpSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $style->BYR_STYLE);
 
-                    if($byrSty != $erpSty || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
+                    if($byrSty != $erpSty || $oraStl->byr_style != $style->BYR_STYLE || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
                         $style->AUTO_CODE = $oraStl->auto_code;
                         $update[] = $style;
                     }

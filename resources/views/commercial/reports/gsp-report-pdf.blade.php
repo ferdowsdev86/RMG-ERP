@@ -429,7 +429,7 @@
                     "W"</p>
                 <p class="s1"
                     style="padding-top: 3pt; padding-left: 17pt; text-indent: 0pt; text-align: left; font-weight: 700;">
-                    {{ $data->mul_hs_code }}</p>
+                    {!! $data->mul_hs_code !!}</p>
             </td>
             <td style="
                         width: 10%;
@@ -522,7 +522,7 @@
                     style="padding-top: 6pt; padding-left: 7pt; text-indent: 0pt; text-align: left; font-weight: 700;">
                     {{ $data->t_cat_qty }} CTNS
                 </p>
-                <p class="s2" style="padding-left: 7pt; text-indent: 0pt; text-align: left;">{{ $data->garment_description }}</p>
+                <p class="s2" style="padding-left: 7pt; text-indent: 0pt; text-align: left;">{!! $data->mul_des !!}</p>
             </td>
         </tr>
         <tr style="height: 11pt;">
@@ -537,7 +537,16 @@
             <td
                 style="width: 30%; border-left-style: solid; border-left-width: 1pt; border-left-color: #444444; border-right-style: solid; border-right-width: 1pt; border-right-color: #444444;">
                 <p class="s2" style="padding-left: 7pt; text-indent: 0pt; text-align: left;"><span
-                        style="font-weight: 700;">PO NO. :</span> {{ $data->po_no }}</p>
+                        style="font-weight: 700;">PO NO. :</span> 
+                        @php
+                            $poNo = $data->po_no; 
+                            $poArray = explode(',', $poNo);
+                            $poChunks = array_chunk($poArray, 4);
+                            $result = implode("\n", array_map(fn($chunk) => implode(',', $chunk), $poChunks));
+                            echo $result;
+                        @endphp     
+                        
+                    </p>
             </td>
         </tr>
         <tr style="height: 25pt;">
@@ -562,7 +571,7 @@
                 <p class="s2"
                     style="padding-top: 1pt; padding-left: 7pt; text-indent: 0pt; text-align: left; font-weight: 700;">
                     STYLE NO
-                    : {{ $data->stl_short_no }}</p>
+                    : {{ $data->pc9 }}</p>
                 <p class="s2" style="padding-left: 16pt; text-indent: 0pt; text-align: left; font-weight: 700;">CAT NO :
                 {{ implode(', ', array_unique(array_map('strval', array_filter(array_map(fn($item) => $item->cat_no ?? null, (array) $data->po_info))))) }}
                 </p>

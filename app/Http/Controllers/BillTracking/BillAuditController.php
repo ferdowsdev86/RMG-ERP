@@ -603,7 +603,7 @@ class BillAuditController extends Controller
                                 
                                 
                                 // dd($billReceive->status, $billReceive->tt_rtgs);
-                                // dd($current_process->audit_head_max_amount, $billReceive->currency, $billReceive->amount, $billRe,ceive->root_currency, $billReceive->usd_amount, $billReceive->status);
+                                // dd($current_process->audit_head_max_amount, $billReceive->currency, $billReceive->amount, $billReceive->root_currency, $billReceive->usd_amount, $billReceive->status);
 
                                 if($billReceive->tt_rtgs == 2){
                                     if($current_process->audit_head_max_amount > 0) {

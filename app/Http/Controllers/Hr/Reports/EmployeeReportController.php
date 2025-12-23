@@ -238,7 +238,7 @@ class EmployeeReportController extends Controller
 		$getEmpType = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
 		$getArea = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
 		$getDepartment = collect(department_by_id())->pluck('hr_department_name', 'hr_department_id');
-		$getDesignation = collect(designation_by_id())->pluck('hr_designation_name', 'hr_designation_id');
+		$getDesignation = designation_by_id();
 		$getSection = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
 		$getSubSection = collect(subSection_by_id())->pluck('hr_subsec_name', 'hr_subsec_id');
 		$getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
@@ -253,17 +253,19 @@ class EmployeeReportController extends Controller
     		$q->location_name = $getLocation[$q->as_location]?? null;
     		$q->emp_type_name = $getEmpType[$q->as_emp_type_id]?? null;
     		$q->area_name = $getArea[$q->as_area_id]?? null;
-    		$q->designation_name = $getDesignation[$q->as_designation_id]?? null;
+    		$q->designation_name = $getDesignation[$q->as_designation_id]['hr_designation_name']?? null;
+    		$q->grade_sequence = $getDesignation[$q->as_designation_id]['grade_sequence']??0;
     		$q->department_name = $getDepartment[$q->as_department_id]?? null;
     		$q->section_name = $getSection[$q->as_section_id]?? null;
     		$q->sub_section_name = $getSubSection[$q->as_subsection_id]?? null;
     		$q->floor_name = $getFloor[$q->as_floor_id]?? null;
     		$q->line_name = $getLine[$q->as_line_id]?? null;
+    		$q->sl_key = $q->grade_sequence.$q->salary;
     		if(!$salaryFlag) {
     			$q->salary = '-';
     		}
     		return $q;
-    	});
+    	})->sortByDesc('sl_key');
     	
     	$subSectionSummary = collect($getEmployee)->groupBy('as_subsection_id')
 			->map(function($q, $subsecKey){
@@ -300,14 +302,17 @@ class EmployeeReportController extends Controller
 			'ot_total' => collect($getEmployee)->where('as_ot', 1)->count()??0,
 			'non_ot_total' => collect($getEmployee)->where('as_ot', 0)->count()??0,
 		];
-
+		$subSectionFilterStatus = null;
+		$otNonOtFilterStatus = null;
 		if(isset($request->filter_sub_section) && $request->filter_sub_section != 0 && $request->filter_sub_section != null) {
 			$getEmployee = collect($getEmployee)->where('as_subsection_id', $request->filter_sub_section);
+			$subSectionFilterStatus = $request->filter_sub_section;
 		}else{
 			$request->filter_sub_section = 0;
 		}
 		if(isset($request->filter_ot_nonot) && $request->filter_ot_nonot != null) {
 			$getEmployee = collect($getEmployee)->where('as_ot', $request->filter_ot_nonot);
+			$otNonOtFilterStatus = $request->filter_ot_nonot;
 		}else{
 			$request->filter_ot_nonot = null;
 		}
@@ -319,7 +324,7 @@ class EmployeeReportController extends Controller
 		$queryParam = http_build_query($requestInput);
 		
 		$totalEmp = collect($getEmployee)->count()??0;
-		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam', 'summary'))->render();
+		return view('hr.reports.employee.employee_details', compact('request', 'totalEmp', 'subSectionSummary', 'getEmployee', 'unitName', 'areaName', 'locationList', 'subSectionList', 'queryParam', 'summary', 'otNonOtFilterStatus', 'subSectionFilterStatus'))->render();
     	
     }
 

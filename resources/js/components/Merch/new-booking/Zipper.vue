@@ -239,7 +239,7 @@
                         
                     </tbody>
                     <tfoot>
-                        <tr class="text-center table-success">
+                        <tr class="text-center">
                             <th colspan="5">Total</th>
                             <th>{{ bookingItem.total_garments_qty }}</th>
                             <th>{{ bookingItem.total_unit_consumption }}</th>
@@ -249,7 +249,7 @@
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
                             <th>{{ bookingItem.total_booking_qty }}</th>
-                            <th>{{ bookingItem.total_booking_value }}</th>
+                            <th class="text-right">{{ bookingItem.total_booking_value }}</th>
                         </tr>
                     </tfoot>
                 </table>

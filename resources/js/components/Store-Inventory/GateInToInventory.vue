@@ -903,7 +903,8 @@
                                                                                     <template v-else>-</template>
                                                                                 </td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.pi_no">
-                                                                                    <a :href="`pi/view/${_data.pi_id}/?view_type=store_view`" target="_blank">{{ _data.pi_no }}</a>
+                                                                                    <!-- <a :href="`pi/view/${_data.pi_id}/?view_type=store_view`" target="_blank">{{ _data.pi_no }}</a> -->
+                                                                                    {{ _data.pi_no }}
                                                                                 </td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Gate In'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.gate_in_code">{{ _data.gate_in_code }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Challan'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.challan_no">{{ _data.challan_no }}</td>

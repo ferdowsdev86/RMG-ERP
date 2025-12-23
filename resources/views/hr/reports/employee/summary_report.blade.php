@@ -15,7 +15,7 @@
 @php
 	$urldata = http_build_query($request) . "\n";
 @endphp
-{{-- <a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 10px;left: 60px;font-size: 12px;"><i class="fa fa-file-excel-o"></i></a> --}}
+
 
 <div id="attendance-content"> 
 	<style type="text/css">
@@ -220,7 +220,7 @@
     		@endif
 	</div>
 	<div style="width:40%">
-		<table class="table table-bordered table-striped" style="border:none;">
+		<table id="summary-total-report" class="table table-bordered table-striped" style="border:none;">
 			<thead class="table-success">
 				<tr>
 					<th>Unit</th>
@@ -256,7 +256,7 @@
 	</div>
 </div>
 <p><small style="color: #000;margin-top:5px;">*Employee report generated till {{date('d F, Y h:i A')}} </small></p>
-<table class="table table-bordered">
+<table class="table table-bordered" id="main-summary-table">
 	<thead class="table-info">
 		<tr>
 		    <th class="center">Unit</th>

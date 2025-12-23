@@ -3680,7 +3680,8 @@ class GateIn2InventoryController extends Controller
                 DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as inv_qty'),
                 DB::raw('SUM(si.booking_qty) as booking_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as stk_qty'),
-                DB::raw('SUM(d.receive_qty) as receive_qty')
+                DB::raw('SUM(d.receive_qty) as receive_qty'),
+
             ])
             ->whereNotNull('d.barcode')
             ->groupBy(DB::raw('CONCAT(
@@ -3702,6 +3703,7 @@ class GateIn2InventoryController extends Controller
         // dd($dataQuery->get());
         // If it's an export request, return all
         if (request()->input('action') === 'excel') {
+            // dd($dataQuery->first());
             $exportData = $dataQuery->get();
             return Excel::download(new AccessoriesGateInToInventoryExport($exportData, $totals), 'accessories-gatein-inventory-report.xlsx');
         }

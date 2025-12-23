@@ -1197,7 +1197,8 @@ class FabricInitialInventoryController extends Controller
                                             'gi_order_id' => $gi_order_id,
                                             'gi_clr_id' => $gi_clr_id,
                                             'bom_id' => $bom_id,
-                                            'item_id' => $item_name??$fallBackItemId
+                                            'item_id' => $item_name??$fallBackItemId,
+                                            'created_at' => Carbon::now()
                                         ];
 
                                         if ($request->has('bin_id') && (int)$request->bin_id > 0) {

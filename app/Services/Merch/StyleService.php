@@ -1110,7 +1110,8 @@ class StyleService
             ->keyBy('auto_code');
             $created = [];
             foreach ($getStl as $key => $style) {
-                $style->BYR_STYLE = preg_replace('/_+/', '_', preg_replace('/[^A-Za-z0-9]/', '_', $style->BYR_STYLE));
+                $style->BYR_STYLE = preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9&.\/\-\(\)]+/', ' ', $style->BYR_STYLE));
+                $style->BYR_STYLE = trim($style->BYR_STYLE);
 
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
@@ -1159,7 +1160,7 @@ class StyleService
                 ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
                 ->orderBy('a.stl_id','asc')
                 ->get();
-
+            // dd($getStl);
             $brand = DB::table('mr_brand')
             ->get()->keyBy('br_id')->toArray();
 
@@ -1178,7 +1179,10 @@ class StyleService
             ->keyBy('auto_code');
             $update = [];
             foreach ($getStl as $key => $style) {
-                $style->BYR_STYLE = preg_replace('/_+/', '_', preg_replace('/[^A-Za-z0-9]/', '_', $style->BYR_STYLE));
+                // $style->BYR_STYLE = preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9&\.\/-]/', ' ', $style->BYR_STYLE));
+                $style->BYR_STYLE = preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9&.\/\-\(\)]+/', ' ', $style->BYR_STYLE));
+                $style->BYR_STYLE = trim($style->BYR_STYLE);
+
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
                 if($style->BRAND != ''){
@@ -1198,7 +1202,7 @@ class StyleService
                     $byrSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $oraStl->byr_style);
                     $erpSty = preg_replace("/[^a-zA-Z0-9\s]/", "", $style->BYR_STYLE);
 
-                    if($byrSty != $erpSty || $oraStl->byr_style != $style->BYR_STYLE || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
+                    if($oraStl->byr_style != $style->BYR_STYLE || $style->PRODUCT_ID != $oraStl->product_id || $style->SMV != $oraStl->smv || $style->BYR != $oraStl->byr || $style->CM != $oraStl->cm || $style->WSH != $oraStl->wsh || $style->SESS != $oraStl->sess || $style->GARMENT_TYPE != $oraStl->garment_type){
                         $style->AUTO_CODE = $oraStl->auto_code;
                         $update[] = $style;
                     }
@@ -1220,6 +1224,7 @@ class StyleService
             }
             return "success";
         } catch (\Exception $e) {
+            // dd($e->getMessage());
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle Style auto update '.$e->getMessage()]);
             return $e->getMessage();
         }
@@ -1453,7 +1458,7 @@ class StyleService
             $update = [];
             $insert = [];
             foreach ($getOrder as $key => $order) {
-                $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&\.\/-]/', '', $order->MBM_ORDER);
+                $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&.\/()-]+/', '', $order->MBM_ORDER);
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
                 $getErpSty = $getStl[$stlId]??null;

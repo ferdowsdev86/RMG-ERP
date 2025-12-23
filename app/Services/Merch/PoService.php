@@ -418,14 +418,14 @@ class PoService
         if (!$allStartWith1) {
             $newSizes = [];
             foreach ($sizeBreakdown['value'] as $key => $value) {
-                if (str_starts_with($key, '1')) {
+                if (is_string($key) && str_starts_with($key, '1')) {
                     $key = substr($key, 1);
                 }
                 $newSizes[$key] = $value;
             }
             $sizeBreakdown['value'] = $newSizes;
         }
-        
+        // dd($sizeBreakdown);
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;

@@ -57,7 +57,7 @@
 			    		@endif
 			    	
 			    		
-			    		<p class="flex"> <b class="subhead-left-text"> Report base : </b><span class="subhead-right-text"> 
+			    		<p class="flex"> <b class="subhead-left-text"> Report base : </b><span class="subhead-right-text capitalize"> 
 			    			{{ $request->report_name }}
 			    			</span>
 			    		</p>

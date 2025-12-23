@@ -26,7 +26,7 @@
             
             <div class="card-header bg-white border-bottom-dashed">
                 <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-12">
+                    <div class='col-lg-2 col-md-2  col-sm-12'>
                         <div class="form-group has-float-label has-required mb-0">
                             <v-select v-model="fields.unit_id" :disabled="fields.items.length ? true : false" :options="Object.values(units)" label="name" :reduce="hr_unit_short_name=>hr_unit_short_name.id" placeholder="Choose Unit..." id="unit">
                             </v-select>
@@ -56,15 +56,58 @@
                             <label for="supplier">Booking Supplier </label>
                         </div>
                     </div>
-                    <div class="col-lg-2 col-md-2  col-sm-12 text-right">
+                    <div class='col-lg-2 col-md-2  col-sm-12'>
                         <button type="button" class="btn btn-outline-success btn-md mr-3" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         <button type="button" class="btn btn-outline-danger btn-md" @click="resetFilter()"><i class="fa fa-undo"></i> </button>
+                        <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
+                            <i class="fa fa-th-list"></i> Stock 
+                        </button>
                     </div>
                 </div>
             </div>
             
             <div class="card-body px-0" style="min-height: 500px;">
+                
                 <template v-if="fields.items.length">
+                    <div class="row booking-info" >
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.notify_unit_id" :options="Object.values(units)" label="name" :reduce="hr_unit_short_name=>hr_unit_short_name.id" placeholder="Choose Unit..." id="unit">
+                                </v-select>
+                                <label for="unit">Notify Unit </label>
+                            </div>
+                        </div>
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <input type="date" v-model="fields.delivery_date" :min="currentDate" class="form-control text-right" />
+                                <label for="buyer">Shipment Date</label>
+                            </div>
+                        </div>
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <input type="number" :value="total_booking_qty" min="1" readonly class="form-control text-center" />
+                                <label for="buyer">Total Booking Qty</label>
+                            </div>
+                        </div>
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.currency_id" :options="Object.values(currencies)" label="name" :reduce="crn=>Number(crn.id)" placeholder="Choose Currency..." id="currency">
+                                </v-select>
+                                <label for="currency">Currency</label>
+                            </div>
+                        </div>
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <input type="number" :value="total_booking_value" min="1" readonly class="form-control text-right" />
+                                <label for="buyer">Total Booking Value</label>
+                            </div>
+                        </div>
+                        <div class='col-lg-2 col-md-2  col-sm-12 text-right'>
+                            <div class="form-group has-float-label has-required mb-0">
+                               <button type="button" class="btn btn-outline-primary btn-md" @click="save()"><i class="fa fa-save"></i> Save</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
                         <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
@@ -92,6 +135,7 @@ import ColorSizeItem from './ColorSizeItem';
 import ColorItem from './ColorItem';
 import OtherItem from './OtherItem';
 import FileUploadModal from "./FileUploadModal.vue";
+import moment from 'moment';
 export default {
     name:"CreateNewBooking",
     components:{BookingItemModal,Thread,Zipper,CustomItem,NoneItem,ColorSizeItem,ColorItem,OtherItem,FileUploadModal},
@@ -99,10 +143,12 @@ export default {
         return {
             pageLoader:false,
             itemModal:false,
+            btnLoader:false,
             units:[],
             buyers:[],
             suppliers:[],
             uoms:[],
+            currencies:[],
             articles:[],
             texes:[],
             brands:[],
@@ -112,6 +158,7 @@ export default {
             fields:{
                 category:'Assort',
                 unit_id:null,
+                notify_unit_id:null,
                 mr_buyer_b_id:null,
                 mr_supplier_sup_id:null,
                 booking_supplier_id:null,
@@ -120,6 +167,8 @@ export default {
                 thread_library_type:1,
                 total_booking_qty:null,
                 total_booking_value:null,
+                delivery_date:null,
+                currency_id:null
             },
             threadItemIds:[38,167,632],
             zipperItemIds:[26,189,586,636],
@@ -127,16 +176,27 @@ export default {
             showUploadModal: false,
             activeFiles: [],
             activeItem: null,
+            currentDate:null,
         }
     },
     computed:{
-
+        total_booking_qty()
+        {
+            this.fields.total_booking_qty = this.fields.items.reduce((total,{total_booking_qty}) => parseFloat(total) + parseFloat(total_booking_qty||0),0);
+            return this.fields.total_booking_qty;
+        },
+        total_booking_value()
+        {
+            this.fields.total_booking_value = this.fields.items.reduce((total,{total_booking_value}) => parseFloat(total) + parseFloat(total_booking_value||0),0);
+            return this.fields.total_booking_value;
+        }
     },
     watch:{
 
     },
     created() {
         this.loadAttributes();
+        this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
         openUpload(item) {
@@ -174,6 +234,8 @@ export default {
                 this.buyers = response.data.buyers ?? [];
                 this.suppliers = response.data.suppliers ?? [];
                 this.uoms = response.data.uoms ?? [];
+                this.currencies = response.data.currencies ?? [];
+                this.fields.currency_id = 1;//1=USD
             })
             .catch((error) => {
                 this.pageLoader = false;
@@ -199,9 +261,76 @@ export default {
                 return;
             }
             this.itemModal = true;
-            
-            
-        }
+        },
+        async save()
+        {
+            if(this.btnLoader) return;
+            if(!this.fields.notify_unit_id){
+                $.notify("Notify unit is required","error");
+                return;
+            }
+            if(!this.fields.delivery_date){
+                $.notify("Shipment date is required","error");
+                return;
+            }
+            if(!this.fields.currency_id){
+                $.notify("Currency is required","error");
+                return;
+            }
+            if(Number(this.fields.total_booking_qty) < 0){
+                $.notify("Total booking qty is required","error");
+                return;
+            }
+            if(Number(this.fields.total_booking_value) < 0){
+                $.notify("Total booking value is required","error");
+                return;
+            }
+            this.btnLoader = true;
+            const contentType = {
+                headers: {
+                'Content-Type': 'multipart/form-data'
+                }
+            };
+            const formData = new FormData();
+            formData.append('data', JSON.stringify(this.fields));
+            formData.append('random_code',this.generateRandomCode());
+            this.fields.items.forEach((item, i) => {
+                item.uploadedFiles
+                .filter(f => f.file instanceof File)
+                .forEach((f, j) => {
+                    formData.append(`files[${i}][${j}]`, f.file);
+                });
+            });
+
+            axios.post('/merch/new-booking',formData,contentType)
+                .then(res => {
+                    this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === true)
+                    {
+                        
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+        },
+        generateRandomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let randomPart = '';
+            for (let i = 0; i < 15; i++) {
+                randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const now = new Date();
+            const dateTimePart = now.getFullYear().toString()
+                + String(now.getMonth() + 1).padStart(2, '0')
+                + String(now.getDate()).padStart(2, '0')
+                + String(now.getHours()).padStart(2, '0')
+                + String(now.getMinutes()).padStart(2, '0')
+                + String(now.getSeconds()).padStart(2, '0');
+
+            return `${randomPart}-${dateTimePart}`;
+        },
     },
 
 }
@@ -221,5 +350,19 @@ export default {
 .form-control-sm {
     height: 30px !important;
     line-height: 30px !important;
+}
+.btn-outline-black {
+    color: #212529 !important;
+    background-color: #fff !important;
+    border-color: #212529 !important;
+}
+.btn-outline-black:hover {
+    color: #fff !important;
+    background-color: #212529 !important;
+    border-color: #212529 !important;
+}
+
+.booking-info{
+    margin: 0 0 10px 0 !important;
 }
 </style>

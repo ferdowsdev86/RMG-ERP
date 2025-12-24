@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Pms\Report;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Product;
+use App\ User;
+use App\ Models\Hr\Unit;
+use App\Models\PmsModels\BillingMaster;
 use App\Models\PmsModels\ProductAttribute;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Validator;
+use App\Exports\PMS\PurchaseTrackingExport;
 
 class ReportBuilderController extends Controller
 {
@@ -23,7 +28,7 @@ class ReportBuilderController extends Controller
         $data['fromMonYear'] = date('Y-m');
         $data['toMonYear'] = date('Y-m', strtotime('+5 months'));
         $data['date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = Unit::whereNotIn('hr_unit_id', [4, 5, 21, 22])->pluck('hr_unit_short_name', 'hr_unit_id');
         return view('pms.reports.index', compact('data'));
     }
 
@@ -131,6 +136,29 @@ class ReportBuilderController extends Controller
         return response()->json($poNumbers);
     }
 
+    public function report_bill(Request $request){
+        $request->validate([
+            'query' => 'required|string|min:3',
+        ]);
+        $query = $request->input('query');
+        $bill = BillingMaster::select('id','bill_no')->where('bill_no', 'like', '%' . $query . '%')->take(20)->get();
+        return response()->json($bill);
+    }
+    public function report_user(Request $request){
+        $request->validate([
+            'query' => 'required|string|min:3',
+        ]);
+        $query = $request->input('query');
+        $user = User::select(
+        'id',
+        'name',
+        'email',
+        'associate_id',
+        DB::raw("CONCAT(name, ' (', associate_id, ')') as label")
+    )->where('name', 'like', '%' . $query . '%')->take(20)->get();
+        return response()->json($user);
+    }
+
     public function report_gate_in(Request $request)
     {
         $gateInNumbers = [];
@@ -202,6 +230,243 @@ class ReportBuilderController extends Controller
 
         // Return the result as a JSON response
         return response()->json($result);
+    }
+
+    public function purchase_tracking(Request $request)
+    {
+        // ----------------------------
+        // VALIDATION
+        // ----------------------------
+        $request->validate([
+            'page'            => 'nullable|integer|min:1',
+            'per_page'        => 'nullable|integer|min:1|max:1000',
+            'unit'            => 'nullable|array',
+            'selectedPoIds'   => 'nullable|array',
+            'from_date'       => 'nullable|date',
+            'to_date'         => 'nullable|date',
+        ]);
+
+        // ----------------------------
+        // BASE QUERY (CLONE SAFE)
+        // ----------------------------
+        $baseQuery = DB::table('pms.billing_master as bm')
+            ->leftJoin('pms.purchase_orders as po', 'po.id', '=', 'bm.po_id')
+            ->leftJoin('pms.goods_received_items_stock_in as grisi', 'grisi.purchase_order_id', '=', 'po.id')
+            ->leftJoin('pms.goods_received_items as gri', 'gri.id', '=', 'grisi.goods_received_item_id')
+            ->leftJoin('pms.goods_received_notes as grn', 'grn.id', '=', 'gri.goods_received_note_id')
+            ->leftJoin('pms.quotations as q', 'q.id', '=', 'po.quotation_id')
+            ->leftJoin('pms.request_proposals as rp', 'rp.id', '=', 'q.request_proposal_id')
+            ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
+            ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
+            ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
+            ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'po.hr_unit_id')
+            ->leftJoin('users as upo', 'upo.id', '=', 'po.created_by')
+            ->leftJoin('users as u', 'u.id', '=', 'grisi.created_by')
+            ->leftJoin('users as bupo', 'bupo.id', '=', 'bm.created_by')
+            ->whereNotNull('bm.id');
+
+        // ----------------------------
+        // FILTERS
+        // ----------------------------
+        if (!empty($request->unit)) {
+            $baseQuery->whereIn('hu.hr_unit_id', $request->unit);
+        }
+
+        if (!empty($request->selectedPoIds)) {
+            $baseQuery->whereIn('po.id', $request->selectedPoIds);
+        }
+
+        if ($request->filled('product_id')) {
+            $baseQuery->where('p.id', $request->product_id);
+        }
+
+        if ($request->filled('gate_in.id')) {
+            $baseQuery->where('grn.id', $request->input('gate_in.id'));
+        }
+
+        if ($request->filled('bill_id.id')) {
+            $baseQuery->where('bm.id', $request->input('bill_id.id'));
+        }
+
+        if ($request->filled('user_id.id')) {
+            $userId = (int) $request->input('user_id.id');
+
+            $baseQuery->where(function ($q) use ($userId) {
+                $q->where('po.created_by', $userId)
+                ->orWhere('grisi.created_by', $userId)     // gate_in user
+                ->orWhere('bm.created_by', $userId);    // bill user
+            });
+        }
+
+        if ($request->filled('from_date')) {
+            $baseQuery->whereDate('bm.bill_date', '>=', $request->from_date);
+        }
+
+        if ($request->filled('to_date')) {
+            $baseQuery->whereDate('bm.bill_date', '<=', $request->to_date);
+        }
+
+        // ----------------------------
+        // TOTAL COUNT
+        // ----------------------------
+        $total = (clone $baseQuery)->count();
+
+        // ----------------------------
+        // PAGINATION
+        // ----------------------------
+        $perPage = $request->per_page ?? 50;
+        $page    = $request->page ?? 1;
+        $offset  = ($page - 1) * $perPage;
+
+        // ----------------------------
+        // DATA QUERY
+        // ----------------------------
+        $data = (clone $baseQuery)
+            ->select(
+                'hu.hr_unit_short_name as unit',
+                'po.reference_no as po',
+                'po.created_at as po_created_at',
+                'grn.reference_no as gate_in',
+                'grn.challan',
+                'bm.bill_no',
+                'bm.bill_date',
+                'grn.created_at as grn_created_at',
+                'p.name as product_name',
+                's.name as sup_name',
+                'pu.unit_name as uom',
+                'grisi.unit_amount',
+                'grisi.received_qty',
+                'grisi.sub_total',
+                'grisi.total_amount',
+                'grn.grn_status',
+                'upo.name as po_created_user',
+                'u.name as grn_created_user',
+                'bupo.name as bill_created_user'
+            )
+            ->orderBy('bm.created_at', 'desc')
+            ->offset($offset)
+            ->limit($perPage)
+            ->get();
+
+        // ----------------------------
+        // TOTALS
+        // ----------------------------
+        $totals = (clone $baseQuery)
+            ->selectRaw('
+                SUM(grisi.unit_amount) as total_unit_amount,
+                SUM(grisi.received_qty) as total_received_qty,
+                SUM(grisi.sub_total) as total_sub_total,
+                SUM(grisi.total_amount) as total_amount
+            ')
+            ->first();
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'current_page' => (int)$page,
+                'last_page'    => ceil($total / $perPage),
+                'per_page'     => (int)$perPage,
+                'total'        => $total,
+            ],
+            'totals' => $totals
+        ]);
+    }
+
+
+    public function exportPurchaseTracking(Request $request)
+    {
+        // Build the same query but without pagination for export
+        $baseQuery = DB::table('pms.billing_master as bm')
+            ->leftJoin('pms.purchase_orders as po', 'po.id', '=', 'bm.po_id')
+            ->leftJoin('pms.goods_received_items_stock_in as grisi', 'grisi.purchase_order_id', '=', 'po.id')
+            ->leftJoin('pms.goods_received_items as gri', 'gri.id', '=', 'grisi.goods_received_item_id')
+            ->leftJoin('pms.goods_received_notes as grn', 'grn.id', '=', 'gri.goods_received_note_id')
+            ->leftJoin('pms.quotations as q', 'q.id', '=', 'po.quotation_id')
+            ->leftJoin('pms.request_proposals as rp', 'rp.id', '=', 'q.request_proposal_id')
+            ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
+            ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
+            ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
+            ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')
+            ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'po.hr_unit_id')
+            ->leftJoin('users as upo', 'upo.id', '=', 'po.created_by')
+            ->leftJoin('users as u', 'u.id', '=', 'grisi.created_by')
+            ->leftJoin('users as bupo', 'bupo.id', '=', 'bm.created_by')
+            ->whereNotNull('bm.id');
+
+        // ----------------------------
+        // FILTERS
+        // ----------------------------
+        if (!empty($request->unit)) {
+            $baseQuery->whereIn('hu.hr_unit_id', $request->unit);
+        }
+
+        if (!empty($request->selectedPoIds)) {
+            $baseQuery->whereIn('po.id', $request->selectedPoIds);
+        }
+
+        if ($request->filled('product_id')) {
+            $baseQuery->where('p.id', $request->product_id);
+        }
+
+        if ($request->filled('gate_in.id')) {
+            $baseQuery->where('grn.id', $request->input('gate_in.id'));
+        }
+
+        if ($request->filled('bill_id.id')) {
+            $baseQuery->where('bm.id', $request->input('bill_id.id'));
+        }
+
+        if ($request->filled('user_id.id')) {
+            $userId = (int) $request->input('user_id.id');
+
+            $baseQuery->where(function ($q) use ($userId) {
+                $q->where('po.created_by', $userId)
+                ->orWhere('grisi.created_by', $userId)     // gate_in user
+                ->orWhere('bm.created_by', $userId);    // bill user
+            });
+        }
+
+        if ($request->filled('from_date')) {
+            $baseQuery->whereDate('bm.bill_date', '>=', $request->from_date);
+        }
+
+        if ($request->filled('to_date')) {
+            $baseQuery->whereDate('bm.bill_date', '<=', $request->to_date);
+        }
+
+        $data = (clone $baseQuery)
+            ->select(
+                'hu.hr_unit_short_name as unit',
+                'po.reference_no as po',
+                'po.created_at as po_created_at',
+                'grn.reference_no as gate_in',
+                'grn.challan',
+                'bm.bill_no',
+                'bm.bill_date',
+                'grn.created_at as grn_created_at',
+                'p.name as product_name',
+                's.name as sup_name',
+                'pu.unit_name as uom',
+                'grisi.unit_amount',
+                'grisi.received_qty',
+                'grisi.sub_total',
+                'grisi.total_amount',
+                'grn.grn_status',
+                'upo.name as po_created_user',
+                'u.name as grn_created_user',
+                'bupo.name as bill_created_user'
+            )
+            ->orderBy('bm.created_at', 'desc')
+            ->get();
+
+        // dd($data);
+
+        return Excel::download(
+        new PurchaseTrackingExport($data),
+        'purchase_tracking_' . now()->format('Y_m_d_His') . '.xlsx');
     }
 
 }

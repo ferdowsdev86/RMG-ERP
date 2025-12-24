@@ -67,7 +67,7 @@ class NewBookingService
         $query = DB::table('mr_order_bom_costing_booking AS c')
             ->select('c.id as bom_id','c.mr_material_category_mcat_id as mr_cat_item_mcat_id','c.mr_cat_item_id','i.item_name as item','c.mr_supplier_sup_id as sup_id','c.mr_article_id','a.art_name',
             'o.order_id','o.order_code', 'o.order_qty', 'o.costing_status', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', 'o.sales_contract_id', DB::raw("'order_costing' as bom_type"),
-            DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
+            DB::raw("'order_costing' as booking_type"),'i.ref_item', DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
             WHEN o.order_type = "3" THEN "Bulk & Sample"
@@ -313,7 +313,7 @@ class NewBookingService
                      return $data['message'] = 'Booking files upload failed!';
                 }
             }
-            // dd('ok');
+            dd('ok');
             DB::commit();
             session()->forget('booking_random_code');
             $data['status'] = 'success';
@@ -357,6 +357,7 @@ class NewBookingService
             'standard_price' => isset($item->standard_price) ? $item->standard_price : null,
             'increase_price' => isset($item->increase_price) ? $item->increase_price : null,
             'po_details' => json_encode($this->color_wise_po),
+            'group_key' => $item->group_key,
             'created_by' => auth()->id(),
         ];
 
@@ -383,10 +384,11 @@ class NewBookingService
                                 'tex_id' => $tex->tex_id,
                                 'brand' => $tex->brand,
                                 'size_length' => $tex->length,
-                                'qty' => $tex->booking_qty,
-                                'req_qty' => $tex->required_qty,
                                 'garment_qty' => $color->garments_qty,
+                                'req_qty' => $tex->required_qty,
+                                'qty' => $tex->booking_qty,
                                 'price' => $tex->price,
+                                'value' => $tex->total_value,
                                 'remarks' => $shade->remarks,
                                 // 'stock_data' => json_encode($stockData),
                                 'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
@@ -400,7 +402,7 @@ class NewBookingService
     }
 
     private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
-        
+
     }
 
     private function bookingPreviousData()

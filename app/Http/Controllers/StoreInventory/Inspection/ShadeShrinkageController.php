@@ -1755,13 +1755,21 @@ class ShadeShrinkageController extends Controller
     {
         // dd($request->shrinkage_color);
         // dd($request->inspection_data[0]);
-        // DB::beginTransaction();
+        DB::beginTransaction();
         try {
             $operationId = Str::uuid();
             $fabricColorRolls = $request->inspection_data;
             // dd($fabricColorRolls);
             // update gate in shrinkage sheet
             $rolls = collect($fabricColorRolls)->pluck('roll_no')->unique()->toArray();
+     
+            $initialData = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                                ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.art_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mbm_store_inventory.st_inventory as i', 'f.roll_no', 'i.roll')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
+                                ->whereIn('f.roll_no', $rolls)
+                                ->get();
+
             $alreadyBinnedRolls = $this->_rollExistsInInventory($rolls);
             // dd($alreadyBinnedRolls);
             if (auth()->user()->canAny([
@@ -2009,6 +2017,15 @@ class ShadeShrinkageController extends Controller
                 // DB::raw('IFNULL(fws.before_wash_length, 50) AS before_wash_length'),
                 // DB::raw('IFNULL(fws.before_wash_width, 50) AS before_wash_width'),
             }
+
+            $mutateData = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                                ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.art_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id', 'f.inp_from_unit_id', 'f.inp_to_unit_id')
+                                ->leftJoin('mbm_store_inventory.st_inventory as i', 'f.roll_no', 'i.roll')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
+                                ->whereIn('f.roll_no', $rolls)
+                                ->get();
+
+            \RollTracker::orderChange($operationId, $initialData->toArray(), $mutateData->toArray(), null);
 
             // MUTATE WASH DATA
             $mutateWashData = DB::table("mbm_store_inventory.fabric_wash_shrinkages")->select("*")->whereIn('fcr_id', $fcrIds)->get()->keyBy('id');

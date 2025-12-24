@@ -245,6 +245,7 @@ return [
         'PDF' => Barryvdh\DomPDF\Facade::class,
         'TableActivityLog' => App\Packages\ActivityLog\ActivityLoggerFacade::class,
         'PoClose' => App\Packages\PoClosing\PoClosingFacade::class,
+        'RollTracker' => App\Packages\ActivityLog\RollTrackerFacade::class,
     ],
 
     'log' => 'daily',

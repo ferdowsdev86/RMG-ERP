@@ -287,7 +287,7 @@ export default {
                 $.notify("Total booking value is required","error");
                 return;
             }
-            this.btnLoader = true;
+            
             const contentType = {
                 headers: {
                 'Content-Type': 'multipart/form-data'
@@ -296,14 +296,36 @@ export default {
             const formData = new FormData();
             formData.append('data', JSON.stringify(this.fields));
             formData.append('random_code',this.generateRandomCode());
+            let error = 0;
             this.fields.items.forEach((item, i) => {
-                item.uploadedFiles
-                .filter(f => f.file instanceof File)
-                .forEach((f, j) => {
+                if(!item.uom)
+                {
+                    $.notify(`Please select booking UOM for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                    error++;
+                }
+                if(['fabric','pocketing','interlining'].includes(item.ref_item) && !item.mr_article_id)
+                {
+                    $.notify(`Please select article for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                    error++;
+                }
+                if(!item.total_booking_qty || Number(item.total_booking_qty) <= 0)
+                {
+                    $.notify(`Total booking qty is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                    error++;
+                }
+                if(!item.total_booking_value || Number(item.total_booking_value) <= 0)
+                {
+                    $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                    error++;
+                }
+                item.uploadedFiles.filter(f => f.file instanceof File).forEach((f, j) => {
                     formData.append(`files[${i}][${j}]`, f.file);
                 });
             });
-
+            if(Number(error) > 0){
+                return;
+            }
+            this.btnLoader = true;
             axios.post('/merch/new-booking',formData,contentType)
                 .then(res => {
                     this.btnLoader = false;

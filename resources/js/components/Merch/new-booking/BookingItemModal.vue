@@ -214,7 +214,7 @@ export default {
         return {
             tableLoader:false,
             confirmBtnLoader:false,
-            zipper_library_types:[{key:'PO Wise',value:1},{key:'PO Wise',value:2}],
+            zipper_library_types:[{key:'PO Wise',value:1},{key:'All',value:2}],
             thread_library_types:[{ key: 'Custom Library', value: 1, classKey: 'y' },{ key: 'Manual', value: 2, classKey: 'i' },{ key: 'IE Library', value: 3, classKey: 'n' }],
             order_items:[],
             selectBomIds:[],
@@ -368,7 +368,6 @@ export default {
                 this.confirmBtnLoader = false;
                 if(response.data.status === 'success')
                 {
-                    
                     if(response.data.items.length > 0)
                     {
                         response.data.items.forEach(item => {
@@ -378,6 +377,10 @@ export default {
                     this.$parent.articles = response.data.articles;
                     this.$parent.tape_colors = response.data.tape_colors;
                     this.$parent.article_measurements = response.data.article_measurements;
+                    this.$parent.shades = response.data.shades;
+                    this.$parent.brands = response.data.brands;
+                    this.$parent.texes = response.data.texes;
+                    this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
                     this.$emit('hideModal');
                 }else{
                     this.error_msg = response.data.message;

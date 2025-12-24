@@ -693,17 +693,9 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            <a class="fwb text-black">{{
-                                                resultData.reserveNdevi[u] !=
-                                                    null &&
-                                                typeof resultData.reserveNdevi[
-                                                    u
-                                                ][m] !== "undefined"
-                                                    ? resultData.reserveNdevi[
-                                                          u
-                                                      ][m].c_qty
-                                                    : 0
-                                            }}</a>
+                                            <a class="fwb text-black">
+                                                {{ resultData.factoryCapacity?.[u]?.[m] ?? 0 }}
+                                            </a>
 
                                         </td>
                                         <td class="empty-cell"></td>
@@ -729,35 +721,12 @@
                                             :key="mkey"
                                         >
                                             <span
-                                                v-if="
-                                                    resultData.reserveNdevi[
-                                                        u
-                                                    ] !== null &&
-                                                    typeof resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        'undefined'
-                                                "
-                                                :title="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'Over Booked'
-                                                        : ''
-                                                "
-                                                :class="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'font-weight-bold text-danger'
-                                                        : 'text-black'
-                                                "
-                                            >
-                                                {{
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].booking_percentage
-                                                }}%</span
-                                            >
+                                                :title="resultData.reserveNdevi?.[u]?.[m]?.over_booked ? 'Over Booked' : ''"
+                                                :class="resultData.reserveNdevi?.[u]?.[m]?.over_booked
+                                                    ? 'font-weight-bold text-danger'
+                                                    : 'text-black'">
+                                                {{ resultData.byrmnthtot?.[u]?.[m]?.booking_percentage ?? 0 }} %
+                                            </span>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
@@ -1222,17 +1191,9 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            <a class="fwb text-black">{{
-                                                resultData.reserveNdevi[u] !=
-                                                    null &&
-                                                typeof resultData.reserveNdevi[
-                                                    u
-                                                ][m] !== "undefined"
-                                                    ? resultData.reserveNdevi[
-                                                          u
-                                                      ][m].c_qty
-                                                    : 0
-                                            }}</a>
+                                            <a class="fwb text-black">
+                                                {{ resultData.factoryCapacity?.[u]?.[m] ?? 0 }}
+                                            </a>
 
                                         </td>
                                         <td class="empty-cell"></td>
@@ -1258,35 +1219,12 @@
                                             :key="mkey"
                                         >
                                             <span
-                                                v-if="
-                                                    resultData.reserveNdevi[
-                                                        u
-                                                    ] !== null &&
-                                                    typeof resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        'undefined'
-                                                "
-                                                :title="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'Over Booked'
-                                                        : ''
-                                                "
-                                                :class="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'font-weight-bold text-danger'
-                                                        : 'text-black'
-                                                "
-                                            >
-                                                {{
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].booking_percentage
-                                                }}%</span
-                                            >
+                                                :title="resultData.reserveNdevi?.[u]?.[m]?.over_booked ? 'Over Booked' : ''"
+                                                :class="resultData.reserveNdevi?.[u]?.[m]?.over_booked
+                                                    ? 'font-weight-bold text-danger'
+                                                    : 'text-black'">
+                                                {{ resultData.byrmnthtot?.[u]?.[m]?.booking_percentage ?? 0 }} %
+                                            </span>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
@@ -2241,6 +2179,7 @@
                                             <th style="white-space:nowrap;font-size:11px;">Buyer</th>
                                             <th style="white-space:nowrap;font-size:11px;">Brand</th>
                                             <th style="white-space:nowrap;font-size:11px;">Style</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Mill</th>
                                             <th style="white-space:nowrap;font-size:11px;">Season</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order Quantity</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order Value</th>
@@ -2315,6 +2254,9 @@
                                                                 </td>
                                                                 <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.style }}
+                                                                </td>
+                                                                <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.mill }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.season }}
@@ -2472,6 +2414,19 @@
                                                                     "
                                                                 >
                                                                     {{ item.style }}
+                                                                </td>
+                                                                <td
+                                                                    style="vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.mill }}
                                                                 </td>
                                                                 <td
                                                                     style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
@@ -2682,7 +2637,7 @@
                                                         </template>
                                                     </template>
                                                     <tr :key="bkey+'_buyer_total'" style="font-size:11px;">
-                                                        <td colspan="12"><b>{{bkey}} Total</b></td>
+                                                        <td colspan="13"><b>{{bkey}} Total</b></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></td>
                                                         <td colspan="3"></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),4)}}</b></td>

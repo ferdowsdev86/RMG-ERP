@@ -267,7 +267,11 @@
                                       </a>
                                     </td>
 
-                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ poCatMcat.issue_qty }}</td>
+                                    <td :class="'gmt_qty_'+poCatMcat.id" @dblclick="handleDblClick($event)">
+                                      <a @click="onClickIssueHistory(poCatMcat)" class="text-success">
+                                        {{ poCatMcat.issue_qty }}
+                                      </a>
+                                    </td>
                                     <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.issue_value, 4) }}</td>
                                     <td :class="'t_value_'+poCatMcat.id" @dblclick="handleDblClick($event)">{{ roundNumber(poCatMcat.ship_value, 4) }}</td>
 
@@ -607,6 +611,45 @@
             </div>
           </div>
         </div>
+        <!-- issue modal -->
+        <div class="modal fade apps-modal" id="issue-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:350px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center">Issue Details</h4>
+                        <h5 class="text-center">Item: <b id="item-no-issue">{{ issueModal.item_name }}</b></h5>
+                        <h5 class="text-center">Total Qty: <b id="item-issue-qty">{{ issueModal.total_qty }}</b></h5>
+                    </div>
+                    <div id="issue-priority" class="pb-1" style="overflow:auto">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div id="issue-content">
+                                  <table class="table table-bordered table-hover table-fixed preview-po">
+                                    <thead>
+                                      <tr class="bg-success">
+                                        <th>Order</th>
+                                        <th>Quantity</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr v-for="entry in issueModal.data">
+                                        <td>{{ entry.order_no }}</td>
+                                        <td>{{ entry.total_issue_qty }}</td>
+                                      </tr>
+                                      <tr>
+                                        <td><strong>Total</strong></td>
+                                        <td><strong>{{ issueModal.total_qty }}</strong></td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
       </div>
     </div>
   </div>
@@ -624,6 +667,11 @@ export default {
       resultData: [],
       globalCounter: 0,
       highlightedCells: {},
+      issueModal: {
+        data: [],
+        item_name: null,
+        total_qty: 0
+      },
       fields: {
         buyer: [],
         unit: "",
@@ -967,6 +1015,12 @@ export default {
 
       const highlighted = table.querySelectorAll("th.selected-highlight, td.selected-highlight");
       highlighted.forEach(cell => cell.classList.remove("selected-highlight"));
+    },
+    onClickIssueHistory(bom) {
+      this.issueModal.item_name = bom.item_name;
+      this.issueModal.total_qty = bom.issue_qty;
+      this.issueModal.data = bom.issue_history;
+      $('#issue-modal').modal('show');
     }
 
   },

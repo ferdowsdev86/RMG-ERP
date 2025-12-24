@@ -3550,6 +3550,17 @@
             </div>
             <!-- End ::  Monthly Receivable As Per Plan Report -->
 
+            <!-- Start :: Monthly Receivable Vs Payable Report -->
+            <div v-else-if="fields.report_type === 'monthly_receivable_payable'">
+                <MonthlyReceivableVsPayable :report_data="resultData" />
+            </div>
+            <!-- End ::  Monthly Receivable Vs Payable Report -->
+            <!-- Start :: Monthly Export Challan & Invoice Report -->
+            <div v-else-if="fields.report_type === 'export_challan_vs_invoice'">
+                <ExportChallanInvoice :report_data="resultData" />
+            </div>
+            <!-- End ::  Monthly Export Challan & Invoice Report -->
+
             <!-- Start :: Monthly Receivable As Per Plan Report -->
             <div v-else-if="fields.report_type === 'file_wise_bank_account'">
                 <div class="row" v-if="loader">
@@ -3926,13 +3937,17 @@
 import moment from "moment";
 import BuyerSalesContractDetails from "./BuyerSalesContractDetails.vue";
 import MonthlyReceivedDetailsReport from "./MonthlyReceivedDetailsReport.vue";
+import MonthlyReceivableVsPayable from "./MonthlyReceivableVsPayable.vue";
+import ExportChallanInvoice from "./ExportChallanInvoice.vue";
 import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 export default {
     name: "filterCommercialManagementReport",
     components: {
         BuyerSalesContractDetails,
         MonthlyReceivedDetailsReport,
-        OrderSummaryModal
+        OrderSummaryModal,
+        MonthlyReceivableVsPayable,
+        ExportChallanInvoice
     },
     data() {
         return {
@@ -4109,7 +4124,6 @@ export default {
             }
             return [];
         },
-
         totalValue()
         {
             return this.invoiceList.length > 0 ? this.numberFormat(this.invoiceList.reduce((total,{value}) => parseFloat(total) + parseFloat(value||0),0)) : 0;

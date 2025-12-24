@@ -96,7 +96,7 @@
                         <tr v-if="$parent.exchange_rate_view && report_data.currency === 'USD'" class="hidden-print">
                             <td style="white-space: nowrap;font-weight: bold;">Exchange Rate</td>
                             <td style="text-align: right;white-space: nowrap;font-weight: bold;" v-for="(n, i) in 6" :key="i">
-                                {{report_data.months.find(month => month.month_year === report_data.month_year)?.rate}}
+                                {{numberFormat(report_data.months.find(month => month.month_year === report_data.month_year)?.rate)}}
                             </td>
 
                         </tr>

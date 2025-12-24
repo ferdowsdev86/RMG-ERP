@@ -254,12 +254,14 @@
                                                                 (Pcs)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Approve Cutting
                                                                 (%)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk
-                                                                <br>Consumption</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty
-                                                                (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued
-                                                                <br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Costing<br>Consumption</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Booking<br>Consumption</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk<br>Consumption</th>
+                                                            
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Booking<br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
 
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
                                                                 colspan="3">Cutting Breakdown</th>
@@ -320,7 +322,23 @@
                                                                     {{ oc.clr_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">
+                                                                    {{ oc.costing_consumption }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{ oc.pi_consumption }}
+                                                                </td>
+                                                                <td style="text-align: center;">
                                                                     {{ oc.consumption }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{
+                                                                        parseFloat(oc.pi_qty).toFixed(2)
+                                                                    }}
+                                                                </td>
+                                                                <td style="text-align: center;">
+                                                                    {{
+                                                                        parseFloat(oc.received_qty).toFixed(2)
+                                                                    }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
@@ -412,7 +430,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="27" style="text-align: center;color: red;">
+                                                                <td colspan="31" style="text-align: center;color: red;">
                                                                     No Data Available</td>
                                                             </tr>
                                                         </template>
@@ -680,21 +698,25 @@ export default {
         defaultValueSet()
         {
             this.fields.unit_id = this.default_unit;
-            this.fields.cut_to_start_date =  moment().format('YYYY-MM-DD');
-            this.fields.cut_from_start_date =  moment(this.fields.cut_to_start_date).startOf('month').format('YYYY-MM-DD');
+            this.fields.to_order_delivery_date =  moment().format('YYYY-MM-DD');
+            this.fields.from_order_delivery_date =  moment(this.fields.to_order_delivery_date).startOf('month').format('YYYY-MM-DD');
         },
         refreshTable()
         {
             this.fields = {
                 unit_id:null,
+                buyer_id:null,
                 cut_from_start_date:null,
                 cut_to_start_date:null,
                 cut_from_end_date:null,
                 cut_to_end_date:null,
+                stl_id:null,
                 order_id:null,
                 clr_id:null,
                 from_shipment_date:null,
                 to_shipment_date:null,
+                from_order_delivery_date:null,
+                to_order_delivery_date:null
             };
             this.defaultValueSet();
             this.report_data = {};
@@ -703,7 +725,7 @@ export default {
         showActualQtyDetails(oc)
         {
             this.actualQtyModal = true;
-            this.actualQtyData = {...oc,cutting_laysheets:this.report_data.cutting_laysheets[oc.order_color],laysheet_data:[]};
+            this.actualQtyData = {...oc,laysheet_data:[]};
         },
 
         url() {

@@ -10,6 +10,19 @@ use Illuminate\Support\LazyCollection;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 class ManagementReportBuilderController extends Controller
 {
+    protected $unit_id = null;
+    protected $unit_type = null;
+    protected $bank_id = [];
+    protected $buyers = [];
+    protected $type = null;
+    protected $year = null;
+    protected $from_date = null;
+    protected $to_date = null;
+    protected $from_month = null;
+    protected $to_month = null;
+    protected $units = [];
+    protected $banks = [];
+
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
@@ -20,7 +33,7 @@ class ManagementReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
-        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,9])->selectRaw("hr_unit_id,CASE WHEN hr_unit_id = 9 THEN 'FCL' ELSE hr_unit_short_name END as hr_unit_short_name")->orderBy('hr_unit_id','asc')->get();
         $data['erp_banks'] = DB::table('bank')->select('id','short_code')->where('type',1)->get();
         $data['banks'] = DB::table('bank')->select('id',DB::raw("(CASE WHEN short_code='DBL' THEN 'DBM' WHEN short_code='HSBC'
         THEN 'HBC' WHEN short_code='CITI' THEN 'CTB' ELSE short_code END) as bank"))->get();
@@ -172,6 +185,34 @@ class ManagementReportBuilderController extends Controller
             }
             if ($input['report_type'] == 'monthly_receivable_as_per_plan') {
                 $data = $this->monthly_receivable_as_per_plan_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'monthly_receivable_payable') {
+                $data = $this->monthly_receivable_payable_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'export_challan_vs_invoice') {
+                $data = $this->export_challan_vs_invoice_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -6627,5 +6668,696 @@ class ManagementReportBuilderController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    private function monthly_receivable_payable_report($input)
+    {
+        $this->unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $this->bank_id = isset($input['bank_id']) ? $input['bank_id'] : [];
+        $this->from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $this->to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t',strtotime($this->from_date.' +2 months'));
+        // $this->units = [1 => 'MBM',2=>'CEIL',3=>'AQL'];
+        $payable_data = $this->payable_data();
+
+        $receivable_data = $this->receivable_data();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',array_intersect($this->units, [1, 2, 3, 9]))->selectRaw("hr_unit_id,CASE WHEN hr_unit_id = 9 THEN 'FCL' ELSE hr_unit_short_name END as hr_unit_short_name")->get()->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+        $banks = DB::table('bank')->whereIn('id',array_unique($this->banks))->where('type',1)->pluck('short_code','id')->toArray();
+        $months = [];
+        $current_date = $this->from_date;
+        while (strtotime($current_date) <= strtotime($this->to_date)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('M-Y',strtotime($start_of_month));
+            $full_month_name = date('F-Y',strtotime($start_of_month));
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $full_month_name,
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+
+        $unit_data = [];
+
+        $grand_total_receivable = 0;
+        $grand_total_payable    = 0;
+        $grand_months = [];
+
+        foreach ($units as $unit_id => $unit_name) {
+            if (!isset($unit_data[$unit_id])) {
+                $unit_data[$unit_id] = [
+                    'unit_id'          => $unit_id,
+                    'unit_name'        => $unit_name,
+                    'total_receivable' => 0,
+                    'total_payable'    => 0,
+                    'banks'            => [],   
+                    'months'           => [], 
+                ];
+            }
+
+            foreach ($banks as $bank_id => $bank_name) {
+                $bankMonths = [];          
+                $bank_total_receivable = 0;
+                $bank_total_payable = 0;
+                $bank_has_nonzero = false; 
+
+                foreach ($months as $month) {
+                    $mKey = $month['month_year'];
+                    $grp_key = $unit_id . '_' . $bank_id . '_' . $mKey;
+
+                    $r = $receivable_data[$grp_key] ?? null;
+                    $p = $payable_data[$grp_key] ?? null;
+
+                    $total_receivable = round($r->total_value ?? 0);
+                    $total_payable    = round($p->total_value ?? 0);
+
+                    $bankMonths[$mKey] = [
+                        'total_receivable'   => $total_receivable,
+                        'total_payable'      => $total_payable,
+                        'receivable_records' => $r->records ?? [],
+                        'payable_records'    => $p->records ?? [],
+                    ];
+
+                    $bank_total_receivable += $total_receivable;
+                    $bank_total_payable    += $total_payable;
+
+                    if ($total_receivable != 0 || $total_payable != 0) {
+                        $bank_has_nonzero = true;
+                    }
+
+                    $unit_data[$unit_id]['total_receivable'] += $total_receivable;
+                    $unit_data[$unit_id]['total_payable']    += $total_payable;
+
+                    if (!isset($unit_data[$unit_id]['months'][$mKey])) {
+                        $unit_data[$unit_id]['months'][$mKey] = [
+                            'total_receivable' => 0,
+                            'total_payable'    => 0,
+                        ];
+                    }
+                    $unit_data[$unit_id]['months'][$mKey]['total_receivable'] += $total_receivable;
+                    $unit_data[$unit_id]['months'][$mKey]['total_payable']    += $total_payable;
+
+                    $grand_total_receivable += $total_receivable;
+                    $grand_total_payable    += $total_payable;
+
+                    if (!isset($grand_months[$mKey])) {
+                        $grand_months[$mKey] = [
+                            'total_receivable' => 0,
+                            'total_payable'    => 0,
+                        ];
+                    }
+                    $grand_months[$mKey]['total_receivable'] += $total_receivable;
+                    $grand_months[$mKey]['total_payable']    += $total_payable;
+                } 
+                if ($bank_has_nonzero) {
+                    $unit_data[$unit_id]['banks'][$bank_id] = [
+                        'bank_id'           => $bank_id,
+                        'bank_name'         => $bank_name,
+                        'total_receivable'  => $bank_total_receivable,
+                        'total_payable'     => $bank_total_payable,
+                        'months'            => $bankMonths, // will have all months (zero-filled where needed)
+                    ];
+                }
+            }
+        }
+
+        return [
+            'units'            => $units,
+            'banks'            => array_values($banks),
+            'unit_data'        => $unit_data,
+            'months'           => $months,
+            'total_receivable' => $grand_total_receivable,
+            'total_payable'    => $grand_total_payable,
+            'months_total'     => $grand_months,
+        ];
+    }
+
+    private function payable_data()
+    {
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->whereNull('a.dad_date')
+        ->when($this->unit_id,fn($q) => $q->where('f.hr_unit', $this->unit_id))
+        ->when(count($this->bank_id) > 0,fn($q) => $q->whereIn('btb.bank_id',$this->bank_id))
+        ->when($this->from_date && $this->to_date,fn($q) => $q->whereBetween('a.due_date',[$this->from_date,$this->to_date]))
+        ->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type','btb.bank_id',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id','u.hr_unit_short_name as unit',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',DB::raw("DATE_FORMAT(a.due_date,'%b-%Y') as month_year"),
+        DB::raw("CONCAT_WS('_',f.hr_unit,btb.bank_id,DATE_FORMAT(a.due_date,'%b-%Y')) as grp_key"),
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $this->units = array_merge($this->units,$data->pluck('unit_id')->unique()->filter()->toArray());
+        $this->banks = array_merge($this->banks,$data->pluck('bank_id')->unique()->filter()->toArray());
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+        if(isset($input['item']) && !empty($input['item']) && !in_array($input['item'],['Chemical','Machinaries'])){
+            $data = collect($data)->where('item',$input['item']);
+        }
+        foreach ($data as $key => &$value) {
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number = (string) $value->lc_number;
+        }
+        
+        $group_data = $data->groupBy('grp_key')->map(function($q){
+            return (Object)[
+                'total_value' => number_format($q->sum('value'),2,'.',''),
+                'records' => $q->values()
+            ];
+        });
+
+        return $group_data;
+    }
+
+    private function receivable_data()
+    {
+        $banks = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
+        $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->pluck('shipping_mode_name','id')->toArray();
+        $invoice_ex_factory_data = DB::table('mbmcomm.export_master as e')
+                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->join('mbmcomm.export_child_po_info as epo','epo.export_master_id','e.id')
+                ->join('mr_purchase_order as x','x.po_id','epo.mr_purchase_order_id')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+                ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+                ->join('mr_country as des', 'e.country_id','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->join('cm_file as f','e.file_id','f.id')
+                ->selectRaw("
+                    e.id as export_id, x.po_id,f.hr_unit as unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    des.cnt_name as country,e.invoice_date,e.elc_no,st.stl_no,f.file_no,
+                    COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id,
+                    e.invoice_no,e.bl_date,e.total_invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,epo.value as inv_value, mb.b_shortname as buyer,o.order_code,x.po_no,x.po_qty,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10+COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,'xf' as stage,
+                    CONCAT_WS(
+                        '_',
+                        f.hr_unit,
+                        COALESCE(s.lc_open_bank_id, elc.lean_bank_id),
+                        DATE_FORMAT(
+                            DATE_ADD(
+                            e.ex_factory_date,
+                            INTERVAL (10+COALESCE(
+                                CASE
+                                WHEN e.ship_mode_id = 1  THEN ba.shipmode_air
+                                WHEN e.ship_mode_id = 2  THEN ba.shipmode_sea
+                                WHEN e.ship_mode_id = 11 THEN ba.shipmode_sea_air
+                                ELSE NULL
+                                END,
+                                ba.ageing,
+                                mb.ageing,
+                                0
+                            )) DAY), '%b-%Y'
+                        )
+                        ) AS grp_key
+                ")
+                ->when($this->unit_id,fn($q) => $q->where('f.hr_unit', $this->unit_id))
+                ->when(count($this->bank_id) > 0, function($q) {
+                    return $q->whereIn(DB::raw("COALESCE(s.lc_open_bank_id, elc.lean_bank_id)"), $this->bank_id);
+                })
+                ->whereNotNull('e.ex_factory_date')
+                ->whereNull('e.bl_date')
+                // ->where('e.dad_status',2)
+                ->where("e.is_hub",'<>',1)
+                ->whereRaw("DATE_ADD(e.ex_factory_date, INTERVAL (10+COALESCE((CASE 
+                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
+                ->get();
+        $invoice_bl_data = DB::table('mbmcomm.export_master as e')
+                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->join('mbmcomm.export_child_po_info as epo','epo.export_master_id','e.id')
+                ->join('mr_purchase_order as x','x.po_id','epo.mr_purchase_order_id')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+                ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+                ->join('mr_country as des', 'e.country_id','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->join('cm_file as f','e.file_id','f.id')
+                ->selectRaw("
+                    e.id as export_id, x.po_id,f.hr_unit as unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    des.cnt_name as country,e.invoice_date,e.elc_no,st.stl_no,f.file_no,
+                    COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id,
+                    e.invoice_no,e.bl_date,e.total_invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,epo.value as inv_value, mb.b_shortname as buyer,o.order_code,x.po_no,x.po_qty,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,'xbd' as stage,
+                    CONCAT_WS(
+                        '_',
+                        f.hr_unit,
+                        COALESCE(s.lc_open_bank_id, elc.lean_bank_id),
+                        DATE_FORMAT(
+                            DATE_ADD(
+                            e.bl_date,
+                            INTERVAL COALESCE(
+                                CASE
+                                WHEN e.ship_mode_id = 1  THEN ba.shipmode_air
+                                WHEN e.ship_mode_id = 2  THEN ba.shipmode_sea
+                                WHEN e.ship_mode_id = 11 THEN ba.shipmode_sea_air
+                                ELSE NULL
+                                END,
+                                ba.ageing,
+                                mb.ageing,
+                                0
+                            ) DAY
+                            ),
+                            '%b-%Y'
+                        )
+                        ) AS grp_key
+                ")
+                ->when($this->unit_id,fn($q) => $q->where('f.hr_unit', $this->unit_id))
+                ->when(count($this->bank_id) > 0, function($q) {
+                    return $q->whereIn(DB::raw("COALESCE(s.lc_open_bank_id, elc.lean_bank_id)"), $this->bank_id);
+                })
+                ->whereNotNull('e.bl_date')
+                // ->where('e.dad_status',2)
+                ->where("e.is_hub",'<>',1)
+                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
+                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                ELSE NULL END),ba.ageing,mb.ageing,0) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
+                ->get();
+
+           
+            $invoice_data = collect($invoice_ex_factory_data)->merge($invoice_bl_data);
+            $this->units = array_merge($this->units,$invoice_data->pluck('unit_id')->unique()->filter()->toArray());
+            $this->banks = array_merge($this->banks,$invoice_data->pluck('bank_id')->unique()->filter()->toArray());
+                
+            return $invoice_data->sortBy('grp_key')->groupBy('grp_key')->map(function($q) use ($banks,$shipping_modes){
+                $data = (Object)[];
+                $data->records = $q->groupBy('export_id')->map(function($inv)  use ($banks,$shipping_modes){
+                    $invoice_info = $inv->first();
+                    return (Object)[
+                        'invoice_no' => $invoice_info->invoice_no,
+                        'invoice_date' => $invoice_info->invoice_date,
+                        'ex_factory_date' => $invoice_info->ex_factory_date,
+                        'bl_date' => $invoice_info->bl_date,
+                        'elc_no' => $invoice_info->elc_no,
+                        'unit' => $this->units[$invoice_info->unit_id] ?? null,
+                        'bank' => $banks[$invoice_info->bank_id] ?? null,
+                        'buyer' => $invoice_info->buyer,
+                        'country' => $invoice_info->country,
+                        'file_no' => $invoice_info->file_no,
+                        'expected_data' => $invoice_info->expected_dt,
+                        'total_qty' => $invoice_info->total_invoice_qty,
+                        'total_value' => $invoice_info->total_invoice_value,
+                        'shipping_mode' => $shipping_modes[$invoice_info->ship_mode_id] ?? null,
+                        'buyer_aging' =>  $invoice_info->buyer_ageing,
+                        'po_list' => $inv->map(function($po){
+                            return (Object)[
+                                'stl_no' => $po->stl_no,
+                                'order_code' => $po->order_code,
+                                'order_qty' => $po->order_qty,
+                                'po_no' => $po->po_no,
+                                'po_qty' => $po->po_qty,
+                                'inv_qty' => $po->inv_qty,
+                                'inv_value' => $po->inv_value,
+                            ];
+                        })->values()
+                    ];
+                })->values();
+                $data->total_value = number_format(collect($data->records)->sum('total_value'),2,'.','');
+                return $data;
+            });
+      
+    }
+
+    private function export_challan_vs_invoice_report($input)
+    {
+        $this->type = isset($input['type']) ? $input['type'] : 1;
+        $this->unit_type = isset($input['unit_type']) ? $input['unit_type'] : null;
+        $this->unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        
+        $this->buyers = isset($input['buyers']) ? $input['buyers'] : [];
+        if($input['date_type'] == 1)
+        {
+            $this->year = isset($input['year']) ? $input['year'] : null;
+            $this->from_date = $this->year ? date('Y-01-01',strtotime($this->year)) : null;
+            $this->to_date = $this->year ? date('Y-12-t',strtotime($this->year)) : null;
+        }elseif ($input['date_type'] == 2) {
+            $this->from_month = isset($input['from_month']) ? $input['from_month'] : null;
+            $this->to_month = isset($input['to_month']) ? $input['to_month'] : null;
+            $this->from_date = $this->from_month ? date('Y-m-01',strtotime($this->from_month)) : null;
+            $this->to_date = $this->to_month ? date('Y-m-t',strtotime($this->to_month)) : null;
+        }else{
+            $this->from_date = isset($input['from_date']) ? $input['from_date'] : null;
+            $this->to_date = isset($input['to_date']) ? $input['to_date'] : null;
+        }
+        $units = [1 => 'MBM',2=>'CEIL',3=>'AQL'];
+        $data = $this->type == 1 ? $this->invoice_data() : $this->challan_data();
+        $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($data)->pluck('buyer_id')->unique()->filter()->toArray())->pluck('b_shortname','b_id')->toArray();
+        ksort($buyers); 
+        if($this->unit_id)
+        {
+            $units  = [$this->unit_id => $units[$this->unit_id]];
+        }
+       
+        $months = [];
+        $current_date = $this->from_date;
+        while (strtotime($current_date) <= strtotime($this->to_date)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('M-Y',strtotime($start_of_month));
+            $full_month_name = date('F-Y',strtotime($start_of_month));
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $full_month_name,
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+        $unit_data = [];
+        $grand_total_qty = 0;
+        $grand_total_value = 0;
+        $grand_months = [];
+
+        foreach ($units as $unit_id => $unit_name) {
+            if (!isset($unit_data[$unit_id])) {
+                $unit_data[$unit_id] = [
+                    'unit_id'     => $unit_id,
+                    'unit_name'   => $unit_name,
+                    'total_qty'   => 0,
+                    'total_value' => 0,
+                    'buyers'      => [],   
+                    'months'      => [], 
+                ];
+            }
+
+            foreach ($buyers as $buyer_id => $buyer_name) {
+                $buyerMonths = [];          
+                $buyer_total_qty = 0;
+                $buyer_total_value = 0;
+                $buyer_has_nonzero = false; 
+
+                foreach ($months as $month) {
+                    $mKey    = $month['month_year'];
+                    $grp_key = $unit_id . '_' . $buyer_id . '_' . $mKey;
+
+                    $r = $data[$grp_key] ?? null;
+
+                    $total_qty   = (int) ($r->total_qty ?? 0);
+                    $total_value = round($r->total_value ?? 0);
+
+                    $buyerMonths[$mKey] = [
+                        'total_qty'   => $total_qty,
+                        'total_value' => $total_value,
+                    ];
+
+                    $buyer_total_qty   += $total_qty;
+                    $buyer_total_value += $total_value;
+
+                    if ($total_qty != 0 || $total_value != 0) {
+                        $buyer_has_nonzero = true;
+                    }
+
+                    $unit_data[$unit_id]['total_qty']   += $total_qty;
+                    $unit_data[$unit_id]['total_value'] += $total_value;
+
+                    if (!isset($unit_data[$unit_id]['months'][$mKey])) {
+                        $unit_data[$unit_id]['months'][$mKey] = [
+                            'total_qty'   => 0,
+                            'total_value' => 0,
+                        ];
+                    }
+
+                    $unit_data[$unit_id]['months'][$mKey]['total_qty']   += $total_qty;
+                    $unit_data[$unit_id]['months'][$mKey]['total_value'] += $total_value;
+
+                    $grand_total_qty   += $total_qty;
+                    $grand_total_value += $total_value;
+
+                    if (!isset($grand_months[$mKey])) {
+                        $grand_months[$mKey] = [
+                            'total_qty'   => 0,
+                            'total_value' => 0,
+                        ];
+                    }
+
+                    $grand_months[$mKey]['total_qty']   += $total_qty;
+                    $grand_months[$mKey]['total_value'] += $total_value;
+                } 
+                if ($buyer_has_nonzero) {
+                    $unit_data[$unit_id]['buyers'][$buyer_id] = [
+                        'buyer_id'        => $buyer_id,
+                        'buyer_name'      => $buyer_name,
+                        'total_qty'       => $buyer_total_qty,
+                        'total_value'     => $buyer_total_value,
+                        'months'          => $buyerMonths,
+                    ];
+                }
+            }
+        }
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <th>Month</th>
+        // <th>Unit</th>
+        // <th>Buyer</th>
+        // <th>Qty</th>
+        // <th>Value</th>
+        // </tr>
+        // </thead>
+        // <tbody>";
+        // foreach ($unit_data as $unit) {
+        //     foreach ($unit['buyers'] as $buyer) {
+        //         foreach ($buyer['months'] as $month => $month_data) {
+        //             if($month_data['total_qty'] > 0)
+        //             {
+        //                 $table .= "<tr>
+        //                 <td>$month</td>
+        //                 <td>".$unit['unit_name']."</td>
+        //                 <td>".$buyer['buyer_name']."</td>
+        //                 <td>".$month_data['total_qty']."</td>
+        //                 <td>".round($month_data['total_value'])."</td>
+        //                 </tr>";
+        //             }
+                    
+        //         }
+        //     }
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo $table;
+        // exit;
+        return [
+            'unit_data'    => $unit_data,
+            'months'       => $months,
+            'total_qty'    => $grand_total_qty,
+            'total_value'  => $grand_total_value,
+            'months_total' => $grand_months,
+            'type' => $this->type == 1 ? 'Invoice' : 'Challan',
+            'unit_type' => $this->unit_type == 1 ? 'Contract Unit' : 'Factory',
+            'date_type' => $input['date_type'],
+            'from_date' => $this->from_date,
+            'to_date'   => $this->to_date,
+        ];
+
+    }
+
+    private function invoice_data()
+    {
+        return DB::table('mbmcomm.export_child_po_info as a')
+        ->join('mbmcomm.export_master as e', 'a.export_master_id', 'e.id')
+        ->join('cm_file as f', 'e.file_id', 'f.id')
+        ->when(count($this->buyers) > 0,fn($q) => $q->whereIn('e.buyer_id',$this->buyers))
+        ->when($this->unit_type == 1,function($q){
+            $q->where('e.is_hub','<>',1)->when($this->unit_id,fn($u) => $u->where('f.hr_unit',$this->unit_id))
+            ->when($this->from_date && $this->to_date, fn($d) => $d->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
+            ->selectRaw("CONCAT_WS('_',f.hr_unit,e.buyer_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%Y')) as grp_key,
+            DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%Y') as month_year,f.hr_unit as unit_id,e.buyer_id,a.value as ship_value,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value");
+        })
+        ->when($this->unit_type == 2,function($q){
+            $q->whereNull('a.hub_export_master_id')->when($this->unit_id,fn($u) => $u->where('a.production_unit_id',$this->unit_id))
+            ->when($this->from_date && $this->to_date, fn($d) => $d->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$this->from_date,$this->to_date]))
+            ->selectRaw("CONCAT_WS('_',a.production_unit_id,e.buyer_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%Y')) as grp_key,
+            DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%Y') as month_year,a.production_unit_id as unit_id,e.buyer_id,a.value as ship_value,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value");
+        })
+        ->get()
+        ->map(function($q){
+             if($q->buyer_id == 51)
+            {
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+            }elseif ($q->buyer_id == 44) {
+                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+            }elseif ($q->buyer_id == 167) {
+                // dd($q->total_discount_amount/$q->invoice_value);
+                $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+            }elseif ($q->buyer_id == 171) {
+                $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+            }else{
+                $q->after_discount_ship_value = $q->ship_value;
+            }
+            return $q;
+        })
+        ->groupBy('grp_key')->map(function($q){
+            $inv_data = $q->first();
+            return (Object)[
+                'unit_id' => $inv_data->unit_id,
+                'buyer_id' => $inv_data->buyer_id,
+                'month_year' => $inv_data->month_year,
+                'total_qty' => $q->sum('ship_qty'),
+                'total_value' => number_format($q->sum('after_discount_ship_value'),2,'.',''),
+            ];
+        });
+
+    }
+
+    private function challan_data()
+    {
+        return DB::table('mbm_production.pr_challan_child as pcc')
+        ->join('mbm_production.pr_challan_master as pcm','pcc.pr_challan_master_id','pcm.id')
+        ->join('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+        ->selectRaw("CONCAT_WS('_',pcm.unit_id,pcm.mr_buyer_b_id,DATE_FORMAT(pcm.challan_date,'%b-%Y')) as grp_key,
+            DATE_FORMAT(pcm.challan_date,'%b-%Y') as month_year,pcm.unit_id,pcm.mr_buyer_b_id as buyer_id,SUM(pcc.shift_qty) as total_qty,
+            SUM(pcc.shift_qty*po.selling_fob) as total_value"
+        )
+        ->when($this->unit_id,fn($q) => $q->where('pcm.unit_id',$this->unit_id))
+        ->when(count($this->buyers) > 0,fn($q) => $q->whereIn('pcm.mr_buyer_b_id',$this->buyers))
+        ->when($this->from_date && $this->to_date, fn($q) => $q->whereBetween('pcm.challan_date',[$this->from_date,$this->to_date]))
+        ->groupBy('pcm.unit_id','pcm.mr_buyer_b_id',DB::raw("DATE_FORMAT(pcm.challan_date,'%b-%Y')"))
+        ->get()
+        ->keyBy('grp_key');
+    }
+
+    public function export_challan_invoice_details(Request $request)
+    {
+        $this->type         = $request->type;
+        $this->unit_type    = $request->unit_type;
+        $this->unit_id      = $request->unit_id == -1 ? null : $request->unit_id;
+        $this->buyers       = $request->buyers ?? [];
+        $this->from_date    = $request->from_date;
+        $this->to_date      = $request->to_date;
+        $data = $this->type == 1 ? $this->invoice_details() : $this->challan_details();
+        return response()->json($data);
+    }
+
+    private function challan_details()
+    {
+        return DB::table('mbm_production.pr_challan_child as pcc')
+        ->join('mbm_production.pr_challan_master as pcm','pcc.pr_challan_master_id','pcm.id')
+        ->join('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+        ->join('mr_material_color as cl', 'po.clr_id', '=', 'cl.clr_id')
+        ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->join('mr_buyer as b', 'pcm.mr_buyer_b_id', '=', 'b.b_id')
+        ->selectRaw("pcm.challan_no as invoice_no,pcm.challan_date as ex_factory_date,b.b_shortname as buyer,pcm.unit_id,pcm.mr_buyer_b_id as buyer_id,
+        po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, cl.clr_name,null as elc_no,
+        po.po_qty,po.po_ex_fty,pcc.shift_qty as inv_qty,po.selling_fob as unit_price,(pcc.shift_qty * po.selling_fob) as inv_value,
+        CASE WHEN pcm.is_hub = 1 THEN 1 ELSE 2 END as is_hub"
+        )
+        ->when($this->unit_id,fn($q) => $q->where('pcm.unit_id',$this->unit_id))
+        ->when(count($this->buyers) > 0,fn($q) => $q->whereIn('pcm.mr_buyer_b_id',$this->buyers))
+        ->when($this->from_date && $this->to_date, fn($q) => $q->whereBetween('pcm.challan_date',[$this->from_date,$this->to_date]))
+        ->orderBy('pcm.mr_buyer_b_id','asc')
+        ->orderBy('pcm.challan_date','asc')
+        ->get();
+    }
+
+    private function invoice_details()
+    {
+        return DB::table('mbmcomm.export_child_po_info as a')
+        ->join('mbmcomm.export_master as e', 'a.export_master_id', 'e.id')
+         ->leftJoin('mbmcomm.export_master as em', 'a.hub_export_master_id', '=', 'em.id')
+        ->join('cm_file as f', 'e.file_id', 'f.id')
+        ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+        ->join('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+        ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', '=', 'po.po_id')
+        ->join('mr_material_color as cl', 'po.clr_id', '=', 'cl.clr_id')
+        ->join('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->join('mr_buyer as b', 'e.buyer_id', '=', 'b.b_id')
+        ->when(count($this->buyers) > 0,fn($q) => $q->whereIn('e.buyer_id',$this->buyers))
+        ->when($this->unit_type == 1,function($q){
+            $q->where('e.is_hub','<>',1)->when($this->unit_id,fn($u) => $u->where('f.hr_unit',$this->unit_id))
+            ->when($this->from_date && $this->to_date, fn($d) => $d->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
+            ->selectRaw("CASE WHEN a.hub_export_master_id IS NOT NULL THEN CONCAT(e.invoice_no,' (',em.invoice_no,')') ELSE e.invoice_no END as invoice_no,
+            COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as ex_factory_date,f.hr_unit as unit_id,e.buyer_id,b.b_shortname as buyer,a.value as inv_value,
+            po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, cl.clr_name,e.elc_no,po.po_qty,po.po_ex_fty,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,a.inv_qty as inv_qty,a.unit_price,
+            e.invoice_value,CASE WHEN e.is_hub = 1 THEN 1 ELSE 2 END as is_hub");
+        })
+        ->when($this->unit_type == 2,function($q){
+            $q->whereNull('a.hub_export_master_id')->when($this->unit_id,fn($u) => $u->where('a.production_unit_id',$this->unit_id))
+            ->when($this->from_date && $this->to_date, fn($d) => $d->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$this->from_date,$this->to_date]))
+            ->selectRaw("CASE WHEN a.hub_export_master_id IS NOT NULL THEN CONCAT(e.invoice_no,' (',em.invoice_no,')') ELSE e.invoice_no END as invoice_no,
+            COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as ex_factory_date,a.production_unit_id as unit_id,e.buyer_id,b.b_shortname as buyer,a.value as inv_value,
+            po.po_id,o.order_code, s.stl_no, po.po_no, c.cnt_name, cl.clr_name,e.elc_no,po.po_qty,po.po_ex_fty,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,a.inv_qty as inv_qty,a.unit_price,
+            e.invoice_value,CASE WHEN e.is_hub = 1 THEN 1 ELSE 2 END as is_hub");
+        })
+        ->orderBy('e.buyer_id','asc')
+        ->orderBy(DB::raw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date)"),'asc')
+        ->get();
     }
 }

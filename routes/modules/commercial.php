@@ -13,6 +13,7 @@ Route::group(['prefix' => 'commercial'], function () {
         Route::post('po_invoice_log', 'Commercial\Reports\ManagementReportBuilderController@poInvLog');
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
         Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
+        Route::get('export-challan-invoice-details-report', 'Commercial\Reports\ManagementReportBuilderController@export_challan_invoice_details');
         Route::group(['prefix' => 'builder'], function () {
             Route::get('data', 'Commercial\Reports\ManagementReportBuilderController@report_data');
         });
@@ -280,6 +281,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('download-excel', 'CashIncentiveController@download_excel');
     Route::get('others-report', 'CashIncentiveController@others_report');
     Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
+    Route::get('pending-invoice-list', 'CashIncentiveController@pendingInvoiceList');
 });
 
 /*-------shipment status--------*/

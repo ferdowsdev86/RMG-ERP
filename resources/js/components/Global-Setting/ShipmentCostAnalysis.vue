@@ -275,7 +275,9 @@
                                                                 <td class="text-center">{{ i+1 }}</td>
                                                                 <td class="text-center">{{ unit_list[order.unit_id] }}</td>
                                                                 <td class="text-center">{{ buyers[Number(order.buyer_id)].b_shortname }}</td>
-                                                                <td class="text-center">{{ order.order_code }}</td>
+                                                                <td class="text-center">
+                                                                    <a class="text-primary" @click="costinView(order)">{{ order.order_code }}</a>
+                                                                </td>
                                                                 <td class="text-center">{{ order.stl_no }}</td>
                                                                 <td class="text-center">{{ order.file_no }}</td>
                                                                 <td class="text-center">{{ order.contract_no }}</td>
@@ -494,12 +496,14 @@
                 </div>
             </div>
         </div>
+        <OrderCostingViewModal v-if="orderCostingModal" :order_data="order_data" @hideModal="orderCostingModal = false" />
     </div>
 </template>
 
 <script>
 import { template } from 'lodash';
 import moment from 'moment';
+import OrderCostingViewModal from "../Merch/order_costing/View";
 export default {
     name: 'ShipmentCostAnalysisReport',
     data() {
@@ -520,81 +524,86 @@ export default {
             },
             style_list:[],
             order_list:[],
-             totalFields: [
-            "order_qty",
-            "order_value",
+            order_data:{},
+            orderCostingModal: false,
+            totalFields: [
+                "order_qty",
+                "order_value",
 
-            "main_fabric_costing_qty",
-            "main_fabric_costing_value",
-            "pocketing_fabric_costing_qty",
-            "pocketing_fabric_costing_value",
-            "interlining_fabric_costing_qty",
-            "interlining_fabric_costing_value",
-            "total_fabric_costing_value",
+                "main_fabric_costing_qty",
+                "main_fabric_costing_value",
+                "pocketing_fabric_costing_qty",
+                "pocketing_fabric_costing_value",
+                "interlining_fabric_costing_qty",
+                "interlining_fabric_costing_value",
+                "total_fabric_costing_value",
 
-            "zipper_acc_costing_qty",
-            "zipper_acc_costing_value",
-            "thread_acc_costing_qty",
-            "thread_acc_costing_value",
-            "button_acc_costing_qty",
-            "button_acc_costing_value",
-            "label_acc_costing_qty",
-            "label_acc_costing_value",
-            "others_acc_costing_value",
-            "total_acc_costing_value",
-            "value_added_cost",
-            "total_wash_cost",
-            "total_costing_value",
-            "pre_costing_cm",
+                "zipper_acc_costing_qty",
+                "zipper_acc_costing_value",
+                "thread_acc_costing_qty",
+                "thread_acc_costing_value",
+                "button_acc_costing_qty",
+                "button_acc_costing_value",
+                "label_acc_costing_qty",
+                "label_acc_costing_value",
+                "others_acc_costing_value",
+                "total_acc_costing_value",
+                "value_added_cost",
+                "total_wash_cost",
+                "total_costing_value",
+                "pre_costing_cm",
 
-            "main_fabric_pi_qty",
-            "main_fabric_pi_value",
-            "pocketing_fabric_pi_qty",
-            "pocketing_fabric_pi_value",
-            "interlining_fabric_pi_qty",
-            "interlining_fabric_pi_value",
-            "total_fabric_pi_value",
+                "main_fabric_pi_qty",
+                "main_fabric_pi_value",
+                "pocketing_fabric_pi_qty",
+                "pocketing_fabric_pi_value",
+                "interlining_fabric_pi_qty",
+                "interlining_fabric_pi_value",
+                "total_fabric_pi_value",
 
-            "zipper_acc_pi_qty",
-            "zipper_acc_pi_value",
-            "thread_acc_pi_qty",
-            "thread_acc_pi_value",
-            "button_acc_pi_qty",
-            "button_acc_pi_value",
-            "label_acc_pi_qty",
-            "label_acc_pi_value",
-            "others_acc_pi_value",
-            "total_acc_pi_value",
-            "total_pi_value",
-            "pi_cm",
+                "zipper_acc_pi_qty",
+                "zipper_acc_pi_value",
+                "thread_acc_pi_qty",
+                "thread_acc_pi_value",
+                "button_acc_pi_qty",
+                "button_acc_pi_value",
+                "label_acc_pi_qty",
+                "label_acc_pi_value",
+                "others_acc_pi_value",
+                "total_acc_pi_value",
+                "total_pi_value",
+                "pi_cm",
 
-            "shipped_qty",
-            "shipped_value",
+                "shipped_qty",
+                "shipped_value",
 
-            "main_fabric_used_qty",
-            "main_fabric_used_value",
-            "pocketing_fabric_used_qty",
-            "pocketing_fabric_used_value",
-            "interlining_fabric_used_qty",
-            "interlining_fabric_used_value",
-            "total_fabric_used_value",
+                "main_fabric_used_qty",
+                "main_fabric_used_value",
+                "pocketing_fabric_used_qty",
+                "pocketing_fabric_used_value",
+                "interlining_fabric_used_qty",
+                "interlining_fabric_used_value",
+                "total_fabric_used_value",
 
-            "zipper_acc_used_qty",
-            "zipper_acc_used_value",
-            "thread_acc_used_qty",
-            "thread_acc_used_value",
-            "button_acc_used_qty",
-            "button_acc_used_value",
-            "label_acc_used_qty",
-            "label_acc_used_value",
-            "others_acc_used_value",
-            "total_acc_used_value",
-            "post_value_added_cost",
-            "post_total_wash_cost",
-            "total_used_value",
-            "post_cost_cm"
-        ]
+                "zipper_acc_used_qty",
+                "zipper_acc_used_value",
+                "thread_acc_used_qty",
+                "thread_acc_used_value",
+                "button_acc_used_qty",
+                "button_acc_used_value",
+                "label_acc_used_qty",
+                "label_acc_used_value",
+                "others_acc_used_value",
+                "total_acc_used_value",
+                "post_value_added_cost",
+                "post_total_wash_cost",
+                "total_used_value",
+                "post_cost_cm"
+            ]
         };
+    },
+    components:{
+        OrderCostingViewModal
     },
     props: ['units','default_unit','buyers'],
     mounted() {
@@ -752,6 +761,10 @@ export default {
                 }, 1000);
             }
         },
+        costinView(order) {
+            this.order_data = order;
+            this.orderCostingModal = true;
+        }
     },
 
 };

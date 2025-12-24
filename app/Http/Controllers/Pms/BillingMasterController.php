@@ -952,6 +952,11 @@ class BillingMasterController extends BaseController
                     }else{
                         $products = $bill->purchase_order->relPurchaseOrderItems;
                         $products = collect($products);
+                        if($bill->po_amend_id && (int) $bill->po_amend_id > 0)
+                        {
+                            $products = $products->where('po_amend_id', $bill->po_amend_id);
+                        }
+                        // dd($products);
                         // $null_acc = $products->whereNull('service_account_id');
                         // $zero_acc = $products->where('service_account_id', 0);
                         // $get_products_info = Product::whereIn('id', $products->pluck('product_id'));
@@ -1092,7 +1097,7 @@ class BillingMasterController extends BaseController
                             'source' => $bill->id
                         ];    
                     }
-                    
+                    // dd(collect($entry_data)->sum('debit'),collect($entry_data)->sum('credit'));
                     if(collect($entry_data)->sum('debit') != collect($entry_data)->sum('credit')){
                         DB::rollback();
                         $data['status'] = 'error';

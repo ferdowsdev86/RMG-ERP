@@ -24,6 +24,7 @@ use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\Merch\SubContractInvoice;
 use App\Models\Merch\MrSampleCourierChildBill;
 use App\Models\Transport\TrVehicle;
+use App\Models\PmsModels\LocalSupplier;
 
 class BillReceive extends Model
 {
@@ -109,6 +110,10 @@ class BillReceive extends Model
     public function vehicle_no()
     {
         return $this->belongsTo(TrVehicle::class,'vehicle_id','id');
+    }
+    public function local_supplier()
+    {
+        return $this->belongsTo(LocalSupplier::class,'local_supplier_id','id');
     }
 
     public function truck_no()

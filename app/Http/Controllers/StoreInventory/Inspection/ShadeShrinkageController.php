@@ -1216,7 +1216,32 @@ class ShadeShrinkageController extends Controller
             $data['gate']->color = implode(', ', null_clean_array($data['inspection_data']->pluck('aw_clr_addt_name')->unique()->toArray()));
             $data['exp_type'] = $request->type;
 
-            $filename = 'Ins_PKG_' . $data['gate']->first()['package'] . '_' . str_replace('/', '-', $data['gate']->color);
+            $funitId     = $request->unit_id;
+            $fchallanIds = $request->challan_id ?? [];
+            $forderIds   = $request->order_id ?? [];
+            $farticleIds = $request->article_id ?? [];
+            $fcolorIds   = $request->color_id ?? [];
+
+            $getFunitId = unit_by_id()[$funitId] ?? null;
+            $getForderId = !empty($forderIds) ? DB::table('mr_order_entry')->where('order_id', $forderIds[0])->first() : null;
+            $getFarticleId = article_by_id()[$farticleIds[0]] ?? null;
+            $getFcolorId = material_color_by_id()[$fcolorIds[0]] ?? null;
+            
+            // Define invalid characters for filenames (cross-platform safe)
+            $invalidChars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
+
+            // Sanitize each component individually or the full filename
+            $filename = 'Ins_PKG_' . str_replace($invalidChars, '_', $data['gate']->first()['package']) 
+                . '_Unit_' . str_replace($invalidChars, '_', $getFunitId['hr_unit_short_name']) 
+                . '_Order_' . str_replace($invalidChars, '_', $getForderId->order_code ?? 'n/a') 
+                . '_Article_' . str_replace($invalidChars, '_', $getFarticleId->art_name) 
+                . '_Color_' . str_replace($invalidChars, '_', $getFcolorId->clr_name);
+
+            // Or sanitize the complete filename at once (recommended)
+            $filename = str_replace($invalidChars, '_', $filename); // Add extension if needed
+
+
+            // dd($filename);
 
             // $gateInId = collect($request->challan_id)->values()->toArray()[0];
             // $colorId = collect($request->color_id)->values()->toArray()[0];

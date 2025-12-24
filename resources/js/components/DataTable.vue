@@ -702,6 +702,20 @@
                     <template v-else-if="column.type === 'custom-btn'">
                       <div v-html="column.render(row)"></div>
                     </template>
+                    <template v-else-if="column.type === 'custom-clickable'">
+                      <a
+                        class="tooltip-container"
+                        :class="column.render(row).class"
+                        style="cursor:pointer"
+                        @click.stop="column.render(row).action()"
+                        :disabled="column.render(row).disabled?.()"
+                      >
+                        <i class="f-18 fa" :class="column.render(row).icon"></i>
+                        <span class="tooltip-text">
+                          {{ column.render(row).tooltip }}
+                        </span>
+                      </a>
+                    </template>
                   </td>
                 </tr>
                 <tr v-if="!options.loader && options.responseData.length == 0">
@@ -1364,6 +1378,23 @@ a#per-page-dropdown:hover {
 .dropdown-menu {
   margin: 0.4rem 0 0;
   padding-left: 0px !important;
+}
+.dropdown-button-menu {
+  max-height: 400px;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.dropdown-button-menu:hover {
+  overflow-y: auto;
+}
+.dropdown-button-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-button-menu::-webkit-scrollbar-thumb {
+  background-color: #b5b5b5;
+  border-radius: 4px;
 }
 .dropdown-button-menu div:not(:last-child) {
   border-bottom: 1px solid #ccc;

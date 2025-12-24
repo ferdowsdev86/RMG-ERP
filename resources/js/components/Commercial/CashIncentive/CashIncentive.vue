@@ -46,6 +46,7 @@
                         </div>
                         <div class="col-sm-12 col-md-7 d-flex justify-content-end">
                             <div class="form-group">
+                                <button type="button" class="btn btn-success btn-sm mr-3" @click="showPendingInvoices()"><i class="fa" :class="invoiceLoader ? 'fa-spinner fa-spin' : 'fa-info-circle'"></i> Pending List</button>
                                 <a href="/commercial/cash-incentive/entry" class="btn btn-primary btn-sm mr-3"><i class="las la-plus-circle"></i> Apply New</a>
                             </div>
                             <div class="form-group has-search">
@@ -843,6 +844,8 @@
          <OracleFormKhaOnePercentModal v-if="viewOracleFormKhaOnePercentModal" :item="viewData" @hideModal="viewOracleFormKhaOnePercentModal = false" />
          <OracleFormKhaOnePercent2pModal v-if="viewOracleFormKhaOnePercent2pModal" :item="viewData" @hideModal="viewOracleFormKhaOnePercent2pModal = false" />
 
+         <PendingInvoices v-if="pendingInvoicesModal" :item="viewData" @hideModal="pendingInvoicesModal = false" />
+
     </div><!-- /.page-content -->
 </template>
 
@@ -856,6 +859,7 @@ import OracleFormKaaOnePercentModal from './OracleFormKaaOnePercentModal.vue';
 import OracleFormKaaOnePercent2pModal from './OracleFormKaaOnePercent2pModal.vue';
 import OracleFormKhaOnePercentModal from './OracleFormKhaOnePercentModal.vue';
 import OracleFormKhaOnePercent2pModal from './OracleFormKhaOnePercent2pModal.vue';
+import PendingInvoices from './PendingInvoices.vue';
 
 export default {
     name: "OracleCashIncentive",
@@ -869,6 +873,7 @@ export default {
         OracleFormKaaOnePercent2pModal,
         OracleFormKhaOnePercentModal,
         OracleFormKhaOnePercent2pModal,
+        PendingInvoices
 
     },
     props:['attributes'],
@@ -876,7 +881,9 @@ export default {
         return {
             url: window.location.origin,
             loading: true,
+            invoiceLoader: false,
             othersReportModal: false,
+            pendingInvoicesModal: false,
             lineForwardingReportModal: false,
             viewOracleFormKaaFourPercentModal:false,//4%
             viewOracleFormKaaFourPercent2pModal:false,//4%
@@ -1105,6 +1112,24 @@ export default {
     },
 
     methods: {
+        showPendingInvoices()
+        {
+            if(this.invoiceLoader) return;
+            this.viewData = {};
+            this.invoiceLoader = true;
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/pending-invoice-list`)
+                    .then((response) => {
+                        this.invoiceLoader = false;
+                        this.viewData = response.data;
+                        this.pendingInvoicesModal = true;
+                    });
+            } catch (e) {
+                this.invoiceLoader = false;
+                console.log(e);
+            }
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;

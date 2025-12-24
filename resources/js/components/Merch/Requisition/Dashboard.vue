@@ -49,11 +49,11 @@
                             </th>
                             <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
                             <th class="sticky-col col-3 text-center bg-primary" rowspan="3">Requisition Qty</th>
-                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Delivery Qty</th>
+                            <th class="sticky-col col-4 text-center bg-primary" rowspan="3">Production Qty</th>
 
                             <!-- Generate Week groups -->
                             <th v-for="(week, index) in weekGroups" :key="'week-' + index"
-                                class="text-center bg-primary font-bold" :colspan="week.length + 2">
+                                class="text-center bg-primary font-bold" :colspan="week.length + 2" style="z-index:10">
                                 Week {{ index + 1 }}
                             </th>
 
@@ -70,7 +70,7 @@
                                 </th>
                                 <!-- Week Total columns -->
                                 <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
-                                    }} Total
+                                }} Total
                                 </th>
                             </template>
                         </tr>
@@ -80,11 +80,11 @@
                             <template v-for="week in weekGroups">
                                 <th v-for="d in week" :key="'subday-' + d" class="text-center bg-primary"
                                     :class="{ 'today-highlight': d === todayDay }">
-                                    Req / Del
+                                    Req / Prod
                                 </th>
                                 <!-- Week Total sub-headers -->
                                 <th class="text-center week-total-sub">Req</th>
-                                <th class="text-center week-total-sub">Del</th>
+                                <th class="text-center week-total-sub">Prod</th>
                             </template>
                         </tr>
                     </thead>
@@ -100,18 +100,18 @@
                                 </td>
 
                                 <td class="sticky-col col-2 text-center">{{ row.buyer_short }}</td>
-                                <td class="sticky-col col-3 text-center cursor-pointer" 
-                                @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)"
-                                >{{ row.totalQuantity }}</td>
+                                <td class="sticky-col col-3 text-center cursor-pointer"
+                                    @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
+                                        row.totalQuantity }}</td>
                                 <td class="sticky-col col-4 text-center cursor-pointer"
-                                @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)"
-                                >{{ row.totalDelivery }}</td>
+                                    @click="openMonthDetails(unitBlock.unit_id, row.buyer, fields.month_year)">{{
+                                        row.totalDelivery }}</td>
 
                                 <!-- Day-wise data -->
                                 <template v-for="(week, weekIndex) in weekGroups">
                                     <td v-for="d in week" :key="d" class="text-center day-cell"
                                         :ref="d === todayDay ? 'todayCol' : null"
-                                        :class="{ 'today-highlight': d === todayDay }">
+                                        :class="{ 'row-today-highlight': d === todayDay }">
                                         <span v-if="row.dayQuantity[d] || row.dayDeliveryQty[d]"
                                             @click="openDayDetails(row.unit_id, row.buyer, d)" class="cursor-pointer">
                                             <span>{{ row.dayQuantity[d] ?? 0 }}</span> /
@@ -137,13 +137,11 @@
                             <tr class="summary-row table-success">
                                 <td class="sticky-col-us col-2 text-center table-success font-weight-bold">TOTAL</td>
                                 <td class="sticky-col-us col-3 text-center table-success font-weight-bold cursor-pointer"
-                                @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)"
-                                >
+                                    @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)">
                                     {{ unitBlock.summary.totalQuantity }}
                                 </td>
                                 <td class="sticky-col-us col-4 text-center table-success font-weight-bold cursor-pointer"
-                                @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)"
-                                >
+                                    @click="openMonthDetails(unitBlock.unit_id, null, fields.month_year)">
                                     {{ unitBlock.summary.totalDelivery }}
                                 </td>
 
@@ -225,7 +223,12 @@
                         <div class="popup-subtitle" v-if="popupSubtitle">
                             {{ popupSubtitle }}
                         </div>
-                        Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}}
+                        <!-- Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} -->
+                        Requisition Qty: {{ filteredTotalQty() }}
+                        |
+                        Production Qty: 
+                        <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
+                        {{ filteredTotalProdQty() }}
                         |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
@@ -240,39 +243,45 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-bordered mt-2 popup-table">
+                    <table class="table table-bordered mt-2">
                         <thead>
                             <tr>
-                                <th class="bg-primary text-center text-white">Sample No</th>
-                                <th class="bg-primary text-center text-white">Sample Type</th>
-                                <th class="bg-primary text-center text-white">Order No</th>
-                                <th class="bg-primary text-center text-white">Unit</th>
-                                <th class="bg-primary text-center text-white">Buyer</th>
-                                <th class="bg-primary text-center text-white">Style</th>
-                                <th class="bg-primary text-center text-white">Color</th>
-                                <th class="bg-primary text-center text-white">Size - Size Qty</th>
-                                <th class="bg-primary text-center text-white">Requisition Qty</th>
-                                <th class="bg-primary text-center text-white">Requisition Date</th>
-                                <th class="bg-primary text-center text-white">Required Date</th>
-                                <th class="bg-primary text-center text-white">Delivery Qty</th>
-                                <th class="bg-primary text-center text-white">Delivery Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Sample No</th>
+                                <th class="bg-primary text-center text-white nowrap">Sample Type</th>
+                                <th class="bg-primary text-center text-white nowrap">Order No</th>
+                                <th class="bg-primary text-center text-white nowrap">Unit</th>
+                                <th class="bg-primary text-center text-white nowrap">Buyer</th>
+                                <th class="bg-primary text-center text-white nowrap">Style</th>
+                                <th class="bg-primary text-center text-white nowrap">SMV</th>
+                                <th class="bg-primary text-center text-white nowrap">Color</th>
+                                <th class="bg-primary text-center text-white nowrap">Size - Size Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Requisition Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Requisition Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Required Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Production Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="r in modalData" :key="r.req_no">
-                                <td class="text-center">{{ r.req_no ? r.req_no : '-' }}</td>
-                                <td class="text-center">{{ r.sample_name ? r.sample_name : '-' }}</td>
-                                <td class="text-center">{{ r.order_code ? r.order_code : '-' }}</td>
-                                <td class="text-center">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
-                                <td class="text-center">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
-                                <td>{{ r.stl_no ? r.stl_no : '-' }}</td>
-                                <td>{{ r.color ? r.color : '-' }}</td>
-                                <td>{{ r.size ? r.size : '-' }}</td>
-                                <td class="text-center">{{ r.quantity ? r.quantity : '-' }}</td>
-                                <td class="text-center">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
-                                <td class="text-center">{{ r.required_date ? r.required_date : '-' }}</td>
-                                <td class="text-center">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
-                                <td class="text-center">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.req_no ? r.req_no : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sample_name ? r.sample_name : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.order_code ? r.order_code : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
+                                <td class="nowrap">{{ r.stl_no ? r.stl_no : '-' }}</td>
+                                <td class="nowrap">{{ r.stl_smv ? r.stl_smv : '-' }}</td>
+                                <td class="nowrap">{{ r.color ? r.color : '-' }}</td>
+                                <td class="nowrap">{{ r.size ? r.size : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.quantity ? r.quantity : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.required_date ? r.required_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.action_date ? r.action_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -284,7 +293,7 @@
             </div>
         </div>
 
-        <!-- month wise popup for details -->
+        <!-- production wise popup for details -->
         <div v-if="showSampleProductionPopup" class="popup-layer">
             <div class="popup-box">
                 <div class="flex items-center justify-between">
@@ -295,48 +304,70 @@
                         </div>
                     </div>
 
-                    <!-- <div class="ml-auto text-right">
-                        <button class="btn btn-success me-2" @click="exportPopupToExcel"
-                            :disabled="modalData.length === 0">
+                    <div class="ml-auto text-right">
+                        <button class="btn btn-success me-2" @click="exportProductionPopupToExcel"
+                            :disabled="modalSampleProduction.length === 0">
                             <i class="fas fa-file-excel"></i> Export Excel
                         </button>
-                    </div> -->
+                    </div>
                 </div>
+
                 <div class="table-responsive">
-                    <table class="table table-bordered mt-2 popup-table">
+                    <table class="table table-bordered mt-2 popup-table" id="popupProductionTable">
                         <thead>
                             <tr>
-                                <th class="bg-primary text-center text-white">Date</th>
-                                <th class="bg-primary text-center text-white">Target</th>
-                                <th class="bg-primary text-center text-white">Achievement</th>
-                                <th class="bg-primary text-center text-white">AVG SMV</th>
-                                <th class="bg-primary text-center text-white">MP</th>
-                                <th class="bg-primary text-center text-white">Output/Person</th>
-                                <th class="bg-primary text-center text-white">WH</th>
-                                <th class="bg-primary text-center text-white">Effi</th>
-                                <th class="bg-primary text-center text-white">Remarks</th>
+                                <th class="bg-primary text-center text-white nowrap">Date</th>
+                                <th class="bg-primary text-center text-white nowrap">Required Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Target</th>
+                                <th class="bg-primary text-center text-white nowrap">Achievement</th>
+                                <th class="bg-primary text-center text-white nowrap">AVG SMV</th>
+                                <th class="bg-primary text-center text-white nowrap">MP</th>
+                                <th class="bg-primary text-center text-white nowrap">Output/Person</th>
+                                <th class="bg-primary text-center text-white nowrap">WH</th>
+                                <th class="bg-primary text-center text-white nowrap">Effi(%)</th>
+                                <th class="bg-primary text-center text-white nowrap">Remarks</th>
+                            </tr>
+
+                            <!-- TOTAL ROW ADDED -->
+                            <tr class="bg-light fw-bold">
+                                <td class="text-center nowrap">TOTAL</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_required_qty }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_target }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_achievement }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_smv }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_mp }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_output_person }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_wh }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_effi }}</td>
+                                <td class="text-center nowrap">-</td>
                             </tr>
                         </thead>
+
                         <tbody>
-                            <tr v-for="m in modalSampleProduction" :key="m.req_no">
-                                <td class="text-center">{{ m.date ? m.date : '-' }}</td>
-                                <td class="text-center">{{ m.target ? m.target : '-' }}</td>
-                                <td class="text-center">{{ m.achievement ? m.achievement : '-' }}</td>
-                                <td class="text-center">{{ m.avg_smv ? m.avg_smv : '-' }}</td>
-                                <td class="text-center">{{ m.mp ? m.mp : '-' }}</td>
-                                <td class="text-center">{{ m.output_person ? m.output_person : '-' }}</td>
-                                <td class="text-center">{{ m.wh ? m.wh : '-' }}</td>
-                                <td class="text-center">{{ m.effi ? m.effi : '-' }}</td>
-                                <td class="text-center">{{ m.remarks ? m.remarks : '-' }}</td>
+                            <tr v-for="m in modalSampleProduction" :key="m.date">
+                                <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.target ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.achievement ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.avg_smv ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
+                                <td class="text-center nowrap">{{ m.wh ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) / ((m.wh * m.mp)*60)) *
+                                    100).toFixed(2) :
+                                    '-' }}</td>
+                                <td class="text-center nowrap">{{ m.remarks ?? '-' }}</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+
                 <div class="text-end mt-3">
                     <button class="btn btn-danger" @click="closeSampleProductionPopup">Close</button>
                 </div>
-            </div>  
+            </div>
         </div>
+
     </div>
 </template>
 
@@ -359,7 +390,13 @@ export default {
             modalSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
-            popupType: '' // 'day', 'week', 'summary', 'grand'
+            popupType: '', // 'day', 'week', 'summary', 'grand'
+            filterContext: {
+                mode: null,        // "day" | "week" | "month"
+                date: null,        // yyyy-mm-dd
+                weekRange: null,   // {start, end}
+                monthPrefix: null  // yyyy-mm
+            },
         };
     },
 
@@ -388,7 +425,8 @@ export default {
         },
 
         groupedRows() {
-            const rows = {};
+            /*const rows = {};
+            const monthPrefix = this.fields.month_year;
             this.rawData.forEach(item => {
                 const key = `${item.hr_unit_id}_${item.b_shortname}`;
                 if (!rows[key]) {
@@ -405,17 +443,95 @@ export default {
                         weekTotals: []
                     };
                 }
+                const requiredDate = item.required_date?.toString().slice(0, 10);
+                const actionDate   = item.action_date?.toString().slice(0, 10);
+
                 const day = parseInt(item.required_date.slice(-2));
+                const sewDay = item.action_date?parseInt(item.action_date.slice(-2)):parseInt(item.required_date.slice(-2));
                 const quantity = Number(item.quantity) || 0;
-                const delivery_qty = Number(item.delivery_qty) || 0;
+                const delivery_qty = Number(item.sewing_qty) || 0;
 
-                rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
-                rows[key].dayDeliveryQty[day] = (rows[key].dayDeliveryQty[day] || 0) + delivery_qty;
+                // rows[key].dayQuantity[day] = (rows[key].dayQuantity[day] || 0) + quantity;
+                // rows[key].totalQuantity += quantity;
+                if (requiredDate?.startsWith(monthPrefix)) {
+                    rows[key].dayQuantity[day] =
+                        (rows[key].dayQuantity[day] || 0) + quantity;
 
-                rows[key].totalQuantity += quantity;
-                rows[key].totalDelivery += delivery_qty;
+                    rows[key].totalQuantity += quantity;
+                }
+
+                // rows[key].dayDeliveryQty[sewDay] = (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+                // rows[key].totalDelivery += delivery_qty;
+
+                if (actionDate?.startsWith(monthPrefix)) {
+                    rows[key].dayDeliveryQty[sewDay] =
+                        (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+
+                    rows[key].totalDelivery += delivery_qty;
+                }
+            });*/
+            const rows = {};
+            const monthPrefix = this.fields.month_year;
+
+            this.rawData.forEach(item => {
+                const key = `${item.hr_unit_id}_${item.b_shortname}`;
+
+                if (!rows[key]) {
+                    rows[key] = {
+                        unit_id: item.hr_unit_id,
+                        unit_name: item.hr_unit_short_name,
+                        buyer_short: item.b_shortname,
+                        buyer: item.buyer,
+                        dayQuantity: {},
+                        dayDeliveryQty: {},
+                        totalQuantity: 0,
+                        totalDelivery: 0,
+                        pending: 0,
+                        weekTotals: [],
+                        monthSeen: new Set(),   // <-- unique req_id month
+                        daySeen: {}             // <-- unique req_id per day
+                    };
+                }
+
+                const requiredDate = item.required_date?.toString().slice(0, 10);
+                const actionDate   = item.action_date?.toString().slice(0, 10);
+
+                const day = parseInt(item.required_date.slice(-2));
+                const sewDay = item.action_date
+                    ? parseInt(item.action_date.slice(-2))
+                    : day;
+
+                const quantity = Number(item.quantity) || 0;
+                const delivery_qty = Number(item.sewing_qty) || 0;
+                const reqId = item.req_id;
+
+                /** -------- REQUIRED QTY (req_id wise) -------- */
+                if (requiredDate?.startsWith(monthPrefix)) {
+
+                    // --- per-day unique ---
+                    if (!rows[key].daySeen[day]) rows[key].daySeen[day] = new Set();
+                    if (!rows[key].daySeen[day].has(reqId)) {
+                        rows[key].dayQuantity[day] =
+                            (rows[key].dayQuantity[day] || 0) + quantity;
+
+                        rows[key].daySeen[day].add(reqId);
+                    }
+
+                    // --- monthly total unique ---
+                    if (!rows[key].monthSeen.has(reqId)) {
+                        rows[key].totalQuantity += quantity;
+                        rows[key].monthSeen.add(reqId);
+                    }
+                }
+
+                /** -------- DELIVERY (unchanged, if needed unique do same logic) -------- */
+                if (actionDate?.startsWith(monthPrefix)) {
+                    rows[key].dayDeliveryQty[sewDay] =
+                        (rows[key].dayDeliveryQty[sewDay] || 0) + delivery_qty;
+
+                    rows[key].totalDelivery += delivery_qty;
+                }
             });
-
             // Calculate week totals for each row
             Object.values(rows).forEach(row => {
                 row.pending = row.totalQuantity - row.totalDelivery;
@@ -537,7 +653,45 @@ export default {
             });
 
             return total;
+        },
+        totalRow() {
+            const data = this.modalSampleProduction;
+
+            const sum = (field) =>
+                parseFloat(
+                    data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0)
+                        .toFixed(2)
+                );
+
+            return {
+                sum_required_qty: sum("required_qty"),
+                sum_target: sum("target"),
+                sum_achievement: sum("achievement"),
+                sum_mp: sum("mp"),
+                sum_wh: sum("wh"),
+
+                // SUM of output/person (achievement/mp)
+                sum_output_person: parseFloat(
+                    data.reduce((acc, row) => {
+                        return acc + (row.mp > 0 ? row.achievement / row.mp : 0);
+                    }, 0).toFixed(2)
+                ),
+
+                // SUM of effi(%) = sum of row wise (((avg_smv * achievement)/wh)*100)
+                avg_effi: parseFloat(
+                    data.reduce((acc, row) => {
+                        return acc +
+                            (row.wh > 0 && row.mp > 0
+                                ? ((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100
+                                : 0);
+                    }, 0).toFixed(2)
+                ),
+
+                // optional: if you want sum_smv instead of avg
+                avg_smv: sum("avg_smv")
+            };
         }
+
     },
 
     methods: {
@@ -563,6 +717,68 @@ export default {
             }
         },
 
+        filteredTotalQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.required_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+        },
+
+        filteredTotalProdQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.action_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+        },
+
         async openDayDetails(unit_id, buyer, day, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
             const date = `${year}-${month}-${day.toString().padStart(2, '0')}`;
@@ -584,7 +800,12 @@ export default {
             }
 
             this.popupType = 'day';
-
+            this.filterContext = {
+                mode: "day",
+                date,
+                weekRange: null,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/day-wise-details",
@@ -597,10 +818,22 @@ export default {
                 alert("Failed to load day details");
             }
         },
+        getWeekRange(year, month, weekIndex) {
+            const week = this.weekGroups[weekIndex]; // example: [1,2,3,4,5,6,7]
+            const startDay = week[0];
+            const endDay = week[week.length - 1];
+
+            const m = String(month).padStart(2, '0');
+
+            return {
+                start: `${year}-${m}-${String(startDay).padStart(2, '0')}`,
+                end: `${year}-${m}-${String(endDay).padStart(2, '0')}`
+            };
+        },
 
         async openWeekDetails(unit_id, buyer, weekIndex, type = 'normal') {
             const [year, month] = this.fields.month_year.split('-');
-
+            const weekRange = this.getWeekRange(year, month, weekIndex);
             // Prepare week data
             const weekData = {
                 week: weekIndex + 1,
@@ -630,7 +863,12 @@ export default {
             }
 
             this.popupType = 'week';
-
+            this.filterContext = {
+                mode: "week",
+                date: null,
+                weekRange,
+                monthPrefix: null
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/week-wise-details",
@@ -644,11 +882,16 @@ export default {
             }
         },
 
-        async openMonthDetails(unit_id, buyer=null, month) {
+        async openMonthDetails(unit_id, buyer = null, month) {
             this.popupType = 'unit';
             this.popupTitle = `Month Wise Details`;
             this.popupSubtitle = `Unit: ${this.getUnitName(unit_id)} | ${this.getMonthYearName(month)}`;
-
+            this.filterContext = {
+                mode: "month",
+                date: null,
+                weekRange: null,
+                monthPrefix: month
+            };
             try {
                 const res = await axios.get(
                     this.url + "/merch/sample/month-wise-details",
@@ -714,7 +957,7 @@ export default {
                 const todayCol = this.$refs.todayCol?.[0];
 
                 if (wrapper && todayCol) {
-                    const offset = todayCol.offsetLeft - 390;
+                    const offset = todayCol.offsetLeft - 400;
                     wrapper.scrollTo({ left: offset, behavior: "smooth" });
                 }
             });
@@ -742,7 +985,7 @@ export default {
             excelData.push([]); // Empty row
 
             // 2) Headers
-            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Delivery Qty'];
+            const headers = ['Unit', 'Buyer', 'Requisition Qty', 'Product Qty'];
 
             // Add day columns and week total columns
             this.weekGroups.forEach((week, weekIndex) => {
@@ -752,7 +995,7 @@ export default {
                 });
                 // Week total columns
                 headers.push(`Week ${weekIndex + 1} Req Total`);
-                headers.push(`Week ${weekIndex + 1} Del Total`);
+                headers.push(`Week ${weekIndex + 1} Prod Total`);
             });
 
             headers.push('Pending');
@@ -883,6 +1126,7 @@ export default {
                 'Requisition Qty',
                 'Requisition Date',
                 'Required Date',
+                'Sewing Qty',
                 'Delivery Qty',
                 'Delivery Date'
             ];
@@ -902,6 +1146,7 @@ export default {
                     item.quantity || 0,
                     item.requisition_date || '-',
                     item.required_date || '-',
+                    item.sewing_qty || 0,
                     item.delivery_qty || 0,
                     item.sample_delevary_date || '-'
                 ];
@@ -911,10 +1156,11 @@ export default {
             // Add summary row
             excelData.push([]);
             const totalReq = this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+            const totalSew = this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
             const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
-            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalDel, '', '']);
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '',totalSew, totalDel, '']);
 
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 
@@ -944,7 +1190,80 @@ export default {
             }
 
             XLSX.writeFile(wb, `${filename}.xlsx`);
+        },
+        exportProductionPopupToExcel() {
+            if (this.modalSampleProduction.length === 0) {
+                alert("No data to export");
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const excelData = [];
+
+            // ===== Title =====
+            excelData.push([this.popupTitle]);
+            if (this.popupSubtitle) {
+                excelData.push([this.popupSubtitle]);
+            }
+            excelData.push([]);
+
+            // ===== Header Row =====
+            const headers = [
+                "Date",
+                "Required Qty",
+                "Target",
+                "Achievement",
+                "AVG SMV",
+                "MP",
+                "Output/Person",
+                "WH",
+                "Effi",
+                "Remarks",
+            ];
+            excelData.push(headers);
+
+            // ===== Total Row =====
+            const t = this.totalRow; // using computed
+
+            excelData.push([
+                "TOTAL",
+                t.sum_required_qty,
+                t.sum_target,
+                t.sum_achievement,
+                t.avg_smv,
+                t.sum_mp,
+                t.sum_output_person,
+                t.sum_wh,
+                t.avg_effi,
+                "-", // remarks
+            ]);
+
+            // ===== Data Rows =====
+            this.modalSampleProduction.forEach(row => {
+                excelData.push([
+                    row.date ?? "-",
+                    row.required_qty ?? "-",
+                    row.target ?? "-",
+                    row.achievement ?? "-",
+                    row.avg_smv ?? "-",
+                    row.mp ?? "-",
+                    row.mp > 0 ? (row.achievement / row.mp).toFixed(2) : "-",
+                    row.wh ?? "-",
+                    row.wh > 0 && row.mp > 0 ? (((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100).toFixed(2) : "-",
+                    row.remarks ?? "-",
+                ]);
+            });
+
+            // Convert array → sheet
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+            // Add sheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, "Daily Production");
+
+            // Save Excel file
+            XLSX.writeFile(wb, "Daily_Sample_Production.xlsx");
         }
+
     }
 };
 </script>
@@ -1014,7 +1333,7 @@ export default {
 }
 
 .col-4 {
-    left: 297px;
+    left: 290px;
     width: 100px;
     z-index: 10;
 }
@@ -1032,6 +1351,12 @@ export default {
 }
 
 .today-highlight {
+    background: #FFF7CC !important;
+    color: #ffee90 !important;
+    font-weight: 600 !important;
+}
+
+.row-today-highlight {
     background: #FFF7CC !important;
     color: #000 !important;
     font-weight: 600 !important;
@@ -1051,7 +1376,7 @@ export default {
 }
 
 .week-total-cell {
-    background: #f0f9f8 !important;
+    background: #dcf4ed !important; /*#f0f9f8 !important;*/
     font-weight: 600;
 }
 
@@ -1149,71 +1474,6 @@ export default {
 }
 
 /* Better column width distribution */
-.popup-table th:nth-child(1),
-.popup-table td:nth-child(1) {
-    width: 120px;
-    /* Changed from min-width to width */
-}
-
-.popup-table th:nth-child(2),
-.popup-table td:nth-child(2) {
-    width: 150px;
-}
-
-.popup-table th:nth-child(3),
-.popup-table td:nth-child(3) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(4),
-.popup-table td:nth-child(4) {
-    width: 80px;
-}
-
-.popup-table th:nth-child(5),
-.popup-table td:nth-child(5) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(6),
-.popup-table td:nth-child(6) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(7),
-.popup-table td:nth-child(7) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(8),
-.popup-table td:nth-child(8) {
-    width: 200px;
-}
-
-.popup-table th:nth-child(9),
-.popup-table td:nth-child(9) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(10),
-.popup-table td:nth-child(10) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(11),
-.popup-table td:nth-child(11) {
-    width: 120px;
-}
-
-.popup-table th:nth-child(12),
-.popup-table td:nth-child(12) {
-    width: 100px;
-}
-
-.popup-table th:nth-child(13),
-.popup-table td:nth-child(13) {
-    width: 120px;
-}
 
 /* Make headers multi-line friendly */
 .popup-table thead th {
@@ -1248,5 +1508,41 @@ export default {
 .status-inprogress {
     background-color: #d1ecf1;
     color: #0c5460;
+}
+.sample-scroll-wrapper {
+    max-height: 80vh;
+    overflow: auto;
+    position: relative;
+}
+
+.sample-table thead tr:nth-child(1) th {
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    z-index: 50;
+}
+
+.sample-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 29px;
+    background: #0796a5 !important;
+    z-index: 49;
+}
+
+.sample-table thead tr:nth-child(3) th {
+    position: sticky;
+    top: 58px;;
+    background: #0796a5 !important;
+    z-index: 48;
+}
+
+.table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 0px;
+}
+.sample-table th {
+    padding: 3px 12px;
+}
+.sample-table td {
+    padding: 5px 12px;
 }
 </style>

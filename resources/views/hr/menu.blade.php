@@ -493,11 +493,16 @@
             @if($user->can('Attendance Summary Report'))
                   <li class="@if($segment3 == 'attendance_summary_report') active @endif"><a href="{{ url('hr/reports/attendance_summary_report') }}"><i class="las la-fingerprint"></i>Attendance Summary</a></li>
                   <li class="@if($segment3 == 'attendance-summary-head-report') active @endif"><a href="{{ url('hr/reports/attendance-summary-head-report') }}"><i class="las la-fingerprint"></i>Attendance Summary 2</a></li>
+
             @endif
 
+            @if(auth()->user()->canany(['Employee List']))
+            <li class="@if($segment3 == 'employee-summary') active @endif">
+               <a href="{{ url('hr/reports/employee-summary') }}"><i class="las la-users"></i>Employee Summary</a>
+            </li>
+            @endif
             @if($user->can('Attendance Report'))
             <li class="@if($segment3 == 'daily-attendance-activity') active @endif"><a href="{{ url('hr/reports/daily-attendance-activity') }}"><i class="las la-fingerprint"></i>Daily Report</a></li>
-
             @endif
             @if($user->can('Attendance Consecutive Report'))
             <li class="@if($segment3 == 'attendance-consecutive') active @endif"><a href="{{ url('hr/reports/attendance-consecutive') }}"><i class="las la-fingerprint"></i>Attendance Consecutive</a></li>

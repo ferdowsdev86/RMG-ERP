@@ -51,6 +51,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-aging-report', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
     //Route::get('supplier-aging-report1', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
     Route::get('supplier-ledger-summary', 'Pms\Accounts\SupplierLedgerController@supplier_ledger_summary');
+    Route::post('local-supplier-ledger-data', 'Pms\Accounts\LocalSupplierLedgerController@supplier_ledger_data');
     Route::get('get-supplier-aging-report', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
     Route::get('supplier-aging-report/get-info', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report_info');
     Route::get('supplier-aging-report/make-bill-paid/{id}/{type}', 'Pms\Accounts\SupplierLedgerController@make_bill_paid');

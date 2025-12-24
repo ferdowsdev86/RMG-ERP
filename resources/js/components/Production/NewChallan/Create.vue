@@ -2537,24 +2537,24 @@ export default {
         },
         onTransferQtyInput(po)
         {
-            if(Number(this.inputField.challan_type) === 2 && Number(this.inputField.wash_type) === 1)
+            if(Number(this.inputField.challan_type) === 2 && [1,3].includes(Number(this.inputField.wash_type)))
             {
                 if([8,17].includes(this.inputField.unit))
                 {
-                    // const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
-                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    // {
-                    //     $.notify("Transfer quantity cannot be greater than receive quantity.","error");
-                    //     po.transfer_qty = available_qty;
-                    // }
+                    const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
+                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                    {
+                        $.notify("Transfer quantity cannot be greater than receive quantity.","error");
+                        po.transfer_qty = 0;
+                    }
                 }else{
-                    // const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+                    const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
 
-                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    // {
-                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                    //     po.transfer_qty = available_qty;
-                    // }
+                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                    {
+                        $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                        po.transfer_qty = 0;
+                    }
                 }
             }
         },

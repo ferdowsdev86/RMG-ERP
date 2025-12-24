@@ -146,7 +146,8 @@
 	                        		$status = [
 	                        			1 => 'Active',
 	                        			6 => 'Maternity',
-	                        			25 => 'Left & Resign'
+	                        			25 => 'Left & Resign',
+	                        			7 => 'Death'
 	                        		];
 	                        	@endphp
 	                            <div class="form-group has-float-label select-search-group">

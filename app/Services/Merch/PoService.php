@@ -418,14 +418,14 @@ class PoService
         if (!$allStartWith1) {
             $newSizes = [];
             foreach ($sizeBreakdown['value'] as $key => $value) {
-                if (str_starts_with($key, '1')) {
+                if (is_string($key) && str_starts_with($key, '1')) {
                     $key = substr($key, 1);
                 }
                 $newSizes[$key] = $value;
             }
             $sizeBreakdown['value'] = $newSizes;
         }
-        
+        // dd($sizeBreakdown);
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
@@ -2194,12 +2194,13 @@ class PoService
                                                 $clrFlag = 1;
                                             }
                                         }
-
+                                        
                                         if($clrFlag == 1 && (!empty($row[33]) || !empty($row[4]))) {
                                             $sizeQty = [];
-                                            $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
+                                            $colorNot = $sizeQtyFlag == 1 && isset($row[33])?$row[33]:$row[4];
                                             $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                         }
+
                                     }
                                     if ($sizeQtyFlag == 1) {
                                         // $key = str_replace(' TALL', '', $row[34]);
@@ -2379,7 +2380,8 @@ class PoService
                     if($colorKey == false){
                         $colorKey = array_search('Color Desc', $row);
                     }
-                    if ($row[1] == 'Pack Item #' || $row[0] == 'Pack Item #') {
+
+                    if ($row[1] == 'Pack Item #' || $row[0] == 'Pack Item #' || $row[1] == 'Item #') {
                         $sizeQtyFlag = 1;
                     } else {
                         $sizeQtyFlag = 0;

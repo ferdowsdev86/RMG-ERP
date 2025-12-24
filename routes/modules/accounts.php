@@ -45,6 +45,12 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'uses'=>'Accounts\SupplierLedgerController@index'
     ]);
 
+    Route::get('local-supplier-ledgers',[
+        // 'middleware'=>'permission:supplier-ledger-generate',
+        'as'=>'local.supplier.ledger',
+        'uses'=>'Accounts\LocalSupplierLedgerController@index'
+    ]);
+
     Route::get('buyer-ledgers',[
         'middleware'=>'permission:supplier-ledger-generate',
         'as'=>'buyer.ledger',

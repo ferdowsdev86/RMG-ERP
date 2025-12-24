@@ -62,10 +62,9 @@ export default {
   watch: {
     value: {
       handler(val) {
-        this.internalFiles = JSON.parse(JSON.stringify(val || []));
+        this.internalFiles = val ? [...val] : [];
       },
-      immediate: true,
-      deep: true
+      immediate: true
     }
   },
   methods: {

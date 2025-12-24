@@ -9437,6 +9437,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
             ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
             ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+            ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
             ->select(
                 'a.id',
                 'a.mr_purchase_order_id as po_id',
@@ -9451,7 +9452,7 @@ class ReportBuilderController extends Controller
                 'a.value as po_value',
                 'a.net_weight',
                 'c.stl_no as material',
-                'd.po_no',
+                'd.po_no', DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9")
                 )
             ->where('a.export_master_id',$id)
             ->get();
@@ -9507,6 +9508,7 @@ class ReportBuilderController extends Controller
         });
         $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
         $data->stl_short_no = implode(',', array_unique(array_column($export_po->toArray(), 'style_short')));
+        $data->pc9 = implode(',', array_unique(array_column($export_po->toArray(), 'pc9')));
         $data->mul_hs_code = implode('<br>', array_unique(array_column($export_po->toArray(), 'hs_code')));
         $data->mul_cat_code = implode(',', array_unique(array_column($export_po->toArray(), 'cat_no')));
         $data->mul_des = implode('<br>', array_unique(array_column($export_po->toArray(), 'garment_description')));

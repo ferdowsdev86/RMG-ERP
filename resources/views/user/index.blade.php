@@ -59,6 +59,80 @@
         cursor: pointer;
     }
     h6 b{font-weight: 600;}
+      .modules-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.module-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.module-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.module-header {
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #374151;
+}
+
+.module-header i {
+    margin-right: 10px;
+    font-size: 22px;
+}
+
+.hr .module-header i{color: #5470c6;}
+.merch .module-header i{color: #00acc1;}
+.comm .module-header i{color: #91cc75;}
+.store .module-header i{color: #ee6666;}
+.pms .module-header i{color: #73c0de;}
+.prod .module-header i{color: #fac858;}
+.finance .module-header i{color: #fc8452;}
+
+.hot-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hot-links li {
+    padding: 5px 5px;
+    margin-bottom: 8px;
+    background: #f9fafb;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+    text-align: left;
+    color: black;
+}
+.hr .hot-links li{ border-left: 4px solid #5470c6;}
+.merch .hot-links li{ border-left: 4px solid #00acc1;}
+.comm .hot-links li{ border-left: 4px solid #91cc75;}
+.store .hot-links li{ border-left: 4px solid #ee6666;}
+.pms .hot-links li{ border-left: 4px solid #73c0de;}
+.prod .hot-links li{ border-left: 4px solid #fac858;}
+.finance .hot-links li{ border-left: 4px solid #fc8452;}
+.hot-links li a{color:black !important;}
+.hot-links li:hover {
+    background: #eef2ff;
+    transform: translateX(4px);
+}
+/* .hot-links li:hover a{
+    color: #099dae !important;
+} */
   </style>
 @endpush
    
@@ -651,8 +725,184 @@
                                 <div class="hr-section">
                                   <section id="features">
                                     <div class="container-fluid p-0 text-center">
+                                      <div class="modules-container">
+                                        <div class="module-card hr">
+                                          <div class="module-header">
+                                              <i class="fa fa-users"></i>
+                                              <span>HR</span>
+                                          </div>
+
+                                          <ul class="hot-links">
+                                              <li>
+                                                  <a href="{{ url('hr/reports/builder?report_type=management_late') }}">Management late</a>
+                                              </li>
+                                              <li>
+                                                  <a href="{{ url('hr/employee-search') }}">Employee Search</a>
+                                              </li>
+                                              <li>
+                                                  <a href="{{ url('hr/payroll/increment-approval') }}">Increment</a>
+                                              </li>
+                                              <li>
+                                                  <a href="{{ url('hr/reports/employee-summary') }}">Employee Summary</a>
+                                              </li>
+                                          </ul>
+                                        </div>
+                                        <div class="module-card finance">
+                                            <div class="module-header">
+                                                <i class="fa fa-money"></i>
+                                                <span>Finance</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('/accounting/monthly-performance-report') }}">Monthly Performance Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('accounting/bank-fund-flow-summary') }}">Cash & Bank Flow Summary</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="module-card comm">
+                                            <div class="module-header">
+                                                <i class="fa fa-usd"></i>
+                                                <span>Commercial</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                   @php
+                                                    $start_date = date('Y-m-01');
+                                                    $end_date = date('Y-m-t');
+                                                  @endphp
+                                                    <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&type&from_date=$start_date&to_date=$end_date") }}">Monthly Receivable As Per Plan</a>
+                                                </li>
+                                                
+                                                <li>
+                                                  @php
+                                                    $from_date = date('Y-m-01');
+                                                    $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
+                                                    $year = date('Y');
+                                                  @endphp
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_payable&from_date=$from_date&to_date=$to_date") }}">Monthly Receivable Vs Payable</a>
+                                                </li>
+                                                <li>
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('commercial/management-reports/builder') }}">Commercial Management Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/import-export-weight-report') }}">Import & Export Weight Report</a>
+                                                </li>
+                                                
+                                            </ul>
+                                        </div>
+
+                                        <div class="module-card merch">
+                                            <div class="module-header">
+                                                <i class="fa fa-shopping-bag"></i>
+                                                <span>Merchandising</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('merch/approval-section') }}">Approval Process</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/order-reconciliaion-report') }}">Order Reconciliation Report</a>
+                                                </li>
+                                                 <li>
+                                                    <a href="{{ url('/merch/sample/dashboard') }}">Sample Dashboard</a>
+                                                </li>
+                                                <li>
+                                                  @php
+                                                  $url = "merch/reports/builder?report_type=order_consumption_monitoring&cutting_to_ship_type=1&from_date=".date('Y-m-01')."&to_date=".date('Y-m-t')."&range_type=order&export=";
+                                                  @endphp
+                                                    <a href="{{ url($url) }}">Consumption Monitoring</a>
+                                                </li>
+                                               
+                                                <li>
+                                                    <a href="{{ url('/shipment-cost-analysis-report') }}">Shipment Cost Analysis</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('mkt/style-sample/list') }}">MKT Sample</a>
+                                                </li>
+                                                
+                                            </ul>
+                                        </div>
+
+                                        <div class="module-card prod">
+                                            <div class="module-header">
+                                                <i class="fa fa-cogs"></i>
+                                                <span>Production</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('production/management-reports/builder') }}">Production Management Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('production/reports/builder') }}">Daily Production</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('production/overall-group-status') }}">Group Status</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">PO Size Breakdown Reconciliation Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('production-tracking/reports/quality') }}">Quality Report</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                         <div class="module-card store">
+                                            <div class="module-header">
+                                                <i class="fa fa-industry"></i>
+                                                <span>Store</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('/fabric-usage-dashboard') }}">Fabric Dashboard</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/cutting-reconciliation-report') }}">Cutting Reconciliation Report</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                         <div class="module-card pms">
+                                            <div class="module-header">
+                                                <i class="fa fa-money"></i>
+                                                <span>Purchase</span>
+                                            </div>
+
+                                            <ul class="hot-links">
+                                                <li>
+                                                    <a href="{{ url('pms/quotation/approval-list') }}">CS Approve</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('pms/iou-monitoring') }}">IOU Monitoring</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                       
+                                        
+                                       
+                                        
+                                      </div>
+
                                       <div class="row">
-                                        <div class="col-sm-25 ml-4 mr-0">
+
+                                        {{-- <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/approval-section') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
@@ -884,7 +1134,7 @@
                                                     </div>
                                                 </div>
                                             </a>
-                                        </div>
+                                        </div> --}}
 
                                         {{-- <div class="col-sm-25 ml-4 mr-0">
                                             <a href="{{ url('accounting/monthly-financial-analysis') }}">
@@ -900,7 +1150,7 @@
                                         </div> --}}
 
 
-                                        <div class="col-sm-25 ml-4 mr-0">
+                                        {{-- <div class="col-sm-25 ml-4 mr-0">
                                             <a href="{{ url('production/management-reports/builder') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                 <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
@@ -983,7 +1233,7 @@
                                                   </div>
                                               </div>
                                             </a>
-                                        </div>
+                                        </div> --}}
                                         {{-- <div class="col-sm-25 ml-4 mr-0">
                                             <a href='{{ url("hr/operation/complain") }}'>
                                               <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">

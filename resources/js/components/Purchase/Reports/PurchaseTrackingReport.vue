@@ -41,7 +41,7 @@
                                         <th nowrap rowspan="2" class="text-center">Unit</th>
                                         <th nowrap colspan="2" class="text-center">Purchase Order</th>
                                         <th nowrap colspan="3" class="text-center">Gate In</th>
-                                        <th nowrap colspan="2" class="text-center">Billing</th>
+                                        <th nowrap colspan="2" class="text-center">Bill</th>
                                         <th nowrap rowspan="2" class="text-center">Product</th>
                                         <th nowrap rowspan="2" class="text-center">Supplier</th>
                                         <th nowrap rowspan="2" class="text-center">UOM</th>
@@ -59,7 +59,7 @@
                                         <th nowrap class="text-center">Date</th>
                                         <th nowrap class="text-center">Challan</th>
                                         <th nowrap class="text-center">No</th>
-                                        <th nowrap class="text-center">Bill No</th>
+                                        <th nowrap class="text-center">Date</th>
                                         <th nowrap class="text-center">Po/IJO</th>
                                         <th nowrap class="text-center">Gate In</th>
                                         <th nowrap class="text-center">Bill</th>

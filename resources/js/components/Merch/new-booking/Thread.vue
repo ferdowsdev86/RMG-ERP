@@ -72,14 +72,14 @@
             <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
                 <div class="form-row">
                     <!-- Booking UOM -->
-                    <div class="form-group col-md-2 col-12 has-float-label mb-3">
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3 has-required">
                         <v-select v-model="bookingItem.uom" :options="Object.values($parent.uoms)" label="name"
                             :reduce="uom => Number(uom.id)" placeholder="Choose UOM..." id="uom"></v-select>
                         <label for="uom">Booking UOM</label>
                     </div>
 
                     <!-- Article -->
-                    <div class="form-group col-md-4 col-12 has-float-label mb-3">
+                    <div class="form-group col-md-4 col-12 has-float-label mb-3 has-required">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)"
                             label="name" :reduce="art => art.id" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>

@@ -2545,7 +2545,7 @@ export default {
                     if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
                     {
                         $.notify("Transfer quantity cannot be greater than receive quantity.","error");
-                        po.transfer_qty = available_qty;
+                        po.transfer_qty = 0;
                     }
                 }else{
                     const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
@@ -2553,7 +2553,7 @@ export default {
                     if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
                     {
                         $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                        po.transfer_qty = available_qty;
+                        po.transfer_qty = 0;
                     }
                 }
             }

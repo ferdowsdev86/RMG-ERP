@@ -104,7 +104,9 @@
                         </div>
                         <div class='col-lg-2 col-md-2  col-sm-12 text-right'>
                             <div class="form-group has-float-label has-required mb-0">
-                               <button type="button" class="btn btn-outline-primary btn-md" @click="save()"><i class="fa fa-save"></i> Save</button>
+                               <button type="button" :disabled="btnLoader" class="btn btn-outline-primary btn-md" @click="save()">
+                                    <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save
+                                </button>
                             </div>
                         </div>
                     </div>

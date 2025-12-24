@@ -274,7 +274,6 @@ class NewBookingService
                     DB::rollBack();
                     return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
                 }
-
                 //Booking Details Info
                 $details_info = [];
                 if(in_array($item->mr_cat_item_id,[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
@@ -286,6 +285,7 @@ class NewBookingService
                 }else{
                     $details_info = [];
                 }
+
                 if(count($details_info) > 0){
                     $details_data = MrBookingDetail::insert($details_info);
                     if(!$details_data){
@@ -293,7 +293,7 @@ class NewBookingService
                         return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking details creation failed!';
                     }
                 }
-
+                
                 //Booking Files Upload
                 if ($request->hasFile("files.$i")) {
                     foreach ($request->file("files.$i") as $uploadedFile) {
@@ -313,6 +313,7 @@ class NewBookingService
                      return $data['message'] = 'Booking files upload failed!';
                 }
             }
+            // dd('ok');
             DB::commit();
             session()->forget('booking_random_code');
             $data['status'] = 'success';
@@ -364,26 +365,34 @@ class NewBookingService
     private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
         $details_data = [];
         foreach ($item->booking_data as $key => $color) {
+            if(count($color->shades) == 0){
+                continue;
+            }
             foreach ($color->shades as $shade) {
-                foreach ($shade->texes as $tex) {
-                    $details_data[] = [
-                        'booking_master_id' => $booking_master_data->id,
-                        'booking_id' => $booking_data->id,
-                        'po_id' => $color->po_id,
-                        'crl_id' => $color->clr_id,
-                        'shade_id' => $shade->shade_id,
-                        'unit_consumption' => $tex->unit_consumption,
-                        'tex_id' => $tex->tex_id,
-                        'brand' => $tex->brand,
-                        'size_length' => $tex->length,
-                        'qty' => $tex->booking_qty,
-                        'req_qty' => $tex->required_qty,
-                        'garment_qty' => $color->garments_qty,
-                        'price' => $tex->price,
-                        'remarks' => $shade->remarks,
-                        // 'stock_data' => json_encode($stockData),
-                        'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
-                    ];
+                if($shade->shade_id && count($shade->texes) > 0){
+                    foreach ($shade->texes as $tex) {
+                        if($tex->tex_id && ($tex->booking_qty > 0 ||  $tex->stock_booking_qty > 0))
+                        {
+                            $details_data[] = [
+                                'booking_master_id' => $booking_master_data->id,
+                                'booking_id' => $booking_data->id,
+                                'po_id' => $color->po_id,
+                                'crl_id' => $color->clr_id,
+                                'shade_id' => $shade->shade_id,
+                                'unit_consumption' => $tex->unit_consumption,
+                                'tex_id' => $tex->tex_id,
+                                'brand' => $tex->brand,
+                                'size_length' => $tex->length,
+                                'qty' => $tex->booking_qty,
+                                'req_qty' => $tex->required_qty,
+                                'garment_qty' => $color->garments_qty,
+                                'price' => $tex->price,
+                                'remarks' => $shade->remarks,
+                                // 'stock_data' => json_encode($stockData),
+                                'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
+                            ];
+                        }
+                    }
                 }
             }
         }
@@ -391,7 +400,7 @@ class NewBookingService
     }
 
     private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
-
+        
     }
 
     private function bookingPreviousData()

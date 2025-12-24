@@ -556,6 +556,8 @@ class EmployeeController extends Controller
                     $query->where('b.as_status', '=', $request->as_status);
                 }elseif($request->as_status == 1){
                     $query->where('b.as_status', '=', 1); 
+                }elseif($request->as_status == 7){
+                    $query->where('b.as_status', '=', 7); 
                 }elseif($request->as_status == 25){
                     $query->whereIn('b.as_status', [2,5]);
                 }else{

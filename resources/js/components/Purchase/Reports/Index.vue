@@ -82,6 +82,28 @@
                             ></v-select>
                             <label for="gate_in">Gate In</label>
                         </div>
+                        <div class="form-group m-0 has-float-label select-search-group mb-3">
+                            <v-select 
+                                v-model="fields.bill_id"
+                                :options="billList" 
+                                label="bill_no"
+                                placeholder="Choose Bill..." 
+                                @search="searchBills"
+                                :reduce="item => item"
+                            ></v-select>
+                            <label for="bill_id">Bill</label>
+                        </div>
+                        <div class="form-group m-0 has-float-label select-search-group mb-3">
+                            <v-select 
+                                v-model="fields.user_id"
+                                :options="userList" 
+                                label="label"
+                                placeholder="Choose User..." 
+                                @search="searchUsers"
+                                :reduce="item => item"
+                            ></v-select>
+                            <label for="user_id">User</label>
+                        </div>
                         <!-- End :: PO Number Input Box -->
                         <!-- <div
                             class="form-group has-float-label select-search-group capitalize"
@@ -139,6 +161,7 @@
 <script>
 import VueRouter from "vue-router";
 import Report from "./Report";
+import PurchaseTrackingReport from "./PurchaseTrackingReport";
 const router = new VueRouter({
     mode: "history",
     routes: [
@@ -148,6 +171,12 @@ const router = new VueRouter({
             component: Report,
             props: true,
         },
+        {
+            path: "?:report_type",
+            name: "purchaseTrackingReport",
+            component: PurchaseTrackingReport,
+            props: true,
+        }
     ],
     linkActiveClass: "active",
 });
@@ -185,6 +214,7 @@ export default {
                 po_id: [],
                 product_id: "",
                 gate_in: "",
+                bill_id: "",
                 year_month: "",
                 from_date: "",
                 to_date: "",
@@ -210,6 +240,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "GRN Summary", value: "grn_summary" },
+                { key: "Purchase Tracking Report", value: "purchase_tracking_report" },
             ],
             getSummaryType: [
                 { key: "Gate In", value: "gate_in" },
@@ -220,6 +251,8 @@ export default {
             selectedPoIds: [],
             productList: [],
             gateInList: [],
+            billList: [],
+            userList: [],
         };
     },
     props: ["attributes"],
@@ -281,6 +314,33 @@ export default {
                     });
             }
         },
+        searchBills(search) {
+            if (search.length > 2) {
+                this.billList = [];
+                axios
+                    .get('/pms/reports-bill', { params: { query: search } })
+                    .then(response => {
+                        this.billList = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching bill:', error);
+                    });
+            }
+        },
+        searchUsers(search) {
+            if (search.length > 2) {
+                this.userList = [];
+                axios
+                    .get('/pms/reports-user', { params: { query: search } })
+                    .then(response => {
+                        this.userList = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching bill:', error);
+                    });
+            }
+        },
+
         setExportSearchDates() {
             this.fields.export_search_dates = [];
             Object.values(this.export_dates_checked).forEach((item) => {
@@ -411,6 +471,17 @@ export default {
                     name: "filterReport",
                     params: { report_type: data },
                 });
+            }else if (this.fields.report_type === "purchase_tracking_report") {
+                this.reportShow = true;
+                this.$router.push({
+                name: "purchaseTrackingReport",
+                params: { report_type: data },
+                query: {
+                    ...this.fields,
+                    unit: JSON.stringify(this.fields.unit),
+                    selectedPoIds: JSON.stringify(this.selectedPoIds)
+                }
+            });
             }
         },
         reportChange() {
@@ -421,6 +492,7 @@ export default {
             this.fields.po_id = "";
             this.fields.product_id = "";
             this.fields.gate_in = "";
+            this.fields.bill_id = "";
         },
         setFromDate() {
             if (this.fields.from_date) {

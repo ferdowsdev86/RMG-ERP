@@ -239,12 +239,12 @@
                           <td class="text-right">{{ numberFormat(dt.total_price) }}</td>
                           <td class="text-center">
                             <input type="checkbox" :value="dt" v-model="dt.vat_compliance"
-                              :id="'vat-compliance-' + dt.id" :checked="parseInt(dt.vat_compliance) === 1" />
+                              :id="'vat-compliance-' + dt.id" @change="setVatData(dt)" :checked="parseInt(dt.vat_compliance) === 1" />
                             <label class="mb-0" :for="'vat-compliance-' + dt.id">Vat Deduct</label>
                           </td>
                           <td>
                             <input
-                              type="text"
+                              type="text" :disabled="dt.vat_compliance === false"
                               v-model="dt.vat_percentage"
                               class="form-control text-right"
                               @input="calc(dt)"
@@ -252,7 +252,7 @@
                           </td>
                           <td>
                             <input
-                              type="text"
+                              type="text" :disabled="dt.vat_compliance === false"
                               v-model="dt.vat"
                               class="form-control text-right"
                               @input="calc2(dt)"
@@ -710,6 +710,14 @@ export default {
     },
   },
   methods: {
+    setVatData(dt)
+    {
+      if(dt.vat_compliance === false)
+      {
+        dt.vat_percentage = 0;
+        dt.vat = 0;
+      }
+    },
     viewFile(dt){
       this.fileViewModal = true;
       this.imgViewFile = this.pdfViewFile = false;

@@ -347,6 +347,7 @@ export default {
       if([68,196].includes(Number(this.$parent.fields.mr_buyer_b_id))){
         this.addMoreRow(true);
       }
+      this.calculateAll();
     },
     methods: {
       toggleFilterModal() {

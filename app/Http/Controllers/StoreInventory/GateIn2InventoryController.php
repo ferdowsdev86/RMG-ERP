@@ -3680,7 +3680,21 @@ class GateIn2InventoryController extends Controller
                 DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as inv_qty'),
                 DB::raw('SUM(si.booking_qty) as booking_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as stk_qty'),
-                DB::raw('SUM(d.receive_qty) as receive_qty')
+                DB::raw('SUM(d.receive_qty) as receive_qty'),
+                DB::raw("
+                    CONCAT_WS(', ',
+                        IF(c.clr_name IS NOT NULL, CONCAT('Color: ', c.clr_name), NULL),
+                        IF(d.size_length IS NOT NULL, CONCAT('Size: ', d.size_length), NULL),
+                        IF(u.measurement_name IS NOT NULL, CONCAT('Measurement: ', u.measurement_name), NULL),
+                        IF(a.art_name IS NOT NULL, CONCAT('Article: ', a.art_name), NULL),
+                        IF(stl.stl_no IS NOT NULL, CONCAT('Style: ', stl.stl_no), NULL),
+                        IF(mtb.name IS NOT NULL, CONCAT('Shade Brand: ', mtb.name), NULL),
+                        IF(tx.tex_name IS NOT NULL, CONCAT('Tex: ', tx.tex_name), NULL),
+                        IF(tx.length IS NOT NULL, CONCAT('Tex Length: ', tx.length), NULL)
+                    ) AS description
+                ")
+
+
             ])
             ->whereNotNull('d.barcode')
             ->groupBy(DB::raw('CONCAT(
@@ -3702,6 +3716,7 @@ class GateIn2InventoryController extends Controller
         // dd($dataQuery->get());
         // If it's an export request, return all
         if (request()->input('action') === 'excel') {
+            // dd($dataQuery->first());
             $exportData = $dataQuery->get();
             return Excel::download(new AccessoriesGateInToInventoryExport($exportData, $totals), 'accessories-gatein-inventory-report.xlsx');
         }

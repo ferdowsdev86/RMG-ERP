@@ -95,6 +95,28 @@
                         </div>
                         <div class="form-group m-0 has-float-label select-search-group mb-3">
                             <v-select 
+                                v-model="fields.supplier_id"
+                                :options="supplierList" 
+                                label="name"
+                                placeholder="Choose supplier..." 
+                                @search="searchSuppliers"
+                                :reduce="item => item"
+                            ></v-select>
+                            <label for="supplier_id">Supplier</label>
+                        </div>
+                        <div class="form-group m-0 has-float-label select-search-group mb-3">
+                            <v-select 
+                                v-model="fields.local_supplier_id"
+                                :options="localSupplierList" 
+                                label="name"
+                                placeholder="Choose local supplier..." 
+                                @search="searchLocalSuppliers"
+                                :reduce="item => item"
+                            ></v-select>
+                            <label for="local_supplier_id">Local Supplier</label>
+                        </div>
+                        <div class="form-group m-0 has-float-label select-search-group mb-3">
+                            <v-select 
                                 v-model="fields.user_id"
                                 :options="userList" 
                                 label="label"
@@ -215,6 +237,8 @@ export default {
                 product_id: "",
                 gate_in: "",
                 bill_id: "",
+                supplier_id: "",
+                local_supplier_id: "",
                 year_month: "",
                 from_date: "",
                 to_date: "",
@@ -253,6 +277,8 @@ export default {
             gateInList: [],
             billList: [],
             userList: [],
+            supplierList: [],
+            localSupplierList: [],
         };
     },
     props: ["attributes"],
@@ -321,6 +347,32 @@ export default {
                     .get('/pms/reports-bill', { params: { query: search } })
                     .then(response => {
                         this.billList = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching bill:', error);
+                    });
+            }
+        },
+        searchSuppliers(search) {
+            if (search.length > 2) {
+                this.supplierList = [];
+                axios
+                    .get('/pms/reports-supplier', { params: { query: search } })
+                    .then(response => {
+                        this.supplierList = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching bill:', error);
+                    });
+            }
+        },
+        searchLocalSuppliers(search) {
+            if (search.length > 2) {
+                this.localSupplierList = [];
+                axios
+                    .get('/pms/reports-local-supplier', { params: { query: search } })
+                    .then(response => {
+                        this.localSupplierList = response.data;
                     })
                     .catch(error => {
                         console.error('Error fetching bill:', error);
@@ -493,6 +545,9 @@ export default {
             this.fields.product_id = "";
             this.fields.gate_in = "";
             this.fields.bill_id = "";
+            this.fields.user_id = "";
+            this.fields.supplier_id = "";
+            this.fields.local_supplier_id = "";
         },
         setFromDate() {
             if (this.fields.from_date) {

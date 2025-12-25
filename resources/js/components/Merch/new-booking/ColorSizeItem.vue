@@ -49,7 +49,7 @@
                     </div>
 
                     <!-- Article -->
-                    <div class="form-group col-md-4 col-12 has-float-label mb-3">
+                    <div class="form-group col-md-4 col-12 has-float-label mb-3" :class="['fabric','pocketing','interlining'].includes(bookingItem.ref_item) ? 'has-required' : ''">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)"
                             label="name" :reduce="art => art.id" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>

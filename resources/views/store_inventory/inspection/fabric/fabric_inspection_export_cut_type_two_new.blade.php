@@ -82,13 +82,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <th>&nbsp;</th>
         </tr>
-
         <tr>
             <td rowspan="2" style="border: solid; text-align:center;"><b>Group No</b></td>
             <td colspan="2" style="border: solid; text-align:center;"><b>Lengthwise</b></td>
             <td colspan="2" style="border: solid; text-align:center;"><b>Widthwise</b></td>
             <td></td>
             <td></td>
+            <td colspan="3" style="border: solid; text-align:center;"><b>Summary</b></td>
         </tr>
         <tr>
             <td style="border: solid; text-align:center;"><b>Max</b></td>
@@ -97,23 +97,61 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align:center;"><b>Min</b></td>
             <td></td>
             <td></td>
-            <td style="border: solid; text-align:center;"><b>Shrinkage</b></td>
+            <td style="border: solid; text-align:center;"><b>Shrinkage Group</b></td>
             <td style="border: solid; text-align:center;"><b>No. of Rolls</b></td>
             <td style="border: solid; text-align:center;"><b>Total Qty (Yds)</b></td>
         </tr>
+
         @foreach ($shrinkage_group_data as $s_key => $s_data)
-        <tr>
-            <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->max('avg_shrinkage_length') }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_length') }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->max('avg_shrinkage_width') }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->min('avg_shrinkage_width') }}</b></td>
-            <td></td>
-            <td></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->count() }}</b></td>
-            <td style="border: solid; text-align:center;"><b>{{ $s_data->sum('inv_yds') }}</b></td>
-        </tr>
+            @php
+                // Helper to calculate correct Max/Min for shrinkage (most negative = Max)
+                $calcShrinkage = function ($field) use ($s_data) {
+                    $values = $s_data->pluck($field)
+                        ->filter()
+                        ->unique()
+                        ->map(fn($v) => (float) str_replace([' %', '%'], '', trim($v)))
+                        ->sort()
+                        ->values();
+
+                    if ($values->isEmpty()) {
+                        return ['max' => 'N/A', 'min' => 'N/A'];
+                    }
+
+                    $allNegative = $values->every(fn($v) => $v < 0);
+
+                    if ($allNegative) {
+                        $max = $values->first();  // most negative = Maximum Shrinkage (worst)
+                        $min = $values->last();   // least negative = Minimum Shrinkage (best)
+                    } else {
+                        $max = $values->max();
+                        $min = $values->min();
+                    }
+
+                    return [
+                        'max' => number_format($max, 1) . ' %',
+                        'min' => number_format($min, 1) . ' %'
+                    ];
+                };
+
+                $length = $calcShrinkage('avg_shrinkage_length');
+                $width  = $calcShrinkage('avg_shrinkage_width');
+
+                $rollCount = $s_data->count();
+                $totalYds  = number_format($s_data->sum('inv_yds'), 2);
+            @endphp
+
+            <tr>
+                <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $length['max'] }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $length['min'] }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $width['max'] }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $width['min'] }}</b></td>
+                <td></td>
+                <td></td>
+                <td style="border: solid; text-align:center;"><b>{{ $s_key }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $rollCount }}</b></td>
+                <td style="border: solid; text-align:center;"><b>{{ $totalYds }}</b></td>
+            </tr>
         @endforeach
         <tr>
             <td></td>

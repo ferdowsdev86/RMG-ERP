@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Pms\Report;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Suppliers;
+use App\Models\PmsModels\LocalSupplier;
 use App\ User;
 use App\ Models\Hr\Unit;
 use App\Models\PmsModels\BillingMaster;
@@ -144,6 +146,22 @@ class ReportBuilderController extends Controller
         $bill = BillingMaster::select('id','bill_no')->where('bill_no', 'like', '%' . $query . '%')->take(20)->get();
         return response()->json($bill);
     }
+    public function report_supplier(Request $request){
+        $request->validate([
+            'query' => 'required|string|min:3',
+        ]);
+        $query = $request->input('query');
+        $bill = Suppliers::select('id','name')->where('name', 'like', '%' . $query . '%')->take(20)->get();
+        return response()->json($bill);
+    }
+    public function report_local_supplier(Request $request){
+        $request->validate([
+            'query' => 'required|string|min:3',
+        ]);
+        $query = $request->input('query');
+        $bill = LocalSupplier::select('id','name')->where('name', 'like', '%' . $query . '%')->take(20)->get();
+        return response()->json($bill);
+    }
     public function report_user(Request $request){
         $request->validate([
             'query' => 'required|string|min:3',
@@ -258,14 +276,20 @@ class ReportBuilderController extends Controller
             ->leftJoin('pms.request_proposals as rp', 'rp.id', '=', 'q.request_proposal_id')
             ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
             ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
+            ->leftJoin('pms.requisitions as mre', 'mre.id', '=', 'r.parent_id')
             ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('pms.local_suppliers as ls', 'ls.id', '=', 'bm.local_supplier_id')
             ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
             ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'po.hr_unit_id')
             ->leftJoin('users as upo', 'upo.id', '=', 'po.created_by')
             ->leftJoin('users as u', 'u.id', '=', 'grisi.created_by')
             ->leftJoin('users as bupo', 'bupo.id', '=', 'bm.created_by')
+            ->leftJoin('users as mreu', 'mreu.id', '=', 'mre.created_by')
+            ->leftJoin('users as ru', 'ru.id', '=', 'r.created_by')
             ->whereNotNull('bm.id');
+        
+        // dd($baseQuery->first());
 
         // ----------------------------
         // FILTERS
@@ -290,13 +314,23 @@ class ReportBuilderController extends Controller
             $baseQuery->where('bm.id', $request->input('bill_id.id'));
         }
 
+        if ($request->filled('supplier_id.id')) {
+            $baseQuery->where('s.id', $request->input('supplier_id.id'));
+        }
+
+        if ($request->filled('local_supplier_id.id')) {
+            $baseQuery->where('ls.id', $request->input('local_supplier_id.id'));
+        }
+
         if ($request->filled('user_id.id')) {
             $userId = (int) $request->input('user_id.id');
 
             $baseQuery->where(function ($q) use ($userId) {
                 $q->where('po.created_by', $userId)
                 ->orWhere('grisi.created_by', $userId)     // gate_in user
-                ->orWhere('bm.created_by', $userId);    // bill user
+                ->orWhere('bm.created_by', $userId)  // bill user
+                ->orWhere('mre.created_by', $userId)  // mre user
+                ->orWhere('r.created_by', $userId);  // requisition user
             });
         }
 
@@ -326,6 +360,10 @@ class ReportBuilderController extends Controller
         $data = (clone $baseQuery)
             ->select(
                 'hu.hr_unit_short_name as unit',
+                'mre.reference_no as mre_reference_no',
+                'mre.created_at as mre_created_at',
+                'r.reference_no as requisition',
+                'r.created_at as requisition_created_at',
                 'po.reference_no as po',
                 'po.created_at as po_created_at',
                 'grn.reference_no as gate_in',
@@ -343,12 +381,17 @@ class ReportBuilderController extends Controller
                 'grn.grn_status',
                 'upo.name as po_created_user',
                 'u.name as grn_created_user',
-                'bupo.name as bill_created_user'
+                'bupo.name as bill_created_user',
+                'mreu.name as mre_created_user',
+                'ru.name as requisition_created_user',
+                'ls.name as local_supplier_name'
             )
             ->orderBy('bm.created_at', 'desc')
             ->offset($offset)
             ->limit($perPage)
             ->get();
+        
+        // dd($data);
 
         // ----------------------------
         // TOTALS
@@ -387,13 +430,17 @@ class ReportBuilderController extends Controller
             ->leftJoin('pms.request_proposals as rp', 'rp.id', '=', 'q.request_proposal_id')
             ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
             ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
+            ->leftJoin('pms.requisitions as mre', 'mre.id', '=', 'r.parent_id')
             ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('pms.local_suppliers as ls', 'ls.id', '=', 'bm.local_supplier_id')
             ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
             ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'po.hr_unit_id')
             ->leftJoin('users as upo', 'upo.id', '=', 'po.created_by')
             ->leftJoin('users as u', 'u.id', '=', 'grisi.created_by')
             ->leftJoin('users as bupo', 'bupo.id', '=', 'bm.created_by')
+            ->leftJoin('users as mreu', 'mreu.id', '=', 'mre.created_by')
+            ->leftJoin('users as ru', 'ru.id', '=', 'r.created_by')
             ->whereNotNull('bm.id');
 
         // ----------------------------
@@ -419,13 +466,23 @@ class ReportBuilderController extends Controller
             $baseQuery->where('bm.id', $request->input('bill_id.id'));
         }
 
+        if ($request->filled('supplier_id.id')) {
+            $baseQuery->where('s.id', $request->input('supplier_id.id'));
+        }
+
+        if ($request->filled('local_supplier_id.id')) {
+            $baseQuery->where('ls.id', $request->input('local_supplier_id.id'));
+        }
+
         if ($request->filled('user_id.id')) {
             $userId = (int) $request->input('user_id.id');
 
             $baseQuery->where(function ($q) use ($userId) {
                 $q->where('po.created_by', $userId)
                 ->orWhere('grisi.created_by', $userId)     // gate_in user
-                ->orWhere('bm.created_by', $userId);    // bill user
+                ->orWhere('bm.created_by', $userId)  // bill user
+                ->orWhere('mre.created_by', $userId)  // mre user
+                ->orWhere('r.created_by', $userId);  // requisition user
             });
         }
 
@@ -440,6 +497,10 @@ class ReportBuilderController extends Controller
         $data = (clone $baseQuery)
             ->select(
                 'hu.hr_unit_short_name as unit',
+                'mre.reference_no as mre_reference_no',
+                'mre.created_at as mre_created_at',
+                'r.reference_no as requisition',
+                'r.created_at as requisition_created_at',
                 'po.reference_no as po',
                 'po.created_at as po_created_at',
                 'grn.reference_no as gate_in',
@@ -457,7 +518,10 @@ class ReportBuilderController extends Controller
                 'grn.grn_status',
                 'upo.name as po_created_user',
                 'u.name as grn_created_user',
-                'bupo.name as bill_created_user'
+                'bupo.name as bill_created_user',
+                'mreu.name as mre_created_user',
+                'ru.name as requisition_created_user',
+                'ls.name as local_supplier_name'
             )
             ->orderBy('bm.created_at', 'desc')
             ->get();

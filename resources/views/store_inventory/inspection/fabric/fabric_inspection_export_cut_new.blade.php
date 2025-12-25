@@ -12,34 +12,61 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"><b>Sheet: </b> {{ $export['inspection_data'][0]->wash_type == 0 ? 'All Cotton & Spandex' : 'Bi-Stretch' }}</td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Length(X):</b></td>
             @php
-                // Extract and convert to float
-                $numericShrinkages = $export['inspection_data']
+                // ========== Length Shrinkage ==========
+                $lengthValues = $export['inspection_data']
                     ->pluck('avg_shrinkage_length')
+                    ->filter() // remove null/empty
                     ->unique()
-                    ->values()
-                    ->map(fn($item) => (float) str_replace([' %', '%'], '', $item))
-                    ->sort(); // ascending: e.g., -16.0, -15.6, ..., -7.6
+                    ->map(fn($item) => (float) str_replace([' %', '%'], '', trim($item)))
+                    ->sort() // ascending: -16.0, -12.5, -8.0, etc.
+                    ->values();
 
-                // Determine if all values are negative
-                $allNegative = $numericShrinkages->every(fn($val) => $val < 0);
+                if ($lengthValues->isNotEmpty()) {
+                    $allLengthNegative = $lengthValues->every(fn($v) => $v < 0);
 
-                // Business logic for Max/Min Shrinkage
-                if ($allNegative) {
-                    // More negative = worse = Maximum Shrinkage
-                    $maxShrinkageValue = $numericShrinkages->first();   // e.g., -16.0
-                    $minShrinkageValue = $numericShrinkages->last();    // e.g., -7.6
+                    if ($allLengthNegative) {
+                        $maxLength = $lengthValues->first();  // most negative = Maximum Shrinkage
+                        $minLength = $lengthValues->last();   // least negative = Minimum Shrinkage
+                    } else {
+                        $maxLength = $lengthValues->max();
+                        $minLength = $lengthValues->min();
+                    }
+
+                    $maxLengthFormatted = number_format($maxLength, 1) . ' %';
+                    $minLengthFormatted = number_format($minLength, 1) . ' %';
                 } else {
-                    // Normal math: largest = max, smallest = min
-                    $maxShrinkageValue = $numericShrinkages->max();
-                    $minShrinkageValue = $numericShrinkages->min();
+                    $maxLengthFormatted = 'N/A';
+                    $minLengthFormatted = 'N/A';
                 }
 
-                // Format for display
-                $maxFormatted = number_format($maxShrinkageValue, 1) . ' %';
-                $minFormatted = number_format($minShrinkageValue, 1) . ' %';
-                // dd($maxFormatted, $minFormatted);
+                // ========== Width Shrinkage ==========
+                $widthValues = $export['inspection_data']
+                    ->pluck('avg_shrinkage_width')
+                    ->filter()
+                    ->unique()
+                    ->map(fn($item) => (float) str_replace([' %', '%'], '', trim($item)))
+                    ->sort()
+                    ->values();
+
+                if ($widthValues->isNotEmpty()) {
+                    $allWidthNegative = $widthValues->every(fn($v) => $v < 0);
+
+                    if ($allWidthNegative) {
+                        $maxWidth = $widthValues->first();   // most negative = Maximum Shrinkage
+                        $minWidth = $widthValues->last();    // least negative = Minimum Shrinkage
+                    } else {
+                        $maxWidth = $widthValues->max();
+                        $minWidth = $widthValues->min();
+                    }
+
+                    $maxWidthFormatted = number_format($maxWidth, 1) . ' %';
+                    $minWidthFormatted = number_format($minWidth, 1) . ' %';
+                } else {
+                    $maxWidthFormatted = 'N/A';
+                    $minWidthFormatted = 'N/A';
+                }
             @endphp
-            <td style="border: solid;"><b>{{ $minFormatted }}</b></td>
+            <td style="border: solid;"><b>{{ $minLengthFormatted }}</b></td>
             @if($export['inspection_data'][0]->unit_id == 3)
             <td>
                 <p>Doc ID:AQL-FAB/06-01/20</p>
@@ -52,7 +79,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="10"><b>Fabric Shade &amp; Shrinkage Report</b></td>
             <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Length(X):</b></td>
-            <td style="border: solid;"><b>{{ $maxFormatted }}</b></td>
+            <td style="border: solid;"><b>{{ $maxLengthFormatted }}</b></td>
         </tr>
         <tr>
             <td colspan="3"><b>Rcvd Date: {{ $export['gate'][0]['receive_date'] }}</b></td>
@@ -60,7 +87,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="8"><b>Item: Fabric</b></td>
             <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Width(Y):</b></td>
-            <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_width') }}</b></td>
+            <td style="border: solid;"><b>{{ $minWidthFormatted }}</b></td>
         </tr>
         <tr>
             <td colspan="3"><b>Buyer Name: {{ $export['gate']->buyer_name }}</b></td>
@@ -68,7 +95,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="8"><b>Package: {{ $export['gate']->packages }} {{ $export['gate']->pkg_uom_name }}</b></td>
             <td colspan="6"></td>
             <td colspan="3" style="border: solid;"><b>Max Shrinkage Width (Y):</b></td>
-            <td style="border: solid;"><b>{{ $export['inspection_data']->max('avg_shrinkage_width') }}</b></td>
+            <td style="border: solid;"><b>{{ $maxWidthFormatted }}</b></td>
         </tr>
         <tr>
             <td colspan="3"><b>Invoice No: {{ $export['gate']->challan_no }}</b></td>

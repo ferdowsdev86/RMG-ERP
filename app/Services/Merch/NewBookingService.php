@@ -67,7 +67,7 @@ class NewBookingService
         $query = DB::table('mr_order_bom_costing_booking AS c')
             ->select('c.id as bom_id','c.mr_material_category_mcat_id as mr_cat_item_mcat_id','c.mr_cat_item_id','i.item_name as item','c.mr_supplier_sup_id as sup_id','c.mr_article_id','a.art_name',
             'o.order_id','o.order_code', 'o.order_qty', 'o.costing_status', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', 'o.sales_contract_id', DB::raw("'order_costing' as bom_type"),
-            DB::raw("'order_costing' as booking_type"),'i.ref_item', DB::raw('(CASE
+            DB::raw("'order_costing' as booking_type"),'i.ref_item','c.thread_brand', DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
             WHEN o.order_type = "3" THEN "Bulk & Sample"
@@ -157,7 +157,7 @@ class NewBookingService
                 $item['expand']             = true;
                 $item['uom']                = $this->uoms[$item['costing_uom']]->id ?? '';
                 $item['booked_value']       = isset($this->previousBookingValue[$groupKey]) ? $this->previousBookingValue[$groupKey] : 0;
-                $item['remaining_value']    = $item['total_value'] - $item['booked_value'];
+                $item['remaining_value']    = number_format($item['total_value'] - $item['booked_value'],2,'.','');
                 $item['mr_article_id']      = !in_array($item['mr_article_id'],$articleIds) ? null : $item['mr_article_id'];
                 $item['remarks']            = null;
                 $item['booking_data']       = [];
@@ -245,12 +245,13 @@ class NewBookingService
             }
             session(['booking_random_code' => $random_code]);
             $booking_form_data = json_decode($request->data);
+            // dd($booking_form_data);
             $this->unit_id = $booking_form_data->unit_id;
             $this->buyer_id = $booking_form_data->mr_buyer_b_id;
             $this->zipper_library_type = $booking_form_data->zipper_library_type;
             $this->thread_library_type = $booking_form_data->thread_library_type;
             $userId = auth()->id();
-            $folder_name  = 'booking-files/'.date('Y-m').'/';
+            $folder_name  = 'booking-files/'.date('Y').'/'.date('m').'/';
             $file_names   = [];
             $booking_master_data = MrBookingMaster::create(collect($booking_form_data)->only([
                 "category","unit_id","notify_unit_id","mr_buyer_b_id","booking_supplier_id","total_booking_qty",
@@ -402,7 +403,43 @@ class NewBookingService
     }
 
     private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
-
+        $details_data = [];
+        foreach ($item->booking_data as $color) {
+            if(count($color->sizes) == 0){
+                continue;
+            }
+            foreach ($color->sizes as $size) {
+                $details_data[] = [
+                    'booking_master_id' => $booking_master_data->id,
+                    'booking_id' => $booking_data->id,
+                    'po_id' => $color->po_id,
+                    'crl_id' => $color->clr_id,
+                    'tape_id' => $size->tape_id,
+                    'size_name' => $size->size_name,
+                    'qty' => $size->garments_qty,
+                    'mr_product_size_name' => $size->mr_product_size_name,
+                    'mr_product_size_id' => $size->mr_product_size_id,
+                    'mr_product_size_qty' => $size->mr_product_size_qty,
+                    'unit_consumption' => $size->unit_consumption,
+                    'extra_qty' => $size->extra_qty,
+                    'booking_price' => $size->unit_price,
+                    'price_variation' => $size->price_variation,
+                    'booking_qty' => $size->booking_qty,
+                    'booking_max_qty' => $size->booking_max_qty,
+                    'remaining_qty' => $size->booking_max_qty - $size->booking_qty,
+                    'booking_status' => $size->booking_max_qty <= $size->booking_qty ? 1 : 2,
+                    'req_value' => $size->required_value,
+                    'booking_value' => $size->booking_value,
+                    'teeth_color' => $size->teeth_color,
+                    'puller_color' => $size->puller_color,
+                    'teeth_color_reference' => $size->teeth_color_reference,
+                    'puller_color_reference' => $size->puller_color_reference,
+                    'size_length' => $size->size_length,
+                    'po_details' => json_encode([]),
+                ];
+            }  
+        }
+        return $details_data;
     }
 
     private function bookingPreviousData()
@@ -620,7 +657,7 @@ class NewBookingService
                 ];
             }
         }
-        $tex_type = $item['mr_cat_item_id'] == 632 ? 'D-CORE' : 'Thread';
+        $tex_type = $item['thread_brand'] == 'D-CORE' ? 'D-CORE' : 'Thread';
         $texes = collect($this->texes)->where('tex_type', $tex_type)->values()->keyBy('id');
 
         // helper to build tex row

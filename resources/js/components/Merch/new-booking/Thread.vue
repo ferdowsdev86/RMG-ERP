@@ -111,14 +111,14 @@
                     <table class="table table-sm table-bordered w-100">
                         <thead class="text-center">
                             <tr class="text-center sticky-head bg-primary">
-                              <th>Sl</th>
+                              <th></th>
                               <th>Garments <br>Qty</th>
+                              <th>Brand</th>
                               <th>Shade</th>
                               <template v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
                               <th>Remarks</th>
                               </template>
                               <th>Tex</th>
-                              <th>Brand</th>
                               <th>Consumption <br>(Meter)</th>
                               <th>Extra (%)</th>
                               <th>Unit Price</th>
@@ -133,18 +133,19 @@
                               </template>
                           </tr>
                           <tr class="table-success">
-                            <td colspan="3"></td>
-                            <td v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
-                              <input type="text" v-model="remarks" @input="setGlobalRemarks()" class="form-control text-left bg-white"></input>
-                            </td>
-                            <td></td>
+                            <td colspan="2"></td>
                             <td class="text-center" style="background: #dfffdf;border-right: 1px solid white;">
                               <v-select v-model="brand" :options="$parent.brands" label="name"
                                   :reduce="(brand) => Number(brand.id)" @input="setGlobalBrand()"
                                   placeholder="Choose Brand..."
-                                  style="width:180px;background:white;">
+                                  style="width:100px;background:white;">
                               </v-select>
                             </td>
+                             <td></td>
+                            <td v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
+                              <input type="text" v-model="remarks" @input="setGlobalRemarks()" class="form-control text-left bg-white"></input>
+                            </td>
+                             <td></td>
                             <td>
                               <input type="text" v-model="unit_consumption" @input="setGlobalUnitConsumption()" class="form-control text-right bg-white"></input>
                             </td>
@@ -163,20 +164,33 @@
                         <tbody>
                           <template v-for="(color,c) in bookingItem.booking_data">
                             <template v-if="color.checked">
-                              <tr class="table-warning">
-                                <td><strong class="text-primary">{{ c+1 }}</strong></td>
+                              <tr>
+                                <td>
+                                  <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
+                                        @click="color.expand = !color.expand"
+                                        :class="color.expand ? 'btn-outline-danger' : 'btn-outline-success'">
+                                        <i :class="color.expand ? 'fa fa-angle-up' : 'fa fa-angle-down'"></i>
+                                    </button>
+                                </td>
                                 <td style="white-space: nowrap;" colspan="14">
                                   <strong class="text-primary">Color: {{ color.color_text }}</strong> <b class="text-danger" v-if="color.error_msg">({{ color.error_msg }})</b>
                                 </td>
                               </tr>
                               <template v-for="(shade,s) in color.shades">
                                 <template v-for="(tex, t) in Object.values(shade.texes)">
-                                  <tr :key="`${c}_${s}_${t}`">
+                                  <tr :key="`${c}_${s}_${t}`" v-show="color.expand">
                                     <td v-if="s===0&&t===0" :rowspan="colorRowspan(color)" :style="colorRowspan(color) > 1 ? 'vertical-align: top;' : ''"></td>
                                     <td v-if="s===0&&t===0" :rowspan="colorRowspan(color)" :style="colorRowspan(color) > 1 ? 'vertical-align: top;' : ''" class="text-center">
                                         
                                       <input type="number" v-model.number="color.garments_qty" @input="gmtCalculation(color)" :id="`garment_qty_${c+'_'+s+'_'+t}`" style="width: 100px;" class="form-control form-control-sm text-center">
                                         
+                                    </td>
+                                    <td  v-if="s===0&&t===0" :rowspan="colorRowspan(color)" :style="colorRowspan(color) > 1 ? 'vertical-align: top;' : ''" class="text-center">
+                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="$parent.brands" label="name"
+                                        :reduce="(brand) => Number(brand.id)"
+                                        placeholder="Choose Brand..." :id="`item-thread-brand-${c+'_'+s+'_'+t}`"
+                                        style="width:100px;background:white;">
+                                        </v-select>
                                     </td>
                                     <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
                                         <button type="button" class="btn btn-sm btn-outline-success add-more-icon" v-if="s === 0" :disabled="Number(color.garments_qty) <= 0" @click="addShade(color)">
@@ -188,14 +202,15 @@
                                         <v-select v-model="shade.shade_id" :disabled="Number(color.garments_qty) <= 0" :options="$parent.shades"
                                             label="name" :reduce="shade => Number(shade.id)"
                                             placeholder="Choose Shade..." :id="`item-thread-shade-${c+'_'+s+'_'+t}`"
-                                            style="width:130px;background:white;margin-left: 30px;">
+                                            style="width:100px;background:white;margin-left: 30px;">
                                         </v-select>
                                     </td>
                                     <template v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
                                     <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
-                                      <input type="text" v-model.trim="shade.remarks" style="width: 120px;" :id="`shade_remarks_${c+'_'+s+'_'+t}`" class="form-control form-control-sm text-center">
+                                      <input type="text" v-model.trim="shade.remarks" style="width: 100px !important;" :id="`shade_remarks_${c+'_'+s+'_'+t}`" class="form-control form-control-sm text-center">
                                     </td>
                                     </template>
+                                    
                                     <td style="position: relative;">
 
                                         <button type="button" class="btn btn-sm btn-outline-success add-more-icon" v-if="t === 0" :disabled="Number(color.garments_qty) <= 0" @click="addTex(shade)">
@@ -207,21 +222,15 @@
                                         <v-select v-model="tex.tex_id" :disabled="tex.brand && Number(color.garments_qty) > 0 ? false : true" :options="$parent.texes" label="tex_length"
                                         :reduce="(tx) => Number(tx.id)" @input="setTexData(color,tex)"
                                         placeholder="Choose Tex..." :id="`item-tex-${c+'_'+s+'_'+t}`"
-                                        style="width:180px;background:white;margin:0 30px;">
+                                        style="width:145px;background:white;margin:0 30px;">
 
                                         </v-select>
                                         <button type="button" class="btn btn-sm btn-warning add-more-icon" data-toggle="tooltip" :disabled="tex.tex_id && Number(color.garments_qty) > 0 ? false : true" data-placement="top"
-                                        title="" data-original-title="Clone Tex" @click="cloneTex(shade,tex)" style="position: absolute;top: 4px;left: 225px;">
+                                        title="" data-original-title="Clone Tex" @click="cloneTex(shade,tex)" style="position: absolute;top: 4px;left: 190px;">
                                             <i class="fa fa-clone"></i>
                                         </button>
                                     </td>
-                                    <td style="position: relative;">
-                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="$parent.brands" label="name"
-                                        :reduce="(brand) => Number(brand.id)"
-                                        placeholder="Choose Brand..." :id="`item-thread-brand-${c+'_'+s+'_'+t}`"
-                                        style="width:180px;background:white;">
-                                        </v-select>
-                                    </td>
+                                    
                                     <td>
                                         <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.unit_consumption" @input="setTexUnitConsumption(color,tex)" class="form-control text-right bg-white form-control-sm"
                                                 :id="`item-unit-consumption_${c+'_'+s+'_'+t}`">
@@ -247,12 +256,12 @@
                                     <td class="text-right table-info">{{ tex.total_value }}</td>
                                     <td>
                                         <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.stitch_position" class="form-control text-left bg-white form-control-sm"
-                                        :id="`stitch_position_${c+'_'+s+'_'+t}`" style="width:120px;">
+                                        :id="`stitch_position_${c+'_'+s+'_'+t}`" style="width:100px !important;">
                                     </td>
                                     <template v-if="![68,196].includes(Number($parent.fields.mr_buyer_b_id))">
                                     <td>
                                         <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.remarks"  class="form-control text-left bg-white form-control-sm"
-                                        :id="`remarks_${c+'_'+s+'_'+t}`" style="width:120px;">
+                                        :id="`remarks_${c+'_'+s+'_'+t}`" style="width:100px !important;">
                                     </td>
                                     </template>
                                   </tr>
@@ -774,7 +783,7 @@ export default {
       filteredColors() {
         if(this.bookingItem.booking_data.length === 0) return [];
         const text = this.searchText.toLowerCase();
-        return this.bookingItem.booking_data.filter(clr => clr.clr_id.toLowerCase().includes(text));
+        return this.bookingItem.booking_data.filter(clr => clr.clr_id && clr.clr_id.toLowerCase().includes(text));
       }
     }
 }
@@ -845,12 +854,13 @@ export default {
   background: #E0F7FA !important;
 }
 table th{vertical-align: middle !important;}
-table th,table td{font-size: 12px !important;}
+table th,table td{font-size: 10.5px !important;}
 
 .add-more-icon {
     position: absolute;
     top: 4px;
     left: 3px;
+    padding: 0.12rem 0.3rem !important;
 }
 
 .sticky-head{
@@ -868,6 +878,22 @@ table th,table td{font-size: 12px !important;}
   height: 30px !important;
   padding: 1px 0 4px !important;
 }
+::v-deep(.table-bordered .vs__dropdown-toggle) {
+  height: 30px !important;
+  padding: 1px 0 4px !important;
+}
+
+::v-deep(.table-bordered .vs__selected) {
+  font-size: 10px !important;
+}
+::v-deep(.vs--disabled .vs__clear),
+::v-deep(.vs--disabled .vs__dropdown-toggle),
+::v-deep(.vs--disabled .vs__open-indicator),
+::v-deep(.vs--disabled .vs__search),
+::v-deep(.vs--disabled .vs__selected) {
+  background-color: transparent !important;
+}
+
 .my-scroll {
   overflow: auto;
   scrollbar-width: thin; /* Firefox */
@@ -877,4 +903,5 @@ table th,table td{font-size: 12px !important;}
 .my-scroll::-webkit-scrollbar {
   width: 5px;
 }
+.table-bordered input {font-size: 10.5px !important;width: 60px !important;height: 25px !important;}
 </style>

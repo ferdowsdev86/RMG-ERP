@@ -1346,7 +1346,7 @@ Route::get('hr/reports/employee-summary', 'Hr\Reports\EmployeeReportController@s
 Route::get('hr/reports/get_employee_summary_report', 'Hr\Reports\EmployeeReportController@summaryReport');
 Route::get('hr/reports/get_employee_details_report', 'Hr\Reports\EmployeeReportController@detailsReport');
 
-Route::get('hr/reports/get_att_summary_customize_report', 'Hr\Reports\AttendanceReportController@summaryCustomReport')->middleware(['permission:Attendance Summary ReHr\Reports\AttendanceReportController.php@summaryReportport']);
+Route::get('hr/reports/get_att_summary_customize_report', 'Hr\Reports\AttendanceReportController@summaryCustomReport')->middleware(['permission:Attendance Summary Report']);
 
 Route::get('hr/reports/get-att-emp', 'Hr\Reports\AttendanceReportController@getAttEmployee')->middleware(['permission:Attendance Summary Report']);
 

@@ -113,12 +113,13 @@
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
                         <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <CustomItem v-else-if="Number(item.depends_on) === 8" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                       
-                        <NoneItem v-else-if="item.depends_on == '0' " @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <CustomItem v-else-if="Number(item.depends_on) === 9" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <!-- <NoneItem v-else-if="item.depends_on == '0' " @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <ColorSizeItem v-else-if="color_size_group_key.includes(item.group_key)" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <ColorItem v-else-if="item.group_key === 'clr_name'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <OtherItem v-else  @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <OtherItem v-else  @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" /> -->
+                        <MultiLayerItem v-else-if="color_size_group_key.includes(item.group_key)" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <SingleLayerItem v-else-if="item.group_key === 'clr_name'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
                 </template>
             </div>
@@ -133,15 +134,21 @@ import BookingItemModal from './BookingItemModal';
 import Thread from './Thread';
 import Zipper from './Zipper';
 import CustomItem from './CustomItem';
-import NoneItem from './NoneItem';
-import ColorSizeItem from './ColorSizeItem';
-import ColorItem from './ColorItem';
-import OtherItem from './OtherItem';
+import MultiLayerItem from './MultiLayerItem';
+import SingleLayerItem from './SingleLayerItem';
+// import NoneItem from './NoneItem';
+// import ColorSizeItem from './ColorSizeItem';
+// import ColorItem from './ColorItem';
+// import OtherItem from './OtherItem';
 import FileUploadModal from "./FileUploadModal.vue";
 import moment from 'moment';
 export default {
     name:"CreateNewBooking",
-    components:{BookingItemModal,Thread,Zipper,CustomItem,NoneItem,ColorSizeItem,ColorItem,OtherItem,FileUploadModal},
+    components:{
+        BookingItemModal,Thread,Zipper,CustomItem,FileUploadModal,
+        // NoneItem,ColorSizeItem,ColorItem,OtherItem,
+        MultiLayerItem, SingleLayerItem
+    },
     data() {
         return {
             pageLoader:false,

@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -159,9 +160,43 @@ class TransferInventoryController extends Controller
             $rollData = DB::table("mbm_store_inventory.transfer_challan_rolls as r")
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', "f.id", "r.fcr_id")
                 ->where("r.tc_id", $challan->id)
-                ->select('f.id as fcr_id', 'f.inp_from_unit_id', 'f.inp_to_unit_id')->get();
+                ->select('f.id as fcr_id', 'f.roll_no', 'f.inp_from_unit_id', 'f.inp_to_unit_id')->get();
 
+            $rolls = $rollData->pluck('roll_no')->toArray();
+            $operationId = Str::uuid();
+            $initialData = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                                ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id', 'f.inp_from_unit_id', 'f.inp_to_unit_id')
+                                ->leftJoin('mbm_store_inventory.st_inventory as i', 'f.roll_no', 'i.roll')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
+                                ->whereIn('f.roll_no', $rolls)
+                                ->get()->map(function ($item) {
+                                    $item->unit_id = $item->inp_from_unit_id;
 
+                                    return $item;
+                                });
+
+            $mutateData = $initialData->map(function ($item) {
+                $item = clone $item; // Ensure mutation doesn't affect original
+                $item->unit_id = $item->inp_to_unit_id;
+
+                return $item;
+            });
+
+            // $mutateData = (clone $initialData)->map(function ($item) {
+            //     $item->unit_id = $item->inp_to_unit_id;
+
+            //     return $item;
+            // });
+            // dd($rolls, $initialData, $mutateData);
+
+            // parameters: operationId, previous data, new data, callback function
+            // operationId: unique identifier for this operation
+            // previous data: collection of original data before change
+            // new data: collection of data after change
+            // callback function: this function will only be called if the roll buyer changed. e.g. LEVIS order to CENTRIC order
+            \RollTracker::orderChange($operationId, $initialData->toArray(), $mutateData->toArray(), null);
+
+            // DB::rollBack();
             $fcrIds = $rollData->pluck('fcr_id');
             $sourceUnitId = $rollData->pluck('inp_from_unit_id')->first();
             $destinationUnitId = $rollData->pluck('inp_to_unit_id')->first();
@@ -184,7 +219,13 @@ class TransferInventoryController extends Controller
                         ->whereIn('f.id', $fcrIds)
                         ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
                         f.aw_clr_addt_name, f.aw_clr_code,gid.mr_cat_item_id, f.inp_from_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
-                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',f.inp_from_unit_id) AS stock_key, 
+                        CONCAT(
+                            COALESCE(f.order_id, '0'), '_',
+                            COALESCE(f.aw_clr_id, '0'), '_',
+                            COALESCE(gid.mr_cat_item_id, '0'), '_',
+                            COALESCE(f.art_id, '0'), '_',
+                            COALESCE(f.inp_from_unit_id, '0')
+                        ) AS stock_key, 
                         CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty, g.id as gi_id")
                         ->orderBy('f.id','asc')
                         ->get();
@@ -276,7 +317,6 @@ class TransferInventoryController extends Controller
 
             // check bin roll present
             $bin_rolls = collect($rolls)->whereNotNull('bin_id');
-            // dd($bin_rolls);
 
             if($bin_rolls->count() > 0) { // binned roll selected
                 $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
@@ -306,7 +346,7 @@ class TransferInventoryController extends Controller
                                     ])
                                     ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
                                     ->first();
-                    // dd($order_stock);
+                                    
 
                     if (is_null($order_stock)) {
                         throw new UserDisplayableException("Stock not found!");
@@ -317,7 +357,7 @@ class TransferInventoryController extends Controller
                             $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
                             DB::rollBack();
 
-                            return $data;
+                            return response()->json($data, 400);
                         }
                         $stock  = StoreInventoryStocks::find($order_stock->id);
                         $stock->qty = $stock->qty - $stock_order->qty;

@@ -8884,7 +8884,8 @@ class GateIn2InventoryController extends Controller
         return !is_null($res) && isset($res->mr_buyer_b_id) ? $res->mr_buyer_b_id : NULL;
     }
 
-    public function orderChange(Request $req){
+    public function orderChange(Request $req)
+    {
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -8899,6 +8900,13 @@ class GateIn2InventoryController extends Controller
             $combine_array = array_merge($inventory, $stock, $leftover);
             $rolls = collect($combine_array)->pluck('roll')->toArray();
             $inventoryBeforeUpdate = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
+
+            $initialData = DB::table('mbm_store_inventory.st_inventory as i')
+                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                                ->whereIn('i.roll', $rolls)
+                                ->get();
 
             $fabricRollBeforeUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
             DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
@@ -9013,9 +9021,26 @@ class GateIn2InventoryController extends Controller
                 }
             }
 
+            $mutateData = DB::table('mbm_store_inventory.st_inventory as i')
+                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                                ->whereIn('i.roll', $rolls)
+                                ->get();
+
+            $colors = material_color_by_id();
+
+            // parameters: operationId, previous data, new data, callback function
+            // operationId: unique identifier for this operation
+            // previous data: collection of original data before change
+            // new data: collection of data after change
+            // callback function: this function will only be called if the roll buyer changed. e.g. LEVIS order to CENTRIC order
+            \RollTracker::orderChange($operationId, $initialData->toArray(), $mutateData->toArray(), $this->_rollCreationCallback($colors));
+
             $inventoryAfterUpdateData = $inventoryAfterUpdate->keyBy('roll');
             TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $inventoryAfterUpdateData, $inventoryBeforeUpdateData, 'roll', ['description' => 'Inventory updated by Order Change.']);
 
+            // DB::rollBack();
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Roll Order Successfully Updated!';
@@ -9023,8 +9048,113 @@ class GateIn2InventoryController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             $data['message'] = $e->getMessage();
-            return response()->json($data);
+            return response()->json($data, 400);
         }
+    }
+
+    /**
+     * This callback function will be called when a roll's buyer has changed during order change.
+     * It will create a new roll with modified roll number and update the necessary tables.
+     * 
+     * @param array $colors
+     * @return \Closure
+     */
+    public function _rollCreationCallback($colors)
+    {
+        return function ($prev, $next) use ($colors) {
+            $originalRoll = $prev->roll; // previous roll number
+            
+            // Find the reference row as reference
+            $reference = DB::table('mbm_store_inventory.st_inventory')
+                ->where('roll', $originalRoll)
+                ->first();
+
+            // Get the original prefix (first 2 digits) and subtract 10
+            $originalPrefix = (int) substr($originalRoll, 0, 2); // e.g., '25' -> 25, '24' -> 24
+            $newPrefixInt = $originalPrefix - 10; // 25 -> 15, 24 -> 14
+
+            // Optional: Validate the result (e.g., must be between 10-99 or specific values)
+            if ($newPrefixInt < 10 || $newPrefixInt > 99) {
+                throw new \Exception("Invalid new prefix after subtraction: {$newPrefixInt}");
+            }
+
+            // Convert back to 2-digit string (e.g., 15 -> '15')
+            $newPrefix = sprintf('%02d', $newPrefixInt);
+
+            // Build the new roll by replacing the prefix
+            $newRoll = $newPrefix . substr($originalRoll, 2);
+
+            // Create the new row (copy relevant fields)
+            $newData = (array) $reference;
+            
+            unset($newData['id']); // Remove auto-increment ID to avoid duplicate
+
+            $newData['roll'] = $newRoll;
+            $newData['qty'] = $reference->remaining_qty;
+            $newData['remaining_qty'] = $reference->remaining_qty;
+            $newData['order_id'] = $next->order_id;
+            $newData['clr_id'] = $next->clr_id;
+            $newData['created_at'] = Carbon::now();
+            $newData['updated_at'] = Carbon::now();
+            $newData['created_by'] = auth()->user()->id;
+            $newData['updated_by'] = auth()->user()->id;
+
+            // NEW ROLL INSERTED
+            DB::table('mbm_store_inventory.st_inventory')->insert($newData);
+
+            // Update the reference row's remaining_qty to 0
+            DB::table('mbm_store_inventory.st_inventory')
+                ->where('roll', $originalRoll)
+                ->update([
+                    'order_id'      => $prev->order_id,
+                    'clr_id'        => $prev->clr_id,
+                    'remaining_qty' => 0,
+                    'updated_at'    => now(),
+                    'updated_by'    => auth()->user()->id
+                ]);
+
+            // performing operation with fabric_color_rolls
+            $fabricReference = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->where('roll_no', $originalRoll)
+                ->first();
+
+            if ($fabricReference) {
+                // Clone all columns from the reference row
+                $newFabricData = (array) $fabricReference;
+
+                // Remove primary key if exists (usually 'id')
+                unset($newFabricData['id']);
+
+                // Update specific fields for the new row
+                $newFabricData['roll_no']           = $newRoll;
+                $newFabricData['inv_yds']           = $reference->remaining_qty; // Yards from new inventory
+                $newFabricData['inv_mtr']           = round($reference->remaining_qty * 0.9144, 4); // Meters: yards * 0.9144
+                $newFabricData['prev_order_id']     = $reference->order_id; // link the source order_id, e.g. if new assigned order is CENTRIC and previous was LEVIS, then this field will have LEVIS order id
+                $newFabricData['prev_roll_no']      = $originalRoll;        // as the buyer has been changed due to order change and we created here new roll, so we keep the previous roll no
+                $newFabricData['order_id']          = $next->order_id;         // New order_id (from new inventory row)
+                $newFabricData['aw_clr_id']         = $next->clr_id;
+                $newFabricData['aw_clr_name']       = $colors[$next->clr_id]->clr_name;           // New color name
+                $newFabricData['aw_clr_addt_name']  = $colors[$next->clr_id]->clr_addt_name; // New color additional name
+                // Optional: Update timestamps
+                $newFabricData['created_at']        = Carbon::now();
+                $newFabricData['updated_at']        = Carbon::now();
+
+                // Insert the new row
+                DB::table('mbm_store_inventory.fabric_color_rolls')->insert($newFabricData);
+            }
+
+            DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->where('roll_no', $originalRoll)
+                ->update([
+                    'next_roll_no'      => $newRoll, // link to the new roll to the previous roll
+                    'next_order_id'     => $next->order_id, // link to the new order id to the previous roll
+                    'order_id'          => $prev->order_id, // as the order id already changed earlier outside the callback, so we set it back to previous
+                    'aw_clr_id'         => $prev->clr_id, // as the color id already changed earlier outside the callback, so we set it back to previous
+                    'aw_clr_name'       => $colors[$prev->clr_id]->clr_name ?? null, // update the color name back to previous
+                    'aw_clr_addt_name'  => $colors[$prev->clr_id]->clr_addt_name ?? null, // update the color addt name back to previous
+                    'updated_at'        => DB::raw('NOW()')
+                ]);
+        };
     }
 
     public function ordRollUpdate(Request $request)

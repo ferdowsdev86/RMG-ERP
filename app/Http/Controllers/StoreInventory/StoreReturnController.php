@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\StoreInventory\StInventory;
-use App\Models\StoreInventory\StStocks;
-use App\Models\StoreInventory\StoreInventoryRequisition;
-use App\Models\StoreInventory\StoreInventoryReturn;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Services\Common\CommonService;
-use App\Services\Finance\FinanceService;
+use Validator;
 use App\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Validator;
+use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
+use App\Models\StoreInventory\StStocks;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Finance\FinanceService;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StoreInventoryReturn;
+use App\Models\StoreInventory\StoreInventoryRequisition;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class StoreReturnController extends Controller
 {
@@ -1886,6 +1887,15 @@ class StoreReturnController extends Controller
                 return response()->json(['type' => 'error', 'message' => 'No roll selected!']);
             }
 
+            $rolls = $requestRolls->pluck('roll_no')->unique()->values()->toArray();
+
+            $operationId = Str::uuid();
+            $initialData = DB::table('mbm_store_inventory.st_inventory as i')
+                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                                ->whereIn('i.roll', $rolls)
+                                ->get();
             $rowInfo = $request->fields;
             $issueNo = $this->getIssueNo($rowInfo['unit_id']);
             $selectedOrdInfo = DB::table('mr_order_entry as o')
@@ -1901,6 +1911,23 @@ class StoreReturnController extends Controller
             $issueId = $this->createIssue($issueNo, $rowInfo, $selectedOrdInfo, $reqQty, $requisition->id);
 
             $this->processRolls($requestRolls, $rowInfo, $selectedOrdInfo, $returnId, $requisition->id, $issueId);
+
+            $mutateData = DB::table('mbm_store_inventory.st_inventory as i')
+                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                                ->whereIn('i.roll', $rolls)
+                                ->get();
+
+            $colors = material_color_by_id();
+            // $foreignFunction = new GateIn2InventoryController();
+            $_rollCreationCallback = (new GateIn2InventoryController())->_rollCreationCallback($colors);
+            // parameters: operationId, previous data, new data, callback function
+            // operationId: unique identifier for this operation
+            // previous data: collection of original data before change
+            // new data: collection of data after change
+            // callback function: this function will only be called if the roll buyer changed. e.g. LEVIS order to CENTRIC order
+            \RollTracker::orderChange($operationId, $initialData->toArray(), $mutateData->toArray(), $_rollCreationCallback);
             
             DB::commit();
             return response()->json(['type' => 'success', 'message' => 'Successfully reallocated rolls']);

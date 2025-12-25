@@ -1623,6 +1623,13 @@ class RollUpdateController extends Controller
                 ->whereIn('roll_no', $requestRolls->pluck('roll_no')->unique()->toArray())
                 ->get()
                 ->keyBy('id');
+
+            $initialDataForTracker = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                                ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                                ->leftJoin('mbm_store_inventory.st_inventory as i', 'f.roll_no', 'i.roll')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
+                                ->whereIn('f.roll_no', $requestRolls->pluck('roll_no')->unique()->toArray())
+                                ->get();
             // dd($requestRolls);
             if ($input['order_id'] != null && $input['order_id'] != '') {
                 $piIds = $orderData[$input['order_id']]['cm_pi_details_id'] ?? '';
@@ -1764,19 +1771,33 @@ class RollUpdateController extends Controller
                 ->get()
                 ->keyBy('id');
 
+            $mutatedDataTracker = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                            ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                            ->leftJoin('mbm_store_inventory.st_inventory as i', 'f.roll_no', 'i.roll')
+                            ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
+                            ->whereIn('f.roll_no', $requestRolls->pluck('roll_no')->unique()->toArray())
+                            ->get();
+
+                            // dd($initialDataForTracker->toArray(), $mutatedDataTracker->toArray());
+            \RollTracker::orderChange($operationId, $initialDataForTracker->toArray(), $mutatedDataTracker->toArray());
+
             TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutatedData, $initialData, 'roll_no', ['description' => 'Order/Color changed from Roll Distribution']);
 
+            // DB::rollback();
             DB::commit();
 
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';
+
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             DB::rollback();
 
             $data['message'] = $e->getMessage();
+
+            return response()->json($data, 400);
         }
 
-        return response()->json($data);
     }
 
     public function approvedRolls(Request $request)

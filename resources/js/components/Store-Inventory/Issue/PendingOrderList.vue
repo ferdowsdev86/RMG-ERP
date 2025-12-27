@@ -568,6 +568,16 @@ export default {
                     width: '50px'
                 },
                 {
+                    title: "Floor",
+                    type: "text",
+                    key: "floor_name",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '50px'
+                },
+                {
                     title: "Status",
                     type: "select",
                     options: [

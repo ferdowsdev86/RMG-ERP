@@ -2159,6 +2159,36 @@ class StoreIssueController extends Controller
         return response()->json($data);
     }
 
+    public function getCuttingNSewingFloors()
+    {
+        return ['floors' => DB::table('hr_floor as f')
+                            ->select(
+                                'f.hr_floor_id as value',
+                                'f.hr_floor_name as label',
+                                'f.hr_floor_unit_id as unit_id',
+                                DB::raw("
+                                    CASE 
+                                        WHEN l.opr_id = 1 THEN 'Cutting'
+                                        WHEN l.opr_id = 2 THEN 'Sewing'
+                                        ELSE NULL
+                                    END as operation
+                                ")
+                            )
+                            ->leftJoin('hr_line as l', function ($join) {
+                                $join->on('l.hr_line_floor_id', '=', 'f.hr_floor_id')
+                                    ->whereIn('l.opr_id', [1, 2]);
+                            })
+                            ->whereExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('hr_line as l2')
+                                    ->whereColumn('l2.hr_line_floor_id', 'f.hr_floor_id')
+                                    ->whereIn('l2.opr_id', [1, 2]);
+                            })
+                            ->distinct()
+                            ->get()
+                            ->groupBy(['unit_id', 'operation'])->toArray()];
+    }
+
     public function ordShrinkageItems(Request $request)
     {
         $data['type'] = 'error';
@@ -3156,7 +3186,9 @@ class StoreIssueController extends Controller
                     'department_id' => $departmentId,
                     'ref_order_id' => $requisition['order_id'],
                     'os_order_id' => $requisition['os_order_id'],
-                    'created_by' => auth()->user()->id
+                    'created_by' => auth()->user()->id,
+                    'cutting_floor_id' => $request->cutting_floor ?? null,
+                    'sewing_floor_id' => $request->sewing_floor ?? null,
                 ])->all();
                 // get issue id
                 $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);

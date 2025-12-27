@@ -122,7 +122,7 @@
                                 </div>
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
                                     <div class="form-group mb-0 has-required has-float-label">
-                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type"
+                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type" @input="inputField.order = []"
                                             :options="![8,17].includes(inputField.unit) ?  wash_types.filter(wt => parseInt(wt.value) !== 5) : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
                                             placeholder="Select Wash Type..."></v-select>
                                         <label for="wash_type">Wash Type</label>

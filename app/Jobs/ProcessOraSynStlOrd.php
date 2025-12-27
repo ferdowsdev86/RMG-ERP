@@ -167,7 +167,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
                     $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
                 }
             }
-            $getUpdate = collect($update)->take(20);
+            $getUpdate = collect($update)->take(70);
             // dd($getUpdate);
             foreach ($getUpdate as $key => $value) {
                 $value = (array) $value;

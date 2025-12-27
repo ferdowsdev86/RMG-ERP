@@ -200,7 +200,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197'" class="col-sm-2 pr-0">
+                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197' || order_edit.order_info.mr_buyer_b_id == '203'" class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                         <v-select v-model="order_edit.order_info.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." id="lsa-status"></v-select>
 

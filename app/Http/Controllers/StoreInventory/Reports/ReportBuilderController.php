@@ -1327,7 +1327,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_cat_item as i', 'sid.item_id', 'i.id')
             ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', 'si.employee_id')
             ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
-            ->leftJoin('hr_floor as flr', 'flr.hr_floor_id', 'si.floor_id')
+            ->leftJoin('hr_floor as flr', 'flr.hr_floor_id', 'si.sewing_floor_id')
             ->select([
                 'sir.roll_no',
                 'sir.qty as issued_qty',
@@ -1363,7 +1363,8 @@ class ReportBuilderController extends Controller
                     WHEN sr.requisition_type = 5 THEN 'Sample'
                 END as requisition_type"),
                 'a.art_name',
-                'flr.hr_floor_name as floor',
+                DB::raw("CASE WHEN si.sewing_floor_id IS NOT NULL THEN flr.hr_floor_name ELSE '-' END as floor"),
+                // 'flr.hr_floor_name as floor',
                 DB::raw("CONCAT_WS('-', o.order_id, sid.clr_id, sid.item_id) as oci_key")
             ])
             ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
@@ -1374,7 +1375,7 @@ class ReportBuilderController extends Controller
                 $q->where("f.checked", 1);
             })
             ->where('gi.packing_status', 2)
-            ->when(!empty($input['floors'] ?? []), fn($q) => $q->whereIn('si.floor_id', $input['floors']))
+            ->when(!empty($input['floors'] ?? []), fn($q) => $q->whereIn('si.sewing_floor_id', $input['floors']))
             ->when(!empty($input['requisition_type'] ?? ''), fn($q) => $q->where('sr.requisition_type', $input['requisition_type']))
             ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
             ->when(!empty($input['styles'] ?? []), fn($q) => $q->whereIn('o.mr_style_stl_id', $input['styles']))

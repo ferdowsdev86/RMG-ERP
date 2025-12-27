@@ -156,6 +156,32 @@ class RequisitionsController extends Controller
                 $data['unit_id'] = $rq_order->msr_unit_id;
             }
         }
+        $data['floors'] = DB::table('hr_floor as f')
+                            ->select(
+                                'f.hr_floor_id as value',
+                                'f.hr_floor_name as label',
+                                'f.hr_floor_unit_id as unit_id',
+                                DB::raw("
+                                    CASE 
+                                        WHEN l.opr_id = 1 THEN 'Cutting'
+                                        WHEN l.opr_id = 2 THEN 'Sewing'
+                                        ELSE NULL
+                                    END as operation
+                                ")
+                            )
+                            ->leftJoin('hr_line as l', function ($join) {
+                                $join->on('l.hr_line_floor_id', '=', 'f.hr_floor_id')
+                                    ->whereIn('l.opr_id', [1, 2]);
+                            })
+                            ->whereExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('hr_line as l2')
+                                    ->whereColumn('l2.hr_line_floor_id', 'f.hr_floor_id')
+                                    ->whereIn('l2.opr_id', [1, 2]);
+                            })
+                            ->distinct()
+                            ->get()
+                            ->groupBy(['unit_id', 'operation']);
         return view('production.foc-requisition.create', compact("data"));
     }
 

@@ -550,6 +550,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('store-issue-pending-requisition', function () {
         return view('store_inventory.index');
     });
+    Route::get('get-cutting-n-sewing-floors', 'StoreIssueController@getCuttingNSewingFloors');
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');

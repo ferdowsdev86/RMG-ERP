@@ -144,7 +144,7 @@
                                                             <label for="remarks">Remarks</label>
                                                         </div>
                                                     </div> -->
-                                                    <div class="col-md-3 pl-0 pr-0 pb-0 hidden-print">
+                                                    <div class="col-md-2 pl-0 pr-0 pb-0 hidden-print">
                                                         <div v-if="roll_ids.length > 0" class="form-group m-0 has-float-label select-search-group has-required">
                                                             <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                                                 <template slot="no-options">
@@ -155,12 +155,40 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-sm-2 pr-0 pb-0 hidden-print">
+                                                    <div class="col-sm-1 pr-0 pb-0 hidden-print">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
                                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
                                                             <label for="issueDate"> Issue Date</label>
                                                         </div>
                                                     </div>
+
+                                                    <div class="col-sm-1 pr-0">
+                                                        <div v-if="roll_ids.length > 0"  class="form-group has-float-label has-required">
+                                                            <v-select 
+                                                                v-model="fields.cutting_floor" 
+                                                                :options="cutting_floors" 
+                                                                label="label" 
+                                                                :reduce="(item) => item.value" 
+                                                                id="cutting_floor" 
+                                                                placeholder="cutting floor">
+                                                            </v-select>
+                                                            <label for="cutting_floor">Cutting Floor</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-1 pr-0">
+                                                        <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
+                                                            <v-select 
+                                                                v-model="fields.sewing_floor" 
+                                                                :options="sewing_floors" 
+                                                                label="label" 
+                                                                :reduce="(item) => item.value" 
+                                                                id="sewing_floor" 
+                                                                placeholder="sewing floor">
+                                                            </v-select>
+                                                            <label for="sewing_floor">Sewing Floor</label>
+                                                        </div>
+                                                    </div>
+
                                                     <div class="col-2 pa-7 text-right hidden-print">
                                                         <button v-if="roll_ids.length > 0" type="button" class="btn btn-sm btn-outline-success" @click="formSubmit"> <i class="fa fa-check"></i> Issue</button>
                                                     </div>
@@ -358,6 +386,8 @@ export default {
                 issue_date: '',
                 employee_id:'',
                 token: '',
+                cutting_floor: '',
+                sewing_floor: '',
             },
             modalPosition: { top: 0, left: 0 }, // Modal position
             showFilterModal: false, // Show/Hide Filter Modal
@@ -579,10 +609,19 @@ export default {
 
             ],
             base_result:[],
-            roll_ids: []
+            roll_ids: [],
+            floors: [],
+            cutting_floors: [],
+            sewing_floors: [],
         };
     },
-
+    created() {
+        axios.get(this.url+'/store_inventory/get-cutting-n-sewing-floors')
+            .then(res => {
+                this.floors = res.data.floors;
+                
+            })
+    },
     mounted() {
         //
     },
@@ -600,7 +639,7 @@ export default {
                 if (this.roll_ids.includes(val.roll_no)) {
                     yds += parseFloat(val.issuing_qty);
                 }
-                console.log(yds);
+                // console.log(yds);
                 return yds;
             }, 0).toFixed(2);
 
@@ -718,6 +757,11 @@ export default {
                     this.issueInfo.data = response.data.values;
                     this.base_result = JSON.parse(JSON.stringify(response.data.values));
                     this.itemLoading = false;
+                    let floors = this.floors[response.data.values.unit_id] || [];
+                    // console.log(response.data.values.unit_id, this.floors, floors)
+                    this.cutting_floors = floors['Cutting'] || [];
+                    this.sewing_floors = floors['Sewing'] || [];
+                    // console.log(this.cutting_floors, this.sewing_floors)
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -858,6 +902,8 @@ export default {
                         os_style_no: this.issueInfo.info.os_stl_no,
                         total_req_qty: this.issueInfo.data.top_summary.requisition_qty,
                         total_issue_qty: this.issueInfo.data.top_summary.total_issue,
+                        cutting_floor: this.fields.cutting_floor,
+                        sewing_floor: this.fields.sewing_floor,
                     };
                     await axios.post(this.url + "/store_inventory/store-issue-order-pending-issue", data)
                     .then((response) => {

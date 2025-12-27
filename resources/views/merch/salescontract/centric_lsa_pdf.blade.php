@@ -371,7 +371,7 @@
     </table>
     
 
-    <table style="width:100%; border-collapse:collapse; border:none; margin-top: 100px;">
+    <table style="width:100%; border-collapse:collapse; border:none; margin-top: 20px;">
         <tr style="border:none;">
             <td style="width:40%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 <p class="sm-line-sp" style="width: 250px; text-align: left; text-decoration: underline;">Manufacturer/Exporter:</p>

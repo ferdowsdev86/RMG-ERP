@@ -225,7 +225,7 @@
                                             <label for="issueDate"> Requisition Date</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-3 pr-0">
+                                    <!-- <div class="col-sm-3 pr-0">
                                         <div class="form-group has-float-label has-required">
                                             <v-select 
                                                 v-model="fields.cutting_floor" 
@@ -237,7 +237,7 @@
                                             </v-select>
                                             <label for="cutting_floor">Cutting Floor</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-sm-3 pr-0">
                                         <div class="form-group has-float-label has-required">
                                             <v-select 
@@ -246,9 +246,9 @@
                                                 label="label" 
                                                 :reduce="(item) => item.value" 
                                                 id="sewing_floor" 
-                                                placeholder="sewing floor">
+                                                placeholder="select a floor">
                                             </v-select>
-                                            <label for="sewing_floor">Sewing Floor</label>
+                                            <label for="sewing_floor">Floor</label>
                                         </div>
                                     </div>
                                     <div class="col-sm-2 pb-0">
@@ -644,6 +644,11 @@
             // if(this.fields.order){
             //     this.onClickFilter('manual');
             // }
+        },
+        watch: {
+            'fields.unit_id': function(newVal, oldVal) {
+                this.fields.cutting_floor = this.cutting_floors[0].value || '';
+            },
         },
         computed: {
             floors() {

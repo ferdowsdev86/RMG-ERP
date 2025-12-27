@@ -162,7 +162,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-sm-1 pr-0">
+                                                    <!-- <div class="col-sm-1 pr-0">
                                                         <div v-if="roll_ids.length > 0"  class="form-group has-float-label has-required">
                                                             <v-select 
                                                                 v-model="fields.cutting_floor" 
@@ -174,8 +174,8 @@
                                                             </v-select>
                                                             <label for="cutting_floor">Cutting Floor</label>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-sm-1 pr-0">
+                                                    </div> -->
+                                                    <div class="col-sm-2 pr-0">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
                                                             <v-select 
                                                                 v-model="fields.sewing_floor" 
@@ -183,9 +183,9 @@
                                                                 label="label" 
                                                                 :reduce="(item) => item.value" 
                                                                 id="sewing_floor" 
-                                                                placeholder="sewing floor">
+                                                                placeholder="select a floor">
                                                             </v-select>
-                                                            <label for="sewing_floor">Sewing Floor</label>
+                                                            <label for="sewing_floor">Floor</label>
                                                         </div>
                                                     </div>
 
@@ -760,6 +760,7 @@ export default {
                     let floors = this.floors[response.data.values.unit_id] || [];
                     // console.log(response.data.values.unit_id, this.floors, floors)
                     this.cutting_floors = floors['Cutting'] || [];
+                    this.fields.cutting_floor = this.cutting_floors[0].value || '';
                     this.sewing_floors = floors['Sewing'] || [];
                     // console.log(this.cutting_floors, this.sewing_floors)
                 }else{
